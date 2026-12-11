@@ -848,3 +848,23 @@ loads a 25-resident save after 12 steps through the historical reader
 at factor 2.75 and matches two later displayed times with two native
 opens. This does not imply identical resident decisions, a common
 clock for independent components, or full World compatibility.
+
+### Resume only the extracted navigation owner
+
+A paused navigation checkpoint can be handled directly in the terminal.
+The operator chooses the geometry and an explicit command key and may
+check that key without resending the command:
+
+```sh
+simumonde-historical-navigation pause-receipt base navigation.seed reviewed-resume-01 resume
+simumonde-historical-navigation set-paused base navigation.seed reviewed-resume-01 resume
+simumonde-historical-navigation advance navigation.seed reviewed-new-step-01 100
+```
+
+The resume command consumes no elapsed time. The receipt lookup never
+writes and distinguishes a match, conflict and missing/evicted key.
+Replaying an old successful resume returns the earlier result, not a
+second resume after a later pause. It does not unpause any other member
+or edit the historical file. The reference witness checks the retained
+factor 2.75, one paused and one explicitly resumed step on the original
+v3 reader and on the extracted native owner.

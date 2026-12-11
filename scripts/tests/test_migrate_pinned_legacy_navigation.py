@@ -319,6 +319,80 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertNotEqual(refused.returncode,0)
             self.assertEqual((state.read_bytes(),source.read_bytes()),(prior,raw))
 
+    def test_historical_paused_navigation_can_resume_explicitly_without_replaying_control(self):
+        nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
+        source_archive = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
+        if NODE is None:
+            self.skipTest("Node required for archive witness")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            if source_archive:
+                archive = Path(source_archive)
+                self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+                extracted = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+                x = invoke(NODE, "--input-type=module", "-e", """
+                    import {World} from './src/core.mjs';
+                    const source = new World(25,79);
+                    for(let i=0;i<12;i++) source.step();
+                    const imported = source.serialize();
+                    imported.speed=2.75;
+                    imported.paused=true;
+                    const world=World.deserialize(imported);
+                    const save=world.serialize();
+                    world.step(0.1);
+                    const frozen=world.time;
+                    world.paused=false;
+                    world.step(0.1);
+                    process.stdout.write(JSON.stringify({save,frozen,resumed:world.time}));
+                """, cwd=extracted)
+                self.assertEqual(x.returncode,0,x.stderr)
+                archived=json.loads(x.stdout)
+                document, frozen, resumed=archived["save"], archived["frozen"], archived["resumed"]
+            else:
+                document=fixture()
+                document.update(paused=True, speed=2.75)
+                frozen=document["time"]
+                resumed=frozen+0.1*2.75*12
+            source, state = folder/"saved.json", folder/"native"
+            raw=json.dumps(document).encode("ascii")
+            source.write_bytes(raw)
+            projection=runpy.run_path(str(SCRIPTS/"migrate-pinned-legacy-navigation.py"))["project"]
+            wire=projection(source,pin(source),None,None,None,None,layout="v0.4.126-base")
+            accepted=invoke(nav,"seed",state,input=wire)
+            self.assertEqual(accepted.returncode,0,accepted.stderr)
+
+            def cut():
+                status=invoke(nav,"status",state)
+                self.assertEqual(status.returncode,0,status.stderr)
+                frame=status.stdout.splitlines()[1].split(b"\t")
+                return float(frame[4]),int(frame[5]),frame[6]==b"1",float(frame[7])
+            def issue(command,key,action):
+                result=invoke(nav,command,"base",state,key,action)
+                self.assertEqual(result.returncode,0,result.stderr)
+                return json.loads(result.stdout)
+            self.assertEqual(cut(),(frozen,document["tickCount"],True,2.75))
+            advance=invoke(nav,"advance",state,"historical-frozen-tick","100")
+            self.assertEqual(advance.returncode,0,advance.stderr)
+            self.assertEqual(cut(),(frozen,document["tickCount"],True,2.75))
+            key="historical-resume-request"
+            before_issue=state.read_bytes()
+            self.assertEqual(issue("pause-receipt",key,"resume")["outcome"],"unknown-or-evicted")
+            self.assertEqual(state.read_bytes(),before_issue)
+            applied=issue("set-paused",key,"resume")
+            self.assertEqual((applied["outcome"],applied["current_paused"]),("applied",False))
+            self.assertEqual(cut(),(frozen,document["tickCount"],False,2.75))
+            changed=invoke(nav,"advance",state,"historical-explicit-tick","100")
+            self.assertEqual(changed.returncode,0,changed.stderr)
+            self.assertEqual(cut(),(resumed,document["tickCount"]+1,False,2.75))
+            issue("set-paused","historical-pause-later","pause")
+            before_check=state.read_bytes()
+            self.assertEqual(issue("pause-receipt",key,"resume")["recorded_paused"],False)
+            self.assertEqual(issue("pause-receipt",key,"pause")["outcome"],"conflict")
+            previous=issue("set-paused",key,"resume")
+            self.assertEqual((previous["outcome"],previous["recorded_paused"],previous["current_paused"]),
+                             ("replayed",False,True))
+            self.assertEqual((state.read_bytes(),source.read_bytes()),(before_check,raw))
+
     def test_exact_common_cut_delivers_independent_typed_members(self):
         self.check_cut(json.dumps(fixture()).encode("ascii"))
 

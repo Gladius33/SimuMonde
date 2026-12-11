@@ -386,3 +386,23 @@ sans publier leurs empreintes. L'ancien lecteur doit reconstruire le même
 Les fichiers témoins ne sont pas réparés. Ce résultat porte uniquement sur
 la reprise de l'ancien lecteur, pas sur l'autorité d'une capture reçue ni
 sur la reprise Rust.
+
+### Une source, deux continuations indépendantes
+
+`scripts/review-neutral-world-cut.py` accepte un fichier v3 nu explicitement
+épinglé, les binaires Linux de navigation et d'admission et leurs deux
+empreintes, et un TTL. Les deux vérifications typées partent des mêmes
+octets gelés et doivent retrouver la même population. Le fichier
+historique ni ses données économiques ne sont inclus dans la remise.
+
+Après revue, passer `--expect-review-sha256` avec l'empreinte du
+rapport, et `--publish NOUVEAU` pour écrire un seul conteneur immuable.
+Le destinataire utilise `scripts/receive-neutral-world-cut.py` avec
+les empreintes du conteneur et du plan, le binaire épinglé et
+`--component navigation` ou `--component admission`.
+Sans destination, il vérifie en lecture seule. `--publish NOUVEAU`
+livre uniquement la composante vérifiée, sans remplacer de fichier.
+Les deux composantes peuvent continuer séparément ; le conteneur
+ne les transforme pas en une simulation synchronisée ni en un World
+historique complet. Les modes journal et reprise de compaction restent
+traités par leurs outils séparés.

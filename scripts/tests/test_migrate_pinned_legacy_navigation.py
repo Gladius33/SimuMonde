@@ -53,6 +53,87 @@ def v2_road_fixture():
     return doc
 
 
+@unittest.skipUnless(sys.platform.startswith("linux") and
+                     all(os.environ.get(k) for k in ("SIMUMONDE_HISTORICAL_NAVIGATION_BIN",
+                                                     "SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN")),
+                     "two pinned native Linux operators are required")
+class NeutralWorldCutDelivery(unittest.TestCase):
+    def test_exact_common_cut_delivers_independent_typed_members(self):
+        self.check_cut(json.dumps(fixture()).encode("ascii"))
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_first_tick_delivers_independent_typed_members(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            archive=Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive),"0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            support=runpy.run_path(str(SCRIPTS/"verify-reference-browser.py"))
+            ref=support["extract_reference"](archive,folder)
+            saved=invoke(NODE,"--input-type=module","-e","""
+                import {World} from './src/core.mjs';
+                import assert from 'node:assert/strict';
+                const world = new World(4,79);
+                world.step();
+                assert.equal(world.time,28801.2);
+                process.stdout.write(JSON.stringify(world.serialize()));
+            """,cwd=ref)
+            self.assertEqual(saved.returncode,0,saved.stderr)
+            self.check_cut(saved.stdout)
+
+    def check_cut(self,raw):
+        navigation=Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
+        admission=Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            source,cut,output=(folder/name for name in ("source.json","neutral.cut","selected.bin"))
+            source.write_bytes(raw)
+            review=[sys.executable,SCRIPTS/"review-neutral-world-cut.py",source,"--source-sha256",pin(source),
+                    "--navigation-bin",navigation,"--navigation-sha256",pin(navigation),
+                    "--admission-bin",admission,"--admission-sha256",pin(admission),"--ttl-seconds","1"]
+            companion=source.with_name(source.name+".journal")
+            companion.write_bytes(b"")
+            detached=invoke(*review)
+            self.assertEqual((detached.returncode,detached.stdout),(2,b""))
+            self.assertEqual(set(folder.iterdir()),{source,companion})
+            companion.unlink()
+            prepared=invoke(*review)
+            self.assertEqual(prepared.returncode,0,prepared.stderr)
+            digest=hashlib.sha256(prepared.stdout).hexdigest()
+            plan=json.loads(prepared.stdout)
+            self.assertEqual(plan["navigation"]["source"],plan["admission"]["source"])
+            self.assertEqual(plan["navigation"]["population"],plan["admission"]["residents"])
+            self.assertFalse(plan["shared_live_state"])
+            self.assertEqual(set(folder.iterdir()),{source})
+            refused=invoke(*review,"--publish",cut,"--expect-review-sha256","1"*64)
+            self.assertEqual((refused.returncode,refused.stdout),(2,b""))
+            self.assertFalse(cut.exists())
+            committed=invoke(*review,"--publish",cut,"--expect-review-sha256",digest)
+            self.assertEqual(committed.returncode,0,committed.stderr)
+            committed_bytes=cut.read_bytes()
+            for component,tool in (("navigation",navigation),("admission",admission)):
+                recv=[sys.executable,SCRIPTS/"receive-neutral-world-cut.py",cut,"--bundle-sha256",pin(cut),
+                      "--expect-review-sha256",digest,"--component",component,"--native-bin",tool,
+                      "--native-sha256",pin(tool)]
+                inspect=invoke(*recv)
+                self.assertEqual(inspect.returncode,0,inspect.stderr)
+                inspected=json.loads(inspect.stdout)
+                self.assertTrue(inspected["typed_readback_verified"])
+                self.assertFalse(inspected["published"])
+                received=invoke(*recv,"--publish",output)
+                self.assertEqual(received.returncode,0,received.stderr)
+                self.assertEqual(pin(output),inspected["component_sha256"])
+                denied=invoke(*recv,"--publish",output)
+                self.assertEqual((denied.returncode,denied.stdout),(2,b""))
+                self.assertEqual(pin(output),inspected["component_sha256"])
+                output.unlink()
+            cut.write_bytes(committed_bytes[:-1]+bytes([committed_bytes[-1]^1]))
+            recv[recv.index("--bundle-sha256")+1]=pin(cut)
+            denied=invoke(*recv,"--publish",output)
+            self.assertEqual((denied.returncode,denied.stdout),(2,b""))
+            self.assertFalse(output.exists())
+            self.assertEqual(source.read_bytes(),raw)
+
+
 class NavigationProjection(unittest.TestCase):
     def test_early_stationary_projection_is_explicit_and_never_drops_ambiguous_columns(self):
         reader = runpy.run_path(str(SCRIPTS / "legacy-source-reader.py"))

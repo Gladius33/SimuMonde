@@ -805,3 +805,15 @@ la géométrie du fichier enregistré. Il ne crée ni sauvegarde, ni reçu, ni
 commande. Le contrôle final exige les mêmes octets d'état de navigation
 et d'ordonnanceur, sans comparer les reçus de commande. Il ne prouve ni
 l'origine de ces commandes ni la parité générale avec l'ancien World.
+
+The reviewed RNG overlay can also be advanced as a single immutable file with
+`scripts/continue-neutral-rng-cut.py`. Each generation commits one navigation
+step, one admission step, and one independently staged RNG draw. Inspect
+the plan first (no operator binaries are accepted), then repeat it with the
+plan pin, the three exact binaries, and a fresh destination. To advance
+again, pass both the original overlay and the prior successor with their
+separately obtained SHA-256 values. Up to 32 generations are supported.
+The RNG member is verified against a bounded reconstruction from genesis
+before each new draw. A failed stage leaves all input bytes unchanged and
+does not publish even a partial successor. This is a joint publication,
+not a shared simulation timestep or a full historical World restoration.

@@ -73,6 +73,59 @@ impl TimingPanel {
     }
 }
 
+use crate::{
+    Pulse440, SimulationError,
+    copd_support::{Plan, Study, WindowFailure},
+    copd_timing::{TimedRun, TimingContrast},
+};
+
+pub struct TimingPanelResult {
+    pub revision: String,
+    pub step_ms: u32,
+    pub contrasts: [Vec<TimingContrast>; 2],
+}
+
+impl TimingPanel {
+    fn execute(
+        &self,
+        mut run: impl FnMut(&Plan) -> Result<Study, WindowFailure>,
+    ) -> Result<TimingPanelResult, WindowFailure> {
+        let a = self.pairs[0].execute(&mut run)?;
+        let b = self.pairs[1].execute(&mut run)?;
+        Self::combine(a, b)
+    }
+
+    fn combine(a: TimedRun, b: TimedRun) -> Result<TimingPanelResult, WindowFailure> {
+        if a.revision != b.revision
+            || a.step_ms != b.step_ms
+            || a.contrasts.is_empty()
+            || a.contrasts.len() != b.contrasts.len()
+            || a.contrasts.iter().zip(&b.contrasts).any(|(x, y)| {
+                (x.preset, x.offset_ms, x.late_still_selected)
+                    != (y.preset, y.offset_ms, y.late_still_selected)
+            })
+        {
+            return Err(SimulationError::InvalidComparison.into());
+        }
+        Ok(TimingPanelResult {
+            revision: a.revision,
+            step_ms: a.step_ms,
+            contrasts: [a.contrasts, b.contrasts],
+        })
+    }
+}
+
+impl Pulse440 {
+    /// Run four separate native studies. Each retains its own reference
+    /// and initial state; contrasts are not returned if any arm fails.
+    pub fn run_fictional_withdrawal_timing_panel(
+        &self,
+        panel: &TimingPanel,
+    ) -> Result<TimingPanelResult, WindowFailure> {
+        panel.execute(|plan| self.run_copd_support_classified(plan))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,6 +149,32 @@ mod tests {
             PANEL.trim_end().to_owned(),
         ] {
             assert!(TimingPanel::parse(rejected.as_bytes()).is_err());
+        }
+    }
+    #[test]
+    fn timing_panel_keeps_contrasts_separate_and_rejects_mixed_native_runs() {
+        let make = |revision: &str, step_ms, offset_ms, contrast| TimedRun {
+            revision: revision.to_owned(),
+            step_ms,
+            contrasts: vec![TimingContrast {
+                preset: "symbolic",
+                offset_ms,
+                late_still_selected: true,
+                oxygen_fraction_late_minus_early: contrast,
+            }],
+        };
+        let res =
+            TimingPanel::combine(make("r", 20, 6000, 0.125), make("r", 20, 6000, 0.25)).unwrap();
+        assert_eq!(
+            res.contrasts.map(|r| r[0].oxygen_fraction_late_minus_early),
+            [0.125, 0.25]
+        );
+        for bad in [
+            make("other", 20, 6000, 0.25),
+            make("r", 40, 6000, 0.25),
+            make("r", 20, 6020, 0.25),
+        ] {
+            assert!(TimingPanel::combine(make("r", 20, 6000, 0.125), bad).is_err());
         }
     }
 }

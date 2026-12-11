@@ -1,9 +1,10 @@
 //! Read-only typed validation of a candidate supplied by the local operator.
 
 use super::{
-    EXACT_STEP_COMMAND, MAGIC, MAX_ELAPSED_MS, NavigationSession, NavigationSessionError,
-    NavigationSetup, NavigationSpeed, PAUSE_COMMAND, SAVE_COMMAND, SPEED_COMMAND, WEATHER_COMMAND,
-    decode, field, parse_reply, read_weather,
+    EXACT_STEP_COMMAND, HISTORICAL_EXACT_STEP_COMMAND, HISTORICAL_RATE_COMMAND, MAGIC,
+    MAX_ELAPSED_MS, NavigationSession, NavigationSessionError, NavigationSetup, NavigationSpeed,
+    PAUSE_COMMAND, SAVE_COMMAND, SPEED_COMMAND, WEATHER_COMMAND, decode, field, parse_reply,
+    read_weather,
 };
 use crate::road::ROAD_EDGES;
 use simumonde_core::command_checkpoint::{self, CommandCheckpoint, CommandSession};
@@ -149,6 +150,33 @@ pub(super) fn valid_receipts(
                     return false;
                 }
                 Some(reply.world_tick)
+            }
+            HISTORICAL_EXACT_STEP_COMMAND if zero_suffix(16) => {
+                let Ok(reply) = parse_reply(response) else {
+                    return false;
+                };
+                let expected =
+                    u64::from_le_bytes(args[..8].try_into().expect("fixed command digest"));
+                if NavigationSpeed::from_historical_bits(
+                    args[8..16].try_into().expect("fixed command digest"),
+                )
+                .is_none()
+                    || reply.ticks != 1
+                    || expected.checked_add(1) != Some(reply.world_tick)
+                {
+                    return false;
+                }
+                Some(reply.world_tick)
+            }
+            HISTORICAL_RATE_COMMAND
+                if zero_suffix(8)
+                    && NavigationSpeed::from_historical_bits(
+                        args[..8].try_into().expect("fixed command digest"),
+                    )
+                    .is_some()
+                    && response == &args[..8] =>
+            {
+                None
             }
             SPEED_COMMAND
                 if zero_suffix(1)

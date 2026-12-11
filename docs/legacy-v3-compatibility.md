@@ -828,3 +828,23 @@ file. This replays into temporary copies and does not advance or rewrite
 the delivered source. A valid but substituted member in another lane also
 blocks extraction. No integrated World, shared clock or power-loss
 durability is asserted.
+
+### Preserve an authored non-preset legacy playback rate
+
+The standalone historical navigation projection now preserves the exact
+finite binary64 playback factor in the original v3 reader's `0.25..=8`
+range. It no longer rounds or refuses a valid saved factor just because
+it is not a native preset. It does not clamp invalid input during
+migration. Existing preset state and receipt encodings are unchanged.
+Non-preset state and exact commands use distinct versioned encodings
+and cannot be opened by readers that do not know those encodings.
+The preset-only operator console has not changed.
+
+The recorded rate remains exact across reopen. A guarded navigation
+command bound to a different factor, even the neighbouring binary64
+value, does not step the simulation or consume a key. An already committed
+command is read back without a second advance. A true archived test
+loads a 25-resident save after 12 steps through the historical reader
+at factor 2.75 and matches two later displayed times with two native
+opens. This does not imply identical resident decisions, a common
+clock for independent components, or full World compatibility.

@@ -51,6 +51,9 @@ const WEATHER_COMMAND: &[u8; 8] = b"SMNWTH01";
 const SAVE_COMMAND: &[u8; 8] = b"SMNSAV01";
 const MAINTENANCE_STATE_MAGIC: &[u8; 8] = b"SMNSES05";
 const EXACT_STEP_COMMAND: &[u8; 8] = b"SMNEXA01";
+const HISTORICAL_RATE_STATE_MAGIC: &[u8; 8] = b"SMNSES06";
+const HISTORICAL_RATE_COMMAND: &[u8; 8] = b"SMNSPD02";
+const HISTORICAL_EXACT_STEP_COMMAND: &[u8; 8] = b"SMNEXA02";
 
 #[derive(Clone, Copy, Default)]
 struct NavigationControls {
@@ -59,17 +62,22 @@ struct NavigationControls {
     maintenance_restore: Option<u32>,
 }
 
-/// Native playback rates, including two bounded historical slow rates.
+/// A finite archived playback factor in the original bounded range,
+/// represented by its unchanged binary64 bits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HistoricalPlaybackFactor(u64);
+
+/// Native playback rate. Existing presets retain their persistent bytes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[repr(u8)]
 pub enum NavigationSpeed {
     #[default]
-    Normal = 1,
-    Double = 2,
-    Quadruple = 4,
-    Octuple = 8,
-    Quarter = 9,
-    Half = 10,
+    Normal,
+    Double,
+    Quadruple,
+    Octuple,
+    Quarter,
+    Half,
+    Historical(HistoricalPlaybackFactor),
 }
 
 impl NavigationSpeed {
@@ -88,7 +96,11 @@ impl NavigationSpeed {
         match self {
             Self::Quarter => 0.25,
             Self::Half => 0.5,
-            other => other as u8 as f64,
+            Self::Normal => 1.0,
+            Self::Double => 2.0,
+            Self::Quadruple => 4.0,
+            Self::Octuple => 8.0,
+            Self::Historical(HistoricalPlaybackFactor(bits)) => f64::from_bits(bits),
         }
     }
 
@@ -104,8 +116,26 @@ impl NavigationSpeed {
         }
     }
 
-    const fn wire_code(self) -> u8 {
-        self as u8
+    /// Read the actual binary64 value an older World could load, without
+    /// rounding it to a preset. Runtime preset APIs need not widen.
+    pub fn from_historical_factor(value: f64) -> Option<Self> {
+        Self::from_factor(value).or_else(|| {
+            (0.25..=8.0)
+                .contains(&value)
+                .then(|| Self::Historical(HistoricalPlaybackFactor(value.to_bits())))
+        })
+    }
+
+    const fn wire_code(self) -> Option<u8> {
+        Some(match self {
+            Self::Normal => 1,
+            Self::Double => 2,
+            Self::Quadruple => 4,
+            Self::Octuple => 8,
+            Self::Quarter => 9,
+            Self::Half => 10,
+            Self::Historical(_) => return None,
+        })
     }
 
     fn from_wire_code(value: u8) -> Option<Self> {
@@ -113,6 +143,18 @@ impl NavigationSpeed {
             9 => Some(Self::Quarter),
             10 => Some(Self::Half),
             _ => Self::from_multiplier(value),
+        }
+    }
+
+    fn from_historical_bits(raw: [u8; 8]) -> Option<Self> {
+        Self::from_historical_factor(f64::from_le_bytes(raw))
+            .filter(|value| matches!(value, Self::Historical(_)))
+    }
+
+    fn from_receipt_bytes(raw: &[u8]) -> Option<Self> {
+        match raw {
+            [value] => Self::from_wire_code(*value),
+            _ => Self::from_historical_bits(raw.try_into().ok()?),
         }
     }
 }
@@ -750,21 +792,25 @@ impl NavigationSession {
         key: &str,
         new_speed: NavigationSpeed,
     ) -> Result<CommandOutcome<NavigationSpeed>, AdvanceError> {
-        let multiplier = new_speed.wire_code();
         let mut digest = [0; 32];
-        digest[..8].copy_from_slice(SPEED_COMMAND);
-        digest[8] = multiplier;
+        let response = if let Some(code) = new_speed.wire_code() {
+            digest[..8].copy_from_slice(SPEED_COMMAND);
+            digest[8] = code;
+            vec![code]
+        } else {
+            digest[..8].copy_from_slice(HISTORICAL_RATE_COMMAND);
+            let bits = new_speed.multiplier().to_le_bytes();
+            digest[8..16].copy_from_slice(&bits);
+            bits.to_vec()
+        };
         let result = self.session.submit_cooperative(key, digest, |bytes| {
             let (world, counters, mut controls) = decode(&self.setup, bytes)?;
             controls.speed = new_speed;
             *bytes = encode(&self.setup, &world, counters, controls)?;
-            Ok(vec![multiplier])
+            Ok(response)
         })?;
         fn read(bytes: &[u8]) -> Result<NavigationSpeed, AdvanceError> {
-            let [value] = bytes else {
-                return Err(CommandError::Apply(NavigationSessionError::InvalidState));
-            };
-            NavigationSpeed::from_wire_code(*value)
+            NavigationSpeed::from_receipt_bytes(bytes)
                 .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))
         }
         match result {
@@ -844,9 +890,14 @@ fn elapsed_advance_digest(elapsed_ms: u16) -> Result<[u8; 32], AdvanceError> {
 
 fn exact_step_digest(tick: u64, speed: NavigationSpeed) -> [u8; 32] {
     let mut digest = [0; 32];
-    digest[..8].copy_from_slice(EXACT_STEP_COMMAND);
     digest[8..16].copy_from_slice(&tick.to_le_bytes());
-    digest[16] = speed.wire_code();
+    if let Some(code) = speed.wire_code() {
+        digest[..8].copy_from_slice(EXACT_STEP_COMMAND);
+        digest[16] = code;
+    } else {
+        digest[..8].copy_from_slice(HISTORICAL_EXACT_STEP_COMMAND);
+        digest[16..24].copy_from_slice(&speed.multiplier().to_le_bytes());
+    }
     digest
 }
 
@@ -910,7 +961,7 @@ fn encode(
     let state = world
         .navigation_state_bytes()
         .map_err(NavigationSessionError::Navigation)?;
-    let multiplier = [controls.speed.wire_code()];
+    let multiplier = [controls.speed.wire_code().unwrap_or(0)];
     let weather = world.weather();
     let weather_controls = [
         multiplier[0],
@@ -918,7 +969,14 @@ fn encode(
         weather_code(weather),
     ];
     let mut maintenance_controls = [0; 7];
-    let (magic, rate): (&[u8; 8], &[u8]) = if let Some(restore) = controls.maintenance_restore {
+    let mut historical_controls = [0; 14];
+    let (magic, rate): (&[u8; 8], &[u8]) = if controls.speed.wire_code().is_none() {
+        historical_controls[..8].copy_from_slice(&controls.speed.multiplier().to_le_bytes());
+        historical_controls[8..10].copy_from_slice(&weather_controls[1..3]);
+        historical_controls[10..]
+            .copy_from_slice(&controls.maintenance_restore.unwrap_or(0).to_le_bytes());
+        (HISTORICAL_RATE_STATE_MAGIC, &historical_controls)
+    } else if let Some(restore) = controls.maintenance_restore {
         maintenance_controls[..3].copy_from_slice(&weather_controls);
         maintenance_controls[3..].copy_from_slice(&restore.to_le_bytes());
         (MAINTENANCE_STATE_MAGIC, &maintenance_controls)
@@ -952,6 +1010,7 @@ fn historical_candidate_setup(
     layout: HistoricalLayout,
 ) -> Result<NavigationSetup, NavigationSessionError> {
     let variants = [
+        (HISTORICAL_RATE_STATE_MAGIC, 14),
         (MAINTENANCE_STATE_MAGIC, 7),
         (WEATHER_STATE_MAGIC, 3),
         (PAUSED_STATE_MAGIC, 1),
@@ -987,7 +1046,22 @@ fn decode(
     bytes: &[u8],
 ) -> Result<(MobilityWorld, Counters, NavigationControls), NavigationSessionError> {
     let (mut bytes, speed, paused, weather, maintenance_restore) =
-        if let Some(mut payload) = bytes.strip_prefix(MAINTENANCE_STATE_MAGIC) {
+        if let Some(mut payload) = bytes.strip_prefix(HISTORICAL_RATE_STATE_MAGIC) {
+            let speed = NavigationSpeed::from_historical_bits(field(&mut payload)?)
+                .ok_or(NavigationSessionError::InvalidState)?;
+            let [paused, weather] = field(&mut payload)?;
+            let restore = u32::from_le_bytes(field(&mut payload)?);
+            if paused > 1 {
+                return Err(NavigationSessionError::InvalidState);
+            }
+            (
+                payload,
+                speed,
+                paused != 0,
+                read_weather(weather)?,
+                (restore != 0).then_some(restore),
+            )
+        } else if let Some(mut payload) = bytes.strip_prefix(MAINTENANCE_STATE_MAGIC) {
             let [rate, paused, weather] = field(&mut payload)?;
             let restore = u32::from_le_bytes(field(&mut payload)?);
             let speed = NavigationSpeed::from_wire_code(rate)

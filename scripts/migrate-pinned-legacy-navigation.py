@@ -84,7 +84,7 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
     paused = parsed.get("paused", False)
     speed = parsed.get("speed", 1)
     weather = parsed.get("weather", "clair")
-    if (type(paused) is not bool or type(speed) not in (int, float) or speed not in (0.25, 0.5, 1, 2, 4, 8)
+    if (type(paused) is not bool or type(speed) not in (int, float) or not 0.25 <= speed <= 8
             or weather not in ("clair", "nuageux", "pluie")):
         raise ValueError("unsupported explicit historical controls")
     ox, oy = [decimal(precise(parsed[k], 0, max_axis)) for k, max_axis in (("playerX", 2400), ("playerY", 1600))]

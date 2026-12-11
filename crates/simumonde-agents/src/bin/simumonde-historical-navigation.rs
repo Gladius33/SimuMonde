@@ -734,7 +734,7 @@ fn parse(input: impl Read) -> Result<ProjectedCut, String> {
     let time = next(&mut header)?;
     let tick = next(&mut header)?;
     let paused = flag(&mut header)?;
-    let speed = NavigationSpeed::from_factor(next(&mut header)?)
+    let speed = NavigationSpeed::from_historical_factor(next(&mut header)?)
         .ok_or("unsupported saved navigation speed")?;
     let weather = next(&mut header)?;
     let observer = [next(&mut header)?, next(&mut header)?];

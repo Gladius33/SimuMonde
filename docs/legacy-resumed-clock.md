@@ -105,5 +105,7 @@ The original East geometry can be selected explicitly with
 cut binds the separate East admission slot to native navigation and can
 carry a separate RNG seed. No account balances, trading or other
 business rules are imported. The receiver verifies the declared geometry
-when reopening components. The base-only joint continuation scheduler
-still refuses East; this is a reviewed import and independent reopen.
+when reopening components. Joint continuation and verified recipient
+replay retain the East identity, its separate admission slot and the
+reviewed input mode. Re-pinning a successor cannot substitute it for
+another region in the exact replay. The native clocks remain independent.

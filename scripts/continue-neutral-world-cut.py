@@ -35,9 +35,10 @@ def member_receipts(bodies):
     return {k: {"size_bytes": len(bodies[k]), "sha256": sha(bodies[k])} for k in KINDS}
 
 
-def next_plan(parent, origin, generation, bodies, operators, shared=False):
+def next_plan(parent, origin, generation, bodies, operators, shared=False, layout=TOOLS["LAYOUT"]):
     """Describe the exact intended input, without loading a native runner."""
-    require(type(generation) is int and 0 <= generation < 65535)
+    require(type(generation) is int and 0 <= generation < 65535 and layout in TOOLS["PROFILES"])
+    regional = {"regional_layout": layout} if layout != TOOLS["LAYOUT"] else {}
     return {
         "schema": PLAN,
         "parent_sha256": parent,
@@ -48,6 +49,7 @@ def next_plan(parent, origin, generation, bodies, operators, shared=False):
         "elapsed_input_ms_per_operator": SHARED_ELAPSED if shared else ELAPSED,
         "shared_live_state": False,
         "world_state_migrated": False,
+        **regional,
     }
 
 
@@ -55,7 +57,7 @@ def initial(args, raw, operators):
     review, bodies = RECEIVE["decode"](raw, args.parent_sha256, args.original_review_sha256)
     require(all(operators[k] == review[k]["native_sha256"] for k in KINDS))
     return next_plan(args.parent_sha256, args.original_review_sha256, 0, bodies, operators,
-                     getattr(args, "same_elapsed", False)), bodies
+                     getattr(args, "same_elapsed", False), review.get("layout", TOOLS["LAYOUT"])), bodies
 
 
 def checked(result):
@@ -63,28 +65,28 @@ def checked(result):
     return result.stdout
 
 
-def nav_status(raw):
+def nav_status(raw, geometry):
     lines = raw.decode("ascii").splitlines()
-    require(len(lines) > 2 and lines[0] == "scope\tlegacy-base-navigation-cut")
+    require(len(lines) > 2 and lines[0] == f"scope\tlegacy-{geometry}-navigation-cut")
     row = lines[1].split("\t")
-    require(len(row) == 11 and row[:2] == ["cut", "base"] and row[6] == "0")
+    require(len(row) == 11 and row[:2] == ["cut", geometry] and row[6] == "0")
     count, tick = int(row[2]), int(row[5])
     require(0 < count <= 1024 and 0 <= tick < (1 << 53))
     return count, row[3], tick
 
 
-def stage_navigation(run, root, body, key):
+def stage_navigation(run, root, body, key, geometry):
     path = root / "navigation.seed"
     path.write_bytes(body)
-    old = nav_status(checked(run("status", path)))
+    old = nav_status(checked(run("status", path)), geometry)
     require(read_bounded(path, TOOLS["MAX_PART"]) == body)
     receipt, rest = checked(run("advance", path, key, str(ELAPSED["navigation"]))).split(b"\n", 1)
-    target = nav_status(rest)
+    target = nav_status(rest, geometry)
     require(target == (*old[:2], old[2] + 1)
             and receipt == f"receipt\tapplied\t{target[2]}\t1".encode("ascii"))
     published = read_bounded(path, TOOLS["MAX_PART"])
     require(published != body and checked(run("status", path)) == rest)
-    inspected = json.loads(checked(run("receipt-check", "base", path, key, str(ELAPSED["navigation"]))))
+    inspected = json.loads(checked(run("receipt-check", geometry, path, key, str(ELAPSED["navigation"]))))
     require(inspected == {"scope": "historical-navigation-advance-receipt-v2",
                           "outcome": "matched", "world_tick": target[2], "ticks": 1}
             and read_bounded(path, TOOLS["MAX_PART"]) == published)
@@ -104,12 +106,13 @@ def inspect_admission_clock(run, bundle, path, revision, tick, debt):
     require(len(fields) == 5 and fields[:4] == ["clock", str(revision), str(tick), str(debt)])
 
 
-def stage_admission(run, root, body, key, generation=None):
+def stage_admission(run, root, body, key, expected_places, generation=None):
     path, destination = root / "admission.bundle", root / "admission.next"
     path.write_bytes(body)
     old = json.loads(checked(run("bundle-catalogue-json", path)))
     require(old["schema"] == "simumonde-neutral-clocked-place-catalogue-json-v1"
-            and len(old["places"]) == 6 and type(old["revision"]) is int and type(old["ticks"]) is int
+            and [r["id"] for r in old["places"]] == expected_places
+            and type(old["revision"]) is int and type(old["ticks"]) is int
             and min(old["revision"], old["ticks"]) >= 0)
     debt = {}
     batch = 1
@@ -138,7 +141,8 @@ def stage_admission(run, root, body, key, generation=None):
     target = json.loads(checked(run("bundle-catalogue-json", destination)))
     require(target == forecast["catalogue"] and target["schema"] == old["schema"]
             and target["revision"] == counters["receipt_revision"]
-            and target["ticks"] == counters["receipt_ticks"] and len(target["places"]) == 6
+            and target["ticks"] == counters["receipt_ticks"]
+            and [r["id"] for r in target["places"]] == expected_places
             and read_bounded(path, TOOLS["MAX_PART"]) == body
             and read_bounded(destination, TOOLS["MAX_PART"]) == published and published != body)
     if generation is not None:
@@ -153,12 +157,15 @@ def stage(args, plan, bodies):
     elapsed = plan["elapsed_input_ms_per_operator"]
     require(elapsed in (ELAPSED, SHARED_ELAPSED))
     generation = plan["generation"] if elapsed == SHARED_ELAPSED else None
+    profile, _, places = TOOLS["PROFILES"][plan.get("regional_layout", TOOLS["LAYOUT"])]
+    geometry = profile.split("-")[1]
+    expected_places = sorted((*places, "park"))
     out, evidence = {}, {}
     with tempfile.TemporaryDirectory(prefix="simumonde-neutral-step-") as work, \
             NATIVE["verified_linux_runner"](args.navigation_bin, plan["operators"]["navigation"]) as nav, \
             NATIVE["verified_linux_runner"](args.admission_bin, plan["operators"]["admission"]) as adm:
-        out["navigation"], evidence["navigation"] = stage_navigation(nav, Path(work), bodies["navigation"], key)
-        out["admission"], evidence["admission"] = stage_admission(adm, Path(work), bodies["admission"], key, generation)
+        out["navigation"], evidence["navigation"] = stage_navigation(nav, Path(work), bodies["navigation"], key, geometry)
+        out["admission"], evidence["admission"] = stage_admission(adm, Path(work), bodies["admission"], key, expected_places, generation)
     return out, evidence
 
 
@@ -184,7 +191,9 @@ def decode_successor(raw, origin, operators):
     plan = header["plan"]
     require(type(plan["generation"]) is int and 1 <= plan["generation"] <= 65535
             and READER["digest"](plan["parent_sha256"]))
-    plan_keys = set(next_plan(plan["parent_sha256"], origin, 0, bodies, operators))
+    layout = plan.get("regional_layout", TOOLS["LAYOUT"])
+    require("regional_layout" not in plan or layout == TOOLS["EAST_LAYOUT"])
+    plan_keys = set(next_plan(plan["parent_sha256"], origin, 0, bodies, operators, layout=layout))
     require(set(plan) == plan_keys and plan["original_review_sha256"] == origin
             and plan["operators"] == operators and plan["schema"] == PLAN
             and plan["world_state_migrated"] is False and plan["shared_live_state"] is False
@@ -232,7 +241,7 @@ def load_parent(args):
     elapsed = SHARED_ELAPSED if args.same_elapsed else ELAPSED
     require(plan["elapsed_input_ms_per_operator"] == elapsed)
     return (next_plan(args.parent_sha256, args.original_review_sha256, plan["generation"], bodies,
-                      operators, args.same_elapsed), bodies, prior)
+                      operators, args.same_elapsed, plan.get("regional_layout", TOOLS["LAYOUT"])), bodies, prior)
 
 
 def main():

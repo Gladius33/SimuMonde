@@ -39,20 +39,21 @@ def reviewed_inputs(args, work):
     base = read(args.cut, TOOLS["MAX_BUNDLE"])
     exact_pin(base, args.cut_sha256)
     require(SOURCE["digest"](args.scenario_sha256)
-            and SOURCE["digest"](args.cut_review_sha256)
-            and SOURCE["digest"](args.source_sha256))
+            and SOURCE["digest"](args.cut_review_sha256))
     prior_review, _ = RECEIVER["decode"](base, args.cut_sha256, args.cut_review_sha256)
-    require(prior_review["source_sha256"] == args.source_sha256)
     step_plan = work / "one-draw.plan"
     step_plan.write_bytes(PLAN)
-    seed, _ = SEED["prepared"](args.source, base_pin=args.source_sha256,
-                               journal=None, pins=None, plan=step_plan, plan_pin=sha(PLAN), tick=STEP_MS)
+    options = TOOLS["source_options"](args)
+    options["pins"] = options.pop("capture_pins")
+    seed, _ = SEED["prepared"](args.source, **options, plan=step_plan,
+                               plan_pin=sha(PLAN), tick=STEP_MS)
     projection = seed["projection"]
     require(projection["source"] == prior_review["navigation"]["source"]
             == prior_review["admission"]["source"]
+            and projection["source"]["sha256"]["materialized"] == prior_review["source_sha256"]
             and projection["legacy_version"] == 3)
     report = {"schema": REVIEW, "cut_sha256": args.cut_sha256,
-              "cut_review_sha256": args.cut_review_sha256, "source_sha256": args.source_sha256,
+              "cut_review_sha256": args.cut_review_sha256, "source_sha256": prior_review["source_sha256"],
               "scenario_sha256": args.scenario_sha256, "plan_sha256": sha(PLAN), "step_input_ms": STEP_MS,
               "seed_plan": seed, "scope": "independent-rng-continuation-only", "world_state_migrated": False,
               "shared_live_state": False}
@@ -155,7 +156,8 @@ def main():
         p = sub.add_parser(name)
         p.add_argument("source", type=Path)
         p.add_argument("cut", type=Path)
-        for option in ("source-sha256", "cut-sha256", "cut-review-sha256", "scenario-sha256"):
+        TOOLS["add_source_options"](p)
+        for option in ("cut-sha256", "cut-review-sha256", "scenario-sha256"):
             p.add_argument("--" + option, required=True)
         if name == "publish":
             p.add_argument("--scenario-bin", required=True, type=Path)

@@ -3,6 +3,7 @@
 import argparse
 from decimal import Decimal
 import hashlib
+import hmac
 import importlib.util
 import json
 from pathlib import Path
@@ -23,6 +24,10 @@ COMPARISON_SCHEMA="simumonde-fictional-conditioned-comparison-json-v1"
 CONDITIONED_PANEL_SCHEMA="simumonde-fictional-conditioned-panel-json-v1"
 COMPARISON_WIRE="simumonde-synthetic-conditioned-comparison-v1"
 TIMING_SCHEMA="simumonde-fictional-copd-timing-pair-json-v1"
+BATCH_SCHEMA="simumonde-fictional-experiment-batch-json-v1"
+BATCH_MANIFEST="simumonde-fictional-experiment-batch-compilation-v1"
+BATCH_PLAN="simumonde-fictional-experiment-batch-plan-v1"
+BATCH_INSTALLATION=("revision","kit_sha256","runtime_sha256","program_sha256")
 TIMING_WIRE="simumonde-fictional-copd-timing-pair-v1"
 TIMING_POLICY="paired-fictional-withdrawal-timing-not-clinical"
 
@@ -269,6 +274,52 @@ def compile_request(raw):
     return ("\n".join(lines)+"\n").encode("ascii")
 
 
+def batch_jobs(raw):
+    """Compile independent fictional cases, each retaining its exact input."""
+    require(type(raw) is bytes and 0<len(raw)<=LIMIT and raw.isascii(),
+            "expected one bounded ASCII batch")
+    batch=json.loads(raw,object_pairs_hook=unique,parse_constant=nonstandard_number)
+    require(type(batch) is dict and set(batch)=={"schema","engine","cases"}
+            and batch["schema"]==BATCH_SCHEMA and batch["engine"] in ENGINES,
+            "unsupported fictional batch schema or provider")
+    cases=batch["cases"]
+    require(type(cases) is list and 2<=len(cases)<=4,"expected two to four independent cases")
+    seen=set()
+    jobs=[]
+    for case in cases:
+        require(type(case) is dict and set(case)=={"label","experiment"},"invalid labelled case")
+        label=case["label"]
+        doc=case["experiment"]
+        require(type(label) is str and PANEL_LABEL.fullmatch(label) and label not in {j[0] for j in jobs},
+                "invalid or duplicate batch label")
+        require(type(doc) is dict and doc.get("schema")==SCHEMA and doc.get("engine")==batch["engine"],
+                "each case must select the exact batch provider and the experiment schema")
+        body=canonical_batch(doc)
+        compiled=compile_request(body)
+        fields=doc["profile"]
+        semantic=(doc["model"],fields["sex_model"],*(Decimal(fields[k]) for k in PROFILE[1:]),
+                  tuple((k,Decimal(v)) for k,v in sorted(doc["parameters"].items())),
+                  tuple(sorted(doc.get("observe",[]))),doc.get("posture"),tuple(doc["sample_ms"]))
+        require(semantic not in seen,"duplicate effective fictional case")
+        seen.add(semantic)
+        jobs.append((label,body,compiled,doc["model"]))
+    return batch["engine"],jobs
+
+
+def canonical_batch(value):
+    return (json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False)
+            +"\n").encode("ascii")
+
+
+def compile_batch(raw):
+    engine,jobs=batch_jobs(raw)
+    return canonical_batch({"schema":BATCH_MANIFEST,"document_sha256":digest(raw),"engine":engine,
+                            "cases":[{"label":label,"model":model,"input_sha256":digest(body),
+                                      "request_sha256":digest(request)}
+                                     for label,body,request,model in jobs],
+                            "native_executed":False,"clinical_validation":False})
+
+
 def describe_contract(raw, requested=None):
     require(type(raw) is bytes and 0<len(raw)<=32768 and raw.isascii() and raw.endswith(b"\n"),
             "invalid bounded provider declaration")
@@ -409,6 +460,10 @@ def inspect_args(args):
     chosen=[getattr(args,key) is not None for key in OPERATORS]
     has_kit=(args.kit is not None,args.kit_sha256 is not None,args.expect_revision is not None)
     workers=getattr(args,"panel_workers",None)
+    batch_pin=getattr(args,"expect_batch_plan_sha256",None)
+    require((args.action=="run-batch")== (batch_pin is not None)
+            and (batch_pin is None or DIGEST.fullmatch(batch_pin)),
+            "run-batch requires an exact reviewed preflight SHA-256")
     require(workers is None or (type(workers) is int and workers in (2,4) and args.action=="run"),
             "panel workers require explicit run")
     if args.action in ("describe","describe-schemas"):
@@ -420,12 +475,12 @@ def inspect_args(args):
         return
     require(getattr(args,"model",None) is None and args.document is not None,
             "a document is required; model filter is only for describe")
-    if args.action=="compile":
+    if args.action in ("compile","compile-batch"):
         require(not any(chosen) and not any(has_kit),"compile accepts no execution or kit arguments")
     else:
         require(all(has_kit) and args.document_sha256 is not None,
                 "check or run requires exact kit and document digests")
-        require(any(chosen)==(args.action in ("run","run-conditioned-panel")),
+        require(any(chosen)==(args.action in ("run","run-conditioned-panel","run-batch")),
                 "check cannot accept native inputs; run needs an explicit provider setup")
 
 
@@ -539,6 +594,77 @@ def dispatch(args,raw,compiled):
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 
 
+def route_batch_case(args, job, execute):
+    label,body,compiled,model=job
+    provider={key:getattr(args,key) if execute else None for key in OPERATORS}
+    inner=SimpleNamespace(action="run" if execute else "check",kit=args.kit,
+        kit_sha256=args.kit_sha256,expect_revision=args.expect_revision,panel_workers=None,**provider)
+    article=json.loads(dispatch(inner,body,compiled))
+    receipt=article["receipt"]
+    output=receipt["rendered_output"]
+    require(type(output) is str and output.isascii() and output.endswith("\n")
+            and 0<len(output)<=32768 and digest(output.encode("ascii"))==receipt["output_sha256"],
+            "batch receipt does not match the recorded output")
+    header=output.split("\n",1)[0].split("\t")
+    require(len(header)==5 and header[0]=="simumonde-fictional-study-route-v1"
+            and header[1]==receipt["selected_engine"] and header[4]=="no-fallback-no-coupling"
+            and header[3]==("native-result" if execute else "contract-only-not-executed"),
+            "unexpected batch route contract")
+    require(receipt["revision"]==args.expect_revision and receipt["kit_sha256"]==args.kit_sha256
+            and all(type(receipt[k]) is str and DIGEST.fullmatch(receipt[k]) for k in BATCH_INSTALLATION[1:])
+            and (receipt["provider_identity"] is not None if execute else receipt["provider_identity"] is None),
+            "batch receipt did not match the pinned installed runtime")
+    return {"label":label,"model":model,"route":header[2],"input_sha256":digest(body),
+            "request_sha256":digest(compiled),"receipt":receipt}
+
+
+def preflight_batch(args, raw, *, compiled=None):
+    engine,jobs=batch_jobs(raw) if compiled is None else compiled
+    cases=[route_batch_case(args,job,False) for job in jobs]
+    install={k:cases[0]["receipt"][k] for k in BATCH_INSTALLATION}
+    require(all(row["receipt"]["selected_engine"]==engine
+                and all(row["receipt"][k]==install[k] for k in BATCH_INSTALLATION) for row in cases),
+            "batch preflight must use one exact installed runtime and provider")
+    return {"schema":BATCH_PLAN,"document_sha256":digest(raw),"engine":engine,
+            "installation":install,"native_executed":False,"state_coupling":False,
+            "clinical_validation":False,"delivery_authorized":False,
+            "cases":[{k:row[k] for k in ("label","model","route","input_sha256","request_sha256")} |
+                     {"preflight_output_sha256": row["receipt"]["output_sha256"]} for row in cases]}
+
+
+def execute_batch(args, raw):
+    compiled=batch_jobs(raw)
+    plan=preflight_batch(args,raw,compiled=compiled)
+    approved=digest(canonical_batch(plan))
+    require(DIGEST.fullmatch(args.expect_batch_plan_sha256)
+            and hmac.compare_digest(approved,args.expect_batch_plan_sha256),
+            "batch no longer matches the reviewed installed preflight")
+    completed=[]
+    identity=None
+    for job,expected in zip(compiled[1],plan["cases"],strict=True):
+        # Each router call executes in an independent working directory with
+        # its own provider instance. No branch lends a state to another.
+        res=route_batch_case(args,job,True)
+        receipt=res["receipt"]
+        require(all(res[k]==expected[k] for k in ("label","model","route","input_sha256","request_sha256"))
+                and receipt["selected_engine"]==plan["engine"]
+                and all(receipt[k]==plan["installation"][k] for k in BATCH_INSTALLATION),
+                "batch route or installed runtime changed after preflight")
+        if identity is None:
+            identity=receipt["provider_identity"]
+        require(type(identity) is dict and identity==receipt["provider_identity"],
+                "batch used different native provider identities")
+        completed.append(res)
+    # No result is published until all receipts agree. This does not undo
+    # already completed isolated computations if a later case fails.
+    return canonical_batch({"schema":"simumonde-fictional-experiment-batch-result-v1",
+                            "review_sha256":approved,"document_sha256":plan["document_sha256"],
+                            "installation":plan["installation"],"engine":plan["engine"],
+                            "cases":completed,"native_executed":True,
+                            "state_coupling":False,"clinical_validation":False,
+                            "delivery_authorized":False})
+
+
 def dispatch_conditioned_panel(args,raw):
     from concurrent.futures import ThreadPoolExecutor
 
@@ -602,13 +728,14 @@ def describe_installed(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","describe-schemas","compile","check","run",
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check-batch","run-batch","check","run",
                                          "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
     parser.add_argument("--panel-workers",type=int,choices=(2,4),
                         help="opt in to isolated workers for an explicitly run fictional Pulse panel")
     parser.add_argument("--document-sha256")
+    parser.add_argument("--expect-batch-plan-sha256")
     parser.add_argument("--kit",type=Path)
     parser.add_argument("--kit-sha256")
     parser.add_argument("--expect-revision")
@@ -620,6 +747,12 @@ def main():
     try:
         if args.action in ("describe","describe-schemas"):
             result=describe_installed(args)
+        elif args.action=="compile-batch":
+            result=compile_batch(read_authored(args))
+        elif args.action=="check-batch":
+            result=canonical_batch(preflight_batch(args,read_authored(args)))
+        elif args.action=="run-batch":
+            result=execute_batch(args,read_authored(args))
         elif args.action in ("check-conditioned-panel","run-conditioned-panel"):
             result=dispatch_conditioned_panel(args,read_authored(args))
         else:

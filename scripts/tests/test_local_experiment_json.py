@@ -394,3 +394,109 @@ class FictionalTimingJson(unittest.TestCase):
                     good.rsplit("\n",2)[0]+"\n"):
             with self.subTest(bad=bad[-200:]),self.assertRaises(ValueError):
                 check(bad)
+
+
+def batch_document():
+    a=scenario()
+    b=deepcopy(a)
+    b["profile"]["age_years"]="52"
+    return {"schema":client.BATCH_SCHEMA,"engine":a["engine"],"cases":[
+        {"label":"juniper","experiment":a},{"label":"sage","experiment":b},
+    ]}
+
+
+class FictionalBatch(unittest.TestCase):
+    def test_batch_compiles_independent_profiles_and_binds_each_request(self):
+        doc=batch_document()
+        engine,rows=client.batch_jobs(raw(doc))
+        self.assertEqual(engine,"pulse-4.4.0")
+        manifest=json.loads(client.compile_batch(raw(doc)))
+        self.assertEqual([x["label"] for x in manifest["cases"]],["juniper","sage"])
+        self.assertFalse(manifest["native_executed"])
+        for row,(_,body,wire,_) in zip(manifest["cases"],rows,strict=True):
+            self.assertEqual(row["request_sha256"],client.digest(wire))
+            self.assertEqual(row["input_sha256"],client.digest(body))
+        self.assertNotEqual(*[row["request_sha256"] for row in manifest["cases"]])
+
+    def test_batch_preflight_binds_all_cases_to_one_installed_runtime(self):
+        args=SimpleNamespace(kit=Path("fixture"),kit_sha256="b"*64,expect_revision="a"*40)
+        doc=batch_document()
+        calls=[]
+        def fixture_dispatch(inner,body,wire):
+            calls.append(inner.action)
+            output="simumonde-fictional-study-route-v1\tpulse-4.4.0\tprobe\tcontract-only-not-executed\tno-fallback-no-coupling\n"
+            receipt=dict(revision=inner.expect_revision,kit_sha256=inner.kit_sha256,
+                         runtime_sha256="c"*64,program_sha256="d"*64,
+                         rendered_output=output,output_sha256=client.digest(output.encode()),
+                         selected_engine="pulse-4.4.0",provider_identity=None)
+            if args.kit==Path("wrong") and len(calls)%2==0:
+                receipt["program_sha256"]="e"*64
+            return client.canonical_batch({"receipt":receipt})
+        with patch.object(client,"dispatch",side_effect=fixture_dispatch):
+            plan=client.preflight_batch(args,raw(doc))
+            self.assertEqual(calls,["check","check"])
+            self.assertFalse(plan["native_executed"])
+            self.assertEqual(plan["installation"]["program_sha256"],"d"*64)
+            self.assertEqual(len(plan["cases"]),2)
+            args.kit=Path("wrong")
+            with self.assertRaisesRegex(ValueError,"one exact installed runtime"):
+                client.preflight_batch(args,raw(doc))
+
+    def test_batch_launches_only_after_the_complete_exact_preflight(self):
+        args=SimpleNamespace(kit=Path("fixture"),kit_sha256="b"*64,expect_revision="a"*40,
+                             expect_batch_plan_sha256="0"*64)
+        args.__dict__.update({k:None for k in client.OPERATORS})
+        authored=raw(batch_document())
+        calls=[]
+        altered=False
+        invalid_second=False
+        def fake(inner,body,wire):
+            calls.append(inner.action)
+            profile=json.loads(body)["profile"]["age_years"]
+            if invalid_second and profile=="52" and inner.action=="check":
+                raise ValueError("second route not supported")
+            native=inner.action=="run"
+            phase="native-result" if native else "contract-only-not-executed"
+            output=f"simumonde-fictional-study-route-v1\tpulse-4.4.0\tprobe\t{phase}\tno-fallback-no-coupling\n"
+            receipt=dict(revision=inner.expect_revision,kit_sha256=inner.kit_sha256,
+                         runtime_sha256="c"*64,program_sha256="d"*64,
+                         rendered_output=output,output_sha256=client.digest(output.encode()),
+                         selected_engine="pulse-4.4.0",
+                         provider_identity={"entrypoint":"other" if altered and profile=="52" else "one"}
+                             if native else None)
+            return client.canonical_batch({"receipt":receipt})
+        with patch.object(client,"dispatch",side_effect=fake):
+            with self.assertRaisesRegex(ValueError,"reviewed installed preflight"):
+                client.execute_batch(args,authored)
+            self.assertEqual(calls,["check","check"])
+            calls.clear()
+            args.expect_batch_plan_sha256=client.digest(client.canonical_batch(client.preflight_batch(args,authored)))
+            calls.clear()
+            invalid_second=True
+            with self.assertRaisesRegex(ValueError,"second route not supported"):
+                client.execute_batch(args,authored)
+            self.assertEqual(calls,["check","check"])
+            calls.clear()
+            invalid_second=False
+            result=json.loads(client.execute_batch(args,authored))
+            self.assertEqual(calls,["check","check","run","run"])
+            self.assertTrue(result["native_executed"])
+            self.assertFalse(result["clinical_validation"])
+            calls.clear()
+            altered=True
+            with self.assertRaisesRegex(ValueError,"different native provider identities"):
+                client.execute_batch(args,authored)
+            self.assertEqual(calls,["check","check","run","run"])
+
+    def test_batch_refuses_mixed_providers_and_duplicate_effective_cases(self):
+        mutations=(
+            lambda doc:doc["cases"][1]["experiment"].update(engine="biogears-8.2.0"),
+            lambda doc:doc["cases"][1]["experiment"]["profile"].update(age_years="43.0"),
+            lambda doc:doc["cases"][1]["experiment"].update(patient_name="not accepted"),
+            lambda doc:doc["cases"][1].update(label=doc["cases"][0]["label"]),
+        )
+        for alter in mutations:
+            doc=batch_document()
+            alter(doc)
+            with self.assertRaises((ValueError,TypeError)):
+                client.batch_jobs(raw(doc))

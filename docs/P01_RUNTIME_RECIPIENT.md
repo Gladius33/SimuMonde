@@ -713,3 +713,24 @@ Cette vérification ne confère ni approbation de publication ni qualification m
 
 Conserver les octets Git de l’installateur local (fins de ligne LF), y compris
 sous Windows. Le récepteur n’accepte pas une copie convertie en CRLF.
+
+### Lots de cas fictifs avec un fournisseur explicite
+
+Le client local `scripts/local-experiment-json.py` accepte un document
+`simumonde-fictional-experiment-batch-json-v1` avec un seul `engine`
+et deux à quatre entrées `cases`. Chaque entrée contient un `label`
+distinct et un `experiment` au format fictif ordinaire. Les cas distincts
+peuvent avoir des profils ou des paramètres différents ; ils ne partagent
+jamais d'état de simulation.
+
+`compile-batch` retourne les empreintes des requêtes. `check-batch`
+vérifie chaque route auprès du même kit épinglé, sans charger de
+fournisseur. `run-batch` prend les mêmes arguments, une configuration
+native explicite et `--expect-batch-plan-sha256` avec l'empreinte du
+rapport de `check-batch`. Le lot est revérifié entièrement avant le
+premier lancement. Les résultats sont émis ensemble si tous les
+calculs réussissent avec le même fournisseur épinglé.
+
+Cela ne classe pas les profils ou les effets, ne rapproche pas les
+moteurs et ne valide aucune prédiction de traitement. N'utiliser
+que des données fictives et des modèles pris en charge.

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,12 +14,13 @@ import test_audit_legacy_journal as audit
 import test_legacy_clock_rotation as rotation
 
 TOOL = Path(__file__).resolve().parents[1] / "legacy-resumed-clock.py"
+ORIGIN = runpy.run_path(str(TOOL.with_name("legacy-clock-origin.py")))
 
 
-def call(base, handoff, digest, before, after):
+def call(base, handoff, digest, before, after, *options):
     return subprocess.run([sys.executable, TOOL, base, "--preclear-handoff", handoff,
                            "--preclear-handoff-sha256", digest, "--before-pins", before,
-                           "--after-pins", after], capture_output=True, timeout=25)
+                           "--after-pins", after, *options], capture_output=True, timeout=25)
 
 
 class PortableRefusal(unittest.TestCase):
@@ -51,19 +53,27 @@ class ResumedCut(unittest.TestCase):
         self.set_after(8, 28800.26666666666)
 
     def set_after(self, tick, time):
+        self.set_after_records([{"tickCount":tick, "time":time}])
+
+    def set_after_records(self, changes):
         base_raw = self.base.read_bytes()
         sha = lambda data: hashlib.sha256(data).hexdigest()
-        start = sha(base_raw)
-        fields = {"tickCount":tick, "time":time}
-        delta = {"fields":fields,"arrays":{}}
-        journal = audit.dump({"seq":1,"prev":start,"delta":delta,
-                              "hash":sha(audit.dump([1,start,delta]))}) + b"\n"
+        start = previous = sha(base_raw)
+        state = json.loads(base_raw)
+        rows = []
+        for sequence, fields in enumerate(changes, start=1):
+            delta = {"fields":fields,"arrays":{}}
+            digest = sha(audit.dump([sequence,previous,delta]))
+            rows.append(audit.dump({"seq":sequence,"prev":previous,"delta":delta,
+                                   "hash":digest}) + b"\n")
+            state.update(fields)
+            previous = digest
+        journal = b"".join(rows)
         self.journal.write_bytes(journal)
-        expected = audit.dump(json.loads(base_raw) | fields)
         self.after.write_bytes(audit.dump({"schema":"simumonde-legacy-journal-pins-v1",
-                                           "evidence":"verified_frozen_pair","records":1,
+                                           "evidence":"verified_frozen_pair","records":len(rows),
                                            "sha256":{"base":start,"journal":sha(journal),
-                                                     "materialized":sha(expected)}}))
+                                                     "materialized":sha(audit.dump(state))}}))
 
     def result(self):
         return call(self.base, self.handoff, self.digest, self.before, self.after)
@@ -77,6 +87,70 @@ class ResumedCut(unittest.TestCase):
         self.assertFalse(payload["world_state_migrated"])
         self.assertFalse(payload["native_clock_started_or_advanced"])
         self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()},before)
+
+    def test_resumed_clock_allows_stationary_receipt_boundaries_in_forward_chain(self):
+        self.set_after_records([{}, {"tickCount":8, "time":28800.26666666666}, {}])
+        result = self.result()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["resumed_records"], 3)
+
+    def test_resumed_clock_refuses_intermediate_regressions_and_mode_excursions(self):
+        final = {"tickCount":10, "time":28801, "speed":1, "paused":False}
+        for fields in ({"tickCount":6}, {"time":28800}, {"paused":True}, {"speed":2}):
+            with self.subTest(fields=fields):
+                self.set_after_records([fields, final])
+                before = {p.name:p.read_bytes() for p in self.root.iterdir()}
+                result = self.result()
+                self.assertEqual((result.returncode, result.stdout), (2, b""))
+                self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()}, before)
+
+    def test_export_uses_exact_resumed_frontier_without_clobbering_files(self):
+        target = self.root / "resumed-clock-origin.bin"
+        refused = self.root / "other.lock"
+        original = {p.name:p.read_bytes() for p in self.root.iterdir()}
+        args = (self.base, self.handoff, self.digest, self.before, self.after)
+        result = call(*args, "--export-clock-origin", target)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        data = target.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        self.assertEqual(report["exported_origin_sha256"], digest)
+        origin, clock = ORIGIN["verify"](
+            data, digest, report["resumed_materialized_sha256"])
+        self.assertEqual(origin["world_tick"], 8)
+        self.assertEqual(origin["world_time_seconds_f64_be"], report["world_time_seconds_f64_be"])
+        self.assertEqual(clock, ORIGIN["fresh_clock"]())
+        self.assertFalse(report["world_state_migrated"])
+        for path in (target, refused, self.base, self.handoff):
+            denied = call(*args, "--export-clock-origin", path)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertFalse(refused.exists())
+        self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()},
+                         original | {target.name:data})
+
+    def test_received_origin_checks_exact_history_not_just_tick_and_time(self):
+        target = self.root / "received-origin.bin"
+        args = (self.base, self.handoff, self.digest, self.before, self.after)
+        result = call(*args, "--export-clock-origin", target)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        original = target.read_bytes()
+        verify = call(*args, "--verify-clock-origin", target)
+        self.assertEqual(verify.returncode, 0, verify.stderr)
+        self.assertEqual(json.loads(verify.stdout)["verified_origin_sha256"],
+                         hashlib.sha256(original).hexdigest())
+        self.set_after_records([{"tickCount":8, "time":28800.26666666666, "temperature":18}])
+        alternate = self.root / "alternate-origin.bin"
+        self.assertEqual(call(*args, "--export-clock-origin", alternate).returncode, 0)
+        self.assertNotEqual(alternate.read_bytes(), original)
+        denied = call(*args, "--verify-clock-origin", target)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertEqual(target.read_bytes(), original)
+        prior = alternate.read_bytes()
+        corrupt = prior[:-1] + bytes([prior[-1] ^ 1])
+        alternate.write_bytes(corrupt)
+        denied = call(*args, "--verify-clock-origin", alternate)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertEqual(alternate.read_bytes(), corrupt)
 
     def test_refuses_pending_marker_recycled_chain_and_correctly_pinned_time_rewind(self):
         original = self.journal.read_bytes()

@@ -33,7 +33,8 @@ def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
     lock = base.with_name(base.name + ".lock")
     observed = {}
     with SOURCE["frozen_legacy_marker"](lock, require_lease=True) as verify_lock:
-        raw, count = SOURCE["capture_legacy_pair"](base, journal, None, None, verify_lock, evidence=observed)
+        raw, count = SOURCE["capture_legacy_pair"](
+            base, journal, None, None, verify_lock, evidence=observed, forward_clock=True)
         digests = observed["sha256"]
         require(count > 0 and PINS["match_pins"](later, observed), "expected a pinned nonempty resumed journal")
         require(digests["base"] == expected["materialized"] and digests["journal"] != expected["journal"],
@@ -49,7 +50,7 @@ def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
         return struct.unpack(">d", bytes.fromhex(record["world_time_seconds_f64_be"]))[0]
     require(after["world_tick"] > before["world_tick"] and clock_time(after) > clock_time(before),
             "this clock transition requires forward tick and time movement")
-    return {
+    report = {
         "scope": SCOPE,
         "successor_sha256": digests["base"],
         "resumed_journal_sha256": digests["journal"],
@@ -63,6 +64,11 @@ def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
         "world_state_migrated": False,
         "native_clock_started_or_advanced": False,
     }
+    return report, after
+
+
+def is_origin_path(path):
+    return not re.search(r"\.(?:journal|compact|lock|new-[0-9]+)$", path.name, re.IGNORECASE)
 
 
 def main():
@@ -72,10 +78,28 @@ def main():
     parser.add_argument("--preclear-handoff-sha256", required=True)
     parser.add_argument("--before-pins", required=True, type=Path)
     parser.add_argument("--after-pins", required=True, type=Path)
+    origins = parser.add_mutually_exclusive_group()
+    origins.add_argument("--export-clock-origin", type=Path,
+                         help="write the verified origin and fresh clock to an unused path")
+    origins.add_argument("--verify-clock-origin", type=Path,
+                         help="compare a received origin to the pinned resumed history without writing")
     args = parser.parse_args()
     try:
-        record = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
-                               args.before_pins, args.after_pins)
+        record, origin = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
+                                       args.before_pins, args.after_pins)
+        if args.export_clock_origin is not None:
+            require(is_origin_path(args.export_clock_origin), "expected an ordinary origin output path")
+            package = ORIGIN["encode"](origin)
+            ORIGIN["publish_new"](args.export_clock_origin, package)
+            record["exported_origin_sha256"] = hashlib.sha256(package).hexdigest()
+        if args.verify_clock_origin is not None:
+            require(is_origin_path(args.verify_clock_origin), "expected an ordinary origin input path")
+            received, identity = SOURCE["regular_input"](
+                args.verify_clock_origin, "received neutral origin", limit=ORIGIN["PACKAGE_LIMIT"])
+            require(received == ORIGIN["encode"](origin), "received origin does not match the reviewed history")
+            require(SOURCE["file_identity"](args.verify_clock_origin.lstat()) == identity,
+                    "received origin changed during verification")
+            record["verified_origin_sha256"] = hashlib.sha256(received).hexdigest()
         result = ORIGIN["canonical"](record)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, struct.error,
             subprocess.TimeoutExpired):

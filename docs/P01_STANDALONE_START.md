@@ -240,3 +240,21 @@ python3 -B scripts/compare-local-study-providers.py audit input.json \
 Le contrôle recalcule les associations cas, route et trace des deux jeux
 de reçus. Il ne prouve ni l'identité de l'émetteur, ni que les moteurs
 ont réellement tourné, ni la validité médicale des résultats.
+
+Pour lire les valeurs enregistrées séparément par moteur, ajouter
+`--with-provider-readout` aux options de construction du kit précédent.
+Le lecteur ne charge pas le ZIP, ne lance aucun moteur et conserve les
+valeurs décimales telles qu'enregistrées, avec les unités et l'horloge
+native d'origine :
+
+```sh
+python3 -B scripts/read-paired-study-observations.py input.json --case LIBELLÉ \
+  --document-sha256 EMPREINTE_INPUT \
+  --plan plan.json --plan-sha256 EMPREINTE_PLAN \
+  --result result.json --result-sha256 EMPREINTE_RESULT
+```
+
+La respiration au repos expose le débit dérivé, le volume courant et
+la fréquence. Le modèle d'effort conserve séparément la référence et
+l'effort de chaque fournisseur. Les deux moteurs ne sont jamais
+combinés, et le lecteur ne calcule aucun effet entre moteurs.

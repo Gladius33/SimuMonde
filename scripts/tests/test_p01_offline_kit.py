@@ -49,6 +49,24 @@ class OfflineKit(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     kit.helper_paths(False, with_provider_study=True)
 
+    def test_paired_observation_kit_rejects_an_incomplete_contract_bundle(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "readout.zip"
+            opts = dict(with_router=True, with_provider_study=True, with_provider_readout=True)
+            files = {name: b"source only" for name in kit.helper_paths(False, **opts)}
+            files[kit.ARCHIVE] = b"stub archive"
+            files[kit.MANIFEST] = kit.canonical(kit.metadata(files, REV, **opts))
+            data = kit.encode(files)
+            path.write_bytes(data)
+            manifest, checked = kit.check_kit(path, kit.sha(data), REV, with_router=True)
+            self.assertEqual(checked, files)
+            self.assertEqual(manifest["paired_provider_readout"], "source-only-separate-observations")
+            for name in kit.PROVIDER_READOUT:
+                data = kit.encode({k:v for k,v in files.items() if k != name})
+                path.write_bytes(data)
+                with self.assertRaises(ValueError):
+                    kit.check_kit(path, kit.sha(data), REV, with_router=True)
+
     def test_pbpk_kit_is_source_only_and_rejects_all_unlisted_vendor_assets(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "optional.zip"

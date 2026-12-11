@@ -136,6 +136,47 @@ class ProviderStudy(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "invalid paired review"):
                     STUDY.audit(*data)
 
+    def test_paired_readout_preserves_native_units_and_refuses_a_rehashed_wrong_clock(self):
+        import json
+        spec = importlib.util.spec_from_file_location("paired_readout", SCRIPT.with_name("read-paired-study-observations.py"))
+        readout = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(readout)
+        raw = DOC.canonical_batch(fixture())
+        revisions = dict(zip(STUDY.PROVIDERS, ("5e29e5b", "4195c28b"), strict=True))
+        units = "sample_ms\tnative_s\trate_per_min\ttidal_ml\tnative_derived_ventilation_l_per_min"
+        lanes = {}
+        for provider in STUDY.PROVIDERS:
+            identity = ("simumonde-api-quiet-respiratory-grid-v1", provider, revisions[provider],
+                        "posture-unspecified", "instantaneous-modeled-values", "clinical-use-unsupported")
+            head = "\t".join(("simumonde-fictional-study-route-v1", provider, "fixture",
+                             "native-result", "no-fallback-no-coupling"))
+            clock = 10 if provider == STUDY.PROVIDERS[0] else 20
+            body = [head, "\t".join(identity), units,
+                    f"0\t{clock}\t10\t500\t5", f"20\t{clock}.02\t10.0\t500\t5",
+                    f"2000\t{clock+2}\t10\t500\t5", "complete\t2000"]
+            lanes[provider] = {"cases": [{"label": "sage", "receipt": {"rendered_output": "\n".join(body)+"\n"}}]}
+        record = {"lanes": lanes}
+        def structural_audit(_, __, received):
+            value = json.loads(received)
+            pins = {k: DOC.digest(v["cases"][0]["receipt"]["rendered_output"].encode("ascii"))
+                    for k, v in value["lanes"].items()}
+            return {"document_sha256": DOC.digest(raw), "plan_sha256": "0"*64,
+                    "result_sha256": DOC.digest(received), "cases":
+                    [{"label": "sage", "model": "quiet-respiratory-grid-v1", "output_sha256": pins}]}
+        with patch.object(readout.PAIR, "audit", side_effect=structural_audit):
+            report = readout.project(raw, b"", DOC.canonical_batch(record), "sage")
+            pulse, bg = (report["lanes"][p] for p in STUDY.PROVIDERS)
+            self.assertEqual(pulse["units"]["derived_ventilation"], "L/min")
+            self.assertEqual(pulse["series"]["observed"][1]["respiratory_rate"], "10.0")
+            self.assertEqual([x["series"]["observed"][0]["native_s"] for x in (pulse,bg)], ["10","20"])
+            self.assertFalse(report["computed_cross_provider_effect"])
+            with self.assertRaises(ValueError):
+                readout.project(raw, b"", DOC.canonical_batch(record), "unknown")
+            row = record["lanes"][STUDY.PROVIDERS[0]]["cases"][0]["receipt"]
+            row["rendered_output"] = row["rendered_output"].replace("10.02", "10.04")
+            with self.assertRaisesRegex(ValueError, "provider clock"):
+                readout.project(raw, b"", DOC.canonical_batch(record), "sage")
+
 
 if __name__ == "__main__":
     unittest.main()

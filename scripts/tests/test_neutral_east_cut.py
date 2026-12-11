@@ -1,5 +1,6 @@
 """Archived East geometry, with no imported accounting or domain logic."""
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -162,6 +164,51 @@ class NeutralEastCut(unittest.TestCase):
         native = call(nav, "status", reopened, check=True).stdout
         self.assertIn(b"scope\tlegacy-east-navigation-cut\n", native)
         self.assertIn(b"closed\t0\t1\n", native)
+        gather = (*take[:-1], "all")
+        plan, overview = self.checked(*gather)
+        self.assertFalse(overview["verified_against_genesis"] or overview["extracted"])
+        self.assertEqual((overview["regional_layout"], overview["generation"]), ("v0.4.126-east", 2))
+        self.assertEqual(set(overview["members"]), {"navigation", "admission", "rng-scenario"})
+        carrier = folder / "east-checked-members.tar"
+        denied = call(sys.executable, "-B", *gather, *executables, "--destination", carrier,
+                      "--expect-inspection-sha256", digest(checked))
+        self.assertEqual((denied.returncode, denied.stdout, carrier.exists()), (2, b"", False))
+        release = (*gather, *executables, "--destination", carrier, "--expect-inspection-sha256", digest(plan))
+        _, final = self.checked(*release)
+        raw = carrier.read_bytes()
+        self.assertEqual(pin(carrier), overview["archive_sha256"])
+        self.assertTrue(final["verified_against_genesis"] and final["extracted"])
+        self.assertFalse(final["world_state_migrated"])
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
+            self.assertEqual(archive.getnames(), ["RECEIPT.json", "admission.bin", "navigation.bin",
+                                                 "rng-scenario.bin"])
+            receipt = json.load(archive.extractfile("RECEIPT.json"))
+            self.assertEqual(receipt["members"], overview["members"])
+            self.assertFalse(receipt["shared_live_state"])
+            self.assertEqual(receipt["lineage"]["successor_sha256"], pin(destination))
+            for kind, program in (("navigation", nav), ("admission", adm), ("rng-scenario", rng)):
+                member = receipt["members"][kind]
+                member_bytes = archive.extractfile(member["filename"]).read()
+                self.assertEqual((len(member_bytes), digest(member_bytes)),
+                                 (member["bytes"], member["sha256"]))
+                part = folder / ("carrier-" + member["filename"])
+                part.write_bytes(member_bytes)
+                if kind == "navigation":
+                    self.assertEqual(member_bytes, reopened.read_bytes())
+                    self.assertEqual(call(program, "status", part, check=True).stdout, native)
+                elif kind == "admission":
+                    restored = folder / "carrier-clock"
+                    call(program, "bundle-restore-clock", part, restored, check=True)
+                    fields = call(program, "clock-status", restored, check=True).stdout.splitlines()[1].split()
+                    self.assertEqual(fields[:4], [b"clock", b"2", b"0", b"200"])
+                else:
+                    status = json.loads(call(program, "status", part, check=True).stdout)
+                    self.assertEqual((status["tick"], status["rng_state"]), (2, draws[1]))
+        repeat = folder / "east-checked-members-repeat.tar"
+        self.checked(*gather, *executables, "--destination", repeat, "--expect-inspection-sha256", digest(plan))
+        self.assertEqual(repeat.read_bytes(), raw)
+        conflict = call(sys.executable, "-B", *release)
+        self.assertEqual((conflict.returncode, conflict.stdout, carrier.read_bytes()), (2, b"", raw))
         self.assertEqual(overlay.read_bytes(), root_bytes)
 
 

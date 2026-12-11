@@ -194,3 +194,29 @@ le débit entrant, le volume en réserve et le débit sortant au temps demandé.
 Les observations intermédiaires sont calculées sur une copie de l'état de
 début de phase : elles ne modifient pas le résultat des phases suivantes.
 Ce circuit est un calcul fictif, pas un modèle de patient ou de traitement.
+
+### Deux moteurs, les mêmes cas fictifs, un seul dossier de résultats
+
+`scripts/compare-local-study-providers.py` accepte un document JSON
+canonique (clés triées, séparateurs compacts, ASCII avec saut de ligne)
+`simumonde-fictional-provider-study-v1`, avec deux à quatre entrées
+`cases` contenant chacune `label` et `experiment`. Chaque expérience
+suit le document local existant, mais sans `schema` ni `engine`.
+Seules les routes communes `shared-exercise-v1` et
+`quiet-respiratory-grid-v1` sont admises dans ce mode.
+
+1. `check INPUT --document-sha256 ... --kit ... --kit-sha256 ... --expect-revision ...`
+   produit le plan à lire, sans lancer les moteurs.
+2. `run` reçoit les mêmes paramètres et `--expect-plan-sha256`, les deux
+   sondes locales et leurs empreintes (`--pulse-provider-runtime[-sha256]`,
+   `--biogears-provider-runtime[-sha256]`), les données Pulse vérifiées
+   (`--pulse-provider-data[-sha256]`) et, si nécessaire, `--biogears-libdir`.
+   Les deux fournisseurs sont vérifiés avant le premier calcul.
+3. Le résultat aligne les libellés, routes et empreintes des traces et
+   conserve les deux jeux de reçus pour examen. Il ne substitue jamais
+   un moteur à l'autre et n'émet aucun résultat si un calcul manque.
+
+Pas de fournisseur inclus dans le kit. Pas de partage d'état, de synthèse
+numérique entre moteurs ni de conclusion clinique. Une différence de
+trace entre moteurs n'établit ni erreur ni supériorité. Ce parcours n'est
+pas un moteur de simulation patient ou un comparateur de traitements.

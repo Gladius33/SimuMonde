@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Compare already supported fictional study routes, never patient outcomes."""
 import argparse
-import hashlib
 import hmac
 import importlib.util
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -122,3 +120,44 @@ def run(args, raw, lanes, plan):
             "cases": aligned, "lanes": results, "native_executed": True,
             "state_coupling": False, "provider_fallback": False, "clinical_validation": False,
             "numerical_equivalence_established": False, "delivery_authorized": False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("check", "run"))
+    parser.add_argument("document", type=Path)
+    for name in ("document-sha256", "kit-sha256", "expect-revision"):
+        parser.add_argument("--" + name, required=True)
+    parser.add_argument("--kit", required=True, type=Path)
+    parser.add_argument("--expect-plan-sha256")
+    for p in ("pulse", "biogears"):
+        parser.add_argument(f"--{p}-provider-runtime", type=Path)
+        parser.add_argument(f"--{p}-provider-runtime-sha256")
+    parser.add_argument("--pulse-provider-data", type=Path)
+    parser.add_argument("--pulse-provider-data-sha256")
+    parser.add_argument("--biogears-libdir", type=Path)
+    args = parser.parse_args()
+    try:
+        needed = (args.expect_plan_sha256, args.pulse_provider_runtime, args.pulse_provider_runtime_sha256,
+                  args.pulse_provider_data, args.pulse_provider_data_sha256, args.biogears_provider_runtime,
+                  args.biogears_provider_runtime_sha256)
+        if args.action == "check":
+            DOC.require(not any(x is not None for x in (*needed, args.biogears_libdir)),
+                        "check accepts no native operator inputs")
+        else:
+            DOC.require(all(x is not None for x in needed), "run requires both explicitly pinned providers")
+        with args.document.open("rb") as f:
+            raw = f.read(DOC.LIMIT + 1)
+        DOC.require(DOC.DIGEST.fullmatch(args.document_sha256)
+                    and hmac.compare_digest(DOC.digest(raw), args.document_sha256),
+                    "wrong document pin")
+        lanes = provider_batches(raw)
+        plan = review(args, raw, lanes)
+        result = plan if args.action == "check" else run(args, raw, lanes, plan)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError, zipfile.BadZipFile):
+        parser.exit(2, "paired fictional provider study refused\n")
+    sys.stdout.buffer.write(DOC.canonical_batch(result))
+
+
+if __name__ == "__main__":
+    main()

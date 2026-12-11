@@ -263,7 +263,6 @@ fn clock_and_two_admission_queues_expire_together_across_native_reopens() {
     let source = dir.0.join("source");
     let left = dir.0.join("left");
     let right = dir.0.join("right");
-    let refused = dir.0.join("refused");
     seed(&source, 3, "wait\t0\t1\t2\t2\nwait\t1\t2\t3\t3\n");
     let raw_source = fs::read(&source).unwrap();
     for target in [&left, &right] {
@@ -325,20 +324,49 @@ fn clock_and_two_admission_queues_expire_together_across_native_reopens() {
     assert_eq!(fs::read(&source).unwrap(), raw_source);
     assert!(!cli("status", &left, &[], b"").status.success());
     assert!(!cli("clock-status", &source, &[], b"").status.success());
-    let fraction = dir.0.join("fraction");
-    seed(&fraction, 3, "");
-    run("attempt", &fraction, &["4", "60", "15", "3.5"], b"");
-    assert!(
-        !cli(
+}
+
+#[test]
+fn fractional_origin_survives_clock_restart_and_expires_at_the_exact_boundary() {
+    let dir = Scratch::new();
+    let raw = dir.0.join("map");
+    let timed = dir.0.join("timed");
+    let other = dir.0.join("other");
+    seed(&raw, 28801, "wait\t0\t1\t28800.5\t28800.5\n");
+    run("attempt", &raw, &["4", "60", "15", "28801.5"], b"");
+    let unchanged = fs::read(&raw).unwrap();
+    let threshold = "2";
+    for destination in [&timed, &other] {
+        let start = run(
             "clock-seed",
-            &fraction,
-            &[refused.to_str().unwrap(), "2"],
-            b""
-        )
-        .status
-        .success()
+            &raw,
+            &[destination.to_str().unwrap(), threshold],
+            b"",
+        );
+        assert!(start.contains("time\t28801.5\n"));
+        assert!(start.contains("wait\t0\t1\t28800.5\t28800.5\n"));
+    }
+    let one = run(
+        "clock-advance",
+        &timed,
+        &["fraction-clock-001", "0", "1000", "running"],
+        b"",
     );
-    assert!(!refused.exists());
+    assert!(one.contains("time\t28802.5\n"));
+    assert!(one.contains("wait\t0\t1\t28800.5\t28800.5\n"));
+    let two = run(
+        "clock-advance",
+        &timed,
+        &["fraction-clock-002", "1", "1000", "running"],
+        b"",
+    );
+    assert!(two.contains("time\t28803.5\n"));
+    assert!(!two.contains("wait\t0\t1\t"));
+    for (key, rev) in [("fraction-clock-001", "0"), ("fraction-clock-002", "1")] {
+        run("clock-advance", &other, &[key, rev, "1000", "running"], b"");
+    }
+    assert_eq!(fs::read(timed).unwrap(), fs::read(other).unwrap());
+    assert_eq!(fs::read(raw).unwrap(), unchanged);
 }
 
 #[test]

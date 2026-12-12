@@ -143,3 +143,12 @@ et le temps de chaque observation. Le résumé v1 sans observations est refusé.
 
 Aucun modèle n'est relancé. Cette lecture n'authentifie pas l'exécution
 d'origine et ne valide ni une trajectoire clinique ni un traitement.
+
+Pour exécuter la trajectoire fictive v2, `local-experiment-json.py run`
+accepte aussi `--panel-workers 3`. Cette option vérifie d'abord que le
+moteur installé annonce précisément le contrat de timing v2 sans
+exécuter le modèle. Elle prépare trois copies privées du même manifeste
+de données et les vérifie à nouveau après l'exécution. Elle n'est pas
+acceptée pour le résumé v1 ou le panneau d'exercice. Sans l'option,
+l'exécution reste séquentielle. La lecture hors ligne n'utilise aucun
+de ces modes et ne lance pas Pulse.

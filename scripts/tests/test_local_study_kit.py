@@ -160,6 +160,42 @@ class PulseRecipientPanel(unittest.TestCase):
             self.assertEqual((roots[0]/"fixture.json").read_bytes(),asset)
             self.assertEqual((source/"fixture.json").read_bytes(),asset)
 
+    def test_timing_three_workers_require_v2_and_verify_every_private_root(self):
+        import json
+        engine="pulse-4.4.0"
+        route=f"simumonde-fictional-study-route-v1\t{engine}\tdeclared\tcontract-only-not-executed\tno-fallback-no-coupling\n"
+        tag="simumonde-fictional-copd-timing-panel-trajectory-preflight-v2"
+        preflight=(route+f"{tag}\t{engine}\t2\t4000\t6000\t6\tno-model-executed\n").encode()
+        request=(f"simumonde-fictional-study-router-v1\nengine\t{engine}\n\n"
+                 "simumonde-fictional-copd-timing-panel-trajectory-v2\n").encode()
+        runner.require_timing_preflight(preflight,engine,request)
+        for out,body in ((preflight.replace(b"preflight-v2",b"preflight-v1"),request),
+                         (preflight,request.replace(b"trajectory-v2",b"v1"))):
+            with self.assertRaisesRegex(ValueError,"exact Pulse timing"):
+                runner.require_timing_preflight(out,engine,body)
+        with self.assertRaisesRegex(ValueError,"select only one"):
+            runner.pulse_worker_count(True,False,True)
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            source=folder/"source"
+            source.mkdir()
+            asset=b"admitted technical test fixture"
+            (source/"fixture.json").write_bytes(asset)
+            module=runner.pulse_staging_module(HERE.parent)
+            document=json.dumps({"source_revision":module.REVISION,
+                                 "source_workbook_sha256":module.WORKBOOK_SHA,
+                                 "files":[["fixture.json",sha256(asset).hexdigest()]]}).encode()
+            (source/module.MANIFEST).write_bytes(document)
+            pin=sha256(document).hexdigest()
+            args=SimpleNamespace(provider_data=source,provider_data_sha256=pin)
+            roots,provided=runner.stage_pulse_roots(args,HERE.parent,folder,False,False,True)
+            self.assertEqual((len(set(roots)),provided),(3,pin))
+            runner.verify_pulse_roots(HERE.parent,roots,pin)
+            (roots[2]/"fixture.json").write_bytes(b"modified")
+            with self.assertRaisesRegex(ValueError,"technical asset hash"):
+                runner.verify_pulse_roots(HERE.parent,roots,pin)
+            self.assertEqual((source/"fixture.json").read_bytes(),asset)
+
     def test_four_worker_mode_is_exclusive_and_remeasures_last_private_copy(self):
         import json
         with tempfile.TemporaryDirectory() as work:

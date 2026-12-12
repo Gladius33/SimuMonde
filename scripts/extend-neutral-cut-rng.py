@@ -225,6 +225,8 @@ def main():
                 emit(args.destination, chosen)
                 output = {"schema": SCHEMA, "component": args.component, "component_sha256": sha(chosen),
                           "published": True, "shared_live_state": False, "world_state_migrated": False}
+    except PublicationUncertain:
+        parser.exit(3, "neutral publication may already exist; inspect the destination without replay\n")
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral cut RNG overlay refused\n")
     sys.stdout.buffer.write(wire(output))

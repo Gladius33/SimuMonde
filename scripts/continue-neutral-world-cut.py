@@ -299,6 +299,48 @@ def verified_step(args, plan, bodies, prior):
     return wrapped, out, evidence
 
 
+def batch_plan(first, count):
+    require(type(count) is int and 2 <= count <= 4 and first["generation"] + count - 1 <= 65535)
+    return {
+        "schema": "simumonde-neutral-world-cut-batch-plan-v1",
+        "first": first,
+        "count": count,
+        "final_generation": first["generation"] + count - 1,
+        "publish_only_final": True,
+        "shared_live_state": False,
+        "world_state_migrated": False,
+    }
+
+
+def verified_batch(args, authorization, bodies, prior):
+    plan = authorization["first"]
+    frontier = []
+    for index in range(authorization["count"]):
+        wrapped, bodies, prior = verified_step(args, plan, bodies, prior)
+        pin = sha(wrapped)
+        frontier.append({"generation": plan["generation"], "sha256": pin,
+                         "independent_step_receipts": prior})
+        if index + 1 < authorization["count"]:
+            plan = next_plan(pin, plan["original_review_sha256"], plan["generation"],
+                             bodies, plan["operators"],
+                             plan["elapsed_input_ms_per_operator"] == SHARED_ELAPSED,
+                             plan.get("regional_layout", TOOLS["LAYOUT"]))
+    require(plan["generation"] == authorization["final_generation"])
+    return wrapped, frontier
+
+
+def publish_successor(destination, payload):
+    destination = destination.absolute()
+    with tempfile.TemporaryDirectory(prefix=".neutral-cut-step-", dir=destination.parent) as temp:
+        staged = Path(temp) / "complete"
+        with staged.open("xb") as f:
+            os.fchmod(f.fileno(), 0o600)
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        os.link(staged, destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parent", type=Path)
@@ -311,6 +353,8 @@ def main():
     parser.add_argument("--same-elapsed", action="store_true")
     parser.add_argument("--resume-paused-navigation", action="store_true",
                         help="Require a paused original; record an explicit resume before the first tick")
+    parser.add_argument("--steps", type=int, choices=range(1, 5), default=1,
+                        help="Stage up to four intervals and publish only the final successor")
     parser.add_argument("--publish", type=Path)
     args = parser.parse_args()
     try:
@@ -321,23 +365,23 @@ def main():
                     and all(getattr(args, k + "_bin") is not None for k in KINDS)
                     and not os.path.lexists(args.publish))
         plan, bodies, prior = load_parent(args)
-        result = plan
+        reviewed = plan if args.steps == 1 else batch_plan(plan, args.steps)
+        result = reviewed
         if args.publish is not None:
-            require(hmac.compare_digest(sha(wire(plan)), args.expect_plan_sha256))
-            wrap, out, evidence = verified_step(args, plan, bodies, prior)
-            destination = args.publish.absolute()
-            with tempfile.TemporaryDirectory(prefix=".neutral-cut-step-", dir=destination.parent) as temp:
-                staged = Path(temp) / "complete"
-                with staged.open("xb") as f:
-                    os.fchmod(f.fileno(), 0o600)
-                    f.write(wrap)
-                    f.flush()
-                    os.fsync(f.fileno())
-                os.link(staged, destination)
-            result = {"schema": SCHEMA, "published": True, "successor_sha256": sha(wrap),
-                      "plan_sha256": args.expect_plan_sha256, "generation": plan["generation"],
-                      "independent_step_receipts": evidence, "shared_live_state": False,
-                      "world_state_migrated": False}
+            require(hmac.compare_digest(sha(wire(reviewed)), args.expect_plan_sha256))
+            if args.steps == 1:
+                wrap, _, evidence = verified_step(args, plan, bodies, prior)
+                result = {"schema": SCHEMA, "published": True, "successor_sha256": sha(wrap),
+                          "plan_sha256": args.expect_plan_sha256, "generation": plan["generation"],
+                          "independent_step_receipts": evidence, "shared_live_state": False,
+                          "world_state_migrated": False}
+            else:
+                wrap, frontier = verified_batch(args, reviewed, bodies, prior)
+                result = {"schema": "simumonde-neutral-world-cut-batch-successor-v1",
+                          "published": True, "published_count": 1, "successor_sha256": sha(wrap),
+                          "plan_sha256": args.expect_plan_sha256, "final_generation": reviewed["final_generation"],
+                          "frontier": frontier, "shared_live_state": False, "world_state_migrated": False}
+            publish_successor(args.publish, wrap)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral cut step refused\n")
     sys.stdout.buffer.write(wire(result))

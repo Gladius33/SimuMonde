@@ -319,6 +319,25 @@ try {
     assert.deepEqual(await exactFiles('synthetic.json'), frozen);
   }
   markControl('speed', speed, badSpeed, 'bounded-fractional-control');
+  const beforeRoad = world.serialize();
+  const closed = await submitControl({type:'road', a:0, b:1, closed:true});
+  assert.deepEqual(closed, {ok:true, result:true, ...stationary});
+  const afterRoad = world.serialize();
+  assert.equal(afterRoad.closedRoads.length, beforeRoad.closedRoads.length + 1);
+  assert.equal(afterRoad.causalSeq, beforeRoad.causalSeq + 1);
+  const alreadyClosed = await submitControl({type:'road', a:1, b:0, closed:true});
+  assert.deepEqual(alreadyClosed, {ok:true, result:false, ...stationary});
+  assert.deepEqual(world.serialize(), afterRoad);
+  let badRoad;
+  for (const control of [{a:0,b:0,closed:true}, {a:0,b:1,closed:'true'}]) {
+    badRoad = await submitControl({type:'road',...control}, 400);
+    assert.equal(badRoad.ok, false);
+    assert.equal(typeof badRoad.error, 'string');
+    assert.deepEqual(world.serialize(), afterRoad);
+    assert.deepEqual(await exactFiles('synthetic.json'), frozen);
+  }
+  markControl('road', closed, badRoad, 'repeat-unchanged');
+
 
 
   const firstCut = await interruptedCompaction(world.constructor, 'intent-synced');

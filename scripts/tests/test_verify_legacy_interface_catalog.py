@@ -83,7 +83,7 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
             "http": 17, "journal_delta_field": 2, "journal_entry_field": 4,
             "world_v3_column": 25, "world_v3_field": 61,
         })
-        self.assertEqual(report["contracts"], {"http": 17, "commands": 22, "live_commands": 2})
+        self.assertEqual(report["contracts"], {"http": 17, "commands": 22, "live_commands": 3})
         self.assertEqual(result.stderr, "")
         live = audit(archive, "--observe-format-shapes")
         self.assertEqual(live.returncode, 0, live.stderr)

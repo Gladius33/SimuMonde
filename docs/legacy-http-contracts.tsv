@@ -13,7 +13,7 @@ command	pause	different	type	ok:boolean,result:boolean,tick:number,time:number	l
 command	player	different	type,x,y	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
 command	releaseLiquidationWorkers	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
 command	reset	unsupported	count,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
-command	road	different	a,b,closed,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	road	different	a,b,closed,type	ok:boolean,result:boolean,tick:number,time:number	live-synthetic|400=error:string,ok:boolean|repeat-unchanged
 command	sellLiquidationMedicine	unsupported	limit,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
 command	sellLiquidationStock	unsupported	buyer,firm,limit,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
 command	settleClosedPayroll	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed

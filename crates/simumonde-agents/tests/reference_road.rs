@@ -66,3 +66,42 @@ fn stable_junction_lanes_and_geometry() {
         Err(RoadError::Geometry)
     );
 }
+
+#[test]
+fn archived_case_148_all_road_node_pairs_are_exact_and_independent() {
+    use simumonde_agents::road::{ROAD_EDGES, ROAD_NODES};
+
+    let road = RoadNetwork::default();
+    let mut keys = std::collections::BTreeSet::new();
+    for row in include_str!("../../../fixtures/road-node-paths-v0.4.126.tsv")
+        .lines()
+        .skip(1)
+    {
+        let mut cols = row.split('\t');
+        let start = cols.next().unwrap().parse::<u8>().unwrap();
+        let end = cols.next().unwrap().parse::<u8>().unwrap();
+        let expected = cols
+            .next()
+            .unwrap()
+            .split(',')
+            .map(|s| s.parse::<u8>().unwrap())
+            .collect::<Vec<_>>();
+        assert!(cols.next().is_none());
+        assert!(keys.insert((start, end)));
+        assert_eq!(expected.first(), Some(&start));
+        assert_eq!(expected.last(), Some(&end));
+        assert!(
+            expected.windows(2).all(|p| {
+                ROAD_EDGES.contains(&(p[0], p[1])) || ROAD_EDGES.contains(&(p[1], p[0]))
+            })
+        );
+        let original = road.path(start, end).unwrap();
+        assert_eq!(original, expected, "path {start} to {end}");
+        let mut other = road.path(start, end).unwrap();
+        assert_eq!(other, original);
+        other[0] = u8::MAX;
+        assert_eq!(road.path(start, end).unwrap(), original);
+    }
+    assert_eq!(keys.len(), ROAD_NODES.len().pow(2));
+    assert_eq!(road.path(100, 0), Err(RoadError::Node));
+}

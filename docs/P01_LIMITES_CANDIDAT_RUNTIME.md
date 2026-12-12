@@ -300,3 +300,11 @@ Ces contrôles comparent des octets observés avant et après. Ils ne sont
 ni un bac à sable pour du code tiers, ni un audit des bibliothèques de
 l'hôte, ni une preuve que les fichiers n'ont jamais changé entre ces
 deux observations. Le périmètre des résultats fictifs reste inchangé.
+
+Le client JSON accepte aussi `simumonde-fictional-copd-timing-panel-json-v1`
+([exemple fictif](../fixtures/p01/fictional-native-timing-panel.json)).
+Deux profils explicitement distincts partagent les mêmes paramètres et
+la même grille, puis Pulse compare les deux instants de retrait symbolique
+sur des états séparés. Le client vérifie chaque sujet, branche, instant
+et phase du résultat. Un précontrôle n’exécute aucun moteur. Ce contrat
+ne transpose rien vers BioGears et ne classe ni soins ni traitements.

@@ -36,7 +36,8 @@ def root_state(args):
     operators = {k: getattr(args, k + "_sha256") for k in TWO["KINDS"]}
     arguments = SimpleNamespace(original_review_sha256=review["cut_review_sha256"],
                                 parent_sha256=sha(starting_pair),
-                                same_elapsed=getattr(args, "same_elapsed", False))
+                                same_elapsed=getattr(args, "same_elapsed", False),
+                                resume_paused_navigation=getattr(args, "paused_genesis", False))
     root_plan, root_bodies = TWO["initial"](arguments, starting_pair, operators)
     return review, root_plan, root_bodies, initial_rng
 
@@ -86,12 +87,16 @@ def operation(args, parent, pair_plan, rng_input_sha256, review):
     clock = ({"equal_elapsed_input_ms": RNG["STEP_MS"]}
              if pair_plan["elapsed_input_ms_per_operator"] == TWO["SHARED_ELAPSED"] else {})
     regional = {"regional_layout": pair_plan["regional_layout"]} if "regional_layout" in pair_plan else {}
+    paused = getattr(args, "paused_genesis", False)
+    genesis = {"paused_navigation_genesis": True} if paused else {}
+    require(pair_plan.get("resume_paused_navigation", False)
+            is (paused and pair_plan["generation"] == 1))
     return {"schema": "simumonde-neutral-rng-cut-step-plan-v1", "generation": pair_plan["generation"],
             "root_overlay_sha256": args.overlay_sha256, "overlay_review_sha256": args.review_sha256,
             "parent_sha256": parent, "pair_plan_sha256": sha(wire(pair_plan)),
             "rng_input_sha256": rng_input_sha256, "scenario_sha256": review["scenario_sha256"],
             "rng_step_ms": RNG["STEP_MS"], "shared_live_state": False, "world_state_migrated": False,
-            **clock, **regional}
+            **clock, **regional, **genesis}
 
 
 def step_rng(run, path, tick):
@@ -150,6 +155,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("overlay", type=Path)
     parser.add_argument("--same-elapsed", action="store_true")
+    parser.add_argument("--paused-genesis", action="store_true",
+                        help="Require a paused original; resume navigation once at generation one")
     parser.add_argument("--parent", type=Path)
     for name in ("overlay-sha256", "review-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)

@@ -85,8 +85,9 @@ def require_cut_layout(review):
     profile, _, places = PROFILES[layout]
     if "frozen_effective_capacity" in review:
         limits = review["frozen_effective_capacity"]
-        require(layout == LAYOUT and type(limits) is dict and list(limits) == ["market"]
-                and type(limits["market"]) is int and limits["market"] == 0)
+        allowed = {"market", "market-east"}.intersection(places)
+        require(type(limits) is dict and 0 < len(limits) <= len(allowed) and limits.keys() <= allowed
+                and all(type(value) is int and value == 0 for value in limits.values()))
     geometry = profile.split("-")[1]
     require(review["navigation"]["geometry"] == geometry
             and review["navigation"]["population"] == review["admission"]["residents"] == review["population"]
@@ -102,7 +103,7 @@ def prepare(args, work):
     layout = getattr(args, "known_layout", LAYOUT)
     profile, map_layout, places = PROFILES[layout]
     freeze = getattr(args, "freeze_effective_capacity", False)
-    require(not freeze or layout == LAYOUT)
+    frozen_limits = {} if freeze else None
     evidence = {}
     source, _ = reader["captured_native_source"](
         args.source, **source_options(args), evidence_out=evidence,
@@ -116,7 +117,8 @@ def prepare(args, work):
     artifacts = {}
     nav = runpy.run_path(str(HERE / "migrate-pinned-legacy-navigation.py"))
     artifacts["navigation"] = nav["project"](snapshot, materialized, None, None, None, None,
-                                               layout=layout, freeze_effective_capacity=freeze)
+                                               layout=layout, freeze_effective_capacity=freeze,
+                                               frozen_limits_out=frozen_limits)
     adm = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
     artifacts["admission"] = adm["export_map"](snapshot, materialized, layout=map_layout,
                                                places=places, freeze_effective_capacity=freeze)
@@ -144,7 +146,7 @@ def prepare(args, work):
     if layout != LAYOUT:
         report["layout"] = layout
     if freeze:
-        report["frozen_effective_capacity"] = {"market": 0}
+        report["frozen_effective_capacity"] = frozen_limits
     require_cut_source(report)
     require_cut_layout(report)
     artifacts["source_evidence"] = evidence
@@ -180,17 +182,18 @@ def initial_component_clock(run, path, component, review, work, status=None):
                                               str(review["population"])]
                 and row[5] == str(review["navigation"]["ticks"])
                 and struct.pack(">d", float(row[4])).hex() == bits)
-        if "frozen_effective_capacity" in review:
-            rows = [line for line in head[2].splitlines() if line.startswith(b"limit\tmarket\t")]
-            require(rows == [b"limit\tmarket\t0"])
+        for name in review.get("frozen_effective_capacity", {}):
+            prefix = f"limit\t{name}\t".encode("ascii")
+            require([line for line in head[2].splitlines() if line.startswith(prefix)] == [prefix + b"0"])
         return
     require(component == "admission")
     if "frozen_effective_capacity" in review:
         result = run("bundle-catalogue", path)
         require(not result.returncode and not result.stderr and 0 < len(result.stdout) <= 1024*1024)
-        rows = [row.split(b"\t") for row in result.stdout.splitlines()
-                if row.startswith(b"place\t") and row.split(b"\t")[1:2] == [b"market"]]
-        require(len(rows) == 1 and len(rows[0]) == 8 and rows[0][-1] == b"0")
+        for name in review["frozen_effective_capacity"]:
+            prefix = f"place\t{name}\t".encode("ascii")
+            rows = [row.split(b"\t") for row in result.stdout.splitlines() if row.startswith(prefix)]
+            require(len(rows) == 1 and len(rows[0]) == 8 and rows[0][-1] == b"0")
     reopened = work / "initial-admission-clock.bin"
     result = run("bundle-restore-clock", path, reopened)
     require(not result.returncode and not result.stderr and not result.stdout)
@@ -255,7 +258,7 @@ def main():
     add_source_options(parser)
     parser.add_argument("--known-layout", choices=PROFILES, default=LAYOUT)
     parser.add_argument("--freeze-effective-capacity", action="store_true",
-                        help="preserve recorded Base market closure in both typed members")
+                        help="preserve recorded regional market closures in both typed members")
     for name in ("navigation", "admission"):
         parser.add_argument(f"--{name}-bin", type=Path, required=True)
         parser.add_argument(f"--{name}-sha256", required=True)

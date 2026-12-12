@@ -131,3 +131,15 @@ les écarts sont vérifiés en flottants binaires comme dans le moteur.
 Une grille, un identifiant, une unité ou un écart inattendu est refusé
 sans produire de sortie. L’outil n’exécute aucun moteur, ne vérifie pas
 l’identité du producteur du reçu et ne valide ni traitement ni résultat clinique.
+
+### Lecture hors ligne d'une trajectoire de timing fictive (v2)
+
+La même commande accepte un document
+`simumonde-fictional-copd-timing-panel-trajectory-json-v2` et le reçu JSON
+complet de son exécution. Elle vérifie les deux empreintes et revalide les
+observations et les écarts avant d'écrire le résultat. Les valeurs natives
+restent des chaînes décimales ; le résultat conserve le preset, le calendrier
+et le temps de chaque observation. Le résumé v1 sans observations est refusé.
+
+Aucun modèle n'est relancé. Cette lecture n'authentifie pas l'exécution
+d'origine et ne valide ni une trajectoire clinique ni un traitement.

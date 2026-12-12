@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from test_reproduce_local_study_receipt import MATCH, record, repro, structured_fixture
-from test_local_experiment_json import client, FictionalTimingJson
+import test_local_experiment_json as timing_cases
 
 VIEW = repro.load("_local_panel_readout_test", "read-local-panel-views.py")
 
@@ -34,8 +34,8 @@ def receipt(wrapper, output):
 
 
 def timing_fixture():
-    doc=FictionalTimingJson().panel()
-    doc["schema"]=client.TIMING_TRAJECTORY_SCHEMA
+    doc=timing_cases.FictionalTimingJson().panel()
+    doc["schema"]=timing_cases.client.TIMING_TRAJECTORY_SCHEMA
     route=("simumonde-fictional-study-route-v1\tpulse-4.4.0\tdeclared\t"
            "native-result\tno-fallback-no-coupling\n")
     body=("simumonde-api-fictional-copd-timing-panel-trajectory-v2\tpulse-4.4.0\t4.4.0\t20"
@@ -58,7 +58,7 @@ def timing_fixture():
                     body+=f"sample\t{label}\t{arm}\t{schedule}\t{at}\t{at//1000}\t{selected}\t70\t15\t500\t1\t{sat}\n"
 
     authored=MATCH.canonical(doc)
-    request_hash=MATCH.sha(client.compile_request(authored))
+    request_hash=MATCH.sha(timing_cases.client.compile_request(authored))
     wrapper={"schema":"simumonde-fictional-experiment-json-result-v1","action":"run",
              "document_sha256":MATCH.sha(authored),"compiled_request_sha256":request_hash,
              "receipt":{**record(),"request_sha256":request_hash}}

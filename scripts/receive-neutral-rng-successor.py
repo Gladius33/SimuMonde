@@ -147,6 +147,8 @@ def main():
     parser.add_argument("overlay", type=Path)
     parser.add_argument("parent", type=Path)
     parser.add_argument("--same-elapsed", action="store_true")
+    parser.add_argument("--paused-genesis", action="store_true",
+                        help="Replay from a paused original, resuming navigation only at generation one")
     parser.add_argument("--component", choices=(*KINDS, "all"), required=True)
     for name in ("overlay-sha256", "review-sha256", "parent-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)
@@ -176,6 +178,10 @@ def main():
             chosen = parts[args.component]
             result = {"schema": "simumonde-reviewed-neutral-successor-member-v1",
                       "component": args.component, "component_sha256": sha(chosen)}
+        # For this opt-in lineage, the reviewed inspection binds the replay policy
+        # as well as the bytes. Keep the existing inspection format otherwise.
+        if args.paused_genesis:
+            result["paused_navigation_genesis"] = True
         result.update(lineage, bytes=len(chosen), verified_against_genesis=False,
                       extracted=False, world_state_migrated=False)
         if args.destination is not None:

@@ -1748,6 +1748,37 @@ class NativeNavigationHandoff(unittest.TestCase):
             paused = invoke(self.binary(), "set-paused", "base", native, "commute-paused-step", "pause")
             self.assertEqual((paused.returncode, paused.stderr), (0, b""))
             self.assertEqual(cadence(), updated | {"paused": True, "next_due_tick": None})
+
+            def change(key, point, tick):
+                return invoke(self.binary(), "set-destination", "base", native,
+                              key, "1", *map(str, point), str(tick))
+
+            before = native.read_bytes()
+            wrong = change("commute-change-goal-a", [640, 750], 49)
+            self.assertEqual((wrong.returncode, wrong.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), before)
+            excess = invoke(self.binary(), "set-destination", "base", native,
+                            "commute-change-goal-a", "1", "640", "750", "50", "unexpected")
+            self.assertEqual((excess.returncode, excess.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), before)
+            first = change("commute-change-goal-a", [640, 750], 50)
+            self.assertEqual((first.returncode, first.stderr), (0, b""))
+            self.assertEqual(json.loads(first.stdout), {
+                "scope": "neutral-navigation-destination-command-v1", "outcome": "applied",
+                "geometry": "base", "resident_id": 1, "goal": [640,750], "world_tick": 50,
+            })
+            second = change("commute-change-goal-b", [700, 690], 50)
+            self.assertEqual((second.returncode, second.stderr), (0, b""))
+            later = native.read_bytes()
+            reopened = invoke(self.binary(), "status", native)
+            self.assertEqual((reopened.returncode, reopened.stderr), (0, b""))
+            resident = next(row for row in reopened.stdout.splitlines() if row.startswith(b"resident\t1\t"))
+            self.assertEqual(resident.split(b"\t")[4:6], [b"700", b"690"])
+            replay = change("commute-change-goal-a", [640, 750], 50)
+            self.assertEqual((replay.returncode, replay.stderr), (0, b""))
+            self.assertEqual(json.loads(replay.stdout), json.loads(first.stdout) | {"outcome": "replayed"})
+            self.assertEqual(native.read_bytes(), later)
+            self.assertEqual(cadence(), updated | {"paused": True, "next_due_tick": None})
             self.assertEqual(source.read_bytes(), original)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")

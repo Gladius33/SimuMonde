@@ -54,7 +54,7 @@ class NeutralVerifiedParent(unittest.TestCase):
     def test_uncertain_neutral_publication_has_no_success_output_and_is_not_refusal(self):
         main = runpy.run_path(str(SCRIPT))["main"]
         g = main.__globals__
-        root = ({"scope":"probe"}, {"generation":1}, {}, b"original")
+        root = ({"scope":"probe"}, {"generation":1}, {}, b"original", {"pair":"reviewed"})
         frontier = ({"generation":1}, {}, None, b"checkpoint", None, "pin")
         with tempfile.TemporaryDirectory() as d:
             output = Path(d) / "successor"
@@ -69,6 +69,7 @@ class NeutralVerifiedParent(unittest.TestCase):
                 raise g["RNG"]["PublicationUncertain"]("injected late error")
             with patch.object(sys, "argv", argv), patch.dict(g, {
                     "operation":lambda *_:plan, "frontier":lambda _: (root,frontier), "apply":uncertain,
+                    "verify_root_pair":lambda *_:None,
                 }), patch.object(sys, "stdout", SimpleStdout()) as stdout, \
                  redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit) as exc:
                 main()
@@ -104,10 +105,43 @@ class NeutralVerifiedParent(unittest.TestCase):
             self.assertEqual(stdout.buffer.getvalue(), b"")
             self.assertEqual(output.read_bytes(), exact)
 
+    def test_refused_initial_pair_never_draws_rng_or_stages_any_successor(self):
+        main = runpy.run_path(str(SCRIPT))["main"]
+        g = main.__globals__
+        root = ({"scope": "probe"}, {"generation": 1}, {}, b"original", {"pair": "reviewed"})
+        frontier = (root[1], root[2], None, root[3], None, "pin")
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "successor"
+            plan = {"generation": 1}
+            for steps in (1, 2):
+                reviewed = plan if steps == 1 else g["batch_plan"](plan, steps)
+                argv = ["producer", "overlay", "--overlay-sha256", "pin", "--review-sha256", "pin",
+                        "--navigation-sha256", "pin", "--admission-sha256", "pin",
+                        "--destination", str(output), "--steps", str(steps),
+                        "--expect-plan-sha256", g["sha"](g["wire"](reviewed)),
+                        "--navigation-bin", "nav", "--admission-bin", "adm", "--scenario-bin", "rng"]
+                observed = []
+                def refused(_args, pair_plan, bodies, pair_review):
+                    self.assertEqual((pair_plan, bodies, pair_review), (root[1], root[2], root[4]))
+                    observed.append("verified before work")
+                    raise ValueError("foreign initial instant")
+                def no_advance(*_):
+                    self.fail("attempted to stage when the initial pair was refused")
+                with patch.object(sys, "argv", argv), patch.dict(g, {
+                        "operation": lambda *_: plan, "frontier": lambda _: (root, frontier),
+                        "verify_root_pair": refused, "apply": no_advance, "apply_batch": no_advance,
+                    }), patch.object(sys, "stdout", SimpleStdout()) as stdout, \
+                     redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+                    main()
+                self.assertEqual(exc.exception.code, 2)
+                self.assertEqual(stdout.buffer.getvalue(), b"")
+                self.assertEqual(observed, ["verified before work"])
+                self.assertFalse(output.exists())
+
     def test_refused_reconstructed_parent_never_reaches_native_advance(self):
         main = runpy.run_path(str(SCRIPT))["main"]
         g = main.__globals__
-        root = ({"scope":"probe"}, {"generation":1}, {}, b"original")
+        root = ({"scope":"probe"}, {"generation":1}, {}, b"original", {"pair":"reviewed"})
         frontier = ({"generation":2}, {}, {"navigation":{}}, b"checkpoint", b"captured", "pin")
         with tempfile.TemporaryDirectory() as d:
             output = Path(d) / "successor"

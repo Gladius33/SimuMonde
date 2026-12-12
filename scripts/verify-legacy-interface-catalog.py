@@ -286,6 +286,40 @@ try {
   assert.deepEqual(records[2].delta.arrays.wallet, {full:[77, 77, 77, 77]});
   observeShape('journal-sparse-array-representation', records[1].delta.arrays.hunger);
   observeShape('journal-full-array-representation', records[2].delta.arrays.wallet);
+  // Exercise old neutral control contracts without promising a native HTTP
+  // match. Frozen clock and private synthetic data keep observations exact.
+  const submitControl = async (control, status=200) => json(await request('/api/v1/command', {
+    method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
+    body: JSON.stringify(control)
+  }), status);
+  const markControl = (name, success, failure, label) => {
+    const row = contracts.find(row => row[0] === 'command' && row[1] === name);
+    assert(row && row[4] === 'schema-not-executed');
+    row[3] = shape(success);
+    row[4] = 'live-synthetic|400=' + shape(failure) + '|' + label;
+  };
+  const stationary = { tick: world.tickCount, time: world.time };
+  let speed;
+  for (const value of [0.25, 8, 0.75]) {
+    const before = world.serialize();
+    speed = await submitControl({type:'speed', value});
+    assert.deepEqual(speed, {ok:true, result:true, ...stationary});
+    assert.equal(world.speed, value);
+    assert.deepEqual(world.serialize(), {...before, speed:value});
+  }
+  const exactFiles = async name => Promise.all([name, name + '.journal'].map(path => readFile(path)));
+  const frozen = await exactFiles('synthetic.json');
+  const speedState = world.serialize();
+  let badSpeed;
+  for (const value of [0.249, 8.001, '0.75', null]) {
+    badSpeed = await submitControl({type:'speed', value}, 400);
+    assert.equal(badSpeed.ok, false);
+    assert.equal(typeof badSpeed.error, 'string');
+    assert.deepEqual(world.serialize(), speedState);
+    assert.deepEqual(await exactFiles('synthetic.json'), frozen);
+  }
+  markControl('speed', speed, badSpeed, 'bounded-fractional-control');
+
 
   const firstCut = await interruptedCompaction(world.constructor, 'intent-synced');
   assert.equal(hashBytes(firstCut.rawBase), firstCut.intent.previous);
@@ -492,7 +526,7 @@ def main():
         counts = {category: sum(1 for c, _ in observed if c == category)
                   for category in sorted({c for c, _ in observed})}
         live_commands = sum(1 for (category, _), details in live.items()
-                            if category == "command" and details[-1] == "live-synthetic")
+                            if category == "command" and details[-1].split("|", 1)[0] == "live-synthetic")
         report = {"status": "catalog_matches", "reference": "v0.4.126",
                           "counts": counts,
                           "contracts": {"http": counts["http"], "commands": counts["command"],

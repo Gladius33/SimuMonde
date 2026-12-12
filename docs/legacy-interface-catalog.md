@@ -538,6 +538,17 @@ successeur neutre conserve les deux valeurs dans chacun des membres.
 Aucune capacité nominale derrière la fermeture, autorisation de
 réouverture ni règle économique n’est transférée.
 
+La première publication de la coupure et l’extraction d’un membre
+confirment le nom seulement après synchronisation du répertoire sous Linux.
+Un code de sortie `3` signifie que le nom a pu être créé sans accusé
+durable. Ne pas supprimer ni republier automatiquement. Vérifier la
+coupure existante avec `receive-neutral-world-cut.py` sans `--publish`,
+en reprenant les empreintes de coupure et de revue indiquées, et en
+vérifiant chaque membre avec son exécutable. Pour une extraction dont
+l’accusé manque, ajouter `--verify-existing CHEMIN` : sa copie doit
+correspondre exactement au membre vérifié. Cela n’avance aucun moteur
+et ne certifie pas la tenue du disque après une coupure physique.
+
 Pour continuer **seulement** navigation et admission, sans ajouter le moteur
 aléatoire ni un module métier, `continue-neutral-world-cut.py --steps 2` à
 `--steps 4` prépare un plan groupé à partir d'une coupure ou d'un successeur

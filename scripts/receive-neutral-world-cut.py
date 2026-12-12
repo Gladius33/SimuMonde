@@ -49,6 +49,9 @@ def receive(args):
     raw,_ = reader["regular_input"](args.bundle,"received neutral cut",limit=TOOLS["MAX_BUNDLE"])
     review,bodies = decode(raw,args.bundle_sha256,args.expect_review_sha256)
     body = bodies[args.component]
+    verify_path = getattr(args, "verify_existing", None)
+    if verify_path is not None:
+        require(reader["regular_input"](verify_path, "received component", limit=TOOLS["MAX_PART"])[0] == body)
     _, places = TOOLS["require_cut_layout"](review)
     require(review[args.component]["native_sha256"] == args.native_sha256)
     native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
@@ -66,15 +69,20 @@ def receive(args):
             require(type(catalogue) is dict and catalogue.get("revision")==0 and catalogue.get("ticks")==0
                     and catalogue["schema"]=="simumonde-neutral-clocked-place-catalogue-json-v1"
                     and [row["id"] for row in catalogue["places"]] == sorted((*places, "park")))
+    if verify_path is not None:
+        require(reader["regular_input"](verify_path, "received component", limit=TOOLS["MAX_PART"])[0] == body)
     if args.publish is not None:
         destination=args.publish.absolute()
         require(not os.path.lexists(destination))
         TOOLS["publish_new"](destination,body)
-    return {"schema":"simumonde-neutral-world-cut-receipt-v1", "component":args.component,
+    receipt = {"schema":"simumonde-neutral-world-cut-receipt-v1", "component":args.component,
             "source_sha256":review["source_sha256"],"bundle_sha256":args.bundle_sha256,
             "component_sha256":sha(body),"typed_readback_verified":True,
             "published":args.publish is not None,"shared_live_state":False,
             "world_state_migrated":False}
+    if verify_path is not None:
+        receipt["existing_component_verified"] = True
+    return receipt
 
 
 def main():
@@ -85,10 +93,16 @@ def main():
     parser.add_argument("--component",choices=TOOLS["MEMBERS"],required=True)
     parser.add_argument("--native-bin",type=Path,required=True)
     parser.add_argument("--native-sha256",required=True)
-    parser.add_argument("--publish",type=Path)
+    destination = parser.add_mutually_exclusive_group()
+    destination.add_argument("--publish", type=Path)
+    destination.add_argument("--verify-existing", type=Path,
+                             help="verify the exact existing member without publishing")
     args=parser.parse_args()
     try:
         reply=receive(args)
+    except TOOLS["NATIVE"]["PublicationUncertain"]:
+        parser.exit(3, f"neutral member acknowledgement uncertain; component={args.component} "
+                       f"bundle-sha256={args.bundle_sha256} review-sha256={args.expect_review_sha256}\n")
     except (OSError,ValueError,TypeError,KeyError,RecursionError,subprocess.SubprocessError):
         parser.exit(2,"neutral cut receipt refused\n")
     sys.stdout.buffer.write(wire(reply))

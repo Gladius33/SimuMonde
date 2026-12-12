@@ -176,6 +176,71 @@ class NeutralEastCut(unittest.TestCase):
             self.assertEqual((limits[b"market-east"], limits[b"market"]), (b"0", b"3"))
             self.assertEqual((source.read_bytes(), cut.read_bytes()), (made.stdout, original))
 
+    def test_initial_cut_and_received_member_reconcile_directory_sync_failure_without_replay(self):
+        arc = Path(ARCHIVE).resolve()
+        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
+            made = call(NODE, "--input-type=module", "-e", """
+                import {World} from './src/core.mjs';
+                process.stdout.write(JSON.stringify(new World(4,79).serialize()));
+            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            source = folder / "base.json"
+            source.write_bytes(made.stdout)
+            cut = folder / "base.cut"
+            review = (SCRIPTS / "review-neutral-world-cut.py", source,
+                      "--source-sha256", pin(source), "--navigation-bin", nav, "--navigation-sha256", pin(nav),
+                      "--admission-bin", adm, "--admission-sha256", pin(adm), "--ttl-seconds", 30)
+            report, _ = self.checked(*review)
+            approved = digest(report)
+
+            def linked_without_ack(destination, *args):
+                result = call(sys.executable, "-B", "-c", """
+import errno, os, runpy, stat, sys
+dest, script, *args = sys.argv[1:]
+original = os.fsync
+def sync(fd):
+    if stat.S_ISDIR(os.fstat(fd).st_mode) and os.path.lexists(dest):
+        raise OSError(errno.EIO, "isolated post-link fault")
+    original(fd)
+os.fsync = sync
+sys.argv = [script, *args]
+runpy.run_path(script, run_name="__main__")
+""", destination, *args)
+                self.assertEqual((result.returncode, result.stdout), (3, b""))
+                self.assertTrue(destination.is_file())
+                return result.stderr
+
+            publish = (*review, "--publish", cut, "--expect-review-sha256", approved)
+            uncertain = linked_without_ack(cut, *publish)
+            self.assertIn(f"bundle-sha256={pin(cut)} review-sha256={approved}".encode(), uncertain)
+            original = cut.read_bytes()
+            snapshot = folder / "received.nav"
+            intake = (SCRIPTS / "receive-neutral-world-cut.py", cut, "--bundle-sha256", pin(cut),
+                      "--expect-review-sha256", approved, "--component", "navigation", "--native-bin", nav,
+                      "--native-sha256", pin(nav))
+            _, observed = self.checked(*intake)
+            self.assertFalse(observed["published"])
+            loss = linked_without_ack(snapshot, *intake, "--publish", snapshot)
+            self.assertIn(b"component=navigation", loss)
+            saved = snapshot.read_bytes(), snapshot.stat().st_mtime_ns, cut.stat().st_mtime_ns
+            _, checked = self.checked(*intake, "--verify-existing", snapshot)
+            self.assertTrue(checked["existing_component_verified"] and checked["typed_readback_verified"])
+            self.assertFalse(checked["published"])
+            self.assertEqual(checked["component_sha256"], pin(snapshot))
+            self.assertEqual((snapshot.read_bytes(), snapshot.stat().st_mtime_ns, cut.stat().st_mtime_ns), saved)
+            already = call(sys.executable, "-B", *publish)
+            self.assertEqual((already.returncode, already.stdout), (2, b""))
+            wrong = folder / "wrong"
+            wrong.write_bytes(saved[0] + b"\n")
+            refused = call(sys.executable, "-B", *intake, "--verify-existing", wrong)
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertEqual(wrong.read_bytes(), saved[0] + b"\n")
+            self.assertEqual((source.read_bytes(), cut.read_bytes()), (made.stdout, original))
+
     def test_archived_v3_reopens_2048_neutral_residents_without_extending_early_reader(self):
         arc = Path(ARCHIVE).resolve()
         nav, adm, _ = [Path(p).resolve() for p in BINS]

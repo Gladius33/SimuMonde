@@ -243,13 +243,9 @@ def materialize(args, work, report, artifacts):
 
 def publish_new(destination, payload):
     """Exclusive publication, not authority to replace any live checkpoint."""
-    with tempfile.TemporaryDirectory(prefix=".simumonde-neutral-cut-", dir=destination.parent) as temp:
-        stage = Path(temp) / "complete.bundle"
-        with stage.open("xb") as out:
-            out.write(payload)
-            out.flush()
-            os.fsync(out.fileno())
-        os.link(stage, destination)
+    NATIVE["publish_exact_neutral_file"](
+        destination, payload, staging_prefix=".simumonde-neutral-cut-",
+    )
 
 
 def main():
@@ -279,7 +275,11 @@ def main():
                 approved = sha(wire(report))
                 require(hmac.compare_digest(approved, args.expect_review_sha256))
                 wrapped = materialize(args, work, report, artifacts)
-                publish_new(args.publish, wrapped)
+                try:
+                    publish_new(args.publish, wrapped)
+                except NATIVE["PublicationUncertain"]:
+                    parser.exit(3, f"joint neutral cut acknowledgement uncertain; "
+                                   f"bundle-sha256={sha(wrapped)} review-sha256={approved}\n")
                 report = {"schema":"simumonde-neutral-world-cut-publication-v1", "bundle_sha256":sha(wrapped),
                           "review_sha256":approved,"published":True,"world_state_migrated":False,
                           "shared_live_state":False}

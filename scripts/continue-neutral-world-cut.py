@@ -298,14 +298,14 @@ def load_parent(args):
     require(all(READER["digest"](pin) for pin in
                 (args.parent_sha256, args.original_review_sha256, *operators.values())))
     if not raw.startswith(MAGIC):
-        plan, bodies = initial(args, raw, operators)
-        return plan, bodies, None
+        plan, bodies, review = initial_state(args, raw, operators)
+        return plan, bodies, None, review
     require(not args.resume_paused_navigation)
     plan, bodies, prior = decode_successor(raw, args.original_review_sha256, operators)
     elapsed = SHARED_ELAPSED if args.same_elapsed else ELAPSED
     require(plan["elapsed_input_ms_per_operator"] == elapsed)
     return (next_plan(args.parent_sha256, args.original_review_sha256, plan["generation"], bodies,
-                      operators, args.same_elapsed, plan.get("regional_layout", TOOLS["LAYOUT"])), bodies, prior)
+                      operators, args.same_elapsed, plan.get("regional_layout", TOOLS["LAYOUT"])), bodies, prior, None)
 
 
 def verified_step(args, plan, bodies, prior):
@@ -420,11 +420,15 @@ def main():
             require(READER["digest"](args.expect_plan_sha256)
                     and all(getattr(args, k + "_bin") is not None for k in KINDS)
                     and not os.path.lexists(args.publish))
-        plan, bodies, prior = load_parent(args)
+        plan, bodies, prior, initial_review = load_parent(args)
         reviewed = plan if args.steps == 1 else batch_plan(plan, args.steps)
         result = reviewed
         if args.publish is not None:
             require(hmac.compare_digest(sha(wire(reviewed)), args.expect_plan_sha256))
+            if initial_review is not None:
+                # Check both components before even staging the first step,
+                # regardless of whether one or several intervals were approved.
+                verify_initial_members(args, plan, bodies, initial_review)
             if args.steps == 1:
                 wrap, _, evidence = verified_step(args, plan, bodies, prior)
                 result = {"schema": SCHEMA, "published": True, "successor_sha256": sha(wrap),

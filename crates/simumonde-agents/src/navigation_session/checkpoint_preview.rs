@@ -205,6 +205,15 @@ pub(super) fn valid_receipts(
                 };
                 Some(tick)
             }
+            super::destination_command::DESTINATION_COMMAND if zero_suffix(20) => {
+                let Ok(reply) = super::destination_command::read(response) else {
+                    return false;
+                };
+                if reply.resident_id > u32::from(population) || response != &args[..20] {
+                    return false;
+                }
+                Some(reply.world_tick)
+            }
             super::road_command::ROAD_COMMAND if zero_suffix(3) => {
                 let Ok(reply) = super::road_command::read(response) else {
                     return false;

@@ -3,6 +3,7 @@
 //! social/behaviour, rendering/UI and legacy World compatibility.
 mod capacity_command;
 mod checkpoint_preview;
+mod destination_command;
 mod maintenance_command;
 mod observer_command;
 mod road_command;
@@ -23,6 +24,7 @@ pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
     PreparedNavigationFork,
 };
+pub use destination_command::DestinationReply;
 pub use maintenance_command::MaintenanceStatus;
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};
@@ -227,6 +229,7 @@ pub enum NavigationSessionError {
     InvalidSetup,
     InvalidElapsed,
     ExactStepUnavailable,
+    DestinationTickChanged,
 }
 
 pub type AdvanceError = CommandError<NavigationSessionError, CheckpointError>;

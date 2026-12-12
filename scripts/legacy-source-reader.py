@@ -346,9 +346,29 @@ def known_world_shape(document, version):
     return legacy_receipt_count(document)
 
 
+# Top-level World keys observed in the pinned v0.4.126 serializer.
+# Keep this set in sync with the archive-backed catalog; these are known
+# input keys, not a list of fields preserved by the neutral cut.
+NEUTRAL_V3_WORLD_KEYS = frozenset("""
+activeMod admissionWaiting arrays businessCash capacity capacityOverrides causalEvents
+causalSeq centralDistressCycles centralSuspended closedRoads dissolvedFirms
+eastDistressCycles eastSuspended eastWageArrears eastWageCursor essentialAidSpent events
+externalRevenue extraMarketAccounts farmStock farmYield food foodAidSpent foodPrice
+foodRescueSpent householdTransfers householdTrust lastEconomyAt ledger ledgerSeq
+legacyWageArrears legacyWageCursor liquidatingFirms liquidationLosses medicine modName
+paused playerX playerY production publicBudgetDay routesBuilt runningCosts sales seed
+serviceWaiting speed supplyBlockedPeriods supplyCause taxDay taxRevenue temperature
+tickCount time treasury treated v wageRemainders wagesPaid weather
+""".split())
+NEUTRAL_V3_WORLD_KEYS |= {"commandReceipts"}
+
+
 def neutral_projection_blockers(document):
     """Report only fixed labels, not mod contents or purported executable code."""
     blockers = []
+    if document.get("v") == 3 and not document.keys() <= NEUTRAL_V3_WORLD_KEYS:
+        # Never echo an unreviewed name or its values in an operator report.
+        blockers.append("unrecognized-historical-world-field")
     if document.get("activeMod") is not None or document.get("modName", "") != "":
         blockers.append("declared-historical-mod")
     # Some archived saves preserve a non-default effect without activeMod.

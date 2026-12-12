@@ -494,6 +494,13 @@ versions anciennes ne sont orientées que vers les projections de navigation
 bornées reconnues par le classificateur. Sans cette option, le rapport est
 identique à `import-legacy-economy.py --classify-legacy-source`.
 
+Une clé de premier niveau absente du catalogue v3 épinglé bloque les
+projections neutres navigation et admissions, même si les octets ont été
+de nouveau épinglés par l'opérateur. Le diagnostic utilise un libellé
+fixe, sans exposer la clé ni sa valeur. Une clé connue ne garantit pas
+qu'elle est préservée ou que sa valeur est prise en charge : le contrôle
+typé et les décisions de projection restent nécessaires.
+
 Le code retour est celui de la classification d'enveloppe, pas celui d'une
 migration. Aucun fichier n'est réécrit, aucun journal n'est rejoué et aucune
 empreinte fournie par un tiers n'est attestée. Un v3 orienté vers une revue

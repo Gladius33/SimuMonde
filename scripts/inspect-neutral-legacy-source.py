@@ -31,6 +31,8 @@ def neutral_next_check(report):
         route = "journal-fragment-needs-original-base"
     elif disposition == "receipt_handoff_unsupported":
         route = "historical-receipts-have-no-native-handoff"
+    elif "unrecognized-historical-world-field" in report.get("neutral_projection_blockers", ()):
+        route = "unrecognized-world-structure-refused-for-neutral-projection"
     elif report.get("neutral_projection_blockers"):
         route = "historical-domain-state-refused-for-neutral-projection"
     elif kind == "legacy_world_v3" and disposition == "candidate_typed_compatibility_check":

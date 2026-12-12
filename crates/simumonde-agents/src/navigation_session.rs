@@ -230,6 +230,7 @@ pub enum NavigationSessionError {
     InvalidElapsed,
     ExactStepUnavailable,
     DestinationTickChanged,
+    RoadEditTickChanged,
 }
 
 pub type AdvanceError = CommandError<NavigationSessionError, CheckpointError>;

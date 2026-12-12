@@ -4,6 +4,7 @@ use crate::road::RoadNetwork;
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 
 pub(super) const ROAD_COMMAND: &[u8; 8] = b"SMNRDE01";
+pub(super) const ROAD_AT_TICK_COMMAND: &[u8; 8] = b"SMNRDE02";
 const RECEIPT_BYTES: usize = 15;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -34,12 +35,46 @@ impl NavigationSession {
         b: u8,
         closed: bool,
     ) -> Result<CommandOutcome<RoadCommandReply>, AdvanceError> {
+        self.edit_road_inner(key, a, b, closed, None)
+    }
+
+    /// Edit against the current logical tick without advancing it. A confirmed
+    /// receipt can still be replayed after the clock or topology changes.
+    pub fn edit_road_at_tick(
+        &mut self,
+        key: &str,
+        a: u8,
+        b: u8,
+        closed: bool,
+        expected_tick: u64,
+    ) -> Result<CommandOutcome<RoadCommandReply>, AdvanceError> {
+        self.edit_road_inner(key, a, b, closed, Some(expected_tick))
+    }
+
+    fn edit_road_inner(
+        &mut self,
+        key: &str,
+        a: u8,
+        b: u8,
+        closed: bool,
+        expected_tick: Option<u64>,
+    ) -> Result<CommandOutcome<RoadCommandReply>, AdvanceError> {
         let (a, b) = (a.min(b), a.max(b));
         let mut digest = [0; 32];
-        digest[..8].copy_from_slice(ROAD_COMMAND);
+        digest[..8].copy_from_slice(if expected_tick.is_some() {
+            ROAD_AT_TICK_COMMAND
+        } else {
+            ROAD_COMMAND
+        });
         digest[8..11].copy_from_slice(&[a, b, u8::from(closed)]);
+        if let Some(tick) = expected_tick {
+            digest[11..19].copy_from_slice(&tick.to_le_bytes());
+        }
         let result = self.session.submit_cooperative(key, digest, |state| {
             let (mut world, saved, controls) = decode(&self.setup, state)?;
+            if expected_tick.is_some_and(|tick| world.tick() != tick) {
+                return Err(NavigationSessionError::RoadEditTickChanged);
+            }
             let changed = world
                 .set_road_closed(a, b, closed)
                 .map_err(NavigationSessionError::World)?;

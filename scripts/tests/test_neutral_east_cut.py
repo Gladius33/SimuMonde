@@ -194,6 +194,14 @@ class NeutralEastCut(unittest.TestCase):
             rejected = call(sys.executable, "-B", *alternate, *executables, "--destination", leak,
                             "--expect-inspection-sha256", digest(altered_inspection))
             self.assertEqual((rejected.returncode, rejected.stdout, leak.exists()), (2, b"", False))
+            false_parent = (*default_producer, "--parent", reassigned, "--parent-sha256", pin(reassigned))
+            candidate, _ = self.checked(*false_parent)
+            not_written = folder / "must-not-advance-unreconstructed-parent"
+            rejected = call(sys.executable, "-B", *false_parent, *executables,
+                            "--destination", not_written, "--expect-plan-sha256", digest(candidate))
+            self.assertEqual((rejected.returncode, rejected.stdout, not_written.exists()), (2, b"", False))
+            self.assertEqual(reassigned.read_bytes(), code["encode"](
+                rewrite, saved[off+h:off+h+n], saved[off+h+n:], header["rng_state"]))
         checked, report = self.checked(*take)
         reopened = folder / "east-replayed-navigation"
         _, released = self.checked(*take, *executables, "--destination", reopened,

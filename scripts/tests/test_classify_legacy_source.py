@@ -214,6 +214,16 @@ class ArchivedSourceClassification(unittest.TestCase):
             env={key: value for key, value in os.environ.items()
                  if not key.upper().startswith("NODE_")},
         )
+        def triage(path, expected_code, route):
+            result = call(sys.executable, "-B", SCRIPTS / "inspect-neutral-legacy-source.py",
+                          path, "--neutral-next-check")
+            self.assertEqual(result.returncode, expected_code, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["next_check"], route)
+            self.assertFalse(report["source_authority_verified"])
+            self.assertFalse(report["native_compatibility_verified"])
+            self.assertFalse(report["full_world_import"])
+
         for version in (1, 2, 3):
             source = self.reference / f"sample-v{version}.json"
             before = source.read_bytes()
@@ -235,6 +245,11 @@ class ArchivedSourceClassification(unittest.TestCase):
                 self.assertEqual(observed_code, 0)
                 self.assertEqual(observed["disposition"], "candidate_stationary_navigation_check")
                 self.assertFalse(observed["full_world_import"])
+            triage(source, code, {
+                1: "no-neutral-path-selected",
+                2: "v2-reader-motion-only",
+                3: "exact-v3-neutral-cut-review",
+            }[version])
             self.assertEqual(source.read_bytes(), before)
         for phase, relation in (("intent-synced", "previous"), ("checkpoint-synced", "next")):
             source = self.reference / f"{phase}.json"
@@ -249,6 +264,8 @@ class ArchivedSourceClassification(unittest.TestCase):
             self.assertEqual(report["raw_journal_matches"], "matches")
             self.assertEqual(classify(intent)[1]["format"], "legacy_compaction_intent")
             self.assertEqual(classify(journal)[1]["disposition"], "requires_base_and_verified_replay")
+            triage(source, 2, "frozen-compaction-companions-need-exact-replay-evidence")
+            triage(journal, 2, "journal-fragment-needs-original-base")
             for path, state in originals.items():
                 self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), state)
 

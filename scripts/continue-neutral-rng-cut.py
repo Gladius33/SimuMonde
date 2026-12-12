@@ -38,8 +38,13 @@ def root_state(args):
                                 parent_sha256=sha(starting_pair),
                                 same_elapsed=getattr(args, "same_elapsed", False),
                                 resume_paused_navigation=getattr(args, "paused_genesis", False))
-    root_plan, root_bodies = TWO["initial"](arguments, starting_pair, operators)
-    return review, root_plan, root_bodies, initial_rng
+    root_plan, root_bodies, pair_review = TWO["initial_state"](arguments, starting_pair, operators)
+    return review, root_plan, root_bodies, initial_rng, pair_review
+
+
+def verify_root_pair(args, pair_plan, bodies, pair_review):
+    """The two independent typed frontiers verify before the first RNG draw."""
+    TWO["verify_initial_members"](args, pair_plan, bodies, pair_review)
 
 
 def last_cut(args, review, root_plan, initial_rng):
@@ -72,7 +77,7 @@ def last_cut(args, review, root_plan, initial_rng):
 
 def frontier(args):
     root = root_state(args)
-    review, root_plan, root_bodies, initial_rng = root
+    review, root_plan, root_bodies, initial_rng, _ = root
     if args.parent is None:
         require(args.parent_sha256 is None)
         return root, (root_plan, root_bodies, None, initial_rng, None, args.overlay_sha256)
@@ -236,7 +241,7 @@ def main():
             require(args.expect_plan_sha256 is None and not any(bins))
         else:
             require(all(bins) and not os.path.lexists(args.destination))
-        (review, root_plan, root_bodies, initial), (pair, bodies, prior, rng, captured, parent) = frontier(args)
+        (review, root_plan, root_bodies, initial, pair_review), (pair, bodies, prior, rng, captured, parent) = frontier(args)
         plan = operation(args, parent, pair, sha(rng), review)
         reviewed = plan if args.steps == 1 else batch_plan(plan, args.steps)
         result = reviewed

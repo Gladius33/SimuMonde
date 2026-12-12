@@ -96,13 +96,13 @@ def stage_roadrunner(payload, destination):
         KIT.require((destination/"roadrunner/__init__.py").is_file(), "native Python module missing")
 
 
-def pulse_worker_count(two_workers,four_workers):
-    KIT.require(not (two_workers and four_workers),"select only one panel worker mode")
-    return 4 if four_workers else 2 if two_workers else 1
+def pulse_worker_count(two_workers,four_workers,timing_workers=False):
+    KIT.require(sum((two_workers,four_workers,timing_workers))<=1,"select only one panel worker mode")
+    return 4 if four_workers else 3 if timing_workers else 2 if two_workers else 1
 
 
-def runtime_args(engine,args,extracted,root,two_workers=False,four_workers=False):
-    copies=pulse_worker_count(two_workers,four_workers)
+def runtime_args(engine,args,extracted,root,two_workers=False,four_workers=False,timing_workers=False):
+    copies=pulse_worker_count(two_workers,four_workers,timing_workers)
     KIT.require(copies==1 or engine=="pulse-4.4.0","panel workers require a Pulse panel")
     supplied=(args.provider_data is not None,args.provider_runtime_sha256 is not None,
               args.provider_data_sha256 is not None)
@@ -162,7 +162,7 @@ def runtime_args(engine,args,extracted,root,two_workers=False,four_workers=False
             identity["biogears_libraries_sha256"]=assets.stage(biogears_libdir,root/"biogears-libs")
             identity["scope"]="entrypoint-and-pinned-sdk-objects-not-host-runtime"
         return [pinned,local],identity
-    primary,manifest=stage_pulse_roots(args,extracted,root,two_workers,four_workers)
+    primary,manifest=stage_pulse_roots(args,extracted,root,two_workers,four_workers,timing_workers)
     identity["technical_asset_manifest_sha256"]=manifest
     return [pinned,*primary],identity
 
@@ -175,9 +175,9 @@ def pulse_staging_module(extracted):
     return data
 
 
-def stage_pulse_roots(args,extracted,root,two_workers,four_workers=False):
+def stage_pulse_roots(args,extracted,root,two_workers,four_workers=False,timing_workers=False):
     # Every private snapshot is independently checked against the same operator pin.
-    count=pulse_worker_count(two_workers,four_workers)
+    count=pulse_worker_count(two_workers,four_workers,timing_workers)
     data=pulse_staging_module(extracted)
     source=args.provider_data.resolve(strict=True)
     expected=args.provider_data_sha256
@@ -223,11 +223,23 @@ def verify_copied_operator_inputs(root,identity):
                                identity["fixture_settings_sha256"],"staged fictional settings")
 
 
-def native_result(binary,args,checking_fields,request,extracted,root,two_workers=False,four_workers=False):
+def require_timing_preflight(output,engine,request):
+    rows=output.split(b"\n")
+    panel=rows[1].split(b"\t") if len(rows)==3 and rows[2]==b"" else []
+    KIT.require(engine=="pulse-4.4.0" and request.split(b"\n",4)[1:4]==[
+                b"engine\tpulse-4.4.0",b"",b"simumonde-fictional-copd-timing-panel-trajectory-v2"]
+                and len(panel)==7 and panel[:3]==[
+                b"simumonde-fictional-copd-timing-panel-trajectory-preflight-v2",b"pulse-4.4.0",b"2"]
+                and all(re.fullmatch(rb"[1-9][0-9]{0,8}",x) for x in panel[3:6])
+                and panel[-1]==b"no-model-executed",
+                "three workers require an exact Pulse timing trajectory")
+
+
+def native_result(binary,args,checking_fields,request,extracted,root,two_workers=False,four_workers=False,timing_workers=False):
     selected=checking_fields[1]
-    count=pulse_worker_count(two_workers,four_workers)
-    operator,identity=runtime_args(selected,args,extracted,root,two_workers,four_workers)
-    command={1:"local-study-run-stdin",2:"local-study-panel-two-workers-stdin",
+    count=pulse_worker_count(two_workers,four_workers,timing_workers)
+    operator,identity=runtime_args(selected,args,extracted,root,two_workers,four_workers,timing_workers)
+    command={1:"local-study-run-stdin",3:"local-study-run-stdin",2:"local-study-panel-two-workers-stdin",
              4:"local-study-panel-four-workers-stdin"}[count]
     output=invoke(binary,[command,*operator],request,root,
                   with_biogears="biogears_libraries_sha256" in identity)
@@ -250,7 +262,8 @@ def native_result(binary,args,checking_fields,request,extracted,root,two_workers
 def run(args):
     two_workers=getattr(args,"panel_two_workers",False)
     four_workers=getattr(args,"panel_four_workers",False)
-    parallel=pulse_worker_count(two_workers,four_workers)>1
+    timing_workers=getattr(args,"timing_three_workers",False)
+    parallel=pulse_worker_count(two_workers,four_workers,timing_workers)>1
     KIT.require(not parallel or args.execute,"panel workers require explicit execute")
     has_native=any(getattr(args,name) is not None for name in
                    ("provider_runtime","provider_data","provider_runtime_sha256","provider_data_sha256")) or getattr(args,"biogears_libdir",None) is not None
@@ -282,10 +295,12 @@ def run(args):
                         "unexpected installed model declaration")
             selected=fields[1]
             if args.execute:
-                if parallel:
+                if timing_workers:
+                    require_timing_preflight(output,selected,request)
+                elif parallel:
                     require_panel_preflight(output,selected)
                 output,provider_identity=native_result(
-                    binary,args,fields,request,extracted,root,two_workers,four_workers)
+                    binary,args,fields,request,extracted,root,two_workers,four_workers,timing_workers)
         return {"schema":"simumonde-local-study-kit-receipt-v2","revision":manifest["revision"],
                 "kit_sha256":args.kit_sha256,"runtime_sha256":kit_runtime_sha,
                 "program_sha256":runtime_manifest["executable_sha256"],
@@ -308,6 +323,8 @@ def main():
                        help="run a fictional Pulse panel on two private technical snapshots")
     panel.add_argument("--panel-four-workers",action="store_true",
                        help="run a fictional Pulse panel on four private technical snapshots")
+    panel.add_argument("--timing-three-workers",action="store_true",
+                       help="run a fictional Pulse timing trajectory on three private snapshots")
     parser.add_argument("--provider-runtime",type=Path)
     parser.add_argument("--provider-data",type=Path)
     parser.add_argument("--biogears-libdir",type=Path,help="local Linux SDK containing the three exact BioGears objects")

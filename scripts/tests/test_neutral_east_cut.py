@@ -156,6 +156,19 @@ class NeutralEastCut(unittest.TestCase):
                 previous = single
             self.assertEqual(len(batched["frontier"]), 4)
             self.assertEqual(final.read_bytes(), previous.read_bytes())
+            confirm = (SCRIPTS / "continue-neutral-world-cut.py", "--inspect-existing", final,
+                       "--successor-sha256", pin(final), "--original-review-sha256", digest(report),
+                       "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm))
+            before = (final.read_bytes(), final.stat().st_mtime_ns, set(folder.iterdir()))
+            _, inspected = self.checked(*confirm)
+            self.assertEqual((inspected["generation"], inspected["parent_sha256"]),
+                             (5, batched["frontier"][-2]["sha256"]))
+            self.assertEqual(inspected["successor_sha256"], pin(final))
+            self.assertFalse(inspected["published"] or inspected["replayed"])
+            refused = (*confirm[:4], "0" * 64, *confirm[5:])
+            invalid = call(sys.executable, "-B", *refused)
+            self.assertEqual((invalid.returncode, invalid.stdout), (2, b""))
+            self.assertEqual((final.read_bytes(), final.stat().st_mtime_ns, set(folder.iterdir())), before)
             self.assertEqual(batched["frontier"][-1]["independent_step_receipts"]["admission"]["to_debt_ms"], 500)
             self.assertEqual(batch_input.read_bytes(), parent)
             self.assertEqual(cut.read_bytes(), cut_before)

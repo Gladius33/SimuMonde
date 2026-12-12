@@ -330,18 +330,52 @@ def verified_batch(args, authorization, bodies, prior):
 
 
 def publish_successor(destination, payload):
-    destination = destination.absolute()
-    with tempfile.TemporaryDirectory(prefix=".neutral-cut-step-", dir=destination.parent) as temp:
-        staged = Path(temp) / "complete"
-        with staged.open("xb") as f:
-            os.fchmod(f.fileno(), 0o600)
-            f.write(payload)
-            f.flush()
-            os.fsync(f.fileno())
-        os.link(staged, destination)
+    NATIVE["publish_exact_neutral_file"](destination, payload, staging_prefix=".neutral-cut-step-")
+
+
+
+def inspect_existing_successor(path, expected, origin, operators):
+    require(all(READER["digest"](pin) for pin in (expected, origin, *operators.values())))
+    raw = read_bounded(path)
+    require(hmac.compare_digest(sha(raw), expected))
+    plan, bodies, evidence = decode_successor(raw, origin, operators)
+    return {
+        "schema": "simumonde-verified-neutral-pair-file-v1",
+        "successor_sha256": expected,
+        "original_review_sha256": origin,
+        "parent_sha256": plan["parent_sha256"],
+        "last_plan_sha256": sha(wire(plan)),
+        "generation": plan["generation"],
+        "members": member_receipts(bodies),
+        "independent_step_receipts": evidence,
+        "published": False,
+        "replayed": False,
+        "shared_live_state": False,
+        "world_state_migrated": False,
+    }
+
+
+def inspect_main(argv):
+    parser = argparse.ArgumentParser(description="Check existing pair bytes without running native code.")
+    parser.add_argument("successor", type=Path)
+    parser.add_argument("--successor-sha256", required=True)
+    parser.add_argument("--original-review-sha256", required=True)
+    for k in KINDS:
+        parser.add_argument(f"--{k}-sha256", required=True)
+    args = parser.parse_args(argv)
+    try:
+        operators = {k: getattr(args, k + "_sha256") for k in KINDS}
+        result = inspect_existing_successor(args.successor, args.successor_sha256,
+                                            args.original_review_sha256, operators)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+        parser.exit(2, "existing neutral successor refused\n")
+    sys.stdout.buffer.write(wire(result))
+
 
 
 def main():
+    if sys.argv[1:2] == ["--inspect-existing"]:
+        return inspect_main(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parent", type=Path)
     parser.add_argument("--parent-sha256", required=True)
@@ -382,6 +416,8 @@ def main():
                           "plan_sha256": args.expect_plan_sha256, "final_generation": reviewed["final_generation"],
                           "frontier": frontier, "shared_live_state": False, "world_state_migrated": False}
             publish_successor(args.publish, wrap)
+    except NATIVE["PublicationUncertain"]:
+        parser.exit(3, f"neutral publication may already exist; expected successor SHA-256: {sha(wrap)}\n")
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral cut step refused\n")
     sys.stdout.buffer.write(wire(result))

@@ -51,6 +51,22 @@ fn decode_reply(
     }
 }
 
+pub(super) fn request_digest(
+    point: [f64; 2],
+    expected_tick: u64,
+) -> Result<[u8; 32], NavigationSessionError> {
+    if !valid_observer(point) {
+        return Err(NavigationSessionError::InvalidSetup);
+    }
+    let [x, y] = point.map(|n| if n == 0.0 { 0.0 } else { n });
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(OBSERVER_AT_TICK_COMMAND);
+    digest[8..16].copy_from_slice(&x.to_le_bytes());
+    digest[16..24].copy_from_slice(&y.to_le_bytes());
+    digest[24..32].copy_from_slice(&expected_tick.to_le_bytes());
+    Ok(digest)
+}
+
 impl NavigationSession {
     pub fn observer_position(&self) -> Result<ObserverPosition, NavigationSessionError> {
         let (world, _, _) = decode(&self.setup, self.session.state())?;
@@ -69,15 +85,8 @@ impl NavigationSession {
         point: [f64; 2],
         expected_tick: u64,
     ) -> Result<CommandOutcome<ObserverPosition>, AdvanceError> {
-        if !valid_observer(point) {
-            return Err(CommandError::Apply(NavigationSessionError::InvalidSetup));
-        }
+        let digest = request_digest(point, expected_tick).map_err(CommandError::Apply)?;
         let [x, y] = point.map(|n| if n == 0.0 { 0.0 } else { n });
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(OBSERVER_AT_TICK_COMMAND);
-        digest[8..16].copy_from_slice(&x.to_le_bytes());
-        digest[16..24].copy_from_slice(&y.to_le_bytes());
-        digest[24..32].copy_from_slice(&expected_tick.to_le_bytes());
         let reply = self.session.submit_cooperative(key, digest, |state| {
             let (mut world, saved, controls) = decode(&self.setup, state)?;
             if world.tick() != expected_tick {

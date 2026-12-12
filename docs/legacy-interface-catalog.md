@@ -584,3 +584,12 @@ une coordonnée hors carte ou un tick obsolète. Dans le cas 149, placer
 l'observateur près du résident resté en pause garde son état exact ; après
 reprise, il devient éligible au tick 51 au lieu du tick 100. Relire le reçu
 après un autre déplacement ne remet pas l'observateur à l'ancienne position.
+
+Après un accusé incertain de `road-edit` ou `observer-at`,
+`control-receipt-list base|east CHECKPOINT` lit jusqu'à 128 demandes depuis
+une sauvegarde unique, sans rejouer ni écrire. Les lignes ASCII d'entrée
+sont `road<TAB>CLÉ<TAB>A<TAB>B<TAB>open|closed<TAB>TICK` ou
+`observer<TAB>CLÉ<TAB>X<TAB>Y<TAB>TICK`, chacune terminée par un saut de ligne.
+L'ordre de sortie est celui des demandes ; une ligne invalide refuse la
+liste entière. Un reçu correspondant ne prouve pas que le changement est
+encore actif. Un reçu inconnu ou évincé ne prouve pas la non-application.

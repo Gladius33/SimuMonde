@@ -1872,6 +1872,41 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(json.loads(repeated.stdout), json.loads(placed.stdout) | {"outcome": "replayed"})
             self.assertEqual(native.read_bytes(), frozen)
             self.assertEqual(cadence()["lod"], "distant")
+
+            road = (self.binary(), "road-edit", "base", native)
+            close = invoke(*road, "archive-receipt-road-close", "0", "1", "closed", "51")
+            reopen = invoke(*road, "archive-receipt-road-reopen", "0", "1", "open", "51")
+            self.assertEqual((close.returncode, close.stderr, reopen.returncode, reopen.stderr), (0, b"", 0, b""))
+            before = (native.read_bytes(), native.stat().st_mtime_ns, set(folder.iterdir()))
+            queries = (
+                b"road\tarchive-receipt-road-close\t1\t0\tclosed\t51\n",
+                b"observer\tarchive-observer-near\t1800\t300\t50\n",
+                b"road\tarchive-observer-near\t0\t1\tclosed\t51\n",
+                b"observer\tarchive-observer-unknown\t1800\t300\t50\n",
+                b"observer\tarchive-observer-near\t1800\t300\t51\n",
+            )
+            check = (self.binary(), "control-receipt-list", "base", native)
+            value = invoke(*check, input=b"".join(queries))
+            self.assertEqual((value.returncode, value.stderr), (0, b""))
+            closed = json.loads(close.stdout)
+            self.assertEqual(json.loads(value.stdout), {
+                "scope": "neutral-navigation-control-receipts-v1", "published": False,
+                "results": [
+                    {"outcome": "matched", "kind": "road", "endpoints": [0, 1], "closed": True,
+                     "changed": True, "replanned": closed["replanned"], "world_tick": 51},
+                    {"outcome": "matched", "kind": "observer", "point": [1800, 300], "world_tick": 50},
+                    {"outcome": "conflict"}, {"outcome": "unknown-or-evicted"}, {"outcome": "conflict"},
+                ],
+            })
+            for invalid_input in (queries[0] * 129, queries[0] + queries[1][:-1],
+                                  queries[0] + queries[1].replace(b"1800", b"NaN"),
+                                  queries[0] + queries[0].replace(b"\t1\t0", b"\t13\t0")):
+                refused_check = invoke(*check, input=invalid_input)
+                self.assertEqual((refused_check.returncode, refused_check.stdout), (1, b""))
+            self.assertEqual((native.read_bytes(), native.stat().st_mtime_ns, set(folder.iterdir())), before)
+            current_road = invoke(self.binary(), "road-route", "base", native, "0", "1")
+            self.assertTrue(json.loads(current_road.stdout)["reachable"])
+            self.assertEqual(cadence()["lod"], "distant")
             self.assertEqual(source.read_bytes(), original)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")

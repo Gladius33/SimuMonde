@@ -71,17 +71,20 @@ def last_cut(args, review, root_plan, initial_rng):
 
 
 def frontier(args):
-    review, root_plan, root_bodies, initial_rng = root_state(args)
+    root = root_state(args)
+    review, root_plan, root_bodies, initial_rng = root
     if args.parent is None:
         require(args.parent_sha256 is None)
-        return review, root_plan, root_bodies, None, initial_rng, initial_rng, args.overlay_sha256, review["seed_plan"]["projection"]["state"]
-    prev, pair, pair_plan, bodies, evidence, checkpoint, state, _ = last_cut(args, review, root_plan, initial_rng)
+        return root, (root_plan, root_bodies, None, initial_rng, None, args.overlay_sha256)
+    prev, pair, pair_plan, bodies, evidence, checkpoint, _, captured = last_cut(
+        args, review, root_plan, initial_rng)
     generation = prev["generation"]
     require(generation < MAX_GENERATION)
     next_pair = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
                                  pair_plan["operators"], getattr(args, "same_elapsed", False),
                                  pair_plan.get("regional_layout", TWO["TOOLS"]["LAYOUT"]))
-    return review, next_pair, bodies, evidence, checkpoint, initial_rng, args.parent_sha256, state
+    return root, (next_pair, bodies, evidence, checkpoint, captured, args.parent_sha256)
+
 
 def operation(args, parent, pair_plan, rng_input_sha256, review):
     clock = ({"equal_elapsed_input_ms": RNG["STEP_MS"]}
@@ -110,16 +113,14 @@ def step_rng(run, path, tick):
     return observed["rng_state"]
 
 
-def stage_draw(args, work, review, plan, initial_rng, parent_rng, parent_state):
-    origin, parent = work / "rng.initial", work / "rng.parent"
-    origin.write_bytes(initial_rng)
+def stage_draw(args, work, review, plan, parent_rng):
+    # For generation one the caller supplies the pinned genesis. For later
+    # generations it supplies only the checkpoint of a fully replayed parent.
+    parent = work / "rng.parent"
     parent.write_bytes(parent_rng)
-    start = review["seed_plan"]["projection"]["state"]
     with RNG["NATIVE"]["verified_linux_runner"](args.scenario_bin, review["scenario_sha256"]) as run:
-        RNG["verify_rng"](run, origin, review, initial_rng)
-        for tick in range(1, plan["generation"]):
-            start = step_rng(run, origin, tick)
-        require(start == parent_state and read(origin, RNG["TOOLS"]["MAX_PART"]) == parent_rng)
+        if plan["generation"] == 1:
+            RNG["verify_rng"](run, parent, review, parent_rng)
         state = step_rng(run, parent, plan["generation"])
         return read(parent, RNG["TOOLS"]["MAX_PART"]), state
 
@@ -164,8 +165,8 @@ def reconstruct(args, review, root_plan, root_bodies, initial, count):
     return last
 
 
-def apply(args, work, plan, review, pair_plan, bodies, prior, initial_rng, parent_rng, parent_state):
-    rng, state = stage_draw(args, work, review, plan, initial_rng, parent_rng, parent_state)
+def apply(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
+    rng, state = stage_draw(args, work, review, plan, parent_rng)
     pair, _, evidence = advance_pair(args, review, pair_plan, bodies, prior)
     successor = encode(plan, pair, rng, state)
     require(len(successor) <= MAX)
@@ -198,21 +199,18 @@ def main():
             require(args.expect_plan_sha256 is None and not any(bins))
         else:
             require(all(bins) and not os.path.lexists(args.destination))
-        review, pair, bodies, prior, rng, initial, parent, state = frontier(args)
+        (review, root_plan, root_bodies, initial), (pair, bodies, prior, rng, captured, parent) = frontier(args)
         plan = operation(args, parent, pair, sha(rng), review)
         result = plan
         if args.destination is not None:
             exact_pin(wire(plan), args.expect_plan_sha256)
-            if args.parent is not None:
+            if captured is not None:
                 # A canonical, pinned observation is not proof of its history.
                 # Independently re-derive all owners before advancing any one.
-                root_review, root_plan, root_bodies, root_rng = root_state(args)
-                captured = read(args.parent, MAX)
-                exact_pin(captured, args.parent_sha256)
-                require(reconstruct(args, root_review, root_plan, root_bodies, root_rng,
+                require(reconstruct(args, review, root_plan, root_bodies, initial,
                                     plan["generation"] - 1) == captured)
             with tempfile.TemporaryDirectory(prefix="simumonde-triple-cut-") as work:
-                result = apply(args, Path(work), plan, review, pair, bodies, prior, initial, rng, state)
+                result = apply(args, Path(work), plan, review, pair, bodies, prior, rng)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral three-member successor refused\n")
     sys.stdout.buffer.write(wire(result))

@@ -103,6 +103,9 @@ class PublicNeutralProjection(unittest.TestCase):
                 ("time", -0.0),
                 ("commandReceipts", [["sensitive-command-001", "f" * 64, {"ok": True}]]),
                 ("layout", "altered"),
+                ("centralSuspended", True),
+                ("eastSuspended", True),
+                ("centralSuspended", 0),
             )
             malformed = [fixture() | {key: value} for key, value in values]
             for coordinate in (831.1, 1_000_001, -0.0):

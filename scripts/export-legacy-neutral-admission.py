@@ -176,10 +176,20 @@ def bounded_ascii(lines, limit):
     return projection
 
 
+def suspended_places(document):
+    # Read only v3 flags that affect the frozen admission capacity.
+    fields = (("centralSuspended", "market"), ("eastSuspended", "market-east"))
+    if any(type(document.get(flag, False)) is not bool for flag, _ in fields):
+        raise ValueError("invalid historical admission suspension")
+    return {place for flag, place in fields if document.get(flag, False)}
+
+
 def project(raw, tools, *, layout, place):
     if layout != LAYOUT or place not in VENUES:
         raise ValueError("unsupported layout or venue")
     document, now, positions = documented_state(raw, tools)
+    if suspended_places(document):
+        raise ValueError("frozen domain suspension requires a complete map review")
     overrides = selected_rows(document, "capacityOverrides", (place,))
     queues = selected_rows(document, "admissionWaiting", (place,))
     geometry, waiting = project_place(place, now, positions, overrides, queues)
@@ -198,7 +208,7 @@ def project_map(raw, tools, *, layout, places):
             and extra[0].get("id") == "market-east")
     if (layout == EAST_LAYOUT and not east) or (layout != EAST_LAYOUT and extra != []):
         raise ValueError("the historical regional identity does not match the admission layout")
-    if any(document.get(flag, False) is not False for flag in ("centralSuspended", "eastSuspended")):
+    if suspended_places(document):
         raise ValueError("suspended historical domain state is outside neutral admission")
     ordered = tuple(venues)
     overrides = selected_rows(document, "capacityOverrides", ordered)

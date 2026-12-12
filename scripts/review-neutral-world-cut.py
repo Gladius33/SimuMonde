@@ -202,12 +202,14 @@ def materialize(args, work, report, artifacts):
         clock_plan_sha256=artifacts["admission_review"], clock_source_evidence=proof,
         clock_registry=artifacts["registry"],
     )
+    raw = {}
     for name, path in zip(MEMBERS, (nav_path, adm_path), strict=True):
+        original = reader["regular_input"](path, "typed native member", limit=MAX_PART)[0]
         with native["verified_linux_runner"](getattr(args, name + "_bin"),
                                              report[name]["native_sha256"]) as run:
             initial_component_clock(run, path, name, report, work)
-    raw = {name:reader["regular_input"](path, "typed native member", limit=MAX_PART)[0]
-           for name,path in zip(MEMBERS,(nav_path,adm_path),strict=True)}
+        raw[name] = reader["regular_input"](path, "typed native member", limit=MAX_PART)[0]
+        require(raw[name] == original)
     header = {"schema": "simumonde-neutral-world-cut-bundle-v1",
               "review_sha256": sha(wire(report)), "review": report,
               "members": {key:{"size_bytes": len(body), "sha256": sha(body)} for key,body in raw.items()}}

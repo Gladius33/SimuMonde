@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import runpy
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -34,6 +35,17 @@ class NeutralJournalCut(unittest.TestCase):
         return r.stdout, json.loads(r.stdout)
 
     def test_native_neutral_cut_and_rng_refuse_a_bare_copy_of_the_same_journal_tip(self):
+        self.check_cut(east=False)
+
+    def test_east_journal_restores_post_checkpoint_road_and_admission_state(self):
+        self.check_cut(east=True)
+
+    def test_east_pending_compaction_uses_only_the_verified_frozen_lineage(self):
+        for phase in ("intent-synced", "checkpoint-synced", "journal-cleared"):
+            with self.subTest(phase=phase):
+                self.check_cut(east=True, compaction_phase=phase)
+
+    def check_cut(self, *, east, compaction_phase=None):
         arc = Path(ARCHIVE).resolve()
         nav, adm, rng = [Path(p).resolve() for p in BINS]
         self.assertEqual(digest(arc.read_bytes()),
@@ -43,47 +55,131 @@ class NeutralJournalCut(unittest.TestCase):
             ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
             made = call(NODE, "--input-type=module", "-e", """
                 import assert from 'node:assert/strict';
-                import {writeFile} from 'node:fs/promises';
+                import {writeFile,copyFile} from 'node:fs/promises';
                 import {World} from './src/core.mjs';
+                import {Occupancy} from './src/occupancy.mjs';
                 import {openPersistence} from './outils/persistence.mjs';
                 import {lockSave} from './outils/save-lock.mjs';
                 const world = new World(4,79);
+                const east=process.argv[1]==='east';
+                if(east) {
+                    assert.ok(world.activateEastMarket(20));
+                    [world.x[0],world.y[0]]=[1801,781];
+                    [world.x[1],world.y[1]]=[1799,781];
+                }
+                const phase=process.argv[2];
                 const base = 'capture.json', lease = await lockSave(base);
                 try {
-                    const disk = await openPersistence(base);
+                    const disk = await openPersistence(base,phase ? {compactAfter:1,onPhase: current=>{
+                        if(current===phase)process.kill(process.pid,'SIGKILL');
+                    }} : undefined);
                     assert.equal((await disk.save(world.serialize())).mode,'checkpoint');
+                    if(phase)await copyFile(base,'capture.predecessor');
                     world.setPlayer(1040,940);
+                    if(east) {
+                        world.setRoadClosed(0,1,true);
+                        world._setDestination(1,1801,781);
+                        world.setBuildingCapacity('market-east',1);
+                        const o=world._occupancy=new Occupancy(world.occupancyPlaces());
+                        o.moved(1799,781,1801,781);
+                        assert.equal(o.admit(1,1799,781,1801,781,world.time),false);
+                    }
                     world.rand();
                     const target=world.serialize();
-                    assert.equal((await disk.save(target)).mode,'delta');
                     await writeFile('exact-tip.json',JSON.stringify(target));
                     world.rand();
-                    process.stdout.write(JSON.stringify({seed:target.seed,next:world.seed}));
+                    await writeFile('archived-rng.json',JSON.stringify({seed:target.seed,next:world.seed}));
+                    assert.equal((await disk.save(target)).mode,'delta');
                 } finally { await lease.close(); }
-            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
-            self.assertEqual(made.returncode, 0, made.stderr)
-            archived = json.loads(made.stdout)
+            """, "east" if east else "base", *((compaction_phase,) if compaction_phase else ()), cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual(made.returncode, -9 if compaction_phase else 0, made.stderr)
+            archived = json.loads((ref / "archived-rng.json").read_bytes())
             base = ref / "capture.json"
             journal = ref / "capture.json.journal"
             tip = ref / "exact-tip.json"
-            frozen = {f: f.read_bytes() for f in (base, journal, tip)}
-            _, audit = self.checked(SCRIPTS / "audit-legacy-capture.py", base,
-                                    "--legacy-journal", journal, "--expect-materialized", tip,
-                                    "--emit-audit-pins")
+            retained = ref / "capture.predecessor"
+            intent = ref / "capture.json.compact"
+            chain = ("--legacy-journal", journal)
+            sources = [base, journal, tip]
+            if compaction_phase:
+                chain += ("--legacy-compaction-intent", intent)
+                sources += [intent, retained]
+                if compaction_phase != "intent-synced":
+                    chain += ("--legacy-compaction-predecessor", retained)
+            frozen = {f: f.read_bytes() for f in sources if f.exists()}
+            audit_args = (SCRIPTS / "audit-legacy-capture.py", base, *chain,
+                          "--expect-materialized", tip, "--emit-audit-pins")
+            if compaction_phase == "journal-cleared":
+                failed = call(sys.executable, "-B", *audit_args)
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertNotIn("pins", json.loads(failed.stdout))
+                self.assertEqual({f: f.read_bytes() for f in frozen}, frozen)
+                return
+            _, audit = self.checked(*audit_args)
             pins = folder / "independent.pins"
             pins.write_text(json.dumps(audit["pins"]), encoding="ascii")
-            source = (base, "--capture-pins", pins, "--legacy-journal", journal)
+            source = (base, "--capture-pins", pins, *chain)
             cut_tool = SCRIPTS / "review-neutral-world-cut.py"
             native = ("--navigation-bin", nav, "--navigation-sha256", digest(nav.read_bytes()),
                       "--admission-bin", adm, "--admission-sha256", digest(adm.read_bytes()),
                       "--ttl-seconds", 0)
-            raw, review = self.checked(cut_tool, *source, *native)
+            layout = ("--known-layout", "v0.4.126-east") if east else ()
+            raw, review = self.checked(cut_tool, *source, *native, *layout)
             self.assertEqual(review["navigation"]["source"], audit["pins"])
             self.assertEqual(review["admission"]["source"], audit["pins"])
             self.assertEqual(review["source_sha256"], digest(tip.read_bytes()))
             cut = folder / "native-cut"
-            self.checked(cut_tool, *source, *native, "--publish", cut,
+            self.checked(cut_tool, *source, *native, *layout, "--publish", cut,
                          "--expect-review-sha256", digest(raw))
+            if compaction_phase == "checkpoint-synced":
+                refused = folder / "must-not-publish"
+                command = (cut_tool, base, "--capture-pins", pins,
+                           "--legacy-journal", journal, "--legacy-compaction-intent", intent,
+                           *native, *layout, "--publish", refused,
+                           "--expect-review-sha256", digest(raw))
+                failure = call(sys.executable, "-B", *command)
+                self.assertEqual((failure.returncode, failure.stdout), (2, b""))
+                self.assertFalse(refused.exists())
+            if east:
+                self.assertEqual((review["layout"], review["navigation"]["geometry"]),
+                                 ("v0.4.126-east", "east"))
+                checkpoint_before = retained if compaction_phase else base
+                self.assertNotEqual(checkpoint_before.read_bytes(), tip.read_bytes())
+                receiver = (SCRIPTS / "receive-neutral-world-cut.py", cut,
+                            "--bundle-sha256", digest(cut.read_bytes()),
+                            "--expect-review-sha256", digest(raw))
+                nav_cut, adm_cut = folder / "native-navigation", folder / "native-admission"
+                for component, program, output in (("navigation", nav, nav_cut), ("admission", adm, adm_cut)):
+                    self.checked(*receiver, "--component", component, "--native-bin", program,
+                                 "--native-sha256", digest(program.read_bytes()), "--publish", output)
+                observed = call(nav, "status", nav_cut, check=True).stdout
+                self.assertIn(b"closed\t0\t1\n", observed)
+                self.assertIn(b"wait\tmarket-east\t1\t28800\t28800\n", observed)
+                catalogue = json.loads(call(adm, "bundle-catalogue-json", adm_cut, check=True).stdout)
+                active = {r["id"]: r["capacity"] for r in catalogue["places"]}
+                self.assertEqual((active["market-east"], active["market"]), (1, 5700))
+                if compaction_phase is None:
+                    # An integrity pin can faithfully identify a bad bundle. Recompute
+                    # both envelopes, but leave the valid typed bodies at the old instant.
+                    original = cut.read_bytes()
+                    hlen, nlen, alen = struct.unpack_from("<III", original, 8)
+                    advance = runpy.run_path(str(cut_tool))
+                    wrapper = json.loads(original[20:20+hlen])
+                    wrapper["review"]["admission"]["origin_seconds"] += 1
+                    wrapper["review_sha256"] = digest(advance["wire"](wrapper["review"]))
+                    rebuilt = advance["wire"](wrapper)
+                    bad = folder / "valid-bytes-wrong-origin.cut"
+                    bad.write_bytes(original[:8] + struct.pack("<III", len(rebuilt), nlen, alen)
+                                    + rebuilt + original[20+hlen:])
+                    for component, program in (("navigation", nav), ("admission", adm)):
+                        output = folder / f"must-not-receive-{component}"
+                        reply = call(sys.executable, "-B", SCRIPTS / "receive-neutral-world-cut.py",
+                                     bad, "--bundle-sha256", digest(bad.read_bytes()),
+                                     "--expect-review-sha256", wrapper["review_sha256"],
+                                     "--component", component, "--native-bin", program,
+                                     "--native-sha256", digest(program.read_bytes()), "--publish", output)
+                        self.assertEqual((reply.returncode, reply.stdout), (2, b""))
+                        self.assertFalse(output.exists())
             overlay_tool = SCRIPTS / "extend-neutral-cut-rng.py"
             cut_args = (cut, "--cut-sha256", digest(cut.read_bytes()),
                         "--cut-review-sha256", digest(raw), "--scenario-sha256", digest(rng.read_bytes()))

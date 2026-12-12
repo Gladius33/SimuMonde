@@ -97,6 +97,24 @@ rather than inferring a source.
 
 ### Neutral projection boundary
 
+An independent check against the pinned archive also covers the East cut
+from an actual v3 journal delta, and from two interrupted compaction phases
+with the complete retained lineage. The earlier checkpoint predates a road
+closure and an East admission queue. On a new process the native navigation
+owner reports the saved closure and wait, the admission owner reports the
+new East capacity, and the scenario owner produces the next archived RNG
+draw. A published checkpoint without its required predecessor is refused
+without creating the destination, an already-cleared journal is not promoted,
+and the historical capture is not repaired. Before publishing, both native
+seeds must reopen at the exact reviewed input instant; the individual receiver
+checks its own seed against the same binary64 instant and refuses a mismatched
+time even when both copy digests match. This compares the initial cut only:
+no economic balances, shared live clock, world or full migration are claimed.
+
+Reproduce with Node.js 24 and the three isolated Linux native binaries using
+`scripts/tests/test_neutral_journal_cut.py` (its environment variables are
+listed at the top of the test). Do not commit the reference archive.
+
 For an otherwise shape-valid bare v3 source, `neutral_projection_blockers`
 may list fixed labels for a declared historical mod or a retained nondefault
 domain effect. This is diagnostic only: a v3 source can remain a candidate

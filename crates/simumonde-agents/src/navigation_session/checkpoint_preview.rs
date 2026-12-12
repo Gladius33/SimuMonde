@@ -246,6 +246,21 @@ pub(super) fn valid_receipts(
                 }
                 Some(reply.world_tick)
             }
+            super::observer_command::OBSERVER_AT_TICK_COMMAND => {
+                let Ok(reply) = super::observer_command::read_position(response) else {
+                    return false;
+                };
+                if response[..8] != args[16..24]
+                    || response[8..24] != args[..16]
+                    || reply
+                        .point
+                        .iter()
+                        .any(|n| n.to_bits() == (-0.0_f64).to_bits())
+                {
+                    return false;
+                }
+                Some(reply.world_tick)
+            }
             super::observer_command::OBSERVER_COMMAND if zero_suffix(1) => {
                 let mut response = response;
                 let (Ok(raw_tick), Ok(x), Ok(y)) = (

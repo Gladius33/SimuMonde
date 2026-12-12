@@ -27,7 +27,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | road-route base|east FILE FROM TO | road-edit base|east FILE KEY FROM TO open|closed EXPECTED_TICK | set-destination base|east FILE KEY ID X Y EXPECTED_TICK | destination-receipt-list base|east FILE [KEY<TAB>ID<TAB>X<TAB>Y<TAB>TICK per line on stdin] | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | observer-at base|east FILE KEY X Y EXPECTED_TICK | road-route base|east FILE FROM TO | road-edit base|east FILE KEY FROM TO open|closed EXPECTED_TICK | set-destination base|east FILE KEY ID X Y EXPECTED_TICK | destination-receipt-list base|east FILE [KEY<TAB>ID<TAB>X<TAB>Y<TAB>TICK per line on stdin] | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     // Retain a ninth argument solely to detect and reject excess input.
@@ -288,6 +288,26 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             )
             .map_err(fail)?;
             return write_destination_receipts(&mut out, &receipts);
+        }
+        [operation, geometry, file, key, x, y, expected_tick] if operation == "observer-at" => {
+            let layout = known_layout(geometry.to_str())?;
+            let key = key.to_str().ok_or("invalid receipt")?;
+            let tick = value(expected_tick.to_str().ok_or("invalid expected tick")?)?;
+            let point = [
+                value(x.to_str().ok_or("invalid observer x")?)?,
+                value(y.to_str().ok_or("invalid observer y")?)?,
+            ];
+            let mut owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            let (outcome, reply) =
+                match owner.set_observer_at_tick(key, point, tick).map_err(fail)? {
+                    CommandOutcome::Applied(value) => ("applied", value),
+                    CommandOutcome::Replayed(value) => ("replayed", value),
+                };
+            return writeln!(out,
+                r#"{{"scope":"neutral-navigation-observer-command-v1","outcome":"{outcome}","geometry":"{}","point":[{},{}],"world_tick":{}}}"#,
+                layout_label(layout), reply.point[0], reply.point[1], reply.world_tick
+            ).map_err(fail);
         }
         [operation, geometry, file, from, to] if operation == "road-route" => {
             let layout = known_layout(geometry.to_str())?;

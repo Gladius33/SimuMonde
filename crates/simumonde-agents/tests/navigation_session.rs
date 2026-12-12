@@ -386,3 +386,72 @@ fn guarded_road_edits_preserve_historical_receipts_and_refuse_stale_new_commands
     assert_eq!(reopened.observe_road(0, 9).unwrap().route, original.route);
     assert_eq!(fs::read(&path).unwrap(), open);
 }
+
+#[test]
+fn guarded_observer_placement_changes_cadence_without_moving_residents() {
+    use simumonde_agents::navigation_session::ObserverPosition;
+    use simumonde_core::lod::Lod;
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("world");
+    let setup = NavigationSetup {
+        population: 4,
+        seed: 1,
+        places: vec![],
+    };
+    let population = LegacyPopulation::new(4, 1).unwrap();
+    let point = [f64::from(population.x()[0]), f64::from(population.y()[0])];
+    let far = [
+        if point[0] < 1200.0 { 2400.0 } else { 0.0 },
+        if point[1] < 800.0 { 1600.0 } else { 0.0 },
+    ];
+    let mut session = NavigationSession::create(&path, setup.clone(), far, &[]).unwrap();
+    let before = session.navigation_cut().unwrap();
+    assert_eq!(
+        session.resident_schedule(1).unwrap().next_due_tick,
+        Some(50)
+    );
+    let bytes = fs::read(&path).unwrap();
+    assert!(matches!(
+        session.set_observer_at_tick("place-observer-near", point, 1),
+        Err(CommandError::Apply(
+            NavigationSessionError::ObserverTickChanged
+        ))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+    let first = ObserverPosition {
+        world_tick: 0,
+        point,
+    };
+    assert_eq!(
+        session
+            .set_observer_at_tick("place-observer-near", point, 0)
+            .unwrap(),
+        CommandOutcome::Applied(first)
+    );
+    let placed = session.navigation_cut().unwrap();
+    assert_eq!(placed.agents, before.agents);
+    assert_eq!((placed.tick, placed.time), (before.tick, before.time));
+    assert_eq!(placed.observer, point);
+    let cadence = session.resident_schedule(1).unwrap();
+    assert_eq!((cadence.lod, cadence.next_due_tick), (Lod::Near, Some(1)));
+    session.advance("observer-clock-step", 100).unwrap();
+    assert!(
+        session.resident_schedule(1).unwrap().last_update_seconds > cadence.last_update_seconds
+    );
+    session
+        .set_observer_at_tick("place-observer-distant", far, 1)
+        .unwrap();
+    drop(session);
+    let mut reopened = NavigationSession::open(&path, setup).unwrap();
+    let bytes = fs::read(&path).unwrap();
+    assert!(reopened.preview_checkpoint(&bytes).unwrap().matches_current);
+    assert_eq!(
+        reopened
+            .set_observer_at_tick("place-observer-near", point, 0)
+            .unwrap(),
+        CommandOutcome::Replayed(first)
+    );
+    assert_eq!(reopened.observer_position().unwrap().point, far);
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+}

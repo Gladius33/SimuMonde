@@ -1837,6 +1837,41 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual((refused.returncode, refused.stdout), (1, b""))
             self.assertEqual((native.read_bytes(), native.stat().st_mtime_ns, set(folder.iterdir())), before)
             self.assertEqual(cadence(), updated | {"paused": True, "next_due_tick": None})
+
+            rows_before = invoke(self.binary(), "status", native).stdout.splitlines()[2:]
+            args = (self.binary(), "observer-at", "base", native,
+                    "archive-observer-near", "1800", "300")
+            refused = invoke(*args, "49")
+            self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), before[0])
+            placed = invoke(*args, "50")
+            self.assertEqual((placed.returncode, placed.stderr), (0, b""))
+            self.assertEqual(json.loads(placed.stdout), {
+                "scope": "neutral-navigation-observer-command-v1", "outcome": "applied",
+                "geometry": "base", "point": [1800, 300], "world_tick": 50,
+            })
+            snapshot = invoke(self.binary(), "status", native)
+            self.assertEqual((snapshot.returncode, snapshot.stderr), (0, b""))
+            self.assertEqual(snapshot.stdout.splitlines()[2:], rows_before)
+            near = cadence()
+            self.assertEqual((near["lod"], near["ticks"], near["next_due_tick"]), ("near", 50, None))
+            restored_run = invoke(self.binary(), "set-paused", "base", native, "archive-observer-resume", "resume")
+            self.assertEqual((restored_run.returncode, restored_run.stderr), (0, b""))
+            self.assertEqual(cadence()["next_due_tick"], 51)
+            step = invoke(self.binary(), "advance", native, "archive-observer-first-near", "100")
+            self.assertEqual((step.returncode, step.stderr), (0, b""))
+            updated_near = cadence()
+            self.assertEqual((updated_near["ticks"], updated_near["next_due_tick"]), (51, 52))
+            self.assertAlmostEqual(updated_near["last_update_seconds"], 28861.2, places=8)
+            far = invoke(self.binary(), "observer-at", "base", native,
+                         "archive-observer-far", "1100", "740", "51")
+            self.assertEqual((far.returncode, far.stderr), (0, b""))
+            frozen = native.read_bytes()
+            repeated = invoke(*args, "50")
+            self.assertEqual((repeated.returncode, repeated.stderr), (0, b""))
+            self.assertEqual(json.loads(repeated.stdout), json.loads(placed.stdout) | {"outcome": "replayed"})
+            self.assertEqual(native.read_bytes(), frozen)
+            self.assertEqual(cadence()["lod"], "distant")
             self.assertEqual(source.read_bytes(), original)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")

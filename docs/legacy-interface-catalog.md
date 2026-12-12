@@ -576,3 +576,11 @@ fermeture ou une réouverture au tick demandé sans avancer le temps.
 Le reçu conserve le résultat initial même si le tronçon a ensuite changé
 d'état ; le rejeu ne modifie pas la sauvegarde. Ce graphe ne prédit pas
 la marche ni l'admission d'un résident.
+
+`observer-at base|east CHECKPOINT CLÉ X Y TICK` déplace uniquement le
+point d'observation qui règle la cadence de mise à jour. La commande ne
+déplace aucun résident et ne fait pas avancer l'horloge. Elle refuse
+une coordonnée hors carte ou un tick obsolète. Dans le cas 149, placer
+l'observateur près du résident resté en pause garde son état exact ; après
+reprise, il devient éligible au tick 51 au lieu du tick 100. Relire le reçu
+après un autre déplacement ne remet pas l'observateur à l'ancienne position.

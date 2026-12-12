@@ -138,6 +138,32 @@ def advance_pair(args, review, pair_plan, bodies, prior):
     return pair, visible, evidence
 
 
+def reconstruct(args, review, root_plan, root_bodies, initial, count):
+    """Derive exact bytes from the root, never by promoting a recorded receipt."""
+    require(type(count) is int and 1 <= count <= MAX_GENERATION)
+    bodies, pair_plan, prior = root_bodies, root_plan, None
+    parent = args.overlay_sha256
+    rng_pin = sha(initial)
+    with tempfile.TemporaryDirectory(prefix="simumonde-only-replay-") as folder, \
+         RNG["NATIVE"]["verified_linux_runner"](args.scenario_bin, review["scenario_sha256"]) as run:
+        scenario = Path(folder) / "scenario"
+        scenario.write_bytes(initial)
+        RNG["verify_rng"](run, scenario, review, initial)
+        for generation in range(1, count + 1):
+            plan = operation(args, parent, pair_plan, rng_pin, review)
+            require(plan["generation"] == generation)
+            state = step_rng(run, scenario, generation)
+            rng = read(scenario, RNG["TOOLS"]["MAX_PART"])
+            pair, bodies, prior = advance_pair(args, review, pair_plan, bodies, prior)
+            last = encode(plan, pair, rng, state)
+            require(len(last) <= MAX)
+            parent, rng_pin = sha(last), sha(rng)
+            pair_plan = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
+                                         root_plan["operators"], getattr(args, "same_elapsed", False),
+                                         root_plan.get("regional_layout", TWO["TOOLS"]["LAYOUT"]))
+    return last
+
+
 def apply(args, work, plan, review, pair_plan, bodies, prior, initial_rng, parent_rng, parent_state):
     rng, state = stage_draw(args, work, review, plan, initial_rng, parent_rng, parent_state)
     pair, _, evidence = advance_pair(args, review, pair_plan, bodies, prior)
@@ -177,6 +203,14 @@ def main():
         result = plan
         if args.destination is not None:
             exact_pin(wire(plan), args.expect_plan_sha256)
+            if args.parent is not None:
+                # A canonical, pinned observation is not proof of its history.
+                # Independently re-derive all owners before advancing any one.
+                root_review, root_plan, root_bodies, root_rng = root_state(args)
+                captured = read(args.parent, MAX)
+                exact_pin(captured, args.parent_sha256)
+                require(reconstruct(args, root_review, root_plan, root_bodies, root_rng,
+                                    plan["generation"] - 1) == captured)
             with tempfile.TemporaryDirectory(prefix="simumonde-triple-cut-") as work:
                 result = apply(args, Path(work), plan, review, pair, bodies, prior, initial, rng, state)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):

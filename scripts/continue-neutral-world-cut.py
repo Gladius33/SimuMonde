@@ -330,15 +330,8 @@ def verified_batch(args, authorization, bodies, prior):
 
 
 def publish_successor(destination, payload):
-    destination = destination.absolute()
-    with tempfile.TemporaryDirectory(prefix=".neutral-cut-step-", dir=destination.parent) as temp:
-        staged = Path(temp) / "complete"
-        with staged.open("xb") as f:
-            os.fchmod(f.fileno(), 0o600)
-            f.write(payload)
-            f.flush()
-            os.fsync(f.fileno())
-        os.link(staged, destination)
+    NATIVE["publish_exact_neutral_file"](destination, payload, staging_prefix=".neutral-cut-step-")
+
 
 
 def main():
@@ -382,6 +375,8 @@ def main():
                           "plan_sha256": args.expect_plan_sha256, "final_generation": reviewed["final_generation"],
                           "frontier": frontier, "shared_live_state": False, "world_state_migrated": False}
             publish_successor(args.publish, wrap)
+    except NATIVE["PublicationUncertain"]:
+        parser.exit(3, f"neutral publication may already exist; expected successor SHA-256: {sha(wrap)}\n")
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral cut step refused\n")
     sys.stdout.buffer.write(wire(result))

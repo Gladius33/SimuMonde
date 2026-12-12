@@ -24,6 +24,45 @@ _PROFILES = {
 }
 
 
+class PublicationUncertain(OSError):
+    """The final name may exist; do not retry or remove it automatically."""
+
+
+def publish_exact_neutral_file(path, body, *, staging_prefix):
+    path = path.absolute()
+    if os.path.lexists(path):
+        raise ValueError("neutral destination already exists")
+    linked = False
+    parent_fd = None
+    try:
+        # Keep the existing no-clobber behavior on other hosts. The Linux
+        # producer additionally requires successful directory sync.
+        if sys.platform == "linux":
+            parent_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            os.fsync(parent_fd)
+        with tempfile.TemporaryDirectory(prefix=staging_prefix, dir=path.parent) as tmp:
+            staged = Path(tmp) / "complete"
+            with staged.open("xb") as file:
+                os.fchmod(file.fileno(), 0o600)
+                file.write(body)
+                file.flush()
+                os.fsync(file.fileno())
+            if parent_fd is None:
+                os.link(staged, path)
+            else:
+                os.link(staged, path.name, dst_dir_fd=parent_fd)
+            linked = True
+        if parent_fd is not None:
+            os.fsync(parent_fd)
+    except OSError as error:
+        if linked:
+            raise PublicationUncertain("neutral publication linked but not confirmed") from error
+        raise
+    finally:
+        if parent_fd is not None:
+            os.close(parent_fd)
+
+
 @contextmanager
 def verified_linux_runner(native_bin, native_sha):
     if not sys.platform.startswith("linux"):

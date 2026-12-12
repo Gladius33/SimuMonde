@@ -83,7 +83,7 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
             "http": 17, "journal_delta_field": 2, "journal_entry_field": 4,
             "world_v3_column": 25, "world_v3_field": 61,
         })
-        self.assertEqual(report["contracts"], {"http": 17, "commands": 22, "live_commands": 1})
+        self.assertEqual(report["contracts"], {"http": 17, "commands": 22, "live_commands": 3})
         self.assertEqual(result.stderr, "")
         live = audit(archive, "--observe-format-shapes")
         self.assertEqual(live.returncode, 0, live.stderr)
@@ -102,6 +102,8 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
             self.assertEqual(shapes["compaction-intent-" + phase], "journal:string,next:string,previous:string")
         self.assertEqual(shapes["archived-compaction-copy-recovery"],
                          "originalsUnchanged:boolean,threeCopyStatesEqual:boolean,wrongJournalRefused:boolean")
+        self.assertEqual(shapes["archived-neutral-control-reopen"],
+                         "exactCopiedState:boolean,noWriteBeforeSave:boolean,originalsUnchanged:boolean")
         with tempfile.TemporaryDirectory() as directory:
             altered = Path(directory, "altered.tsv")
             altered.write_text(FORMATS.read_text(encoding="ascii").replace(

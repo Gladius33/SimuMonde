@@ -286,6 +286,88 @@ try {
   assert.deepEqual(records[2].delta.arrays.wallet, {full:[77, 77, 77, 77]});
   observeShape('journal-sparse-array-representation', records[1].delta.arrays.hunger);
   observeShape('journal-full-array-representation', records[2].delta.arrays.wallet);
+  // Exercise old neutral control contracts without promising a native HTTP
+  // match. Frozen clock and private synthetic data keep observations exact.
+  const submitControl = async (control, status=200) => json(await request('/api/v1/command', {
+    method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
+    body: JSON.stringify(control)
+  }), status);
+  const markControl = (name, success, failure, label) => {
+    const row = contracts.find(row => row[0] === 'command' && row[1] === name);
+    assert(row && row[4] === 'schema-not-executed');
+    row[3] = shape(success);
+    row[4] = 'live-synthetic|400=' + shape(failure) + '|' + label;
+  };
+  const stationary = { tick: world.tickCount, time: world.time };
+  let speed;
+  for (const value of [0.25, 8, 0.75]) {
+    const before = world.serialize();
+    speed = await submitControl({type:'speed', value});
+    assert.deepEqual(speed, {ok:true, result:true, ...stationary});
+    assert.equal(world.speed, value);
+    assert.deepEqual(world.serialize(), {...before, speed:value});
+  }
+  const exactFiles = async name => Promise.all([name, name + '.journal'].map(path => readFile(path)));
+  const frozen = await exactFiles('synthetic.json');
+  const speedState = world.serialize();
+  let badSpeed;
+  for (const value of [0.249, 8.001, '0.75', null]) {
+    badSpeed = await submitControl({type:'speed', value}, 400);
+    assert.equal(badSpeed.ok, false);
+    assert.equal(typeof badSpeed.error, 'string');
+    assert.deepEqual(world.serialize(), speedState);
+    assert.deepEqual(await exactFiles('synthetic.json'), frozen);
+  }
+  markControl('speed', speed, badSpeed, 'bounded-fractional-control');
+  const beforeRoad = world.serialize();
+  const closed = await submitControl({type:'road', a:0, b:1, closed:true});
+  assert.deepEqual(closed, {ok:true, result:true, ...stationary});
+  const afterRoad = world.serialize();
+  assert.equal(afterRoad.closedRoads.length, beforeRoad.closedRoads.length + 1);
+  assert.equal(afterRoad.causalSeq, beforeRoad.causalSeq + 1);
+  const alreadyClosed = await submitControl({type:'road', a:1, b:0, closed:true});
+  assert.deepEqual(alreadyClosed, {ok:true, result:false, ...stationary});
+  assert.deepEqual(world.serialize(), afterRoad);
+  let badRoad;
+  for (const control of [{a:0,b:0,closed:true}, {a:0,b:1,closed:'true'}]) {
+    badRoad = await submitControl({type:'road',...control}, 400);
+    assert.equal(badRoad.ok, false);
+    assert.equal(typeof badRoad.error, 'string');
+    assert.deepEqual(world.serialize(), afterRoad);
+    assert.deepEqual(await exactFiles('synthetic.json'), frozen);
+  }
+  markControl('road', closed, badRoad, 'repeat-unchanged');
+  // The commands are not durable by themselves. Capture both in the
+  // explicit save's next delta, then reopen only a copy of the exact pair.
+  assert.deepEqual(await exactFiles('synthetic.json'), frozen);
+  assert.equal((await service.save()).mode, 'delta');
+  const written = await exactFiles('synthetic.json');
+  assert.deepEqual(written[0], frozen[0]);
+  const retained = written[1].toString('utf8').trimEnd().split('\n').map(JSON.parse);
+  const controlDelta = retained.at(-1);
+  assert.equal(controlDelta.seq, 4);
+  assert.equal(controlDelta.prev, records.at(-1).hash);
+  assert.equal(controlDelta.delta.fields.speed, 0.75);
+  assert.deepEqual(controlDelta.delta.fields.closedRoads, afterRoad.closedRoads);
+  const path = 'control-reopen-copy.json';
+  await writeFile(path, written[0], {flag:'wx', mode:0o600});
+  await writeFile(path + '.journal', written[1], {flag:'wx', mode:0o600});
+  const reopened = await createSimulationBackend({
+    count:4, seed:7341, port:0, savePath:path, startClock:false,
+  });
+  try {
+    assert.deepEqual(reopened.world().serialize(), afterRoad);
+    assert.deepEqual(await exactFiles(path), written);
+    assert.deepEqual(await exactFiles('synthetic.json'), written);
+  } finally {
+    await reopened.close();
+  }
+  observeShape('archived-neutral-control-reopen', {
+    noWriteBeforeSave: true, exactCopiedState: true, originalsUnchanged: true,
+  });
+
+
+
 
   const firstCut = await interruptedCompaction(world.constructor, 'intent-synced');
   assert.equal(hashBytes(firstCut.rawBase), firstCut.intent.previous);
@@ -492,7 +574,7 @@ def main():
         counts = {category: sum(1 for c, _ in observed if c == category)
                   for category in sorted({c for c, _ in observed})}
         live_commands = sum(1 for (category, _), details in live.items()
-                            if category == "command" and details[-1] == "live-synthetic")
+                            if category == "command" and details[-1].split("|", 1)[0] == "live-synthetic")
         report = {"status": "catalog_matches", "reference": "v0.4.126",
                           "counts": counts,
                           "contracts": {"http": counts["http"], "commands": counts["command"],

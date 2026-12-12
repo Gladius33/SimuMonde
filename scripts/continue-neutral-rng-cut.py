@@ -165,11 +165,17 @@ def reconstruct(args, review, root_plan, root_bodies, initial, count):
     return last
 
 
-def apply(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
+def staged_successor(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
     rng, state = stage_draw(args, work, review, plan, parent_rng)
-    pair, _, evidence = advance_pair(args, review, pair_plan, bodies, prior)
+    pair, bodies, evidence = advance_pair(args, review, pair_plan, bodies, prior)
     successor = encode(plan, pair, rng, state)
     require(len(successor) <= MAX)
+    return successor, pair, bodies, evidence, rng, state
+
+
+def apply(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
+    successor, _, _, evidence, rng, state = staged_successor(
+        args, work, plan, review, pair_plan, bodies, prior, parent_rng)
     RNG["emit"](args.destination, successor)
     return {"schema": "simumonde-neutral-rng-cut-successor-v1", "generation": plan["generation"],
             "successor_sha256": sha(successor), "plan_sha256": args.expect_plan_sha256,
@@ -178,12 +184,43 @@ def apply(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
             "published": True, "shared_live_state": False, "world_state_migrated": False}
 
 
+def batch_plan(first, count):
+    require(type(count) is int and 2 <= count <= 4 and first["generation"] + count - 1 <= MAX_GENERATION)
+    return {"schema":"simumonde-neutral-rng-cut-batch-plan-v1", "first":first,
+            "count":count, "final_generation":first["generation"]+count-1,
+            "publish_only_final":True, "shared_live_state":False, "world_state_migrated":False}
+
+
+def apply_batch(args, work, authorization, review, pair_plan, bodies, prior, rng):
+    plan = authorization["first"]
+    frontier = []
+    for index in range(authorization["count"]):
+        successor, pair, bodies, prior, rng, state = staged_successor(
+            args, work, plan, review, pair_plan, bodies, prior, rng)
+        generation = plan["generation"]
+        successor_pin = sha(successor)
+        frontier.append({"generation":generation, "sha256":successor_pin, "rng_state":state})
+        if index + 1 < authorization["count"]:
+            pair_plan = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
+                                         pair_plan["operators"], args.same_elapsed,
+                                         pair_plan.get("regional_layout", TWO["TOOLS"]["LAYOUT"]))
+            plan = operation(args, successor_pin, pair_plan, sha(rng), review)
+    require(generation == authorization["final_generation"])
+    RNG["emit"](args.destination, successor)
+    return {"schema":"simumonde-neutral-rng-cut-batch-successor-v1", "final_generation":generation,
+            "successor_sha256":successor_pin, "plan_sha256":args.expect_plan_sha256,
+            "frontier":frontier, "published":True, "published_count":1,
+            "shared_live_state":False, "world_state_migrated":False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("overlay", type=Path)
     parser.add_argument("--same-elapsed", action="store_true")
     parser.add_argument("--paused-genesis", action="store_true",
                         help="Require a paused original; resume navigation once at generation one")
+    parser.add_argument("--steps", type=int, choices=range(1,5), default=1,
+                        help="Stage up to four intervals and publish only the final successor")
     parser.add_argument("--parent", type=Path)
     for name in ("overlay-sha256", "review-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)
@@ -201,16 +238,20 @@ def main():
             require(all(bins) and not os.path.lexists(args.destination))
         (review, root_plan, root_bodies, initial), (pair, bodies, prior, rng, captured, parent) = frontier(args)
         plan = operation(args, parent, pair, sha(rng), review)
-        result = plan
+        reviewed = plan if args.steps == 1 else batch_plan(plan, args.steps)
+        result = reviewed
         if args.destination is not None:
-            exact_pin(wire(plan), args.expect_plan_sha256)
+            exact_pin(wire(reviewed), args.expect_plan_sha256)
             if captured is not None:
                 # A canonical, pinned observation is not proof of its history.
                 # Independently re-derive all owners before advancing any one.
                 require(reconstruct(args, review, root_plan, root_bodies, initial,
                                     plan["generation"] - 1) == captured)
             with tempfile.TemporaryDirectory(prefix="simumonde-triple-cut-") as work:
-                result = apply(args, Path(work), plan, review, pair, bodies, prior, rng)
+                if args.steps == 1:
+                    result = apply(args, Path(work), plan, review, pair, bodies, prior, rng)
+                else:
+                    result = apply_batch(args, Path(work), reviewed, review, pair, bodies, prior, rng)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral three-member successor refused\n")
     sys.stdout.buffer.write(wire(result))

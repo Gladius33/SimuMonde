@@ -90,7 +90,7 @@ def decode_member_set(raw, expected_successor):
     return parts, lineage, manifest
 
 
-def verify_existing_member(path, expected):
+def verify_existing_output(path, expected):
     # Bound the read by the size of the already verified output. Read the
     # actual bytes through the regular-input guard; no writes or repair.
     require(JOINT["read"](path, len(expected)) == expected)
@@ -115,7 +115,7 @@ def carrier_main(options):
         if args.destination is not None:
             RNG["emit"](args.destination, parts[args.component])
         if args.verify_existing is not None:
-            verify_existing_member(args.verify_existing, parts[args.component])
+            verify_existing_output(args.verify_existing, parts[args.component])
         result = {"schema": "simumonde-verified-neutral-carrier-v1",
                   "archive_sha256": args.archive_sha256, "lineage": lineage,
                   "members": manifest, "selected": args.component,
@@ -140,17 +140,21 @@ def main():
     parser.add_argument("--component", choices=(*KINDS, "all"), required=True)
     for name in ("overlay-sha256", "review-sha256", "parent-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)
-    parser.add_argument("--destination", type=Path)
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--destination", type=Path)
+    output.add_argument("--verify-existing", type=Path)
     parser.add_argument("--expect-inspection-sha256")
     for name in ("navigation", "admission", "scenario"):
         parser.add_argument("--" + name + "-bin", type=Path)
     args = parser.parse_args()
     try:
         bins = [getattr(args, name + "_bin") for name in ("navigation", "admission", "scenario")]
-        if args.destination is None:
-            require(args.expect_inspection_sha256 is None and not any(bins))
-        else:
+        if args.destination is not None:
             require(all(bins) and not os.path.lexists(args.destination))
+        elif args.verify_existing is not None:
+            require(args.expect_inspection_sha256 is not None and not any(bins))
+        else:
+            require(args.expect_inspection_sha256 is None and not any(bins))
         review, root_plan, root_bodies, initial = JOINT["root_state"](args)
         plan, _, _, bodies, _, scenario, _, captured = JOINT["last_cut"](args, review, root_plan, initial)
         parts = bodies | {"rng-scenario": scenario}
@@ -177,6 +181,10 @@ def main():
             require(JOINT["reconstruct"](args, review, root_plan, root_bodies, initial, plan["generation"]) == captured)
             RNG["emit"](args.destination, chosen)
             result.update(verified_against_genesis=True, extracted=True)
+        if args.verify_existing is not None:
+            JOINT["exact_pin"](wire(result), args.expect_inspection_sha256)
+            verify_existing_output(args.verify_existing, chosen)
+            result["existing_output_matches"] = True
     except RNG["PublicationUncertain"]:
         parser.exit(3, "neutral publication may already exist; inspect the destination without replay\n")
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):

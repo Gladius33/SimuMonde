@@ -15,11 +15,14 @@ DOC = PAIR.DOC
 CONTRACTS = HERE.parent / "tools" / "pulse-evaluation"
 
 
-def project(raw, reviewed, recorded, label):
+def project(raw, reviewed, recorded, label, *, include_within_provider_differences=False):
     audit = PAIR.audit(raw, reviewed, recorded)
     matching = [case for case in audit["cases"] if case["label"] == label]
     DOC.require(len(matching) == 1, "unknown authored case")
     selected = matching[0]
+    if include_within_provider_differences:
+        DOC.require(selected["model"] == "shared-exercise-v1",
+                    "within-provider contrast requires two exercise arms")
     # The shipped contracts already verified the full native trace schemas
     # at integration; reuse them rather than interpreting untyped columns.
     sys.path.insert(0, str(CONTRACTS))
@@ -60,19 +63,35 @@ def project(raw, reviewed, recorded, label):
                 series[arm].append({"sample_ms": int(sample), "native_s": native,
                                     "heart_rate": heart, "respiratory_rate": rate,
                                     "mean_arterial_pressure": pressure})
+        # check_trace has already recomputed every difference from the two
+        # isolated arms and verified the input grid and intervention boundary.
+        # Publish exactly the decimal text that passed that check, not a new
+        # arithmetic convention or a difference between the two engines.
+        if include_within_provider_differences:
+            differences = []
+            for line in trace.decode("ascii").splitlines()[2:2 + len(spec[0])]:
+                _, sample, heart, rate, pressure = line.split("\t")
+                differences.append({"sample_ms": int(sample), "heart_rate": heart,
+                                    "respiratory_rate": rate, "mean_arterial_pressure": pressure})
+            series["exercise_minus_reference"] = differences
         lanes[provider] = {"revision": revision, "recorded_output_sha256": selected["output_sha256"][provider],
                            "units": units, "series": series}
-    return {"schema": "simumonde-fictional-provider-study-observation-view-v1", "label": label,
+    view = {"schema": "simumonde-fictional-provider-study-observation-view-v1", "label": label,
             "model": selected["model"], "document_sha256": audit["document_sha256"],
             "plan_sha256": audit["plan_sha256"], "result_sha256": audit["result_sha256"], "lanes": lanes,
             "native_executed_by_reader": False, "computed_cross_provider_effect": False,
             "clinical_validation": False}
+    if include_within_provider_differences:
+        view["within_provider_difference"] = "exercise-minus-reference-on-authored-grid"
+    return view
+
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("document", type=Path)
     parser.add_argument("--case", required=True)
+    parser.add_argument("--include-within-provider-differences", action="store_true")
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--result", type=Path, required=True)
     for name in ("document", "plan", "result"):
@@ -81,7 +100,8 @@ def main():
     try:
         blobs = [DOC.read_pinned_batch_file(getattr(args, name), getattr(args, name + "_sha256"), limit)
                  for name, limit in (("document", DOC.LIMIT), ("plan", 132096), ("result", 557056))]
-        result = project(*blobs, args.case)
+        result = project(*blobs, args.case,
+                         include_within_provider_differences=args.include_within_provider_differences)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, ImportError, StopIteration):
         parser.exit(2, "paired fictional observation view refused\n")
     sys.stdout.buffer.write(DOC.canonical_batch(result))

@@ -260,3 +260,75 @@ fn offline_navigation_reopens_2048_residents_and_refuses_a_larger_population() {
     ));
     assert!(!denied.exists());
 }
+
+#[test]
+fn destination_receipt_survives_restart_without_reapplying_the_old_goal() {
+    use simumonde_agents::navigation_session::DestinationReply;
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("world");
+    let setup = NavigationSetup {
+        population: 4,
+        seed: 1,
+        places: vec![],
+    };
+    let first = DestinationReply {
+        resident_id: 1,
+        goal: [430.0, 350.0],
+        world_tick: 0,
+    };
+    let mut session =
+        NavigationSession::create(&path, setup.clone(), [1100.0, 740.0], &[]).unwrap();
+    let before = session.navigation_cut().unwrap();
+    let unchanged = fs::read(&path).unwrap();
+    assert!(matches!(
+        session.set_destination("goal-first-resident", 1, [f32::NAN, 1.0], 0),
+        Err(CommandError::Apply(NavigationSessionError::InvalidSetup))
+    ));
+    assert!(matches!(
+        session.set_destination("goal-first-resident", 5, first.goal, 0),
+        Err(CommandError::Apply(NavigationSessionError::InvalidSetup))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), unchanged);
+    assert_eq!(
+        session
+            .set_destination("goal-first-resident", 1, first.goal, 0)
+            .unwrap(),
+        CommandOutcome::Applied(first)
+    );
+    let after = session.navigation_cut().unwrap();
+    assert_eq!((after.tick, after.time), (before.tick, before.time));
+    assert_eq!(after.agents[0].goal, first.goal);
+    assert_eq!(after.agents[0].position, before.agents[0].position);
+    assert_eq!(after.agents[1..], before.agents[1..]);
+    session.advance("goal-clock-advance", 100).unwrap();
+    let bytes = fs::read(&path).unwrap();
+    assert!(matches!(
+        session.set_destination("goal-second-resident", 1, [900.0, 600.0], 0),
+        Err(CommandError::Apply(
+            NavigationSessionError::DestinationTickChanged
+        ))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+    session
+        .set_destination("goal-second-resident", 1, [900.0, 600.0], 1)
+        .unwrap();
+    drop(session);
+    let mut reopened = NavigationSession::open(&path, setup).unwrap();
+    let bytes = fs::read(&path).unwrap();
+    assert_eq!(
+        reopened
+            .set_destination("goal-first-resident", 1, first.goal, 0)
+            .unwrap(),
+        CommandOutcome::Replayed(first)
+    );
+    assert!(matches!(
+        reopened.set_destination("goal-first-resident", 1, [900.0, 600.0], 0),
+        Err(CommandError::Receipt(ReceiptError::ConflictingPayload))
+    ));
+    assert_eq!(
+        reopened.navigation_cut().unwrap().agents[0].goal,
+        [900.0, 600.0]
+    );
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+}

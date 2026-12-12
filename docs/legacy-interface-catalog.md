@@ -549,3 +549,13 @@ d'observateur inchangées. Le résultat est en lecture seule et ne promet ni
 mouvement ni arrivée. En pause, aucun tick éligible n'est annoncé. Dans le
 cas 149, la première mise à jour prévue au tick 50 est effectivement
 observée après 60 secondes simulées, sans modifier la règle d'ordonnancement.
+
+Le moteur de navigation peut aussi changer la destination d’un résident
+hors interface avec `set-destination base|east CHECKPOINT CLÉ ID X Y TICK`.
+Le nouveau trajet est calculé sur le réseau courant sans avancer le temps.
+Le tick protège contre une commande nouvelle envoyée après un changement
+d'horloge, mais ne verrouille pas les autres commandes du même tick.
+Une clé toujours présente dans la fenêtre de reçus rejoue le résultat
+initial sans rétablir l'ancienne destination. Une commande fraîche avec
+un tick obsolète laisse les octets intacts. Le contrôle utilise une
+coupure archivée et ne reproduit pas l'activité métier du résident.

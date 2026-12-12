@@ -529,6 +529,83 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertEqual(out.read_bytes(), archived)
             self.assertEqual(source.read_bytes(), original)
 
+    def test_exact_frozen_suspension_stays_closed_in_the_neutral_bundle(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "source.json", folder / "reviewed.bundle"
+            doc = fixture() | {"centralSuspended": True, "admissionWaiting": [],
+                               "capacityOverrides": [["market", 3], ["clinic", 2]]}
+            archive = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
+            if archive:
+                self.assertIsNotNone(NODE)
+                archive = Path(archive).resolve()
+                self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+                extract = runpy.run_path(str(HERE.parent / "verify-reference-browser.py"))["extract_reference"]
+                ref = extract(archive, folder)
+                measured = invoke(NODE, "--input-type=module", "-e", """
+                    import assert from 'node:assert/strict';
+                    import {World} from './src/core.mjs';
+                    const w=new World(4,79);
+                    w.setBuildingCapacity('market',3);
+                    w.setBuildingCapacity('clinic',2);
+                    w.setCentralSuspended(true);
+                    assert.equal(w.capacityOverrides.get('market'), 3);
+                    assert.equal(w.effectiveCapacityOverride('market'), 0);
+                    assert.equal(w.effectiveCapacityOverride('clinic'), 2);
+                    process.stdout.write(JSON.stringify(w.serialize()));
+                """, cwd=ref)
+                self.assertEqual((measured.returncode, measured.stderr), (0, b""))
+                doc = json.loads(measured.stdout)
+
+            original = dump(doc)
+            source.write_bytes(original)
+            options = ["--known-layout", "v0.4.126-base-full", "--clock-ttl", "30",
+                       "--native-bin", binary, "--native-sha256", pin(binary)]
+            for place in ("market", "clinic", "farm", "homes", "depot"):
+                options.extend(["--map-place", place])
+
+            def command(*args):
+                return invoke(sys.executable, SCRIPT, source, *args, *options,
+                              "--source-sha256", pin(source), cwd=folder)
+
+            freeze = "--freeze-effective-capacity"
+            review_args = ("--clock-source-preflight", "--clock-bundle")
+            for refused in (command(*review_args),
+                            command("--clock-preflight", "--clock-bundle", freeze),
+                            command("--clock-source-preflight", freeze)):
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            review = command(*review_args, freeze)
+            self.assertEqual((review.returncode, review.stderr), (0, b""))
+            self.assertEqual(json.loads(review.stdout)["places"], 5)
+            self.assertFalse(out.exists())
+            trust = ("--expect-clock-source-plan-sha256", hashlib.sha256(review.stdout).hexdigest())
+            denied = command(out, "--clock-bundle", *trust)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertFalse(out.exists())
+            published = command(out, "--clock-bundle", freeze, *trust)
+            self.assertEqual((published.returncode, published.stderr), (0, b""))
+            expected = out.read_bytes()
+            reopened = invoke(binary, "bundle-catalogue", out)
+            self.assertEqual((reopened.returncode, reopened.stdout), (0, published.stdout))
+            rows = {r.split(b"\t")[2]: r.split(b"\t")[-1] for r in reopened.stdout.splitlines()
+                    if r.startswith(b"place\t")}
+            self.assertEqual((rows[b"market"], rows[b"clinic"]), (b"0", b"2"))
+            self.assertEqual(command(out, "--verify-clock-bundle", freeze, *trust).returncode, 0)
+            for changed in (
+                original + b"\n",
+                dump(doc | {"centralSuspended": False}),
+                dump(doc | {"centralSuspended": 1}),
+                dump(doc | {"eastSuspended": True}),
+                dump(doc | {"admissionWaiting": [["market", [[0, 0]]]]}),
+                dump(doc | {"capacityOverrides": [["market", -1]]}),
+            ):
+                source.write_bytes(changed)
+                refused = command(out, "--verify-clock-bundle", freeze, *trust)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertEqual(source.read_bytes(), changed)
+                self.assertEqual(out.read_bytes(), expected)
+
     def test_clock_source_review_refuses_a_re_pinned_equivalent_source(self):
         binary, options = self.arguments()
         with tempfile.TemporaryDirectory() as work:

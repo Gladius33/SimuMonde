@@ -29,6 +29,9 @@ TIMING_SCHEMA="simumonde-fictional-copd-timing-pair-json-v1"
 TIMING_PANEL_SCHEMA="simumonde-fictional-copd-timing-panel-json-v1"
 TIMING_PANEL_WIRE="simumonde-fictional-copd-timing-panel-v1"
 TIMING_PANEL_POLICY="four-separated-fictional-timing-studies-not-clinical"
+TIMING_TRAJECTORY_SCHEMA="simumonde-fictional-copd-timing-panel-trajectory-json-v2"
+TIMING_TRAJECTORY_WIRE="simumonde-fictional-copd-timing-panel-trajectory-v2"
+TIMING_TRAJECTORY_POLICY="four-separated-fictional-timing-studies-with-observations-not-clinical"
 BATCH_SCHEMA="simumonde-fictional-experiment-batch-json-v1"
 BATCH_MANIFEST="simumonde-fictional-experiment-batch-compilation-v1"
 BATCH_PLAN="simumonde-fictional-experiment-batch-plan-v1"
@@ -180,7 +183,8 @@ def compile_timing_panel(doc):
         require(tail is None or tail==schedule,"timing subjects must share an exact schedule")
         tail=schedule
     compiled=b"\n".join([ROUTER.encode("ascii"),b"engine\tpulse-4.4.0",b"",
-                         TIMING_PANEL_WIRE.encode("ascii"),*subject_rows,*tail])+b"\n"
+                         (TIMING_TRAJECTORY_WIRE if doc["schema"]==TIMING_TRAJECTORY_SCHEMA
+                          else TIMING_PANEL_WIRE).encode("ascii"),*subject_rows,*tail])+b"\n"
     require(len(compiled)<=2048,"compiled timing panel exceeds the bounded wire contract")
     return compiled
 
@@ -277,7 +281,7 @@ def compile_request(raw):
         return compile_conditioned_comparison(doc)
     if type(doc) is dict and doc.get("schema")==TIMING_SCHEMA:
         return compile_timing_pair(doc)
-    if type(doc) is dict and doc.get("schema")==TIMING_PANEL_SCHEMA:
+    if type(doc) is dict and doc.get("schema") in (TIMING_PANEL_SCHEMA,TIMING_TRAJECTORY_SCHEMA):
         return compile_timing_panel(doc)
     mandatory={"schema","engine","model","profile","parameters","sample_ms"}
     require(type(doc) is dict and mandatory<=set(doc)<=mandatory|{"observe","posture"},
@@ -477,6 +481,7 @@ def describe_input_families(raw, model_contract):
         (COMPARISON_SCHEMA,COMPARISON_WIRE,"matched-independent-runs",("pulse-4.4.0",)),
         (TIMING_SCHEMA,TIMING_WIRE,TIMING_POLICY,("pulse-4.4.0",)),
         (TIMING_PANEL_SCHEMA,TIMING_PANEL_WIRE,TIMING_PANEL_POLICY,("pulse-4.4.0",)),
+        (TIMING_TRAJECTORY_SCHEMA,TIMING_TRAJECTORY_WIRE,TIMING_TRAJECTORY_POLICY,("pulse-4.4.0",)),
     ):
         accepted=[{"engine":p,"local_run_worker_counts":[1,2,4] if p=="pulse-4.4.0"
                    and schema==PANEL_SCHEMA else [1]} for p in providers if inputs.get((p,wire))==policy]

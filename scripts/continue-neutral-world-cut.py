@@ -75,7 +75,7 @@ def nav_status(raw, geometry, *, paused=False):
     row = lines[1].split("\t")
     require(len(row) == 11 and row[:2] == ["cut", geometry] and row[6] == str(int(paused)))
     count, tick = int(row[2]), int(row[5])
-    require(0 < count <= 1024 and 0 <= tick < (1 << 53))
+    require(0 < count <= TOOLS["MAX_NAVIGATION_POPULATION"] and 0 <= tick < (1 << 53))
     return count, row[3], tick
 
 
@@ -264,7 +264,7 @@ def decode_successor(raw, origin, operators):
                 and all(type(v) is int and 0 <= v < (1 << 53) for v in admission.values())
                 and admission["to_tick"] == admission["from_tick"] + 1
                 and admission["to_revision"] == admission["from_revision"] + 1)
-    require(0 < evidence["navigation"]["population"] <= 1024
+    require(0 < evidence["navigation"]["population"] <= TOOLS["MAX_NAVIGATION_POPULATION"]
             and encode(plan, bodies, evidence) == raw)
     return plan, bodies, evidence
 

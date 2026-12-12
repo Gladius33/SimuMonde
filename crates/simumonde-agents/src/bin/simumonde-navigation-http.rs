@@ -24,7 +24,9 @@ mod navigation_render_stream;
 
 #[cfg(feature = "navigation")]
 mod server {
-    use super::navigation_demo_setup::{DEFAULT_POPULATION, population_arg, setup};
+    use super::navigation_demo_setup::{
+        DEFAULT_POPULATION, MAX_DEMO_POPULATION, population_arg, setup,
+    };
     use super::navigation_render_stream::{self, RenderHistory};
     use simumonde_agents::mobility::{MobilityError, ScheduleError};
     use simumonde_agents::mobility_observation::VISIBLE_FRAME_LIMIT;
@@ -1183,10 +1185,7 @@ mod server {
         page: &str,
     ) -> Result<(&'static str, Vec<u8>), Problem> {
         let (first, limit) = page.split_once('/').ok_or(Problem::Invalid)?;
-        let first = positive_index(
-            first,
-            usize::from(simumonde_agents::navigation_session::MAX_POPULATION),
-        )?;
+        let first = positive_index(first, usize::from(MAX_DEMO_POPULATION))?;
         let limit = positive_index(limit, AGENT_PAGE_LIMIT)?;
         let status = session.status().map_err(|_| Problem::Failure)?;
         let frame = status.frame;

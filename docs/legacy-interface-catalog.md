@@ -498,3 +498,10 @@ Le code retour est celui de la classification d'enveloppe, pas celui d'une
 migration. Aucun fichier n'est réécrit, aucun journal n'est rejoué et aucune
 empreinte fournie par un tiers n'est attestée. Un v3 orienté vers une revue
 nécessite encore une source authentifiée et les vérifications typées.
+
+La migration hors ligne d'une coupe neutre **v3** accepte jusqu'à 2 048
+résidents pour la navigation et la remise conjointe avec les admissions,
+dans les géométries épinglées existantes. Les anciennes coupes v1/v2 et la
+démonstration HTTP restent limitées à 1 024. La recette ouvre et restaure
+les deux membres indépendants d'une sauvegarde produite par v0.4.126 ;
+elle ne mesure pas de débit garanti et ne rétablit pas un World complet.

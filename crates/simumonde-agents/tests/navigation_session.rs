@@ -229,3 +229,34 @@ fn historical_fractional_navigation_rate_and_receipts_survive_reopen() {
     );
     assert_eq!(fs::read(&path).unwrap(), bytes);
 }
+
+#[test]
+fn offline_navigation_reopens_2048_residents_and_refuses_a_larger_population() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("large");
+    let setup = NavigationSetup {
+        population: 2048,
+        seed: 1,
+        places: vec![],
+    };
+    let session = NavigationSession::create(&path, setup.clone(), [0.0, 0.0], &[]).unwrap();
+    let original = session.status().unwrap().frame;
+    assert_eq!(original.agents.len(), 2048);
+    drop(session);
+    let reopened = NavigationSession::open(&path, setup.clone()).unwrap();
+    assert_eq!(reopened.status().unwrap().frame, original);
+    let denied = tmp.0.join("denied");
+    assert!(matches!(
+        NavigationSession::create(
+            &denied,
+            NavigationSetup {
+                population: 2049,
+                ..setup
+            },
+            [0.0, 0.0],
+            &[]
+        ),
+        Err(NavigationSessionError::InvalidSetup)
+    ));
+    assert!(!denied.exists());
+}

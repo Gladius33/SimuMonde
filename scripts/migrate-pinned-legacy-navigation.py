@@ -13,6 +13,8 @@ LAYOUTS = {"v0.4.126-base": ("base", PLACES), "v0.4.126-east": ("east", PLACES +
 ROAD_NODES = 14
 HEADER = "SM-LEGACY-NAVIGATION-V1"
 MAX_INPUT = 2 * 1024 * 1024
+MAX_V3_POPULATION = 2048
+MAX_EARLY_POPULATION = 1024
 
 
 class QuietParser(argparse.ArgumentParser):
@@ -73,7 +75,7 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
             or any(key in parsed for key in ("places", "occupancyPlaces", "layout", "layoutId"))):
         raise ValueError("layout effects not supported by this projection")
     label, places = layout_projection(parsed, layout)
-    n = bounded_int(parsed["capacity"], 1, 1024)
+    n = bounded_int(parsed["capacity"], 1, MAX_V3_POPULATION if early_version is None else MAX_EARLY_POPULATION)
     if early_version is None and reader["known_world_shape"](parsed, 3):
         raise ValueError("historical command receipts are not transferable")
     axes, precise, decimal = (helpers[key] for key in ("axis", "precise_number", "decimal"))

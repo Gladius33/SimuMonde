@@ -505,3 +505,14 @@ dans les géométries épinglées existantes. Les anciennes coupes v1/v2 et la
 démonstration HTTP restent limitées à 1 024. La recette ouvre et restaure
 les deux membres indépendants d'une sauvegarde produite par v0.4.126 ;
 elle ne mesure pas de débit garanti et ne rétablit pas un World complet.
+
+Pour continuer **seulement** navigation et admission, sans ajouter le moteur
+aléatoire ni un module métier, `continue-neutral-world-cut.py --steps 2` à
+`--steps 4` prépare un plan groupé à partir d'une coupure ou d'un successeur
+pinné. La publication exige l'empreinte du plan groupé exact. Les états
+intermédiaires sont contrôlés, mais seul le dernier est publié, dans le
+format de reprise habituel. Le reçu liste leurs empreintes et compteurs.
+Sur une archive à 2048 résidents avec `--same-elapsed`, quatre pas groupés
+depuis le premier successeur donnent exactement les mêmes octets que quatre
+reprises séparées ; un plan de deux pas ne permet pas d'en publier quatre.
+Cela ne migre pas le World complet et ne couple pas les états des deux moteurs.

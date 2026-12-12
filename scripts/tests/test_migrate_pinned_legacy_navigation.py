@@ -1147,6 +1147,39 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual(advanced.returncode, 0, advanced.stderr)
                 self.assertIn(b"receipt\tapplied\t10\t1\n", advanced.stdout)
             self.assertEqual(paired.read_bytes(), control.read_bytes())
+            control_before = control.read_bytes()
+            query = (binary, "road-route", "base", paired, "0", "9")
+            frozen = paired.read_bytes()
+            def route():
+                before = paired.read_bytes()
+                value = invoke(*query)
+                self.assertEqual((value.returncode, value.stderr), (0, b""))
+                self.assertEqual(paired.read_bytes(), before)
+                return json.loads(value.stdout)
+
+            self.assertEqual(route(), {
+                "scope": "neutral-navigation-road-route-v1", "geometry": "base",
+                "tick": 10, "from": 0, "to": 9, "reachable": False, "route": [],
+                "closed_edges": [[0, 1]], "published": False,
+            })
+            def road(key, mode, tick, endpoints=("0", "1")):
+                return invoke(binary, "road-edit", "base", paired, key, *endpoints, mode, str(tick))
+
+            old = road("archive-road-open-001", "open", 9)
+            self.assertEqual((old.returncode, old.stdout), (1, b""))
+            self.assertEqual(paired.read_bytes(), frozen)
+            for key, mode in (("archive-road-open-001", "open"), ("archive-road-close-001", "closed")):
+                answer = road(key, mode, 10)
+                self.assertEqual((answer.returncode, answer.stderr), (0, b""))
+                self.assertEqual(json.loads(answer.stdout)["world_tick"], 10)
+                self.assertEqual(route()["route"], [0, 1, 6, 7, 8, 9] if mode == "open" else [])
+            latest = paired.read_bytes()
+            replay = road("archive-road-open-001", "open", 10, ("1", "0"))
+            self.assertEqual((replay.returncode, replay.stderr), (0, b""))
+            self.assertEqual(json.loads(replay.stdout)["outcome"], "replayed")
+            self.assertEqual(paired.read_bytes(), latest)
+            self.assertFalse(route()["reachable"])
+            self.assertEqual(control.read_bytes(), control_before)
             self.assertEqual(originals, {path: path.read_bytes() for path in originals})
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")

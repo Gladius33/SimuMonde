@@ -332,3 +332,57 @@ fn destination_receipt_survives_restart_without_reapplying_the_old_goal() {
     );
     assert_eq!(fs::read(&path).unwrap(), bytes);
 }
+
+#[test]
+fn guarded_road_edits_preserve_historical_receipts_and_refuse_stale_new_commands() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("world");
+    let setup = NavigationSetup {
+        population: 4,
+        seed: 1,
+        places: vec![],
+    };
+    let mut session =
+        NavigationSession::create(&path, setup.clone(), [1100.0, 740.0], &[]).unwrap();
+    let original = session.observe_road(0, 9).unwrap();
+    assert_eq!(original.route, [0, 1, 6, 7, 8, 9]);
+    let close = match session
+        .edit_road_at_tick("guarded-close-road-zero", 0, 1, true, 0)
+        .unwrap()
+    {
+        CommandOutcome::Applied(reply) => reply,
+        CommandOutcome::Replayed(_) => panic!("a new key must not replay"),
+    };
+    assert!(close.changed && close.closed);
+    assert_eq!(close.world_tick, 0);
+    assert!(session.observe_road(0, 9).unwrap().route.is_empty());
+    session.advance("guarded-road-advance", 100).unwrap();
+    let frozen = fs::read(&path).unwrap();
+    assert!(matches!(
+        session.edit_road_at_tick("guarded-open-road-one", 0, 1, false, 0),
+        Err(CommandError::Apply(
+            NavigationSessionError::RoadEditTickChanged
+        ))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), frozen);
+    assert!(
+        matches!(session.edit_road_at_tick("guarded-open-road-one", 0, 1, false, 1).unwrap(),
+        CommandOutcome::Applied(reply) if reply.world_tick == 1 && reply.changed && !reply.closed)
+    );
+    drop(session);
+    let mut reopened = NavigationSession::open(&path, setup).unwrap();
+    let open = fs::read(&path).unwrap();
+    assert!(reopened.preview_checkpoint(&open).unwrap().matches_current);
+    assert_eq!(
+        reopened
+            .edit_road_at_tick("guarded-close-road-zero", 1, 0, true, 0)
+            .unwrap(),
+        CommandOutcome::Replayed(close)
+    );
+    assert!(matches!(
+        reopened.edit_road_at_tick("guarded-close-road-zero", 0, 1, true, 1),
+        Err(CommandError::Receipt(ReceiptError::ConflictingPayload))
+    ));
+    assert_eq!(reopened.observe_road(0, 9).unwrap().route, original.route);
+    assert_eq!(fs::read(&path).unwrap(), open);
+}

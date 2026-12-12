@@ -1778,6 +1778,31 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((replay.returncode, replay.stderr), (0, b""))
             self.assertEqual(json.loads(replay.stdout), json.loads(first.stdout) | {"outcome": "replayed"})
             self.assertEqual(native.read_bytes(), later)
+
+            checks = (self.binary(), "destination-receipt-list", "base", native)
+            entries = (
+                b"commute-change-goal-a\t1\t640\t750\t50\n",
+                b"commute-change-goal-a\t1\t640\t750\t49\n",
+                b"commute-goal-never-recorded\t1\t640\t750\t50\n",
+                b"commute-change-goal-b\t1\t700\t690\t50\n",
+            )
+            before = (native.read_bytes(), native.stat().st_mtime_ns, set(folder.iterdir()))
+            observed = invoke(*checks, input=b"".join(entries))
+            self.assertEqual((observed.returncode, observed.stderr), (0, b""))
+            self.assertEqual(json.loads(observed.stdout), {
+                "scope": "neutral-navigation-destination-receipts-v1", "published": False,
+                "results": [
+                    {"outcome": "matched", "resident_id": 1, "goal": [640, 750], "world_tick": 50},
+                    {"outcome": "conflict"}, {"outcome": "unknown-or-evicted"},
+                    {"outcome": "matched", "resident_id": 1, "goal": [700, 690], "world_tick": 50},
+                ],
+            })
+            for invalid_input in (entries[0] * 129, entries[0] + entries[1][:-1],
+                                  entries[0] + entries[2].replace(b"640", b"NaN"),
+                                  entries[0] + entries[2].replace(b"\t1\t", b"\t11\t")):
+                refused = invoke(*checks, input=invalid_input)
+                self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual((native.read_bytes(), native.stat().st_mtime_ns, set(folder.iterdir())), before)
             self.assertEqual(cadence(), updated | {"paused": True, "next_due_tick": None})
             self.assertEqual(source.read_bytes(), original)
 

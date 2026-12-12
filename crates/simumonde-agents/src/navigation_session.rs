@@ -24,7 +24,7 @@ pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
     PreparedNavigationFork,
 };
-pub use destination_command::DestinationReply;
+pub use destination_command::{DestinationReply, HistoricalDestinationReceipt};
 pub use maintenance_command::MaintenanceStatus;
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};

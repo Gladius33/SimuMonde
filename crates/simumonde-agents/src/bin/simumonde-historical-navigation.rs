@@ -7,9 +7,9 @@ use simumonde_agents::{
         geography::HistoricalLayout,
     },
     navigation_session::{
-        HistoricalAdvanceReceipt, HistoricalPauseReceipt, MAX_POPULATION,
-        MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession, NavigationSetup, NavigationSpeed,
-        NavigationTravelPreview,
+        HistoricalAdvanceReceipt, HistoricalDestinationReceipt, HistoricalPauseReceipt,
+        MAX_POPULATION, MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession, NavigationSetup,
+        NavigationSpeed, NavigationTravelPreview,
     },
     occupancy::{AdmissionCheckpoint, EntryBlockReason},
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
@@ -27,7 +27,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | set-destination base|east FILE KEY ID X Y EXPECTED_TICK | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | set-destination base|east FILE KEY ID X Y EXPECTED_TICK | destination-receipt-list base|east FILE [KEY<TAB>ID<TAB>X<TAB>Y<TAB>TICK per line on stdin] | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     // Retain a ninth argument solely to detect and reject excess input.
@@ -261,6 +261,33 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
                 r#"{{"scope":"neutral-navigation-destination-command-v1","outcome":"{outcome}","geometry":"{}","resident_id":{},"goal":[{},{}],"world_tick":{}}}"#,
                 layout_label(layout), reply.resident_id, reply.goal[0], reply.goal[1], reply.world_tick
             ).map_err(fail);
+        }
+        [operation, geometry, file] if operation == "destination-receipt-list" => {
+            let layout = known_layout(geometry.to_str())?;
+            let payload = read_receipt_queries(input)?;
+            let commands = payload
+                .lines()
+                .take(129)
+                .map(|row| {
+                    let mut fields = row.split('\t');
+                    let key = fields.next().ok_or("missing receipt key")?;
+                    let id = next(&mut fields)?;
+                    let x = next(&mut fields)?;
+                    let y = next(&mut fields)?;
+                    let tick = next(&mut fields)?;
+                    if fields.next().is_some() {
+                        return Err("unexpected destination receipt field".into());
+                    }
+                    Ok((key, id, [x, y], tick))
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            let receipts = NavigationSession::check_historical_destination_receipts(
+                Path::new(file),
+                layout,
+                &commands,
+            )
+            .map_err(fail)?;
+            return write_destination_receipts(&mut out, &receipts);
         }
         [operation, geometry, file, resident] if operation == "resident-schedule" => {
             let layout = known_layout(geometry.to_str())?;
@@ -949,6 +976,37 @@ fn read_receipt_queries(input: impl Read) -> Result<String, String> {
         return Err("expected a bounded newline-terminated ASCII receipt list".into());
     }
     Ok(buffer)
+}
+
+fn write_destination_receipts(
+    mut out: impl Write,
+    results: &[HistoricalDestinationReceipt],
+) -> Result<(), String> {
+    let mut buffer = Vec::new();
+    write!(
+        buffer,
+        r#"{{"scope":"neutral-navigation-destination-receipts-v1","published":false,"results":["#
+    )
+    .map_err(fail)?;
+    for (index, result) in results.iter().enumerate() {
+        if index != 0 {
+            buffer.push(b',');
+        }
+        match result {
+            HistoricalDestinationReceipt::Matched(reply) => write!(
+                buffer,
+                r#"{{"outcome":"matched","resident_id":{},"goal":[{},{}],"world_tick":{}}}"#,
+                reply.resident_id, reply.goal[0], reply.goal[1], reply.world_tick
+            ),
+            HistoricalDestinationReceipt::Conflict => write!(buffer, r#"{{"outcome":"conflict"}}"#),
+            HistoricalDestinationReceipt::UnknownOrEvicted => {
+                write!(buffer, r#"{{"outcome":"unknown-or-evicted"}}"#)
+            }
+        }
+        .map_err(fail)?;
+    }
+    buffer.extend_from_slice(b"]}\n");
+    out.write_all(&buffer).map_err(fail)
 }
 
 fn write_receipt_queries(

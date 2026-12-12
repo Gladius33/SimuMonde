@@ -136,17 +136,42 @@ def decode(raw, envelope_pin, report_pin):
     return report, base, checkpoint
 
 
+class PublicationUncertain(OSError):
+    """The final name may exist; do not retry or remove it automatically."""
+
+
 def emit(path, body):
     path = path.absolute()
     require(not os.path.lexists(path))
-    with tempfile.TemporaryDirectory(prefix=".neutral-cut-rng-", dir=path.parent) as tmp:
-        staged = Path(tmp) / "complete"
-        with staged.open("xb") as file:
-            os.fchmod(file.fileno(), 0o600)
-            file.write(body)
-            file.flush()
-            os.fsync(file.fileno())
-        os.link(staged, path)
+    linked = False
+    parent_fd = None
+    try:
+        # Keep the existing no-clobber behavior on other hosts. The Linux
+        # producer additionally requires successful directory sync.
+        if sys.platform == "linux":
+            parent_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            os.fsync(parent_fd)
+        with tempfile.TemporaryDirectory(prefix=".neutral-cut-rng-", dir=path.parent) as tmp:
+            staged = Path(tmp) / "complete"
+            with staged.open("xb") as file:
+                os.fchmod(file.fileno(), 0o600)
+                file.write(body)
+                file.flush()
+                os.fsync(file.fileno())
+            if parent_fd is None:
+                os.link(staged, path)
+            else:
+                os.link(staged, path.name, dst_dir_fd=parent_fd)
+            linked = True
+        if parent_fd is not None:
+            os.fsync(parent_fd)
+    except OSError as error:
+        if linked:
+            raise PublicationUncertain("neutral publication linked but not confirmed") from error
+        raise
+    finally:
+        if parent_fd is not None:
+            os.close(parent_fd)
 
 
 def main():

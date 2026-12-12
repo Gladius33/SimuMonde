@@ -459,3 +459,17 @@ historique initialisé au même état. Il s'agit du seul flux de tirages
 livré dans ce membre. La navigation, les admissions et le RNG ne se
 partagent pas un état vivant ; avancer le RNG ne rejoue aucun pas du
 World et le paquet original reste inchangé.
+
+### Original neutral cut saved while paused
+
+A paused original is not advanced automatically. Review the first joint
+successor with `continue-neutral-world-cut.py --resume-paused-navigation`
+in both the read-only plan and the publication invocation. The option
+requires a genuinely paused original, becomes part of the reviewed plan,
+and cannot be repeated on a successor. The private navigation copy first
+checks a native resume receipt at the unchanged frontier, then applies
+one ordinary step. The final successor binds both receipts; it is not
+published if either owner fails. The original source and cut remain
+unchanged. This is an explicit opening action for the two-component
+continuation, not a reconstruction of a common live clock or a claim that
+the three-component RNG path accepts paused roots.

@@ -28,6 +28,8 @@ MAX_PART = 4 * 1024 * 1024
 MAX_HEADER = 32768
 MAX_BUNDLE = len(MAGIC) + 12 + MAX_HEADER + 2 * MAX_PART
 MEMBERS = ("navigation", "admission")
+NATIVE = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+MAX_NAVIGATION_POPULATION = NATIVE["MAX_NAVIGATION_POPULATION"]
 
 
 def sha(raw):
@@ -113,7 +115,7 @@ def prepare(args, work):
     artifacts["admission"] = adm["export_map"](snapshot, materialized, layout=map_layout,
                                                places=places)
     artifacts["registry"] = adm["full_registry_manifest"](map_layout)
-    native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+    native = NATIVE
     nav_plan = native["preflight_navigation"](
         artifacts["navigation"], args.navigation_bin, args.navigation_sha256,
         profile=profile, source_evidence=evidence,
@@ -186,7 +188,7 @@ def initial_component_clock(run, path, component, review, work, status=None):
 
 
 def materialize(args, work, report, artifacts):
-    native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+    native = NATIVE
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     nav_path, adm_path = work / "navigation.seed", work / "admission.bundle"
     proof = artifacts["source_evidence"]

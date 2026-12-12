@@ -14,6 +14,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 MAX_NATIVE_BYTES = 64 * 1024 * 1024
+MAX_NAVIGATION_POPULATION = 2048
 _PROFILES = {
     "legacy-gameplay-service-queue": "migrate-wait",
     "neutral-admission-venue": "seed",
@@ -63,8 +64,8 @@ def navigation_preflight_result(run, projection, profile, native_sha, *, source_
             or body["geometry"] != geometry or body["published"] is not False):
         raise ValueError("native verifier returned an unexpected navigation preflight")
     for field, minimum, maximum in (
-        ("population", 1, 1024), ("ticks", 0, (1 << 53) - 1),
-        ("closed_roads", 0, 15), ("waiting_requests", 0, 6144),
+        ("population", 1, MAX_NAVIGATION_POPULATION), ("ticks", 0, (1 << 53) - 1),
+        ("closed_roads", 0, 15), ("waiting_requests", 0, MAX_NAVIGATION_POPULATION * 6),
     ):
         if type(body[field]) is not int or not minimum <= body[field] <= maximum:
             raise ValueError("unexpected navigation preflight counters")
@@ -89,7 +90,7 @@ def reviewed_navigation_travel(run, projection, profile, native_sha, *, plan_sha
     importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     if not importer["digest"](plan_sha) or not source_evidence:
         raise ValueError("reviewed travel requires an exact source plan")
-    if (type(resident) is not int or not 1 <= resident <= 1024
+    if (type(resident) is not int or not 1 <= resident <= MAX_NAVIGATION_POPULATION
             or not 1 <= len(elapsed) <= 64
             or any(type(ms) is not int or not 0 <= ms <= 1000 for ms in elapsed)
             or sum(elapsed) > 16000):
@@ -186,7 +187,7 @@ def verify_navigation_seed(projection, native_bin, native_sha, checkpoint, *, pr
     if checked.returncode != 0 or checked.stderr or len(checked.stdout) > 1024:
         raise ValueError("native navigation seed did not match the pinned projection")
     body = json.loads(checked.stdout.decode("ascii"))
-    bound = {"population": (1, 1024), "ticks": (0, (1 << 53) - 1),
+    bound = {"population": (1, MAX_NAVIGATION_POPULATION), "ticks": (0, (1 << 53) - 1),
              "checkpoint_bytes": (1, 16 * 1024 * 1024)}
     if (type(body) is not dict or set(body) != set(bound) | {"scope", "geometry", "exact", "written"}
             or body["scope"] != "historical-navigation-native-seed-verification-v1"

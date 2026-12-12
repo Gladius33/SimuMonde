@@ -214,7 +214,11 @@ pub(super) fn valid_receipts(
                 }
                 Some(reply.world_tick)
             }
-            super::road_command::ROAD_COMMAND if zero_suffix(3) => {
+            super::road_command::ROAD_COMMAND | super::road_command::ROAD_AT_TICK_COMMAND => {
+                let guarded = kind == super::road_command::ROAD_AT_TICK_COMMAND;
+                if !zero_suffix(if guarded { 11 } else { 3 }) {
+                    return false;
+                }
                 let Ok(reply) = super::road_command::read(response) else {
                     return false;
                 };
@@ -223,6 +227,11 @@ pub(super) fn valid_receipts(
                         != (reply.endpoints.0, reply.endpoints.1, u8::from(reply.closed))
                     || reply.replanned > u32::from(population)
                     || (!reply.changed && reply.replanned != 0)
+                    || (guarded
+                        && reply.world_tick
+                            != u64::from_le_bytes(
+                                args[3..11].try_into().expect("fixed command digest"),
+                            ))
                 {
                     return false;
                 }

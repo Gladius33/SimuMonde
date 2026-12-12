@@ -567,3 +567,12 @@ Le binaire lit une seule sauvegarde, sans rejouer ni écrire. Un reçu
 correspondant prouve l'enregistrement de cette demande, pas que sa destination
 est encore active. Un conflit et un reçu inconnu ou évincé sont distingués ;
 l'absence n'établit pas que la commande n'a jamais été appliquée.
+
+Les routes du graphe neutre sont inspectables sans écriture avec
+`road-route base|east CHECKPOINT DÉPART ARRIVÉE`. La réponse distingue un
+trajet vide d'un trajet accessible. Pour modifier un tronçon existant,
+`road-edit base|east CHECKPOINT CLÉ A B open|closed TICK` applique une
+fermeture ou une réouverture au tick demandé sans avancer le temps.
+Le reçu conserve le résultat initial même si le tronçon a ensuite changé
+d'état ; le rejeu ne modifie pas la sauvegarde. Ce graphe ne prédit pas
+la marche ni l'admission d'un résident.

@@ -533,7 +533,28 @@ class NeutralWorldCutDelivery(unittest.TestCase):
     def test_two_native_members_resume_twice_from_successive_joint_publications(self):
         self.check_successors(json.dumps(fixture()).encode("ascii"))
 
-    def check_successors(self, raw):
+    def test_explicit_paused_joint_cut_resume_is_receipted_once(self):
+        path = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
+        if path and NODE:
+            with tempfile.TemporaryDirectory() as work:
+                source = Path(path)
+                self.assertEqual(pin(source), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+                extracted = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](
+                    source, Path(work))
+                result = invoke(NODE, "--input-type=module", "-e", """
+                    import {World} from './src/core.mjs';
+                    const world=new World(4,79);
+                    world.step();
+                    world.paused=true;
+                    process.stdout.write(JSON.stringify(world.serialize()));
+                """, cwd=extracted)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                raw = result.stdout
+        else:
+            raw = json.dumps({**fixture(), "paused": True}).encode("ascii")
+        self.check_successors(raw, paused=True)
+
+    def check_successors(self, raw, *, paused=False):
         nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
         adm = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:
@@ -555,9 +576,24 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 before = parent.read_bytes()
                 args = [sys.executable, SCRIPTS / "continue-neutral-world-cut.py", parent,
                         "--parent-sha256", pin(parent), "--original-review-sha256", review_pin, *pins]
+                if generation == 1:
+                    resume = [*args, "--resume-paused-navigation"]
+                    offered = invoke(*(args if paused else resume))
+                    self.assertEqual(offered.returncode, 0, offered.stderr)
+                    denied = invoke(*(args if paused else resume), *bin_args,
+                                    "--publish", out, "--expect-plan-sha256",
+                                    hashlib.sha256(offered.stdout).hexdigest())
+                    self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                    self.assertFalse(out.exists())
+                    if paused:
+                        args = resume
+                else:
+                    twice = invoke(*args, "--resume-paused-navigation")
+                    self.assertEqual((twice.returncode, twice.stdout), (2, b""))
                 prepared = invoke(*args)
                 self.assertEqual(prepared.returncode, 0, prepared.stderr)
                 plan = json.loads(prepared.stdout)
+                self.assertEqual("resume_paused_navigation" in plan, paused and generation == 1)
                 self.assertEqual((plan["generation"], plan["parent_sha256"]), (generation, pin(parent)))
                 wanted = hashlib.sha256(prepared.stdout).hexdigest()
                 denied = invoke(*args, *bin_args, "--publish", out, "--expect-plan-sha256", "9" * 64)
@@ -573,6 +609,8 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 self.assertEqual(result["successor_sha256"], pin(out))
                 receipts = result["independent_step_receipts"]
                 self.assertEqual(receipts["navigation"]["to_tick"] - receipts["navigation"]["from_tick"], 1)
+                self.assertEqual(receipts["navigation"].get("explicit_resume_receipt"),
+                                 "matched" if paused and generation == 1 else None)
                 self.assertEqual(receipts["admission"]["to_tick"], generation)
                 self.assertEqual(receipts["admission"]["to_revision"], generation)
                 self.assertFalse(result["shared_live_state"])

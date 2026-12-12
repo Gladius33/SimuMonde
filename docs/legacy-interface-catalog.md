@@ -469,6 +469,20 @@ livré dans ce membre. La navigation, les admissions et le RNG ne se
 partagent pas un état vivant ; avancer le RNG ne rejoue aucun pas du
 World et le paquet original reste inchangé.
 
+### Capacité effective d’un lieu suspendu
+
+Le mode mono-lieu refuse une suspension v3. La reprise conjointe
+navigation–admissions ne la prend pas en charge non plus. Pour une
+**carte d’admissions seule**, le profil complet Base à horloge peut figer
+la capacité effective à zéro : passer `--freeze-effective-capacity
+--clock-source-preflight --clock-bundle`, puis répéter la même option
+avec `--clock-bundle --expect-clock-source-plan-sha256 SHA` en publication.
+La preuve lie les octets historiques et la projection à la recette
+ordinaire du paquet. Une file non vide sous une fermeture ou une
+capacité historique mal formée bloque la projection. Le paquet conserve
+la fermeture d’admission, pas la décision économique ni ses conditions
+de réouverture. Ce mode n’introduit aucun moteur économique.
+
 ### Original neutral cut saved while paused
 
 A paused original is not advanced automatically. Review the first joint

@@ -107,10 +107,12 @@ def export_capture(source, journal, capture_pins, *, layout, place,
 
 
 def export_map(source, expected_sha256, *, layout, places, journal=None, capture_pins=None,
-               compaction=None, predecessor=None, registry_manifest=False, evidence_out=None):
+               compaction=None, predecessor=None, registry_manifest=False, evidence_out=None,
+               freeze_effective_capacity=False):
     raw, tools = verified_bytes(source, expected_sha256, journal, capture_pins, compaction, predecessor,
                                 evidence_out=evidence_out)
-    projected = project_map(raw, tools, layout=layout, places=places)
+    projected = project_map(raw, tools, layout=layout, places=places,
+                            freeze_effective_capacity=freeze_effective_capacity)
     if not registry_manifest:
         return projected
     return full_registry_manifest(layout)
@@ -176,10 +178,20 @@ def bounded_ascii(lines, limit):
     return projection
 
 
+def suspended_places(document):
+    # Read only v3 flags that affect the frozen admission capacity.
+    fields = (("centralSuspended", "market"), ("eastSuspended", "market-east"))
+    if any(type(document.get(flag, False)) is not bool for flag, _ in fields):
+        raise ValueError("invalid historical admission suspension")
+    return {place for flag, place in fields if document.get(flag, False)}
+
+
 def project(raw, tools, *, layout, place):
     if layout != LAYOUT or place not in VENUES:
         raise ValueError("unsupported layout or venue")
     document, now, positions = documented_state(raw, tools)
+    if suspended_places(document):
+        raise ValueError("frozen domain suspension requires a complete map review")
     overrides = selected_rows(document, "capacityOverrides", (place,))
     queues = selected_rows(document, "admissionWaiting", (place,))
     geometry, waiting = project_place(place, now, positions, overrides, queues)
@@ -188,7 +200,7 @@ def project(raw, tools, *, layout, place):
     return bounded_ascii(lines, MAX_PROJECTION)
 
 
-def project_map(raw, tools, *, layout, places):
+def project_map(raw, tools, *, layout, places, freeze_effective_capacity=False):
     venues = MAP_LAYOUTS.get(layout)
     if venues is None or len(places) != len(venues) or set(places) != set(venues):
         raise ValueError("explicitly select the complete declared venue set with no duplicates")
@@ -198,11 +210,21 @@ def project_map(raw, tools, *, layout, places):
             and extra[0].get("id") == "market-east")
     if (layout == EAST_LAYOUT and not east) or (layout != EAST_LAYOUT and extra != []):
         raise ValueError("the historical regional identity does not match the admission layout")
-    if any(document.get(flag, False) is not False for flag in ("centralSuspended", "eastSuspended")):
+    suspended = suspended_places(document)
+    if freeze_effective_capacity:
+        if layout not in (FULL_LAYOUT, EAST_LAYOUT) or not suspended or not suspended <= venues.keys():
+            raise ValueError("closure projection requires a full map with known suspended venues")
+    elif suspended:
         raise ValueError("suspended historical domain state is outside neutral admission")
     ordered = tuple(venues)
     overrides = selected_rows(document, "capacityOverrides", ordered)
     queues = selected_rows(document, "admissionWaiting", ordered)
+    for name in suspended:
+        if name in overrides and (type(overrides[name]) is not int or not 0 <= overrides[name] <= MAX_LIMIT):
+            raise ValueError("invalid recorded capacity behind a suspended venue")
+        # Transfer only the archived effective admission cap. There is
+        # deliberately no model here for economic suspension or reopening.
+        overrides[name] = 0
     lines, waiting = [MAP_HEADER, f"time\t{decimal(now)}"], []
     for identifier, name in enumerate(ordered):
         geometry, rows = project_place(name, now, positions, overrides, queues, venues)
@@ -237,10 +259,15 @@ def main():
     profile = parser.add_mutually_exclusive_group(required=True)
     profile.add_argument("--place", choices=VENUES)
     profile.add_argument("--map-place", choices=EAST_VENUES, action="append")
+    parser.add_argument("--freeze-effective-capacity", action="store_true",
+                        help="project only the effective closure of explicitly suspended venues")
     parser.add_argument("--emit-registry-manifest", action="store_true",
                         help="emit frozen geometry after verifying the same full regional cut")
     args = parser.parse_args()
     try:
+        if args.freeze_effective_capacity and (
+                args.map_place is None or args.emit_registry_manifest):
+            raise ValueError("effective capacity is available only in the full admission projection")
         if args.emit_registry_manifest and args.map_place is None:
             raise ValueError("a registry requires the complete neutral map profile")
         selection = dict(layout=args.known_layout, place=args.place)
@@ -251,6 +278,7 @@ def main():
                 capture_pins=args.require_capture_pins, compaction=args.legacy_compaction_intent,
                 predecessor=args.legacy_compaction_predecessor,
                 registry_manifest=args.emit_registry_manifest,
+                freeze_effective_capacity=args.freeze_effective_capacity,
             )
         elif args.require_base_sha256 is not None:
             if any(path is not None for path in (args.legacy_journal,

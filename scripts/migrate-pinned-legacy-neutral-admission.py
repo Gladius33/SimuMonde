@@ -18,7 +18,8 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
             map_places=None, journal=None, capture_pins=None, compaction=None, predecessor=None,
             clock_ttl=None, preflight=False, expect_plan=None, clock_preflight=False,
             expect_clock_plan=None, verify_clock_seed=False, clock_source_preflight=False,
-            expect_clock_source_plan=None, clock_bundle=False, verify_clock_bundle=False):
+            expect_clock_source_plan=None, clock_bundle=False, verify_clock_bundle=False,
+            freeze_effective_capacity=False):
     if clock_source_preflight and clock_preflight:
         raise ValueError("select one clock review")
     if expect_clock_source_plan is not None and expect_clock_plan is not None:
@@ -28,6 +29,10 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
     if expect_clock_source_plan is not None:
         expect_clock_plan = expect_clock_source_plan
     source_evidence = {} if source_bound else None
+    if freeze_effective_capacity and (
+            not source_bound or clock_ttl is None or map_places is None
+            or layout != "v0.4.126-base-full" or not clock_bundle):
+        raise ValueError("effective capacity transfer requires the exact source-bound full clock bundle")
     if verify_clock_bundle and not clock_bundle:
         raise ValueError("use the bundle profile for bundle verification")
     if clock_bundle and (not source_bound or clock_ttl is None or layout != "v0.4.126-base-full"
@@ -57,6 +62,7 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
             source, source_sha, layout=layout, places=map_places,
             journal=journal, capture_pins=capture_pins, compaction=compaction, predecessor=predecessor,
             evidence_out=source_evidence,
+            freeze_effective_capacity=freeze_effective_capacity,
         )
         profile = "neutral-admission-map"
     else:
@@ -118,6 +124,8 @@ def main():
     profile.add_argument("--map-place", choices=["market", "clinic", "farm", "homes", "depot"], action="append")
     parser.add_argument("--clock-ttl", type=int, metavar="SECONDS",
                         help="publish a fresh clock and the declared native venues in one checkpoint")
+    parser.add_argument("--freeze-effective-capacity", action="store_true",
+                        help="preserve the effective admission cap of recorded suspended venues")
     parser.add_argument("--clock-bundle", action="store_true",
                         help="include the full place registry in the source-bound clock review or bundle")
     trust = parser.add_mutually_exclusive_group(required=True)
@@ -142,6 +150,7 @@ def main():
             expect_clock_source_plan=args.expect_clock_source_plan_sha256,
             clock_bundle=args.clock_bundle or args.verify_clock_bundle,
             verify_clock_bundle=args.verify_clock_bundle,
+            freeze_effective_capacity=args.freeze_effective_capacity,
         )
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("admission handoff refused: trusted inputs or exclusive publication did not verify",

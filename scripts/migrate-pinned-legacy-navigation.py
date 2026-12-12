@@ -56,7 +56,7 @@ def route_free_arrays(document, reader, version, *, reader_motion=False, reader_
     return projected
 
 
-def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None, reader_motion=False, reader_road_cut=False):
+def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None, reader_motion=False, reader_road_cut=False, freeze_effective_capacity=False):
     if (reader_motion or reader_road_cut) and early_version != 2:
         raise ValueError("the motion profile requires v2")
     if early_version is not None and (layout != "v0.4.126-base" or bare_sha is None
@@ -71,8 +71,13 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
         raise ValueError("source version does not match the selected navigation profile")
     if reader["neutral_projection_blockers"](parsed):
         raise ValueError("unsupported historical state cannot transfer into the neutral navigation cut")
-    if (any(parsed.get(key, False) is not False for key in ("centralSuspended", "eastSuspended"))
-            or any(key in parsed for key in ("places", "occupancyPlaces", "layout", "layoutId"))):
+    suspended = helpers["suspended_places"](parsed)
+    if freeze_effective_capacity:
+        if early_version is not None or layout != "v0.4.126-base" or suspended != {"market"}:
+            raise ValueError("the joint closure profile requires an exact Base market suspension")
+    elif suspended:
+        raise ValueError("suspended historical domain state is outside neutral navigation")
+    if any(key in parsed for key in ("places", "occupancyPlaces", "layout", "layoutId")):
         raise ValueError("layout effects not supported by this projection")
     label, places = layout_projection(parsed, layout)
     n = bounded_int(parsed["capacity"], 1, MAX_V3_POPULATION if early_version is None else MAX_EARLY_POPULATION)
@@ -110,6 +115,10 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
     lines.extend(f"closed\t{a}\t{b}" for a, b in pairs)
     limits = helpers["selected_rows"](parsed, "capacityOverrides", places)
     queues = helpers["selected_rows"](parsed, "admissionWaiting", places)
+    for name in suspended:
+        if name in limits:
+            bounded_int(limits[name], 0, (1 << 32) - 1)
+        limits[name] = 0
     lines.extend(f"limit\t{name}\t{bounded_int(limits[name], 0, (1 << 32) - 1)}"
                  for name in places if name in limits)
     for name in places:

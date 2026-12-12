@@ -45,6 +45,73 @@ class NeutralEastCut(unittest.TestCase):
     def test_paused_east_genesis_resumes_once_and_receiver_replays_the_three_exact_members(self):
         self.check_archived_east(paused=True)
 
+    def test_joint_base_cut_reopens_the_same_frozen_capacity_in_each_member(self):
+        arc = Path(ARCHIVE).resolve()
+        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
+            made = call(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {World} from './src/core.mjs';
+                const world = new World(4,79);
+                world.setBuildingCapacity('market',3);
+                world.setBuildingCapacity('clinic',2);
+                world.setCentralSuspended(true);
+                assert.equal(world.capacityOverrides.get('market'), 3);
+                assert.equal(world.effectiveCapacityOverride('market'), 0);
+                assert.equal(world.effectiveCapacityOverride('clinic'), 2);
+                process.stdout.write(JSON.stringify(world.serialize()));
+            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            source = folder / "base.json"
+            source.write_bytes(made.stdout)
+            cut = folder / "base.cut"
+            freeze = "--freeze-effective-capacity"
+            review = (SCRIPTS / "review-neutral-world-cut.py", source,
+                      "--navigation-bin", nav, "--navigation-sha256", pin(nav),
+                      "--admission-bin", adm, "--admission-sha256", pin(adm), "--ttl-seconds", 30)
+
+            def refused(*args):
+                result = call(sys.executable, "-B", *args)
+                self.assertEqual((result.returncode, result.stdout), (2, b""))
+
+            original_pin = ("--source-sha256", pin(source))
+            refused(*review, *original_pin)
+            refused(*review, *original_pin, freeze, "--known-layout", "v0.4.126-east")
+            report, state = self.checked(*review, *original_pin, freeze)
+            self.assertEqual(state["frozen_effective_capacity"], {"market": 0})
+            self.assertFalse(state["world_state_migrated"] or state["shared_live_state"])
+            output = ("--publish", cut, "--expect-review-sha256", digest(report))
+            refused(*review, *original_pin, *output)
+            self.assertFalse(cut.exists())
+            self.checked(*review, *original_pin, freeze, *output)
+            bundle = cut.read_bytes()
+            for component, program in (("navigation", nav), ("admission", adm)):
+                member = folder / component
+                self.checked(SCRIPTS / "receive-neutral-world-cut.py", cut, "--bundle-sha256", pin(cut),
+                             "--expect-review-sha256", digest(report), "--component", component,
+                             "--native-bin", program, "--native-sha256", pin(program), "--publish", member)
+                before = member.read_bytes()
+                if component == "navigation":
+                    rows = call(nav, "status", member, check=True).stdout.splitlines()
+                    self.assertIn(b"limit\tmarket\t0", rows)
+                    self.assertIn(b"limit\tclinic\t2", rows)
+                else:
+                    rows = call(adm, "bundle-catalogue", member, check=True).stdout.splitlines()
+                    limits = {row.split(b"\t")[1]: row.split(b"\t")[-1] for row in rows
+                              if row.startswith(b"place\t")}
+                    self.assertEqual((limits[b"market"], limits[b"clinic"]), (b"0", b"2"))
+                self.assertEqual(member.read_bytes(), before)
+            self.assertEqual(source.read_bytes(), made.stdout)
+            source.write_bytes(made.stdout + b"\n")
+            other = folder / "other.cut"
+            refused(*review, "--source-sha256", pin(source), freeze,
+                    "--publish", other, "--expect-review-sha256", digest(report))
+            self.assertFalse(other.exists())
+            self.assertEqual(cut.read_bytes(), bundle)
+
     def test_archived_v3_reopens_2048_neutral_residents_without_extending_early_reader(self):
         arc = Path(ARCHIVE).resolve()
         nav, adm, _ = [Path(p).resolve() for p in BINS]

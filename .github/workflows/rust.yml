@@ -192,6 +192,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_export_legacy_rng_state.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_inspect_legacy_world_clock.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_review_legacy_causal_window.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_neutral_rng_verified_parent.py -v
           "$py" -B -m unittest -v \
             scripts.tests.test_classify_legacy_source.ClassificationGuard.test_neutral_blocker_labels_never_export_active_mod_contents \
             scripts.tests.test_classify_legacy_source.ClassificationGuard.test_stationary_early_classifier_reports_only_the_narrow_next_check \

@@ -65,8 +65,11 @@ def checked_structured_receipt(outer, expected_sha, document):
     inner=MATCH.checked(previous)
     require(inner["request_sha256"]==wrapper["compiled_request_sha256"],
             "structured receipt does not bind the embedded native request")
-    if request.split(b"\n",4)[3]==author.TIMING_WIRE.encode("ascii"):
+    wire=request.split(b"\n",4)[3]
+    if wire==author.TIMING_WIRE.encode("ascii"):
         author.check_timing_output(document,inner,True)
+    if wire in (author.TIMING_PANEL_WIRE.encode("ascii"),author.TIMING_TRAJECTORY_WIRE.encode("ascii")):
+        author.check_timing_panel_output(document,inner,True)
     return previous,request
 
 

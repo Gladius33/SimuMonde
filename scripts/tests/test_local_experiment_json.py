@@ -421,6 +421,46 @@ class FictionalTimingJson(unittest.TestCase):
             with self.subTest(bad=bad[-200:]),self.assertRaises(ValueError):
                 check(bad)
 
+    def test_timing_trajectory_json_requires_all_observations_and_reproduces_each_contrast(self):
+        doc=self.panel()
+        base=client.compile_request(raw(doc))
+        doc["schema"]=client.TIMING_TRAJECTORY_SCHEMA
+        self.assertEqual(client.compile_request(raw(doc)),base.replace(
+            client.TIMING_PANEL_WIRE.encode("ascii"),client.TIMING_TRAJECTORY_WIRE.encode("ascii"),1))
+        route=("simumonde-fictional-study-route-v1\tpulse-4.4.0\tdeclared\t"
+               "native-result\tno-fallback-no-coupling\n")
+        body=("simumonde-api-fictional-copd-timing-panel-trajectory-v2\tpulse-4.4.0\t4.4.0\t20"
+              "\t4000\t6000\t6\tno-ranking\tclinical-use-unsupported\n"
+              "columns\tsubject\tpreset\toffset-ms\tobservation-phase\toxygen-fraction-late-minus-early\n")
+        arms=("pulse-default-virtual-support-v1","pulse-alternate-virtual-support-v1")
+        for label in ("alpha","beta"):
+            for arm in arms:
+                body+=f"contrast\t{label}\t{arm}\t6000\tearly-withdrawn-only\t0.125\n"
+                body+=f"contrast\t{label}\t{arm}\t10000\tboth-withdrawn\t0.125\n"
+        body+=("columns\tsubject\tpreset\tschedule\toffset-ms\tnative-clock-s\tmodeled-selection"
+               "\theart-per-min\tbreaths-per-min\ttidal-volume-ml"
+               "\texpiratory-resistance-cmH2O.s/L\toxygen-saturation-fraction\n")
+        for label in ("alpha","beta"):
+            for arm in ("no-support",*arms):
+                for at in doc["sample_ms"]:
+                    for schedule,end in (("early",4000),("late",6000)):
+                        selected=arm if 2000<at<=end else "no-support"
+                        sat="0.875" if arm in arms and schedule=="late" and at>4000 else "0.75"
+                        body+=f"sample\t{label}\t{arm}\t{schedule}\t{at}\t{at//1000}\t{selected}\t70\t15\t500\t1\t{sat}\n"
+        def check(output,executed=True):
+            client.check_timing_panel_output(raw(doc),{"rendered_output":output,
+                "output_sha256":client.digest(output.encode("ascii"))},executed)
+        good=route+body
+        check(good)
+        pre=route.replace("native-result","contract-only-not-executed")
+        check(pre+"simumonde-fictional-copd-timing-panel-trajectory-preflight-v2\tpulse-4.4.0\t2\t4000\t6000\t6\tno-model-executed\n",False)
+        for bad in (good.replace("0.125","0.25",1),good.replace("0.875","0.75",1),
+                    good.replace("500\t1","NaN\t1",1),good.replace("\t6000\t6\t","\t6000\t8\t",1),
+                    good.replace("early\t0\t0\tno-support","late\t0\t0\tno-support",1),
+                    good.rsplit("\n",2)[0]+"\n"):
+            with self.subTest(bad=bad[-200:]),self.assertRaises(ValueError):
+                check(bad)
+
     def test_timing_receipt_rejects_rehashed_wrong_boundary_phase_or_incomplete_rows(self):
         doc=raw(self.timing())
         route=("simumonde-fictional-study-route-v1\tpulse-4.4.0\tdeclared\t"

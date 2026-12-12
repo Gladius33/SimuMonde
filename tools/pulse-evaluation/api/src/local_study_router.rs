@@ -360,6 +360,13 @@ pub fn declared_catalog() -> String {
         copd_timing_panel::SCHEMA,
     )
     .unwrap();
+    writeln!(
+        body,
+        "input-family\t{}\t{}\tfour-separated-fictional-timing-studies-with-observations-not-clinical",
+        Engine::Pulse.id(),
+        copd_timing_panel::TRAJECTORY_SCHEMA,
+    )
+    .unwrap();
     if Pulse440::declared_capabilities().conditioned_program {
         writeln!(
             body,

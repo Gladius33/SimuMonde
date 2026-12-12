@@ -533,14 +533,23 @@ aucun moteur, ne reconstitue pas les intermédiaires et ne garantit pas la tenue
 du support à une coupure physique. Le refus ou l'absence de fichier ne prouve
 pas que le système de fichiers n'a jamais publié le nom.
 
-**Cas historique 149 (preuve partielle).** Le trajet de (1800, 300) à
-(430, 350) produit les quatre mêmes nœuds, et l'appel direct au déplacement
-Rust sur trente secondes donne, bit pour bit, la position du moteur archivé
-après son appel direct. Le point de reprise Rust conserve ce trajet. En
-revanche, un avancement du scénario complet de trente secondes ne force
-pas la mise à jour de cet agent : sa position et sa dernière mise à jour
-n'ont pas changé dans le test. La preuve sépare donc déplacement direct et
-ordonnancement, sans prétendre à une parité de la simulation complète.
+**Cas historiques 148 et 149 (vérifiés, périmètre d'origine).**
+Dans le cas 148, chacun des 196 couples de nœuds du réseau de base est
+comparé nœud par nœud à la sortie de `findRoadPath` de v0.4.126.
+Le test Rust contrôle aussi la continuité, les deux extrémités, la stabilité,
+l'indépendance des copies et le refus d'un indice invalide.
+La fixture `road-node-paths-v0.4.126.tsv` contient uniquement ces sorties
+(index de départ, d'arrivée, et séquence de nœuds).
+
+Dans le cas 149, la preuve Rust reprend les assertions du test d'origine :
+distance supérieure à 1 300, au moins deux nœuds valides, déplacement borné
+et curseur dans la route. Le trajet de (1800, 300) à (430, 350) produit
+les quatre mêmes nœuds et le déplacement **direct** sur trente secondes
+donne, bit pour bit, la position archivée. Le point de reprise conserve ce
+trajet. Un avancement **ordonnancé** de trente secondes, qui ne fait pas
+partie de ce cas d'origine, ne force pas la mise à jour de cet agent.
+Ces preuves ne vérifient ni tous les comportements d'ordonnancement, ni
+la parité du World complet.
 
 Pour distinguer une cadence normale d'un trajet bloqué, le binaire neutre
 accepte `resident-schedule base|east CHECKPOINT ID`. Il indique la dernière

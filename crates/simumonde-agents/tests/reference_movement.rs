@@ -113,7 +113,14 @@ fn archived_long_commute_route_and_direct_movement_match() {
         .plan(position.map(f64::from), goal.map(f64::from))
         .unwrap();
     assert_eq!(route.count, 4);
-    assert_eq!(route.nodes[..4], [12, 3, 2, 1]);
+    let used_nodes = &route.nodes[..usize::from(route.count)];
+    assert!(
+        used_nodes
+            .iter()
+            .all(|node| { usize::from(*node) < simumonde_agents::road::ROAD_NODES.len() })
+    );
+    assert_eq!(used_nodes, [12, 3, 2, 1]);
+    assert!(route.distance > 1300.0 && route.count >= 2);
     assert!((route.distance - 2_384.720_994_468_247).abs() < 1e-9);
     let moved = MovementPlan::new(
         MovementInput {
@@ -135,6 +142,7 @@ fn archived_long_commute_route_and_direct_movement_match() {
     .unwrap();
     assert_eq!(moved.position.map(f32::to_bits), [0x44dd_417a, 0x437f_11bd]);
     assert_eq!(moved.route_cursor, 0);
+    assert!(moved.route_cursor <= route.count);
     assert!(moved.moving && !moved.at_destination);
     let delta = [
         f64::from(moved.position[0] - position[0]),

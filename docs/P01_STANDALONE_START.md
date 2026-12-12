@@ -258,3 +258,13 @@ La respiration au repos expose le débit dérivé, le volume courant et
 la fréquence. Le modèle d'effort conserve séparément la référence et
 l'effort de chaque fournisseur. Les deux moteurs ne sont jamais
 combinés, et le lecteur ne calcule aucun effet entre moteurs.
+
+Pour lire tous les cas d'un même reçu dans l'ordre de la demande, remplacer
+`--case LIBELLÉ` par `--all-cases`. Les trois fichiers restent épinglés,
+le reçu est audité une fois et un cas invalide fait refuser l'ensemble.
+`--include-within-provider-differences` ajoute, pour les cas d'effort
+fictifs uniquement, les lignes d'écart **effort moins référence pour le
+même moteur**. Le lecteur vérifie l'écart contre les deux trajectoires
+séparées sur la grille d'origine et conserve le texte numérique vérifié
+du reçu. La demande ne calcule aucun écart entre moteurs, ne classe ni
+modèle ni traitement et ne valide aucune prédiction clinique.

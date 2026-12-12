@@ -177,6 +177,68 @@ class ProviderStudy(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "provider clock"):
                 readout.project(raw, b"", DOC.canonical_batch(record), "sage")
 
+    def test_paired_all_case_readout_keeps_checked_differences_within_each_provider(self):
+        import json
+        spec = importlib.util.spec_from_file_location("paired_readout", SCRIPT.with_name("read-paired-study-observations.py"))
+        readout = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(readout)
+        raw = DOC.canonical_batch(fixture())
+        revisions = ("5e29e5b", "4195c28b")
+        lanes = {}
+        for provider, revision, level, origin in zip(STUDY.PROVIDERS, revisions, (1, 2), (10, 20), strict=True):
+            head = "\t".join(("simumonde-fictional-study-route-v1", provider, "fixture",
+                             "native-result", "no-fallback-no-coupling"))
+            grid = (0, 1000, 2000, 3000, 4000)
+            exercise = [head, "\t".join(("simumonde-api-exercise-model-course-v1", provider, revision,
+                        "1000", "3000", "0.1", "20", "5", "boundary-observed-before-control",
+                        "clinical-use-unsupported")), "comparison\twithin-provider-reference\tno-model-state-sharing"]
+            response = lambda time: level if time > 1000 else 0
+            exercise.extend(f"model-difference\t{time}\t{response(time):.2f}\t0\t0" for time in grid)
+            for arm in ("reference", "exercise"):
+                exercise.extend(f"observation\t{arm}\t{time}\t{origin + time//1000}\t"
+                                f"{70 + (response(time) if arm == 'exercise' else 0)}\t10\t90" for time in grid)
+            quiet = [head, "\t".join(("simumonde-api-quiet-respiratory-grid-v1", provider, revision,
+                        "posture-unspecified", "instantaneous-modeled-values", "clinical-use-unsupported")),
+                     "sample_ms\tnative_s\trate_per_min\ttidal_ml\tnative_derived_ventilation_l_per_min",
+                     f"0\t{origin}\t10\t500\t5", f"20\t{origin}.02\t10\t500\t5",
+                     f"2000\t{origin+2}\t10\t500\t5", "complete\t2000"]
+            lanes[provider] = {"cases": [
+                {"label": label, "receipt": {"rendered_output": "\n".join(lines)+"\n"}}
+                for label, lines in (("juniper", exercise), ("sage", quiet))
+            ]}
+        record = {"lanes": lanes}
+        def structural_audit(_, __, received):
+            value = json.loads(received)
+            return {"document_sha256": DOC.digest(raw), "plan_sha256": "0"*64,
+                    "result_sha256": DOC.digest(received), "cases": [
+                {"label": label, "model": model, "output_sha256": {
+                    provider: DOC.digest(value["lanes"][provider]["cases"][index]["receipt"]["rendered_output"].encode("ascii"))
+                    for provider in STUDY.PROVIDERS}}
+                for index, (label, model) in enumerate(
+                    (("juniper", "shared-exercise-v1"), ("sage", "quiet-respiratory-grid-v1")))]}
+        render = lambda: readout.project_all(raw, b"", DOC.canonical_batch(record),
+                                             include_within_provider_differences=True)
+        with patch.object(readout.PAIR, "audit", side_effect=structural_audit) as audit:
+            report = render()
+            self.assertEqual(audit.call_count, 1)
+            self.assertEqual([x["label"] for x in report["cases"]], ["juniper", "sage"])
+            exercise, quiet = report["cases"]
+            self.assertFalse(report["computed_cross_provider_effect"])
+            self.assertFalse(report["clinical_validation"])
+            for provider, expected in zip(STUDY.PROVIDERS, ("1.00", "2.00"), strict=True):
+                contrast = exercise["lanes"][provider]["series"]["exercise_minus_reference"]
+                self.assertEqual([r["sample_ms"] for r in contrast], list(grid))
+                self.assertEqual([r["heart_rate"] for r in contrast], ["0.00", "0.00", expected, expected, expected])
+                self.assertNotIn("exercise_minus_reference", quiet["lanes"][provider]["series"])
+            with self.assertRaisesRegex(ValueError, "requires two exercise arms"):
+                readout.project(raw, b"", DOC.canonical_batch(record), "sage",
+                                include_within_provider_differences=True)
+            row = record["lanes"][STUDY.PROVIDERS[1]]["cases"][0]["receipt"]
+            row["rendered_output"] = row["rendered_output"].replace(
+                "model-difference\t2000\t2.00", "model-difference\t2000\t9.00")
+            with self.assertRaisesRegex(ValueError, "does not match the two separate observations"):
+                render()
+
 
 if __name__ == "__main__":
     unittest.main()

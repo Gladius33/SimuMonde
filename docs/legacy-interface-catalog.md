@@ -527,6 +527,15 @@ démonstration HTTP restent limitées à 1 024. La recette ouvre et restaure
 les deux membres indépendants d'une sauvegarde produite par v0.4.126 ;
 elle ne mesure pas de débit garanti et ne rétablit pas un World complet.
 
+Pour une coupure **Base** v3 où le marché est déjà suspendu,
+`review-neutral-world-cut.py --freeze-effective-capacity` conserve sa capacité
+effective nulle dans les deux points de reprise. La revue épingle ce choix
+et la source ; à la publication et à la réception, le binaire de chaque
+membre vérifie séparément sa copie. Sans option, cette source reste refusée.
+Les autres capacités, comme celle de la clinique, ne sont pas modifiées.
+Ni le reliquat de capacité nominale, ni une règle économique de réouverture,
+ni une suspension East ne sont transférés par ce profil.
+
 Pour continuer **seulement** navigation et admission, sans ajouter le moteur
 aléatoire ni un module métier, `continue-neutral-world-cut.py --steps 2` à
 `--steps 4` prépare un plan groupé à partir d'une coupure ou d'un successeur

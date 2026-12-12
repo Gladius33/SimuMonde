@@ -4,6 +4,7 @@ use super::{AdvanceError, NavigationSession, NavigationSessionError, decode, enc
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 
 pub(super) const OBSERVER_COMMAND: &[u8; 8] = b"SMNOBS01";
+pub(super) const OBSERVER_AT_TICK_COMMAND: &[u8; 8] = b"SMNOBS02";
 const STEP: f64 = 32.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -21,6 +22,35 @@ pub struct ObserverPosition {
     pub point: [f64; 2],
 }
 
+fn valid_observer([x, y]: [f64; 2]) -> bool {
+    (0.0..=2400.0).contains(&x) && (0.0..=1600.0).contains(&y)
+}
+
+pub(super) fn read_position(mut bytes: &[u8]) -> Result<ObserverPosition, NavigationSessionError> {
+    let world_tick = u64::from_le_bytes(field(&mut bytes)?);
+    let point = [
+        f64::from_le_bytes(field(&mut bytes)?),
+        f64::from_le_bytes(field(&mut bytes)?),
+    ];
+    if !bytes.is_empty() || !valid_observer(point) {
+        return Err(NavigationSessionError::InvalidState);
+    }
+    Ok(ObserverPosition { world_tick, point })
+}
+
+fn decode_reply(
+    outcome: CommandOutcome<Vec<u8>>,
+) -> Result<CommandOutcome<ObserverPosition>, AdvanceError> {
+    match outcome {
+        CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(
+            read_position(&bytes).map_err(CommandError::Apply)?,
+        )),
+        CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(
+            read_position(&bytes).map_err(CommandError::Apply)?,
+        )),
+    }
+}
+
 impl NavigationSession {
     pub fn observer_position(&self) -> Result<ObserverPosition, NavigationSessionError> {
         let (world, _, _) = decode(&self.setup, self.session.state())?;
@@ -28,6 +58,41 @@ impl NavigationSession {
             world_tick: world.tick(),
             point: world.observer(),
         })
+    }
+
+    /// Place the scenario observer at exact native coordinates without
+    /// moving residents or advancing the clock. The tick binds only the
+    /// current clock, not the ordering of multiple commands at one tick.
+    pub fn set_observer_at_tick(
+        &mut self,
+        key: &str,
+        point: [f64; 2],
+        expected_tick: u64,
+    ) -> Result<CommandOutcome<ObserverPosition>, AdvanceError> {
+        if !valid_observer(point) {
+            return Err(CommandError::Apply(NavigationSessionError::InvalidSetup));
+        }
+        let [x, y] = point.map(|n| if n == 0.0 { 0.0 } else { n });
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(OBSERVER_AT_TICK_COMMAND);
+        digest[8..16].copy_from_slice(&x.to_le_bytes());
+        digest[16..24].copy_from_slice(&y.to_le_bytes());
+        digest[24..32].copy_from_slice(&expected_tick.to_le_bytes());
+        let reply = self.session.submit_cooperative(key, digest, |state| {
+            let (mut world, saved, controls) = decode(&self.setup, state)?;
+            if world.tick() != expected_tick {
+                return Err(NavigationSessionError::ObserverTickChanged);
+            }
+            world
+                .set_observer([x, y])
+                .map_err(NavigationSessionError::World)?;
+            let mut answer = Vec::with_capacity(24);
+            answer.extend_from_slice(&digest[24..32]);
+            answer.extend_from_slice(&digest[8..24]);
+            *state = encode(&self.setup, &world, saved, controls)?;
+            Ok(answer)
+        })?;
+        decode_reply(reply)
     }
 
     /// Move one bounded cardinal step through the same observer used by LOD.
@@ -61,25 +126,6 @@ impl NavigationSession {
             *state = encode(&self.setup, &world, saved, controls)?;
             Ok(answer)
         })?;
-        fn read(mut bytes: &[u8]) -> Result<ObserverPosition, AdvanceError> {
-            let position = (|| {
-                let world_tick = u64::from_le_bytes(field(&mut bytes)?);
-                let x = f64::from_le_bytes(field(&mut bytes)?);
-                let y = f64::from_le_bytes(field(&mut bytes)?);
-                if !bytes.is_empty() || !(0.0..=2400.0).contains(&x) || !(0.0..=1600.0).contains(&y)
-                {
-                    return Err(NavigationSessionError::InvalidState);
-                }
-                Ok(ObserverPosition {
-                    world_tick,
-                    point: [x, y],
-                })
-            })();
-            position.map_err(CommandError::Apply)
-        }
-        match result {
-            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(read(&bytes)?)),
-            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(&bytes)?)),
-        }
+        decode_reply(result)
     }
 }

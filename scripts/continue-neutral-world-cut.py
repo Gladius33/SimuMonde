@@ -286,6 +286,19 @@ def load_parent(args):
                       operators, args.same_elapsed, plan.get("regional_layout", TOOLS["LAYOUT"])), bodies, prior)
 
 
+def verified_step(args, plan, bodies, prior):
+    out, evidence = stage(args, plan, bodies)
+    if prior is not None:
+        for component, counter in (("navigation", "tick"), ("admission", "tick"),
+                                   ("admission", "revision")):
+            require(prior[component]["to_" + counter] == evidence[component]["from_" + counter])
+        require(prior["navigation"]["population"] == evidence["navigation"]["population"])
+    wrapped = encode(plan, out, evidence)
+    require(decode_successor(wrapped, plan["original_review_sha256"], plan["operators"])
+            == (plan, out, evidence))
+    return wrapped, out, evidence
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parent", type=Path)
@@ -311,14 +324,7 @@ def main():
         result = plan
         if args.publish is not None:
             require(hmac.compare_digest(sha(wire(plan)), args.expect_plan_sha256))
-            out, evidence = stage(args, plan, bodies)
-            if prior is not None:
-                for k, counter in (("navigation", "tick"), ("admission", "tick"),
-                                   ("admission", "revision")):
-                    require(prior[k]["to_" + counter] == evidence[k]["from_" + counter])
-                require(prior["navigation"]["population"] == evidence["navigation"]["population"])
-            wrap = encode(plan, out, evidence)
-            require(decode_successor(wrap, plan["original_review_sha256"], plan["operators"]) == (plan, out, evidence))
+            wrap, out, evidence = verified_step(args, plan, bodies, prior)
             destination = args.publish.absolute()
             with tempfile.TemporaryDirectory(prefix=".neutral-cut-step-", dir=destination.parent) as temp:
                 staged = Path(temp) / "complete"

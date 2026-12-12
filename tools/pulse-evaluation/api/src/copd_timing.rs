@@ -328,7 +328,22 @@ fn fictional_timing_contrast_rejects_reference_and_prefix_drift_and_names_exact_
     };
     let early = synthetic(4000);
     let mut late = synthetic(6000);
-    let v = p.compare(&early, &late).unwrap().contrasts;
+    let outcome = p.compare(&early, &late).unwrap();
+    assert_eq!(outcome.observations.len(), 18);
+    for group in outcome.observations.as_chunks::<6>().0 {
+        assert_eq!(
+            group.each_ref().map(|r| r.early.physiology.offset_ms),
+            [0, 1000, 2000, 4000, 6000, 10000]
+        );
+        assert_eq!(group[0].early.modeled_selection, REFERENCE);
+        assert_eq!(
+            group[3].early.oxygen_saturation_fraction,
+            group[3].late.oxygen_saturation_fraction
+        );
+        assert_eq!(group[4].late.modeled_selection, group[4].preset);
+        assert_eq!(group[5].late.modeled_selection, REFERENCE);
+    }
+    let v = outcome.contrasts;
     assert_eq!(v.len(), 4);
     for two in v.as_chunks::<2>().0 {
         assert_eq!((two[0].offset_ms, two[0].late_still_selected), (6000, true));

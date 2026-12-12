@@ -308,3 +308,17 @@ la même grille, puis Pulse compare les deux instants de retrait symbolique
 sur des états séparés. Le client vérifie chaque sujet, branche, instant
 et phase du résultat. Un précontrôle n’exécute aucun moteur. Ce contrat
 ne transpose rien vers BioGears et ne classe ni soins ni traitements.
+
+### Observer les deux trajectoires fictives du panel Pulse
+
+Le routeur Rust accepte explicitement
+`simumonde-fictional-copd-timing-panel-trajectory-v2` comme en-tête du
+même document TSV. En plus des huit contrastes du scénario de référence,
+il rend les observations natives des deux branches pour chaque instant
+demandé, y compris les témoins non modifiés. Chaque ligne nomme son
+profil, sa branche, le temps natif et la sélection réellement vérifiée.
+Les lectures natives ne sont ni interpolées, ni rapprochées entre profils ;
+aucune observation partielle n’est rendue si une branche échoue. Le TSV v1
+garde son format. C’est une interface technique Pulse pour profils fictifs,
+pas une recommandation, une comparaison clinique ou une déclaration de
+prise en charge des maladies et traitements réels.

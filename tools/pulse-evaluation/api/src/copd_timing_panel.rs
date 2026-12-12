@@ -8,14 +8,19 @@ use crate::{
 };
 
 pub const SCHEMA: &str = "simumonde-fictional-copd-timing-panel-v1";
+pub const TRAJECTORY_SCHEMA: &str = "simumonde-fictional-copd-timing-panel-trajectory-v2";
 
 pub fn is_panel_document(bytes: &[u8]) -> bool {
-    bytes.split(|&v| v == b'\n').next() == Some(SCHEMA.as_bytes())
+    bytes
+        .split(|&v| v == b'\n')
+        .next()
+        .is_some_and(|schema| schema == SCHEMA.as_bytes() || schema == TRAJECTORY_SCHEMA.as_bytes())
 }
 
 pub struct TimingPanel {
     labels: [String; 2],
     pairs: [TimingPair; 2],
+    trajectory: bool,
 }
 
 impl TimingPanel {
@@ -31,9 +36,11 @@ impl TimingPanel {
             .filter(|s| s.is_ascii())
             .ok_or(BadEncoding)?;
         let mut lines = source.splitn(4, '\n');
-        if lines.next() != Some(SCHEMA) {
-            return Err(BadSchema);
-        }
+        let trajectory = match lines.next() {
+            Some(SCHEMA) => false,
+            Some(TRAJECTORY_SCHEMA) => true,
+            _ => return Err(BadSchema),
+        };
         let (left, first) = subject(lines.next().ok_or(BadSchema)?).ok_or(BadValue)?;
         let (right, second) = subject(lines.next().ok_or(BadSchema)?).ok_or(BadValue)?;
         if left == right {
@@ -57,7 +64,13 @@ impl TimingPanel {
         Ok(Self {
             labels: [left.to_owned(), right.to_owned()],
             pairs,
+            trajectory,
         })
+    }
+
+    /// The caller explicitly requested both raw native schedules in the wire response.
+    pub const fn exposes_observations(&self) -> bool {
+        self.trajectory
     }
 
     pub const fn sample_count(&self) -> usize {
@@ -192,6 +205,23 @@ mod tests {
             assert!(TimingPanel::parse(rejected.as_bytes()).is_err());
         }
     }
+    #[test]
+    fn timing_trajectory_is_explicit_and_never_relaxes_profile_validation() {
+        let v2 = PANEL.replacen(SCHEMA, TRAJECTORY_SCHEMA, 1);
+        assert!(is_panel_document(v2.as_bytes()));
+        assert!(
+            TimingPanel::parse(v2.as_bytes())
+                .unwrap()
+                .exposes_observations()
+        );
+        assert!(
+            !TimingPanel::parse(PANEL.as_bytes())
+                .unwrap()
+                .exposes_observations()
+        );
+        assert!(TimingPanel::parse(v2.replace("beta", "alpha").as_bytes()).is_err());
+    }
+
     fn timing_sample(offset_ms: u32, saturation: f64) -> crate::copd_timing::TimingSample {
         crate::copd_timing::TimingSample {
             physiology: crate::copd_course::Row {
@@ -227,7 +257,15 @@ mod tests {
             res.contrasts.map(|r| r[0].oxygen_fraction_late_minus_early),
             [0.125, 0.25]
         );
+        assert_eq!(
+            res.observations
+                .map(|r| r[0].late.oxygen_saturation_fraction),
+            [0.625, 0.75]
+        );
+        let mut wrong_observation = make("r", 20, 6000, 0.25);
+        wrong_observation.observations[0].late.physiology.offset_ms = 6020;
         for bad in [
+            wrong_observation,
             make("other", 20, 6000, 0.25),
             make("r", 40, 6000, 0.25),
             make("r", 20, 6020, 0.25),

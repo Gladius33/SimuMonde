@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 2059,
+  "iteration": 2068,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -8,20 +8,20 @@
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 1164,
+  "rust_tests_passed_per_platform": 1166,
   "rust_tests_passed_by_platform": {
-    "Linux": 1167,
-    "Windows": 1164,
-    "macOS": 1166
+    "Linux": 1169,
+    "Windows": 1166,
+    "macOS": 1168
   },
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 48991904296,
-  "rust_validated_head": "1feadb73042d6b18defe6200c6f42424bf358a25",
-  "rust_merge_commit": "0098c0b1ea27f97e7cb0bcee42b7ab9f1811993b",
+  "rust_ci_run": 49004259955,
+  "rust_validated_head": "9d67ef95757bc1639ed8890ecb18ebcf06cc25a7",
+  "rust_merge_commit": "4e30c18c20b1dd08dc4ed546358c15655666f8d3",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 48991904296; the scalar is the minimum across platforms. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 49004259955; the scalar is the minimum across platforms. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",

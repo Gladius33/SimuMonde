@@ -77,6 +77,33 @@ class NeutralVerifiedParent(unittest.TestCase):
             self.assertEqual(stdout.buffer.getvalue(), b"")
             self.assertEqual(output.read_bytes(), b"complete")
 
+    def test_existing_neutral_pair_may_survive_an_uncertain_acknowledgement(self):
+        main = runpy.run_path(str(SCRIPT.with_name("continue-neutral-world-cut.py")))["main"]
+        g = main.__globals__
+        plan = {"generation": 1}
+        exact = b"sealed pair bytes"
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "successor"
+            argv = ["producer", "parent", "--parent-sha256", "pin",
+                    "--original-review-sha256", "pin", "--navigation-sha256", "pin",
+                    "--admission-sha256", "pin", "--navigation-bin", "nav", "--admission-bin", "adm",
+                    "--expect-plan-sha256", g["sha"](g["wire"](plan)), "--publish", str(output)]
+            def uncertain(destination, supplied):
+                self.assertEqual(supplied, exact)
+                destination.write_bytes(supplied)
+                raise g["NATIVE"]["PublicationUncertain"]("late simulated error")
+            with patch.object(sys, "argv", argv), patch.dict(g, {
+                    "load_parent": lambda _: (plan, {}, None),
+                    "verified_step": lambda *_: (exact, {}, {}),
+                    "publish_successor": uncertain,
+                }), patch.object(sys, "stdout", SimpleStdout()) as stdout, \
+                 redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit) as exc:
+                main()
+            self.assertEqual(exc.exception.code, 3)
+            self.assertIn(g["sha"](exact), stderr.getvalue())
+            self.assertEqual(stdout.buffer.getvalue(), b"")
+            self.assertEqual(output.read_bytes(), exact)
+
     def test_refused_reconstructed_parent_never_reaches_native_advance(self):
         main = runpy.run_path(str(SCRIPT))["main"]
         g = main.__globals__

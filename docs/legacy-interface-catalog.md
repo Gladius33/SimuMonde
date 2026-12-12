@@ -516,3 +516,19 @@ Sur une archive à 2048 résidents avec `--same-elapsed`, quatre pas groupés
 depuis le premier successeur donnent exactement les mêmes octets que quatre
 reprises séparées ; un plan de deux pas ne permet pas d'en publier quatre.
 Cela ne migre pas le World complet et ne couple pas les états des deux moteurs.
+
+Après une interruption de la publication des deux membres, un code de sortie
+`3` signale un accusé incertain : le fichier peut déjà exister. Conserver
+l'empreinte attendue indiquée, ne pas rejouer le lot pour obtenir un nouveau
+fichier, puis vérifier l'existant :
+
+```sh
+python3 scripts/continue-neutral-world-cut.py --inspect-existing FINAL \
+  --successor-sha256 SHA_FINAL --original-review-sha256 SHA_REVUE \
+  --navigation-sha256 SHA_NAV --admission-sha256 SHA_ADMISSION
+```
+
+Cette vérification lit et compare les octets et le dernier reçu. Elle n'exécute
+aucun moteur, ne reconstitue pas les intermédiaires et ne garantit pas la tenue
+du support à une coupure physique. Le refus ou l'absence de fichier ne prouve
+pas que le système de fichiers n'a jamais publié le nom.

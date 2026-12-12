@@ -56,12 +56,34 @@ def next_plan(parent, origin, generation, bodies, operators, shared=False, layou
     }
 
 
-def initial(args, raw, operators):
+def initial_state(args, raw, operators):
     review, bodies = RECEIVE["decode"](raw, args.parent_sha256, args.original_review_sha256)
     require(all(operators[k] == review[k]["native_sha256"] for k in KINDS))
-    return next_plan(args.parent_sha256, args.original_review_sha256, 0, bodies, operators,
+    plan = next_plan(args.parent_sha256, args.original_review_sha256, 0, bodies, operators,
                      getattr(args, "same_elapsed", False), review.get("layout", TOOLS["LAYOUT"]),
-                     resume=getattr(args, "resume_paused_navigation", False)), bodies
+                     resume=getattr(args, "resume_paused_navigation", False))
+    return plan, bodies, review
+
+
+def initial(args, raw, operators):
+    # The RNG overlay still uses the two-member no-execution planning API.
+    plan, bodies, _ = initial_state(args, raw, operators)
+    return plan, bodies
+
+
+def verify_initial_members(args, plan, bodies, review):
+    """Both typed inputs must reopen at the approved common instant."""
+    require(plan["generation"] == 1 and sha(wire(review)) == plan["original_review_sha256"])
+    require(member_receipts(bodies) == plan["members"])
+    with tempfile.TemporaryDirectory(prefix="simumonde-initial-input-review-") as directory:
+        root = Path(directory)
+        for k in KINDS:
+            stage = root / (k + ".candidate")
+            stage.write_bytes(bodies[k])
+            require(plan["operators"][k] == review[k]["native_sha256"])
+            with NATIVE["verified_linux_runner"](getattr(args, k + "_bin"), plan["operators"][k]) as run:
+                TOOLS["initial_component_clock"](run, stage, k, review, root)
+            require(read_bounded(stage, TOOLS["MAX_PART"]) == bodies[k])
 
 
 def checked(result):

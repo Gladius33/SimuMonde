@@ -127,6 +127,22 @@ pub struct TimingContrast {
     pub oxygen_fraction_late_minus_early: f64,
 }
 
+/// Original verified native samples for both schedules at one offset.
+/// No interpolation, normalization or estimation is applied.
+#[derive(Clone, Debug)]
+pub struct TimingObservation {
+    pub preset: &'static str,
+    pub early: TimingSample,
+    pub late: TimingSample,
+}
+
+#[derive(Clone, Debug)]
+pub struct TimingSample {
+    pub physiology: crate::copd_course::Row,
+    pub oxygen_saturation_fraction: f64,
+    pub modeled_selection: &'static str,
+}
+
 fn aligned(a: &SupportedRow, b: &SupportedRow) -> bool {
     a.physiology.offset_ms == b.physiology.offset_ms
         && a.physiology.native_clock_s.is_finite()
@@ -148,13 +164,14 @@ fn same_values(a: &SupportedRow, b: &SupportedRow) -> bool {
 }
 
 impl TimingPair {
-    fn compare(&self, early: &Study, late: &Study) -> Result<Vec<TimingContrast>, SimulationError> {
+    fn compare(&self, early: &Study, late: &Study) -> Result<ComparedTiming, SimulationError> {
         use SimulationError::InvalidComparison as Invalid;
         let [first, second] = self.boundaries_ms;
         if early.revision != late.revision || early.step_ms == 0 || early.step_ms != late.step_ms {
             return Err(Invalid);
         }
-        let mut result = Vec::new();
+        let mut contrasts = Vec::new();
+        let mut observations = Vec::with_capacity(WINDOW_PRESETS.len() * self.samples);
         let base = &early.arms[0].rows;
         if base.len() != self.samples
             || base
@@ -198,8 +215,21 @@ impl TimingPair {
                 {
                     return Err(Invalid);
                 }
+                observations.push(TimingObservation {
+                    preset: control_or_preset,
+                    early: TimingSample {
+                        physiology: x.physiology.clone(),
+                        oxygen_saturation_fraction: x.oxygen_saturation_fraction,
+                        modeled_selection: active(first),
+                    },
+                    late: TimingSample {
+                        physiology: y.physiology.clone(),
+                        oxygen_saturation_fraction: y.oxygen_saturation_fraction,
+                        modeled_selection: active(second),
+                    },
+                });
                 if control_or_preset != REFERENCE && t > first {
-                    result.push(TimingContrast {
+                    contrasts.push(TimingContrast {
                         preset: control_or_preset,
                         offset_ms: t,
                         late_still_selected: t <= second,
@@ -209,14 +239,23 @@ impl TimingPair {
                 }
             }
         }
-        Ok(result)
+        Ok(ComparedTiming {
+            contrasts,
+            observations,
+        })
     }
+}
+
+struct ComparedTiming {
+    contrasts: Vec<TimingContrast>,
+    observations: Vec<TimingObservation>,
 }
 
 pub(crate) struct TimedRun {
     pub(crate) revision: String,
     pub(crate) step_ms: u32,
     pub(crate) contrasts: Vec<TimingContrast>,
+    pub(crate) observations: Vec<TimingObservation>,
 }
 
 impl TimingPair {
@@ -227,11 +266,15 @@ impl TimingPair {
         let [early, late] = self.plans();
         let early = run(early)?;
         let late = run(late)?;
-        let contrasts = self.compare(&early, &late)?;
+        let ComparedTiming {
+            contrasts,
+            observations,
+        } = self.compare(&early, &late)?;
         Ok(TimedRun {
             revision: early.revision,
             step_ms: early.step_ms,
             contrasts,
+            observations,
         })
     }
 }
@@ -285,7 +328,7 @@ fn fictional_timing_contrast_rejects_reference_and_prefix_drift_and_names_exact_
     };
     let early = synthetic(4000);
     let mut late = synthetic(6000);
-    let v = p.compare(&early, &late).unwrap();
+    let v = p.compare(&early, &late).unwrap().contrasts;
     assert_eq!(v.len(), 4);
     for two in v.as_chunks::<2>().0 {
         assert_eq!((two[0].offset_ms, two[0].late_still_selected), (6000, true));

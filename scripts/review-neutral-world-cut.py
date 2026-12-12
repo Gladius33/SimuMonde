@@ -141,6 +141,50 @@ def prepare(args, work):
     return report, artifacts
 
 
+def reviewed_origin_bits(review):
+    """The already reviewed admission origin is shared only at the input cut."""
+    plan = review["admission"]
+    seconds = plan["origin_seconds"]
+    require(type(seconds) in (int, float) and 28800 <= seconds < (1 << 53))
+    bits = struct.pack(">d", seconds).hex()
+    if plan["scope"] == "neutral-clocked-admission-preflight-v1":
+        require(type(seconds) is int)
+    else:
+        require(plan["scope"] == "neutral-clocked-admission-preflight-v2"
+                and type(seconds) is float and not seconds.is_integer()
+                and plan["origin_seconds_f64_be"] == bits)
+    return bits
+
+
+def initial_component_clock(run, path, component, review, work, status=None):
+    """Reopen the authoritative typed member without advancing its clock."""
+    bits = reviewed_origin_bits(review)
+    if component == "navigation":
+        result = status if status is not None else run("status", path)
+        require(not result.returncode and not result.stderr and 0 < len(result.stdout) <= 1024*1024)
+        head = result.stdout.split(b"\n", 2)
+        profile, _ = require_cut_layout(review)
+        require(len(head) == 3 and head[0] == f"scope\t{profile}".encode("ascii"))
+        row = head[1].decode("ascii").split("\t")
+        require(len(row) == 11 and row[:3] == ["cut", review["navigation"]["geometry"],
+                                              str(review["population"])]
+                and row[5] == str(review["navigation"]["ticks"])
+                and struct.pack(">d", float(row[4])).hex() == bits)
+        return
+    require(component == "admission")
+    reopened = work / "initial-admission-clock.bin"
+    result = run("bundle-restore-clock", path, reopened)
+    require(not result.returncode and not result.stderr and not result.stdout)
+    result = run("clock-origin", reopened)
+    require(not result.returncode and not result.stderr and 0 < len(result.stdout) <= 1024)
+    seen = json.loads(result.stdout)
+    require(type(seen) is dict and type(seen.get("native_ticks")) is int
+            and type(seen.get("revision")) is int
+            and seen == {"scope": "neutral-admission-clock-origin-v1",
+                         "origin_seconds_f64_be": bits, "committed_seconds_f64_be": bits,
+                         "native_ticks": 0, "revision": 0})
+
+
 def materialize(args, work, report, artifacts):
     native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
@@ -158,8 +202,14 @@ def materialize(args, work, report, artifacts):
         clock_plan_sha256=artifacts["admission_review"], clock_source_evidence=proof,
         clock_registry=artifacts["registry"],
     )
-    raw = {name:reader["regular_input"](path, "typed native member", limit=MAX_PART)[0]
-           for name,path in zip(MEMBERS,(nav_path,adm_path),strict=True)}
+    raw = {}
+    for name, path in zip(MEMBERS, (nav_path, adm_path), strict=True):
+        original = reader["regular_input"](path, "typed native member", limit=MAX_PART)[0]
+        with native["verified_linux_runner"](getattr(args, name + "_bin"),
+                                             report[name]["native_sha256"]) as run:
+            initial_component_clock(run, path, name, report, work)
+        raw[name] = reader["regular_input"](path, "typed native member", limit=MAX_PART)[0]
+        require(raw[name] == original)
     header = {"schema": "simumonde-neutral-world-cut-bundle-v1",
               "review_sha256": sha(wire(report)), "review": report,
               "members": {key:{"size_bytes": len(body), "sha256": sha(body)} for key,body in raw.items()}}

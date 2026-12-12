@@ -49,7 +49,7 @@ def receive(args):
     raw,_ = reader["regular_input"](args.bundle,"received neutral cut",limit=TOOLS["MAX_BUNDLE"])
     review,bodies = decode(raw,args.bundle_sha256,args.expect_review_sha256)
     body = bodies[args.component]
-    profile, places = TOOLS["require_cut_layout"](review)
+    _, places = TOOLS["require_cut_layout"](review)
     require(review[args.component]["native_sha256"] == args.native_sha256)
     native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
     with native["verified_linux_runner"](args.native_bin,args.native_sha256) as run, tempfile.TemporaryDirectory(
@@ -59,13 +59,9 @@ def receive(args):
         status = run("status" if args.component=="navigation" else "bundle-catalogue-json",stage)
         require(not status.returncode and not status.stderr and 0 < len(status.stdout) <= 1024*1024
                 and stage.read_bytes()==body)
-        if args.component=="navigation":
-            rows=status.stdout.split(b"\n")
-            require(rows[0]==f"scope\t{profile}".encode("ascii")
-                    and rows[1].split(b"\t")[:3]
-                    == [b"cut", review["navigation"]["geometry"].encode("ascii"),
-                        str(review["population"]).encode("ascii")])
-        else:
+        TOOLS["initial_component_clock"](run, stage, args.component, review, Path(work), status)
+        require(stage.read_bytes() == body)
+        if args.component == "admission":
             catalogue=json.loads(status.stdout)
             require(type(catalogue) is dict and catalogue.get("revision")==0 and catalogue.get("ticks")==0
                     and catalogue["schema"]=="simumonde-neutral-clocked-place-catalogue-json-v1"

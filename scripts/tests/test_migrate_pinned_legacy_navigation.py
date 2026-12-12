@@ -1666,6 +1666,59 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(saved, {path: path.read_bytes() for path in saved})
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_149_distinguishes_direct_motion_and_scheduled_resume(self):
+        arc = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]).resolve()
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](arc, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFileSync} from 'node:fs';
+                import {World} from './src/core.mjs';
+                const world = new World(10,123);
+                [world.x[0],world.y[0],world.health[0],world.hunger[0],world.energy[0]]=[1800,300,100,10,100];
+                const distance=world._setDestination(0,430,350);
+                world.activity[0]=1;
+                world.nextDecision[0]=world.time+10000;
+                const route=()=>[...world.routeNodes.slice(0,world.routeCount[0])];
+                const before=route();
+                writeFileSync('commute.json', JSON.stringify(world.serialize()));
+                world._agentStep(0,world.time+30);
+                assert.deepEqual(route(),before);
+                const bits=(a)=>new Uint32Array(new Float32Array(a).buffer);
+                console.log(JSON.stringify({distance, route:before, cursor:world.routeCursor[0],
+                                            directBits:[...bits([world.x[0],world.y[0]])]}));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            archived = json.loads(made.stdout)
+            self.assertAlmostEqual(archived["distance"], 2384.720994468247, places=9)
+            self.assertEqual((archived["route"], archived["cursor"], archived["directBits"]),
+                             ([12, 3, 2, 1], 0, [0x44DD417A, 0x437F11BD]))
+            source, native = ref / "commute.json", folder / "native"
+            original = source.read_bytes()
+            published = self.published(source, native)
+            self.assertEqual((published.returncode, published.stderr), (0, b""))
+            frozen = native.read_bytes()
+            preview = invoke(self.binary(), "preview-travel", "base", native,
+                             "1", ",".join(["100"] * 25))
+            self.assertEqual((preview.returncode, preview.stderr), (0, b""))
+            samples = [line.split(b"\t") for line in preview.stdout.splitlines()[1:]]
+            self.assertEqual(len(samples), 26)
+            first, final = samples[0], samples[-1]
+            self.assertEqual((int(first[2]), int(final[2])), (0, 25))
+            self.assertAlmostEqual(float(final[3]) - float(first[3]), 30.0, places=8)
+            self.assertEqual([int(n) for n in final[14:18]], archived["route"])
+            self.assertEqual(int(final[13]), archived["cursor"])
+            # This scheduled sample is still waiting for its update; the
+            # original case explicitly called the direct movement primitive.
+            self.assertEqual(final[6:8], first[6:8])
+            self.assertEqual(final[10], first[10])
+            self.assertEqual(source.read_bytes(), original)
+            self.assertEqual(native.read_bytes(), frozen)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_cases_154_to_157_match_neutral_travel_observer(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

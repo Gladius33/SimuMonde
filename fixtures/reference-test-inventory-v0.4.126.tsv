@@ -147,7 +147,7 @@ id	status	evidence	title
 146	partial	crates/simumonde-agents/tests/town_cli.rs#single_native_capacity_batch_releases_worker_cancels_waiter_and_reroutes_after_restart;crates/simumonde-agents/src/mobility/geography.rs#east_closure_blocks_crossing_after_restart_and_reopening_restores_its_default	closure redirects hungry agent and survives save restoration
 147	partial	crates/simumonde-agents/src/mobility/geography.rs#archived_base_and_east_catalogues_bind_real_admission_slots;crates/simumonde-agents/tests/reference_paired_market_customers.rs#historical_oldest_handoff_preserves_one_wait_age_and_independent_serving_budgets	legacy world retains original geometry; second market has independent service throughput
 148	unassessed	-	graphe routier : chemins continus, reproductibles, copie indépendante
-149	unassessed	-	long trajet domicile-travail : route compacte, sans téléportation ni recalcul permanent
+149	partial	crates/simumonde-agents/tests/reference_movement.rs#archived_long_commute_route_and_direct_movement_match;scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_case_149_distinguishes_direct_motion_and_scheduled_resume	long trajet domicile-travail : route compacte, sans téléportation ni recalcul permanent
 150	unassessed	-	registre comptable borné et transfert sans création d’argent interne
 151	unassessed	-	sauvegarde v3 : route, salaires et registre sont persistants
 152	unassessed	-	migration depuis l’ancien format v2, et rejet d’itinéraires invalides

@@ -62,8 +62,8 @@
     },
     "historical_tests": {
       "verified": 18,
-      "partial": 171,
-      "unassessed": 131,
+      "partial": 172,
+      "unassessed": 130,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"

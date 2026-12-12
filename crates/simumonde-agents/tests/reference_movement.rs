@@ -102,3 +102,43 @@ fn reject_invalid_route_and_fraction() {
         Err(MovementError::Time)
     ));
 }
+
+#[test]
+fn archived_long_commute_route_and_direct_movement_match() {
+    // v0.4.126 case 149: direct resident movement, not an ordinary scheduler tick.
+    let road = RoadNetwork::default();
+    let position = [1800.0, 300.0];
+    let goal = [430.0, 350.0];
+    let route = road
+        .plan(position.map(f64::from), goal.map(f64::from))
+        .unwrap();
+    assert_eq!(route.count, 4);
+    assert_eq!(route.nodes[..4], [12, 3, 2, 1]);
+    assert!((route.distance - 2_384.720_994_468_247).abs() < 1e-9);
+    let moved = MovementPlan::new(
+        MovementInput {
+            position,
+            goal,
+            route_count: route.count,
+            route_cursor: 0,
+            nodes: route.nodes,
+            elapsed: 30.0,
+            physical: false,
+            population: 10,
+            agent_id: 1,
+            previous_final_leg: false,
+        },
+        &road,
+    )
+    .unwrap()
+    .commit(1.0)
+    .unwrap();
+    assert_eq!(moved.position.map(f32::to_bits), [0x44dd_417a, 0x437f_11bd]);
+    assert_eq!(moved.route_cursor, 0);
+    assert!(moved.moving && !moved.at_destination);
+    let delta = [
+        f64::from(moved.position[0] - position[0]),
+        f64::from(moved.position[1] - position[1]),
+    ];
+    assert!(delta[0].hypot(delta[1]) <= 54.1);
+}

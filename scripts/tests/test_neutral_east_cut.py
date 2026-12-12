@@ -118,6 +118,49 @@ class NeutralEastCut(unittest.TestCase):
                 self.assertEqual((attempt.returncode, attempt.stdout), (2, b""))
             self.assertEqual(source.read_bytes(), original)
 
+            batch_input = folder / "first-successor"
+            parent = batch_input.read_bytes()
+            arguments = (SCRIPTS / "continue-neutral-world-cut.py", batch_input,
+                         "--parent-sha256", digest(parent), "--original-review-sha256", digest(report),
+                         "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm), "--same-elapsed")
+            executables = ("--navigation-bin", nav, "--admission-bin", adm)
+            plan_four, four = self.checked(*arguments, "--steps", 4)
+            self.assertEqual((four["first"]["generation"], four["final_generation"]), (2, 5))
+            self.assertTrue(four["publish_only_final"])
+            plan_two, _ = self.checked(*arguments, "--steps", 2)
+            missing = folder / "not-published"
+            names = set(folder.iterdir())
+            denied = call(sys.executable, "-B", *arguments, "--steps", 4, *executables,
+                          "--expect-plan-sha256", digest(plan_two), "--publish", missing)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertEqual(set(folder.iterdir()), names)
+
+            final = folder / "batch-final"
+            _, batched = self.checked(*arguments, "--steps", 4, *executables,
+                                      "--expect-plan-sha256", digest(plan_four), "--publish", final)
+            self.assertEqual(set(folder.iterdir()) - names, {final})
+            self.assertEqual((batched["final_generation"], batched["published_count"]), (5, 1))
+            self.assertEqual(batched["successor_sha256"], pin(final))
+            self.assertFalse(batched["shared_live_state"] or batched["world_state_migrated"])
+
+            previous = batch_input
+            for generation, row in enumerate(batched["frontier"], 2):
+                single = folder / f"sequential-{generation}"
+                one = (SCRIPTS / "continue-neutral-world-cut.py", previous,
+                       "--parent-sha256", pin(previous), *arguments[4:])
+                plan_one, _ = self.checked(*one)
+                _, result = self.checked(*one, *executables, "--expect-plan-sha256", digest(plan_one),
+                                         "--publish", single)
+                self.assertEqual(row, {"generation": generation, "sha256": pin(single),
+                                       "independent_step_receipts": result["independent_step_receipts"]})
+                previous = single
+            self.assertEqual(len(batched["frontier"]), 4)
+            self.assertEqual(final.read_bytes(), previous.read_bytes())
+            self.assertEqual(batched["frontier"][-1]["independent_step_receipts"]["admission"]["to_debt_ms"], 500)
+            self.assertEqual(batch_input.read_bytes(), parent)
+            self.assertEqual(cut.read_bytes(), cut_before)
+            self.assertEqual(source.read_bytes(), original)
+
     def check_archived_east(self, *, paused):
         arc = Path(ARCHIVE).resolve()
         nav, adm, rng = [Path(p).resolve() for p in BINS]

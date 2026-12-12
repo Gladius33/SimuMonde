@@ -155,7 +155,7 @@ def main():
             require(args.expect_inspection_sha256 is not None and not any(bins))
         else:
             require(args.expect_inspection_sha256 is None and not any(bins))
-        review, root_plan, root_bodies, initial = JOINT["root_state"](args)
+        review, root_plan, root_bodies, initial, pair_review = JOINT["root_state"](args)
         plan, _, _, bodies, _, scenario, _, captured = JOINT["last_cut"](args, review, root_plan, initial)
         parts = bodies | {"rng-scenario": scenario}
         lineage = {"generation": plan["generation"], "root_overlay_sha256": args.overlay_sha256,
@@ -178,7 +178,7 @@ def main():
                       extracted=False, world_state_migrated=False)
         if args.destination is not None:
             JOINT["exact_pin"](wire(result), args.expect_inspection_sha256)
-            require(JOINT["reconstruct"](args, review, root_plan, root_bodies, initial, plan["generation"]) == captured)
+            require(JOINT["reconstruct"](args, review, root_plan, root_bodies, initial, pair_review, plan["generation"]) == captured)
             RNG["emit"](args.destination, chosen)
             result.update(verified_against_genesis=True, extracted=True)
         if args.verify_existing is not None:

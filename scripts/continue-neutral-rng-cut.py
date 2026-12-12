@@ -144,9 +144,10 @@ def advance_pair(args, review, pair_plan, bodies, prior):
     return pair, visible, evidence
 
 
-def reconstruct(args, review, root_plan, root_bodies, initial, count):
+def reconstruct(args, review, root_plan, root_bodies, initial, pair_review, count):
     """Derive exact bytes from the root, never by promoting a recorded receipt."""
     require(type(count) is int and 1 <= count <= MAX_GENERATION)
+    verify_root_pair(args, root_plan, root_bodies, pair_review)
     bodies, pair_plan, prior = root_bodies, root_plan, None
     parent = args.overlay_sha256
     rng_pin = sha(initial)
@@ -250,8 +251,10 @@ def main():
             if captured is not None:
                 # A canonical, pinned observation is not proof of its history.
                 # Independently re-derive all owners before advancing any one.
-                require(reconstruct(args, review, root_plan, root_bodies, initial,
+                require(reconstruct(args, review, root_plan, root_bodies, initial, pair_review,
                                     plan["generation"] - 1) == captured)
+            else:
+                verify_root_pair(args, root_plan, root_bodies, pair_review)
             with tempfile.TemporaryDirectory(prefix="simumonde-triple-cut-") as work:
                 if args.steps == 1:
                     result = apply(args, Path(work), plan, review, pair, bodies, prior, rng)

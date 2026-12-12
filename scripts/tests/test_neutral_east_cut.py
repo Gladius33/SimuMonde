@@ -280,6 +280,43 @@ class NeutralEastCut(unittest.TestCase):
         self.assertTrue(offline["extracted"])
         self.assertEqual(nav_offline.read_bytes(), reopened.read_bytes())
         self.assertEqual(call(nav, "status", nav_offline, check=True).stdout, native)
+        before = {path: (path.read_bytes(), path.stat().st_mtime_ns)
+                  for path in (carrier, nav_offline, overlay, destination)}
+        _, match = self.checked(*carrier_args, "--component", "navigation", "--verify-existing", nav_offline)
+        self.assertTrue(match["existing_output_matches"])
+        self.assertFalse(match["genesis_replayed_locally"] or match["extracted"])
+        _, verified_carrier = self.checked(*gather, "--verify-existing", carrier,
+                                           "--expect-inspection-sha256", digest(plan))
+        self.assertTrue(verified_carrier["existing_output_matches"])
+        self.assertFalse(verified_carrier["verified_against_genesis"] or verified_carrier["extracted"])
+        _, verified_member = self.checked(*take, "--verify-existing", reopened,
+                                          "--expect-inspection-sha256", digest(checked))
+        self.assertTrue(verified_member["existing_output_matches"])
+        wrong_size = folder / "different-offline-navigation"
+        wrong_size.write_bytes(nav_offline.read_bytes() + b"x")
+        wrong_bytes = folder / "changed-offline-navigation"
+        original_nav = nav_offline.read_bytes()
+        wrong_bytes.write_bytes(bytes([original_nav[0] ^ 1]) + original_nav[1:])
+        link_output = folder / "symlink-offline-navigation"
+        link_output.symlink_to(nav_offline)
+        not_created = folder / "must-not-create"
+        for args in (
+            (*carrier_args, "--component", "navigation", "--verify-existing", wrong_size),
+            (*carrier_args, "--component", "navigation", "--verify-existing", wrong_bytes),
+            (*carrier_args, "--component", "navigation", "--verify-existing", link_output),
+            (*carrier_args, "--component", "admission", "--verify-existing", nav_offline),
+            (*carrier_args, "--verify-existing", nav_offline),
+            (*gather, "--verify-existing", carrier, "--expect-inspection-sha256", digest(checked)),
+            (*gather, "--verify-existing", not_created, "--expect-inspection-sha256", digest(plan)),
+            (*gather, "--verify-existing", carrier, "--expect-inspection-sha256", digest(plan),
+             "--destination", not_created),
+            (*gather, *executables, "--verify-existing", carrier, "--expect-inspection-sha256", digest(plan)),
+        ):
+            rejected = call(sys.executable, "-B", *args)
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+        self.assertFalse(not_created.exists())
+        for path, (contents, stamp) in before.items():
+            self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), (contents, stamp))
         bad = folder / "noncanonical-carrier.tar"
         bad.write_bytes(raw + bytes(512))
         corrupt = call(sys.executable, "-B", *verify, bad, "--archive-sha256", pin(bad), *expected)

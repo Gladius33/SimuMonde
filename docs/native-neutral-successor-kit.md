@@ -77,3 +77,13 @@ lignée ; si le résultat exact n'avait pas pu être établi, reproduire la
 genèse ou le plan épinglé vers un nouveau nom, puis comparer les octets.
 Ce contrôle ne garantit pas la résistance à une panne matérielle, ni
 l'exclusion d'écrivains tiers dans le répertoire de travail.
+
+Pour vérifier une sortie déjà présente sans rien réécrire, remplacer
+`--destination` par `--verify-existing FICHIER`. En mode `--inspect-carrier`,
+préciser le composant : le fichier existant est comparé aux octets du membre
+dans le tar épinglé. Depuis un successeur, préciser le composant (ou `all`)
+et fournir l'empreinte de l'inspection exacte avec
+`--expect-inspection-sha256`, sans passer d'exécutable au vérificateur.
+Un succès signale `existing_output_matches: true`, jamais une nouvelle
+publication ou une nouvelle preuve de rejeu. Une sortie absente, altérée,
+accessible par lien symbolique ou provenant d'une autre revue n'est pas réconciliée.

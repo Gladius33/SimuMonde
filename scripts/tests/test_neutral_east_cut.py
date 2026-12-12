@@ -112,6 +112,70 @@ class NeutralEastCut(unittest.TestCase):
             self.assertFalse(other.exists())
             self.assertEqual(cut.read_bytes(), bundle)
 
+    def test_joint_east_suspension_survives_a_native_successor_without_closing_centre(self):
+        arc = Path(ARCHIVE).resolve()
+        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
+            made = call(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {World} from './src/core.mjs';
+                const world = new World(4,79);
+                assert.ok(world.activateEastMarket(20));
+                world.setBuildingCapacity('market',3);
+                world.setBuildingCapacity('market-east',2);
+                world.setEastSuspended(true);
+                assert.equal(world.capacityOverrides.get('market-east'), 2);
+                assert.equal(world.effectiveCapacityOverride('market-east'), 0);
+                assert.equal(world.effectiveCapacityOverride('market'), 3);
+                process.stdout.write(JSON.stringify(world.serialize()));
+            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            source = folder / "east.json"
+            source.write_bytes(made.stdout)
+            cut = folder / "east.cut"
+            operators = {"navigation": pin(nav), "admission": pin(adm)}
+            pins = ("--navigation-sha256", operators["navigation"], "--admission-sha256", operators["admission"])
+            binaries = ("--navigation-bin", nav, "--admission-bin", adm)
+            review = (SCRIPTS / "review-neutral-world-cut.py", source,
+                      "--source-sha256", pin(source), *pins, *binaries, "--ttl-seconds", 30)
+            freeze = "--freeze-effective-capacity"
+            east = ("--known-layout", "v0.4.126-east")
+            for invalid in (review + east, review + (freeze,)):
+                r = call(sys.executable, "-B", *invalid)
+                self.assertEqual((r.returncode, r.stdout), (2, b""))
+            report, state = self.checked(*review, *east, freeze)
+            self.assertEqual(state["frozen_effective_capacity"], {"market-east": 0})
+            self.checked(*review, *east, freeze, "--publish", cut, "--expect-review-sha256", digest(report))
+            original = cut.read_bytes()
+            for component, program in (("navigation", nav), ("admission", adm)):
+                self.checked(SCRIPTS / "receive-neutral-world-cut.py", cut, "--bundle-sha256", pin(cut),
+                             "--expect-review-sha256", digest(report), "--component", component,
+                             "--native-bin", program, "--native-sha256", operators[component])
+            command = SCRIPTS / "continue-neutral-world-cut.py"
+            advance = (command, cut, "--parent-sha256", pin(cut),
+                       "--original-review-sha256", digest(report), *pins, "--same-elapsed")
+            intent, _ = self.checked(*advance)
+            successor = folder / "successor"
+            _, done = self.checked(*advance, *binaries, "--publish", successor,
+                                   "--expect-plan-sha256", digest(intent))
+            self.assertEqual((done["generation"], done["successor_sha256"]), (1, pin(successor)))
+            _, bodies, _ = runpy.run_path(str(command))["decode_successor"](
+                successor.read_bytes(), digest(report), operators)
+            nav_member, adm_member = folder / "advanced.nav", folder / "advanced.adm"
+            nav_member.write_bytes(bodies["navigation"])
+            adm_member.write_bytes(bodies["admission"])
+            rows = call(nav, "status", nav_member, check=True).stdout.splitlines()
+            self.assertIn(b"limit\tmarket-east\t0", rows)
+            self.assertIn(b"limit\tmarket\t3", rows)
+            rows = call(adm, "bundle-catalogue", adm_member, check=True).stdout.splitlines()
+            limits = {row.split(b"\t")[1]: row.split(b"\t")[-1] for row in rows
+                      if row.startswith(b"place\t")}
+            self.assertEqual((limits[b"market-east"], limits[b"market"]), (b"0", b"3"))
+            self.assertEqual((source.read_bytes(), cut.read_bytes()), (made.stdout, original))
+
     def test_archived_v3_reopens_2048_neutral_residents_without_extending_early_reader(self):
         arc = Path(ARCHIVE).resolve()
         nav, adm, _ = [Path(p).resolve() for p in BINS]

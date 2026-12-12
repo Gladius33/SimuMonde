@@ -56,7 +56,7 @@ def route_free_arrays(document, reader, version, *, reader_motion=False, reader_
     return projected
 
 
-def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None, reader_motion=False, reader_road_cut=False, freeze_effective_capacity=False):
+def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None, reader_motion=False, reader_road_cut=False, freeze_effective_capacity=False, frozen_limits_out=None):
     if (reader_motion or reader_road_cut) and early_version != 2:
         raise ValueError("the motion profile requires v2")
     if early_version is not None and (layout != "v0.4.126-base" or bare_sha is None
@@ -71,15 +71,18 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
         raise ValueError("source version does not match the selected navigation profile")
     if reader["neutral_projection_blockers"](parsed):
         raise ValueError("unsupported historical state cannot transfer into the neutral navigation cut")
+    label, places = layout_projection(parsed, layout)
     suspended = helpers["suspended_places"](parsed)
+    if frozen_limits_out is not None and (
+            type(frozen_limits_out) is not dict or frozen_limits_out or not freeze_effective_capacity):
+        raise ValueError("invalid joint closure report")
     if freeze_effective_capacity:
-        if early_version is not None or layout != "v0.4.126-base" or suspended != {"market"}:
-            raise ValueError("the joint closure profile requires an exact Base market suspension")
+        if early_version is not None or not suspended or not suspended <= set(places):
+            raise ValueError("the joint closure profile requires a known frozen suspension")
     elif suspended:
         raise ValueError("suspended historical domain state is outside neutral navigation")
     if any(key in parsed for key in ("places", "occupancyPlaces", "layout", "layoutId")):
         raise ValueError("layout effects not supported by this projection")
-    label, places = layout_projection(parsed, layout)
     n = bounded_int(parsed["capacity"], 1, MAX_V3_POPULATION if early_version is None else MAX_EARLY_POPULATION)
     if early_version is None and reader["known_world_shape"](parsed, 3):
         raise ValueError("historical command receipts are not transferable")
@@ -136,7 +139,10 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
                 raise ValueError("repeated waiting resident")
             seen.add(slot)
             lines.append(f"wait\t{name}\t{slot}\t{decimal(first)}\t{decimal(last)}")
-    return helpers["bounded_ascii"](lines, MAX_INPUT)
+    projection = helpers["bounded_ascii"](lines, MAX_INPUT)
+    if frozen_limits_out is not None:
+        frozen_limits_out.update({name: 0 for name in sorted(suspended)})
+    return projection
 
 
 def travel_values(resident, elapsed_csv):

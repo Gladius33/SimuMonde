@@ -165,11 +165,17 @@ def reconstruct(args, review, root_plan, root_bodies, initial, count):
     return last
 
 
-def apply(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
+def staged_successor(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
     rng, state = stage_draw(args, work, review, plan, parent_rng)
-    pair, _, evidence = advance_pair(args, review, pair_plan, bodies, prior)
+    pair, bodies, evidence = advance_pair(args, review, pair_plan, bodies, prior)
     successor = encode(plan, pair, rng, state)
     require(len(successor) <= MAX)
+    return successor, pair, bodies, evidence, rng, state
+
+
+def apply(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
+    successor, _, _, evidence, rng, state = staged_successor(
+        args, work, plan, review, pair_plan, bodies, prior, parent_rng)
     RNG["emit"](args.destination, successor)
     return {"schema": "simumonde-neutral-rng-cut-successor-v1", "generation": plan["generation"],
             "successor_sha256": sha(successor), "plan_sha256": args.expect_plan_sha256,

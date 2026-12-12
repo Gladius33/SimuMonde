@@ -157,6 +157,18 @@ class NeutralEastCut(unittest.TestCase):
             self.assertEqual(result["navigation"].get("explicit_resume_receipt"),
                              "matched" if paused and tick == 1 else None)
             from_parent = ("--parent", destination, "--parent-sha256", pin(destination))
+        batch = (*producer, "--steps", "2")
+        reviewed_batch, reviewed = self.checked(*batch)
+        self.assertEqual((reviewed["count"], reviewed["final_generation"]), (2, 2))
+        batch_output = folder / "east-batch-final"
+        rejected = call(sys.executable, "-B", *batch, *executables,
+                        "--destination", batch_output, "--expect-plan-sha256", digest(receipt))
+        self.assertEqual((rejected.returncode, rejected.stdout, batch_output.exists()), (2, b"", False))
+        _, observed_batch = self.checked(*batch, *executables, "--destination", batch_output,
+                                         "--expect-plan-sha256", digest(reviewed_batch))
+        self.assertEqual(observed_batch["published_count"], 1)
+        self.assertEqual([x["rng_state"] for x in observed_batch["frontier"]], draws)
+        self.assertEqual(batch_output.read_bytes(), destination.read_bytes())
         # A re-pinned outer record must not switch regions or lose its attached
         # reviewed layout even if it still contains a valid East checkpoint.
         code = runpy.run_path(str(SCRIPTS / "continue-neutral-rng-cut.py"))

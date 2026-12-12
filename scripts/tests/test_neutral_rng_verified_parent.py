@@ -60,6 +60,30 @@ class NeutralVerifiedParent(unittest.TestCase):
             self.assertEqual(stage(args,work,review,{"generation":4},b"checkpoint"),(b"successor",25))
         self.assertEqual(seen,[("verified",b"genesis",b"genesis"),(b"genesis",1),(b"checkpoint",4)])
 
+    def test_batch_checks_bounds_and_publishes_nothing_on_last_stage_failure(self):
+        module=runpy.run_path(str(SCRIPT))
+        apply=module["apply_batch"]
+        g=apply.__globals__
+        with self.assertRaises(ValueError):
+            module["batch_plan"]({"generation":31},3)
+        seen=[]
+        def stage(_args,_work,plan,_review,_pair,_bodies,_prior,_rng):
+            seen.append(plan["generation"])
+            if len(seen)==2:
+                raise OSError("no second owner checkpoint")
+            return b"first",b"pair",{},None,b"rng",1
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            args=type("Args",(),{"destination":folder/"final","same_elapsed":True})()
+            first={"generation":10}
+            with patch.dict(g,{"staged_successor":stage,"operation":lambda *_: {"generation":11}}), \
+                 patch.dict(g["TWO"],{"next_plan":lambda *_: {"generation":11}}), \
+                 self.assertRaisesRegex(OSError,"no second owner"):
+                apply(args,folder,module["batch_plan"](first,2),{"cut_review_sha256":"pin"},
+                      {"operators":{}},{},None,b"checkpoint")
+            self.assertFalse(args.destination.exists())
+        self.assertEqual(seen,[10,11])
+
 
 class SimpleStdout:
     def __init__(self):

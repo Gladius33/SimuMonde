@@ -45,6 +45,79 @@ class NeutralEastCut(unittest.TestCase):
     def test_paused_east_genesis_resumes_once_and_receiver_replays_the_three_exact_members(self):
         self.check_archived_east(paused=True)
 
+    def test_archived_v3_reopens_2048_neutral_residents_without_extending_early_reader(self):
+        arc = Path(ARCHIVE).resolve()
+        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
+            made = call(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                for (const n of [2048,2049]){
+                    const world = new World(n,73);
+                    const save = world.serialize();
+                    assert.equal(World.deserialize(save).serialize().capacity,n);
+                    await writeFile('base-'+n+'.json',JSON.stringify(save));
+                    if(n===2048){
+                        for(const key of ['routeCount','routeCursor','routeNodes','workSeconds']) delete save.arrays[key];
+                        save.v=2;
+                        save.arrays.goalX=save.arrays.x.slice();
+                        save.arrays.goalY=save.arrays.y.slice();
+                        save.arrays.state.fill(0);
+                        await writeFile('early.json', JSON.stringify(save));
+                    }
+                }
+            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual(made.returncode, 0, made.stderr)
+            credentials = ("--navigation-bin", nav, "--navigation-sha256", pin(nav),
+                           "--admission-bin", adm, "--admission-sha256", pin(adm), "--ttl-seconds", 0)
+            source = ref / "base-2048.json"
+            original = source.read_bytes()
+            review = (SCRIPTS / "review-neutral-world-cut.py", source,
+                      "--source-sha256", pin(source), *credentials)
+            report, state = self.checked(*review)
+            self.assertEqual((state["population"], state["admission"]["residents"],
+                              state["navigation"]["population"]), (2048, 2048, 2048))
+            self.assertFalse(state["world_state_migrated"] or state["shared_live_state"])
+            cut = folder / "base.cut"
+            self.checked(*review, "--publish", cut, "--expect-review-sha256", digest(report))
+            for component, program in (("navigation", nav), ("admission", adm)):
+                member = folder / component
+                self.checked(SCRIPTS / "receive-neutral-world-cut.py", cut, "--bundle-sha256", pin(cut),
+                             "--expect-review-sha256", digest(report), "--component", component,
+                             "--native-bin", program, "--native-sha256", pin(program), "--publish", member)
+                if component == "navigation":
+                    observed = call(nav, "status", member, check=True).stdout.splitlines()
+                    self.assertEqual(sum(row.startswith(b"resident\t") for row in observed), 2048)
+                    self.assertTrue(any(row.startswith(b"resident\t2047\t") for row in observed))
+                else:
+                    clock = folder / "restored-clock"
+                    call(adm, "bundle-restore-clock", member, clock, check=True)
+                    self.assertIn(b"clock\t0\t0\t0", call(adm, "clock-status", clock, check=True).stdout)
+            cut_before = cut.read_bytes()
+            advance = (SCRIPTS / "continue-neutral-world-cut.py", cut, "--parent-sha256", pin(cut),
+                       "--original-review-sha256", digest(report), "--navigation-sha256", pin(nav),
+                       "--admission-sha256", pin(adm), "--same-elapsed")
+            intent, _ = self.checked(*advance)
+            successor = folder / "first-successor"
+            _, stepped = self.checked(*advance, "--navigation-bin", nav, "--admission-bin", adm,
+                                      "--expect-plan-sha256", digest(intent), "--publish", successor)
+            self.assertEqual(stepped["independent_step_receipts"]["navigation"],
+                             {"population": 2048, "from_tick": 0, "to_tick": 1})
+            self.assertEqual(stepped["independent_step_receipts"]["admission"]["to_debt_ms"], 100)
+            self.assertEqual(cut.read_bytes(), cut_before)
+            for name in ("early.json", "base-2049.json"):
+                incoming = ref / name
+                options = ("--early-route-free-version", "2") if name == "early.json" else ()
+                attempt = call(sys.executable, "-B", SCRIPTS / "migrate-pinned-legacy-navigation.py",
+                               incoming, "--known-layout", "v0.4.126-base", "--source-sha256", pin(incoming),
+                               *options)
+                self.assertEqual((attempt.returncode, attempt.stdout), (2, b""))
+            self.assertEqual(source.read_bytes(), original)
+
     def check_archived_east(self, *, paused):
         arc = Path(ARCHIVE).resolve()
         nav, adm, rng = [Path(p).resolve() for p in BINS]

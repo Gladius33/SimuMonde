@@ -35,10 +35,12 @@ def member_receipts(bodies):
     return {k: {"size_bytes": len(bodies[k]), "sha256": sha(bodies[k])} for k in KINDS}
 
 
-def next_plan(parent, origin, generation, bodies, operators, shared=False, layout=TOOLS["LAYOUT"]):
+def next_plan(parent, origin, generation, bodies, operators, shared=False, layout=TOOLS["LAYOUT"], *, resume=False):
     """Describe the exact intended input, without loading a native runner."""
     require(type(generation) is int and 0 <= generation < 65535 and layout in TOOLS["PROFILES"])
     regional = {"regional_layout": layout} if layout != TOOLS["LAYOUT"] else {}
+    require(type(resume) is bool and (not resume or generation == 0))
+    restart = {"resume_paused_navigation": True} if resume else {}
     return {
         "schema": PLAN,
         "parent_sha256": parent,
@@ -50,6 +52,7 @@ def next_plan(parent, origin, generation, bodies, operators, shared=False, layou
         "shared_live_state": False,
         "world_state_migrated": False,
         **regional,
+        **restart,
     }
 
 
@@ -57,7 +60,8 @@ def initial(args, raw, operators):
     review, bodies = RECEIVE["decode"](raw, args.parent_sha256, args.original_review_sha256)
     require(all(operators[k] == review[k]["native_sha256"] for k in KINDS))
     return next_plan(args.parent_sha256, args.original_review_sha256, 0, bodies, operators,
-                     getattr(args, "same_elapsed", False), review.get("layout", TOOLS["LAYOUT"])), bodies
+                     getattr(args, "same_elapsed", False), review.get("layout", TOOLS["LAYOUT"]),
+                     resume=getattr(args, "resume_paused_navigation", False)), bodies
 
 
 def checked(result):
@@ -194,7 +198,9 @@ def stage(args, plan, bodies):
     with tempfile.TemporaryDirectory(prefix="simumonde-neutral-step-") as work, \
             NATIVE["verified_linux_runner"](args.navigation_bin, plan["operators"]["navigation"]) as nav, \
             NATIVE["verified_linux_runner"](args.admission_bin, plan["operators"]["admission"]) as adm:
-        out["navigation"], evidence["navigation"] = stage_navigation(nav, Path(work), bodies["navigation"], key, geometry)
+        out["navigation"], evidence["navigation"] = stage_navigation(
+            nav, Path(work), bodies["navigation"], key, geometry,
+            resume=plan.get("resume_paused_navigation", False))
         out["admission"], evidence["admission"] = stage_admission(adm, Path(work), bodies["admission"], key, expected_places, generation)
     return out, evidence
 
@@ -223,7 +229,10 @@ def decode_successor(raw, origin, operators):
             and READER["digest"](plan["parent_sha256"]))
     layout = plan.get("regional_layout", TOOLS["LAYOUT"])
     require("regional_layout" not in plan or layout == TOOLS["EAST_LAYOUT"])
-    plan_keys = set(next_plan(plan["parent_sha256"], origin, 0, bodies, operators, layout=layout))
+    resume = "resume_paused_navigation" in plan
+    require(not resume or (plan["resume_paused_navigation"] is True and plan["generation"] == 1))
+    plan_keys = set(next_plan(plan["parent_sha256"], origin, 0, bodies, operators,
+                              layout=layout, resume=resume))
     require(set(plan) == plan_keys and plan["original_review_sha256"] == origin
             and plan["operators"] == operators and plan["schema"] == PLAN
             and plan["world_state_migrated"] is False and plan["shared_live_state"] is False
@@ -237,8 +246,10 @@ def decode_successor(raw, origin, operators):
     evidence = header["independent_step_receipts"]
     require(set(evidence) == set(KINDS))
     nav, admission = evidence["navigation"], evidence["admission"]
-    require(set(nav) == {"population", "from_tick", "to_tick"}
-            and all(type(v) is int and 0 <= v < (1 << 53) for v in nav.values())
+    counters = {"population", "from_tick", "to_tick"}
+    require(set(nav) == counters | ({"explicit_resume_receipt"} if resume else set())
+            and all(type(nav[k]) is int and 0 <= nav[k] < (1 << 53) for k in counters)
+            and (not resume or nav["explicit_resume_receipt"] == "matched")
             and nav["to_tick"] == nav["from_tick"] + 1)
     if plan["elapsed_input_ms_per_operator"] == SHARED_ELAPSED:
         generation = plan["generation"]
@@ -267,6 +278,7 @@ def load_parent(args):
     if not raw.startswith(MAGIC):
         plan, bodies = initial(args, raw, operators)
         return plan, bodies, None
+    require(not args.resume_paused_navigation)
     plan, bodies, prior = decode_successor(raw, args.original_review_sha256, operators)
     elapsed = SHARED_ELAPSED if args.same_elapsed else ELAPSED
     require(plan["elapsed_input_ms_per_operator"] == elapsed)
@@ -284,6 +296,8 @@ def main():
         parser.add_argument(f"--{k}-bin", type=Path)
     parser.add_argument("--expect-plan-sha256")
     parser.add_argument("--same-elapsed", action="store_true")
+    parser.add_argument("--resume-paused-navigation", action="store_true",
+                        help="Require a paused original; record an explicit resume before the first tick")
     parser.add_argument("--publish", type=Path)
     args = parser.parse_args()
     try:

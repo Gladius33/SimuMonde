@@ -454,7 +454,7 @@ def observed_journal_fragment(raw):
     return count, coverage
 
 
-def classify_historical(source, browser_slot_value=False):
+def historical_classification(source, browser_slot_value=False):
     """Classify an envelope only. Do not execute it, replay records or migrate state."""
     report = {"schema": "simumonde-legacy-source-classification-v1",
               "proof": "envelope_and_local_sidecars_only"}
@@ -591,6 +591,11 @@ def classify_historical(source, browser_slot_value=False):
         result("unclassified", "refused", "input is unavailable, malformed or outside the bounded envelope")
         code = 2
 
+    return code, report
+
+
+def classify_historical(source, browser_slot_value=False):
+    code, report = historical_classification(source, browser_slot_value)
     print(json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(",", ":")))
     return code
 
@@ -719,6 +724,7 @@ __all__ = (
     "observed_compaction_marker",
     "observed_journal_fragment",
     "classify_historical",
+    "historical_classification",
     "LegacyCapturePinError",
     "require_observed_pins",
     "captured_native_source",

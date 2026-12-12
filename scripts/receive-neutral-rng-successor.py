@@ -90,33 +90,6 @@ def decode_member_set(raw, expected_successor):
     return parts, lineage, manifest
 
 
-def reconstruct(args, review, root_plan, root_bodies, initial, count):
-    """Derive exact bytes from the root, never by promoting a recorded receipt."""
-    require(type(count) is int and 1 <= count <= JOINT["MAX_GENERATION"])
-    bodies, pair_plan, prior = root_bodies, root_plan, None
-    parent = args.overlay_sha256
-    rng_pin = sha(initial)
-    with tempfile.TemporaryDirectory(prefix="simumonde-only-replay-") as folder, \
-         RNG["NATIVE"]["verified_linux_runner"](args.scenario_bin, review["scenario_sha256"]) as run:
-        scenario = Path(folder) / "scenario"
-        scenario.write_bytes(initial)
-        RNG["verify_rng"](run, scenario, review, initial)
-        for generation in range(1, count + 1):
-            plan = JOINT["operation"](args, parent, pair_plan, rng_pin, review)
-            require(plan["generation"] == generation)
-            state = JOINT["step_rng"](run, scenario, generation)
-            rng = JOINT["read"](scenario, RNG["TOOLS"]["MAX_PART"])
-            pair, bodies, prior = JOINT["advance_pair"](args, review, pair_plan, bodies, prior)
-            last = JOINT["encode"](plan, pair, rng, state)
-            require(len(last) <= JOINT["MAX"])
-            parent, rng_pin = sha(last), sha(rng)
-            pair_plan = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
-                                         root_plan["operators"], getattr(args, "same_elapsed", False),
-                                         root_plan.get("regional_layout", TWO["TOOLS"]["LAYOUT"]))
-    return last
-
-
-
 def carrier_main(options):
     parser = argparse.ArgumentParser(description="Inspect one exact neutral checkpoint carrier offline.")
     parser.add_argument("archive", type=Path)
@@ -186,7 +159,7 @@ def main():
                       extracted=False, world_state_migrated=False)
         if args.destination is not None:
             JOINT["exact_pin"](wire(result), args.expect_inspection_sha256)
-            require(reconstruct(args, review, root_plan, root_bodies, initial, plan["generation"]) == captured)
+            require(JOINT["reconstruct"](args, review, root_plan, root_bodies, initial, plan["generation"]) == captured)
             RNG["emit"](args.destination, chosen)
             result.update(verified_against_genesis=True, extracted=True)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):

@@ -532,3 +532,12 @@ Cette vérification lit et compare les octets et le dernier reçu. Elle n'exécu
 aucun moteur, ne reconstitue pas les intermédiaires et ne garantit pas la tenue
 du support à une coupure physique. Le refus ou l'absence de fichier ne prouve
 pas que le système de fichiers n'a jamais publié le nom.
+
+**Cas historique 149 (preuve partielle).** Le trajet de (1800, 300) à
+(430, 350) produit les quatre mêmes nœuds, et l'appel direct au déplacement
+Rust sur trente secondes donne, bit pour bit, la position du moteur archivé
+après son appel direct. Le point de reprise Rust conserve ce trajet. En
+revanche, un avancement du scénario complet de trente secondes ne force
+pas la mise à jour de cet agent : sa position et sa dernière mise à jour
+n'ont pas changé dans le test. La preuve sépare donc déplacement direct et
+ordonnancement, sans prétendre à une parité de la simulation complète.

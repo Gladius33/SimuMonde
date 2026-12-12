@@ -70,7 +70,7 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
     if type(parsed) is not dict or type(parsed.get("v")) is not int or parsed["v"] != (early_version or 3):
         raise ValueError("source version does not match the selected navigation profile")
     if reader["neutral_projection_blockers"](parsed):
-        raise ValueError("historical domain effects cannot transfer into the neutral navigation cut")
+        raise ValueError("unsupported historical state cannot transfer into the neutral navigation cut")
     if (any(parsed.get(key, False) is not False for key in ("centralSuspended", "eastSuspended"))
             or any(key in parsed for key in ("places", "occupancyPlaces", "layout", "layoutId"))):
         raise ValueError("layout effects not supported by this projection")

@@ -6,7 +6,8 @@ import sys
 import tempfile
 import unittest
 
-from test_reproduce_local_study_receipt import MATCH, repro, structured_fixture
+from test_reproduce_local_study_receipt import MATCH, record, repro, structured_fixture
+import test_local_experiment_json as timing_cases
 
 VIEW = repro.load("_local_panel_readout_test", "read-local-panel-views.py")
 
@@ -30,6 +31,39 @@ def fixture():
 def receipt(wrapper, output):
     return MATCH.canonical({**wrapper,"receipt":{
         **wrapper["receipt"],"rendered_output":output,"output_sha256":MATCH.sha(output.encode("ascii"))}})
+
+
+def timing_fixture():
+    doc=timing_cases.FictionalTimingJson().panel()
+    doc["schema"]=timing_cases.client.TIMING_TRAJECTORY_SCHEMA
+    route=("simumonde-fictional-study-route-v1\tpulse-4.4.0\tdeclared\t"
+           "native-result\tno-fallback-no-coupling\n")
+    body=("simumonde-api-fictional-copd-timing-panel-trajectory-v2\tpulse-4.4.0\t4.4.0\t20"
+          "\t4000\t6000\t6\tno-ranking\tclinical-use-unsupported\n"
+          "columns\tsubject\tpreset\toffset-ms\tobservation-phase\toxygen-fraction-late-minus-early\n")
+    arms=("pulse-default-virtual-support-v1","pulse-alternate-virtual-support-v1")
+    for label in ("alpha","beta"):
+        for arm in arms:
+            body+=f"contrast\t{label}\t{arm}\t6000\tearly-withdrawn-only\t0.125\n"
+            body+=f"contrast\t{label}\t{arm}\t10000\tboth-withdrawn\t0.125\n"
+    body+=("columns\tsubject\tpreset\tschedule\toffset-ms\tnative-clock-s\tmodeled-selection"
+           "\theart-per-min\tbreaths-per-min\ttidal-volume-ml"
+           "\texpiratory-resistance-cmH2O.s/L\toxygen-saturation-fraction\n")
+    for label in ("alpha","beta"):
+        for arm in ("no-support",*arms):
+            for at in doc["sample_ms"]:
+                for schedule,end in (("early",4000),("late",6000)):
+                    selected=arm if 2000<at<=end else "no-support"
+                    sat="0.875" if arm in arms and schedule=="late" and at>4000 else "0.75"
+                    body+=f"sample\t{label}\t{arm}\t{schedule}\t{at}\t{at//1000}\t{selected}\t70\t15\t500\t1\t{sat}\n"
+
+    authored=MATCH.canonical(doc)
+    request_hash=MATCH.sha(timing_cases.client.compile_request(authored))
+    wrapper={"schema":"simumonde-fictional-experiment-json-result-v1","action":"run",
+             "document_sha256":MATCH.sha(authored),"compiled_request_sha256":request_hash,
+             "receipt":{**record(),"request_sha256":request_hash}}
+    return authored,wrapper,route+body
+
 
 
 class PanelReadout(unittest.TestCase):
@@ -67,6 +101,28 @@ class PanelReadout(unittest.TestCase):
             captured=receipt(wrapper,changed)
             with self.subTest(changed_hash=MATCH.sha(captured)), self.assertRaises(ValueError):
                 VIEW.readout(doc,MATCH.sha(doc),captured,MATCH.sha(captured))
+
+    def test_timing_readout_preserves_same_event_grid_and_refuses_repinned_contrast(self):
+        doc, wrapper, output = timing_fixture()
+        captured = receipt(wrapper, output)
+        blob = VIEW.readout(doc,MATCH.sha(doc),captured,MATCH.sha(captured))
+        result = json.loads(blob)
+        self.assertEqual(result["schema"], "simumonde-fictional-copd-timing-trajectory-readout-v1")
+        self.assertFalse(result["native_executed_by_readout"])
+        self.assertFalse(result["receipt_authenticity_established"])
+        self.assertFalse(result["clinical_validation"])
+        self.assertNotIn(b"age_years",blob)
+        obs=result["observations"]
+        self.assertEqual((len(obs["samples"]),len(obs["contrasts"])),(72,8))
+        self.assertEqual(obs["withdrawal_ms"],[4000,6000])
+        self.assertEqual(obs["samples"][0]["schedule"],"early")
+        self.assertEqual(obs["samples"][1]["schedule"],"late")
+        self.assertEqual(obs["samples"][0]["oxygen_saturation_fraction"],"0.75")
+        self.assertEqual(obs["contrasts"][0]["oxygen_fraction_late_minus_early"],"0.125")
+        for changed in (output.replace("0.125","0.25",1),output.rsplit("\n",2)[0]+"\n"):
+            bad=receipt(wrapper,changed)
+            with self.assertRaises(ValueError):
+                VIEW.readout(doc,MATCH.sha(doc),bad,MATCH.sha(bad))
 
     def test_cli_mismatched_pin_refuses_without_partial_output(self):
         doc, wrapper, output = fixture()

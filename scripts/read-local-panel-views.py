@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read recorded fictional exercise observations; never run a model."""
+"""Read recorded fictional exercise or timing observations; never run a model."""
 import math
 import re
 
@@ -74,6 +74,26 @@ def project(output, document):
             "sampling":"boundary-observed-before-control","subjects":subjects}
 
 
+def project_timing(output, document):
+    """Project the already verified timing transcript, preserving decimal lexemes."""
+    _, head, _, *rows = [line.split("\t") for line in output.splitlines()]
+    contrasts, samples = [], []
+    for row in rows:
+        if row[0] == "contrast":
+            _, subject, preset, offset, phase, delta = row
+            contrasts.append({"subject":subject,"preset":preset,"offset_ms":int(offset),
+                              "phase":phase,"oxygen_fraction_late_minus_early":delta})
+        elif row[0] == "sample":
+            _, subject, preset, schedule, offset, clock, selection, hr, rr, tv, er, sat = row
+            samples.append({"subject":subject,"preset":preset,"schedule":schedule,
+                            "offset_ms":int(offset),"native_clock_s":clock,"modeled_selection":selection,
+                            "heart_per_min":hr,"breaths_per_min":rr,"tidal_volume_ml":tv,
+                            "expiratory_resistance_cmh2o_s_per_l":er,"oxygen_saturation_fraction":sat})
+    return {"selected_engine":head[1],"native_revision":head[2],"native_step_ms":int(head[3]),
+            "withdrawal_ms":document["withdrawal_ms"],"selection_start_ms":document["selection_start_ms"],
+            "samples":samples,"contrasts":contrasts}
+
+
 def load_local(name, filename):
     import importlib.util
     from pathlib import Path
@@ -93,13 +113,21 @@ def readout(document, document_pin, receipt, receipt_pin):
     verified, _ = checks.checked_structured_receipt(receipt, receipt_pin, document)
     source = checks.MATCH.checked(verified)
     authored = json.loads(document)
-    require(authored.get("schema") == "simumonde-fictional-exercise-panel-json-v1"
-            and authored["engine"] == source["selected_engine"], "not a matching fictional panel")
+    require(authored["engine"] == source["selected_engine"], "not a matching fictional panel")
+    if authored["schema"] == "simumonde-fictional-exercise-panel-json-v1":
+        schema = "simumonde-fictional-exercise-panel-readout-v1"
+        observations = project(source["rendered_output"], authored)
+    elif authored["schema"] == "simumonde-fictional-copd-timing-panel-trajectory-json-v2":
+        # checked_structured_receipt already validated the full native transcript.
+        schema = "simumonde-fictional-copd-timing-trajectory-readout-v1"
+        observations = project_timing(source["rendered_output"], authored)
+    else:
+        raise ValueError("not a supported fictional panel for readout")
     return checks.MATCH.canonical({
-        "schema":"simumonde-fictional-exercise-panel-readout-v1",
+        "schema":schema,
         "document_sha256":document_pin,"receipt_sha256":receipt_pin,
         "request_sha256":source["request_sha256"],"native_output_sha256":source["output_sha256"],
-        "observations":project(source["rendered_output"], authored),
+        "observations":observations,
         "native_executed_by_readout":False,"receipt_authenticity_established":False,
         "clinical_validation":False,
     })

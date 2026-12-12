@@ -3,6 +3,7 @@
 //! social/behaviour, rendering/UI and legacy World compatibility.
 mod capacity_command;
 mod checkpoint_preview;
+mod control_receipt;
 mod destination_command;
 mod maintenance_command;
 mod observer_command;
@@ -24,6 +25,7 @@ pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
     PreparedNavigationFork,
 };
+pub use control_receipt::{HistoricalControlQuery, HistoricalControlReceipt};
 pub use destination_command::{DestinationReply, HistoricalDestinationReceipt};
 pub use maintenance_command::MaintenanceStatus;
 pub use observer_command::{ObserverDirection, ObserverPosition};

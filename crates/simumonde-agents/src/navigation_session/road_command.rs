@@ -60,16 +60,7 @@ impl NavigationSession {
         expected_tick: Option<u64>,
     ) -> Result<CommandOutcome<RoadCommandReply>, AdvanceError> {
         let (a, b) = (a.min(b), a.max(b));
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(if expected_tick.is_some() {
-            ROAD_AT_TICK_COMMAND
-        } else {
-            ROAD_COMMAND
-        });
-        digest[8..11].copy_from_slice(&[a, b, u8::from(closed)]);
-        if let Some(tick) = expected_tick {
-            digest[11..19].copy_from_slice(&tick.to_le_bytes());
-        }
+        let digest = request_digest(a, b, closed, expected_tick);
         let result = self.session.submit_cooperative(key, digest, |state| {
             let (mut world, saved, controls) = decode(&self.setup, state)?;
             if expected_tick.is_some_and(|tick| world.tick() != tick) {
@@ -117,6 +108,21 @@ impl NavigationSession {
             route,
         })
     }
+}
+
+pub(super) fn request_digest(a: u8, b: u8, closed: bool, expected_tick: Option<u64>) -> [u8; 32] {
+    let (a, b) = (a.min(b), a.max(b));
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(if expected_tick.is_some() {
+        ROAD_AT_TICK_COMMAND
+    } else {
+        ROAD_COMMAND
+    });
+    digest[8..11].copy_from_slice(&[a, b, u8::from(closed)]);
+    if let Some(tick) = expected_tick {
+        digest[11..19].copy_from_slice(&tick.to_le_bytes());
+    }
+    digest
 }
 
 pub(super) fn read(mut bytes: &[u8]) -> Result<RoadCommandReply, NavigationSessionError> {

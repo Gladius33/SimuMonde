@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -240,6 +241,65 @@ runpy.run_path(script, run_name="__main__")
             self.assertEqual((refused.returncode, refused.stdout), (2, b""))
             self.assertEqual(wrong.read_bytes(), saved[0] + b"\n")
             self.assertEqual((source.read_bytes(), cut.read_bytes()), (made.stdout, original))
+
+    def test_two_independent_native_frontiers_must_match_the_reviewed_initial_instant(self):
+        arc = Path(ARCHIVE).resolve()
+        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
+            made = call(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(4,79);
+                await writeFile('original.json', JSON.stringify(world.serialize()));
+                const time = world.time;
+                world.step();
+                assert.ok(world.time > time);
+                await writeFile('later.json', JSON.stringify(world.serialize()));
+            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            operators = {"navigation": pin(nav), "admission": pin(adm)}
+            opts = ("--navigation-sha256", operators["navigation"], "--admission-sha256", operators["admission"])
+            binaries = ("--navigation-bin", nav, "--admission-bin", adm)
+            owner = SCRIPTS / "continue-neutral-world-cut.py"
+            verification = runpy.run_path(str(owner))
+            outputs = {}
+            for name in ("original", "later"):
+                source = ref / (name + ".json")
+                cut = folder / (name + ".cut")
+                review = (SCRIPTS / "review-neutral-world-cut.py", source,
+                          "--source-sha256", pin(source), *opts, *binaries, "--ttl-seconds", 30)
+                approved, manifest = self.checked(*review)
+                approved_pin = digest(approved)
+                self.checked(*review, "--publish", cut, "--expect-review-sha256", approved_pin)
+                args = SimpleNamespace(parent_sha256=pin(cut), original_review_sha256=approved_pin,
+                                       navigation_bin=nav, admission_bin=adm)
+                plan, bodies, reopened = verification["initial_state"](args, cut.read_bytes(), operators)
+                self.assertEqual(reopened, manifest)
+                verification["verify_initial_members"](args, plan, bodies, reopened)
+                outputs[name] = (cut, args, plan, bodies, reopened)
+            original_cut, args, plan, initial_bodies, review = outputs["original"]
+            before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in (original_cut, outputs["later"][0])}
+            for member in ("navigation", "admission"):
+                candidate = initial_bodies | {member: outputs["later"][3][member]}
+                mismatch = plan | {"members": verification["member_receipts"](candidate)}
+                self.assertNotEqual(candidate[member], initial_bodies[member])
+                with self.assertRaises(ValueError):
+                    verification["verify_initial_members"](args, mismatch, candidate, review)
+            for count in (1, 2):
+                advance = (owner, original_cut, "--parent-sha256", pin(original_cut),
+                           "--original-review-sha256", args.original_review_sha256, *opts, "--steps", count)
+                intended, _ = self.checked(*advance)
+                result = folder / f"step-{count}"
+                _, saved = self.checked(*advance, *binaries, "--publish", result,
+                                        "--expect-plan-sha256", digest(intended))
+                self.assertEqual(saved["successor_sha256"], pin(result))
+                self.assertEqual(saved.get("final_generation", saved.get("generation")), count)
+            self.assertEqual({p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in
+                              (original_cut, outputs["later"][0])}, before)
 
     def test_archived_v3_reopens_2048_neutral_residents_without_extending_early_reader(self):
         arc = Path(ARCHIVE).resolve()

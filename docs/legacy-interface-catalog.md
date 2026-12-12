@@ -558,6 +558,13 @@ format de reprise habituel. Le reçu liste leurs empreintes et compteurs.
 Sur une archive à 2048 résidents avec `--same-elapsed`, quatre pas groupés
 depuis le premier successeur donnent exactement les mêmes octets que quatre
 reprises séparées ; un plan de deux pas ne permet pas d'en publier quatre.
+Pour le premier pas ou le premier lot, les deux moteurs natifs relisent
+d’abord leurs membres et vérifient l’instant exact épinglé par la revue,
+sans avancer. Un membre valide seul, mais provenant d’un autre instant,
+est refusé avant le calcul des pas. Les reprises ultérieures vérifient la
+continuité de leurs nouveaux reçus ; elles ne reviennent pas à l’instant
+initial.
+
 Cela ne migre pas le World complet et ne couple pas les états des deux moteurs.
 
 Après une interruption de la publication des deux membres, un code de sortie

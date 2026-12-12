@@ -93,7 +93,7 @@ class NeutralVerifiedParent(unittest.TestCase):
                 destination.write_bytes(supplied)
                 raise g["NATIVE"]["PublicationUncertain"]("late simulated error")
             with patch.object(sys, "argv", argv), patch.dict(g, {
-                    "load_parent": lambda _: (plan, {}, None),
+                    "load_parent": lambda _: (plan, {}, None, None),
                     "verified_step": lambda *_: (exact, {}, {}),
                     "publish_successor": uncertain,
                 }), patch.object(sys, "stdout", SimpleStdout()) as stdout, \

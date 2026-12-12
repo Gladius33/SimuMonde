@@ -1,0 +1,66 @@
+"""Check the execution boundary without requiring the private legacy archive."""
+from contextlib import contextmanager, redirect_stderr
+import io
+from pathlib import Path
+import runpy
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "continue-neutral-rng-cut.py"
+
+
+class NeutralVerifiedParent(unittest.TestCase):
+    def test_refused_reconstructed_parent_never_reaches_native_advance(self):
+        main = runpy.run_path(str(SCRIPT))["main"]
+        g = main.__globals__
+        root = ({"scope":"probe"}, {"generation":1}, {}, b"original")
+        frontier = ({"generation":2}, {}, {"navigation":{}}, b"checkpoint", b"captured", "pin")
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "successor"
+            argv = ["producer", "overlay", "--overlay-sha256","pin", "--review-sha256","pin",
+                    "--navigation-sha256","pin", "--admission-sha256","pin", "--parent","parent",
+                    "--parent-sha256","pin", "--destination",str(output),
+                    "--expect-plan-sha256",g["sha"](g["wire"]({"generation":2})),
+                    "--navigation-bin","nav", "--admission-bin","adm", "--scenario-bin","rng"]
+            def operation(*_):
+                return {"generation":2}
+            with patch.object(sys,"argv",argv), patch.dict(g,{"operation":operation}), \
+                 patch.object(sys,"stdout",SimpleStdout()) as stdout:
+                with patch.dict(g,{"frontier":lambda _: (root,frontier)}), \
+                     patch.dict(g,{"reconstruct":lambda *_: b"another parent"}), \
+                     patch.dict(g,{"apply":lambda *_: self.fail("unverified draw")}), \
+                     redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+                    main()
+                self.assertEqual(exc.exception.code,2)
+                self.assertFalse(output.exists())
+                self.assertEqual(stdout.buffer.getvalue(),b"")
+
+    def test_reconstructed_parent_only_draws_the_next_tick(self):
+        stage = runpy.run_path(str(SCRIPT))["stage_draw"]
+        g = stage.__globals__
+        seen = []
+        @contextmanager
+        def runner(_exe, _pin):
+            yield object()
+        def step(_run, path, tick):
+            seen.append((path.read_bytes(),tick))
+            path.write_bytes(b"successor")
+            return 25
+        def verify(_run, path, _review, raw):
+            seen.append(("verified",path.read_bytes(),raw))
+        with tempfile.TemporaryDirectory() as d, patch.dict(g,{"step_rng":step}), \
+             patch.dict(g["RNG"],{"verify_rng":verify,"NATIVE":{"verified_linux_runner":runner}}):
+            work=Path(d)
+            args=type("Args",(),{"scenario_bin":Path("scenario")})()
+            review={"scenario_sha256":"pin"}
+            self.assertEqual(stage(args,work,review,{"generation":1},b"genesis"),(b"successor",25))
+            self.assertEqual(stage(args,work,review,{"generation":4},b"checkpoint"),(b"successor",25))
+        self.assertEqual(seen,[("verified",b"genesis",b"genesis"),(b"genesis",1),(b"checkpoint",4)])
+
+
+class SimpleStdout:
+    def __init__(self):
+        self.buffer = io.BytesIO()

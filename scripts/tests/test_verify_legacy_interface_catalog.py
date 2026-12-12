@@ -102,6 +102,8 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
             self.assertEqual(shapes["compaction-intent-" + phase], "journal:string,next:string,previous:string")
         self.assertEqual(shapes["archived-compaction-copy-recovery"],
                          "originalsUnchanged:boolean,threeCopyStatesEqual:boolean,wrongJournalRefused:boolean")
+        self.assertEqual(shapes["archived-neutral-control-reopen"],
+                         "exactCopiedState:boolean,noWriteBeforeSave:boolean,originalsUnchanged:boolean")
         with tempfile.TemporaryDirectory() as directory:
             altered = Path(directory, "altered.tsv")
             altered.write_text(FORMATS.read_text(encoding="ascii").replace(

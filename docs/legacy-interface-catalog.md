@@ -27,7 +27,7 @@ Do not place the reference ZIP in Git.
   success envelope, and what was exercised. The bounded sample covers 15
   safe reads, four known invalid read parameters, both POST paths'
   missing-token rejection, a full render frame followed by a matching
-  revision delta, and an authenticated synthetic pause/save.
+  revision delta, and authenticated synthetic pause, speed and road controls.
 - The root member names and JSON types are checked exactly in these samples.
   Selected nested maps and array row shapes also have checks; `empty` means
   the test observed no rows, not that populated rows are supported or tested.
@@ -230,6 +230,15 @@ catalogue and full historical HTTP parity remain open.
   and another sparse update from the recovered frame. It checks the
   backend/decoder contract independently of a screen, not native or
   browser parity.
+
+The authenticated speed probe exercises both limits and a fractional rate,
+then rejects out-of-range and nonnumeric values without changing saved bytes.
+Closing one road returns true; repeating the same closure with the opposite
+orientation returns false without creating a second causal event. Invalid
+roads or nonboolean flags leave state unchanged. These controls are not
+durable on their own: a separate explicit save writes the next delta and a
+fresh archived backend opening copies of the exact base and journal restores
+the same serialized state. No archived HTTP contract is enabled in Rust.
 
 The archive catalog and these audits cover the listed envelope branches
 and the bounded HTTP samples described above.

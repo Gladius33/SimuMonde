@@ -337,6 +337,35 @@ try {
     assert.deepEqual(await exactFiles('synthetic.json'), frozen);
   }
   markControl('road', closed, badRoad, 'repeat-unchanged');
+  // The commands are not durable by themselves. Capture both in the
+  // explicit save's next delta, then reopen only a copy of the exact pair.
+  assert.deepEqual(await exactFiles('synthetic.json'), frozen);
+  assert.equal((await service.save()).mode, 'delta');
+  const written = await exactFiles('synthetic.json');
+  assert.deepEqual(written[0], frozen[0]);
+  const retained = written[1].toString('utf8').trimEnd().split('\n').map(JSON.parse);
+  const controlDelta = retained.at(-1);
+  assert.equal(controlDelta.seq, 4);
+  assert.equal(controlDelta.prev, records.at(-1).hash);
+  assert.equal(controlDelta.delta.fields.speed, 0.75);
+  assert.deepEqual(controlDelta.delta.fields.closedRoads, afterRoad.closedRoads);
+  const path = 'control-reopen-copy.json';
+  await writeFile(path, written[0], {flag:'wx', mode:0o600});
+  await writeFile(path + '.journal', written[1], {flag:'wx', mode:0o600});
+  const reopened = await createSimulationBackend({
+    count:4, seed:7341, port:0, savePath:path, startClock:false,
+  });
+  try {
+    assert.deepEqual(reopened.world().serialize(), afterRoad);
+    assert.deepEqual(await exactFiles(path), written);
+    assert.deepEqual(await exactFiles('synthetic.json'), written);
+  } finally {
+    await reopened.close();
+  }
+  observeShape('archived-neutral-control-reopen', {
+    noWriteBeforeSave: true, exactCopiedState: true, originalsUnchanged: true,
+  });
+
 
 
 

@@ -559,3 +559,11 @@ Une clé toujours présente dans la fenêtre de reçus rejoue le résultat
 initial sans rétablir l'ancienne destination. Une commande fraîche avec
 un tick obsolète laisse les octets intacts. Le contrôle utilise une
 coupure archivée et ne reproduit pas l'activité métier du résident.
+
+Après une réponse perdue à `set-destination`, consulter les reçus du fichier
+existant avec `destination-receipt-list base|east CHECKPOINT`. Fournir une à
+128 lignes ASCII `CLÉ<TAB>ID<TAB>X<TAB>Y<TAB>TICK` terminées par un saut de ligne.
+Le binaire lit une seule sauvegarde, sans rejouer ni écrire. Un reçu
+correspondant prouve l'enregistrement de cette demande, pas que sa destination
+est encore active. Un conflit et un reçu inconnu ou évincé sont distingués ;
+l'absence n'établit pas que la commande n'a jamais été appliquée.

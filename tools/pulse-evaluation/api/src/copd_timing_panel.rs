@@ -8,14 +8,19 @@ use crate::{
 };
 
 pub const SCHEMA: &str = "simumonde-fictional-copd-timing-panel-v1";
+pub const TRAJECTORY_SCHEMA: &str = "simumonde-fictional-copd-timing-panel-trajectory-v2";
 
 pub fn is_panel_document(bytes: &[u8]) -> bool {
-    bytes.split(|&v| v == b'\n').next() == Some(SCHEMA.as_bytes())
+    bytes
+        .split(|&v| v == b'\n')
+        .next()
+        .is_some_and(|schema| schema == SCHEMA.as_bytes() || schema == TRAJECTORY_SCHEMA.as_bytes())
 }
 
 pub struct TimingPanel {
     labels: [String; 2],
     pairs: [TimingPair; 2],
+    trajectory: bool,
 }
 
 impl TimingPanel {
@@ -31,9 +36,11 @@ impl TimingPanel {
             .filter(|s| s.is_ascii())
             .ok_or(BadEncoding)?;
         let mut lines = source.splitn(4, '\n');
-        if lines.next() != Some(SCHEMA) {
-            return Err(BadSchema);
-        }
+        let trajectory = match lines.next() {
+            Some(SCHEMA) => false,
+            Some(TRAJECTORY_SCHEMA) => true,
+            _ => return Err(BadSchema),
+        };
         let (left, first) = subject(lines.next().ok_or(BadSchema)?).ok_or(BadValue)?;
         let (right, second) = subject(lines.next().ok_or(BadSchema)?).ok_or(BadValue)?;
         if left == right {
@@ -57,7 +64,13 @@ impl TimingPanel {
         Ok(Self {
             labels: [left.to_owned(), right.to_owned()],
             pairs,
+            trajectory,
         })
+    }
+
+    /// The caller explicitly requested both raw native schedules in the wire response.
+    pub const fn exposes_observations(&self) -> bool {
+        self.trajectory
     }
 
     pub const fn sample_count(&self) -> usize {
@@ -76,13 +89,16 @@ impl TimingPanel {
 use crate::{
     Pulse440, SimulationError,
     copd_support::{Plan, Study, WindowFailure},
-    copd_timing::{TimedRun, TimingContrast},
+    copd_timing::{TimedRun, TimingContrast, TimingObservation},
 };
 
 pub struct TimingPanelResult {
     pub revision: String,
     pub step_ms: u32,
     pub contrasts: [Vec<TimingContrast>; 2],
+    /// Verified raw early/late samples in authored subject order. Native
+    /// absolute clocks and observations are never combined across subjects.
+    pub observations: [Vec<TimingObservation>; 2],
 }
 
 impl TimingPanel {
@@ -100,6 +116,23 @@ impl TimingPanel {
             || a.step_ms != b.step_ms
             || a.contrasts.is_empty()
             || a.contrasts.len() != b.contrasts.len()
+            || a.observations.is_empty()
+            || a.observations.len() != b.observations.len()
+            || a.observations.iter().zip(&b.observations).any(|(x, y)| {
+                (
+                    x.preset,
+                    x.early.physiology.offset_ms,
+                    x.late.physiology.offset_ms,
+                    x.early.modeled_selection,
+                    x.late.modeled_selection,
+                ) != (
+                    y.preset,
+                    y.early.physiology.offset_ms,
+                    y.late.physiology.offset_ms,
+                    y.early.modeled_selection,
+                    y.late.modeled_selection,
+                )
+            })
             || a.contrasts.iter().zip(&b.contrasts).any(|(x, y)| {
                 (x.preset, x.offset_ms, x.late_still_selected)
                     != (y.preset, y.offset_ms, y.late_still_selected)
@@ -111,6 +144,7 @@ impl TimingPanel {
             revision: a.revision,
             step_ms: a.step_ms,
             contrasts: [a.contrasts, b.contrasts],
+            observations: [a.observations, b.observations],
         })
     }
 }
@@ -172,6 +206,35 @@ mod tests {
         }
     }
     #[test]
+    fn timing_trajectory_is_explicit_and_never_relaxes_profile_validation() {
+        let v2 = PANEL.replacen(SCHEMA, TRAJECTORY_SCHEMA, 1);
+        assert!(is_panel_document(v2.as_bytes()));
+        assert!(
+            TimingPanel::parse(v2.as_bytes())
+                .unwrap()
+                .exposes_observations()
+        );
+        assert!(
+            !TimingPanel::parse(PANEL.as_bytes())
+                .unwrap()
+                .exposes_observations()
+        );
+        assert!(TimingPanel::parse(v2.replace("beta", "alpha").as_bytes()).is_err());
+    }
+
+    fn timing_sample(offset_ms: u32, saturation: f64) -> crate::copd_timing::TimingSample {
+        crate::copd_timing::TimingSample {
+            physiology: crate::copd_course::Row {
+                offset_ms,
+                native_clock_s: f64::from(offset_ms) / 1000.0,
+                values: [0.0; 4],
+            },
+            oxygen_saturation_fraction: saturation,
+            modeled_selection: "symbolic",
+        }
+    }
+
+    #[test]
     fn timing_panel_keeps_contrasts_separate_and_rejects_mixed_native_runs() {
         let make = |revision: &str, step_ms, offset_ms, contrast| TimedRun {
             revision: revision.to_owned(),
@@ -182,6 +245,11 @@ mod tests {
                 late_still_selected: true,
                 oxygen_fraction_late_minus_early: contrast,
             }],
+            observations: vec![TimingObservation {
+                preset: "symbolic",
+                early: timing_sample(offset_ms, 0.5),
+                late: timing_sample(offset_ms, 0.5 + contrast),
+            }],
         };
         let res =
             TimingPanel::combine(make("r", 20, 6000, 0.125), make("r", 20, 6000, 0.25)).unwrap();
@@ -189,7 +257,15 @@ mod tests {
             res.contrasts.map(|r| r[0].oxygen_fraction_late_minus_early),
             [0.125, 0.25]
         );
+        assert_eq!(
+            res.observations
+                .map(|r| r[0].late.oxygen_saturation_fraction),
+            [0.625, 0.75]
+        );
+        let mut wrong_observation = make("r", 20, 6000, 0.25);
+        wrong_observation.observations[0].late.physiology.offset_ms = 6020;
         for bad in [
+            wrong_observation,
             make("other", 20, 6000, 0.25),
             make("r", 40, 6000, 0.25),
             make("r", 20, 6020, 0.25),

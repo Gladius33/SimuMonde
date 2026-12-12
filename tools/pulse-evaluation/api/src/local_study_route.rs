@@ -384,8 +384,13 @@ fn timing_panel(args: &[OsString], checking: bool, bytes: &[u8]) -> Result<Strin
     let panel = TimingPanel::parse(bytes).map_err(|_| "invalid-timing-panel")?;
     let [early, late] = panel.boundaries_ms();
     if checking {
+        let tag = if panel.exposes_observations() {
+            "simumonde-fictional-copd-timing-panel-trajectory-preflight-v2"
+        } else {
+            "simumonde-fictional-copd-timing-panel-preflight-v1"
+        };
         return Ok(format!(
-            "simumonde-fictional-copd-timing-panel-preflight-v1\tpulse-4.4.0\t2\t{early}\t{late}\t{}\tno-model-executed\n",
+            "{tag}\tpulse-4.4.0\t2\t{early}\t{late}\t{}\tno-model-executed\n",
             panel.sample_count()
         ));
     }
@@ -413,8 +418,13 @@ fn timing_panel(args: &[OsString], checking: bool, bytes: &[u8]) -> Result<Strin
         _ => return Err("expected-two-or-four-operator-paths"),
     }
     .map_err(|e| e.code())?;
+    let tag = if panel.exposes_observations() {
+        "simumonde-api-fictional-copd-timing-panel-trajectory-v2"
+    } else {
+        "simumonde-api-fictional-copd-timing-panel-v1"
+    };
     let mut text = format!(
-        "simumonde-api-fictional-copd-timing-panel-v1\tpulse-4.4.0\t{}\t{}\t{early}\t{late}\t{}\tno-ranking\tclinical-use-unsupported\n",
+        "{tag}\tpulse-4.4.0\t{}\t{}\t{early}\t{late}\t{}\tno-ranking\tclinical-use-unsupported\n",
         result.revision,
         result.step_ms,
         panel.sample_count()
@@ -435,6 +445,19 @@ fn timing_panel(args: &[OsString], checking: bool, bytes: &[u8]) -> Result<Strin
                 row.preset, row.offset_ms, row.oxygen_fraction_late_minus_early
             )
             .unwrap();
+        }
+    }
+    if panel.exposes_observations() {
+        text.push_str("columns\tsubject\tpreset\tschedule\toffset-ms\tnative-clock-s\tmodeled-selection\theart-per-min\tbreaths-per-min\ttidal-volume-ml\texpiratory-resistance-cmH2O.s/L\toxygen-saturation-fraction\n");
+        for (subject, group) in panel.labels().into_iter().zip(result.observations) {
+            for pair in group {
+                for (schedule, sample) in [("early", pair.early), ("late", pair.late)] {
+                    let [heart, breaths, volume, resistance] = sample.physiology.values;
+                    writeln!(text, "sample\t{subject}\t{}\t{schedule}\t{}\t{}\t{}\t{heart}\t{breaths}\t{volume}\t{resistance}\t{}",
+                        pair.preset, sample.physiology.offset_ms, sample.physiology.native_clock_s,
+                        sample.modeled_selection, sample.oxygen_saturation_fraction).unwrap();
+                }
+            }
         }
     }
     Ok(text)

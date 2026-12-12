@@ -65,21 +65,46 @@ def checked(result):
     return result.stdout
 
 
-def nav_status(raw, geometry):
+def nav_status(raw, geometry, *, paused=False):
     lines = raw.decode("ascii").splitlines()
     require(len(lines) > 2 and lines[0] == f"scope\tlegacy-{geometry}-navigation-cut")
     row = lines[1].split("\t")
-    require(len(row) == 11 and row[:2] == ["cut", geometry] and row[6] == "0")
+    require(len(row) == 11 and row[:2] == ["cut", geometry] and row[6] == str(int(paused)))
     count, tick = int(row[2]), int(row[5])
     require(0 < count <= 1024 and 0 <= tick < (1 << 53))
     return count, row[3], tick
 
 
-def stage_navigation(run, root, body, key, geometry):
+def verified_resume(run, path, key, geometry, paused_status):
+    """Clear a reviewed pause without advancing or altering the native cut."""
+    resume_key = key + "-resume"
+    acted = json.loads(checked(run("set-paused", geometry, path, resume_key, "resume")))
+    require(acted == {"scope": "historical-navigation-pause-command-v1", "outcome": "applied",
+                      "recorded_paused": False, "current_paused": False})
+    lines = paused_status.split(b"\n", 2)
+    row = lines[1].split(b"\t")
+    row[6] = b"0"
+    expected = b"\n".join((lines[0], b"\t".join(row), lines[2]))
+    require(checked(run("status", path)) == expected)
+    require(resume_receipt(run, path, resume_key, geometry))
+
+
+def resume_receipt(run, path, resume_key, geometry):
+    origin = read_bounded(path, TOOLS["MAX_PART"])
+    seen = json.loads(checked(run("pause-receipt", geometry, path, resume_key, "resume")))
+    return (seen == {"scope": "historical-navigation-pause-receipt-v1", "outcome": "matched",
+                     "recorded_paused": False}
+            and read_bounded(path, TOOLS["MAX_PART"]) == origin)
+
+
+def stage_navigation(run, root, body, key, geometry, *, resume=False):
     path = root / "navigation.seed"
     path.write_bytes(body)
-    old = nav_status(checked(run("status", path)), geometry)
+    prior_status = checked(run("status", path))
+    old = nav_status(prior_status, geometry, paused=resume)
     require(read_bounded(path, TOOLS["MAX_PART"]) == body)
+    if resume:
+        verified_resume(run, path, key, geometry, prior_status)
     receipt, rest = checked(run("advance", path, key, str(ELAPSED["navigation"]))).split(b"\n", 1)
     target = nav_status(rest, geometry)
     require(target == (*old[:2], old[2] + 1)
@@ -90,7 +115,12 @@ def stage_navigation(run, root, body, key, geometry):
     require(inspected == {"scope": "historical-navigation-advance-receipt-v2",
                           "outcome": "matched", "world_tick": target[2], "ticks": 1}
             and read_bounded(path, TOOLS["MAX_PART"]) == published)
-    return published, {"population": target[0], "from_tick": old[2], "to_tick": target[2]}
+    if resume:
+        require(resume_receipt(run, path, key + "-resume", geometry))
+    evidence = {"population": target[0], "from_tick": old[2], "to_tick": target[2]}
+    if resume:
+        evidence["explicit_resume_receipt"] = "matched"
+    return published, evidence
 
 
 def debt_for(count):

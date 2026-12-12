@@ -76,13 +76,16 @@ impl TimingPanel {
 use crate::{
     Pulse440, SimulationError,
     copd_support::{Plan, Study, WindowFailure},
-    copd_timing::{TimedRun, TimingContrast},
+    copd_timing::{TimedRun, TimingContrast, TimingObservation},
 };
 
 pub struct TimingPanelResult {
     pub revision: String,
     pub step_ms: u32,
     pub contrasts: [Vec<TimingContrast>; 2],
+    /// Verified raw early/late samples in authored subject order. Native
+    /// absolute clocks and observations are never combined across subjects.
+    pub observations: [Vec<TimingObservation>; 2],
 }
 
 impl TimingPanel {
@@ -100,6 +103,23 @@ impl TimingPanel {
             || a.step_ms != b.step_ms
             || a.contrasts.is_empty()
             || a.contrasts.len() != b.contrasts.len()
+            || a.observations.is_empty()
+            || a.observations.len() != b.observations.len()
+            || a.observations.iter().zip(&b.observations).any(|(x, y)| {
+                (
+                    x.preset,
+                    x.early.physiology.offset_ms,
+                    x.late.physiology.offset_ms,
+                    x.early.modeled_selection,
+                    x.late.modeled_selection,
+                ) != (
+                    y.preset,
+                    y.early.physiology.offset_ms,
+                    y.late.physiology.offset_ms,
+                    y.early.modeled_selection,
+                    y.late.modeled_selection,
+                )
+            })
             || a.contrasts.iter().zip(&b.contrasts).any(|(x, y)| {
                 (x.preset, x.offset_ms, x.late_still_selected)
                     != (y.preset, y.offset_ms, y.late_still_selected)
@@ -111,6 +131,7 @@ impl TimingPanel {
             revision: a.revision,
             step_ms: a.step_ms,
             contrasts: [a.contrasts, b.contrasts],
+            observations: [a.observations, b.observations],
         })
     }
 }
@@ -171,6 +192,18 @@ mod tests {
             assert!(TimingPanel::parse(rejected.as_bytes()).is_err());
         }
     }
+    fn timing_sample(offset_ms: u32, saturation: f64) -> crate::copd_timing::TimingSample {
+        crate::copd_timing::TimingSample {
+            physiology: crate::copd_course::Row {
+                offset_ms,
+                native_clock_s: f64::from(offset_ms) / 1000.0,
+                values: [0.0; 4],
+            },
+            oxygen_saturation_fraction: saturation,
+            modeled_selection: "symbolic",
+        }
+    }
+
     #[test]
     fn timing_panel_keeps_contrasts_separate_and_rejects_mixed_native_runs() {
         let make = |revision: &str, step_ms, offset_ms, contrast| TimedRun {
@@ -181,6 +214,11 @@ mod tests {
                 offset_ms,
                 late_still_selected: true,
                 oxygen_fraction_late_minus_early: contrast,
+            }],
+            observations: vec![TimingObservation {
+                preset: "symbolic",
+                early: timing_sample(offset_ms, 0.5),
+                late: timing_sample(offset_ms, 0.5 + contrast),
             }],
         };
         let res =

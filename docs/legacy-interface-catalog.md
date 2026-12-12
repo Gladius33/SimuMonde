@@ -482,3 +482,19 @@ published if either owner fails. The original source and cut remain
 unchanged. This is an explicit opening action for the two-component
 continuation, not a reconstruction of a common live clock or a claim that
 the three-component RNG path accepts paused roots.
+
+### Identifier la prochaine vérification neutre
+
+`python3 scripts/inspect-neutral-legacy-source.py SAUVEGARDE --neutral-next-check`
+fonctionne sans importateur économie, moteur natif ou navigateur. Il indique
+notamment si une enveloppe v3 nue peut être proposée à la revue neutre exacte,
+si un journal ou une compaction exige les fichiers d'origine et une preuve de
+rejeu, ou si un effet historique de domaine bloque cette projection. Les
+versions anciennes ne sont orientées que vers les projections de navigation
+bornées reconnues par le classificateur. Sans cette option, le rapport est
+identique à `import-legacy-economy.py --classify-legacy-source`.
+
+Le code retour est celui de la classification d'enveloppe, pas celui d'une
+migration. Aucun fichier n'est réécrit, aucun journal n'est rejoué et aucune
+empreinte fournie par un tiers n'est attestée. Un v3 orienté vers une revue
+nécessite encore une source authentifiée et les vérifications typées.

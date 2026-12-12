@@ -19,7 +19,9 @@ def neutral_next_check(report):
     """Fixed routing hints; they confer neither source trust nor compatibility."""
     disposition = report["disposition"]
     kind = report["format"]
-    if report.get("declared_browser_slot"):
+    if disposition == "refused":
+        route = "no-neutral-path-selected"
+    elif report.get("declared_browser_slot"):
         route = "browser-value-needs-separate-source-review"
     elif disposition == "pending_compaction":
         route = "frozen-compaction-companions-need-exact-replay-evidence"

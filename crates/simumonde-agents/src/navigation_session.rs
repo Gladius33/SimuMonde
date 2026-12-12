@@ -159,7 +159,7 @@ impl NavigationSpeed {
     }
 }
 /// Largest population supported by an authoritative navigation session.
-pub const MAX_POPULATION: u16 = 1024;
+pub const MAX_POPULATION: u16 = 2048;
 const MAX_PLACES: usize = 1024;
 const MAX_ELAPSED_MS: u16 = 1000;
 

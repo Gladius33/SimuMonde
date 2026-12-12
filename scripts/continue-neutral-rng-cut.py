@@ -252,6 +252,8 @@ def main():
                     result = apply(args, Path(work), plan, review, pair, bodies, prior, rng)
                 else:
                     result = apply_batch(args, Path(work), reviewed, review, pair, bodies, prior, rng)
+    except RNG["PublicationUncertain"]:
+        parser.exit(3, "neutral publication may already exist; inspect the destination without replay\n")
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral three-member successor refused\n")
     sys.stdout.buffer.write(wire(result))

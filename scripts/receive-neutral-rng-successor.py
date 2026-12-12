@@ -110,6 +110,8 @@ def carrier_main(options):
                   "members": manifest, "selected": args.component,
                   "extracted": args.destination is not None,
                   "genesis_replayed_locally": False, "world_state_migrated": False}
+    except RNG["PublicationUncertain"]:
+        parser.exit(3, "neutral publication may already exist; inspect the destination without replay\n")
     except (OSError, ValueError, KeyError, TypeError, RecursionError, tarfile.TarError):
         parser.exit(2, "neutral successor carrier refused\n")
     sys.stdout.buffer.write(wire(result))
@@ -162,6 +164,8 @@ def main():
             require(JOINT["reconstruct"](args, review, root_plan, root_bodies, initial, plan["generation"]) == captured)
             RNG["emit"](args.destination, chosen)
             result.update(verified_against_genesis=True, extracted=True)
+    except RNG["PublicationUncertain"]:
+        parser.exit(3, "neutral publication may already exist; inspect the destination without replay\n")
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral successor member refused\n")
     sys.stdout.buffer.write(wire(result))

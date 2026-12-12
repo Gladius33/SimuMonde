@@ -63,3 +63,17 @@ Ajouter `--component navigation --destination navigation.bin` (ou
 Le mode hors ligne vérifie les bornes, le format canonique et toutes les
 empreintes, mais ne rejoue pas la genèse. Pour établir la preuve de rejeu,
 utiliser le mode producteur avec les trois opérateurs épinglés.
+
+### Retour perdu après publication
+
+Sous Linux, l'écriture d'un successeur ou d'un membre isolé ne confirme le
+succès qu'après synchronisation du fichier et du répertoire de destination.
+Si le nom final a été créé mais que la synchronisation ou le nettoyage
+échoue, la commande sort avec le code **3**, sans reçu de succès. Le fichier
+final peut déjà être présent : ne pas le supprimer ni relancer sur ce nom.
+Avant une extraction, comparer les octets à l'empreinte attendue issue de
+l'inspection vérifiée. Pour un successeur, vérifier son enveloppe et sa
+lignée ; si le résultat exact n'avait pas pu être établi, reproduire la
+genèse ou le plan épinglé vers un nouveau nom, puis comparer les octets.
+Ce contrôle ne garantit pas la résistance à une panne matérielle, ni
+l'exclusion d'écrivains tiers dans le répertoire de travail.

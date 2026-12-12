@@ -1,8 +1,10 @@
 """Check the execution boundary without requiring the private legacy archive."""
 from contextlib import contextmanager, redirect_stderr
 import io
+import os
 from pathlib import Path
 import runpy
+import stat
 import sys
 import tempfile
 import unittest
@@ -13,6 +15,68 @@ SCRIPT = Path(__file__).resolve().parents[1] / "continue-neutral-rng-cut.py"
 
 
 class NeutralVerifiedParent(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "linux", "directory synchronization is Linux-specific")
+    def test_neutral_publication_keeps_exact_bytes_if_parent_sync_fails_after_link(self):
+        module = runpy.run_path(str(SCRIPT))
+        publisher = module["RNG"]
+        emit = publisher["emit"]
+        real_sync = os.fsync
+        body = b"one complete neutral checkpoint"
+        with tempfile.TemporaryDirectory() as work:
+            out = Path(work) / "final"
+            def refuse_before(fd):
+                if stat.S_ISDIR(os.fstat(fd).st_mode):
+                    self.assertFalse(out.exists())
+                    raise OSError("directory cannot synchronize")
+                real_sync(fd)
+            with patch.object(os, "fsync", side_effect=refuse_before), self.assertRaises(OSError) as exc:
+                emit(out, body)
+            self.assertNotIsInstance(exc.exception, publisher["PublicationUncertain"])
+            self.assertEqual(list(Path(work).iterdir()), [])
+
+            observed = []
+            def refuse_after(fd):
+                if stat.S_ISDIR(os.fstat(fd).st_mode):
+                    observed.append(out.exists())
+                    if observed[-1]:
+                        self.assertEqual(out.read_bytes(), body)
+                        raise OSError("directory synchronization interrupted after link")
+                real_sync(fd)
+            with patch.object(os, "fsync", side_effect=refuse_after), \
+                 self.assertRaises(publisher["PublicationUncertain"]):
+                emit(out, body)
+            self.assertEqual(observed, [False, True])
+            self.assertEqual(list(Path(work).iterdir()), [out])
+            with self.assertRaises(ValueError):
+                emit(out, b"unexpected replay")
+            self.assertEqual(out.read_bytes(), body)
+
+    def test_uncertain_neutral_publication_has_no_success_output_and_is_not_refusal(self):
+        main = runpy.run_path(str(SCRIPT))["main"]
+        g = main.__globals__
+        root = ({"scope":"probe"}, {"generation":1}, {}, b"original")
+        frontier = ({"generation":1}, {}, None, b"checkpoint", None, "pin")
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "successor"
+            plan = {"generation":1}
+            argv = ["producer", "overlay", "--overlay-sha256","pin", "--review-sha256","pin",
+                    "--navigation-sha256","pin", "--admission-sha256","pin",
+                    "--destination",str(output),
+                    "--expect-plan-sha256",g["sha"](g["wire"](plan)),
+                    "--navigation-bin","nav", "--admission-bin","adm", "--scenario-bin","rng"]
+            def uncertain(*_):
+                output.write_bytes(b"complete")
+                raise g["RNG"]["PublicationUncertain"]("injected late error")
+            with patch.object(sys, "argv", argv), patch.dict(g, {
+                    "operation":lambda *_:plan, "frontier":lambda _: (root,frontier), "apply":uncertain,
+                }), patch.object(sys, "stdout", SimpleStdout()) as stdout, \
+                 redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit) as exc:
+                main()
+            self.assertEqual(exc.exception.code, 3)
+            self.assertIn("may already exist", stderr.getvalue())
+            self.assertEqual(stdout.buffer.getvalue(), b"")
+            self.assertEqual(output.read_bytes(), b"complete")
+
     def test_refused_reconstructed_parent_never_reaches_native_advance(self):
         main = runpy.run_path(str(SCRIPT))["main"]
         g = main.__globals__

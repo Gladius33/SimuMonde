@@ -1718,6 +1718,38 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(source.read_bytes(), original)
             self.assertEqual(native.read_bytes(), frozen)
 
+            def cadence(resident="1"):
+                before = native.read_bytes()
+                value = invoke(self.binary(), "resident-schedule", "base", native, resident)
+                self.assertEqual(native.read_bytes(), before)
+                self.assertEqual((value.returncode, value.stderr), (0, b""))
+                return json.loads(value.stdout)
+
+            origin = cadence()
+            self.assertEqual(origin, {
+                "scope": "neutral-navigation-resident-schedule-v1", "geometry": "base",
+                "resident_id": 1, "ticks": 0, "last_update_seconds": 28800,
+                "lod": "distant", "period_ticks": 50, "paused": False,
+                "next_due_tick": 50, "published": False,
+            })
+            invalid = invoke(self.binary(), "resident-schedule", "base", native, "11")
+            self.assertEqual((invalid.returncode, invalid.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), frozen)
+            for i in range(1, 51):
+                if i == 50:
+                    late = cadence()
+                    self.assertEqual((late["ticks"], late["next_due_tick"], late["last_update_seconds"]),
+                                     (49, 50, 28800))
+                step = invoke(self.binary(), "advance", native, f"commute-scheduled-step-{i}", "100")
+                self.assertEqual((step.returncode, step.stderr), (0, b""))
+            updated = cadence()
+            self.assertEqual((updated["ticks"], updated["next_due_tick"]), (50, 100))
+            self.assertAlmostEqual(updated["last_update_seconds"], 28860, places=8)
+            paused = invoke(self.binary(), "set-paused", "base", native, "commute-paused-step", "pause")
+            self.assertEqual((paused.returncode, paused.stderr), (0, b""))
+            self.assertEqual(cadence(), updated | {"paused": True, "next_due_tick": None})
+            self.assertEqual(source.read_bytes(), original)
+
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_cases_154_to_157_match_neutral_travel_observer(self):
         with tempfile.TemporaryDirectory() as work:

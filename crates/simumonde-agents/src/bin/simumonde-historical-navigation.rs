@@ -17,6 +17,7 @@ use simumonde_agents::{
 };
 use simumonde_core::command_checkpoint::TypedRecoveryFile;
 use simumonde_core::command_transaction::CommandOutcome;
+use simumonde_core::lod::Lod;
 use simumonde_core::render_frame::ObservationFrame;
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -26,7 +27,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -227,6 +228,26 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             let layout = known_layout(geometry.to_str())?;
             let preview = travel_preview(layout, file, resident, elapsed)?;
             return describe_travel_preview(&mut out, &preview);
+        }
+        [operation, geometry, file, resident] if operation == "resident-schedule" => {
+            let layout = known_layout(geometry.to_str())?;
+            let id = value(resident.to_str().ok_or("invalid resident ID")?)?;
+            let owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            let info = owner.resident_schedule(id).map_err(fail)?;
+            let lod = match info.lod {
+                Lod::Near => "near",
+                Lod::Medium => "medium",
+                Lod::Distant => "distant",
+            };
+            let next = info
+                .next_due_tick
+                .map_or_else(|| "null".to_owned(), |t| t.to_string());
+            return writeln!(out,
+                "{{\"scope\":\"neutral-navigation-resident-schedule-v1\",\"geometry\":\"{}\",\"resident_id\":{},\"ticks\":{},\"last_update_seconds\":{},\"lod\":\"{}\",\"period_ticks\":{},\"paused\":{},\"next_due_tick\":{},\"published\":false}}",
+                layout_label(layout), info.resident_id, info.ticks, info.last_update_seconds, lod,
+                info.lod.period(), info.paused, next
+            ).map_err(fail);
         }
         [operation, geometry] if operation == "observe-travel" => {
             let layout = known_layout(geometry.to_str())?;

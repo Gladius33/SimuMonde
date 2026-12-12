@@ -34,6 +34,7 @@ use simumonde_core::command_checkpoint::{
 };
 use simumonde_core::command_receipts::ReceiptError;
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
+use simumonde_core::lod::Lod;
 use simumonde_core::render_frame::ObservationFrame;
 use simumonde_core::scheduler::{Config, Counters, Error, Scheduler};
 use std::path::Path;
@@ -259,6 +260,18 @@ pub struct NavigationAdmissionSnapshot {
 pub struct NavigationEntryPreview {
     pub ticks: u64,
     pub blocks: Vec<EntryBlock>,
+}
+
+/// Read-only cadence for one resident at the checkpoint's current distance
+/// and observer position. This is eligibility, not a promise of movement.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NavigationResidentSchedule {
+    pub resident_id: u32,
+    pub ticks: u64,
+    pub last_update_seconds: f64,
+    pub lod: Lod,
+    pub paused: bool,
+    pub next_due_tick: Option<u64>,
 }
 
 pub struct NavigationSession {
@@ -657,6 +670,39 @@ impl NavigationSession {
             paused: controls.paused,
             clock,
             frame: observe_mobility(&world),
+        })
+    }
+
+    /// Inspect scheduler eligibility without stepping or committing a receipt.
+    /// No eligible tick is reported for a paused or exhausted clock.
+    pub fn resident_schedule(
+        &self,
+        resident_id: u32,
+    ) -> Result<NavigationResidentSchedule, NavigationSessionError> {
+        let (world, clock, controls) = decode(&self.setup, self.session.state())?;
+        let population = world.mobility().population();
+        let slot = population
+            .agent_ids()
+            .iter()
+            .position(|&id| id == resident_id)
+            .ok_or(NavigationSessionError::InvalidSetup)?;
+        let observer = world.observer();
+        let dx = f64::from(population.x()[slot]) - observer[0];
+        let dy = f64::from(population.y()[slot]) - observer[1];
+        let lod = Lod::from_distance_squared(dx * dx + dy * dy)
+            .ok_or(NavigationSessionError::InvalidState)?;
+        let next_due_tick = if controls.paused {
+            None
+        } else {
+            lod.next_due_after(clock.ticks, slot as u64)
+        };
+        Ok(NavigationResidentSchedule {
+            resident_id,
+            ticks: clock.ticks,
+            last_update_seconds: population.last_update()[slot],
+            lod,
+            paused: controls.paused,
+            next_due_tick,
         })
     }
 

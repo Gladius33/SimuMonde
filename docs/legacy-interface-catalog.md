@@ -541,3 +541,11 @@ revanche, un avancement du scénario complet de trente secondes ne force
 pas la mise à jour de cet agent : sa position et sa dernière mise à jour
 n'ont pas changé dans le test. La preuve sépare donc déplacement direct et
 ordonnancement, sans prétendre à une parité de la simulation complète.
+
+Pour distinguer une cadence normale d'un trajet bloqué, le binaire neutre
+accepte `resident-schedule base|east CHECKPOINT ID`. Il indique la dernière
+mise à jour, la cadence et le prochain tick éligible à distance et position
+d'observateur inchangées. Le résultat est en lecture seule et ne promet ni
+mouvement ni arrivée. En pause, aucun tick éligible n'est annoncé. Dans le
+cas 149, la première mise à jour prévue au tick 50 est effectivement
+observée après 60 secondes simulées, sans modifier la règle d'ordonnancement.

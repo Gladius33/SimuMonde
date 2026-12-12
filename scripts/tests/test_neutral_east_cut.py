@@ -40,6 +40,12 @@ class NeutralEastCut(unittest.TestCase):
         return r.stdout, json.loads(r.stdout)
 
     def test_exact_archived_east_geometry_reopens_three_independent_neutral_members(self):
+        self.check_archived_east(paused=False)
+
+    def test_paused_east_genesis_resumes_once_and_receiver_replays_the_three_exact_members(self):
+        self.check_archived_east(paused=True)
+
+    def check_archived_east(self, *, paused):
         arc = Path(ARCHIVE).resolve()
         nav, adm, rng = [Path(p).resolve() for p in BINS]
         self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
@@ -64,6 +70,7 @@ class NeutralEastCut(unittest.TestCase):
                 const o=world._occupancy=new Occupancy(world.occupancyPlaces());
                 o.moved(...outside,...inside);
                 assert.equal(o.admit(1,...outside,...inside,world.time),false);
+                world.paused=process.argv[1] === 'paused';
                 const save=world.serialize();
                 assert.deepEqual(World.deserialize(save).serialize().admissionWaiting,
                                  [['market-east',[[1,28800]]]]);
@@ -71,7 +78,7 @@ class NeutralEastCut(unittest.TestCase):
                 const draws=[];
                 for(let i=0;i<2;i++){world.rand();draws.push(world.seed);}
                 process.stdout.write(JSON.stringify({draws}));
-            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            """, "paused" if paused else "live", cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
             self.assertEqual(made.returncode, 0, made.stderr)
             archived = json.loads(made.stdout)
             source = ref / "east.json"
@@ -117,26 +124,38 @@ class NeutralEastCut(unittest.TestCase):
             call(rng, "advance-guarded", restored, "east-original-first-draw", 100, check=True)
             after = json.loads(call(rng, "status", restored, check=True).stdout)
             self.assertEqual((after["tick"], after["rng_state"]), (1, archived["draws"][0]))
-            self.check_east_successor(folder, overlay, digest(reviewed), nav, adm, rng, archived["draws"])
+            self.check_east_successor(folder, overlay, digest(reviewed), nav, adm, rng,
+                                      archived["draws"], paused=paused)
             self.assertEqual(source.read_bytes(), original)
 
-    def check_east_successor(self, folder, overlay, review, nav, adm, rng, draws):
+    def check_east_successor(self, folder, overlay, review, nav, adm, rng, draws, *, paused):
         pins = ("--overlay-sha256", pin(overlay), "--review-sha256", review,
                 "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm))
         executables = ("--navigation-bin", nav, "--admission-bin", adm, "--scenario-bin", rng)
-        producer = (SCRIPTS / "continue-neutral-rng-cut.py", overlay, *pins, "--same-elapsed")
+        default_producer = (SCRIPTS / "continue-neutral-rng-cut.py", overlay, *pins, "--same-elapsed")
+        policy = ("--paused-genesis",) if paused else ()
+        opposite = () if paused else ("--paused-genesis",)
+        producer = (*default_producer, *policy)
+        misplanned, _ = self.checked(*default_producer, *opposite)
+        denied_out = folder / "wrong-genesis"
+        denied = call(sys.executable, "-B", *default_producer, *opposite, *executables,
+                      "--destination", denied_out, "--expect-plan-sha256", digest(misplanned))
+        self.assertEqual((denied.returncode, denied.stdout, denied_out.exists()), (2, b"", False))
         root_bytes = overlay.read_bytes()
         from_parent = ()
         for tick in (1, 2):
             receipt, plan = self.checked(*producer, *from_parent)
             self.assertEqual((plan["regional_layout"], plan["generation"], plan["equal_elapsed_input_ms"]),
                              ("v0.4.126-east", tick, 100))
+            self.assertEqual(plan.get("paused_navigation_genesis"), True if paused else None)
             destination = folder / f"next-east-{tick}"
             _, result = self.checked(*producer, *from_parent, *executables, "--destination", destination,
                                      "--expect-plan-sha256", digest(receipt))
             self.assertEqual((result["rng"]["state"], result["admission"]["to_tick"],
                               result["admission"]["to_debt_ms"]), (draws[tick-1], 0, tick*100))
             self.assertEqual(result["navigation"]["to_tick"], result["navigation"]["from_tick"] + 1)
+            self.assertEqual(result["navigation"].get("explicit_resume_receipt"),
+                             "matched" if paused and tick == 1 else None)
             from_parent = ("--parent", destination, "--parent-sha256", pin(destination))
         # A re-pinned outer record must not switch regions or lose its attached
         # reviewed layout even if it still contains a valid East checkpoint.
@@ -154,12 +173,33 @@ class NeutralEastCut(unittest.TestCase):
                        "--parent-sha256", pin(tampered))
         self.assertEqual((invalid.returncode, invalid.stdout), (2, b""))
         take = (SCRIPTS / "receive-neutral-rng-successor.py", overlay, destination, *pins, "--same-elapsed",
-                "--parent-sha256", pin(destination), "--component", "navigation")
+                "--parent-sha256", pin(destination), *policy, "--component", "navigation")
+        other = tuple(x for x in take if x != "--paused-genesis") + opposite
+        rejected = call(sys.executable, "-B", *other)
+        self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+        if paused:
+            # At generation two the inner plan has no resume command. Even a
+            # canonical, newly pinned envelope that rewrites the claimed genesis
+            # cannot release bytes under that alternate history.
+            reassigned = folder / "reassigned-genesis"
+            rewrite = header["operation"].copy()
+            del rewrite["paused_navigation_genesis"]
+            reassigned.write_bytes(code["encode"](rewrite, saved[off+h:off+h+n],
+                                                   saved[off+h+n:], header["rng_state"]))
+            alternate = (take[0], overlay, reassigned, *pins, "--same-elapsed",
+                         "--parent-sha256", pin(reassigned), "--component", "navigation")
+            altered_inspection, altered_report = self.checked(*alternate)
+            self.assertFalse(altered_report["verified_against_genesis"])
+            leak = folder / "unproven-alternate-history"
+            rejected = call(sys.executable, "-B", *alternate, *executables, "--destination", leak,
+                            "--expect-inspection-sha256", digest(altered_inspection))
+            self.assertEqual((rejected.returncode, rejected.stdout, leak.exists()), (2, b"", False))
         checked, report = self.checked(*take)
         reopened = folder / "east-replayed-navigation"
         _, released = self.checked(*take, *executables, "--destination", reopened,
                                    "--expect-inspection-sha256", digest(checked))
         self.assertFalse(report["verified_against_genesis"])
+        self.assertEqual(report.get("paused_navigation_genesis"), True if paused else None)
         self.assertTrue(released["verified_against_genesis"] and released["extracted"])
         native = call(nav, "status", reopened, check=True).stdout
         self.assertIn(b"scope\tlegacy-east-navigation-cut\n", native)

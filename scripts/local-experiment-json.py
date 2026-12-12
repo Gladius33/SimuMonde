@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -622,6 +623,7 @@ def check_timing_output(raw,receipt,executed):
 
 def check_timing_panel_output(raw,receipt,executed):
     doc=json.loads(raw)
+    trajectory=doc["schema"]==TIMING_TRAJECTORY_SCHEMA
     grid=doc["sample_ms"]
     early,late=doc["withdrawal_ms"]
     body=receipt["rendered_output"]
@@ -634,14 +636,20 @@ def check_timing_panel_output(raw,receipt,executed):
                             "no-fallback-no-coupling"],"invalid installed timing-panel route")
     boundaries=[str(early),str(late),str(len(grid))]
     if not executed:
-        require(rows==[["simumonde-fictional-copd-timing-panel-preflight-v1","pulse-4.4.0","2",
+        tag=("simumonde-fictional-copd-timing-panel-trajectory-preflight-v2" if trajectory
+             else "simumonde-fictional-copd-timing-panel-preflight-v1")
+        require(rows==[[tag,"pulse-4.4.0","2",
                         *boundaries,"no-model-executed"]],"installed contract did not confirm both subjects")
         return
     expected=[(subject["label"],arm,at) for subject in doc["subjects"]
               for arm in ("pulse-default-virtual-support-v1","pulse-alternate-virtual-support-v1")
               for at in grid if at>early]
-    require(len(rows)==2+len(expected) and len(rows[0])==9
-            and rows[0][:2]==["simumonde-api-fictional-copd-timing-panel-v1","pulse-4.4.0"]
+    tag=("simumonde-api-fictional-copd-timing-panel-trajectory-v2" if trajectory
+         else "simumonde-api-fictional-copd-timing-panel-v1")
+    split=2+len(expected)
+    tail=1+len(doc["subjects"])*3*len(grid)*2 if trajectory else 0
+    require(len(rows)==split+tail and len(rows[0])==9
+            and rows[0][:2]==[tag,"pulse-4.4.0"]
             and re.fullmatch(r"[a-zA-Z0-9._+\-]{1,63}",rows[0][2])
             and re.fullmatch(r"[1-9][0-9]{0,2}",rows[0][3])
             and rows[0][4:]==[*boundaries,"no-ranking","clinical-use-unsupported"]
@@ -650,13 +658,58 @@ def check_timing_panel_output(raw,receipt,executed):
             "installed timing-panel result does not cover the authored comparison")
     step=int(rows[0][3])
     require(all(at%step==0 for at in grid),"native timing step does not fit the authored grid")
-    for row,(label,arm,at) in zip(rows[2:],expected,strict=True):
+    contrasts={}
+    for row,(label,arm,at) in zip(rows[2:split],expected,strict=True):
         phase="early-withdrawn-only" if at<=late else "both-withdrawn"
         require(len(row)==6 and row[:5]==["contrast",label,arm,str(at),phase],
                 "timing-panel result changed the subject, clock, symbol or phase")
         value=row[5]
         require(len(value)<=330 and re.fullmatch(r"-?(?:0|1)(?:\.[0-9]+)?",value)
                 and -1<=Decimal(value)<=1,"invalid finite timing-panel contrast")
+        contrasts[label,arm,at]=float(value)
+    if trajectory:
+        check_timing_trajectory_samples(doc,rows[split:],contrasts)
+
+
+def check_timing_trajectory_samples(doc,rows,contrasts):
+    require(rows[0]==["columns","subject","preset","schedule","offset-ms","native-clock-s",
+                     "modeled-selection","heart-per-min","breaths-per-min","tidal-volume-ml",
+                     "expiratory-resistance-cmH2O.s/L","oxygen-saturation-fraction"],
+            "invalid installed trajectory columns")
+    early,late=doc["withdrawal_ms"]
+    start=doc["selection_start_ms"]
+    reference="no-support"
+    presets=(reference,"pulse-default-virtual-support-v1","pulse-alternate-virtual-support-v1")
+    expected=((subject["label"],arm,at) for subject in doc["subjects"]
+              for arm in presets for at in doc["sample_ms"])
+
+    def finite(token):
+        require(len(token)<=330 and re.fullmatch(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?",token),
+                "invalid observation number")
+        value=float(token)
+        require(math.isfinite(value),"nonfinite trajectory observation")
+        return value
+
+    clocks={}
+    for (x,y),(label,arm,at) in zip(zip(rows[1::2],rows[2::2],strict=True),expected,strict=True):
+        vals=[]
+        for row,schedule,end in ((x,"early",early),(y,"late",late)):
+            require(len(row)==12 and row[:5]==["sample",label,arm,schedule,str(at)],
+                    "trajectory observation changed the subject, arm, schedule or clock")
+            clock=finite(row[5])
+            require(clock>=0 and clock==clocks.setdefault((label,at),clock)
+                    and abs(clock-clocks[label,0]-at/1000)<=1e-6,
+                    "inconsistent native trajectory clock")
+            selected=arm if start<at<=end else reference
+            require(row[6]==selected,"trajectory observation changed the modeled selection")
+            values=tuple(map(finite,row[7:]))
+            require(0<=values[-1]<=1,"oxygen saturation fraction out of range")
+            vals.append(values)
+        if arm==reference or at<=early:
+            require(vals[0]==vals[1],"matched observations diverge before withdrawal")
+        else:
+            require(vals[1][-1]-vals[0][-1]==contrasts[label,arm,at],
+                    "trajectory observations do not reproduce the reported contrast")
 
 
 def dispatch(args,raw,compiled):
@@ -679,7 +732,7 @@ def dispatch(args,raw,compiled):
         check_comparison_output(raw,receipt,args.action=="run")
     if compiled.split(b"\n",4)[3]==TIMING_WIRE.encode("ascii"):
         check_timing_output(raw,receipt,args.action=="run")
-    if compiled.split(b"\n",4)[3]==TIMING_PANEL_WIRE.encode("ascii"):
+    if compiled.split(b"\n",4)[3] in (TIMING_PANEL_WIRE.encode("ascii"),TIMING_TRAJECTORY_WIRE.encode("ascii")):
         check_timing_panel_output(raw,receipt,args.action=="run")
     return router.KIT.canonical({"schema":"simumonde-fictional-experiment-json-result-v1","action":args.action,
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})

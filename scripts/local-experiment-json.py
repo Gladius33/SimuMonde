@@ -514,7 +514,7 @@ def inspect_args(args):
     require((args.action=="run-batch")== (batch_pin is not None)
             and (batch_pin is None or DIGEST.fullmatch(batch_pin)),
             "run-batch requires an exact reviewed preflight SHA-256")
-    require(workers is None or (type(workers) is int and workers in (2,4) and args.action=="run"),
+    require(workers is None or (type(workers) is int and workers in (2,3,4) and args.action=="run"),
             "panel workers require explicit run")
     if args.action in ("describe","describe-schemas"):
         require(not any(chosen) and all(has_kit) and args.document is None and args.document_sha256 is None,
@@ -548,9 +548,11 @@ def read_authored(args):
 def document(args):
     raw=read_authored(args)
     compiled=compile_request(raw)
-    if getattr(args,"panel_workers",None) is not None:
+    workers=getattr(args,"panel_workers",None)
+    if workers is not None:
+        wire=TIMING_TRAJECTORY_WIRE if workers==3 else PANEL_WIRE
         require(compiled.split(b"\n",4)[1:4]==
-                [b"engine\tpulse-4.4.0",b"",PANEL_WIRE.encode("ascii")],
+                [b"engine\tpulse-4.4.0",b"",wire.encode("ascii")],
                 "panel workers require a fictional Pulse panel")
     return raw,compiled
 
@@ -721,7 +723,7 @@ def dispatch(args,raw,compiled):
         workers=getattr(args,"panel_workers",None)
         inner=SimpleNamespace(kit=args.kit,kit_sha256=args.kit_sha256,expect_revision=args.expect_revision,
             request=request,execute=args.action=="run",panel_two_workers=workers==2,
-            panel_four_workers=workers==4,**{key:getattr(args,key) for key in OPERATORS})
+            panel_four_workers=workers==4,timing_three_workers=workers==3,**{key:getattr(args,key) for key in OPERATORS})
         receipt=router.run(inner)
     engine=compiled.split(b"\n",2)[1].split(b"\t",1)[1].decode("ascii")
     require(receipt["selected_engine"]==engine and receipt["request_sha256"]==digest(compiled)
@@ -992,8 +994,8 @@ def main():
                                          "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
-    parser.add_argument("--panel-workers",type=int,choices=(2,4),
-                        help="opt in to isolated workers for an explicitly run fictional Pulse panel")
+    parser.add_argument("--panel-workers",type=int,choices=(2,3,4),
+                        help="two/four isolated exercise workers, or three fictional timing trajectory workers")
     parser.add_argument("--document-sha256")
     parser.add_argument("--expect-batch-plan-sha256")
     for key in ("batch-plan","batch-receipt","batch-repeat"):

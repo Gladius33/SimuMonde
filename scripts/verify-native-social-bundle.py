@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 ARCHIVED_TESTS = frozenset((
     'test_archived_closed_road_home_detour_reopens_with_exact_rest_energy',
     'test_archived_home_admission_renews_and_reopens_with_exact_rest',
+    'test_archived_paused_base_queue_resumes_at_saved_fractional_rate',
     'test_archived_nightfall_returns_to_own_home_across_reopened_native_checkpoints',
     'test_archived_routed_night_return_keeps_waypoints_and_rest_state',
     'test_both_households_resume_their_own_archived_journeys_from_one_checkpoint',
@@ -233,7 +234,8 @@ def verify(args, root):
         validate_archived_suite(suite)
         receipt.update(pinned_archive_tests=len(ARCHIVED_TESTS), extracted_legacy_review=True,
                        review_members_verified=len(expected), full_world_import=False,
-                       verified_closed_road_home=True, verified_base_home_admission=True)
+                       verified_closed_road_home=True, verified_base_home_admission=True,
+                       verified_base_paused_saved_rate=True)
     return receipt
 
 

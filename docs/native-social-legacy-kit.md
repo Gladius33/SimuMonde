@@ -98,3 +98,25 @@ valid files. A valid stage is not publication authority, even when the
 published path is missing. Neither command promotes or removes a stage;
 neither proves durability after power loss. Keep the directory private and
 quiescent while examining it or copying a checkpoint.
+
+### Resuming a paused Base household
+
+An archived pause or non-default rate still requires its own explicit
+approval (`--preserve-saved-pause`, `--preserve-saved-playback-rate`),
+alongside `--allow-base-home-admission`. The review and the independent
+readback check use the Base-specific readers. `base-fork-advance` refuses
+to advance a paused source, even with an explicit rate.
+
+~~~sh
+bin/simumonde-social base-pause-state PUBLISHED
+bin/simumonde-social base-playback PUBLISHED
+bin/simumonde-social base-fork-resume PUBLISHED UNUSED_RESUMED
+bin/simumonde-social base-fork-advance UNUSED_RESUMED UNUSED_NEXT 1 saved
+~~~
+
+Resume publishes an unpaused copy without consuming a step, modifying the
+published input or promoting a staged file. The pinned archived check
+covers a real Base home wait reopened at 2.75×, with subsequent renewal
+and admission, in the same native household file. It does not cover
+other layouts, arbitrary rates in every historical subsystem, or full
+World continuation.

@@ -84,6 +84,32 @@ impl MobilityWorld {
         independent_world(without_receipts(&record)?)
     }
 
+    /// Open on the explicitly selected historical Base geometry. The
+    /// checkpoint's configured buildings must match the canonical layout;
+    /// arbitrary rectangles and ordinary zero-building files are refused.
+    pub fn open_base_household_visit_file(path: &Path) -> Result<Self, HouseholdVisitFileError> {
+        use crate::mobility::geography::HistoricalLayout;
+        let layout = HistoricalLayout::Base;
+        let places = layout
+            .places()
+            .iter()
+            .filter(|p| p.default_capacity.is_some())
+            .count();
+        let record = command_checkpoint::load_published(path)?;
+        let checkpoint = decode_with_population(
+            without_receipts(&record)?,
+            places,
+            PopulationBound::Independent,
+        )?;
+        let mut world = layout
+            .create_world(checkpoint.visits.len(), 1)
+            .map_err(HouseholdVisitFileError::World)?;
+        world
+            .restore_household_visit_checkpoint(&checkpoint)
+            .map_err(HouseholdVisitFileError::Visit)?;
+        Ok(world)
+    }
+
     /// Re-encode an explicitly supplied old native V1 envelope as a freshly
     /// validated current independent household checkpoint. The old format
     /// has no checksum. This does not read a World JSON or make the legacy

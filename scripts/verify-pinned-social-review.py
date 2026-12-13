@@ -34,7 +34,7 @@ def verify(args):
     } and all(pinned(report[key]) for key in DIGESTS) and wire(report) == raw)
     require(report["schema"] in (SOCIAL["PROFILE"], SOCIAL["DIRECT_PROFILE"], SOCIAL["HOME_PROFILE"],
                                   SOCIAL["REST_PROFILE"], SOCIAL["MIXED_PROFILE"], SOCIAL["ROUTED_PROFILE"],
-                                  SOCIAL["ROUTED_HOME_PROFILE"], SOCIAL["CLOSED_HOME_PROFILE"])
+                                  SOCIAL["ROUTED_HOME_PROFILE"], SOCIAL["CLOSED_HOME_PROFILE"], SOCIAL["BASE_HOME_PROFILE"])
             and report["household_projection_only"] is True and report["full_world_import"] is False
             and hmac.compare_digest(report["native_sha256"], args.native_sha256))
     SOCIAL["integer"](report["bytes"], 1, MAX_MEMBER)
@@ -54,7 +54,8 @@ def verify(args):
             SOCIAL["verify_saved_rate"](run, candidate, report["playback_rate_f64_be"])
         if selected_pause:
             SOCIAL["verify_saved_pause"](run, candidate, report["saved_paused"])
-        status = SOCIAL["status"](run("status", candidate), report["residents"])
+        read_command = "base-status" if report["schema"] == SOCIAL["BASE_HOME_PROFILE"] else "status"
+        status = SOCIAL["status"](run(read_command, candidate), report["residents"])
         require(hmac.compare_digest(sha(status), report["status_sha256"]))
         require(candidate.read_bytes() == raw_member)
     require(read(args.checkpoint, "published household member", limit=MAX_MEMBER)

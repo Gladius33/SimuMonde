@@ -147,3 +147,23 @@ Deux vues au même tick peuvent être lues séparément par `render-frame`.
 Utiliser `east` pour la géométrie Est. Une trame est une lecture du moteur,
 jamais une sauvegarde, une preuve de provenance ou une équivalence avec
 le navigateur historique. Aucune interface n’est fournie.
+
+### Admission at a full building, then departure
+
+The pinned archive suite runs original occupancy cases 158, 160 and 174.
+Case 158 also runs against the Rust occupancy object with the original
+two-resident, one-place geometry. For case 160 the same scheduled Rust
+navigation owner controls both a moving resident and the occupancy constraint
+at two actual v3 venues (market geometry and clinic geometry, without any
+business or clinical rule). Initially it refuses the arrival and retains a
+request. The existing occupant exits and the waiting resident enters on a
+later tick. The two worlds agree on time, tick, exact binary32 positions,
+physical loads, capacities and queue lengths over six cuts each, reopening
+the native owner for every command. This is native movement plus admission,
+not two independent checkpoints informally compared.
+
+The same gate refuses the five original malformed queue shapes from case
+174, including an unknown venue and a duplicate empty queue row. It refuses
+both fresh and occupied output paths; historical input bytes and the
+existing checkpoint are untouched. These are three historical case
+verifications, not numbered feature additions or full World equivalence.

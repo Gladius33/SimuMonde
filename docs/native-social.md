@@ -449,3 +449,17 @@ engine can move the deadline as energy recovers. The reduced social
 owner does not model that rule, and the differential test records this
 difference explicitly. There is no claim of subsequent Rest scheduling
 parity or full World recovery.
+
+For the **abstract rest meter**, the separate
+`--allow-direct-home-rest-energy` profile enters a distinct native V3
+checkpoint shape. It saves each exact f32 energy remainder with the
+integer meter, while prior native formats and the home-only profile
+still reopen without an energy section. Read it with
+`simumonde-social rest-energy FILE`. The two archived directions now
+also reproduce the post-arrival decision deadline: settling at exactly
+90 does not defer a decision; settling above 90 sets it to the current
+simulated time plus 400 seconds. East and north checks exercise both a
+fully recovered resident and a resident that crosses 90 after the next
+step, with the same bits and bytes after process restarts. This is a
+gameplay meter, not a medical model, and does not add the historical
+full-day work/service/needs scheduler.

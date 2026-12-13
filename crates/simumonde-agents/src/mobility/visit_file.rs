@@ -184,10 +184,7 @@ pub(in crate::mobility) fn encode(
     match (checkpoint.version, rest) {
         (HOUSEHOLD_VISIT_CHECKPOINT_VERSION, None) => (),
         (REST_ENERGY_VERSION, Some(meters))
-            if meters.len() == visits && meters.iter().all(|meter| meter.valid()) =>
-        {
-            ()
-        }
+            if meters.len() == visits && meters.iter().all(|meter| meter.valid()) => {}
         _ => return Err(HouseholdVisitFileError::Format),
     }
     expected_size(HEADER_BYTES, 0, bonds, visits, rest.is_some())?;

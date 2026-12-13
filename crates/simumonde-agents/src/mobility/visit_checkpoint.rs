@@ -120,10 +120,7 @@ impl MobilityWorld {
             (Some(meters), REST_ENERGY_VERSION)
                 if !cfg!(feature = "physiology")
                     && meters.len() == self.mobility().population().count()
-                    && meters.iter().all(|meter| meter.valid()) =>
-            {
-                ()
-            }
+                    && meters.iter().all(|meter| meter.valid()) => {}
             _ => return Err(Version),
         }
         if !checkpoint.captured_time.is_finite()

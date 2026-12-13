@@ -1709,6 +1709,54 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual((historical.read_bytes(), historical.stat().st_mtime_ns), frozen)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_174_bad_admission_queue_refuses_publication_atomically(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(4);
+                const saved = world.serialize(), sample = JSON.stringify(saved);
+                assert.deepEqual(World.deserialize(saved).serialize(), saved);
+                await writeFile('good.json', sample, {flag:'wx'});
+                const variants = [[['unknown',[]]],[['market',[[4,0]]]],
+                    [['market',[[1,0],[1,1]]]],[['market',[[1,world.time+1]]]],
+                    [['market',[]],['market',[]]]];
+                for (const [i, admissionWaiting] of variants.entries()) {
+                    const presented = {...saved, admissionWaiting};
+                    assert.throws(()=>World.deserialize(presented), /File admission/);
+                    await writeFile('bad-'+i+'.json', JSON.stringify(presented), {flag:'wx'});
+                }
+                process.stdout.write(String(variants.length));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr, made.stdout), (0, b"", b"5"))
+            reference = invoke(NODE, "--test", "--test-reporter=tap", "--test-name-pattern",
+                "^(full building rejects entry but allows exit and subsequent entry"
+                "|world movement refuses entry into saturated building|malformed admission queues fail restoration)$",
+                "tests/occupancy.test.mjs", cwd=ref)
+            self.assertEqual((reference.returncode, reference.stderr), (0, b""))
+            self.assertIn(b"# pass 3\n", reference.stdout)
+            existing, unused = folder / "existing.bin", folder / "absent.bin"
+            accepted = self.published(ref / "good.json", existing)
+            self.assertEqual((accepted.returncode, accepted.stderr), (0, b""))
+            before = existing.read_bytes(), existing.stat().st_mtime_ns
+            for i in range(5):
+                source = ref / f"bad-{i}.json"
+                initial = source.read_bytes(), source.stat().st_mtime_ns
+                for candidate in (existing, unused):
+                    rejected = project(source, "--publish", candidate, "--native-bin", self.binary(),
+                                       "--native-sha256", pin(Path(self.binary())))
+                    self.assertNotEqual(rejected.returncode, 0)
+                    self.assertFalse(rejected.stdout)
+                    self.assertEqual((existing.read_bytes(), existing.stat().st_mtime_ns), before)
+                    self.assertFalse(unused.exists())
+                    self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), initial)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_case_159_rebuilds_every_building_load_without_checkpoint_write(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

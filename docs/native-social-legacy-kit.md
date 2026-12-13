@@ -120,3 +120,18 @@ covers a real Base home wait reopened at 2.75×, with subsequent renewal
 and admission, in the same native household file. It does not cover
 other layouts, arbitrary rates in every historical subsystem, or full
 World continuation.
+
+If a Base fork acknowledgement was lost, verify only the known published
+destination, with the same input, ticks, rate and optional resident
+selection as the original request:
+
+~~~sh
+bin/simumonde-social base-verify-fork-advance ORIGINAL PUBLISHED 1 saved
+~~~
+
+This computes the expected continuation in memory and compares the entire
+published envelope. It refuses a staging name, a missing path and a valid
+but different fork. It produces no new file, performs no persistent
+replay and cannot prove provenance or persistence after loss of power.
+Use it only with the known committed source and destination on a
+quiescent local filesystem.

@@ -205,6 +205,14 @@ pub(super) fn valid_receipts(
                 };
                 Some(tick)
             }
+            super::capacity_command::CAPACITY_PAIR_COMMAND => {
+                let Some(tick) =
+                    super::capacity_command::verified_pair_tick(args, response, place_count)
+                else {
+                    return false;
+                };
+                Some(tick)
+            }
             super::destination_command::DESTINATION_COMMAND if zero_suffix(20) => {
                 let Ok(reply) = super::destination_command::read(response) else {
                     return false;

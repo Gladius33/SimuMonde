@@ -46,6 +46,35 @@ compilateur. Le mode journal utilise Node.js 24 et le décodeur inclus.
 Une destination déjà occupée, un mod inconnu ou une preuve modifiée
 ne peuvent pas publier un checkpoint.
 
+### Reprendre une coupe v2 revue avec route fermée et file d’admission
+
+Seulement pour une source nue de Base contenant du mouvement explicite,
+une fermeture connue, une capacité active dérogatoire et une file d’entrée
+non vide. Préparer d’abord le plan, dans un répertoire privé :
+
+~~~sh
+python3 scripts/migrate-pinned-legacy-navigation.py frozen-v2.json \
+  --known-layout v0.4.126-base --early-v2-reader-road-admission-cut \
+  --source-sha256 TRUSTED_SOURCE_SHA256 --preflight-exact-source \
+  --native-bin bin/simumonde-historical-navigation \
+  --native-sha256 TRUSTED_NATIVE_SHA256 > plan-v2.json
+~~~
+
+Relire le plan. Après validation, relancer avec les mêmes arguments en
+remplaçant `--preflight-exact-source` par `--publish navigation-v2.bin
+--expect-source-plan-sha256 REVIEWED_PLAN_SHA256`, sans la redirection.
+Utiliser l’empreinte des octets exacts du plan relu, pas un JSON reformatté.
+Pour contrôler une publication déjà reçue, remplacer `--publish` par
+`--verify-existing` avec la même empreinte. Cette vérification ne rejoue
+aucun pas. Une modification même purement textuelle de la source impose
+une nouvelle revue. Les profils v2 plus étroits refusent cette coupe.
+
+Le test du kit installé utilise une source v2 synthétique et une coupe v3
+équivalente, en environnement vide de Node et du dépôt sur le PATH.
+Les deux résultats concordent à l’installation puis après le premier pas.
+Ce test de livraison complète la comparaison séparée avec le lecteur
+historique épinglé. Il ne valide ni un ancien producteur v2 ni tout le World.
+
 Le kit concerne une seule architecture Linux et exige Python.
 Contrôler la compatibilité effective sur son hôte ; l'empreinte
 ne prouve ni l'ABI du compilateur ni la provenance. Les fichiers

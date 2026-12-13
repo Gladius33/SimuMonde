@@ -1,6 +1,6 @@
 # Optional standalone household review kit (Linux)
 
-This kit contains the standalone social binary and four Python review tools.
+This kit contains the standalone social binary and five Python review tools.
 It accepts a **bare, frozen v3 World JSON** in one of two bounded household
 profiles. It is not a full World importer and ships neither an original
 archive nor any user save. Do not copy browser stores or promote a backend
@@ -37,8 +37,19 @@ Neither tool attests that the historical source is original or current.
 
 If publication exits 3, a final filename may exist without confirmed
 directory synchronization. Do not remove it or replay the conversion
-automatically; compare its SHA-256 to `checkpoint_sha256` in the review
-before any further action. Stationary residents and opt-in direct travel to
-the saved partner home are supported only within the reviewed off-duty
-profile. The original game's global scheduler, services, economy, rendered
-client and registered historical journal are outside the kit.
+automatically. Use the same reviewed plan and its pin to check the file:
+
+```sh
+python3 -B review/verify-pinned-social-review.py NEW_FILE \
+  --review social-review.json --review-sha256 "$REVIEW_SHA" \
+  --native-bin bin/simumonde-social --native-sha256 "$NATIVE_SHA"
+```
+
+This checks the file and reopens its exact bytes with the pinned native
+binary. It will work without the original source present, does not advance
+the simulation, and does not change the review or checkpoint. A verified
+readback confirms the visible bytes, not durability across a power loss.
+Stationary residents and opt-in direct travel to the saved partner home
+are supported only within the reviewed off-duty profile. The original
+game's scheduler, services, economy, rendered client and historical
+journal are outside the kit.

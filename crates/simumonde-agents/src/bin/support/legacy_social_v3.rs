@@ -34,14 +34,20 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     let input = std::str::from_utf8(&raw).map_err(|_| INVALID)?;
     let mut lines = input.lines();
     let first = lines.next().ok_or(INVALID)?;
-    let (schema, saved_rate) = if let Some(raw) = first.strip_prefix("SM-SOCIAL-PLAYBACK-V1\t") {
-        let rate = exact_range(raw, 0.25, 8.0)?;
-        if rate == 8.0 {
-            return Err(INVALID.into());
-        }
-        (lines.next().ok_or(INVALID)?, Some(rate))
+    let (first_schema, saved_rate) =
+        if let Some(raw) = first.strip_prefix("SM-SOCIAL-PLAYBACK-V1\t") {
+            let rate = exact_range(raw, 0.25, 8.0)?;
+            if rate == 8.0 {
+                return Err(INVALID.into());
+            }
+            (lines.next().ok_or(INVALID)?, Some(rate))
+        } else {
+            (first, None)
+        };
+    let (schema, paused) = if first_schema == "SM-SOCIAL-PAUSED-V1" {
+        (lines.next().ok_or(INVALID)?, true)
     } else {
-        (first, None)
+        (first_schema, false)
     };
     let trip = match Some(schema) {
         Some("SM-SOCIAL-SEED-V03") => Trip::Stationary,
@@ -80,6 +86,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     saved.captured_tick = tick;
     saved.captured_time = time;
     saved.navigation.tick = tick;
+    saved.navigation.paused = paused;
     saved.navigation.time = time;
     saved.navigation.observer = observer;
     saved.decision_rng = seed;

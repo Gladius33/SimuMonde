@@ -71,7 +71,7 @@ def historic_v3_bonds(save, count):
 
 
 def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=False, allow_mixed=False,
-            preserve_rate=False):
+            preserve_rate=False, preserve_pause=False):
     require(not (allow_direct and (allow_home or allow_rest_energy))
             and not (allow_mixed and (allow_direct or allow_home or allow_rest_energy)))
     allow_direct = allow_direct or allow_mixed
@@ -84,7 +84,7 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     READER["known_world_shape"](save, 3)
     READER["require_native_seed_receipt_handoff"](save)
     require(not READER["neutral_projection_blockers"](save))
-    require(save.get("paused") is False)
+    require(type(save.get("paused")) is bool and preserve_pause == save["paused"])
     historical_rate = number(save["speed"], 0.25, 8)
     require(preserve_rate == (historical_rate != 8))
     require(save.get("weather") in ("clair", "nuageux", "pluie"))
@@ -99,6 +99,8 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     schema = (MIXED_SCHEMA if allow_mixed else REST_SCHEMA if allow_rest_energy
               else HOME_SCHEMA if allow_home else DIRECT_SCHEMA if allow_direct else SCHEMA)
     rows = [("SM-SOCIAL-PLAYBACK-V1", historical_rate)] if preserve_rate else []
+    if preserve_pause:
+        rows.append(("SM-SOCIAL-PAUSED-V1",))
     rows.extend(((schema,), (seed, tick, now, *observer, save["weather"], count)))
     rows.extend(("bond", i, bond) for i, bond in enumerate(historic_v3_bonds(save, count)))
     a = save["arrays"]
@@ -154,18 +156,23 @@ PROJECTION_REFUSALS = (ValueError, KeyError, TypeError, RecursionError, struct.e
 def select_household_projection(source):
     """Select a supported shape from exact source bytes, without running Rust."""
     try:
-        rate = number(READER["parse_save"](source)["speed"], 0.25, 8)
+        saved = READER["parse_save"](source)
+        rate = number(saved["speed"], 0.25, 8)
+        require(type(saved.get("paused")) is bool)
     except PROJECTION_REFUSALS:
         return None
     preserve_rate = rate != 8
+    preserve_pause = saved["paused"]
     for profile, options in ((PROFILE, {}), (DIRECT_PROFILE, {"allow_direct": True}),
                              (REST_PROFILE, {"allow_rest_energy": True}), (HOME_PROFILE, {"allow_home": True}),
                              (MIXED_PROFILE, {"allow_mixed": True})):
         try:
-            projection, residents = project(source, preserve_rate=preserve_rate, **options)
+            projection, residents = project(source, preserve_rate=preserve_rate,
+                                            preserve_pause=preserve_pause, **options)
         except PROJECTION_REFUSALS:
             continue
-        return profile, sha(projection), residents, struct.pack(">d", rate).hex() if preserve_rate else None
+        return (profile, sha(projection), residents,
+                struct.pack(">d", rate).hex() if preserve_rate else None, preserve_pause)
     return None
 
 
@@ -182,6 +189,12 @@ def verify_saved_rate(run, candidate, bits):
     seen = run("playback", candidate)
     require(seen.returncode == 0 and not seen.stderr
             and seen.stdout == f"rate_f64_be\t{bits}\n".encode("ascii"))
+
+
+def verify_saved_pause(run, candidate, paused):
+    require(paused is True)
+    result = run("pause-state", candidate)
+    require(result.returncode == 0 and not result.stderr and result.stdout == b"paused\t1\n")
 
 
 def requested_profile(args):
@@ -201,7 +214,8 @@ def prepare(args):
                                          allow_home=args.allow_direct_home_return,
                                          allow_rest_energy=args.allow_direct_home_rest_energy,
                                          allow_mixed=args.allow_mixed_household_journeys,
-                                         preserve_rate=args.preserve_saved_playback_rate)
+                                         preserve_rate=args.preserve_saved_playback_rate,
+                                         preserve_pause=args.preserve_saved_pause)
     rate_evidence = {}
     if args.preserve_saved_playback_rate:
         rate_evidence["playback_rate_f64_be"] = struct.pack(">d", READER["parse_save"](source)["speed"]).hex()
@@ -212,6 +226,8 @@ def prepare(args):
         body, identity = READER["regular_input"](candidate, "bounded household", limit=65536)
         if rate_evidence:
             verify_saved_rate(run, candidate, rate_evidence["playback_rate_f64_be"])
+        if args.preserve_saved_pause:
+            verify_saved_pause(run, candidate, True)
         require(status(run("status", candidate), resident_count) == first
                 and READER["regular_input"](candidate, "bounded household", limit=65536)
                 == (body, identity))
@@ -222,6 +238,7 @@ def prepare(args):
         "status_sha256": sha(first), "bytes": len(body), "residents": resident_count,
         "household_projection_only": True, "full_world_import": False,
         **rate_evidence,
+        **({"saved_paused": True} if args.preserve_saved_pause else {}),
     }), body
 
 
@@ -242,6 +259,8 @@ def main():
                               help="restore both supported direct journey types in the same cut")
     parser.add_argument("--preserve-saved-playback-rate", action="store_true",
                         help="preserve an explicit non-default saved rate instead of substituting 8x")
+    parser.add_argument("--preserve-saved-pause", action="store_true",
+                        help="restore an already paused cut without advancing it")
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--expect-review-sha256")
     args = parser.parse_args()

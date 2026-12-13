@@ -18,6 +18,7 @@ enum Trip {
     Partner,
     RoutedPartner,
     RoutedHomeEnergy,
+    ClosedRoadHomeEnergy,
     Home,
     HomeEnergy,
     MixedEnergy,
@@ -56,6 +57,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         Some("SM-SOCIAL-SEED-V03-DIRECT") => Trip::Partner,
         Some("SM-SOCIAL-SEED-V03-ROUTED-PARTNER") => Trip::RoutedPartner,
         Some("SM-SOCIAL-SEED-V03-ROUTED-HOME-ENERGY") => Trip::RoutedHomeEnergy,
+        Some("SM-SOCIAL-SEED-V03-CLOSED-ROAD-HOME-ENERGY") => Trip::ClosedRoadHomeEnergy,
         Some("SM-SOCIAL-SEED-V03-HOME") => Trip::Home,
         Some("SM-SOCIAL-SEED-V03-HOME-ENERGY") => Trip::HomeEnergy,
         Some("SM-SOCIAL-SEED-V03-MIXED-ENERGY") => Trip::MixedEnergy,
@@ -64,16 +66,23 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     let direct = trip != Trip::Stationary;
     let home = matches!(
         trip,
-        Trip::Home | Trip::HomeEnergy | Trip::MixedEnergy | Trip::RoutedHomeEnergy
+        Trip::Home
+            | Trip::HomeEnergy
+            | Trip::MixedEnergy
+            | Trip::RoutedHomeEnergy
+            | Trip::ClosedRoadHomeEnergy
     );
     let partner = matches!(
         trip,
         Trip::Partner | Trip::RoutedPartner | Trip::MixedEnergy
     );
-    let routed = matches!(trip, Trip::RoutedPartner | Trip::RoutedHomeEnergy);
+    let routed = matches!(
+        trip,
+        Trip::RoutedPartner | Trip::RoutedHomeEnergy | Trip::ClosedRoadHomeEnergy
+    );
     let mut rest = matches!(
         trip,
-        Trip::HomeEnergy | Trip::MixedEnergy | Trip::RoutedHomeEnergy
+        Trip::HomeEnergy | Trip::MixedEnergy | Trip::RoutedHomeEnergy | Trip::ClosedRoadHomeEnergy
     )
     .then(Vec::new);
     use super::legacy_social_seed::fields;
@@ -106,6 +115,35 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     saved.navigation.observer = observer;
     saved.decision_rng = seed;
     saved.weather = weather;
+    let mut road = RoadNetwork::default();
+    if trip == Trip::ClosedRoadHomeEnergy {
+        let [tag, count] = fields(lines.next())?;
+        let n: usize = count
+            .parse()
+            .ok()
+            .filter(|n| (1..=ROAD_EDGES.len()).contains(n))
+            .ok_or(INVALID)?;
+        if tag != "closed-roads" {
+            return Err(INVALID.into());
+        }
+        let mut previous = None;
+        for _ in 0..n {
+            let [tag, a, b] = fields(lines.next())?;
+            let edge = (
+                a.parse::<u8>().map_err(|_| INVALID)?,
+                b.parse::<u8>().map_err(|_| INVALID)?,
+            );
+            if tag != "closed"
+                || previous.is_some_and(|last| last >= edge)
+                || !ROAD_EDGES.contains(&edge)
+            {
+                return Err(INVALID.into());
+            }
+            road.set_closed(edge.0, edge.1, true).map_err(|_| INVALID)?;
+            previous = Some(edge);
+        }
+        saved.navigation.infrastructure.0 = road.closure_checkpoint();
+    }
     for (index, bond) in saved.household_bonds.iter_mut().enumerate() {
         let [kind, slot, trust] = fields(lines.next())?;
         if kind != "bond" || slot.parse::<usize>().ok() != Some(index) {
@@ -237,6 +275,20 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             }
             motion.route_count = count;
             motion.route_cursor = cursor;
+            if trip == Trip::ClosedRoadHomeEnergy && motion.moving {
+                let pending = &motion.route_nodes[usize::from(cursor)..usize::from(count)];
+                let mut from = motion.position.map(f64::from);
+                for to in pending
+                    .iter()
+                    .map(|n| ROAD_NODES[usize::from(*n)])
+                    .chain(std::iter::once(motion.goal.map(f64::from)))
+                {
+                    if road.blocked_leg(from, to) {
+                        return Err(INVALID.into());
+                    }
+                    from = to;
+                }
+            }
         }
         visit.home = [exact_float(hx, 0.0, 2400.0)?, exact_float(hy, 0.0, 1600.0)?];
         visit.next_decision = exact_range(deadline, 0.0, MAX_TICK as f64)?;

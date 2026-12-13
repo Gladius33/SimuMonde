@@ -16,6 +16,11 @@ MAX_INTEGRATIONS = 2000
 MAX_COMPANIONS = 32
 MAX_LOT_COMMITS = 64
 SCOPES = ("socle", *(f"p{i:02}" for i in range(1, 10)), "audit", "unclassified")
+LOT_KINDS = ("functional", "verification", "unclassified")
+MAX_REVIEW_PINS = 128
+GITHUB_INTEGRATION = re.compile(
+    r"Merge pull request #([1-9][0-9]{0,8}) from [A-Za-z0-9_.-]+/oscar/[a-z0-9-]+"
+)
 DECLARED_LOT = re.compile(
     r"Merge pull request #([1-9][0-9]{0,8}) from [A-Za-z0-9_.-]+/oscar/"
     r"(socle|p0[1-9]|audit)-([1-9][0-9]{0,8})-([1-9][0-9]{0,8})(?:-[a-z0-9-]+)?"
@@ -65,6 +70,27 @@ def companion_pins(repo, raw):
         if integration == commit:
             raise AuditError("companion cannot be its own integration")
         result.add((integration, commit))
+    return result
+
+
+def review_pins(repo, raw):
+    if len(raw) > MAX_REVIEW_PINS:
+        raise AuditError("too many reviewed lot pins")
+    result = {}
+    for entry in raw:
+        values = entry.split(":")
+        if len(values) != 6:
+            raise AuditError("reviewed pin requires INTEGRATION:PR:FIRST:LAST:MODULE:KIND")
+        commit, pr, first, last, module, kind = values
+        commit = revision(repo, commit)
+        if commit in result:
+            raise AuditError("duplicate reviewed integration pin")
+        if (any(re.fullmatch(r"[1-9][0-9]{0,8}", value) is None for value in (pr, first, last))
+                or module not in SCOPES[:-1] or kind not in LOT_KINDS[:-1]):
+            raise AuditError("invalid reviewed lot pin")
+        if int(last) != int(first) + 2:
+            raise AuditError("reviewed lot pin must cover exactly three iterations")
+        result[commit] = int(pr), int(first), int(last), module, kind
     return result
 
 
@@ -128,7 +154,8 @@ def plan_summary(repo, head, register):
     }
 
 
-def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False, with_plan=False):
+def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False, with_plan=False,
+          reviewed_lots=()):
     base, head = revision(repo, base), revision(repo, head)
     if base_iteration <= 0 or base_iteration > 999999999:
         raise AuditError("base iteration outside supported bounds")
@@ -136,7 +163,9 @@ def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False,
                 "-n", str(MAX_INTEGRATIONS + 1), base + ".." + head).splitlines()
     if len(first) > MAX_INTEGRATIONS:
         raise AuditError("integration window too long")
-    with_scopes = with_scopes or with_plan
+    with_scopes = with_scopes or with_plan or bool(reviewed_lots)
+    reviews = review_pins(repo, reviewed_lots)
+    kinds = dict.fromkeys(LOT_KINDS, 0)
     unused = companion_pins(repo, companions)
     previous, expected, lots = base, base_iteration + 1, []
     scopes = dict.fromkeys(SCOPES, 0)
@@ -179,14 +208,30 @@ def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False,
             lot["excluded_companions"] = excluded
         if with_scopes:
             scope, pull_request = lot_scope(subject, expected, expected + 2)
+            kind = "unclassified"
+            evidence = reviews.pop(commit, None)
+            if evidence is not None:
+                pr, first_number, last_number, module, kind = evidence
+                merge_subject = GITHUB_INTEGRATION.fullmatch(subject)
+                if (merge_subject is None or int(merge_subject[1]) != pr
+                        or (first_number, last_number) != (expected, expected + 2)):
+                    raise AuditError("reviewed pin does not match the exact PR and numbered range")
+                if scope != "unclassified" and module != scope:
+                    raise AuditError("reviewed module conflicts with the declared merge scope")
+                scope, pull_request = module, pr
             lot.update(scope=scope, pull_request=pull_request)
             scopes[scope] += 3
+            if reviewed_lots:
+                lot["reviewed_kind"] = kind
+                kinds[kind] += 3
         lots.append(lot)
         expected += 3
     if previous != head:
         raise AuditError("audited path does not reach the requested head")
     if unused:
         raise AuditError("companion pin not used in a numbered integration")
+    if reviews:
+        raise AuditError("reviewed pin not used in a numbered integration")
     register = json.loads(git(repo, "show", head + ":ETAT_ITERATION.json"))
     static = register.get("iteration") if isinstance(register, dict) else None
     if type(static) is not int or static <= 0 or static > expected - 1:
@@ -201,6 +246,9 @@ def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False,
             module_attribution="declared-merge-branch-range-not-qualification",
             numbered_iterations_by_module=scopes,
         )
+    if reviewed_lots:
+        result["module_attribution"] = "declared-merge-branch-or-explicit-reviewed-pin-not-qualification"
+        result["numbered_iterations_by_reviewed_kind"] = kinds
     if with_plan:
         result["qualification_plan"] = plan_summary(repo, head, register)
     return result
@@ -214,6 +262,9 @@ def main():
     parser.add_argument("--head", required=True)
     parser.add_argument("--companion", action="append", default=[], metavar="INTEGRATION:COMMIT",
                         help="exclude one explicitly pinned unnumbered commit from a numbered lot")
+    parser.add_argument("--reviewed-lot", action="append", default=[],
+                        metavar="INTEGRATION:PR:FIRST:LAST:MODULE:KIND",
+                        help="attribute one independently reviewed exact numbered merge")
     parser.add_argument("--with-scopes", action="store_true",
                         help="count audited intervals by declared module; unknown labels stay unclassified")
     parser.add_argument("--with-plan", action="store_true",
@@ -221,7 +272,8 @@ def main():
     args = parser.parse_args()
     try:
         answer = audit(args.repo, args.base, args.base_iteration, args.head, companions=args.companion,
-                       with_scopes=args.with_scopes, with_plan=args.with_plan)
+                       with_scopes=args.with_scopes, with_plan=args.with_plan,
+                       reviewed_lots=args.reviewed_lot)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Iteration audit refused: {error}\n")
     print(json.dumps(answer, sort_keys=True, separators=(",", ":"), allow_nan=False))

@@ -141,6 +141,61 @@ class MergedIterationAudit(unittest.TestCase):
         with self.assertRaisesRegex(audit.AuditError, "declared module range"):
             audit.audit(self.repo, self.base, 70, wrong, with_scopes=True)
 
+    def github_merge(self, branch, first, declared_branch, pr):
+        self.series(branch, range(first, first + 3))
+        self.git("checkout", "-q", "main")
+        subject = f"Merge pull request #{pr} from Project/oscar/{declared_branch}"
+        self.git("merge", "--no-ff", "-qm", subject, branch)
+        return self.git("rev-parse", "HEAD")
+
+    def test_exact_review_pins_separate_verified_and_functional_lots_without_guessing(self):
+        first = self.github_merge("one", 71, "iterations-71-73-neutral", 11)
+        second = self.github_merge("two", 74, "socle-74-76-review", 12)
+        third = self.github_merge("three", 77, "p01-77-79-synthetic", 13)
+        old = audit.audit(self.repo, self.base, 70, third, with_scopes=True)
+        self.assertEqual(old["numbered_iterations_by_module"]["unclassified"], 3)
+        self.assertNotIn("numbered_iterations_by_reviewed_kind", old)
+        new = audit.audit(self.repo, self.base, 70, third, reviewed_lots=(
+            f"{first}:11:71:73:socle:functional",
+            f"{second}:12:74:76:socle:verification",
+        ))
+        self.assertEqual(new["integrated_numbered_iterations"], 9)
+        self.assertEqual(new["numbered_iterations_by_module"]["socle"], 6)
+        self.assertEqual(new["numbered_iterations_by_module"]["p01"], 3)
+        self.assertEqual(new["numbered_iterations_by_reviewed_kind"], {
+            "functional": 3, "verification": 3, "unclassified": 3,
+        })
+        self.assertEqual([lot["pull_request"] for lot in new["lots"]], [11, 12, 13])
+        self.assertEqual([lot["reviewed_kind"] for lot in new["lots"]],
+                         ["functional", "verification", "unclassified"])
+
+    def test_review_pins_cannot_change_existing_scope_or_pin_the_wrong_merge(self):
+        first = self.github_merge("one", 71, "socle-71-73-reviewed", 11)
+        for pin, error in (
+            (f"{first}:12:71:73:socle:functional", "exact PR"),
+            (f"{first}:11:72:74:socle:functional", "numbered range"),
+            (f"{first}:11:71:73:p01:functional", "conflicts"),
+            (f"{self.base}:11:71:73:socle:functional", "not used"),
+            (f"{first}:11:71:75:socle:functional", "exactly three"),
+            (f"{first}:11:71:73:socle:unknown", "invalid reviewed lot"),
+        ):
+            with self.subTest(pin=pin), self.assertRaisesRegex(audit.AuditError, error):
+                audit.audit(self.repo, self.base, 70, first, reviewed_lots=(pin,))
+        pin = f"{first}:11:71:73:socle:functional"
+        with self.assertRaisesRegex(audit.AuditError, "duplicate"):
+            audit.audit(self.repo, self.base, 70, first, reviewed_lots=(pin, pin))
+
+    def test_mismatched_review_pin_keeps_cli_stdout_empty(self):
+        head = self.github_merge("lot", 71, "iterations-71-73-case", 11)
+        result = subprocess.run(
+            (sys.executable, "-B", str(SCRIPT), "--repo", str(self.repo), "--base",
+             self.base, "--base-iteration", "70", "--head", head,
+             "--reviewed-lot", f"{head}:10:71:73:socle:verification"),
+            capture_output=True, check=False,
+        )
+        self.assertEqual((result.returncode, result.stdout), (1, b""))
+        self.assertIn(b"reviewed pin", result.stderr)
+
     def test_exact_plan_criteria_are_reported_separately_and_malformed_sets_refused(self):
         plan = self.repo / "docs" / "SUIVI_ITERATIONS.tsv"
         plan.parent.mkdir()

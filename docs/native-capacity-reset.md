@@ -31,3 +31,29 @@ are refused without creating or replacing a file. This is not equivalence for
 historical employment consequences of closing a business, a claim of full
 World migration, or a new qualified V1 criterion. The private archive is not
 part of the source tree or installer.
+
+## Verification boundaries for archived cases 168–170
+
+* **168 remains partial.** The standalone owner proves the zero limit, entry
+  refusal, free exit, and preservation of existing occupants. The original
+  JavaScript constructor also directly rejects non-finite properties. The
+  Rust command and JSON projection have typed input boundaries, not that
+  JavaScript constructor surface.
+* **169:** Use a frozen archive cut with all three market occupants inside.
+  Fresh native processes see three occupants over a zero limit and an open
+  exit. A native reset restores 5700, keeps the three occupants and positions,
+  and removes the explicit override. The separate archive-derived walking
+  trace proves that existing occupants can leave while a resident outside
+  stays outside; the legacy no-override form imports the configured default.
+* **170:** Exercise the original invalid values and duplicate saved limits.
+  The native CLI rejects an omitted argument, negative or fractional limits,
+  non-finite or overflowing text and an unknown place on the existing file.
+  A string value where JSON requires a number and duplicated saved entries
+  are refused by the typed migration. A digit string at the CLI is an
+  argument encoding, not a string-valued JSON capacity. Every refusal
+  leaves the observed publication unchanged and an absent destination absent.
+
+The evidence is the pinned archived differential test named
+`HistoricalCapacityReset.test_explicit_reset_reopens_original_capacity_and_never_reapplies_the_old_receipt`.
+These are physical navigation and validation checks, not employment, market
+operations, authority over the full historical World, or V1 qualification.

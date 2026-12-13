@@ -95,3 +95,32 @@ fn historical_capacity_density_and_read_only_gate() {
     assert!(o.allows([0.0, 9.0], [30.0, 9.0]).unwrap());
     assert!(o.queue(0).unwrap().is_empty());
 }
+
+#[test]
+fn archived_case_158_saturated_building_allows_egress_then_entry() {
+    let r = Rectangle {
+        x: 10.0,
+        y: 10.0,
+        width: 10.0,
+        height: 10.0,
+    };
+    let mut occupancy = Occupancy::new(&[(r, 1)]).unwrap();
+    let mut grid = SpatialGrid::new(100.0, 100.0, 2, 4.0).unwrap();
+    let inside = [15.0, 15.0];
+    let outside = [5.0, 15.0];
+    let goal = [11.0, 15.0];
+    let x = [15.0, 5.0];
+    let y = [15.0, 15.0];
+    grid.rebuild(&x, &y).unwrap();
+    occupancy.rebuild(&grid, &x, &y).unwrap();
+    assert_eq!(occupancy.counts().collect::<Vec<_>>(), vec![1]);
+    assert!(!occupancy.allows(outside, goal).unwrap());
+    assert!(occupancy.allows(inside, [16.0, 15.0]).unwrap());
+    assert!(occupancy.allows(inside, outside).unwrap());
+    occupancy.moved(inside, outside).unwrap();
+    assert_eq!(occupancy.counts().collect::<Vec<_>>(), vec![0]);
+    assert!(occupancy.allows(outside, goal).unwrap());
+    occupancy.moved(outside, goal).unwrap();
+    assert_eq!(occupancy.counts().collect::<Vec<_>>(), vec![1]);
+    assert!(occupancy.queue(0).unwrap().is_empty());
+}

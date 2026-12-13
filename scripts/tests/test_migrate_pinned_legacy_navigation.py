@@ -1629,6 +1629,134 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertFalse(native.exists())
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_block_and_egress_share_one_authoritative_navigation_owner(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World,PLACES} from './src/core.mjs';
+                function observe(w, name) {
+                    const {occupants,capacity,overCapacity}=w.buildingOccupancy().find(v=>v.id===name);
+                    return [w.tickCount,w.time,[[w.x[0],w.y[0]],[w.x[1],w.y[1]]],
+                            occupants,capacity,overCapacity,
+                            w.serialize().admissionWaiting.find(v=>v[0]===name)?.[1].length??0];
+                }
+                const originals=[];
+                for (const name of ['market','clinic']) {
+                    const w=new World(2), p=PLACES.find(v=>v.id===name);
+                    const row=p.y+20;
+                    w.speed=8; w.playerX=p.x; w.playerY=row;
+                    w.jobs.fill(0); w.employer.fill(0); w.activity.fill(0);
+                    w.health.fill(100); w.energy.fill(100); w.hunger.fill(0);
+                    w.x.set([p.x-1,p.x+2]); w.y.set([row,row+20]);
+                    w.goalX.set([p.x+50,p.x+2]); w.goalY.set(w.y);
+                    w.lastUpdate.fill(w.time); w.nextDecision.fill(w.time+1000);
+                    w.routeCount.fill(0); w.routeCursor.fill(0); w.routeNodes.fill(0);
+                    w.state.set([1,0]);
+                    w.setBuildingCapacity(name,1);
+                    const input=JSON.stringify(w.serialize());
+                    await writeFile(name+'.json',input,{flag:'wx'});
+                    const world=World.deserialize(JSON.parse(input));
+                    const trace=[observe(world,name)];
+                    world.step(0.1); trace.push(observe(world,name));
+                    assert.equal(world.x[0],p.x-1);
+                    assert.equal(trace[1][6],1);
+                    world.goalX[1]=p.x-25;
+                    for(let i=0;i<4;i++){world.step(0.1);trace.push(observe(world,name));}
+                    assert.equal(trace[2][3],0);
+                    assert.equal(trace[2][6],1);
+                    assert.equal(trace[3][3],1);
+                    assert.equal(trace[3][6],0);
+                    originals.push({name,exit:[p.x-25,row+20],trace});
+                }
+                console.log(JSON.stringify(originals));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            for original in json.loads(made.stdout):
+                name, trace = original["name"], original["trace"]
+                historical, native = ref / (name + ".json"), folder / name
+                frozen = historical.read_bytes(), historical.stat().st_mtime_ns
+                installed = self.published(historical, native)
+                self.assertEqual((installed.returncode, installed.stderr), (0, b""))
+                def command(*args):
+                    result = invoke(self.binary(), *args)
+                    self.assertEqual((result.returncode, result.stderr), (0, b""), args)
+                    return result.stdout
+                for index, expected in enumerate(trace):
+                    if index == 2:
+                        edit = json.loads(command("set-destination", "base", native,
+                                                  name + "-egress-2131-witness", "2", *map(str, original["exit"]), "1"))
+                        self.assertEqual(edit["outcome"], "applied")
+                    if index:
+                        command("advance", native, f"{name}-frontier-{index}", "100")
+                    known = native.read_bytes()
+                    status = command("status", native).decode().splitlines()
+                    header = status[1].split("\t")
+                    positions = [[float(v) for v in x.split("\t")[2:4]]
+                                 for x in status if x.startswith("resident\t")]
+                    self.assertEqual((int(header[5]), float(header[4])), tuple(expected[:2]))
+                    def bits(rows):
+                        return [[struct.pack(">f", v) for v in pos] for pos in rows]
+                    self.assertEqual(bits(positions), bits(expected[2]))
+                    rows = command("admission-report", "base", native, "0").decode().splitlines()
+                    observed = next(x.split("\t")[2:6] for x in rows if x.startswith("place\t" + name + "\t"))
+                    self.assertEqual(list(map(int, observed)), expected[3:])
+                    self.assertEqual(native.read_bytes(), known)
+                self.assertEqual((historical.read_bytes(), historical.stat().st_mtime_ns), frozen)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_174_bad_admission_queue_refuses_publication_atomically(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(4);
+                const saved = world.serialize(), sample = JSON.stringify(saved);
+                assert.deepEqual(World.deserialize(saved).serialize(), saved);
+                await writeFile('good.json', sample, {flag:'wx'});
+                const variants = [[['unknown',[]]],[['market',[[4,0]]]],
+                    [['market',[[1,0],[1,1]]]],[['market',[[1,world.time+1]]]],
+                    [['market',[]],['market',[]]]];
+                for (const [i, admissionWaiting] of variants.entries()) {
+                    const presented = {...saved, admissionWaiting};
+                    assert.throws(()=>World.deserialize(presented), /File admission/);
+                    await writeFile('bad-'+i+'.json', JSON.stringify(presented), {flag:'wx'});
+                }
+                process.stdout.write(String(variants.length));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr, made.stdout), (0, b"", b"5"))
+            reference = invoke(NODE, "--test", "--test-reporter=tap", "--test-name-pattern",
+                "^(full building rejects entry but allows exit and subsequent entry"
+                "|world movement refuses entry into saturated building|malformed admission queues fail restoration)$",
+                "tests/occupancy.test.mjs", cwd=ref)
+            self.assertEqual((reference.returncode, reference.stderr), (0, b""))
+            self.assertIn(b"# pass 3\n", reference.stdout)
+            existing, unused = folder / "existing.bin", folder / "absent.bin"
+            accepted = self.published(ref / "good.json", existing)
+            self.assertEqual((accepted.returncode, accepted.stderr), (0, b""))
+            before = existing.read_bytes(), existing.stat().st_mtime_ns
+            for i in range(5):
+                source = ref / f"bad-{i}.json"
+                initial = source.read_bytes(), source.stat().st_mtime_ns
+                for candidate in (existing, unused):
+                    rejected = project(source, "--publish", candidate, "--native-bin", self.binary(),
+                                       "--native-sha256", pin(Path(self.binary())))
+                    self.assertNotEqual(rejected.returncode, 0)
+                    self.assertFalse(rejected.stdout)
+                    self.assertEqual((existing.read_bytes(), existing.stat().st_mtime_ns), before)
+                    self.assertFalse(unused.exists())
+                    self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), initial)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_case_159_rebuilds_every_building_load_without_checkpoint_write(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

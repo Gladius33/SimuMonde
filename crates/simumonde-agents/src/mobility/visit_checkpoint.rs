@@ -9,6 +9,7 @@ pub(super) mod file;
 pub use file::HouseholdVisitFileError;
 
 pub const HOUSEHOLD_VISIT_CHECKPOINT_VERSION: u16 = 2;
+pub const REST_ENERGY_VERSION: u16 = 3;
 /// Bound of the standalone ordinary social profile; other owners choose
 /// their own explicit receiving population. This is not a wire change.
 pub const MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS: usize = 32;
@@ -23,6 +24,28 @@ pub struct HouseholdVisitRow {
     pub activity: u8,
 }
 
+/// Abstract historical gameplay energy, separate from clinical physiology.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct IndependentRestMeter {
+    pub energy: u8,
+    pub remainder: f32,
+}
+
+impl IndependentRestMeter {
+    pub(super) fn valid(self) -> bool {
+        self.energy <= 100 && self.remainder.is_finite() && self.remainder.abs() < 1.0
+    }
+
+    #[cfg(not(feature = "physiology"))]
+    pub(super) fn update(&mut self, elapsed: f64, resting: bool) {
+        let factor = if resting { 1.0 / 180.0 } else { -1.0 / 1400.0 };
+        self.remainder = (f64::from(self.remainder) + elapsed * factor) as f32;
+        let delta = self.remainder.trunc() as i32;
+        self.energy = (i32::from(self.energy) + delta).clamp(0, 100) as u8;
+        self.remainder = (f64::from(self.remainder) - f64::from(delta)) as f32;
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct HouseholdVisitCheckpoint {
     pub version: u16,
@@ -33,6 +56,7 @@ pub struct HouseholdVisitCheckpoint {
     pub decision_rng: u32,
     pub household_bonds: Vec<u8>,
     pub visits: Vec<HouseholdVisitRow>,
+    pub rest_energy: Option<Vec<IndependentRestMeter>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,7 +89,11 @@ impl MobilityWorld {
             })
             .collect();
         HouseholdVisitCheckpoint {
-            version: HOUSEHOLD_VISIT_CHECKPOINT_VERSION,
+            version: if self.mobility.rest_energy.is_some() {
+                REST_ENERGY_VERSION
+            } else {
+                HOUSEHOLD_VISIT_CHECKPOINT_VERSION
+            },
             navigation: self.navigation_checkpoint(),
             captured_tick: self.tick(),
             captured_time: self.time(),
@@ -73,6 +101,7 @@ impl MobilityWorld {
             decision_rng: p.rng_state(),
             household_bonds: p.household_trust().to_vec(),
             visits,
+            rest_energy: self.mobility.rest_energy.clone(),
         }
     }
 
@@ -86,8 +115,13 @@ impl MobilityWorld {
         use HouseholdVisitError::{
             Bond, Clock, Navigation, Population, RandomStream, Version, Visit,
         };
-        if checkpoint.version != HOUSEHOLD_VISIT_CHECKPOINT_VERSION {
-            return Err(Version);
+        match (&checkpoint.rest_energy, checkpoint.version) {
+            (None, HOUSEHOLD_VISIT_CHECKPOINT_VERSION) => (),
+            (Some(meters), REST_ENERGY_VERSION)
+                if !cfg!(feature = "physiology")
+                    && meters.len() == self.mobility().population().count()
+                    && meters.iter().all(|meter| meter.valid()) => {}
+            _ => return Err(Version),
         }
         if !checkpoint.captured_time.is_finite()
             || checkpoint.captured_time != checkpoint.navigation.time
@@ -137,6 +171,9 @@ impl MobilityWorld {
             p.next_decision[slot] = row.next_decision;
             p.activity[slot] = row.activity;
         }
+        self.mobility
+            .rest_energy
+            .clone_from(&checkpoint.rest_energy);
         self.set_weather(checkpoint.weather);
         Ok(())
     }

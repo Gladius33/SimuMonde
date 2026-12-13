@@ -1,6 +1,9 @@
 //! Typed input for an off-duty projection of a legacy v3 cut.
 use simumonde_agents::{
-    mobility::{MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld},
+    mobility::{
+        IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld,
+        REST_ENERGY_VERSION,
+    },
     road::RoadNetwork,
 };
 use std::io::{self, Read};
@@ -14,6 +17,7 @@ enum Trip {
     Stationary,
     Partner,
     Home,
+    HomeEnergy,
 }
 
 pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
@@ -32,9 +36,12 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         Some("SM-SOCIAL-SEED-V03") => Trip::Stationary,
         Some("SM-SOCIAL-SEED-V03-DIRECT") => Trip::Partner,
         Some("SM-SOCIAL-SEED-V03-HOME") => Trip::Home,
+        Some("SM-SOCIAL-SEED-V03-HOME-ENERGY") => Trip::HomeEnergy,
         _ => return Err(INVALID.into()),
     };
     let direct = trip != Trip::Stationary;
+    let home = matches!(trip, Trip::Home | Trip::HomeEnergy);
+    let mut rest = (trip == Trip::HomeEnergy).then(Vec::new);
     use super::legacy_social_seed::fields;
     let [seed, tick, time, observer_x, observer_y, weather, count] = fields(lines.next())?;
     let seed: u32 = seed.parse().ok().filter(|&v| v != 0).ok_or(INVALID)?;
@@ -79,6 +86,18 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         .enumerate()
     {
         let row = lines.next().ok_or(INVALID)?;
+        let row = if let Some(meters) = &mut rest {
+            let mut fields = row.rsplitn(3, '\t');
+            let remainder = exact_float(fields.next().ok_or(INVALID)?, -1.0, 1.0)?;
+            let energy: u8 = fields.next().ok_or(INVALID)?.parse().map_err(|_| INVALID)?;
+            if energy > 100 || remainder.abs() >= 1.0 {
+                return Err(INVALID.into());
+            }
+            meters.push(IndependentRestMeter { energy, remainder });
+            fields.next().ok_or(INVALID)?
+        } else {
+            row
+        };
         let (cols, target) = if direct {
             let [
                 kind,
@@ -130,7 +149,8 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             motion.moving = match moving {
                 "0" if motion.goal == motion.position => false,
                 "1" if motion.goal != motion.position
-                    && matches!((trip, activity), (Trip::Partner, "6") | (Trip::Home, "3")) =>
+                    && ((trip == Trip::Partner && activity == "6")
+                        || (home && activity == "3")) =>
                 {
                     true
                 }
@@ -149,7 +169,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         }
         visit.activity = match activity {
             "0" => 0,
-            "3" if trip == Trip::Home && motion.goal == visit.home => 3,
+            "3" if home && motion.goal == visit.home => 3,
             "6" => 6,
             _ => return Err(INVALID.into()),
         };
@@ -175,6 +195,10 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         if !active {
             return Err(INVALID.into());
         }
+    }
+    if let Some(meters) = rest {
+        saved.version = REST_ENERGY_VERSION;
+        saved.rest_energy = Some(meters);
     }
     world
         .restore_household_visit_checkpoint(&saved)

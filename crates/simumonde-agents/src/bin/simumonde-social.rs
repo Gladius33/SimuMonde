@@ -38,7 +38,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -92,6 +92,22 @@ mod reduced {
                 world
             }
             (Some("status"), [file]) => open(Path::new(file))?,
+            (Some("rest-energy"), [file]) => {
+                let checkpoint = open(Path::new(file))?.household_visit_checkpoint();
+                let meters = checkpoint
+                    .rest_energy
+                    .ok_or("No independent rest energy section")?;
+                println!("id\tenergy\tremainder_bits");
+                for (visit, meter) in checkpoint.visits.iter().zip(meters) {
+                    println!(
+                        "{}\t{}\t{}",
+                        visit.id,
+                        meter.energy,
+                        meter.remainder.to_bits()
+                    );
+                }
+                return Ok(());
+            }
             (Some("backup"), [source, destination]) => {
                 MobilityWorld::backup_independent_household_visit_file(
                     Path::new(source),

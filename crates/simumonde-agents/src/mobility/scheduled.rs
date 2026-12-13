@@ -18,7 +18,8 @@ mod visit_checkpoint;
 #[cfg(all(feature = "social", feature = "behavior"))]
 pub use visit_checkpoint::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitFileError, HouseholdVisitRow, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
+    HouseholdVisitFileError, HouseholdVisitRow, IndependentRestMeter,
+    MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, REST_ENERGY_VERSION,
 };
 
 #[cfg(feature = "legacy-full")]
@@ -1277,8 +1278,18 @@ fn advance_scheduled_needs(
         socialising_at_destination: outcome.at_destination
             && p.activity[slot] == crate::decision::Activity::Social as u8,
     };
-    p.advance_needs(slot, time, context)
+    let delta = p
+        .advance_needs(slot, time, context)
         .expect("validated owned slot and monotonic clock");
+    #[cfg(all(feature = "social", not(feature = "physiology")))]
+    if let Some(meters) = &mut m.rest_energy {
+        let meter = &mut meters[slot];
+        meter.update(delta.elapsed, context.resting_at_destination);
+        if context.resting_at_destination && meter.energy > 90 {
+            p.next_decision[slot] = time + 400.0;
+        }
+    }
+    let _ = delta;
 }
 
 #[cfg(test)]

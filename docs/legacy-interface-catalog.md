@@ -565,6 +565,12 @@ est refusé avant le calcul des pas. Les reprises ultérieures vérifient la
 continuité de leurs nouveaux reçus ; elles ne reviennent pas à l’instant
 initial.
 
+Le parcours qui ajoute le tirage aléatoire autonome applique la même
+validation des deux membres d’origine avant tout tirage. À la réception
+d’un successeur, la reconstruction indépendante réexécute les contrôles
+avant de reconstruire les trois membres. Une lecture de métadonnées seule
+ne se présente pas comme une vérification native.
+
 Cela ne migre pas le World complet et ne couple pas les états des deux moteurs.
 
 Après une interruption de la publication des deux membres, un code de sortie

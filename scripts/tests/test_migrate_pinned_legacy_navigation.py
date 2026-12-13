@@ -1081,6 +1081,93 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(project(unsupported, *motion, "--preflight-exact-source").returncode, 2)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_v2_reader_preserves_closed_road_and_admission_together(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World,PLACES} from './src/core.mjs';
+                const world=new World(4,73),market=PLACES.find(v=>v.id==='market');
+                world.speed=8;world.playerX=700;world.playerY=0;
+                world.jobs.fill(0);world.employer.fill(0);world.activity.fill(0);
+                world.health.fill(100);world.energy.fill(100);world.hunger.fill(0);
+                world.x.set([700,market.x-15,market.x+20,market.x-20]);
+                world.y.set([0,market.y+14,market.y+36,market.y+90]);
+                world.goalX.set([900,...world.x.slice(1)]);world.goalY.set(world.y);
+                world.state.set([1,0,0,0]);
+                world.lastUpdate.fill(world.time);world.nextDecision.fill(world.time+1000);
+                world.routeCount.fill(0);world.routeCursor.fill(0);world.routeNodes.fill(0);
+                world.setRoadClosed(0,1,true);
+                world.setBuildingCapacity('market',1);
+                const before=world.serialize(),t=world.time;
+                before.v=2;
+                for(const k of ['routeCount','routeCursor','routeNodes','workSeconds']) delete before.arrays[k];
+                before.admissionWaiting=[['market',[[3,t-11,t-3],[1,t-6]]]];
+                const newer=World.deserialize(before).serialize();
+                assert.deepEqual(newer.closedRoads,[1]);
+                assert.deepEqual(newer.admissionWaiting,before.admissionWaiting);
+                assert.deepEqual(newer.capacityOverrides,[['market',1]]);
+                assert.equal(newer.arrays.routeCount[0],0);
+                assert.equal(newer.arrays.state[0],1);
+                assert.equal(newer.arrays.goalX[0],900);
+                await writeFile('composed-v2.json',JSON.stringify(before),{flag:'wx'});
+                await writeFile('composed-v3.json',JSON.stringify(newer),{flag:'wx'});
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            source, upgraded = ref / "composed-v2.json", ref / "composed-v3.json"
+            original = source.read_bytes(), source.stat().st_mtime_ns
+            binary = self.binary()
+            native_opts = ("--native-bin", binary, "--native-sha256", pin(binary))
+            opts = ("--early-v2-reader-road-admission-cut", *native_opts)
+            triage = invoke(sys.executable, "-B", SCRIPTS / "inspect-neutral-legacy-source.py",
+                            source, "--neutral-next-check")
+            self.assertEqual((triage.returncode, triage.stderr), (0, b""))
+            self.assertEqual(json.loads(triage.stdout)["next_check"], "v2-reader-road-and-admission-cut-only")
+            for old in ((), ("--early-route-free-version", "2"), ("--early-v2-reader-motion",),
+                        ("--early-v2-reader-road-cut",)):
+                bad = project(source, *old, *native_opts, "--preflight-exact-source")
+                self.assertEqual((bad.returncode, bad.stdout), (2, b""))
+            result = project(source, *opts, "--preflight-exact-source")
+            self.assertEqual((result.returncode, result.stderr), (0, b""))
+            plan = json.loads(result.stdout)
+            self.assertTrue(plan["source"]["closed_roads_and_admission_from_v2_reader"])
+            self.assertEqual(plan["closed_roads"], 1)
+            trust = ("--expect-source-plan-sha256", hashlib.sha256(result.stdout).hexdigest())
+            left, right = folder / "native-v2", folder / "native-v3"
+            self.assertEqual(project(source, *opts, "--publish", left).returncode, 2)
+            self.assertFalse(left.exists())
+            self.assertEqual(project(source, *opts, *trust, "--publish", left).returncode, 0)
+            self.assertEqual(self.published(upgraded, right).returncode, 0)
+            initial = left.read_bytes()
+            self.assertEqual(initial, right.read_bytes())
+            self.assertEqual(project(source, *opts, *trust, "--verify-existing", left).returncode, 0)
+            self.assertEqual(left.read_bytes(), initial)
+            for variant in ({"closedRoads": []}, {"admissionWaiting": []},
+                            {"capacityOverrides": [["market", 0]]},
+                            {"admissionWaiting": [["market", [[3, 28797, 28789]]]]},
+                            {"serviceWaiting": [[1, 28797]]}, {"unknownState": 42}):
+                altered = folder / "changed.json"
+                altered.write_text(json.dumps(json.loads(original[0]) | variant))
+                denied = project(altered, *opts, "--preflight-exact-source")
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                denied = project(altered, *opts, *trust, "--publish", left)
+                self.assertEqual((denied.returncode, denied.stdout, left.read_bytes()), (2, b"", initial))
+            for path in (left,right):
+                moved = invoke(binary, "advance", path, "reader-composed-01", "100")
+                self.assertEqual((moved.returncode, moved.stderr), (0, b""))
+                active = next(line for line in moved.stdout.splitlines() if line.startswith(b"resident\t1\t"))
+                self.assertGreater(float(active.split(b"\t")[2]), 700)
+                waiting = invoke(binary, "admission-wait-status", "base", path, "market", "4")
+                self.assertEqual((waiting.returncode, waiting.stderr), (0, b""))
+                self.assertEqual(json.loads(waiting.stdout)["request"], {"first": 28789, "last": 28797})
+            self.assertEqual(left.read_bytes(), right.read_bytes())
+            self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_v3_route_closure_and_wait_survive_one_native_cut(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

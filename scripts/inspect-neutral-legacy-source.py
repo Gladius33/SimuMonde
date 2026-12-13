@@ -13,6 +13,7 @@ EARLY = {
     "candidate_stationary_navigation_check": "stationary-navigation-only",
     "candidate_v2_reader_motion_check": "v2-reader-motion-only",
     "candidate_v2_reader_road_cut": "v2-reader-road-cut-only",
+    "candidate_v2_reader_road_admission_cut": "v2-reader-road-and-admission-cut-only",
 }
 
 

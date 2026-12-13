@@ -56,7 +56,7 @@ Do not place the reference ZIP in Git.
 |---|---|
 | Standalone `World.serialize()` JSON v3 | Explicit bounded projections only. Use the [compatibility check](legacy-v3-compatibility.md) against the receiving layout. Treat other state as unmigrated. Neither re-export nor historical file equivalence is promised. |
 | Backend base checkpoint JSON v3 | Same World field inventory plus `commandReceipts`. Backend receipt history is not migrated. Resolving a snapshot and reconciling outstanding commands is separate from checking a JSON projection. |
-| v1 / v2 World JSON read branches | The archived deserializer successfully reads bounded synthetic v1 and v2 envelopes in the separate classification audit. Only the [stationary base navigation check](#reprendre-une-coupe-de-navigation-immobile-v1-ou-v2) is available; no full-world compatibility promise. |
+| v1 / v2 World JSON read branches | The archived deserializer successfully reads bounded synthetic v1 and v2 envelopes in the separate classification audit. Use the [stationary base navigation check](#reprendre-une-coupe-de-navigation-immobile-v1-ou-v2) or an explicitly selected [bounded v2 movement profile](#reprendre-un-déplacement-explicite-du-lecteur-v2); no full-world compatibility promise. |
 | `.journal` JSON-lines delta chain | Not a standalone native import. An old base alone may omit still-authoritative deltas. Explicit [bounded pair replay](legacy-v3-compatibility.md#historical-base-plus-journal) can verify an uncompacted frozen v3 base and journal before the typed Central projection; do not treat records alone as a save. |
 | `.compact` compaction intent and save lock / temporary sidecars | Old recovery and coordination artifacts, not saves. Do not feed them to a native importer; no crash-recovery or compaction compatibility promise. The separate classification audit provokes real intent-synced and checkpoint-synced interruptions; phase observations are not repairs. |
 | HTTP v1 and its browser/module consumers | The native HTTP, rendering, command and receipt contracts are separate. Do not connect a historical client or serve a historical mod by assuming endpoints, payloads, and semantics match. Browser flow evidence lives in the [browser case map](historical-browser-case-map.md). |
@@ -86,7 +86,7 @@ rather than inferring a source.
 | Surface | Evidence and classifier disposition |
 |---|---|
 | World v1 JSON | Archived `World.deserialize` with bounded v1 example without social/route columns reconstructs both decision/update clocks from saved time; missing classic column failed. Stationary examples without sidecars return `candidate_stationary_navigation_check`; other early inputs remain `archived_reader_only`. The test establishes the v0.4.126 reader branch, not original v1 writer provenance. |
-| World v2 JSON | Same actual reader, with social columns retained and no route arrays; stored home coordinate restored and route count defaults to zero. Missing employer column failed. `archived_reader_only`. Not certification of a historical v2 writer or Rust migration. |
+| World v2 JSON | Same actual reader, with social columns retained and no route arrays; stored home coordinate restored and route count defaults to zero. Missing employer column failed. Exact-source candidates include the stationary and explicitly selected moving profiles below; other shapes remain `archived_reader_only`. This does not certify a historical v2 writer or a full Rust migration. |
 | World v3 JSON | Actual serializer produces bounded known column envelope. A bare source without observed sidecars is a candidate for typed validation only; the classifier does not prove a detached copy is current. |
 | Browser `simumonde-save-v1` | Actual archived Chromium Save stores v3 World JSON in a clean localStorage slot under this key, then Load restores its six-resident world after a reset to four. The key is **not** payload version 1. An outer exported key/value wrapper is not World JSON; extract only the raw selected slot value outside this tool. |
 | Backend base v3 JSON | The authoritative backend adds `commandReceipts` to World v3. Classifier recognizes bounded receipts without displaying them; native seeding refuses a nonempty or malformed receipt history and never migrates it. |
@@ -367,6 +367,24 @@ existant avec `--verify-existing`, en gardant cette même option et en
 fournissant l'empreinte approuvée avec `--expect-source-plan-sha256`.
 Le mode de mouvement à topologie intacte ne prend pas implicitement
 en charge une fermeture. Aucun format ancien complet n'est qualifié.
+
+### Reprendre une coupe v2 mobile avec routes fermées et admission
+
+`--early-v2-reader-road-admission-cut` est une option séparée pour une
+source nue de base v2, épinglée et revue avec `--preflight-exact-source`.
+La coupe contient du mouvement explicite, une fermeture connue, une
+capacité dérogatoire et une file d'entrée non vide. Le noyau vérifie les
+lieux, seuils et résidents des files ; il conserve leur ordre et les
+instants de premier et dernier contact. La file de service active et les
+champs inconnus sont refusés. Aucun itinéraire absent de v2 n'est inventé.
+
+La publication exige l'empreinte du plan de cette option, et la consultation
+`--verify-existing` ne rejoue aucun pas. Une coupe construite pour le
+lecteur v2 de l'archive v0.4.126 est réellement relue par ce lecteur, puis
+réexportée en v3. Les deux imports produisent le même checkpoint natif,
+puis les mêmes octets après un pas dans de nouveaux processus. Le chemin
+v2 sans file refuse toujours cette source. Ce test n'établit ni la
+provenance d'un ancien producteur v2 ni la parité complète du World.
 
 ### Prévoir une continuation sans publier de sauvegarde
 

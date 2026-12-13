@@ -346,9 +346,11 @@ The review stages a private checkpoint and reopens it using the same
 verified executable. It writes no destination. Repeat the command with
 the same input pins and add `--publish NEW_FILE --expect-review-sha256
 REVIEW_SHA` to publish the reviewed bytes only. An existing destination
-is never replaced. If the directory acknowledgement is uncertain,
-compare the existing checkpoint's SHA-256 with the review before taking
-any further action. Neither hash certifies the source's authenticity.
+is never replaced. If the directory acknowledgement is uncertain, use
+`scripts/verify-pinned-social-review.py` with the existing checkpoint, the
+independently pinned review file and the independently pinned native binary.
+It opens the exact matching bytes only; it neither replays the source nor
+proves physical durability. Neither hash certifies the source's authenticity.
 
 To reproduce the archive-backed check, run
 `SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip

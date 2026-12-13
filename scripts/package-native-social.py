@@ -16,6 +16,7 @@ REVIEW_SCRIPTS = (
     "legacy-source-reader.py",
     "migrate-pinned-legacy-social.py",
     "pinned-native-publication.py",
+    "verify-pinned-social-review.py",
 )
 
 

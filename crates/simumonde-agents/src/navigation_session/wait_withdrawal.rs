@@ -98,6 +98,47 @@ impl NavigationSession {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum WaitWithdrawalReceipt {
+    Matched {
+        recorded: WaitWithdrawal,
+        current_tick: u64,
+    },
+    Conflict,
+    UnknownOrEvicted,
+}
+
+impl NavigationSession {
+    /// Recover an exact retained withdrawal receipt without applying it again.
+    pub fn check_historical_wait_withdrawal(
+        path: &std::path::Path,
+        layout: super::HistoricalLayout,
+        key: &str,
+        command: WaitWithdrawal,
+    ) -> Result<WaitWithdrawalReceipt, AdvanceError> {
+        use simumonde_core::{command_checkpoint, command_receipts::ReceiptError};
+        let (_, candidate) =
+            command_checkpoint::read_published_v2(path).map_err(CommandError::Persist)?;
+        let setup =
+            super::historical_candidate_setup(&candidate, layout).map_err(CommandError::Apply)?;
+        let digest = command
+            .request(setup.places.len(), setup.population)
+            .map_err(CommandError::Apply)?;
+        let bytes = match candidate.receipts.lookup(key, digest) {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => return Ok(WaitWithdrawalReceipt::UnknownOrEvicted),
+            Err(ReceiptError::ConflictingPayload) => return Ok(WaitWithdrawalReceipt::Conflict),
+            Err(error) => return Err(CommandError::Receipt(error)),
+        };
+        let recorded = read(bytes).map_err(CommandError::Apply)?;
+        let (world, _, _) = decode(&setup, &candidate.state).map_err(CommandError::Apply)?;
+        Ok(WaitWithdrawalReceipt::Matched {
+            recorded,
+            current_tick: world.tick(),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

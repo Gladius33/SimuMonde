@@ -48,7 +48,7 @@ use std::path::Path;
 use std::time::Instant;
 pub use timing::NavigationTiming;
 use timing::TimingWindow;
-pub use wait_withdrawal::WaitWithdrawal;
+pub use wait_withdrawal::{WaitWithdrawal, WaitWithdrawalReceipt};
 
 const MAGIC: &[u8; 8] = b"SMNSES01";
 const SPEED_STATE_MAGIC: &[u8; 8] = b"SMNSES02";

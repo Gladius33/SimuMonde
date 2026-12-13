@@ -560,3 +560,27 @@ uninterrupted advancement produce identical native checkpoint bytes.
 An unrelated destination is refused without replacing an existing
 checkpoint. This is a household projection, not a whole-world import,
 a closed-road recovery, or a medical model.
+
+### Retour au domicile avec une route fermée
+
+Sélectionner explicitement `--allow-closed-road-home-rest-energy` pour
+examiner une coupe v3 décrivant un retour hors service vers le domicile,
+un trajet, son curseur, le repos abstrait et des fermetures de la
+géométrie routière connue. Examiner le plan puis fournir son empreinte
+exacte pour publier. Le fichier reste un seul checkpoint du propriétaire
+Rust de navigation et de visite, pas deux propriétaires rapprochés.
+`simumonde-social closed-roads FILE` relit les extrémités des routes
+fermées dans le fichier publié sans le faire avancer.
+
+Le lecteur refuse les arêtes inconnues ou dupliquées et les tronçons
+restants qui coupent une route fermée. Les bornes existantes, le refus
+des files et capacités dynamiques, et l'absence de règles économiques
+restent inchangés. Le profil de retour en routes ouvertes ne devient
+pas implicitement compatible.
+
+Dans le test archivé, la fermeture 1–2 change les points
+de passage de 0→1→2 à 0→1→6→7→2 avant la sauvegarde. La version native
+reprend ce détour déjà choisi, ne prétend pas le recalculer au chargement.
+Position, horloge et repos concordent sur sept états, avec lecture après
+redémarrage et franchissement du premier point de passage. Aucune
+compatibilité de World complet n'est établie.

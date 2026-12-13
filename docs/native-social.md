@@ -391,3 +391,24 @@ Exit 2 distinguishes a failed source check from a pinned file outside both
 supported household profiles. Neither result authorizes automatic import or
 claims coverage of the original World. The browser and general envelope
 inspection modes remain separate.
+
+### Prepare a standalone review kit for an offline Linux receiver
+
+Keep the standard standalone demonstration archive separate. For a household
+review on a machine without the source tree, build the independent social
+binary and then package and verify the optional kit:
+
+```sh
+python3 -B scripts/package-native-social.py --bin-dir target/release \
+  --output-dir dist-social --target x86_64-unknown-linux-gnu --legacy-review
+python3 -B scripts/verify-native-social-bundle.py --bin-dir target/release \
+  --target x86_64-unknown-linux-gnu --reference-zip "$SIMUMONDE_REFERENCE_ZIP"
+```
+
+The verifier builds the kit twice and compares the bytes. It checks every
+extracted member and runs the pinned-reference suite with the **extracted**
+review tools and executable. The reference ZIP and its test scenarios are
+never part of the kit. The receiver follows the included
+`LEGACY-REVIEW.md`; Python and the standalone binary are sufficient for the
+bounded bare-source review. This does not publish an artifact or qualify
+full historical recovery.

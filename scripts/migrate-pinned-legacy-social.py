@@ -117,10 +117,11 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
         require(type(limits) is list and len(limits) == 1
                 and type(limits[0]) is list and len(limits[0]) == 2 and limits[0][0] == "homes")
         limit = integer(limits[0][1], 1, 31)
-        require(type(waiting) is list and len(waiting) == 1
-                and type(waiting[0]) is list and len(waiting[0]) == 2 and waiting[0][0] == "homes"
-                and type(waiting[0][1]) is list and 1 <= len(waiting[0][1]) <= count)
-        for wait in waiting[0][1]:
+        require(type(waiting) is list and len(waiting) <= 1)
+        if waiting:
+            require(type(waiting[0]) is list and len(waiting[0]) == 2 and waiting[0][0] == "homes"
+                    and type(waiting[0][1]) is list and 1 <= len(waiting[0][1]) <= count)
+        for wait in waiting[0][1] if waiting else ():
             require(type(wait) is list and len(wait) in (2, 3))
             slot = integer(wait[0], 0, count - 1)
             first = number(wait[1], 0, now)
@@ -199,7 +200,7 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
                     and all(node == 0 for node in nodes[path_length:]))
             row = (*row, path_length, cursor, ",".join(map(str, nodes[:path_length])) or "-")
         rows.append(row)
-    require(not travelling or moving_activities or queue)
+    require(not travelling or moving_activities or queue or allow_base_home)
     require(not allow_mixed or moving_activities == {3, 6})
     return "".join("\t".join(map(str, row)) + "\n" for row in rows).encode("ascii"), count
 
@@ -328,7 +329,7 @@ def main():
     trip_options.add_argument("--allow-closed-road-home-rest-energy", action="store_true",
                               help="restore a checked home detour with a known closed road and bounded rest meter")
     trip_options.add_argument("--allow-base-home-admission", action="store_true",
-                              help="restore the reviewed Base home admission queue with abstract rest")
+                              help="restore the reviewed Base home capacity, queue and abstract rest")
     trip_options.add_argument("--allow-direct-home-return", action="store_true",
                               help="select the narrow in-progress direct return to the resident's own home")
     trip_options.add_argument("--allow-direct-home-rest-energy", action="store_true",

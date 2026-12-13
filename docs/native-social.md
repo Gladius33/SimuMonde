@@ -315,3 +315,46 @@ success. It is the same ordinary step as `advance-at-rate`, but keeps the
 source byte-for-byte unchanged and never replaces an existing destination.
 A refused command leaves no branch file, unlike taking a persistent
 backup first and then trying to advance it.
+
+## Review a real v3 stationary household cut on Linux
+
+This separate adapter accepts only an exact, frozen **bare** v0.4.126 World
+JSON: no journal, pending compaction, command receipts, declared mod,
+regional market, active route, service queue or workplace. The paused flag
+must be false and the archived rate 8× (the standalone command's default).
+The selected bounded profile has 2–32 residents, at rest in place, with
+idle or social activity and no urgent needs. The owner preserves their
+positions, homes, relationship values, social meter and exact remainder,
+decision and update times, observer, weather, RNG and tick. It never
+loads historical code to parse the input. It does not import needs,
+economy, services or the original World's scheduler; choose only a
+stationary off-duty source. Do not treat the projection as a backup of
+the original World.
+
+After building the independent profile above, supply separately recorded
+SHA-256 pins for the source and the actual Linux executable:
+
+```sh
+python3 -B scripts/migrate-pinned-legacy-social.py world.json \
+  --source-sha256 "$SOURCE_SHA" \
+  --native-bin target/debug/simumonde-social --native-sha256 "$NATIVE_SHA" \
+  > social-review.json
+sha256sum social-review.json
+```
+
+The review stages a private checkpoint and reopens it using the same
+verified executable. It writes no destination. Repeat the command with
+the same input pins and add `--publish NEW_FILE --expect-review-sha256
+REVIEW_SHA` to publish the reviewed bytes only. An existing destination
+is never replaced. If the directory acknowledgement is uncertain,
+compare the existing checkpoint's SHA-256 with the review before taking
+any further action. Neither hash certifies the source's authenticity.
+
+To reproduce the archive-backed check, run
+`SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip
+SIMUMONDE_SOCIAL_BIN=target/debug/simumonde-social python3 -B -m unittest
+discover -s scripts/tests -p test_migrate_pinned_legacy_social.py -v`.
+The two fixtures preserve the same initial bond and exact fractional social
+progress, then compare contact versus separation after one 48-second update
+of a selected resident in that profile. This is a reduced replay witness,
+not the old global scheduler or every historical household scenario.

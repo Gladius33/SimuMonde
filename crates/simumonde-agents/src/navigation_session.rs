@@ -20,7 +20,7 @@ use crate::mobility_observation::{
 };
 use crate::occupancy::{BuildingLoad, EntryBlock, Rectangle};
 use crate::road::RoadNetwork;
-pub use capacity_command::{CapacityCommandReply, CapacityPairReply};
+pub use capacity_command::{CapacityCommandReply, CapacityPairReceipt, CapacityPairReply};
 pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
     PreparedNavigationFork,

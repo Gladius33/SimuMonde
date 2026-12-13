@@ -138,7 +138,11 @@ impl MobilityWorld {
         }) {
             return Err(Version);
         }
-        match (checkpoint.version, checkpoint.saved_playback_rate, rest.is_some()) {
+        match (
+            checkpoint.version,
+            checkpoint.saved_playback_rate,
+            rest.is_some(),
+        ) {
             (HOUSEHOLD_VISIT_CHECKPOINT_VERSION, None, false)
             | (REST_ENERGY_VERSION, None, true) => (),
             (HOUSEHOLD_PLAYBACK_VERSION, Some(rate), _) if valid_saved_playback(rate) => (),

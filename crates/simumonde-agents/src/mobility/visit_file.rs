@@ -2,9 +2,9 @@
 //! existing navigation wire format instead of duplicating its codec.
 
 use super::{
-    HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitRow, IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld,
-    HOUSEHOLD_PLAYBACK_VERSION, REST_ENERGY_VERSION, valid_saved_playback,
+    HOUSEHOLD_PLAYBACK_VERSION, HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint,
+    HouseholdVisitError, HouseholdVisitRow, IndependentRestMeter,
+    MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld, REST_ENERGY_VERSION, valid_saved_playback,
 };
 use crate::{
     mobility::{NavigationFileError, ScheduleError, Weather},
@@ -183,7 +183,9 @@ pub(in crate::mobility) fn encode(
     let bonds = checkpoint.household_bonds.len();
     let visits = checkpoint.visits.len();
     let rest = checkpoint.rest_energy.as_ref();
-    if rest.is_some_and(|meters| meters.len() != visits || meters.iter().any(|meter| !meter.valid())) {
+    if rest
+        .is_some_and(|meters| meters.len() != visits || meters.iter().any(|meter| !meter.valid()))
+    {
         return Err(HouseholdVisitFileError::Format);
     }
     let rate = checkpoint.saved_playback_rate;

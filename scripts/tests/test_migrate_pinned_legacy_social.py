@@ -23,7 +23,7 @@ SCRIPT = TOOLS / "migrate-pinned-legacy-social.py"
 ZIP_PIN = "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab"
 NODE_CASE = r"""
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {World} from './src/core.mjs';
 for (const [label, partnerX, expected] of [['contact',110,75],['separation',500,74]]) {
   const w=new World(2);
@@ -146,6 +146,23 @@ for (const [label, dx, dy] of [['mixed-east',1,0],['mixed-north',0,1]]) {
   assert.ok(Math.hypot(restored.x[0]-w.homeX[1],restored.y[0]-w.homeY[1])<=1);
   assert.deepEqual([restored.x[2],restored.y[2]],[w.homeX[2],w.homeY[2]]);
   assert.equal(restored.energy[2],91);
+  writeFileSync(label+'.json',raw,{flag:'wx'});
+  writeFileSync(label+'.expected.json',JSON.stringify(states),{flag:'wx'});
+}
+for (const [label, source, rate] of [
+  ['rate-default','contact',1], ['rate-fraction','direct-north',2.75], ['rate-floor','energy-east',0.25]]) {
+  const w=World.deserialize(JSON.parse(readFileSync(source+'.json','utf8')));
+  w.speed=rate;
+  const raw=JSON.stringify(w.serialize()), restored=World.deserialize(JSON.parse(raw));
+  assert.equal(restored.speed,rate);
+  const observe=run=>[0,1].map(i=>[run.time,run.tickCount,run.x[i],run.y[i],
+    run.goalX[i],run.goalY[i],run.householdBond(i),run.activity[i],run.nextDecision[i]]);
+  const states=[observe(restored)];
+  for(let i=0;i<3;i++){
+    restored.step(0.5);
+    assert.equal(restored.time-states[i][0][0],6*rate);
+    states.push(observe(restored));
+  }
   writeFileSync(label+'.json',raw,{flag:'wx'});
   writeFileSync(label+'.expected.json',JSON.stringify(states),{flag:'wx'});
 }
@@ -692,6 +709,80 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 refuse_native(lambda first, third: first.__setitem__(slice(-5, -2), [*first[2:4], b"0"]),
                               "one-journey")
                 self.assertEqual(published.read_bytes(), committed)
+                self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
+
+    def test_persisted_playback_replays_three_archived_rates_after_new_processes(self):
+        flag = "--preserve-saved-playback-rate"
+        profiles = [("rate-default", 1, ()), ("rate-fraction", 2.75, ("--allow-direct-social-trip",)),
+                    ("rate-floor", 0.25, ("--allow-direct-home-rest-energy",))]
+        for label, rate, profile in profiles:
+            with self.subTest(label=label):
+                source = self.work / (label + ".json")
+                original = source.read_bytes(), source.stat().st_mtime_ns
+                expected = json.loads((self.work / (label + ".expected.json")).read_bytes())
+                rates = struct.pack(">d", rate).hex()
+                before = self.request(source, *profile)
+                self.assertEqual((before.returncode, before.stdout), (2, b""))
+                route = json.loads(self.checked(call(sys.executable, "-B",
+                    TOOLS / "inspect-neutral-legacy-source.py", source, "--social-source-sha256", sha(original[0]))))
+                self.assertTrue(route["requires_saved_playback_opt_in"])
+                self.assertEqual(route["playback_rate_f64_be"], rates)
+                review = self.checked(self.request(source, flag, *profile))
+                receipt = json.loads(review)
+                self.assertEqual(receipt["playback_rate_f64_be"], rates)
+                self.assertEqual(receipt["projection_sha256"], route["projection_sha256"])
+                review_path = self.work / (label + ".review")
+                review_path.write_bytes(review)
+                source_bin = self.work / (label + ".bin")
+                self.checked(self.request(source, flag, *profile, "--publish", source_bin,
+                                          "--expect-review-sha256", sha(review)))
+                frozen = source_bin.read_bytes()
+                args = (sys.executable, "-B", TOOLS / "verify-pinned-social-review.py", source_bin,
+                        "--review", review_path, "--native-bin", self.binary, "--native-sha256", self.native_sha)
+                self.checked(call(*args, "--review-sha256", sha(review)))
+                forged_receipt = dict(receipt, playback_rate_f64_be=struct.pack(">d", 3.75).hex())
+                forged_review = runpy.run_path(str(SCRIPT))["wire"](forged_receipt)
+                review_path.write_bytes(forged_review)
+                refused = call(*args, "--review-sha256", sha(forged_review))
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                copy = self.work / (label + ".copy")
+                self.checked(call(self.binary, "backup", source_bin, copy))
+                self.assertEqual(frozen, copy.read_bytes())
+                for i, original_rows in enumerate(expected):
+                    rate_text = self.checked(call(self.binary, "playback", copy)).decode()
+                    self.assertEqual(rate_text, f"rate_f64_be\t{rates}\n")
+                    status = self.checked(call(self.binary, "status", copy)).decode()
+                    fields = ("time", "tick", "x", "y", "goal_x", "goal_y", "bond", "activity", "deadline")
+                    actual = [[float(x[f]) for f in fields]
+                              for x in csv.DictReader(io.StringIO(status), delimiter="\t")]
+                    def wire_rows(rows):
+                        return [row[:2] + [struct.pack(">f", v) for v in row[2:6]] + row[6:] for row in rows]
+                    self.assertEqual(wire_rows(actual), wire_rows(original_rows))
+                    if i < len(expected) - 1:
+                        self.checked(call(self.binary, "advance", copy, 1))
+                single = self.work / (label + ".single")
+                self.checked(call(self.binary, "backup", source_bin, single))
+                self.checked(call(self.binary, "advance", single, len(expected) - 1))
+                self.assertEqual(single.read_bytes(), copy.read_bytes())
+                override_copy = self.work / (label + ".override")
+                self.checked(call(self.binary, "backup", source_bin, override_copy))
+                override = self.checked(call(self.binary, "advance-at-rate", override_copy, 1, 8)).decode()
+                self.assertEqual(float(next(csv.DictReader(io.StringIO(override), delimiter="\t"))["time"]),
+                                 expected[0][0][0] + 48)
+                self.assertEqual(self.checked(call(self.binary, "playback", override_copy)).decode(),
+                                 f"rate_f64_be\t{rates}\n")
+                projector = runpy.run_path(str(SCRIPT))["project"]
+                wire, _ = projector(original[0], allow_direct=rate == 2.75,
+                                    allow_rest_energy=rate == 0.25, preserve_rate=True)
+                first, tail = wire.split(b"\n", 1)
+                self.assertTrue(first.startswith(b"SM-SOCIAL-PLAYBACK-V1\t"))
+                for invalid in (b"NaN", b"0.125", b"8", b"8.5"):
+                    rejected = self.work / (label + ".invalid.bin")
+                    result = call(self.binary, "migrate-v03-social", rejected,
+                                  input=b"SM-SOCIAL-PLAYBACK-V1\t" + invalid + b"\n" + tail)
+                    self.assertEqual((result.returncode, result.stdout), (1, b""))
+                    self.assertFalse(rejected.exists())
+                self.assertEqual(source_bin.read_bytes(), frozen)
                 self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
 
     def test_v3_direct_trip_refuses_an_unbound_goal_a_block_or_a_waypoint(self):

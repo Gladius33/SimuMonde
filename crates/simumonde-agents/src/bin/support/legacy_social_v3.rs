@@ -1,8 +1,8 @@
 //! Typed input for an off-duty projection of a legacy v3 cut.
 use simumonde_agents::{
     mobility::{
-        IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld,
-        HOUSEHOLD_PLAYBACK_VERSION, REST_ENERGY_VERSION,
+        HOUSEHOLD_PLAYBACK_VERSION, IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
+        MobilityWorld, REST_ENERGY_VERSION,
     },
     road::RoadNetwork,
 };

@@ -206,7 +206,12 @@ mod reduced {
             }
             (Some("advance"), [file, ticks, selection @ ..]) if selection.len() <= 1 => {
                 let path = Path::new(file);
-                let world = advance(path, ticks, None, selection.first().map(|id| id.as_os_str()))?;
+                let world = advance(
+                    path,
+                    ticks,
+                    None,
+                    selection.first().map(|id| id.as_os_str()),
+                )?;
                 world.save_household_visit_file(path).map_err(fail)?;
                 world
             }

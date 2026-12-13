@@ -463,3 +463,24 @@ fully recovered resident and a resident that crosses 90 after the next
 step, with the same bits and bytes after process restarts. This is a
 gameplay meter, not a medical model, and does not add the historical
 full-day work/service/needs scheduler.
+
+### One checkpoint when households are already on both kinds of journey
+
+The read-only source inspector can report
+`simumonde-mixed-household-journeys-review-v1` for one pinned v3 source.
+Pass `--allow-mixed-household-journeys` to the migration tool instead of either
+single-purpose return/visit switch. Reuse the same switch when publishing with
+the review SHA-256. It requires both an active direct social trip to the paired
+resident's saved home and an active direct rest trip to the resident's own home.
+A destination not bound to the corresponding home, a missing trip kind, or
+an unreviewed route/queue fails closed. Each resident's abstract rest meter
+survives in the existing native V3 checkpoint; old profiles remain explicit.
+
+The isolated kit's archive test uses the real v0.4.126 decisions on either side
+of 22:00: one household member heads to the partner before nightfall and a
+member of a second household heads home after it. East and north cuts both
+match the archive's four resident records across four native reopenings,
+including binary32 positions and meter remainders, clocks and deadlines.
+Both split continuations also match one uninterrupted continuation's bytes.
+This verifies off-duty direct journeys only, not a joined historical World,
+general routing, or the admission and work schedulers.

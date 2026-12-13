@@ -18,6 +18,7 @@ enum Trip {
     Partner,
     Home,
     HomeEnergy,
+    MixedEnergy,
 }
 
 pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
@@ -37,11 +38,13 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         Some("SM-SOCIAL-SEED-V03-DIRECT") => Trip::Partner,
         Some("SM-SOCIAL-SEED-V03-HOME") => Trip::Home,
         Some("SM-SOCIAL-SEED-V03-HOME-ENERGY") => Trip::HomeEnergy,
+        Some("SM-SOCIAL-SEED-V03-MIXED-ENERGY") => Trip::MixedEnergy,
         _ => return Err(INVALID.into()),
     };
     let direct = trip != Trip::Stationary;
-    let home = matches!(trip, Trip::Home | Trip::HomeEnergy);
-    let mut rest = (trip == Trip::HomeEnergy).then(Vec::new);
+    let home = matches!(trip, Trip::Home | Trip::HomeEnergy | Trip::MixedEnergy);
+    let partner = matches!(trip, Trip::Partner | Trip::MixedEnergy);
+    let mut rest = matches!(trip, Trip::HomeEnergy | Trip::MixedEnergy).then(Vec::new);
     use super::legacy_social_seed::fields;
     let [seed, tick, time, observer_x, observer_y, weather, count] = fields(lines.next())?;
     let seed: u32 = seed.parse().ok().filter(|&v| v != 0).ok_or(INVALID)?;
@@ -149,8 +152,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             motion.moving = match moving {
                 "0" if motion.goal == motion.position => false,
                 "1" if motion.goal != motion.position
-                    && ((trip == Trip::Partner && activity == "6")
-                        || (home && activity == "3")) =>
+                    && ((partner && activity == "6") || (home && activity == "3")) =>
                 {
                     true
                 }
@@ -178,13 +180,15 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         return Err(INVALID.into());
     }
     if direct {
-        let mut active = false;
+        let mut saw_home = false;
+        let mut saw_partner = false;
         for (index, motion) in saved.navigation.agents.iter().enumerate() {
             if motion.moving {
-                active = true;
-                let home_slot = if trip == Trip::Partner {
+                let home_slot = if saved.visits[index].activity == 6 {
+                    saw_partner = true;
                     index ^ 1
                 } else {
+                    saw_home = true;
                     index
                 };
                 if motion.goal != saved.visits.get(home_slot).ok_or(INVALID)?.home {
@@ -192,7 +196,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
                 }
             }
         }
-        if !active {
+        if !(saw_home || saw_partner) || (trip == Trip::MixedEnergy && !(saw_home && saw_partner)) {
             return Err(INVALID.into());
         }
     }

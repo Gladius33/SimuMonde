@@ -8,6 +8,7 @@ import os
 import runpy
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -107,6 +108,46 @@ for (const [label, hx, hy, energy, remainder] of [
   for(let i=0;i<2;++i){ m.step(0.5); history.push(readEnergy()); }
   assert.deepEqual(history.map(r=>r[0]), energy===90 ? [90,90,91] : [100,100,100]);
   writeFileSync(label+'.energy.json',JSON.stringify(history),{flag:'wx'});
+}
+for (const [label, dx, dy] of [['mixed-east',1,0],['mixed-north',0,1]]) {
+  const w=new World(4);
+  w.time=22*3600-46; w.speed=8; w.playerX=100; w.playerY=100;
+  w.jobs.fill(0); w.employer.fill(0); w.health.fill(100);
+  w.energy.set([80,70,90,65]); w.energyAcc[2]=0.4;
+  w.hunger.fill(0); w.social.set([35,55,53,60]);
+  w.x.set([100,100+48*dx,100,170]); w.y.set([100,100+48*dy,150,170]);
+  w.goalX.set(w.x); w.goalY.set(w.y); w.homeX.set(w.x); w.homeY.set(w.y);
+  w.homeX[2]=100+24*dx; w.homeY[2]=150+24*dy;
+  w.nextDecision.fill(w.time+1000); w.lastUpdate.fill(w.time);
+  w.activity.fill(0); w.state.fill(0); w.routeCount.fill(0); w.routeCursor.fill(0);
+  w.routeNodes.fill(0); w.adjustHouseholdBond(0,20);
+  w.decide(0); // Before 22:00, the low social need chooses partner's home.
+  assert.equal(w.activity[0],6);
+  assert.deepEqual([w.goalX[0],w.goalY[0]],[w.homeX[1],w.homeY[1]]);
+  w.step(0.5);
+  assert.equal(w.time,22*3600+2);
+  w.decide(2); // After 22:00, the second household returns home.
+  assert.equal(w.activity[2],3);
+  assert.deepEqual([w.goalX[2],w.goalY[2]],[w.homeX[2],w.homeY[2]]);
+  w.step(0.5);
+  assert.deepEqual([...w.state],[1,0,1,0]);
+  assert.deepEqual([...w.routeCount],[0,0,0,0]);
+  const raw=JSON.stringify(w.serialize()), restored=World.deserialize(JSON.parse(raw));
+  const observe=run=>[0,1,2,3].map(i=>[run.time,run.tickCount,run.x[i],run.y[i],
+    run.goalX[i],run.goalY[i],run.householdBond(i),run.activity[i],run.nextDecision[i],
+    run.social[i],new Uint32Array(new Float32Array([run.socialAcc[i]]).buffer)[0],
+    run.energy[i],new Uint32Array(new Float32Array([run.energyAcc[i]]).buffer)[0]]);
+  const states=[observe(restored)];
+  for(let i=0;i<4;i++){
+    w.step(0.5); restored.step(0.5);
+    assert.deepEqual(observe(w),observe(restored));
+    states.push(observe(restored));
+  }
+  assert.ok(Math.hypot(restored.x[0]-w.homeX[1],restored.y[0]-w.homeY[1])<=1);
+  assert.deepEqual([restored.x[2],restored.y[2]],[w.homeX[2],w.homeY[2]]);
+  assert.equal(restored.energy[2],91);
+  writeFileSync(label+'.json',raw,{flag:'wx'});
+  writeFileSync(label+'.expected.json',JSON.stringify(states),{flag:'wx'});
 }
 const household = new World(3);
 household.speed=8; household.playerX=100; household.playerY=100;
@@ -582,6 +623,75 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertEqual((refusal.returncode, refusal.stdout), (1, b""))
                 self.assertFalse(forged_dst.exists())
                 self.assertEqual(dst.read_bytes(), original_checkpoint)
+                self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
+
+    def test_both_households_resume_their_own_archived_journeys_from_one_checkpoint(self):
+        flag = "--allow-mixed-household-journeys"
+        projector = runpy.run_path(str(SCRIPT))["project"]
+        for label in ("mixed-east", "mixed-north"):
+            with self.subTest(label=label):
+                source = self.work / (label + ".json")
+                original = source.read_bytes(), source.stat().st_mtime_ns
+                expected = json.loads((self.work / (label + ".expected.json")).read_bytes())
+                routed = json.loads(self.checked(call(sys.executable, "-B",
+                    TOOLS / "inspect-neutral-legacy-source.py", source, "--social-source-sha256", sha(original[0]))))
+                self.assertTrue(routed["requires_mixed_household_journeys_opt_in"])
+                self.assertEqual(routed["residents"], 4)
+                for other in ((), ("--allow-direct-social-trip",), ("--allow-direct-home-return",),
+                              ("--allow-direct-home-rest-energy",)):
+                    refused = self.request(source, *other)
+                    self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                review = self.checked(self.request(source, flag))
+                report = json.loads(review)
+                self.assertEqual(report["schema"], "simumonde-mixed-household-journeys-review-v1")
+                self.assertEqual(report["projection_sha256"], routed["projection_sha256"])
+                review_path = self.work / (label + ".review")
+                review_path.write_bytes(review)
+                published = self.work / (label + ".bin")
+                self.checked(self.request(source, flag, "--publish", published, "--expect-review-sha256", sha(review)))
+                committed = published.read_bytes()
+                verified = json.loads(self.checked(call(sys.executable, "-B", TOOLS / "verify-pinned-social-review.py",
+                    published, "--review", review_path, "--review-sha256", sha(review),
+                    "--native-bin", self.binary, "--native-sha256", self.native_sha)))
+                self.assertEqual(verified["profile"], report["schema"])
+                current = published
+                for index, archive in enumerate(expected):
+                    status = self.checked(call(self.binary, "status", current)).decode()
+                    energy = self.checked(call(self.binary, "rest-energy", current)).decode()
+                    fields = ("time", "tick", "x", "y", "goal_x", "goal_y", "bond", "activity", "deadline",
+                              "social", "social_bits")
+                    rows = zip(csv.DictReader(io.StringIO(status), delimiter="\t"),
+                               csv.DictReader(io.StringIO(energy), delimiter="\t"), strict=True)
+                    actual = [[float(row[f]) for f in fields] +
+                              [int(meter[f]) for f in ("energy", "remainder_bits")] for row, meter in rows]
+                    def wire_positions(rows):
+                        return [row[:2] + [struct.pack(">f", v) for v in row[2:6]] + row[6:] for row in rows]
+                    self.assertEqual(wire_positions(actual), wire_positions(archive))
+                    if index < len(expected) - 1:
+                        successor = self.work / f"{label}.step-{index + 1}"
+                        self.checked(call(self.binary, "fork-advance", current, successor, 1, 8))
+                        current = successor
+                single = self.work / (label + ".continuous")
+                self.checked(call(self.binary, "fork-advance", published, single, len(expected) - 1, 8))
+                self.assertEqual(current.read_bytes(), single.read_bytes())
+                forged, _ = projector(original[0], allow_mixed=True)
+                def refuse_native(alter, name):
+                    lines = [line.split(b"\t") for line in forged.splitlines()]
+                    first = next(fields for fields in lines if fields[:2] == [b"resident", b"1"])
+                    third = next(fields for fields in lines if fields[:2] == [b"resident", b"3"])
+                    alter(first, third)
+                    refused_out = self.work / (label + ".forged-" + name)
+                    refused = call(self.binary, "migrate-v03-social", refused_out,
+                                   input=b"".join(b"\t".join(line) + b"\n" for line in lines))
+                    self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+                    self.assertFalse(refused_out.exists())
+
+                refuse_native(lambda first, third: first.__setitem__(-5, b"200"), "partner")
+                refuse_native(lambda first, third: third.__setitem__(-5, b"200"), "own-home")
+                # A plausible stationary row cannot satisfy the two-journey selection.
+                refuse_native(lambda first, third: first.__setitem__(slice(-5, -2), [*first[2:4], b"0"]),
+                              "one-journey")
+                self.assertEqual(published.read_bytes(), committed)
                 self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
 
     def test_v3_direct_trip_refuses_an_unbound_goal_a_block_or_a_waypoint(self):

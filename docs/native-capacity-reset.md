@@ -98,3 +98,23 @@ The archive's global cancel and the native operation have different scope
 when a resident waits at several places: the native operation deliberately
 preserves the other venue. This test does not claim whole-World decision
 parity or close the historical expiry case.
+
+### Reopen an archived admission queue after a journal save and completed compaction
+
+Historical case 176 is verified against the pinned archive's actual
+persistence writer and the single native historical navigation owner.
+The original test exercises one queued resident in the journal and the
+nonmonotone FIFO [3, 1] after completed compaction. The independent
+differential recreates those frontiers, reviews the exact saved base and
+its journal, then checks the two native publications against separate
+materialized controls. Queue order and timestamps survive the handoff,
+and the next native command produces identical bytes from either owner
+instance. Neither the old archive nor the captured files are changed.
+
+A completed compaction can leave a zero-byte journal. For that specific
+frontier the operator still supplies the exact sibling and its reviewed
+pins, with zero records and no pending intent. The bare command refuses
+that path rather than silently ignoring its sidecar. A pending
+compaction with a missing chain is not treated as this completed case.
+This evidence covers the physical queue only, not a reconstruction of
+the historical World's service, decision or economic state.

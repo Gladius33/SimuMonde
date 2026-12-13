@@ -116,6 +116,7 @@ const LONG_EPISODE_SECONDS: f64 = 300.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TravelTraceError {
     NonIncreasingTime,
+    RegressedResidentUpdate,
     TooManyFrames,
 }
 
@@ -151,14 +152,23 @@ impl TravelObserver {
 
     /// Observe external samples without inserting a simulation step. A row
     /// that disappears contributes only its last witnessed span, not the
-    /// unseen time until the next sample. An invalid time leaves the tracker
-    /// unmodified.
+    /// unseen time until the next sample. A resident present in consecutive
+    /// observations cannot have an earlier last-update instant in the second.
+    /// This is a consistency check, not a proof of shared lineage. Invalid
+    /// times leave the complete tracker unmodified.
     pub fn observe(&mut self, frame: &TravelFrame) -> Result<TravelSummary, TravelTraceError> {
         if self.last_time.is_some_and(|time| frame.time <= time) {
             return Err(TravelTraceError::NonIncreasingTime);
         }
         if self.samples == MAX_TRAVEL_FRAMES {
             return Err(TravelTraceError::TooManyFrames);
+        }
+        if frame.rows.iter().any(|row| {
+            self.active
+                .get(&row.id)
+                .is_some_and(|episode| row.last_update < episode.row.last_update)
+        }) {
+            return Err(TravelTraceError::RegressedResidentUpdate);
         }
         let mut previous = std::mem::take(&mut self.active);
         for &row in &frame.rows {

@@ -73,7 +73,7 @@ def pinned_social_next_check(path, source_pin):
     selected = social["select_household_projection"](raw)
     if selected is None:
         return 2, report
-    profile, pin, residents = selected
+    profile, pin, residents, rate_bits = selected
     report.update(
         disposition="candidate-social-native-review",
         source_sha256=source_pin,
@@ -86,6 +86,7 @@ def pinned_social_next_check(path, source_pin):
         requires_mixed_household_journeys_opt_in=(profile == social["MIXED_PROFILE"]),
         household_bonds_defaulted=("householdTrust" not in READER["parse_save"](raw)),
         review_tool="migrate-pinned-legacy-social.py",
+        **({"requires_saved_playback_opt_in": True, "playback_rate_f64_be": rate_bits} if rate_bits else {}),
     )
     return 0, report
 

@@ -70,7 +70,8 @@ def historic_v3_bonds(save, count):
     return result
 
 
-def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=False, allow_mixed=False):
+def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=False, allow_mixed=False,
+            preserve_rate=False):
     require(not (allow_direct and (allow_home or allow_rest_energy))
             and not (allow_mixed and (allow_direct or allow_home or allow_rest_energy)))
     allow_direct = allow_direct or allow_mixed
@@ -83,7 +84,9 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     READER["known_world_shape"](save, 3)
     READER["require_native_seed_receipt_handoff"](save)
     require(not READER["neutral_projection_blockers"](save))
-    require(save.get("paused") is False and number(save["speed"], 8, 8) == 8)
+    require(save.get("paused") is False)
+    historical_rate = number(save["speed"], 0.25, 8)
+    require(preserve_rate == (historical_rate != 8))
     require(save.get("weather") in ("clair", "nuageux", "pluie"))
     require(all(save.get(field, []) == [] for field in (
         "closedRoads", "capacityOverrides", "admissionWaiting", "serviceWaiting", "extraMarketAccounts"
@@ -95,8 +98,8 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
     schema = (MIXED_SCHEMA if allow_mixed else REST_SCHEMA if allow_rest_energy
               else HOME_SCHEMA if allow_home else DIRECT_SCHEMA if allow_direct else SCHEMA)
-    rows = [(schema,),
-            (seed, tick, now, *observer, save["weather"], count)]
+    rows = [("SM-SOCIAL-PLAYBACK-V1", historical_rate)] if preserve_rate else []
+    rows.extend(((schema,), (seed, tick, now, *observer, save["weather"], count)))
     rows.extend(("bond", i, bond) for i, bond in enumerate(historic_v3_bonds(save, count)))
     a = save["arrays"]
     require(all(value == 0 for key in ("jobs", "employer", "routeCount",
@@ -150,14 +153,19 @@ PROJECTION_REFUSALS = (ValueError, KeyError, TypeError, RecursionError, struct.e
 
 def select_household_projection(source):
     """Select a supported shape from exact source bytes, without running Rust."""
+    try:
+        rate = number(READER["parse_save"](source)["speed"], 0.25, 8)
+    except PROJECTION_REFUSALS:
+        return None
+    preserve_rate = rate != 8
     for profile, options in ((PROFILE, {}), (DIRECT_PROFILE, {"allow_direct": True}),
                              (REST_PROFILE, {"allow_rest_energy": True}), (HOME_PROFILE, {"allow_home": True}),
                              (MIXED_PROFILE, {"allow_mixed": True})):
         try:
-            projection, residents = project(source, **options)
+            projection, residents = project(source, preserve_rate=preserve_rate, **options)
         except PROJECTION_REFUSALS:
             continue
-        return profile, sha(projection), residents
+        return profile, sha(projection), residents, struct.pack(">d", rate).hex() if preserve_rate else None
     return None
 
 
@@ -165,6 +173,15 @@ def status(result, count):
     require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= 8192
             and result.stdout.startswith(STATUS) and len(result.stdout.splitlines()) == count + 1)
     return result.stdout
+
+
+def verify_saved_rate(run, candidate, bits):
+    require(type(bits) is str and len(bits) == 16 and all(c in "0123456789abcdef" for c in bits))
+    rate = struct.unpack(">d", bytes.fromhex(bits))[0]
+    require(0.25 <= rate < 8)
+    seen = run("playback", candidate)
+    require(seen.returncode == 0 and not seen.stderr
+            and seen.stdout == f"rate_f64_be\t{bits}\n".encode("ascii"))
 
 
 def requested_profile(args):
@@ -183,12 +200,18 @@ def prepare(args):
     projection, resident_count = project(source, allow_direct=args.allow_direct_social_trip,
                                          allow_home=args.allow_direct_home_return,
                                          allow_rest_energy=args.allow_direct_home_rest_energy,
-                                         allow_mixed=args.allow_mixed_household_journeys)
+                                         allow_mixed=args.allow_mixed_household_journeys,
+                                         preserve_rate=args.preserve_saved_playback_rate)
+    rate_evidence = {}
+    if args.preserve_saved_playback_rate:
+        rate_evidence["playback_rate_f64_be"] = struct.pack(">d", READER["parse_save"](source)["speed"]).hex()
     with tempfile.TemporaryDirectory(prefix="simumonde-social-review-") as work, \
             NATIVE["verified_linux_runner"](args.native_bin, args.native_sha256) as run:
         candidate = Path(work) / "social.bin"
         first = status(run("migrate-v03-social", candidate, input_bytes=projection), resident_count)
         body, identity = READER["regular_input"](candidate, "bounded household", limit=65536)
+        if rate_evidence:
+            verify_saved_rate(run, candidate, rate_evidence["playback_rate_f64_be"])
         require(status(run("status", candidate), resident_count) == first
                 and READER["regular_input"](candidate, "bounded household", limit=65536)
                 == (body, identity))
@@ -198,6 +221,7 @@ def prepare(args):
         "projection_sha256": sha(projection), "checkpoint_sha256": sha(body),
         "status_sha256": sha(first), "bytes": len(body), "residents": resident_count,
         "household_projection_only": True, "full_world_import": False,
+        **rate_evidence,
     }), body
 
 
@@ -216,6 +240,8 @@ def main():
                               help="also restore the bounded abstract rest energy and saved decision clock")
     trip_options.add_argument("--allow-mixed-household-journeys", action="store_true",
                               help="restore both supported direct journey types in the same cut")
+    parser.add_argument("--preserve-saved-playback-rate", action="store_true",
+                        help="preserve an explicit non-default saved rate instead of substituting 8x")
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--expect-review-sha256")
     args = parser.parse_args()

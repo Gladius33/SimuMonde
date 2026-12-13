@@ -1,8 +1,8 @@
 # Optional standalone household review kit (Linux)
 
 This kit contains the standalone social binary and five Python review tools.
-It accepts a **bare, frozen v3 World JSON** in one of four bounded household
-profiles. It is not a full World importer and ships neither an original
+It accepts a **bare, frozen v3 World JSON** in an explicitly selected bounded household
+profile. It is not a full World importer and ships neither an original
 archive nor any user save. Do not copy browser stores or promote a backend
 checkpoint with a journal, compaction intent, or command receipts.
 
@@ -61,3 +61,29 @@ Stationary residents and opt-in direct travel to the saved partner home
 are supported only within the reviewed off-duty profile. The original
 game's scheduler, services, economy, rendered client and historical
 journal are outside the kit.
+
+
+### Reviewed Base home admission
+
+The `requires_base_home_admission_opt_in` flag selects
+`--allow-base-home-admission`. The open-road, closed-road detour and Base
+home admission shapes are separate profiles; never reuse an approval from
+another one. For Base, the source must have the known Base geometry, a
+positive overridden `homes` capacity and its nonempty FIFO; arbitrary
+rectangles and service queues are excluded. No economic or clinical rule
+is involved.
+
+After publishing with the matching reviewed plan, useful commands are:
+
+~~~sh
+bin/simumonde-social base-status NEW_FILE
+bin/simumonde-social base-home-waits NEW_FILE
+bin/simumonde-social base-fork-advance NEW_FILE UNUSED_FUTURE 1 8
+~~~
+
+`base-rest-energy` reads the bounded abstract rest meter. The fork always
+creates a fresh output and preserves the source. It does not import any
+other profile implicitly. For a routed return with a known closure, the
+separate `--allow-closed-road-home-rest-energy` flag retains the chosen
+detour without recalculating it on import; the ordinary `status` and
+`closed-roads` commands read that household file.

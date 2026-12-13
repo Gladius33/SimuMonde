@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review and explicitly publish a reduced stationary household cut from a pinned bare v3 save."""
+"""Review and publish a bounded off-duty household cut from a pinned bare v3 save."""
 
 import argparse
 import hashlib
@@ -18,12 +18,14 @@ NATIVE = runpy.run_path(str(HERE / "pinned-native-publication.py"))
 LIMIT = (1 << 53) - 1
 PROFILE = "simumonde-stationary-social-review-v1"
 SCHEMA = "SM-SOCIAL-SEED-V03"
+DIRECT_PROFILE = "simumonde-direct-social-review-v1"
+DIRECT_SCHEMA = "SM-SOCIAL-SEED-V03-DIRECT"
 STATUS = b"tick\ttime\tbond\tseed\tid\tx\ty\tgoal_x\tgoal_y\tactivity\tsocial\tsocial_bits\tdeadline\n"
 
 
 def require(condition):
     if not condition:
-        raise ValueError("outside the stationary social cut")
+        raise ValueError("outside the selected social cut")
 
 
 def sha(raw):
@@ -46,7 +48,7 @@ def number(v, low, high, *, single=False):
     return float(v)
 
 
-def project(raw):
+def project(raw, *, allow_direct=False):
     save = READER["parse_save"](raw)
     integer(save["v"], 3, 3)
     count = integer(save["capacity"], 2, 32)
@@ -63,13 +65,15 @@ def project(raw):
     tick = integer(save["tickCount"], 0, LIMIT)
     seed = integer(save["seed"], 1, (1 << 32) - 1)
     observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
-    rows = [(SCHEMA,), (seed, tick, now, *observer, save["weather"], count)]
+    rows = [(DIRECT_SCHEMA if allow_direct else SCHEMA,),
+            (seed, tick, now, *observer, save["weather"], count)]
     bonds = save["householdTrust"]
     require(type(bonds) is list and len(bonds) == (count + 1) // 2)
     rows.extend(("bond", i, integer(bond, 0, 100)) for i, bond in enumerate(bonds))
     a = save["arrays"]
-    require(all(value == 0 for key in ("jobs", "employer", "state", "routeCount",
+    require(all(value == 0 for key in ("jobs", "employer", "routeCount",
                                         "routeCursor", "routeNodes", "workSeconds") for value in a[key]))
+    active = False
     for i in range(count):
         check = lambda key, lo, hi: integer(a[key][i], lo, hi)
         check("agentIds", i + 1, i + 1)
@@ -79,13 +83,24 @@ def project(raw):
         x, y, hx, hy = [number(a[key][i], 0, limit, single=True) for key, limit in (
             ("x", 2400), ("y", 1600), ("homeX", 2400), ("homeY", 1600)
         )]
-        require(a["goalX"][i] == x and a["goalY"][i] == y)
+        gx, gy = [number(a[key][i], 0, cap, single=True)
+                  for key, cap in (("goalX", 2400), ("goalY", 1600))]
+        moving = check("state", 0, 1)
+        if moving:
+            partner = i ^ 1
+            require(allow_direct and (gx, gy) != (x, y) and a["activity"][i] == 6
+                    and partner < count and (a["homeX"][partner], a["homeY"][partner]) == (gx, gy))
+            active = True
+        else:
+            require((gx, gy) == (x, y))
         last = number(a["lastUpdate"][i], 0, now)
         deadline = number(a["nextDecision"][i], 0, LIMIT)
         rem = number(a["socialAcc"][i], -1, 1, single=True)
         require(abs(rem) < 1 and check("activity", 0, 6) in (0, 6))
-        rows.append(("resident", i + 1, x, y, hx, hy, last, deadline, check("social", 0, 100),
-                     rem, a["activity"][i]))
+        row = ("resident", i + 1, x, y, hx, hy, last, deadline, check("social", 0, 100),
+               rem, a["activity"][i])
+        rows.append((*row, gx, gy, moving) if allow_direct else row)
+    require(not allow_direct or active)
     return "".join("\t".join(map(str, row)) + "\n" for row in rows).encode("ascii"), count
 
 
@@ -98,17 +113,18 @@ def status(result, count):
 def prepare(args):
     source, _ = READER["captured_native_source"](args.source, None, None, None,
                                                   base_pin=args.source_sha256)
-    projection, resident_count = project(source)
+    projection, resident_count = project(source, allow_direct=args.allow_direct_social_trip)
     with tempfile.TemporaryDirectory(prefix="simumonde-social-review-") as work, \
             NATIVE["verified_linux_runner"](args.native_bin, args.native_sha256) as run:
         candidate = Path(work) / "social.bin"
         first = status(run("migrate-v03-social", candidate, input_bytes=projection), resident_count)
-        body, identity = READER["regular_input"](candidate, "stationary household", limit=65536)
+        body, identity = READER["regular_input"](candidate, "bounded household", limit=65536)
         require(status(run("status", candidate), resident_count) == first
-                and READER["regular_input"](candidate, "stationary household", limit=65536)
+                and READER["regular_input"](candidate, "bounded household", limit=65536)
                 == (body, identity))
     return wire({
-        "schema": PROFILE, "source_sha256": args.source_sha256, "native_sha256": args.native_sha256,
+        "schema": DIRECT_PROFILE if args.allow_direct_social_trip else PROFILE,
+        "source_sha256": args.source_sha256, "native_sha256": args.native_sha256,
         "projection_sha256": sha(projection), "checkpoint_sha256": sha(body),
         "status_sha256": sha(first), "bytes": len(body), "residents": resident_count,
         "household_projection_only": True, "full_world_import": False,
@@ -121,6 +137,8 @@ def main():
     parser.add_argument("--source-sha256", required=True)
     parser.add_argument("--native-bin", type=Path, required=True)
     parser.add_argument("--native-sha256", required=True)
+    parser.add_argument("--allow-direct-social-trip", action="store_true",
+                        help="select the narrow in-progress direct-to-partner-home profile")
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--expect-review-sha256")
     args = parser.parse_args()
@@ -138,9 +156,10 @@ def main():
               file=sys.stderr)
         return 3
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError, struct.error):
-        print("Stationary social cut refused; no confirmed publication.", file=sys.stderr)
+        print("Social cut refused; no confirmed publication.", file=sys.stderr)
         return 2
-    sys.stdout.buffer.write(wire({"schema": PROFILE, "review_sha256": sha(review),
+    sys.stdout.buffer.write(wire({"schema": DIRECT_PROFILE if args.allow_direct_social_trip else PROFILE,
+                                  "review_sha256": sha(review),
                                   "checkpoint_sha256": sha(body), "published": True}))
     return 0
 

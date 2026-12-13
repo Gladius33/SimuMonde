@@ -358,3 +358,13 @@ The two fixtures preserve the same initial bond and exact fractional social
 progress, then compare contact versus separation after one 48-second update
 of a selected resident in that profile. This is a reduced replay witness,
 not the old global scheduler or every historical household scenario.
+
+Use the separate `--allow-direct-social-trip` option in both review and
+publication to select a narrower in-flight profile. It requires at least one
+currently moving resident in social activity whose exact final goal is
+their current household partner's saved home. Route count, cursor and nodes
+must still all be zero, and non-moving residents must already be at their
+goals. It preserves the exact in-progress direct position, goal and moving
+bit. It does not reconstruct waypoints, blocked travel, a visit to a
+different target, or a job or service trip. The reviewed scope has its own
+schema and cannot be substituted for the stationary review.

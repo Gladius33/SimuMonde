@@ -3,7 +3,8 @@
 
 use super::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitRow, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld,
+    HouseholdVisitRow, IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld,
+    REST_ENERGY_VERSION,
 };
 use crate::{
     mobility::{NavigationFileError, ScheduleError, Weather},
@@ -16,6 +17,8 @@ use super::super::navigation_checkpoint::file as navigation_file;
 
 const LEGACY_MAGIC: &[u8; 8] = b"SMVISD01";
 const MAGIC: &[u8; 8] = b"SMVISD02";
+const REST_MAGIC: &[u8; 8] = b"SMVISD03";
+const REST_ROW_BYTES: usize = 1 + 4;
 const LEGACY_HEADER_BYTES: usize = MAGIC.len() + 2 + 8 + 8 + 4 + 4 + 4 + 4;
 const HEADER_BYTES: usize = LEGACY_HEADER_BYTES + 1;
 const VISIT_ROW_BYTES: usize = 4 + 8 + 1 + 4 + 8 + 1;
@@ -156,9 +159,11 @@ fn expected_size(
     navigation: usize,
     bonds: usize,
     visits: usize,
+    rest_energy: bool,
 ) -> Result<usize, HouseholdVisitFileError> {
+    let row_bytes = VISIT_ROW_BYTES + if rest_energy { REST_ROW_BYTES } else { 0 };
     visits
-        .checked_mul(VISIT_ROW_BYTES)
+        .checked_mul(row_bytes)
         .and_then(|len| len.checked_add(header))
         .and_then(|len| len.checked_add(bonds))
         .and_then(|len| len.checked_add(navigation))
@@ -167,19 +172,36 @@ fn expected_size(
 }
 
 // V2 appends a weather code to the little-endian V1 header before
-// navigation bytes, bond bytes and fixed rows. Zero is clear, one cloudy,
+// navigation bytes, bond bytes and fixed rows. V3 optionally follows them
+// with one explicit energy/remainder pair per row. Zero is clear, one cloudy,
 // two rain. The navigation format is unchanged.
 pub(in crate::mobility) fn encode(
     checkpoint: &HouseholdVisitCheckpoint,
 ) -> Result<Vec<u8>, HouseholdVisitFileError> {
     let bonds = checkpoint.household_bonds.len();
     let visits = checkpoint.visits.len();
-    expected_size(HEADER_BYTES, 0, bonds, visits)?;
+    let rest = checkpoint.rest_energy.as_ref();
+    match (checkpoint.version, rest) {
+        (HOUSEHOLD_VISIT_CHECKPOINT_VERSION, None) => (),
+        (REST_ENERGY_VERSION, Some(meters))
+            if meters.len() == visits && meters.iter().all(|meter| meter.valid()) =>
+        {
+            ()
+        }
+        _ => return Err(HouseholdVisitFileError::Format),
+    }
+    expected_size(HEADER_BYTES, 0, bonds, visits, rest.is_some())?;
     let navigation = navigation_file::encode(&checkpoint.navigation)
         .map_err(HouseholdVisitFileError::Navigation)?;
-    let total = expected_size(HEADER_BYTES, navigation.len(), bonds, visits)?;
+    let total = expected_size(
+        HEADER_BYTES,
+        navigation.len(),
+        bonds,
+        visits,
+        rest.is_some(),
+    )?;
     let mut buffer = Vec::with_capacity(total);
-    buffer.extend_from_slice(MAGIC);
+    buffer.extend_from_slice(if rest.is_some() { REST_MAGIC } else { MAGIC });
     buffer.extend_from_slice(&checkpoint.version.to_le_bytes());
     buffer.extend_from_slice(&checkpoint.captured_tick.to_le_bytes());
     buffer.extend_from_slice(&checkpoint.captured_time.to_le_bytes());
@@ -204,6 +226,12 @@ pub(in crate::mobility) fn encode(
         buffer.extend_from_slice(&row.next_decision.to_le_bytes());
         buffer.push(row.activity);
     }
+    if let Some(meters) = rest {
+        for meter in meters {
+            buffer.push(meter.energy);
+            buffer.extend_from_slice(&meter.remainder.to_le_bytes());
+        }
+    }
     Ok(buffer)
 }
 
@@ -226,7 +254,9 @@ fn decode_with_population(
     population: PopulationBound,
 ) -> Result<HouseholdVisitCheckpoint, HouseholdVisitFileError> {
     use HouseholdVisitFileError::{Format, Navigation, Visit};
-    let (body, expected_version, header) = if let Some(body) = data.strip_prefix(MAGIC) {
+    let (body, expected_version, header) = if let Some(body) = data.strip_prefix(REST_MAGIC) {
+        (body, REST_ENERGY_VERSION, HEADER_BYTES)
+    } else if let Some(body) = data.strip_prefix(MAGIC) {
         (body, HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HEADER_BYTES)
     } else {
         (
@@ -256,6 +286,12 @@ fn decode_with_population(
             _ => return Err(HouseholdVisitFileError::Weather),
         }
     };
+    let has_rest = version == REST_ENERGY_VERSION;
+    if has_rest
+        && (!matches!(population, PopulationBound::Independent) || cfg!(feature = "physiology"))
+    {
+        return Err(Visit(HouseholdVisitError::Version));
+    }
     let population = match population {
         PopulationBound::Exact(count) if visit_count == count => count,
         PopulationBound::Independent
@@ -268,7 +304,7 @@ fn decode_with_population(
     if bond_count != population.div_ceil(2) {
         return Err(Visit(HouseholdVisitError::Bond));
     }
-    if data.len() != expected_size(header, navigation_len, bond_count, visit_count)? {
+    if data.len() != expected_size(header, navigation_len, bond_count, visit_count, has_rest)? {
         return Err(Format);
     }
 
@@ -293,8 +329,28 @@ fn decode_with_population(
             activity: reader.read::<1>()?[0],
         });
     }
+    let rest_energy = if has_rest {
+        let mut meters = Vec::with_capacity(visit_count);
+        for _ in 0..visit_count {
+            let meter = IndependentRestMeter {
+                energy: reader.read::<1>()?[0],
+                remainder: f32::from_le_bytes(reader.read()?),
+            };
+            if !meter.valid() {
+                return Err(Format);
+            }
+            meters.push(meter);
+        }
+        Some(meters)
+    } else {
+        None
+    };
     Ok(HouseholdVisitCheckpoint {
-        version: HOUSEHOLD_VISIT_CHECKPOINT_VERSION,
+        version: if has_rest {
+            REST_ENERGY_VERSION
+        } else {
+            HOUSEHOLD_VISIT_CHECKPOINT_VERSION
+        },
         navigation,
         captured_tick,
         captured_time,
@@ -302,6 +358,7 @@ fn decode_with_population(
         decision_rng,
         household_bonds: bonds.to_vec(),
         visits,
+        rest_energy,
     })
 }
 

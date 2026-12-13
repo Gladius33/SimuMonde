@@ -9,6 +9,13 @@ const MAX_INPUT: usize = 12 * 1024;
 const MAX_TICK: u64 = (1 << 53) - 1;
 const INVALID: &str = "Invalid off-duty v3 social projection";
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Trip {
+    Stationary,
+    Partner,
+    Home,
+}
+
 pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     let mut raw = Vec::new();
     io::stdin()
@@ -21,11 +28,13 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     }
     let input = std::str::from_utf8(&raw).map_err(|_| INVALID)?;
     let mut lines = input.lines();
-    let direct = match lines.next() {
-        Some("SM-SOCIAL-SEED-V03") => false,
-        Some("SM-SOCIAL-SEED-V03-DIRECT") => true,
+    let trip = match lines.next() {
+        Some("SM-SOCIAL-SEED-V03") => Trip::Stationary,
+        Some("SM-SOCIAL-SEED-V03-DIRECT") => Trip::Partner,
+        Some("SM-SOCIAL-SEED-V03-HOME") => Trip::Home,
         _ => return Err(INVALID.into()),
     };
+    let direct = trip != Trip::Stationary;
     use super::legacy_social_seed::fields;
     let [seed, tick, time, observer_x, observer_y, weather, count] = fields(lines.next())?;
     let seed: u32 = seed.parse().ok().filter(|&v| v != 0).ok_or(INVALID)?;
@@ -120,7 +129,11 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             motion.goal = [exact_float(gx, 0.0, 2400.0)?, exact_float(gy, 0.0, 1600.0)?];
             motion.moving = match moving {
                 "0" if motion.goal == motion.position => false,
-                "1" if motion.goal != motion.position && activity == "6" => true,
+                "1" if motion.goal != motion.position
+                    && matches!((trip, activity), (Trip::Partner, "6") | (Trip::Home, "3")) =>
+                {
+                    true
+                }
                 _ => return Err(INVALID.into()),
             };
         }
@@ -136,6 +149,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         }
         visit.activity = match activity {
             "0" => 0,
+            "3" if trip == Trip::Home && motion.goal == visit.home => 3,
             "6" => 6,
             _ => return Err(INVALID.into()),
         };
@@ -148,8 +162,12 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         for (index, motion) in saved.navigation.agents.iter().enumerate() {
             if motion.moving {
                 active = true;
-                let partner = saved.visits.get(index ^ 1).ok_or(INVALID)?;
-                if motion.goal != partner.home {
+                let home_slot = if trip == Trip::Partner {
+                    index ^ 1
+                } else {
+                    index
+                };
+                if motion.goal != saved.visits.get(home_slot).ok_or(INVALID)?.home {
                     return Err(INVALID.into());
                 }
             }

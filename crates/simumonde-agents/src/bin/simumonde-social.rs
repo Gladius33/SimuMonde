@@ -40,7 +40,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social closed-roads FILE\n  simumonde-social base-status FILE\n  simumonde-social base-rest-energy FILE\n  simumonde-social base-home-waits FILE\n  simumonde-social base-backup SOURCE NEW_FILE\n  simumonde-social base-recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social base-fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social playback FILE\n  simumonde-social pause-state FILE\n  simumonde-social set-paused FILE pause|resume\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social closed-roads FILE\n  simumonde-social base-status FILE\n  simumonde-social base-rest-energy FILE\n  simumonde-social base-home-waits FILE\n  simumonde-social base-playback FILE\n  simumonde-social base-pause-state FILE\n  simumonde-social base-fork-resume SOURCE NEW_FILE\n  simumonde-social base-backup SOURCE NEW_FILE\n  simumonde-social base-recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social base-fork-advance SOURCE NEW_FILE TICKS RATE|saved [ID[,ID...]]\n  simumonde-social playback FILE\n  simumonde-social pause-state FILE\n  simumonde-social set-paused FILE pause|resume\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -116,8 +116,12 @@ mod reduced {
                 }
                 return Ok(());
             }
-            (Some("pause-state"), [file]) => {
-                let world = open(Path::new(file))?;
+            (Some("pause-state" | "base-pause-state"), [file]) => {
+                let world = if command == OsStr::new("base-pause-state") {
+                    open_base(Path::new(file))?
+                } else {
+                    open(Path::new(file))?
+                };
                 println!("paused\t{}", u8::from(world.paused()));
                 return Ok(());
             }
@@ -135,8 +139,24 @@ mod reduced {
                 }
                 world
             }
-            (Some("playback"), [file]) => {
-                let rate = open(Path::new(file))?.household_playback_rate();
+            (Some("base-fork-resume"), [source, destination]) => {
+                let mut world = open_base(Path::new(source))?;
+                if !world.paused() {
+                    return Err("Base household checkpoint is not paused".into());
+                }
+                world.set_paused(false);
+                world
+                    .create_household_visit_file(Path::new(destination))
+                    .map_err(fail)?;
+                world
+            }
+            (Some("playback" | "base-playback"), [file]) => {
+                let world = if command == OsStr::new("base-playback") {
+                    open_base(Path::new(file))?
+                } else {
+                    open(Path::new(file))?
+                };
+                let rate = world.household_playback_rate();
                 println!("rate_f64_be\t{:016x}", rate.to_bits());
                 return Ok(());
             }
@@ -304,15 +324,21 @@ mod reduced {
                 Some("fork-advance" | "base-fork-advance"),
                 [source, destination, ticks, rate, selection @ ..],
             ) if selection.len() <= 1 => {
-                let world = if command == OsStr::new("base-fork-advance") {
+                let base = command == OsStr::new("base-fork-advance");
+                let world = if base {
                     open_base(Path::new(source))?
                 } else {
                     open(Path::new(source))?
                 };
+                let explicit_rate = if base && rate == OsStr::new("saved") {
+                    None
+                } else {
+                    Some(playback_rate(rate)?)
+                };
                 let candidate = advance_world(
                     world,
                     ticks,
-                    Some(playback_rate(rate)?),
+                    explicit_rate,
                     selection.first().map(|id| id.as_os_str()),
                 )?;
                 candidate

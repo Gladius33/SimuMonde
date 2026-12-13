@@ -48,6 +48,22 @@ def number(v, low, high, *, single=False):
     return float(v)
 
 
+def historic_v3_bonds(save, count):
+    """Match the pinned v3 deserializer for the relation column only."""
+    slots = (count + 1) // 2
+    if "householdTrust" not in save:
+        return [60] * slots
+    values = save["householdTrust"]
+    require(type(values) is list and len(values) == slots)
+    result = []
+    for value in values:
+        # JSON numbers like 60.0 are integers to the archived JavaScript
+        # reader, while null, booleans and fractional values are not.
+        require(type(value) in (int, float) and 0 <= value <= 100 and value == int(value))
+        result.append(int(value))
+    return result
+
+
 def project(raw, *, allow_direct=False):
     save = READER["parse_save"](raw)
     integer(save["v"], 3, 3)
@@ -67,9 +83,7 @@ def project(raw, *, allow_direct=False):
     observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
     rows = [(DIRECT_SCHEMA if allow_direct else SCHEMA,),
             (seed, tick, now, *observer, save["weather"], count)]
-    bonds = save["householdTrust"]
-    require(type(bonds) is list and len(bonds) == (count + 1) // 2)
-    rows.extend(("bond", i, integer(bond, 0, 100)) for i, bond in enumerate(bonds))
+    rows.extend(("bond", i, bond) for i, bond in enumerate(historic_v3_bonds(save, count)))
     a = save["arrays"]
     require(all(value == 0 for key in ("jobs", "employer", "routeCount",
                                         "routeCursor", "routeNodes", "workSeconds") for value in a[key]))

@@ -17,7 +17,8 @@ import zipfile
 ARCHIVE = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
 BINARY = os.environ.get("SIMUMONDE_SOCIAL_BIN")
 NODE = shutil.which("node")
-SCRIPT = Path(__file__).resolve().parents[1] / "migrate-pinned-legacy-social.py"
+TOOLS = Path(os.environ.get("SIMUMONDE_SOCIAL_TOOLS_DIR", Path(__file__).resolve().parents[1])).resolve()
+SCRIPT = TOOLS / "migrate-pinned-legacy-social.py"
 ZIP_PIN = "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab"
 NODE_CASE = r"""
 import assert from 'node:assert/strict';

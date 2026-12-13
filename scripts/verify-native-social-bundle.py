@@ -5,9 +5,11 @@ import csv
 from filecmp import cmp
 import hashlib
 import json
+import os
 from pathlib import Path
 import runpy
 import struct
+import sys
 import subprocess
 import tarfile
 import tempfile
@@ -29,15 +31,16 @@ def verify(args, root):
     tools = runpy.run_path(str(HERE / "package-native-social.py"))
     package = tools["package"]
     binary_name, sample = tools["NAME"], tools["REFERENCE"]
-    archive = package(args.bin_dir, root / "one", args.target)
-    duplicate = package(args.bin_dir, root / "two", args.target)
+    legacy_review = args.reference_zip is not None
+    archive = package(args.bin_dir, root / "one", args.target, legacy_review=legacy_review)
+    duplicate = package(args.bin_dir, root / "two", args.target, legacy_review=legacy_review)
     sidecar = archive.with_suffix(".tar.sha256")
     sha = digest(archive)
     expected_checksum = f"{sha}  {archive.name}\n".encode("ascii")
     require(sidecar.read_bytes() == expected_checksum == duplicate.with_suffix(".tar.sha256").read_bytes()
             and cmp(archive, duplicate, shallow=False), "bundle or checksum was not reproducible")
     try:
-        package(args.bin_dir, archive.parent, args.target)
+        package(args.bin_dir, archive.parent, args.target, legacy_review=legacy_review)
     except FileExistsError:
         pass
     else:
@@ -47,6 +50,8 @@ def verify(args, root):
 
     extracted = root / "extracted"
     expected = {"QUICKSTART.md", f"samples/{sample}", f"bin/{binary_name}"}
+    if legacy_review:
+        expected |= {"LEGACY-REVIEW.md", *(f"review/{name}" for name in tools["REVIEW_SCRIPTS"])}
     with tarfile.open(archive, "r:") as stream:
         entries = stream.getmembers()
         require(len(entries) == len(expected) + 1 and
@@ -177,16 +182,36 @@ def verify(args, root):
             run("advance-at-rate", upgraded, "2", "1", "1,3")
             and split.read_bytes() == upgraded.read_bytes() and original.read_bytes() == saved,
             "fork continuation differs from the direct resumed copy or changed the source")
-    return {"archive": archive.name, "sha256": sha, "observations": len(observations),
-            "tick_one": report, "exact_household_backup": True, "stage_not_promoted": True,
-            "explicit_rate_one_then_default_seconds": [6, 48], "native_v1_upgrade_exact": True,
-            "fork_publishes_only_success": True}
+    receipt = {"archive": archive.name, "sha256": sha, "observations": len(observations),
+               "tick_one": report, "exact_household_backup": True, "stage_not_promoted": True,
+               "explicit_rate_one_then_default_seconds": [6, 48], "native_v1_upgrade_exact": True,
+               "fork_publishes_only_success": True}
+    if legacy_review:
+        suite = subprocess.run(
+            [sys.executable, "-B", "-m", "unittest", "discover", "-s", HERE / "tests",
+             "-p", "test_migrate_pinned_legacy_social.py", "-v"],
+            cwd=extracted,
+            env={**os.environ, "SIMUMONDE_REFERENCE_ZIP": str(args.reference_zip.resolve()),
+                 "SIMUMONDE_SOCIAL_BIN": str(cli),
+                 "SIMUMONDE_SOCIAL_TOOLS_DIR": str(extracted / "review")},
+            capture_output=True, text=True, timeout=90,
+        )
+        require(suite.returncode == 0 and not suite.stdout and "Ran 6 tests in" in suite.stderr
+                and suite.stderr.endswith("\nOK\n") and "skipped" not in suite.stderr
+                and "test_pinned_social_triage_matches_native_review_and_writes_nothing" in suite.stderr
+                and "test_v3_direct_household_trip_keeps_exact_direction_across_restarts" in suite.stderr,
+                "extracted household tools did not pass all six pinned archive tests")
+        receipt.update(pinned_archive_tests=6, extracted_legacy_review=True,
+                       review_members_verified=len(expected), full_world_import=False)
+    return receipt
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", required=True, type=Path)
     parser.add_argument("--target", required=True)
+    parser.add_argument("--reference-zip", type=Path,
+                        help="also verify the optional kit from extracted files and the pinned archive")
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix="simumonde-social-bundle-") as directory:

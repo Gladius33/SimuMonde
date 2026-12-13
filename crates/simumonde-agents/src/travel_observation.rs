@@ -116,6 +116,7 @@ const LONG_EPISODE_SECONDS: f64 = 300.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TravelTraceError {
     NonIncreasingTime,
+    RegressedResidentUpdate,
     TooManyFrames,
 }
 
@@ -151,14 +152,23 @@ impl TravelObserver {
 
     /// Observe external samples without inserting a simulation step. A row
     /// that disappears contributes only its last witnessed span, not the
-    /// unseen time until the next sample. An invalid time leaves the tracker
-    /// unmodified.
+    /// unseen time until the next sample. A resident present in consecutive
+    /// observations cannot have an earlier last-update instant in the second.
+    /// This is a consistency check, not a proof of shared lineage. Invalid
+    /// times leave the complete tracker unmodified.
     pub fn observe(&mut self, frame: &TravelFrame) -> Result<TravelSummary, TravelTraceError> {
         if self.last_time.is_some_and(|time| frame.time <= time) {
             return Err(TravelTraceError::NonIncreasingTime);
         }
         if self.samples == MAX_TRAVEL_FRAMES {
             return Err(TravelTraceError::TooManyFrames);
+        }
+        if frame.rows.iter().any(|row| {
+            self.active
+                .get(&row.id)
+                .is_some_and(|episode| row.last_update < episode.row.last_update)
+        }) {
+            return Err(TravelTraceError::RegressedResidentUpdate);
         }
         let mut previous = std::mem::take(&mut self.active);
         for &row in &frame.rows {
@@ -329,6 +339,50 @@ mod tests {
             .unwrap();
         assert_eq!(fine.summary().longest_observed_seconds, 300.0);
         assert_eq!(fine.summary().ended_episodes_at_least_300_seconds, 1);
+    }
+
+    #[test]
+    fn travel_observer_refuses_a_later_frame_with_a_rewound_resident_atomically() {
+        let mut first = sample(1, 0.0, 100.0, 1, 0);
+        let mut second = sample(2, 0.0, 110.0, 1, 0);
+        first.last_update = 10.0;
+        second.last_update = 10.0;
+        let mut tracker = TravelObserver::default();
+        let initial = TravelFrame::project(&cut(10.0, vec![first, second]), &[1, 2]).unwrap();
+        let prior = tracker.observe(&initial).unwrap();
+
+        // The first resident would progress, but the second row has rewound.
+        // Neither receipt, episode, accepted timestamp nor sample budget can change.
+        first.position[0] = 4.0;
+        first.last_update = 20.0;
+        second.last_update = 9.0;
+        let bad = TravelFrame::project(&cut(20.0, vec![first, second]), &[1, 2]).unwrap();
+        assert_eq!(
+            tracker.observe(&bad),
+            Err(TravelTraceError::RegressedResidentUpdate)
+        );
+        assert_eq!(tracker.summary(), prior);
+        assert_eq!(tracker.last_time, Some(10.0));
+        assert_eq!(tracker.samples, 1);
+        assert_eq!(tracker.active[&1].row.position, [0.0, 0.0]);
+
+        second.last_update = 20.0;
+        let retry = TravelFrame::project(&cut(20.0, vec![first, second]), &[1, 2]).unwrap();
+        let actual = tracker.observe(&retry).unwrap();
+        let mut uninterrupted = TravelObserver::default();
+        uninterrupted.observe(&initial).unwrap();
+        assert_eq!(actual, uninterrupted.observe(&retry).unwrap());
+        assert_eq!(
+            (actual.ended_episodes, actual.unchanged_with_update),
+            (1, 1)
+        );
+
+        // A disappeared resident does not create an unobserved lineage claim.
+        let absent = TravelFrame::project(&cut(30.0, vec![first, second]), &[1]).unwrap();
+        tracker.observe(&absent).unwrap();
+        second.last_update = 0.0;
+        let returned = TravelFrame::project(&cut(40.0, vec![first, second]), &[1, 2]).unwrap();
+        assert_eq!(tracker.observe(&returned).unwrap().active, 2);
     }
 
     #[test]

@@ -194,3 +194,18 @@ A conflict means the key binds different arguments. Unknown or evicted
 does not establish that the write never happened. No receipt is created,
 no staged path is accepted, and no existing command is replayed. A
 matching visible publication does not prove durability after power loss.
+
+### Monotone travel observation frontier
+
+A read-only `observe-travel` trace now rejects a newer snapshot when a resident
+present and eligible in both consecutive observations has an older
+`lastUpdate` than in the previous one. The complete sample is refused before
+the tracker modifies episodes or counts. The batch emits no partial summary.
+Equal update times remain valid. After a resident is absent from the selection
+there is no inferred continuity over the unobserved span.
+
+This strengthens the neutral contract intentionally: an archived diagnostic
+would classify such an inconsistent sample as having no forward update. An
+admissible trace still matches the archived summary on the reference-derived
+fixture in `scripts/tests/test_historical_travel_frontier.py`. Neither rule
+proves shared lineage or repairs a source checkpoint. No V1 criterion changes.

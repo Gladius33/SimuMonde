@@ -778,6 +778,42 @@ mod occupancy_checkpoint_tests {
     }
 
     #[test]
+    fn exact_withdrawal_preserves_other_memberships_and_gate_order() {
+        let r = Rectangle {
+            x: 0.0,
+            y: 0.0,
+            width: 10.0,
+            height: 10.0,
+        };
+        let other = Rectangle { x: 20.0, ..r };
+        let mut occupancy = Occupancy::new(&[(r, 1), (other, 1)]).unwrap();
+        let request = |id, first| Request {
+            id,
+            first,
+            last: first,
+        };
+        let seeded = AdmissionCheckpoint {
+            capacity_overrides: vec![],
+            queues: vec![
+                (0, vec![request(1, 5.0), request(0, 6.0)]),
+                (1, vec![request(1, 4.0)]),
+            ],
+        };
+        occupancy
+            .restore_admission_checkpoint(&seeded, &[-1.0; 2], &[5.0; 2], 7.0)
+            .unwrap();
+        assert!(!occupancy.withdraw_exact(0, 1, 4.0));
+        assert_eq!(occupancy.admission_checkpoint(), seeded);
+        assert!(occupancy.withdraw_exact(0, 1, 5.0));
+        assert_eq!(occupancy.waiting_places(1).collect::<Vec<_>>(), [1]);
+        assert_eq!(occupancy.queue(0).unwrap().first_id(), Some(0));
+        assert_eq!(occupancy.queue(1).unwrap().first_id(), Some(1));
+        assert!(!occupancy.withdraw_exact(0, 1, 5.0));
+        assert_eq!(occupancy.counts().collect::<Vec<_>>(), [0, 0]);
+        assert_eq!(occupancy.admission_checkpoint().capacity_overrides, []);
+    }
+
+    #[test]
     fn restores_limits_order_reverse_index_and_derived_counts() {
         let r = Rectangle {
             x: 0.0,

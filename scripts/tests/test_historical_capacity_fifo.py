@@ -65,7 +65,11 @@ class HistoricalCapacityFifo(unittest.TestCase):
                 assert.deepEqual(without.waits,[]);
                 await writeFile('fifo-captured.json',JSON.stringify(source),{flag:'wx'});
                 await writeFile('fifo-field-absent.json',JSON.stringify(noQueue),{flag:'wx'});
-                console.log(JSON.stringify({states,without}));
+                const withdrawn=World.deserialize(source);
+                withdrawn._occupancy.cancel(3);
+                const afterWithdrawal=view(reopen(withdrawn));
+                assert.deepEqual(afterWithdrawal.waits,[['market',[[1,w.time]]]]);
+                console.log(JSON.stringify({states,without,afterWithdrawal}));
             """, cwd=ref)
             self.assertEqual((made.returncode, made.stderr), (0, b""))
             expected = json.loads(made.stdout)
@@ -80,7 +84,8 @@ class HistoricalCapacityFifo(unittest.TestCase):
             captured, absent = ref / "fifo-captured.json", ref / "fifo-field-absent.json"
             original_bytes = {p: snapshot(p) for p in (captured, absent)}
             saved, no_queue = folder / "fifo.bin", folder / "absent.bin"
-            for source, target in ((captured, saved), (absent, no_queue)):
+            withdrawal = folder / "withdrawal.bin"
+            for source, target in ((captured, saved), (absent, no_queue), (captured, withdrawal)):
                 placed = project(source, "--publish", target, "--native-bin", native,
                                  "--native-sha256", native_pin)
                 self.assertEqual((placed.returncode, placed.stderr), (0, b""))
@@ -115,4 +120,39 @@ class HistoricalCapacityFifo(unittest.TestCase):
                                              f"fifo-archived-case-173-{i}", place, limit)[0])
                 self.assertEqual(receipt["outcome"], "applied")
                 observed(saved, expected["states"][i])
+            baseline = command("status", withdrawal)
+            start = snapshot(withdrawal)
+            historical = expected["states"][0]
+            args = ("market", "4", str(historical["time"]), str(historical["tick"]))
+            key = "archive-fifo-withdraw-4"
+            for wrong in (
+                ("clinic", *args[1:]),
+                (args[0], args[1], str(historical["time"] - 1), args[-1]),
+                (*args[:-1], str(historical["tick"] + 1)),
+            ):
+                refuse = invoke(native, "admission-wait-withdraw", "base", withdrawal, key, *wrong)
+                self.assertNotEqual(refuse.returncode, 0)
+                self.assertEqual(refuse.stdout, b"")
+                self.assertEqual(snapshot(withdrawal), start)
+            denied = json.loads(command("admission-wait-withdraw-check", "base", withdrawal,
+                                        key, *args)[0])
+            self.assertEqual(denied["outcome"], "unknown-or-evicted")
+            applied = json.loads(command("admission-wait-withdraw", "base", withdrawal, key, *args)[0])
+            self.assertEqual(applied["outcome"], "applied")
+            self.assertEqual(applied["resident"], 4)
+            self.assertEqual(applied["first"], historical["time"])
+            stored = snapshot(withdrawal)
+            self.assertNotEqual(stored, start)
+            self.assertEqual([x for x in command("status", withdrawal) if not x.startswith("wait\t")],
+                             [x for x in baseline if not x.startswith("wait\t")])
+            observed(withdrawal, expected["afterWithdrawal"])
+            for verb, outcome in (("admission-wait-withdraw-check", "matched"),
+                                  ("admission-wait-withdraw", "replayed")):
+                self.assertEqual(json.loads(command(verb, "base", withdrawal, key, *args)[0])["outcome"],
+                                 outcome)
+                self.assertEqual(snapshot(withdrawal), stored)
+            mismatch = json.loads(command("admission-wait-withdraw-check", "base", withdrawal,
+                                          key, args[0], "2", *args[2:])[0])
+            self.assertEqual(mismatch["outcome"], "conflict")
+            self.assertEqual(snapshot(withdrawal), stored)
             self.assertEqual({p: snapshot(p) for p in original_bytes}, original_bytes)

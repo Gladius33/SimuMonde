@@ -56,12 +56,46 @@ def verify(native_bin, native_sha256, target, root):
             "refused replacement changed the existing kit")
     contents = compare["validate_archive"](raw, tools)
     extracted = root / "extracted"
-    for relative, content in contents.items():
-        path = extracted / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as file:
-            file.write(content)
-        path.chmod(tools["LAYOUT"][relative][0])
+    installer = HERE / "install-native-historical-navigation.py"
+
+    def install(archive, destination, pinned, success=True):
+        result = subprocess.run(
+            [sys.executable, installer, archive, destination, "--archive-sha256", pinned,
+             "--target", target],
+            cwd=root, env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True,
+            check=False, timeout=30,
+        )
+        if success:
+            require(result.returncode == 0 and not result.stderr, "pinned installation failed")
+            return json.loads(result.stdout)
+        require(result.returncode != 0 and not result.stdout, "invalid installation succeeded")
+        return None
+
+    rejected = root / "rejected"
+    install(one / name, rejected, "0" * 64, success=False)
+    require(not rejected.exists(), "wrong archive pin left a destination")
+    occupied = root / "occupied"
+    occupied.symlink_to(rejected, target_is_directory=True)
+    install(one / name, occupied, first["sha256"], success=False)
+    require(occupied.is_symlink() and not rejected.exists(), "installer followed an occupied path")
+    install(one / name, extracted, first["sha256"], success=True)
+    require(set(p.relative_to(extracted).as_posix() for p in extracted.rglob("*") if p.is_file())
+            == set(contents) | {"SHA256SUMS"}, "unexpected installed paths")
+    snapshot_install = {relative: (extracted / relative).read_bytes() for relative in contents}
+    require(snapshot_install == contents, "installed files differ from independently inspected bytes")
+    install(one / name, extracted, first["sha256"], success=False)
+    require(all((extracted / relative).read_bytes() == data for relative, data in contents.items()),
+            "refused replacement changed the existing installation")
+
+    tampered = root / "tampered"
+    tampered.mkdir()
+    noncanonical = raw + b"\0" * 512
+    impostor = digest(noncanonical)
+    (tampered / name).write_bytes(noncanonical)
+    (tampered / sidecar).write_bytes(f"{impostor}  {name}\n".encode("ascii"))
+    install(tampered / name, rejected, impostor, success=False)
+    require(not rejected.exists() and not list(root.glob(".simumonde-navigation-install-*")),
+            "refused noncanonical archive left an installation")
     binary = extracted / tools["BINARY"]
     require(digest(read_regular(binary, tools["LAYOUT"][tools["BINARY"]][1])) == native_sha256,
             "extracted executable did not match its pin")
@@ -257,7 +291,8 @@ def verify(native_bin, native_sha256, target, root):
                     "verified_east_geometry": True, "verified_read_only_recovery": True,
                     "verified_reviewed_publication": True, "verified_compaction_cuts": True,
                     "verified_neutral_travel_observation": True, "verified_admission_observations": True,
-                    "verified_restored_render_contract": True}
+                    "verified_restored_render_contract": True,
+                    "verified_pinned_read_only_install": True}
 
 
 def main():

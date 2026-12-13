@@ -167,3 +167,21 @@ The same gate refuses the five original malformed queue shapes from case
 both fresh and occupied output paths; historical input bytes and the
 existing checkpoint are untouched. These are three historical case
 verifications, not numbered feature additions or full World equivalence.
+
+### Edit two capacities in the same committed navigation state
+
+```sh
+simumonde-historical-navigation admission-capacity-pair base SAVE KEY EXPECTED_TICK market 0 clinic 2
+```
+
+This changes both limits in one publication and returns a single receipt.
+The existing occupants remain in place; closing one venue clears only its
+waits. No time advances. A new request at the wrong tick, duplicate place,
+unknown place or invalid limit cannot publish either change. The tick guard
+does not order different controls issued at the same tick.
+
+Retry with the exact same key, original expected tick and same two rows
+(in either order) to read the old receipt without reapplying changes. A
+different payload under that key is refused. Replaying a receipt after newer
+commands does not describe the current limits. This updates physical
+admission only; it does not migrate any economic or clinical rule.

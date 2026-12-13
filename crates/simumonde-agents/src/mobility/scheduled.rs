@@ -17,8 +17,8 @@ pub use navigation_checkpoint::{
 mod visit_checkpoint;
 #[cfg(all(feature = "social", feature = "behavior"))]
 pub use visit_checkpoint::{
-    HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitFileError, HouseholdVisitRow, IndependentRestMeter,
+    HOUSEHOLD_PLAYBACK_VERSION, HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint,
+    HouseholdVisitError, HouseholdVisitFileError, HouseholdVisitRow, IndependentRestMeter,
     MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, REST_ENERGY_VERSION,
 };
 

@@ -38,7 +38,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social playback FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -92,6 +92,11 @@ mod reduced {
                 world
             }
             (Some("status"), [file]) => open(Path::new(file))?,
+            (Some("playback"), [file]) => {
+                let rate = open(Path::new(file))?.household_playback_rate();
+                println!("rate_f64_be\t{:016x}", rate.to_bits());
+                return Ok(());
+            }
             (Some("rest-energy"), [file]) => {
                 let checkpoint = open(Path::new(file))?.household_visit_checkpoint();
                 let meters = checkpoint
@@ -201,7 +206,12 @@ mod reduced {
             }
             (Some("advance"), [file, ticks, selection @ ..]) if selection.len() <= 1 => {
                 let path = Path::new(file);
-                let world = advance(path, ticks, 8.0, selection.first().map(|id| id.as_os_str()))?;
+                let world = advance(
+                    path,
+                    ticks,
+                    None,
+                    selection.first().map(|id| id.as_os_str()),
+                )?;
                 world.save_household_visit_file(path).map_err(fail)?;
                 world
             }
@@ -212,7 +222,7 @@ mod reduced {
                 let world = advance(
                     path,
                     ticks,
-                    playback_rate(rate)?,
+                    Some(playback_rate(rate)?),
                     selection.first().map(|id| id.as_os_str()),
                 )?;
                 world.save_household_visit_file(path).map_err(fail)?;
@@ -224,7 +234,7 @@ mod reduced {
                 let candidate = advance(
                     Path::new(source),
                     ticks,
-                    playback_rate(rate)?,
+                    Some(playback_rate(rate)?),
                     selection.first().map(|id| id.as_os_str()),
                 )?;
                 candidate
@@ -248,7 +258,7 @@ mod reduced {
     fn advance(
         path: &Path,
         ticks: &OsStr,
-        rate: f64,
+        explicit_rate: Option<f64>,
         selection: Option<&OsStr>,
     ) -> Result<MobilityWorld, String> {
         let ticks = ticks
@@ -260,6 +270,7 @@ mod reduced {
         if world.household_visit_checkpoint().navigation.paused {
             return Err("Cannot advance a paused household checkpoint".into());
         }
+        let rate = explicit_rate.unwrap_or_else(|| world.household_playback_rate());
         let slots = routine_slots(&world, selection)?;
         for _ in 0..ticks {
             world

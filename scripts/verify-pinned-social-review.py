@@ -27,7 +27,8 @@ def verify(args):
     raw, receipt_id = read(args.review, "pinned household review", limit=MAX_REVIEW)
     require(hmac.compare_digest(sha(raw), args.review_sha256))
     report = READER["parse_save"](raw)
-    require(set(report) == set(DIGESTS) | {
+    selected_rate = {"playback_rate_f64_be"} if "playback_rate_f64_be" in report else set()
+    require(set(report) == set(DIGESTS) | selected_rate | {
         "schema", "bytes", "residents", "household_projection_only", "full_world_import"
     } and all(pinned(report[key]) for key in DIGESTS) and wire(report) == raw)
     require(report["schema"] in (SOCIAL["PROFILE"], SOCIAL["DIRECT_PROFILE"], SOCIAL["HOME_PROFILE"],
@@ -47,6 +48,8 @@ def verify(args):
         candidate = Path(directory) / "expected-member"
         with candidate.open("xb") as file:
             file.write(raw_member)
+        if selected_rate:
+            SOCIAL["verify_saved_rate"](run, candidate, report["playback_rate_f64_be"])
         status = SOCIAL["status"](run("status", candidate), report["residents"])
         require(hmac.compare_digest(sha(status), report["status_sha256"]))
         require(candidate.read_bytes() == raw_member)

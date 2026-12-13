@@ -1,8 +1,8 @@
 //! Typed input for an off-duty projection of a legacy v3 cut.
 use simumonde_agents::{
     mobility::{
-        IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld,
-        REST_ENERGY_VERSION,
+        HOUSEHOLD_PLAYBACK_VERSION, IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
+        MobilityWorld, REST_ENERGY_VERSION,
     },
     road::RoadNetwork,
 };
@@ -33,7 +33,17 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     }
     let input = std::str::from_utf8(&raw).map_err(|_| INVALID)?;
     let mut lines = input.lines();
-    let trip = match lines.next() {
+    let first = lines.next().ok_or(INVALID)?;
+    let (schema, saved_rate) = if let Some(raw) = first.strip_prefix("SM-SOCIAL-PLAYBACK-V1\t") {
+        let rate = exact_range(raw, 0.25, 8.0)?;
+        if rate == 8.0 {
+            return Err(INVALID.into());
+        }
+        (lines.next().ok_or(INVALID)?, Some(rate))
+    } else {
+        (first, None)
+    };
+    let trip = match Some(schema) {
         Some("SM-SOCIAL-SEED-V03") => Trip::Stationary,
         Some("SM-SOCIAL-SEED-V03-DIRECT") => Trip::Partner,
         Some("SM-SOCIAL-SEED-V03-HOME") => Trip::Home,
@@ -203,6 +213,10 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     if let Some(meters) = rest {
         saved.version = REST_ENERGY_VERSION;
         saved.rest_energy = Some(meters);
+    }
+    if let Some(rate) = saved_rate {
+        saved.version = HOUSEHOLD_PLAYBACK_VERSION;
+        saved.saved_playback_rate = Some(rate);
     }
     world
         .restore_household_visit_checkpoint(&saved)

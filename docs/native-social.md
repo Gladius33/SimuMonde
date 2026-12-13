@@ -484,3 +484,24 @@ including binary32 positions and meter remainders, clocks and deadlines.
 Both split continuations also match one uninterrupted continuation's bytes.
 This verifies off-duty direct journeys only, not a joined historical World,
 general routing, or the admission and work schedulers.
+
+### Explicit saved playback rate
+
+Existing standalone snapshots keep their default 8× and old wire bytes.
+Some historical v3 saves ran at other rates. The pinned source inspector
+then sets `requires_saved_playback_opt_in` and reports the exact binary64
+rate. Add `--preserve-saved-playback-rate` along with the reported travel
+selection when reviewing and publishing. The native V4 checkpoint preserves
+the explicitly saved rate in [0.25, 8), without wall-clock catch-up. The
+read-only verifier checks the rate by reopening the exact reviewed member.
+
+`simumonde-social playback FILE` displays the saved/default rate as binary64
+bits. Plain `advance` uses that saved rate after each reopen;
+`advance-at-rate` and `fork-advance` take a one-operation override without
+changing the checkpoint's rate. A 0.5 real-input interval advances the
+bounded historical clock by 6 times the rate in simulated seconds.
+The archived default 1×, fractional 2.75×, and minimum 0.25× cases are checked
+against the actual v0.4.126 serializer and stepping code. The optional rest
+meter is preserved alongside the setting when selected. The projection still
+refuses paused saves, unknown routes, and historical domain or service state
+outside its scope; it is not a full World migration.

@@ -191,9 +191,17 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
                 layout_label(layout), reply.limit, reply.world_tick
             ).map_err(fail);
         }
-        [operation, geometry, file, key, tick, first, first_limit, second, second_limit]
-            if operation == "admission-capacity-pair" =>
-        {
+        [
+            operation,
+            geometry,
+            file,
+            key,
+            tick,
+            first,
+            first_limit,
+            second,
+            second_limit,
+        ] if operation == "admission-capacity-pair" => {
             let layout = known_layout(geometry.to_str())?;
             let key = key.to_str().ok_or("invalid receipt")?;
             let expected_tick = value(tick.to_str().ok_or("invalid expected tick")?)?;
@@ -213,8 +221,13 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
                 CommandOutcome::Replayed(reply) => ("replayed", reply),
             };
             let name = |id: u16| {
-                layout.places().iter().filter(|p| p.default_capacity.is_some())
-                    .nth(usize::from(id)).map(|p| p.id).ok_or("invalid capacity receipt")
+                layout
+                    .places()
+                    .iter()
+                    .filter(|p| p.default_capacity.is_some())
+                    .nth(usize::from(id))
+                    .map(|p| p.id)
+                    .ok_or("invalid capacity receipt")
             };
             let [(a, al), (b, bl)] = reply.places;
             writeln!(

@@ -134,7 +134,9 @@ impl NavigationSession {
                 };
                 match outcome {
                     CommandOutcome::Applied(bytes) => validate(bytes).map(CommandOutcome::Applied),
-                    CommandOutcome::Replayed(bytes) => validate(bytes).map(CommandOutcome::Replayed),
+                    CommandOutcome::Replayed(bytes) => {
+                        validate(bytes).map(CommandOutcome::Replayed)
+                    }
                 }
             })
     }
@@ -165,15 +167,10 @@ fn read_pair(
     Ok(CapacityPairReply { world_tick, places })
 }
 
-pub(super) fn verified_pair_tick(
-    args: &[u8],
-    response: &[u8],
-    place_count: usize,
-) -> Option<u64> {
+pub(super) fn verified_pair_tick(args: &[u8], response: &[u8], place_count: usize) -> Option<u64> {
     let reply = read_pair(response, place_count).ok()?;
-    (args.get(..PAIR_BYTES)? == response
-        && args[PAIR_BYTES..].iter().all(|&b| b == 0))
-    .then_some(reply.world_tick)
+    (args.get(..PAIR_BYTES)? == response && args[PAIR_BYTES..].iter().all(|&b| b == 0))
+        .then_some(reply.world_tick)
 }
 
 #[cfg(test)]

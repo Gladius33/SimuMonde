@@ -349,3 +349,12 @@ REVIEW_SHA` to publish the reviewed bytes only. An existing destination
 is never replaced. If the directory acknowledgement is uncertain,
 compare the existing checkpoint's SHA-256 with the review before taking
 any further action. Neither hash certifies the source's authenticity.
+
+To reproduce the archive-backed check, run
+`SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip
+SIMUMONDE_SOCIAL_BIN=target/debug/simumonde-social python3 -B -m unittest
+discover -s scripts/tests -p test_migrate_pinned_legacy_social.py -v`.
+The two fixtures preserve the same initial bond and exact fractional social
+progress, then compare contact versus separation after one 48-second update
+of a selected resident in that profile. This is a reduced replay witness,
+not the old global scheduler or every historical household scenario.

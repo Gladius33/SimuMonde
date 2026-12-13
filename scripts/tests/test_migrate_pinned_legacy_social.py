@@ -1293,6 +1293,32 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         together = self.work / "base-resumed-all.bin"
         self.checked(call(self.binary, "base-fork-advance", active, together, len(expected)-1, "saved"))
         self.assertEqual(current.read_bytes(), together.read_bytes())
+
+        # Model a lost publication acknowledgement: only the already
+        # published result may confirm the exact requested continuation.
+        verifier = (self.binary, "base-verify-fork-advance", active)
+        committed = together.read_bytes(), together.stat().st_mtime_ns
+        active_frozen = active.read_bytes(), active.stat().st_mtime_ns
+        self.assertEqual(self.checked(call(*verifier, together, len(expected)-1, "saved")),
+                         b"scope\toutcome\nbase-household-fork\tverified-exact\n")
+        stage = self.work / ".simumonde-stage-2206-0"
+        stage.write_bytes(committed[0])
+        wrong = self.work / "other-valid-fork.bin"
+        self.checked(call(self.binary, "base-fork-advance", active, wrong, 1, "saved"))
+        wrong_frozen = wrong.read_bytes(), wrong.stat().st_mtime_ns
+        files = set(self.work.iterdir())
+        for output, ticks, rate in ((absent, len(expected)-1, "saved"),
+                                    (stage, len(expected)-1, "saved"),
+                                    (active, len(expected)-1, "saved"),
+                                    (wrong, len(expected)-1, "saved"),
+                                    (together, len(expected)-1, 8),
+                                    (together, len(expected)-2, "saved")):
+            refused = call(*verifier, output, ticks, rate)
+            self.assertEqual((refused.returncode, refused.stdout), (1, b""), output)
+        self.assertEqual(set(self.work.iterdir()), files)
+        self.assertEqual((active.read_bytes(), active.stat().st_mtime_ns), active_frozen)
+        self.assertEqual((together.read_bytes(), together.stat().st_mtime_ns), committed)
+        self.assertEqual((wrong.read_bytes(), wrong.stat().st_mtime_ns), wrong_frozen)
         self.assertEqual((target.read_bytes(), target.stat().st_mtime_ns), frozen)
         self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), source_frozen)
 

@@ -87,3 +87,14 @@ other profile implicitly. For a routed return with a known closure, the
 separate `--allow-closed-road-home-rest-energy` flag retains the chosen
 detour without recalculating it on import; the ordinary `status` and
 `closed-roads` commands read that household file.
+
+For a published Base household checkpoint, `base-backup SOURCE NEW_FILE`
+checks the exact envelope and canonical geometry, then copies the same
+bytes to a new name. The source and a verified copy produce identical
+continuations. The ordinary `backup` command still refuses Base files.
+`base-recovery-verify PUBLISHED_FILE EXPLICIT_STAGE` reads one explicit
+same-directory stage and distinguishes missing, incompatible, invalid and
+valid files. A valid stage is not publication authority, even when the
+published path is missing. Neither command promotes or removes a stage;
+neither proves durability after power loss. Keep the directory private and
+quiescent while examining it or copying a checkpoint.

@@ -109,3 +109,19 @@ ce n’est ni une borne d’erreur globale, ni une incertitude clinique. Les
 résultats du moteur externe doivent désormais respecter les deux
 comparaisons numériques. Il n’y a jamais de repli implicite de `run` vers
 `solve` et la trace locale n’est pas un reçu d’exécution native.
+
+### Comparaison synthétique avec des grilles différentes
+
+`joint-passive-work-compare-common` part du même enregistrement mécanique et
+vérifie que les entrées avant cette frontière sont numériquement identiques.
+Les deux programmes passifs peuvent ensuite employer des pas différents,
+mais doivent finir au même instant. Le résultat ne retient que leurs fins de
+pas communes, sans interpolation ni raccourcissement. Le travail et les
+pertes sont cumulés séparément depuis la bifurcation, sur tous les pas de
+chaque branche, même ceux sans correspondance. Les nombres de fins de pas
+écartées sont explicites. Le mode strict à grille identique reste inchangé.
+
+La différence entre deux branches peut provenir de la discrétisation
+numérique. Ce test ne compare ni traitements réels, ni patients, ni moteurs
+externes, et ne classe aucun résultat. Il ne valide aucun critère de
+qualification supplémentaire.

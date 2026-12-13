@@ -86,6 +86,7 @@ def pinned_social_next_check(path, source_pin):
         requires_mixed_household_journeys_opt_in=(profile == social["MIXED_PROFILE"]),
         household_bonds_defaulted=("householdTrust" not in READER["parse_save"](raw)),
         review_tool="migrate-pinned-legacy-social.py",
+        **({"requires_routed_social_trip_opt_in": True} if profile == social["ROUTED_PROFILE"] else {}),
         **({"requires_saved_pause_opt_in": True} if paused else {}),
         **({"requires_saved_playback_opt_in": True, "playback_rate_f64_be": rate_bits} if rate_bits else {}),
     )

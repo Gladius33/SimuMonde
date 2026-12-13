@@ -40,7 +40,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social closed-roads FILE\n  simumonde-social base-status FILE\n  simumonde-social base-rest-energy FILE\n  simumonde-social base-home-waits FILE\n  simumonde-social base-fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social playback FILE\n  simumonde-social pause-state FILE\n  simumonde-social set-paused FILE pause|resume\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social closed-roads FILE\n  simumonde-social base-status FILE\n  simumonde-social base-rest-energy FILE\n  simumonde-social base-home-waits FILE\n  simumonde-social base-backup SOURCE NEW_FILE\n  simumonde-social base-recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social base-fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social playback FILE\n  simumonde-social pause-state FILE\n  simumonde-social set-paused FILE pause|resume\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -169,13 +169,18 @@ mod reduced {
                 }
                 return Ok(());
             }
-            (Some("backup"), [source, destination]) => {
-                MobilityWorld::backup_independent_household_visit_file(
-                    Path::new(source),
-                    Path::new(destination),
-                )
-                .map_err(fail)?;
-                println!("scope\toutcome\nstandalone-household-visit\tbacked-up");
+            (Some("backup" | "base-backup"), [source, destination]) => {
+                let from = Path::new(source);
+                let to = Path::new(destination);
+                let scope = if command == OsStr::new("base-backup") {
+                    MobilityWorld::backup_base_household_visit_file(from, to).map_err(fail)?;
+                    "base-household-visit"
+                } else {
+                    MobilityWorld::backup_independent_household_visit_file(from, to)
+                        .map_err(fail)?;
+                    "standalone-household-visit"
+                };
+                println!("scope\toutcome\n{scope}\tbacked-up");
                 return Ok(());
             }
             (Some("upgrade-native-v1"), [source, destination]) => {
@@ -187,14 +192,25 @@ mod reduced {
                 println!("scope\toutcome\nstandalone-household-visit\tupgraded-native-v1");
                 return Ok(());
             }
-            (Some("recovery-verify"), [file, stage]) => {
-                let inspection = MobilityWorld::inspect_independent_household_recovery(
-                    Path::new(file),
-                    Path::new(stage),
-                )
-                .map_err(fail)?;
+            (Some("recovery-verify" | "base-recovery-verify"), [file, stage]) => {
+                let file = Path::new(file);
+                let stage = Path::new(stage);
+                let (scope, inspection) = if command == OsStr::new("base-recovery-verify") {
+                    (
+                        "base-household-recovery",
+                        MobilityWorld::inspect_base_household_recovery(file, stage)
+                            .map_err(fail)?,
+                    )
+                } else {
+                    (
+                        "standalone-household-recovery",
+                        MobilityWorld::inspect_independent_household_recovery(file, stage)
+                            .map_err(fail)?,
+                    )
+                };
                 println!(
-                    r#"{{"scope":"standalone-household-recovery","committed":"{}","staging":"{}","authority":"committed-path-only"}}"#,
+                    r#"{{"scope":"{}","committed":"{}","staging":"{}","authority":"committed-path-only"}}"#,
+                    scope,
                     recovery_label(inspection.committed),
                     recovery_label(inspection.staging)
                 );

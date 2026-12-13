@@ -88,26 +88,31 @@ impl MobilityWorld {
     /// checkpoint's configured buildings must match the canonical layout;
     /// arbitrary rectangles and ordinary zero-building files are refused.
     pub fn open_base_household_visit_file(path: &Path) -> Result<Self, HouseholdVisitFileError> {
-        use crate::mobility::geography::HistoricalLayout;
-        let layout = HistoricalLayout::Base;
-        let places = layout
-            .places()
-            .iter()
-            .filter(|p| p.default_capacity.is_some())
-            .count();
         let record = command_checkpoint::load_published(path)?;
-        let checkpoint = decode_with_population(
-            without_receipts(&record)?,
-            places,
-            PopulationBound::Independent,
-        )?;
-        let mut world = layout
-            .create_world(checkpoint.visits.len(), 1)
-            .map_err(HouseholdVisitFileError::World)?;
-        world
-            .restore_household_visit_checkpoint(&checkpoint)
-            .map_err(HouseholdVisitFileError::Visit)?;
-        Ok(world)
+        base_world(without_receipts(&record)?)
+    }
+
+    /// Check the exact published Base file and one explicit stage without
+    /// writing, returning only their compatibility and authoritative path.
+    pub fn inspect_base_household_recovery(
+        committed: &Path,
+        staging: &Path,
+    ) -> Result<command_checkpoint::TypedRecoveryInspection, HouseholdVisitFileError> {
+        command_checkpoint::inspect_validated_recovery(committed, staging, |record| {
+            without_receipts(record).and_then(base_world).is_ok()
+        })
+        .map_err(HouseholdVisitFileError::Storage)
+    }
+
+    /// Copy the exact published Base household bytes to a new path only
+    /// after validating the canonical profile, with no replay or promotion.
+    pub fn backup_base_household_visit_file(
+        source: &Path,
+        destination: &Path,
+    ) -> Result<(), HouseholdVisitFileError> {
+        command_checkpoint::backup_validated(source, destination, |record| {
+            base_world(without_receipts(record)?).map(drop)
+        })
     }
 
     /// Re-encode an explicitly supplied old native V1 envelope as a freshly
@@ -160,6 +165,24 @@ impl From<command_checkpoint::CheckpointError> for HouseholdVisitFileError {
 fn independent_world(state: &[u8]) -> Result<MobilityWorld, HouseholdVisitFileError> {
     let checkpoint = decode_with_population(state, 0, PopulationBound::Independent)?;
     let mut world = MobilityWorld::new(checkpoint.visits.len(), 1, RoadNetwork::default(), &[])
+        .map_err(HouseholdVisitFileError::World)?;
+    world
+        .restore_household_visit_checkpoint(&checkpoint)
+        .map_err(HouseholdVisitFileError::Visit)?;
+    Ok(world)
+}
+
+fn base_world(state: &[u8]) -> Result<MobilityWorld, HouseholdVisitFileError> {
+    use crate::mobility::geography::HistoricalLayout;
+    let layout = HistoricalLayout::Base;
+    let places = layout
+        .places()
+        .iter()
+        .filter(|p| p.default_capacity.is_some())
+        .count();
+    let checkpoint = decode_with_population(state, places, PopulationBound::Independent)?;
+    let mut world = layout
+        .create_world(checkpoint.visits.len(), 1)
         .map_err(HouseholdVisitFileError::World)?;
     world
         .restore_household_visit_checkpoint(&checkpoint)

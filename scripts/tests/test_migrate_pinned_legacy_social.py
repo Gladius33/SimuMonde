@@ -859,6 +859,41 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             "--native-bin", self.binary, "--native-sha256", self.native_sha)))
         self.assertEqual(verified["profile"], plan["schema"])
         self.assertFalse(verified["replayed"])
+        backup = self.work / "home-admission-backup.bin"
+        original_target = (seed, target.stat().st_mtime_ns)
+        backed = self.checked(call(self.binary, "base-backup", target, backup))
+        self.assertEqual(backed, b"scope\toutcome\nbase-household-visit\tbacked-up\n")
+        self.assertEqual(backup.read_bytes(), seed)
+        refused = self.work / "bad-backup.bin"
+        for command in (("base-backup", target, backup),
+                        ("backup", target, refused),
+                        ("base-backup", zero_buildings, refused)):
+            result = call(self.binary, *command)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, b"")
+            self.assertFalse(refused.exists())
+            self.assertEqual(backup.read_bytes(), seed)
+
+        stage = self.work / ".simumonde-stage-2197-0"
+        absent = self.work / "no-authority.bin"
+        def inspect(committed, staged, expected_committed, expected_stage):
+            record = json.loads(self.checked(call(self.binary, "base-recovery-verify", committed, staged)))
+            self.assertEqual(record, {"scope": "base-household-recovery",
+                                      "committed": expected_committed, "staging": expected_stage,
+                                      "authority": "committed-path-only"})
+        inspect(target, stage, "valid-household", "missing")
+        stage.write_bytes(zero_buildings.read_bytes())
+        inspect(target, stage, "valid-household", "incompatible-household")
+        stage.write_bytes(seed[:-1])
+        inspect(target, stage, "valid-household", "invalid-envelope")
+        stage.write_bytes(seed)
+        frozen_stage = (seed, stage.stat().st_mtime_ns)
+        inspect(target, stage, "valid-household", "valid-household")
+        inspect(absent, stage, "missing", "valid-household")
+        self.assertFalse(absent.exists())
+        self.assertEqual((stage.read_bytes(), stage.stat().st_mtime_ns), frozen_stage)
+        self.assertEqual((target.read_bytes(), target.stat().st_mtime_ns), original_target)
+
         current = target
         for index, expected in enumerate(targets):
             if index:
@@ -889,6 +924,11 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         joint = self.work / "home-admission-all.bin"
         self.checked(call(self.binary, "base-fork-advance", target, joint, len(targets)-1, 8))
         self.assertEqual(current.read_bytes(), joint.read_bytes())
+        after_backup = self.work / "home-admission-from-backup.bin"
+        self.checked(call(self.binary, "base-fork-advance", backup, after_backup, len(targets)-1, 8))
+        self.assertEqual(after_backup.read_bytes(), joint.read_bytes())
+        self.assertEqual((target.read_bytes(), target.stat().st_mtime_ns), original_target)
+        self.assertEqual(backup.read_bytes(), seed)
         for label, change in (
                 ("unknown-place", {"admissionWaiting": [["clinic", [[0, 82848]]]]}),
                 ("future", {"admissionWaiting": [["homes", [[0, 82848, 83000]]]]}),

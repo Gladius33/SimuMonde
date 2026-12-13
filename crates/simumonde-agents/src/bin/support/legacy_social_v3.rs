@@ -164,11 +164,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             .ok()
             .filter(|v| (1..=31).contains(v))
             .ok_or(INVALID)?;
-        let len: usize = length
-            .parse()
-            .ok()
-            .filter(|n| (1..=count).contains(n))
-            .ok_or(INVALID)?;
+        let len: usize = length.parse().ok().filter(|&n| n <= count).ok_or(INVALID)?;
         if kind != "homes-admission" {
             return Err(INVALID.into());
         }
@@ -191,7 +187,9 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             rows.push(Request { id, first, last });
         }
         saved.navigation.infrastructure.1.capacity_overrides = vec![(homes, limit)];
-        saved.navigation.infrastructure.1.queues = vec![(homes, rows)];
+        if !rows.is_empty() {
+            saved.navigation.infrastructure.1.queues = vec![(homes, rows)];
+        }
     }
     for (index, bond) in saved.household_bonds.iter_mut().enumerate() {
         let [kind, slot, trust] = fields(lines.next())?;
@@ -391,7 +389,13 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             (homes.x..=homes.x + homes.width).contains(&x)
                 && (homes.y..=homes.y + homes.height).contains(&y)
         };
-        let queue = &saved.navigation.infrastructure.1.queues[0].1;
+        let queue = saved
+            .navigation
+            .infrastructure
+            .1
+            .queues
+            .first()
+            .map_or(&[][..], |(_, rows)| rows.as_slice());
         for (slot, (motion, visit)) in saved
             .navigation
             .agents

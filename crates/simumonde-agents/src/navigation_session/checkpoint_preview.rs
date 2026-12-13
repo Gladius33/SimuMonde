@@ -84,12 +84,7 @@ impl NavigationSession {
         let (world, _, controls) =
             decode(&self.setup, &candidate.state).map_err(|_| IncompatibleState)?;
         let tick = world.tick();
-        if !valid_receipts(
-            &candidate,
-            tick,
-            self.setup.population,
-            self.setup.places.len(),
-        ) {
+        if !valid_receipts(&candidate, tick, &self.setup) {
             return Err(Receipts);
         }
         Ok(NavigationCheckpointPreview {
@@ -112,9 +107,10 @@ impl NavigationSession {
 pub(super) fn valid_receipts(
     candidate: &CommandCheckpoint,
     tick: u64,
-    population: u16,
-    place_count: usize,
+    setup: &NavigationSetup,
 ) -> bool {
+    let population = setup.population;
+    let place_count = setup.places.len();
     let mut previous_tick = 0;
     for row in candidate.receipts.snapshot() {
         let (kind, args) = row
@@ -196,6 +192,14 @@ pub(super) fn valid_receipts(
                     return false;
                 };
                 Some(u64::from_le_bytes(bytes))
+            }
+            super::capacity_reset::CAPACITY_RESET_COMMAND => {
+                let Some(tick) =
+                    super::capacity_reset::verified_tick(args, response, &setup.places)
+                else {
+                    return false;
+                };
+                Some(tick)
             }
             super::capacity_command::CAPACITY_COMMAND => {
                 let Some(tick) =

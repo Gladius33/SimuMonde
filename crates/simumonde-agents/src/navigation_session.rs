@@ -2,6 +2,7 @@
 //! actual MobilityWorld state share one checkpoint. Omits services, economy,
 //! social/behaviour, rendering/UI and legacy World compatibility.
 mod capacity_command;
+mod capacity_reset;
 mod checkpoint_preview;
 mod control_receipt;
 mod destination_command;
@@ -21,6 +22,7 @@ use crate::mobility_observation::{
 use crate::occupancy::{BuildingLoad, EntryBlock, Rectangle};
 use crate::road::RoadNetwork;
 pub use capacity_command::{CapacityCommandReply, CapacityPairReceipt, CapacityPairReply};
+pub use capacity_reset::{CapacityResetReceipt, CapacityResetReply};
 pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
     PreparedNavigationFork,
@@ -232,6 +234,7 @@ pub enum NavigationSessionError {
     InvalidElapsed,
     ExactStepUnavailable,
     DestinationTickChanged,
+    CapacityResetTickChanged,
     RoadEditTickChanged,
     ObserverTickChanged,
     CapacityPairTickChanged,
@@ -1125,12 +1128,7 @@ fn historical_candidate_setup(
     let seed = u32::from_le_bytes(field(&mut header)?);
     let setup = NavigationSetup::historical(layout, population, seed);
     let (world, _, _) = decode(&setup, &candidate.state)?;
-    if !checkpoint_preview::valid_receipts(
-        candidate,
-        world.tick(),
-        setup.population,
-        setup.places.len(),
-    ) {
+    if !checkpoint_preview::valid_receipts(candidate, world.tick(), &setup) {
         return Err(NavigationSessionError::InvalidState);
     }
     Ok(setup)

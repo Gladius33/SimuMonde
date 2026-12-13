@@ -228,3 +228,22 @@ would classify such an inconsistent sample as having no forward update. An
 admissible trace still matches the archived summary on the reference-derived
 fixture in `scripts/tests/test_historical_travel_frontier.py`. Neither rule
 proves shared lineage or repairs a source checkpoint. No V1 criterion changes.
+
+### Consulter une demande précise d’admission
+
+`bin/simumonde-historical-navigation admission-wait-status base FICHIER LIEU HABITANT`
+lit un seul habitant (identifiant stable positif) dans un seul lieu du
+checkpoint déjà publié. Le résultat JSON donne le tick, le temps courant et
+les instants exacts du premier et du dernier contact. `request: null`
+signifie seulement qu’aucune demande n’est présente dans ce checkpoint.
+Une géométrie, un lieu ou un habitant inconnu est refusé. Cette lecture ne
+prévoit pas une admission, ne récupère pas un reçu et ne rejoue aucun pas.
+
+Le cas historique 187 est exécuté depuis l’archive v0.4.126 épinglée, puis
+comparé dans une reprise native avec les géométries historiques. Le mouvement
+conserve la demande accessoire avant de franchir sa marge et l’annule ensuite,
+sans toucher à la demande du même habitant à sa destination ni à celle de
+l’autre habitant. Les identifiants, temps, positions et horodatages des files
+concordent après réouverture ; les lectures et refus ne réécrivent pas les
+fichiers. Ce n’est ni une qualification du World complet ni un nouveau
+critère V1.

@@ -235,7 +235,8 @@ def verify(args, root):
         receipt.update(pinned_archive_tests=len(ARCHIVED_TESTS), extracted_legacy_review=True,
                        review_members_verified=len(expected), full_world_import=False,
                        verified_closed_road_home=True, verified_base_home_admission=True,
-                       verified_base_paused_saved_rate=True, verified_exact_existing_base_fork=True)
+                       verified_base_paused_saved_rate=True, verified_exact_existing_base_fork=True,
+                       verified_drained_base_capacity=True)
     return receipt
 
 

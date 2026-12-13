@@ -676,3 +676,20 @@ sont `road<TAB>CLÉ<TAB>A<TAB>B<TAB>open|closed<TAB>TICK` ou
 L'ordre de sortie est celui des demandes ; une ligne invalide refuse la
 liste entière. Un reçu correspondant ne prouve pas que le changement est
 encore actif. Un reçu inconnu ou évincé ne prouve pas la non-application.
+
+### Renewal and expiry: exact queue branch
+
+The last six rows of `fixtures/admission-fifo-v0.4.126.tsv` characterize
+the renewal branch of historical case 179. A fresh archived `Occupancy`
+run compares these rows directly with its observed queue. Resident 3
+arrives first at 1, resident 2 at 2; renewing resident 3 at 3500 keeps
+the original order and first-arrival time. At 3603 the second resident
+expires, the first is retained at the exact 3600-second idle boundary
+(7100), and expires one second later. The same 27-row fixture runs
+through the Rust queue in workspace CI.
+
+The same private-reference test independently opens a real archived v3
+World capture in the native navigation owner and reopens the checkpoint
+at the corresponding scheduler cuts. Scope is queue renewal and expiry;
+no economic rule is executed, no household or complete World compatibility
+is inferred, and this result alone does not close M07-01.

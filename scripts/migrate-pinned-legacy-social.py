@@ -24,6 +24,8 @@ HOME_PROFILE = "simumonde-direct-home-return-review-v1"
 HOME_SCHEMA = "SM-SOCIAL-SEED-V03-HOME"
 REST_PROFILE = "simumonde-home-return-rest-energy-review-v1"
 REST_SCHEMA = "SM-SOCIAL-SEED-V03-HOME-ENERGY"
+MIXED_PROFILE = "simumonde-mixed-household-journeys-review-v1"
+MIXED_SCHEMA = "SM-SOCIAL-SEED-V03-MIXED-ENERGY"
 STATUS = b"tick\ttime\tbond\tseed\tid\tx\ty\tgoal_x\tgoal_y\tactivity\tsocial\tsocial_bits\tdeadline\n"
 
 
@@ -68,8 +70,11 @@ def historic_v3_bonds(save, count):
     return result
 
 
-def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=False):
-    require(not (allow_direct and (allow_home or allow_rest_energy)))
+def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=False, allow_mixed=False):
+    require(not (allow_direct and (allow_home or allow_rest_energy))
+            and not (allow_mixed and (allow_direct or allow_home or allow_rest_energy)))
+    allow_direct = allow_direct or allow_mixed
+    allow_rest_energy = allow_rest_energy or allow_mixed
     allow_home = allow_home or allow_rest_energy
     travelling = allow_direct or allow_home
     save = READER["parse_save"](raw)
@@ -88,14 +93,15 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     tick = integer(save["tickCount"], 0, LIMIT)
     seed = integer(save["seed"], 1, (1 << 32) - 1)
     observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
-    schema = REST_SCHEMA if allow_rest_energy else HOME_SCHEMA if allow_home else DIRECT_SCHEMA if allow_direct else SCHEMA
+    schema = (MIXED_SCHEMA if allow_mixed else REST_SCHEMA if allow_rest_energy
+              else HOME_SCHEMA if allow_home else DIRECT_SCHEMA if allow_direct else SCHEMA)
     rows = [(schema,),
             (seed, tick, now, *observer, save["weather"], count)]
     rows.extend(("bond", i, bond) for i, bond in enumerate(historic_v3_bonds(save, count)))
     a = save["arrays"]
     require(all(value == 0 for key in ("jobs", "employer", "routeCount",
                                         "routeCursor", "routeNodes", "workSeconds") for value in a[key]))
-    active = False
+    moving_activities = set()
     for i in range(count):
         check = lambda key, lo, hi: integer(a[key][i], lo, hi)
         check("agentIds", i + 1, i + 1)
@@ -118,7 +124,7 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
             require((allow_home and activity == 3)
                     or (allow_direct and activity == 6 and partner < count
                         and (a["homeX"][partner], a["homeY"][partner]) == (gx, gy)))
-            active = True
+            moving_activities.add(activity)
         else:
             require((gx, gy) == (x, y))
         last = number(a["lastUpdate"][i], 0, now)
@@ -134,7 +140,8 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
             require(abs(energy_remainder) < 1)
             row = (*row, check("energy", 25, 100), energy_remainder)
         rows.append(row)
-    require(not travelling or active)
+    require(not travelling or moving_activities)
+    require(not allow_mixed or moving_activities == {3, 6})
     return "".join("\t".join(map(str, row)) + "\n" for row in rows).encode("ascii"), count
 
 
@@ -144,7 +151,8 @@ PROJECTION_REFUSALS = (ValueError, KeyError, TypeError, RecursionError, struct.e
 def select_household_projection(source):
     """Select a supported shape from exact source bytes, without running Rust."""
     for profile, options in ((PROFILE, {}), (DIRECT_PROFILE, {"allow_direct": True}),
-                             (REST_PROFILE, {"allow_rest_energy": True}), (HOME_PROFILE, {"allow_home": True})):
+                             (REST_PROFILE, {"allow_rest_energy": True}), (HOME_PROFILE, {"allow_home": True}),
+                             (MIXED_PROFILE, {"allow_mixed": True})):
         try:
             projection, residents = project(source, **options)
         except PROJECTION_REFUSALS:
@@ -160,6 +168,8 @@ def status(result, count):
 
 
 def requested_profile(args):
+    if args.allow_mixed_household_journeys:
+        return MIXED_PROFILE
     if args.allow_direct_home_rest_energy:
         return REST_PROFILE
     if args.allow_direct_home_return:
@@ -172,7 +182,8 @@ def prepare(args):
                                                   base_pin=args.source_sha256)
     projection, resident_count = project(source, allow_direct=args.allow_direct_social_trip,
                                          allow_home=args.allow_direct_home_return,
-                                         allow_rest_energy=args.allow_direct_home_rest_energy)
+                                         allow_rest_energy=args.allow_direct_home_rest_energy,
+                                         allow_mixed=args.allow_mixed_household_journeys)
     with tempfile.TemporaryDirectory(prefix="simumonde-social-review-") as work, \
             NATIVE["verified_linux_runner"](args.native_bin, args.native_sha256) as run:
         candidate = Path(work) / "social.bin"
@@ -203,6 +214,8 @@ def main():
                               help="select the narrow in-progress direct return to the resident's own home")
     trip_options.add_argument("--allow-direct-home-rest-energy", action="store_true",
                               help="also restore the bounded abstract rest energy and saved decision clock")
+    trip_options.add_argument("--allow-mixed-household-journeys", action="store_true",
+                              help="restore both supported direct journey types in the same cut")
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--expect-review-sha256")
     args = parser.parse_args()

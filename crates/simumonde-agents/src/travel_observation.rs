@@ -342,6 +342,50 @@ mod tests {
     }
 
     #[test]
+    fn travel_observer_refuses_a_later_frame_with_a_rewound_resident_atomically() {
+        let mut first = sample(1, 0.0, 100.0, 1, 0);
+        let mut second = sample(2, 0.0, 110.0, 1, 0);
+        first.last_update = 10.0;
+        second.last_update = 10.0;
+        let mut tracker = TravelObserver::default();
+        let initial = TravelFrame::project(&cut(10.0, vec![first, second]), &[1, 2]).unwrap();
+        let prior = tracker.observe(&initial).unwrap();
+
+        // The first resident would progress, but the second row has rewound.
+        // Neither receipt, episode, accepted timestamp nor sample budget can change.
+        first.position[0] = 4.0;
+        first.last_update = 20.0;
+        second.last_update = 9.0;
+        let bad = TravelFrame::project(&cut(20.0, vec![first, second]), &[1, 2]).unwrap();
+        assert_eq!(
+            tracker.observe(&bad),
+            Err(TravelTraceError::RegressedResidentUpdate)
+        );
+        assert_eq!(tracker.summary(), prior);
+        assert_eq!(tracker.last_time, Some(10.0));
+        assert_eq!(tracker.samples, 1);
+        assert_eq!(tracker.active[&1].row.position, [0.0, 0.0]);
+
+        second.last_update = 20.0;
+        let retry = TravelFrame::project(&cut(20.0, vec![first, second]), &[1, 2]).unwrap();
+        let actual = tracker.observe(&retry).unwrap();
+        let mut uninterrupted = TravelObserver::default();
+        uninterrupted.observe(&initial).unwrap();
+        assert_eq!(actual, uninterrupted.observe(&retry).unwrap());
+        assert_eq!(
+            (actual.ended_episodes, actual.unchanged_with_update),
+            (1, 1)
+        );
+
+        // A disappeared resident does not create an unobserved lineage claim.
+        let absent = TravelFrame::project(&cut(30.0, vec![first, second]), &[1]).unwrap();
+        tracker.observe(&absent).unwrap();
+        second.last_update = 0.0;
+        let returned = TravelFrame::project(&cut(40.0, vec![first, second]), &[1, 2]).unwrap();
+        assert_eq!(tracker.observe(&returned).unwrap().active, 2);
+    }
+
+    #[test]
     fn travel_observer_distinguishes_updates_and_rejects_repeated_time_atomically() {
         let mut row = sample(1, 0.0, 100.0, 1, 0);
         let mut tracker = TravelObserver::default();

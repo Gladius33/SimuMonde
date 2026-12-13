@@ -63,6 +63,10 @@ impl AdmissionQueue {
         self.nodes.contains_key(&id)
     }
 
+    pub(crate) fn exact_request(&self, id: u32) -> Option<Request> {
+        self.nodes.get(&id).map(|node| node.request)
+    }
+
     pub fn requests(&self) -> impl Iterator<Item = Request> + '_ {
         let mut next = self.head;
         std::iter::from_fn(move || {

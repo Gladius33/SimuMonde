@@ -77,3 +77,24 @@ The original Node case and the archive-to-native differential must both pass
 without skips. This test neither authorizes a full World import nor counts
 towards V1 qualification. It does not reclassify case 172's cancellation and
 expiry behavior.
+
+### Withdraw an observed wait without advancing navigation
+
+`admission-wait-withdraw base|east FILE KEY PLACE RESIDENT FIRST_TIME TICK`
+removes one indexed wait from the named place. Use the stable, one-based
+resident ID and the existing queue row's exact initial time. The status
+snapshot displays the queue slot as zero-based for this historical layout.
+A different tick or missing/mismatched wait is refused without changing the
+file. This does not move anyone, alter capacity or another venue, or stop
+later movement from making a new request. Only the exact request and its
+receipt are published together. The matching
+`admission-wait-withdraw-check` reads one published snapshot without applying
+the command and separates the recorded tick from the current tick. An unknown
+receipt cannot distinguish never-applied from evicted.
+
+The archived differential starts from the same exact historical FIFO cut,
+then compares the original occupancy cancellation to the new native command.
+The archive's global cancel and the native operation have different scope
+when a resident waits at several places: the native operation deliberately
+preserves the other venue. This test does not claim whole-World decision
+parity or close the historical expiry case.

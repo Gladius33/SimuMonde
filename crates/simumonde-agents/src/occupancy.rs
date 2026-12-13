@@ -265,6 +265,19 @@ impl Occupancy {
         }
     }
 
+    /// Withdraw one observed queue entry without affecting any other venue.
+    pub(crate) fn withdraw_exact(&mut self, place: usize, id: u32, first: f64) -> bool {
+        if self
+            .queue(place)
+            .and_then(|queue| queue.exact_request(id))
+            .is_none_or(|request| request.first.to_bits() != first.to_bits())
+        {
+            return false;
+        }
+        self.remove(place, id);
+        true
+    }
+
     pub fn cancel(&mut self, id: u32) {
         while let Some(place) = self.by_agent.get(&id).and_then(|s| s.first().copied()) {
             self.remove(place, id);
@@ -762,6 +775,42 @@ mod occupancy_checkpoint_tests {
             }]
         );
         assert!(occupied.preview_entry(3, [f64::NAN, 0.0], inside).is_err());
+    }
+
+    #[test]
+    fn exact_withdrawal_preserves_other_memberships_and_gate_order() {
+        let r = Rectangle {
+            x: 0.0,
+            y: 0.0,
+            width: 10.0,
+            height: 10.0,
+        };
+        let other = Rectangle { x: 20.0, ..r };
+        let mut occupancy = Occupancy::new(&[(r, 1), (other, 1)]).unwrap();
+        let request = |id, first| Request {
+            id,
+            first,
+            last: first,
+        };
+        let seeded = AdmissionCheckpoint {
+            capacity_overrides: vec![],
+            queues: vec![
+                (0, vec![request(1, 5.0), request(0, 6.0)]),
+                (1, vec![request(1, 4.0)]),
+            ],
+        };
+        occupancy
+            .restore_admission_checkpoint(&seeded, &[-1.0; 2], &[5.0; 2], 7.0)
+            .unwrap();
+        assert!(!occupancy.withdraw_exact(0, 1, 4.0));
+        assert_eq!(occupancy.admission_checkpoint(), seeded);
+        assert!(occupancy.withdraw_exact(0, 1, 5.0));
+        assert_eq!(occupancy.waiting_places(1).collect::<Vec<_>>(), [1]);
+        assert_eq!(occupancy.queue(0).unwrap().first_id(), Some(0));
+        assert_eq!(occupancy.queue(1).unwrap().first_id(), Some(1));
+        assert!(!occupancy.withdraw_exact(0, 1, 5.0));
+        assert_eq!(occupancy.counts().collect::<Vec<_>>(), [0, 0]);
+        assert_eq!(occupancy.admission_checkpoint().capacity_overrides, []);
     }
 
     #[test]

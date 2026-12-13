@@ -297,6 +297,10 @@ impl MobilityWorld {
             .map_err(|error| ScheduleError::Mobility(MobilityError::Occupancy(error)))
     }
 
+    pub(crate) fn withdraw_exact_admission(&mut self, place: usize, slot: u32, first: f64) -> bool {
+        self.mobility.occupancy.withdraw_exact(place, slot, first)
+    }
+
     /// Observe admission waits at the authoritative simulation time.
     pub fn admission_diagnostics(
         &self,

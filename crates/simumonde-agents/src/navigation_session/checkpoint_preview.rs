@@ -193,6 +193,14 @@ pub(super) fn valid_receipts(
                 };
                 Some(u64::from_le_bytes(bytes))
             }
+            super::wait_withdrawal::WAIT_WITHDRAWAL_COMMAND => {
+                let Some(tick) =
+                    super::wait_withdrawal::verified_tick(args, response, place_count, population)
+                else {
+                    return false;
+                };
+                Some(tick)
+            }
             super::capacity_reset::CAPACITY_RESET_COMMAND => {
                 let Some(tick) =
                     super::capacity_reset::verified_tick(args, response, &setup.places)

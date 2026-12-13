@@ -10,7 +10,8 @@ use simumonde_agents::{
         CapacityPairReceipt, CapacityResetReceipt, HistoricalAdvanceReceipt,
         HistoricalControlQuery, HistoricalControlReceipt, HistoricalDestinationReceipt,
         HistoricalPauseReceipt, MAX_POPULATION, MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession,
-        NavigationSetup, NavigationSpeed, NavigationTravelPreview,
+        NavigationSetup, NavigationSpeed, NavigationTravelPreview, WaitWithdrawal,
+        WaitWithdrawalReceipt,
     },
     occupancy::{AdmissionCheckpoint, EntryBlockReason},
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
@@ -28,7 +29,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | control-receipt-list base|east FILE [typed road or observer rows on stdin] | observer-at base|east FILE KEY X Y EXPECTED_TICK | road-route base|east FILE FROM TO | road-edit base|east FILE KEY FROM TO open|closed EXPECTED_TICK | set-destination base|east FILE KEY ID X Y EXPECTED_TICK | destination-receipt-list base|east FILE [KEY<TAB>ID<TAB>X<TAB>Y<TAB>TICK per line on stdin] | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-capacity-reset base|east FILE KEY PLACE EXPECTED_TICK | admission-capacity-reset-check base|east FILE KEY PLACE EXPECTED_TICK | admission-capacity-pair base|east FILE KEY EXPECTED_TICK PLACE LIMIT PLACE LIMIT | admission-capacity-pair-check base|east FILE KEY EXPECTED_TICK PLACE LIMIT PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | control-receipt-list base|east FILE [typed road or observer rows on stdin] | observer-at base|east FILE KEY X Y EXPECTED_TICK | road-route base|east FILE FROM TO | road-edit base|east FILE KEY FROM TO open|closed EXPECTED_TICK | set-destination base|east FILE KEY ID X Y EXPECTED_TICK | destination-receipt-list base|east FILE [KEY<TAB>ID<TAB>X<TAB>Y<TAB>TICK per line on stdin] | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-capacity-reset base|east FILE KEY PLACE EXPECTED_TICK | admission-capacity-reset-check base|east FILE KEY PLACE EXPECTED_TICK | admission-capacity-pair base|east FILE KEY EXPECTED_TICK PLACE LIMIT PLACE LIMIT | admission-capacity-pair-check base|east FILE KEY EXPECTED_TICK PLACE LIMIT PLACE LIMIT | admission-wait-withdraw base|east FILE KEY PLACE RESIDENT FIRST_TIME TICK | admission-wait-withdraw-check base|east FILE KEY PLACE RESIDENT FIRST_TIME TICK | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     // Retain a tenth argument solely to detect and reject excess input.
@@ -312,6 +313,56 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             return writeln!(out,
                 r#"{{"scope":"historical-navigation-capacity-reset-v1","outcome":"{outcome}","geometry":"{}","place":"{name}","default_limit":{},"world_tick":{}}}"#,
                 layout_label(layout), reply.default_limit, reply.world_tick
+            ).map_err(fail);
+        }
+        [operation, geometry, file, key, place, resident, first, tick]
+            if operation == "admission-wait-withdraw"
+                || operation == "admission-wait-withdraw-check" =>
+        {
+            let layout = known_layout(geometry.to_str())?;
+            let place_name = place.to_str().ok_or("invalid admission place")?;
+            let command = WaitWithdrawal {
+                place: u16::try_from(place_id(Some(place_name), layout)?).map_err(fail)?,
+                resident: value(resident.to_str().ok_or("invalid resident")?)?,
+                first: value(first.to_str().ok_or("invalid first request time")?)?,
+                tick: value(tick.to_str().ok_or("invalid world tick")?)?,
+            };
+            let key = key.to_str().ok_or("invalid receipt")?;
+            if operation == "admission-wait-withdraw-check" {
+                let receipt = NavigationSession::check_historical_wait_withdrawal(
+                    Path::new(file),
+                    layout,
+                    key,
+                    command,
+                )
+                .map_err(fail)?;
+                return match receipt {
+                    WaitWithdrawalReceipt::Matched { recorded, current_tick } => writeln!(
+                        out,
+                        r#"{{"scope":"historical-navigation-wait-withdraw-check-v1","outcome":"matched","place":"{place_name}","resident":{},"first":{},"recorded_tick":{},"current_tick":{current_tick}}}"#,
+                        recorded.resident, recorded.first, recorded.tick,
+                    ).map_err(fail),
+                    WaitWithdrawalReceipt::Conflict => writeln!(
+                        out,
+                        r#"{{"scope":"historical-navigation-wait-withdraw-check-v1","outcome":"conflict"}}"#,
+                    ).map_err(fail),
+                    WaitWithdrawalReceipt::UnknownOrEvicted => writeln!(
+                        out,
+                        r#"{{"scope":"historical-navigation-wait-withdraw-check-v1","outcome":"unknown-or-evicted"}}"#,
+                    ).map_err(fail),
+                };
+            }
+            let mut owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            let (outcome, reply) =
+                match owner.withdraw_admission_wait(key, command).map_err(fail)? {
+                    CommandOutcome::Applied(reply) => ("applied", reply),
+                    CommandOutcome::Replayed(reply) => ("replayed", reply),
+                };
+            return writeln!(
+                out,
+                r#"{{"scope":"historical-navigation-wait-withdraw-v1","outcome":"{outcome}","place":"{place_name}","resident":{},"first":{},"world_tick":{}}}"#,
+                reply.resident, reply.first, reply.tick,
             ).map_err(fail);
         }
         [operation, geometry, file] if operation == "admission-report-batch" => {

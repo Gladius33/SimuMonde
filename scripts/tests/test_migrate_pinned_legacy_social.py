@@ -161,6 +161,70 @@ class ExactSocialCut(unittest.TestCase):
         self.assertNotIn("profile", report)
         self.assertNotIn("projection_sha256", report)
 
+    def test_verify_existing_household_after_publication_acknowledgement_was_lost(self):
+        verify = TOOLS / "verify-pinned-social-review.py"
+        failure = """
+import os, runpy, stat, sys
+from pathlib import Path
+target = Path(sys.argv[2])
+original = os.fsync
+def sync(fd):
+    if target.exists() and stat.S_ISDIR(os.fstat(fd).st_mode):
+        raise OSError("injected late directory acknowledgement failure")
+    return original(fd)
+os.fsync = sync
+sys.argv = [sys.argv[1], *sys.argv[3:]]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+        def inspect(member, review, pin, native=None):
+            return call(sys.executable, "-B", verify, member, "--review", review,
+                        "--review-sha256", pin, "--native-bin", self.binary,
+                        "--native-sha256", native or self.native_sha)
+
+        for label, flags in (("contact", ()), ("direct-east", ("--allow-direct-social-trip",))):
+            with self.subTest(label=label):
+                source = self.work / (label + ".json")
+                source_pin = sha(source.read_bytes())
+                review_bytes = self.checked(self.request(source, *flags, pin=source_pin))
+                review = self.work / (label + ".review")
+                review.write_bytes(review_bytes)
+                pin = sha(review_bytes)
+                dst = self.work / (label + ".held")
+                attempted = call(sys.executable, "-B", "-c", failure, SCRIPT, dst, source,
+                                 "--source-sha256", source_pin, "--native-bin", self.binary,
+                                 "--native-sha256", self.native_sha, *flags,
+                                 "--publish", dst, "--expect-review-sha256", pin)
+                self.assertEqual((attempted.returncode, attempted.stdout), (3, b""))
+                self.assertIn(b"Publication linked but not confirmed", attempted.stderr)
+                source.rename(source.with_suffix(".offline"))
+                before = dst.read_bytes(), dst.stat().st_mtime_ns
+                receipt_bytes = self.checked(inspect(dst, review, pin))
+                self.assertEqual(self.checked(inspect(dst, review, pin)), receipt_bytes)
+                receipt, reviewed = json.loads(receipt_bytes), json.loads(review_bytes)
+                self.assertEqual(receipt["checkpoint_sha256"], reviewed["checkpoint_sha256"])
+                self.assertEqual(receipt["status_sha256"], reviewed["status_sha256"])
+                self.assertEqual(receipt["profile"], reviewed["schema"])
+                self.assertIs(receipt["verified_existing"], True)
+                for key in ("replayed", "published", "confirms_directory_durability", "full_world_import"):
+                    self.assertIs(receipt[key], False)
+
+                corrupt = self.work / (label + ".corrupt")
+                corrupt.write_bytes(before[0][:-1] + bytes([before[0][-1] ^ 1]))
+                forged = self.work / (label + ".altered-review")
+                bad = dict(reviewed, status_sha256="0" * 64)
+                forged_bytes = (json.dumps(bad, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+                                + "\n").encode()
+                forged.write_bytes(forged_bytes)
+                linked = self.work / (label + ".symlink")
+                linked.symlink_to(dst)
+                for rejected in (inspect(corrupt, review, pin), inspect(linked, review, pin),
+                                 inspect(dst, forged, sha(forged_bytes)),
+                                 inspect(dst, review, "0" * 64), inspect(dst, review, pin, "0" * 64)):
+                    self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+                self.assertEqual((dst.read_bytes(), dst.stat().st_mtime_ns), before)
+                self.assertEqual(review.read_bytes(), review_bytes)
+
     def test_exact_v3_household_contact_and_separation_reopen_and_continue(self):
         for label in ("contact", "separation"):
             with self.subTest(label=label):

@@ -57,3 +57,23 @@ The evidence is the pinned archived differential test named
 `HistoricalCapacityReset.test_explicit_reset_reopens_original_capacity_and_never_reapplies_the_old_receipt`.
 These are physical navigation and validation checks, not employment, market
 operations, authority over the full historical World, or V1 qualification.
+
+## Archive case 173: order through capacity changes
+
+The pinned differential starts from the actual v3 serializer with an occupied
+market and requests **3, then 1** at the same archive time. The zero-based
+slots are compared in order, not sorted or inferred from the aggregate count.
+An independent native process reopens the checkpoint at every step. Closing
+the clinic leaves the market queue unchanged. Raising the market limit
+without advancing time preserves both requests and both original timestamps.
+Closing the market clears its queue; an archive with the queue field absent
+imports no request. Capacity, occupancy, tick and time are compared to the
+archive at all four steps. Read-only inspection leaves checkpoint bytes and
+modification time untouched.
+
+Run with the same pinned archive and standalone Linux navigation binary:
+`PYTHONPATH=scripts/tests python3 -m unittest -v test_historical_capacity_fifo`.
+The original Node case and the archive-to-native differential must both pass
+without skips. This test neither authorizes a full World import nor counts
+towards V1 qualification. It does not reclassify case 172's cancellation and
+expiry behavior.

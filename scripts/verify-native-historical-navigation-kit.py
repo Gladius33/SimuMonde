@@ -162,6 +162,35 @@ def verify(native_bin, native_sha256, target, root):
     process(bare_command, success=False)
     require(native.read_bytes() == initial_native, "refused handoff changed the publication")
 
+    withdrawal = work / "withdrawal.bin"
+    require(process(handoff(bare, withdrawal, "--source-sha256", digest(recovered))) == status
+            and withdrawal.read_bytes() == initial_native,
+            "installed kit did not start withdrawal from the same authoritative cut")
+    key = "historical-cut-kit-withdraw-01"
+    command = [binary, "admission-wait-withdraw", "base", withdrawal, key]
+    check = [binary, "admission-wait-withdraw-check", "base", withdrawal, key]
+    exact = ["market", "3", "28800", "3"]
+    process([*command, "market", "3", "28800.5", "3"], success=False)
+    require(withdrawal.read_bytes() == initial_native, "refused withdrawal modified the installed cut")
+    # Deliberately lose the first acknowledgement. A second process can
+    # observe the committed state without using the original stdout.
+    with subprocess.Popen([*command, *exact], cwd=work, env={"PATH": ""},
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as lost:
+        lost.stdout.close()
+        lost.stderr.read()
+        require(lost.wait(timeout=30) != 0, "closed acknowledgement pipe unexpectedly succeeded")
+    require(process([binary, "status", withdrawal])
+            == status.replace(b"wait\tmarket\t2\t28800\t28800\n", b""),
+            "withdrawal did not preserve the other request and exact recorded simulation state")
+    process([binary, "advance", withdrawal, "historical-cut-kit-next-01", "100"])
+    later = withdrawal.read_bytes()
+    receipt = json.loads(process([*check, *exact]))
+    replay = json.loads(process([*command, *exact]))
+    require(receipt["outcome"] == "matched" and receipt["recorded_tick"] == 3
+            and receipt["current_tick"] == 4 and replay["outcome"] == "replayed"
+            and withdrawal.read_bytes() == later,
+            "lost withdrawal acknowledgement could not be reconciled after a new tick")
+
     node = shutil.which("node")
     require(node is not None, "Node is required for the frozen reference journal")
     tools_dir = root / "node-only-path"
@@ -292,7 +321,8 @@ def verify(native_bin, native_sha256, target, root):
                     "verified_reviewed_publication": True, "verified_compaction_cuts": True,
                     "verified_neutral_travel_observation": True, "verified_admission_observations": True,
                     "verified_restored_render_contract": True,
-                    "verified_pinned_read_only_install": True}
+                    "verified_pinned_read_only_install": True,
+                    "verified_installed_wait_withdrawal": True}
 
 
 def main():

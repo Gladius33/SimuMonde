@@ -284,3 +284,97 @@ fn unavailable_or_invalid_explicit_setup_does_not_fall_back_or_create_a_record()
         assert!(!checkpoint.exists());
     }
 }
+
+#[test]
+fn joint_common_endpoints_compare_independent_grids_without_interpolating_or_shortening() {
+    let dir = Scratch::new();
+    let checkpoint = dir.0.join("common-state");
+    let checkpoint = checkpoint.to_str().unwrap();
+    let other = dir.0.join("common-alternate.tsv");
+    let name = other.to_str().unwrap();
+    let alternate = String::from_utf8_lossy(INPUT)
+        .replace(
+            "500\t0.75\t0.15\t-2\t0\n",
+            "200\t0.55\t0.15\t-2\t0\n300\t0.80\t0.15\t-2\t0\n",
+        )
+        .replace(
+            "1250\t-0.2\t-0.1\t1\t0\n",
+            "300\t-0.2\t-0.1\t1\t0\n950\t-0.1\t-0.1\t1\t0\n",
+        );
+    fs::write(&other, &alternate).unwrap();
+    assert!(
+        run(INPUT, &["joint-passive-work-save", "1", checkpoint])
+            .status
+            .success()
+    );
+    let saved = fs::read(checkpoint).unwrap();
+
+    let separate = |input| {
+        let out = run(input, &["joint-passive-work-run"]);
+        assert!(out.status.success(), "{:?}", out.stderr);
+        String::from_utf8(out.stdout)
+            .unwrap()
+            .lines()
+            .skip(3)
+            .take_while(|line| *line != "complete")
+            .map(|line| {
+                line.split('\t')
+                    .map(|x| x.parse::<f64>().unwrap())
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>()
+    };
+    let expected = [separate(INPUT), separate(alternate.as_bytes())];
+    let command = ["joint-passive-work-compare-common", checkpoint, name];
+    let actual = run(INPUT, &command);
+    assert!(actual.status.success(), "{:?}", actual.stderr);
+    assert_eq!(actual.stdout, run(INPUT, &command).stdout);
+    let output = String::from_utf8(actual.stdout).unwrap();
+    let rows = output.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 7);
+    assert_eq!(
+        rows[0],
+        "simumonde-joint-common-boundaries-v1\texact-endpoints-only\tnot-clinical"
+    );
+    assert_eq!(rows[1], "fork_elapsed_ms\t1000");
+    assert_eq!(rows[2], "unpaired_endpoints\t0\t2");
+    assert_eq!(rows[6], "complete");
+    for (row, (time, counts)) in rows[4..6].iter().zip([(1500., [1, 2]), (2750., [2, 4])]) {
+        let columns = row
+            .split('\t')
+            .map(|f| f.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(&columns[..3], &[time, counts[0] as f64, counts[1] as f64]);
+        for i in 0..2 {
+            let own = &expected[i][..counts[i]];
+            assert_eq!(own.last().unwrap()[0], time);
+            assert_eq!(columns[3 + i], own.last().unwrap()[3]);
+            for (dst, src) in [(5, 5), (7, 7), (9, 8)] {
+                assert_eq!(columns[dst + i], own.iter().map(|r| r[src]).sum::<f64>());
+            }
+        }
+    }
+    assert_eq!(fs::read(&other).unwrap(), alternate.as_bytes());
+    assert_eq!(fs::read(checkpoint).unwrap(), saved);
+    let strict = run(INPUT, &["joint-passive-work-compare", checkpoint, name]);
+    assert!(!strict.status.success() && strict.stdout.is_empty());
+
+    for (changed, error) in [
+        (
+            alternate.replace("950\t-0.1", "951\t-0.1"),
+            "DifferentHorizon",
+        ),
+        (
+            alternate.replace("1000\t1\t", "1000\t0.9\t"),
+            "ChangedPrefix",
+        ),
+        (alternate.replace("950\t-0.1", "950\t1e13"), "Alternate"),
+    ] {
+        fs::write(&other, &changed).unwrap();
+        let refused = run(INPUT, &command);
+        assert!(!refused.status.success() && refused.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&refused.stderr).contains(error));
+        assert_eq!(fs::read(&other).unwrap(), changed.as_bytes());
+        assert_eq!(fs::read(checkpoint).unwrap(), saved);
+    }
+}

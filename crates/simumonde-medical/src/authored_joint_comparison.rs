@@ -9,7 +9,9 @@ use crate::{
     authored_program::MAX_AUTHORED_PROGRAM_BYTES,
     checkpoint_file::{CheckpointFileError, read_bounded_regular},
     chest_wall_reciprocal_pair::ChestWallReciprocalPair,
-    joint_fork_alignment::{JointForkAlignmentError, validate_alignment, validate_common_boundaries},
+    joint_fork_alignment::{
+        JointForkAlignmentError, validate_alignment, validate_common_boundaries,
+    },
     joint_passive_work::JointPassiveWork,
 };
 use std::path::Path;
@@ -140,8 +142,12 @@ pub fn compare_joint_common_boundaries(
     let (count, fork) =
         verified_joint_boundary(checkpoint, baseline, initial).map_err(E::Checkpoint)?;
     validate_common_boundaries(baseline, alternate, count).map_err(E::Alignment)?;
-    let base = baseline.span(fork, count, baseline.phases()).map_err(E::Baseline)?;
-    let alt = alternate.span(fork, count, alternate.phases()).map_err(E::Alternate)?;
+    let base = baseline
+        .span(fork, count, baseline.phases())
+        .map_err(E::Baseline)?;
+    let alt = alternate
+        .span(fork, count, alternate.phases())
+        .map_err(E::Alternate)?;
     let sides = [&base.rows[..], &alt.rows[..]];
     let mut next = [0; 2];
     let mut only = [0; 2];
@@ -168,8 +174,7 @@ pub fn compare_joint_common_boundaries(
             }
         }
         if matching == [true, true] {
-            let liquid_a_ml =
-                states.map(|row| row.expect("matching endpoint").frame.liquid_ml[0]);
+            let liquid_a_ml = states.map(|row| row.expect("matching endpoint").frame.liquid_ml[0]);
             rows.push(JointCommonBoundaryRow {
                 elapsed_ms: first,
                 baseline_steps: next[0],

@@ -75,7 +75,9 @@ pub(crate) fn validate_common_boundaries(
         }
     }
     let suffix_duration = |phases: &[AuthoredReciprocalPhase]| {
-        phases[count..].iter().try_fold(0_u64, |sum, x| sum.checked_add(x.duration.as_millis()))
+        phases[count..]
+            .iter()
+            .try_fold(0_u64, |sum, x| sum.checked_add(x.duration.as_millis()))
     };
     match (suffix_duration(a), suffix_duration(b)) {
         (Some(a), Some(b)) if a == b => Ok(()),

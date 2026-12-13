@@ -88,7 +88,9 @@ fn main() -> ExitCode {
         }
         Some(kind @ ("joint-passive-work-compare" | "joint-passive-work-compare-common")) => {
             use simumonde_medical::{
-                authored_joint_comparison::{compare_joint_common_boundaries_from_files, compare_joint_suffixes_from_files},
+                authored_joint_comparison::{
+                    compare_joint_common_boundaries_from_files, compare_joint_suffixes_from_files,
+                },
                 authored_joint_passive::AuthoredJointPassive,
             };
             let (Some(checkpoint), Some(alternate)) = (
@@ -114,7 +116,10 @@ fn main() -> ExitCode {
             };
             if kind == "joint-passive-work-compare-common" {
                 return match compare_joint_common_boundaries_from_files(
-                    Path::new(&checkpoint), Path::new(&alternate), &base, initial,
+                    Path::new(&checkpoint),
+                    Path::new(&alternate),
+                    &base,
+                    initial,
                 ) {
                     Ok(comparison) => emit_joint_common_comparison(comparison),
                     Err(error) => {
@@ -1514,12 +1519,15 @@ fn emit_joint_common_comparison(
     comparison: simumonde_medical::authored_joint_comparison::JointCommonBoundaryComparison,
 ) -> ExitCode {
     use std::fmt::Write as _;
-    let mut out = String::from(
-        "simumonde-joint-common-boundaries-v1\texact-endpoints-only\tnot-clinical\n",
-    );
+    let mut out =
+        String::from("simumonde-joint-common-boundaries-v1\texact-endpoints-only\tnot-clinical\n");
     writeln!(out, "fork_elapsed_ms\t{}", comparison.fork_elapsed_ms).unwrap();
-    writeln!(out, "unpaired_endpoints\t{}\t{}", comparison.baseline_only_endpoints,
-             comparison.alternate_only_endpoints).unwrap();
+    writeln!(
+        out,
+        "unpaired_endpoints\t{}\t{}",
+        comparison.baseline_only_endpoints, comparison.alternate_only_endpoints
+    )
+    .unwrap();
     out.push_str(concat!(
         "elapsed_ms\tbaseline_steps\talternate_steps\tbaseline_A_ml\talternate_A_ml\t",
         "baseline_cumulative_external_J\talternate_cumulative_external_J\t",
@@ -1527,9 +1535,18 @@ fn emit_joint_common_comparison(
         "baseline_cumulative_implicit_loss_J\talternate_cumulative_implicit_loss_J\n",
     ));
     for row in comparison.rows {
-        write!(out, "{}\t{}\t{}", row.elapsed_ms, row.baseline_steps, row.alternate_steps).unwrap();
-        for value in row.liquid_a_ml.into_iter().chain(row.external_work_j)
-            .chain(row.physical_loss_j).chain(row.implicit_loss_j)
+        write!(
+            out,
+            "{}\t{}\t{}",
+            row.elapsed_ms, row.baseline_steps, row.alternate_steps
+        )
+        .unwrap();
+        for value in row
+            .liquid_a_ml
+            .into_iter()
+            .chain(row.external_work_j)
+            .chain(row.physical_loss_j)
+            .chain(row.implicit_loss_j)
         {
             write!(out, "\t{value:.17e}").unwrap();
         }

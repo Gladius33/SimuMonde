@@ -11,7 +11,15 @@ NAME = "simumonde-social"
 REFERENCE = "ordered-social-contact-v0.4.126.tsv"
 
 
-def package(bin_dir, output_dir, target):
+REVIEW_SCRIPTS = (
+    "inspect-neutral-legacy-source.py",
+    "legacy-source-reader.py",
+    "migrate-pinned-legacy-social.py",
+    "pinned-native-publication.py",
+)
+
+
+def package(bin_dir, output_dir, target, *, legacy_review=False):
     if not re.fullmatch(r"[a-z0-9_]+-unknown-linux-(?:gnu|musl)", target) or len(target) > 63:
         raise ValueError("use the actual Linux target, for example x86_64-unknown-linux-gnu")
     files = [
@@ -20,7 +28,12 @@ def package(bin_dir, output_dir, target):
         (f"samples/{REFERENCE}", HERE.parent / "fixtures" / REFERENCE, 0o644),
     ]
     write_archive = runpy.run_path(str(HERE / "package-native-clock.py"))["write_archive"]
-    return write_archive(files, output_dir, "social", target)
+    profile = "social"
+    if legacy_review:
+        profile = "social-legacy-review"
+        files += [(f"review/{name}", HERE / name, 0o644) for name in REVIEW_SCRIPTS]
+        files.append(("LEGACY-REVIEW.md", HERE.parent / "docs/native-social-legacy-kit.md", 0o644))
+    return write_archive(files, output_dir, profile, target)
 
 
 def main():
@@ -28,9 +41,11 @@ def main():
     parser.add_argument("--bin-dir", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--target", required=True)
+    parser.add_argument("--legacy-review", action="store_true",
+                        help="include the pinned bare v3 review tools in a separate archive")
     args = parser.parse_args()
     try:
-        archive = package(args.bin_dir, args.output_dir, args.target)
+        archive = package(args.bin_dir, args.output_dir, args.target, legacy_review=args.legacy_review)
     except (OSError, ValueError, tarfile.TarError) as error:
         parser.exit(1, f"cannot package reduced native social scenario: {error}\n")
     print(archive)

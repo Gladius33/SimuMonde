@@ -174,7 +174,19 @@ for (const [label,x,y,hx,hy,stepsBeforeSave] of [
   assert.ok(resumed.slice(1).some(row=>!row.waits.length));
   writeFileSync('base-home-paused.expected.json',JSON.stringify(resumed),{flag:'wx'});
   const trace=[seen(w)];
-  for(let i=0;i<3;i++){w.step(.5);w=reopened(w);trace.push(seen(w));}
+  for(let i=0;i<3;i++){
+    w.step(.5);w=reopened(w);trace.push(seen(w));
+    if(i===1){
+      assert.deepEqual([...w.state],[1,1]);
+      writeFileSync('base-home-arrived-transient.json',JSON.stringify(w.serialize()),{flag:'wx'});
+    }
+    if(i===2){
+      assert.deepEqual([...w.state],[0,0]);
+      assert.deepEqual(w.serialize().admissionWaiting,[]);
+      assert.deepEqual(w.serialize().capacityOverrides,[['homes',1]]);
+      writeFileSync('base-home-drained.json',JSON.stringify(w.serialize()),{flag:'wx'});
+    }
+  }
   assert.deepEqual(trace.map(s=>s.waits),[[['homes',[[0,82848,82896]]]],
     [['homes',[[0,82848,82944]]]],[],[]]);
   assert.deepEqual(trace[1].energy,[91,90]);
@@ -938,6 +950,36 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         after_backup = self.work / "home-admission-from-backup.bin"
         self.checked(call(self.binary, "base-fork-advance", backup, after_backup, len(targets)-1, 8))
         self.assertEqual(after_backup.read_bytes(), joint.read_bytes())
+        drained = self.work / "base-home-drained.json"
+        drained_input = drained.read_bytes(), drained.stat().st_mtime_ns
+        drained_cut, drained_next = self.work / "drained.bin", self.work / "drained-next.bin"
+        refused = self.request(drained)
+        self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+        transient = self.request(self.work / "base-home-arrived-transient.json", flag)
+        self.assertEqual((transient.returncode, transient.stdout), (2, b""))
+        drained_info = json.loads(self.checked(call(sys.executable, "-B",
+            TOOLS / "inspect-neutral-legacy-source.py", drained, "--social-source-sha256", sha(drained_input[0]))))
+        drained_review = self.checked(self.request(drained, flag))
+        self.assertTrue(drained_info["requires_base_home_admission_opt_in"])
+        self.assertEqual(drained_info["projection_sha256"], json.loads(drained_review)["projection_sha256"])
+        self.checked(self.request(drained, flag, "--publish", drained_cut, "--expect-review-sha256", sha(drained_review)))
+        self.assertEqual(self.checked(call(self.binary, "base-home-waits", drained_cut)), b"id\tfirst\tlast\n")
+        self.assertEqual(drained_cut.read_bytes(), joint.read_bytes())
+        next_with_history = self.work / "next-with-admission-history.bin"
+        self.checked(call(self.binary, "base-fork-advance", joint, next_with_history, 1, "saved"))
+        self.checked(call(self.binary, "base-fork-advance", drained_cut, drained_next, 1, "saved"))
+        self.assertEqual(drained_next.read_bytes(), next_with_history.read_bytes())
+        self.assertEqual((drained.read_bytes(), drained.stat().st_mtime_ns), drained_input)
+        for label, fields in (
+            ("undeclared-capacity", {"capacityOverrides": []}),
+            ("unsupported-venue", {"capacityOverrides": [["clinic", 1]]}),
+            ("noncanonical-empty-row", {"admissionWaiting": [["homes", []]]}),
+        ):
+            invalid = self.work / f"drained-{label}.json"
+            invalid.write_text(json.dumps({**json.loads(drained_input[0]), **fields}), encoding="ascii")
+            rejected = self.request(invalid, flag)
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""), label)
+
         self.assertEqual((target.read_bytes(), target.stat().st_mtime_ns), original_target)
         self.assertEqual(backup.read_bytes(), seed)
         for label, change in (

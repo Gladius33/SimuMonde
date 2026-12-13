@@ -69,9 +69,13 @@ The `requires_base_home_admission_opt_in` flag selects
 `--allow-base-home-admission`. The open-road, closed-road detour and Base
 home admission shapes are separate profiles; never reuse an approval from
 another one. For Base, the source must have the known Base geometry, a
-positive overridden `homes` capacity and its nonempty FIFO; arbitrary
-rectangles and service queues are excluded. No economic or clinical rule
-is involved.
+positive overridden `homes` capacity and either its nonempty FIFO or
+the canonical empty vector after the wait drains. In the archived drained
+case, once both residents are settled, independent migration produces the
+same checkpoint bytes as advancing the earlier native cut, including the
+capacity override. The one-tick arrival state with a moving flag at its
+already reached goal is still refused. Arbitrary rectangles and service
+queues are excluded. No economic or clinical rule is involved.
 
 After publishing with the matching reviewed plan, useful commands are:
 

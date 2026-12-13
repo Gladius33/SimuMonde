@@ -56,12 +56,46 @@ def verify(native_bin, native_sha256, target, root):
             "refused replacement changed the existing kit")
     contents = compare["validate_archive"](raw, tools)
     extracted = root / "extracted"
-    for relative, content in contents.items():
-        path = extracted / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as file:
-            file.write(content)
-        path.chmod(tools["LAYOUT"][relative][0])
+    installer = HERE / "install-native-historical-navigation.py"
+
+    def install(archive, destination, pinned, success=True):
+        result = subprocess.run(
+            [sys.executable, installer, archive, destination, "--archive-sha256", pinned,
+             "--target", target],
+            cwd=root, env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True,
+            check=False, timeout=30,
+        )
+        if success:
+            require(result.returncode == 0 and not result.stderr, "pinned installation failed")
+            return json.loads(result.stdout)
+        require(result.returncode != 0 and not result.stdout, "invalid installation succeeded")
+        return None
+
+    rejected = root / "rejected"
+    install(one / name, rejected, "0" * 64, success=False)
+    require(not rejected.exists(), "wrong archive pin left a destination")
+    occupied = root / "occupied"
+    occupied.symlink_to(rejected, target_is_directory=True)
+    install(one / name, occupied, first["sha256"], success=False)
+    require(occupied.is_symlink() and not rejected.exists(), "installer followed an occupied path")
+    install(one / name, extracted, first["sha256"], success=True)
+    require(set(p.relative_to(extracted).as_posix() for p in extracted.rglob("*") if p.is_file())
+            == set(contents) | {"SHA256SUMS"}, "unexpected installed paths")
+    snapshot_install = {relative: (extracted / relative).read_bytes() for relative in contents}
+    require(snapshot_install == contents, "installed files differ from independently inspected bytes")
+    install(one / name, extracted, first["sha256"], success=False)
+    require(all((extracted / relative).read_bytes() == data for relative, data in contents.items()),
+            "refused replacement changed the existing installation")
+
+    tampered = root / "tampered"
+    tampered.mkdir()
+    noncanonical = raw + b"\0" * 512
+    impostor = digest(noncanonical)
+    (tampered / name).write_bytes(noncanonical)
+    (tampered / sidecar).write_bytes(f"{impostor}  {name}\n".encode("ascii"))
+    install(tampered / name, rejected, impostor, success=False)
+    require(not rejected.exists() and not list(root.glob(".simumonde-navigation-install-*")),
+            "refused noncanonical archive left an installation")
     binary = extracted / tools["BINARY"]
     require(digest(read_regular(binary, tools["LAYOUT"][tools["BINARY"]][1])) == native_sha256,
             "extracted executable did not match its pin")
@@ -127,6 +161,35 @@ def verify(native_bin, native_sha256, target, root):
             "extracted admission observations did not match the same physical published state")
     process(bare_command, success=False)
     require(native.read_bytes() == initial_native, "refused handoff changed the publication")
+
+    withdrawal = work / "withdrawal.bin"
+    require(process(handoff(bare, withdrawal, "--source-sha256", digest(recovered))) == status
+            and withdrawal.read_bytes() == initial_native,
+            "installed kit did not start withdrawal from the same authoritative cut")
+    key = "historical-cut-kit-withdraw-01"
+    command = [binary, "admission-wait-withdraw", "base", withdrawal, key]
+    check = [binary, "admission-wait-withdraw-check", "base", withdrawal, key]
+    exact = ["market", "3", "28800", "3"]
+    process([*command, "market", "3", "28800.5", "3"], success=False)
+    require(withdrawal.read_bytes() == initial_native, "refused withdrawal modified the installed cut")
+    # Deliberately lose the first acknowledgement. A second process can
+    # observe the committed state without using the original stdout.
+    with subprocess.Popen([*command, *exact], cwd=work, env={"PATH": ""},
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as lost:
+        lost.stdout.close()
+        lost.stderr.read()
+        require(lost.wait(timeout=30) != 0, "closed acknowledgement pipe unexpectedly succeeded")
+    require(process([binary, "status", withdrawal])
+            == status.replace(b"wait\tmarket\t2\t28800\t28800\n", b""),
+            "withdrawal did not preserve the other request and exact recorded simulation state")
+    process([binary, "advance", withdrawal, "historical-cut-kit-next-01", "100"])
+    later = withdrawal.read_bytes()
+    receipt = json.loads(process([*check, *exact]))
+    replay = json.loads(process([*command, *exact]))
+    require(receipt["outcome"] == "matched" and receipt["recorded_tick"] == 3
+            and receipt["current_tick"] == 4 and replay["outcome"] == "replayed"
+            and withdrawal.read_bytes() == later,
+            "lost withdrawal acknowledgement could not be reconciled after a new tick")
 
     node = shutil.which("node")
     require(node is not None, "Node is required for the frozen reference journal")
@@ -257,7 +320,9 @@ def verify(native_bin, native_sha256, target, root):
                     "verified_east_geometry": True, "verified_read_only_recovery": True,
                     "verified_reviewed_publication": True, "verified_compaction_cuts": True,
                     "verified_neutral_travel_observation": True, "verified_admission_observations": True,
-                    "verified_restored_render_contract": True}
+                    "verified_restored_render_contract": True,
+                    "verified_pinned_read_only_install": True,
+                    "verified_installed_wait_withdrawal": True}
 
 
 def main():

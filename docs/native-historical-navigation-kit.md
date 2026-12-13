@@ -5,6 +5,25 @@ conserve dans un seul checkpoint le trajet, les routes fermées,
 les demandes d'admission et l'horloge de navigation. Aucun World
 complet, export économique, module médical, serveur ou navigateur.
 
+Pour une installation vérifiée, appeler l’installateur depuis une copie
+de confiance du dépôt. Utiliser un compte non privilégié et un répertoire
+parent privé existant. L'empreinte doit avoir été obtenue indépendamment
+de l'archive et de son fichier de contrôle :
+
+~~~sh
+python3 scripts/install-native-historical-navigation.py \
+  simumonde-native-historical-navigation-x86_64-unknown-linux-gnu.tar \
+  ./navigation-installee --target x86_64-unknown-linux-gnu \
+  --archive-sha256 TRUSTED_ARCHIVE_SHA256
+~~~
+
+L’installateur refuse un dossier de destination déjà occupé (même un lien),
+un fichier inattendu ou une archive non canonique. Il publie le dossier en
+une seule opération Linux, sans exécuter son contenu. L’empreinte du
+binaire est indiquée dans le résultat ; elle ne qualifie pas sa
+compatibilité avec les bibliothèques de l’hôte. L’installation n’est pas
+une garantie contre une coupure d’alimentation.
+
 Les commandes ci-dessous s'exécutent depuis l'archive extraite et
 vérifiée. Obtenir l'empreinte du kit et celle du binaire par un canal
 de confiance, pas en recalculant l'empreinte d'un fichier suspect.

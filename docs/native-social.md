@@ -584,3 +584,24 @@ reprend ce détour déjà choisi, ne prétend pas le recalculer au chargement.
 Position, horloge et repos concordent sur sept états, avec lecture après
 redémarrage et franchissement du premier point de passage. Aucune
 compatibilité de World complet n'est établie.
+
+### Attente de retour au domicile sur la géométrie Base
+
+`--allow-base-home-admission` sélectionne explicitement la coupe Base
+pour une capacité positive dérogatoire au lieu `homes` et une file
+non vide. La file, son ordre, les deux dates de contact, les trajectoires
+directes et le repos restent dans le même propriétaire Rust. L’empreinte
+du plan relu est indispensable pour publier. Relire le fichier par
+`base-status`, `base-home-waits` ou `base-rest-energy`. Les fichiers
+ordinaires à zéro bâtiment ne sont pas ouverts par ces commandes ; le
+lecteur normal ne charge pas la coupe Base. `base-fork-advance` reprend
+vers un nouveau chemin, sans modifier le fichier source.
+
+La capacité physique et la convention de repos historique restent
+distinctes. Dans le test à deux résidents, le premier voit son attente
+renouvelée après reprise. Il reste physiquement dehors au pas 3, mais
+accumule le repos abstrait associé au rayon historique d’arrivée.
+Au pas 4 il entre après la sortie de l’autre résident. Les positions,
+les dates de la file, les compteurs d’énergie et les prochaines décisions
+concordent avec le lecteur archivé. Aucune file de service, règle
+économique, décision clinique ni migration du World complet n’est comprise.

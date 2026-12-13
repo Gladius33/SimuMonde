@@ -12,6 +12,7 @@ pub enum JointForkAlignmentError {
     Shape,
     ChangedPrefix { phase: usize },
     ChangedGrid { phase: usize },
+    DifferentHorizon,
 }
 
 fn signature(phase: &AuthoredReciprocalPhase) -> [u64; 4] {
@@ -53,6 +54,33 @@ pub(crate) fn validate_alignment(
         }
     }
     Ok(())
+}
+
+/// The common-boundary comparison accepts different suffix grids only
+/// when both branches start from the same exact prefix and end together.
+pub(crate) fn validate_common_boundaries(
+    baseline: &AuthoredJointPassive,
+    alternate: &AuthoredJointPassive,
+    count: usize,
+) -> Result<(), JointForkAlignmentError> {
+    use JointForkAlignmentError as E;
+    if !(1..baseline.phases()).contains(&count) || count >= alternate.phases() {
+        return Err(E::Boundary);
+    }
+    let a = baseline.typed_phases();
+    let b = alternate.typed_phases();
+    for (i, (x, y)) in a[..count].iter().zip(&b[..count]).enumerate() {
+        if signature(x) != signature(y) {
+            return Err(E::ChangedPrefix { phase: i + 1 });
+        }
+    }
+    let suffix_duration = |phases: &[AuthoredReciprocalPhase]| {
+        phases[count..].iter().try_fold(0_u64, |sum, x| sum.checked_add(x.duration.as_millis()))
+    };
+    match (suffix_duration(a), suffix_duration(b)) {
+        (Some(a), Some(b)) if a == b => Ok(()),
+        _ => Err(E::DifferentHorizon),
+    }
 }
 
 #[cfg(test)]

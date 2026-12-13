@@ -9,7 +9,7 @@ use crate::{
     authored_program::MAX_AUTHORED_PROGRAM_BYTES,
     checkpoint_file::{CheckpointFileError, read_bounded_regular},
     chest_wall_reciprocal_pair::ChestWallReciprocalPair,
-    joint_fork_alignment::{JointForkAlignmentError, validate_alignment},
+    joint_fork_alignment::{JointForkAlignmentError, validate_alignment, validate_common_boundaries},
     joint_passive_work::JointPassiveWork,
 };
 use std::path::Path;
@@ -104,6 +104,110 @@ pub fn compare_joint_suffixes_from_files(
     let record = read_bounded_regular(checkpoint, JOINT_CHECKPOINT_LIMIT)
         .map_err(JointComparisonError::CheckpointFile)?;
     compare_joint_suffixes(&record, baseline, &alternate, initial)
+}
+
+/// Numerical observations at an exact common timestamp. Work and losses are
+/// summed independently since the verified fork, not compared as single steps.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct JointCommonBoundaryRow {
+    pub elapsed_ms: u64,
+    pub baseline_steps: usize,
+    pub alternate_steps: usize,
+    pub liquid_a_ml: [f64; 2],
+    pub external_work_j: [f64; 2],
+    pub physical_loss_j: [f64; 2],
+    pub implicit_loss_j: [f64; 2],
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct JointCommonBoundaryComparison {
+    pub fork_elapsed_ms: u64,
+    pub baseline_only_endpoints: usize,
+    pub alternate_only_endpoints: usize,
+    pub rows: Vec<JointCommonBoundaryRow>,
+}
+
+/// Compare two independently stepped fictional mechanisms at their exact
+/// common boundaries only. This never interpolates or ranks the results;
+/// changed discretization can itself affect the numerical trajectories.
+pub fn compare_joint_common_boundaries(
+    checkpoint: &[u8],
+    baseline: &AuthoredJointPassive,
+    alternate: &AuthoredJointPassive,
+    initial: ChestWallReciprocalPair,
+) -> Result<JointCommonBoundaryComparison, JointComparisonError> {
+    use JointComparisonError as E;
+    let (count, fork) =
+        verified_joint_boundary(checkpoint, baseline, initial).map_err(E::Checkpoint)?;
+    validate_common_boundaries(baseline, alternate, count).map_err(E::Alignment)?;
+    let base = baseline.span(fork, count, baseline.phases()).map_err(E::Baseline)?;
+    let alt = alternate.span(fork, count, alternate.phases()).map_err(E::Alternate)?;
+    let sides = [&base.rows[..], &alt.rows[..]];
+    let mut next = [0; 2];
+    let mut only = [0; 2];
+    let mut totals: [[f64; 3]; 2] = [[0.0; 3]; 2];
+    let mut rows = Vec::new();
+    loop {
+        let states = [sides[0].get(next[0]), sides[1].get(next[1])];
+        let time = states.map(|slot| slot.map(|row| row.frame.elapsed_ms));
+        let Some(first) = time.into_iter().flatten().min() else {
+            break;
+        };
+        let matching = time.map(|value| value == Some(first));
+        for i in 0..2 {
+            if matching[i] {
+                let row = states[i].ok_or(E::InvalidPair)?;
+                totals[i][0] += row.external_work_j;
+                totals[i][1] += row.physical_loss_j;
+                totals[i][2] += row.implicit_loss_j;
+                if !totals[i].into_iter().all(f64::is_finite) {
+                    return Err(E::InvalidPair);
+                }
+                next[i] += 1;
+                only[i] += usize::from(!matching[1 - i]);
+            }
+        }
+        if matching == [true, true] {
+            let liquid_a_ml =
+                states.map(|row| row.expect("matching endpoint").frame.liquid_ml[0]);
+            rows.push(JointCommonBoundaryRow {
+                elapsed_ms: first,
+                baseline_steps: next[0],
+                alternate_steps: next[1],
+                liquid_a_ml,
+                external_work_j: totals.map(|side| side[0]),
+                physical_loss_j: totals.map(|side| side[1]),
+                implicit_loss_j: totals.map(|side| side[2]),
+            });
+        }
+    }
+    if rows.last().is_none_or(|row| {
+        row.elapsed_ms != base.final_state.elapsed_ms()
+            || row.elapsed_ms != alt.final_state.elapsed_ms()
+    }) {
+        return Err(E::InvalidPair);
+    }
+    Ok(JointCommonBoundaryComparison {
+        fork_elapsed_ms: fork.elapsed_ms(),
+        baseline_only_endpoints: only[0],
+        alternate_only_endpoints: only[1],
+        rows,
+    })
+}
+
+pub fn compare_joint_common_boundaries_from_files(
+    checkpoint: &Path,
+    alternate: &Path,
+    baseline: &AuthoredJointPassive,
+    initial: ChestWallReciprocalPair,
+) -> Result<JointCommonBoundaryComparison, JointComparisonError> {
+    let source = read_bounded_regular(alternate, MAX_AUTHORED_PROGRAM_BYTES)
+        .map_err(JointComparisonError::AlternateFile)?;
+    let alternate =
+        AuthoredJointPassive::parse(&source).map_err(JointComparisonError::AlternateProgram)?;
+    let record = read_bounded_regular(checkpoint, JOINT_CHECKPOINT_LIMIT)
+        .map_err(JointComparisonError::CheckpointFile)?;
+    compare_joint_common_boundaries(&record, baseline, &alternate, initial)
 }
 
 #[cfg(test)]

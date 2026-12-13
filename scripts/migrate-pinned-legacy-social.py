@@ -20,6 +20,8 @@ PROFILE = "simumonde-stationary-social-review-v1"
 SCHEMA = "SM-SOCIAL-SEED-V03"
 DIRECT_PROFILE = "simumonde-direct-social-review-v1"
 DIRECT_SCHEMA = "SM-SOCIAL-SEED-V03-DIRECT"
+ROUTED_PROFILE = "simumonde-routed-partner-social-review-v1"
+ROUTED_SCHEMA = "SM-SOCIAL-SEED-V03-ROUTED-PARTNER"
 HOME_PROFILE = "simumonde-direct-home-return-review-v1"
 HOME_SCHEMA = "SM-SOCIAL-SEED-V03-HOME"
 REST_PROFILE = "simumonde-home-return-rest-energy-review-v1"
@@ -70,11 +72,12 @@ def historic_v3_bonds(save, count):
     return result
 
 
-def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=False, allow_mixed=False,
+def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=False, allow_mixed=False, allow_routed=False,
             preserve_rate=False, preserve_pause=False):
     require(not (allow_direct and (allow_home or allow_rest_energy))
-            and not (allow_mixed and (allow_direct or allow_home or allow_rest_energy)))
-    allow_direct = allow_direct or allow_mixed
+            and not (allow_mixed and (allow_direct or allow_home or allow_rest_energy))
+            and not (allow_routed and (allow_direct or allow_home or allow_rest_energy or allow_mixed)))
+    allow_direct = allow_direct or allow_mixed or allow_routed
     allow_rest_energy = allow_rest_energy or allow_mixed
     allow_home = allow_home or allow_rest_energy
     travelling = allow_direct or allow_home
@@ -96,7 +99,7 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     tick = integer(save["tickCount"], 0, LIMIT)
     seed = integer(save["seed"], 1, (1 << 32) - 1)
     observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
-    schema = (MIXED_SCHEMA if allow_mixed else REST_SCHEMA if allow_rest_energy
+    schema = (ROUTED_SCHEMA if allow_routed else MIXED_SCHEMA if allow_mixed else REST_SCHEMA if allow_rest_energy
               else HOME_SCHEMA if allow_home else DIRECT_SCHEMA if allow_direct else SCHEMA)
     rows = [("SM-SOCIAL-PLAYBACK-V1", historical_rate)] if preserve_rate else []
     if preserve_pause:
@@ -104,8 +107,9 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     rows.extend(((schema,), (seed, tick, now, *observer, save["weather"], count)))
     rows.extend(("bond", i, bond) for i, bond in enumerate(historic_v3_bonds(save, count)))
     a = save["arrays"]
-    require(all(value == 0 for key in ("jobs", "employer", "routeCount",
-                                        "routeCursor", "routeNodes", "workSeconds") for value in a[key]))
+    require(all(value == 0 for key in ("jobs", "employer", "workSeconds") for value in a[key]))
+    if not allow_routed:
+        require(all(value == 0 for key in ("routeCount", "routeCursor", "routeNodes") for value in a[key]))
     moving_activities = set()
     for i in range(count):
         check = lambda key, lo, hi: integer(a[key][i], lo, hi)
@@ -144,6 +148,13 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
             energy_remainder = number(a["energyAcc"][i], -1, 1, single=True)
             require(abs(energy_remainder) < 1)
             row = (*row, check("energy", 25, 100), energy_remainder)
+        if allow_routed:
+            path_length = check("routeCount", 0, 12)
+            cursor = check("routeCursor", 0, path_length)
+            nodes = [integer(value, 0, 255) for value in a["routeNodes"][12 * i:12 * (i + 1)]]
+            require(len(nodes) == 12 and moving == bool(path_length)
+                    and all(node == 0 for node in nodes[path_length:]))
+            row = (*row, path_length, cursor, ",".join(map(str, nodes[:path_length])) or "-")
         rows.append(row)
     require(not travelling or moving_activities)
     require(not allow_mixed or moving_activities == {3, 6})
@@ -165,7 +176,7 @@ def select_household_projection(source):
     preserve_pause = saved["paused"]
     for profile, options in ((PROFILE, {}), (DIRECT_PROFILE, {"allow_direct": True}),
                              (REST_PROFILE, {"allow_rest_energy": True}), (HOME_PROFILE, {"allow_home": True}),
-                             (MIXED_PROFILE, {"allow_mixed": True})):
+                             (MIXED_PROFILE, {"allow_mixed": True}), (ROUTED_PROFILE, {"allow_routed": True})):
         try:
             projection, residents = project(source, preserve_rate=preserve_rate,
                                             preserve_pause=preserve_pause, **options)
@@ -198,6 +209,8 @@ def verify_saved_pause(run, candidate, paused):
 
 
 def requested_profile(args):
+    if args.allow_routed_social_trip:
+        return ROUTED_PROFILE
     if args.allow_mixed_household_journeys:
         return MIXED_PROFILE
     if args.allow_direct_home_rest_energy:
@@ -214,6 +227,7 @@ def prepare(args):
                                          allow_home=args.allow_direct_home_return,
                                          allow_rest_energy=args.allow_direct_home_rest_energy,
                                          allow_mixed=args.allow_mixed_household_journeys,
+                                         allow_routed=args.allow_routed_social_trip,
                                          preserve_rate=args.preserve_saved_playback_rate,
                                          preserve_pause=args.preserve_saved_pause)
     rate_evidence = {}
@@ -251,6 +265,8 @@ def main():
     trip_options = parser.add_mutually_exclusive_group()
     trip_options.add_argument("--allow-direct-social-trip", action="store_true",
                               help="select the narrow in-progress direct-to-partner-home profile")
+    trip_options.add_argument("--allow-routed-social-trip", action="store_true",
+                              help="restore a checked open-road trip to the partner's saved home")
     trip_options.add_argument("--allow-direct-home-return", action="store_true",
                               help="select the narrow in-progress direct return to the resident's own home")
     trip_options.add_argument("--allow-direct-home-rest-energy", action="store_true",

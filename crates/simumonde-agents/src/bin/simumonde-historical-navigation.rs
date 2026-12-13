@@ -7,11 +7,10 @@ use simumonde_agents::{
         geography::HistoricalLayout,
     },
     navigation_session::{
-        CapacityPairReceipt,
-        HistoricalAdvanceReceipt, HistoricalControlQuery, HistoricalControlReceipt,
-        HistoricalDestinationReceipt, HistoricalPauseReceipt, MAX_POPULATION,
-        MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession, NavigationSetup, NavigationSpeed,
-        NavigationTravelPreview,
+        CapacityPairReceipt, HistoricalAdvanceReceipt, HistoricalControlQuery,
+        HistoricalControlReceipt, HistoricalDestinationReceipt, HistoricalPauseReceipt,
+        MAX_POPULATION, MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession, NavigationSetup,
+        NavigationSpeed, NavigationTravelPreview,
     },
     occupancy::{AdmissionCheckpoint, EntryBlockReason},
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
@@ -192,8 +191,18 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
                 layout_label(layout), reply.limit, reply.world_tick
             ).map_err(fail);
         }
-        [operation, geometry, file, key, tick, first, first_limit, second, second_limit]
-            if operation == "admission-capacity-pair" || operation == "admission-capacity-pair-check" =>
+        [
+            operation,
+            geometry,
+            file,
+            key,
+            tick,
+            first,
+            first_limit,
+            second,
+            second_limit,
+        ] if operation == "admission-capacity-pair"
+            || operation == "admission-capacity-pair-check" =>
         {
             let layout = known_layout(geometry.to_str())?;
             let key = key.to_str().ok_or("invalid receipt")?;
@@ -205,13 +214,23 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             };
             let pair = [entry(first, first_limit)?, entry(second, second_limit)?];
             let name = |id: u16| {
-                layout.places().iter().filter(|p| p.default_capacity.is_some())
-                    .nth(usize::from(id)).map(|p| p.id).ok_or("invalid capacity receipt")
+                layout
+                    .places()
+                    .iter()
+                    .filter(|p| p.default_capacity.is_some())
+                    .nth(usize::from(id))
+                    .map(|p| p.id)
+                    .ok_or("invalid capacity receipt")
             };
             if operation == "admission-capacity-pair-check" {
                 let receipt = NavigationSession::check_historical_capacity_pair_receipt(
-                    Path::new(file), layout, key, expected_tick, pair,
-                ).map_err(fail)?;
+                    Path::new(file),
+                    layout,
+                    key,
+                    expected_tick,
+                    pair,
+                )
+                .map_err(fail)?;
                 return match receipt {
                     CapacityPairReceipt::Matched { recorded, current_tick, current_places } => {
                         let [(a, old_a), (b, old_b)] = recorded.places;

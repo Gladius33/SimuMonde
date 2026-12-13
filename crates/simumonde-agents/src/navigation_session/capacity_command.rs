@@ -1,11 +1,11 @@
 //! Transactional administrative capacity edits on the native navigation owner.
 use super::{
-    AdvanceError, HistoricalLayout, NavigationSession, NavigationSessionError, decode, encode, field,
-    historical_candidate_setup,
+    AdvanceError, HistoricalLayout, NavigationSession, NavigationSessionError, decode, encode,
+    field, historical_candidate_setup,
 };
+use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use simumonde_core::{command_checkpoint, command_receipts::ReceiptError};
 use std::path::Path;
-use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 
 pub(super) const CAPACITY_COMMAND: &[u8; 8] = b"SMNCAP01";
 const REQUEST_BYTES: usize = 6;
@@ -112,9 +112,11 @@ impl NavigationSession {
         places: [(u16, u32); 2],
     ) -> Result<CommandOutcome<CapacityPairReply>, AdvanceError> {
         let place_count = self.setup.places.len();
-        let digest = pair_digest(expected_tick, places, place_count).map_err(CommandError::Apply)?;
+        let digest =
+            pair_digest(expected_tick, places, place_count).map_err(CommandError::Apply)?;
         let places = read_pair(&digest[8..8 + PAIR_BYTES], place_count)
-            .map_err(CommandError::Apply)?.places;
+            .map_err(CommandError::Apply)?
+            .places;
         self.session
             .submit_cooperative(key, digest, |state| {
                 let (mut world, counters, controls) = decode(&self.setup, state)?;
@@ -171,13 +173,17 @@ impl NavigationSession {
         let occupancy = world.mobility().occupancy();
         let mut current_places = recorded.places;
         for (place, limit) in &mut current_places {
-            *limit = occupancy.building_load(usize::from(*place))
+            *limit = occupancy
+                .building_load(usize::from(*place))
                 .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))?
                 .capacity;
         }
-        Ok(CapacityPairReceipt::Matched { recorded, current_tick: world.tick(), current_places })
+        Ok(CapacityPairReceipt::Matched {
+            recorded,
+            current_tick: world.tick(),
+            current_places,
+        })
     }
-
 }
 
 fn pair_digest(

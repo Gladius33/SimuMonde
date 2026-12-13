@@ -31,6 +31,7 @@ pub enum HouseholdVisitFileError {
     Format,
     TooLarge,
     UnexpectedReceipts,
+    PublicationMismatch,
     Weather,
     Navigation(NavigationFileError),
     World(ScheduleError),
@@ -113,6 +114,29 @@ impl MobilityWorld {
         command_checkpoint::backup_validated(source, destination, |record| {
             base_world(without_receipts(record)?).map(drop)
         })
+    }
+
+    /// Verify that a known published Base path contains exactly this
+    /// checkpoint, including the canonical envelope and empty receipt set.
+    /// No path is created or modified. A staging file is never accepted.
+    /// A match does not assert provenance or power-loss durability.
+    pub fn verify_base_household_publication(
+        &self,
+        published: &Path,
+    ) -> Result<(), HouseholdVisitFileError> {
+        let state = encode(&self.household_visit_checkpoint())?;
+        // Never allow an independent or alternate-layout owner to issue a
+        // Base result even if the caller supplied an exact matching file.
+        base_world(&state)?;
+        let expected = command_checkpoint::encode_v2(&command_checkpoint::CommandCheckpoint {
+            state,
+            receipts: CommandReceipts::default(),
+        })?;
+        let (actual, _) = command_checkpoint::read_published_v2(published)?;
+        if actual != expected {
+            return Err(HouseholdVisitFileError::PublicationMismatch);
+        }
+        Ok(())
     }
 
     /// Re-encode an explicitly supplied old native V1 envelope as a freshly

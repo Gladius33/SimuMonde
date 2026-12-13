@@ -4,7 +4,7 @@ use simumonde_agents::{
         HOUSEHOLD_PLAYBACK_VERSION, IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
         MobilityWorld, REST_ENERGY_VERSION,
     },
-    road::RoadNetwork,
+    road::{ROAD_EDGES, ROAD_NODES, RoadNetwork},
 };
 use std::io::{self, Read};
 
@@ -16,6 +16,7 @@ const INVALID: &str = "Invalid off-duty v3 social projection";
 enum Trip {
     Stationary,
     Partner,
+    RoutedPartner,
     Home,
     HomeEnergy,
     MixedEnergy,
@@ -52,6 +53,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     let trip = match Some(schema) {
         Some("SM-SOCIAL-SEED-V03") => Trip::Stationary,
         Some("SM-SOCIAL-SEED-V03-DIRECT") => Trip::Partner,
+        Some("SM-SOCIAL-SEED-V03-ROUTED-PARTNER") => Trip::RoutedPartner,
         Some("SM-SOCIAL-SEED-V03-HOME") => Trip::Home,
         Some("SM-SOCIAL-SEED-V03-HOME-ENERGY") => Trip::HomeEnergy,
         Some("SM-SOCIAL-SEED-V03-MIXED-ENERGY") => Trip::MixedEnergy,
@@ -59,7 +61,11 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     };
     let direct = trip != Trip::Stationary;
     let home = matches!(trip, Trip::Home | Trip::HomeEnergy | Trip::MixedEnergy);
-    let partner = matches!(trip, Trip::Partner | Trip::MixedEnergy);
+    let partner = matches!(
+        trip,
+        Trip::Partner | Trip::RoutedPartner | Trip::MixedEnergy
+    );
+    let routed = trip == Trip::RoutedPartner;
     let mut rest = matches!(trip, Trip::HomeEnergy | Trip::MixedEnergy).then(Vec::new);
     use super::legacy_social_seed::fields;
     let [seed, tick, time, observer_x, observer_y, weather, count] = fields(lines.next())?;
@@ -106,6 +112,15 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         .enumerate()
     {
         let row = lines.next().ok_or(INVALID)?;
+        let (row, waypoints) = if routed {
+            let mut columns = row.rsplitn(4, '\t');
+            let nodes = columns.next().ok_or(INVALID)?;
+            let cursor = columns.next().ok_or(INVALID)?;
+            let count = columns.next().ok_or(INVALID)?;
+            (columns.next().ok_or(INVALID)?, Some((count, cursor, nodes)))
+        } else {
+            (row, None)
+        };
         let row = if let Some(meters) = &mut rest {
             let mut fields = row.rsplitn(3, '\t');
             let remainder = exact_float(fields.next().ok_or(INVALID)?, -1.0, 1.0)?;
@@ -179,6 +194,41 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         motion.route_count = 0;
         motion.route_cursor = 0;
         motion.route_nodes.fill(0);
+        if let Some((count, cursor, nodes)) = waypoints {
+            let count: u8 = count.parse().map_err(|_| INVALID)?;
+            let cursor: u8 = cursor.parse().map_err(|_| INVALID)?;
+            if motion.moving != (count > 0)
+                || usize::from(count) > motion.route_nodes.len()
+                || cursor > count
+                || (count == 0) != (nodes == "-")
+            {
+                return Err(INVALID.into());
+            }
+            if count > 0 {
+                let mut parsed = nodes.split(',');
+                for value in &mut motion.route_nodes[..usize::from(count)] {
+                    *value = parsed
+                        .next()
+                        .ok_or(INVALID)?
+                        .parse::<u8>()
+                        .map_err(|_| INVALID)?;
+                    if usize::from(*value) >= ROAD_NODES.len() {
+                        return Err(INVALID.into());
+                    }
+                }
+                if parsed.next().is_some()
+                    || motion.route_nodes[..usize::from(count)]
+                        .windows(2)
+                        .any(|edge| {
+                            !ROAD_EDGES.contains(&(edge[0].min(edge[1]), edge[0].max(edge[1])))
+                        })
+                {
+                    return Err(INVALID.into());
+                }
+            }
+            motion.route_count = count;
+            motion.route_cursor = cursor;
+        }
         visit.home = [exact_float(hx, 0.0, 2400.0)?, exact_float(hy, 0.0, 1600.0)?];
         visit.next_decision = exact_range(deadline, 0.0, MAX_TICK as f64)?;
         visit.social = social.parse().ok().filter(|&v| v <= 100).ok_or(INVALID)?;

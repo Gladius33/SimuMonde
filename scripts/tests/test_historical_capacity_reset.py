@@ -86,6 +86,22 @@ class HistoricalCapacityReset(unittest.TestCase):
                     assert.throws(()=>World.deserialize(invalid));
                     await writeFile('capacity-invalid-'+i+'.json',JSON.stringify(invalid),{flag:'wx'});
                 }
+                // The original dynamic-capacity case starts with all
+                // three occupants already inside the market.
+                const packed=World.deserialize(frozen);
+                packed.x.set([x+1,x+2,x+8]);
+                packed.goalX.set(packed.x);
+                packed.setBuildingCapacity('market',0);
+                const packedSave=packed.serialize();
+                const packedClosed=observation(World.deserialize(packedSave));
+                assert.deepEqual(packedClosed.capacity,[3,0,3]);
+                assert.equal(packedClosed.exit,true);
+                const packedReset=World.deserialize(packedSave);
+                packedReset.setBuildingCapacity('market',null);
+                const packedDefault=observation(World.deserialize(packedReset.serialize()));
+                assert.deepEqual(packedDefault.capacity,[3,5700,0]);
+                assert.deepEqual(packedClosed.positions,packedDefault.positions);
+                await writeFile('capacity-packed.json',JSON.stringify(packedSave),{flag:'wx'});
                 const walking=World.deserialize(frozen), trace=[observation(walking)];
                 [walking.goalX[0],walking.goalY[0]]=enter;
                 [walking.goalX[1],walking.goalY[1]]=exit;
@@ -93,7 +109,9 @@ class HistoricalCapacityReset(unittest.TestCase):
                 for(let i=0;i<3;i++){walking.step(0.1);trace.push(observation(walking));}
                 assert.ok(trace.slice(1).some(row=>row.positions[1][0]<x));
                 assert.ok(trace.every(row=>row.positions[0][0]===x-1 && row.capacity[1]===0));
-                console.log(JSON.stringify({closed,reset,enter,exit,trace,invalid:variants.length}));
+                console.log(JSON.stringify({
+                    closed,reset,packedClosed,packedDefault,enter,exit,trace,invalid:variants.length,
+                }));
             """, cwd=ref)
             self.assertEqual((made.returncode, made.stderr), (0, b""))
             expected = json.loads(made.stdout)
@@ -157,6 +175,19 @@ class HistoricalCapacityReset(unittest.TestCase):
             check(closed, expected["closed"])
             check(implicit, expected["reset"])
             tick = expected["closed"]["tick"]
+
+            packed_source = ref / "capacity-packed.json"
+            packed = folder / "packed.bin"
+            packed_before = snapshot(packed_source)
+            placed = publish(packed_source, packed)
+            self.assertEqual((placed.returncode, placed.stderr), (0, b""))
+            check(packed, expected["packedClosed"])
+            reset_packed = json.loads(command("admission-capacity-reset", "base", packed,
+                                              "packed-reset-2153", "market", str(tick)))
+            self.assertEqual((reset_packed["outcome"], reset_packed["default_limit"]),
+                             ("applied", 5700))
+            check(packed, expected["packedDefault"])
+            self.assertEqual(snapshot(packed_source), packed_before)
 
             walking = folder / "walking-while-closed.bin"
             placed = publish(archived_closed, walking)
@@ -244,4 +275,10 @@ class HistoricalCapacityReset(unittest.TestCase):
                 self.assertNotEqual(rejected.returncode, 0)
                 self.assertFalse(rejected.stdout)
                 self.assertEqual(snapshot(closed), later)
+            missing = invoke(native_bin, "admission-capacity", "base", closed,
+                             "missing-limit-2153", "market")
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertFalse(missing.stdout)
+            self.assertEqual(snapshot(closed), later)
+            self.assertFalse(unused.exists())
             self.assertEqual({p: snapshot(p) for p in original_bytes}, original_bytes)

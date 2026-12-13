@@ -24,6 +24,10 @@ fn main() -> std::process::ExitCode {
 mod legacy_social_seed;
 
 #[cfg(not(any(feature = "economy", feature = "physiology")))]
+#[path = "support/legacy_social_v3.rs"]
+mod legacy_social_v3;
+
+#[cfg(not(any(feature = "economy", feature = "physiology")))]
 mod reduced {
     use simumonde_agents::{
         decision::{Activity, JourneyStatus, Place},
@@ -34,7 +38,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -75,6 +79,13 @@ mod reduced {
             }
             (Some("migrate-v01-social"), [source, destination]) => {
                 let world = super::legacy_social_seed::read_social_seed(Path::new(source))?;
+                world
+                    .create_household_visit_file(Path::new(destination))
+                    .map_err(fail)?;
+                world
+            }
+            (Some("migrate-v03-social"), [destination]) => {
+                let world = super::legacy_social_v3::read_social_cut()?;
                 world
                     .create_household_visit_file(Path::new(destination))
                     .map_err(fail)?;

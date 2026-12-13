@@ -108,7 +108,7 @@ pub(super) fn read_social_seed(source: &Path) -> Result<MobilityWorld, String> {
     Ok(world)
 }
 
-fn fields<const N: usize>(line: Option<&str>) -> Result<[&str; N], String> {
+pub(super) fn fields<const N: usize>(line: Option<&str>) -> Result<[&str; N], String> {
     let mut cols = line.ok_or("Missing row in social projection")?.split('\t');
     let mut out = [""; N];
     for field in &mut out {

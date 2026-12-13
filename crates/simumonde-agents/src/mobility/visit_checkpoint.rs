@@ -10,6 +10,11 @@ pub use file::HouseholdVisitFileError;
 
 pub const HOUSEHOLD_VISIT_CHECKPOINT_VERSION: u16 = 2;
 pub const REST_ENERGY_VERSION: u16 = 3;
+pub const HOUSEHOLD_PLAYBACK_VERSION: u16 = 4;
+
+pub(super) fn valid_saved_playback(rate: f64) -> bool {
+    (0.25..8.0).contains(&rate)
+}
 /// Bound of the standalone ordinary social profile; other owners choose
 /// their own explicit receiving population. This is not a wire change.
 pub const MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS: usize = 32;
@@ -57,6 +62,8 @@ pub struct HouseholdVisitCheckpoint {
     pub household_bonds: Vec<u8>,
     pub visits: Vec<HouseholdVisitRow>,
     pub rest_energy: Option<Vec<IndependentRestMeter>>,
+    /// A saved non-default playback setting, not wall-clock catch-up.
+    pub saved_playback_rate: Option<f64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -71,6 +78,11 @@ pub enum HouseholdVisitError {
 }
 
 impl MobilityWorld {
+    /// Default rate of the standalone household owner after a native reopen.
+    #[must_use]
+    pub fn household_playback_rate(&self) -> f64 {
+        self.mobility.household_playback_rate.unwrap_or(8.0)
+    }
     /// Capture navigation plus household bonds, social progress, visit
     /// activity, homes, next decision deadlines and the decision random
     /// stream at the same clock boundary. Weather is descriptive only.
@@ -89,7 +101,9 @@ impl MobilityWorld {
             })
             .collect();
         HouseholdVisitCheckpoint {
-            version: if self.mobility.rest_energy.is_some() {
+            version: if self.mobility.household_playback_rate.is_some() {
+                HOUSEHOLD_PLAYBACK_VERSION
+            } else if self.mobility.rest_energy.is_some() {
                 REST_ENERGY_VERSION
             } else {
                 HOUSEHOLD_VISIT_CHECKPOINT_VERSION
@@ -102,6 +116,7 @@ impl MobilityWorld {
             household_bonds: p.household_trust().to_vec(),
             visits,
             rest_energy: self.mobility.rest_energy.clone(),
+            saved_playback_rate: self.mobility.household_playback_rate,
         }
     }
 
@@ -115,12 +130,18 @@ impl MobilityWorld {
         use HouseholdVisitError::{
             Bond, Clock, Navigation, Population, RandomStream, Version, Visit,
         };
-        match (&checkpoint.rest_energy, checkpoint.version) {
-            (None, HOUSEHOLD_VISIT_CHECKPOINT_VERSION) => (),
-            (Some(meters), REST_ENERGY_VERSION)
-                if !cfg!(feature = "physiology")
-                    && meters.len() == self.mobility().population().count()
-                    && meters.iter().all(|meter| meter.valid()) => {}
+        let rest = checkpoint.rest_energy.as_ref();
+        if rest.is_some_and(|meters| {
+            cfg!(feature = "physiology")
+                || meters.len() != self.mobility().population().count()
+                || meters.iter().any(|meter| !meter.valid())
+        }) {
+            return Err(Version);
+        }
+        match (checkpoint.version, checkpoint.saved_playback_rate, rest.is_some()) {
+            (HOUSEHOLD_VISIT_CHECKPOINT_VERSION, None, false)
+            | (REST_ENERGY_VERSION, None, true) => (),
+            (HOUSEHOLD_PLAYBACK_VERSION, Some(rate), _) if valid_saved_playback(rate) => (),
             _ => return Err(Version),
         }
         if !checkpoint.captured_time.is_finite()
@@ -174,6 +195,7 @@ impl MobilityWorld {
         self.mobility
             .rest_energy
             .clone_from(&checkpoint.rest_energy);
+        self.mobility.household_playback_rate = checkpoint.saved_playback_rate;
         self.set_weather(checkpoint.weather);
         Ok(())
     }

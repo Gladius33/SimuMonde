@@ -35,7 +35,7 @@ pub use scheduled::{
 pub use scheduled::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
     HouseholdVisitFileError, HouseholdVisitRow, IndependentRestMeter,
-    MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, REST_ENERGY_VERSION,
+    HOUSEHOLD_PLAYBACK_VERSION, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, REST_ENERGY_VERSION,
 };
 
 #[cfg(all(feature = "social", feature = "behavior"))]
@@ -103,6 +103,8 @@ pub struct Mobility {
     population: LegacyPopulation,
     #[cfg(all(feature = "social", feature = "behavior"))]
     rest_energy: Option<Vec<IndependentRestMeter>>,
+    #[cfg(all(feature = "social", feature = "behavior"))]
+    household_playback_rate: Option<f64>,
     road: RoadNetwork,
     grid: SpatialGrid,
     occupancy: Occupancy,
@@ -127,6 +129,8 @@ impl Mobility {
             population,
             #[cfg(all(feature = "social", feature = "behavior"))]
             rest_energy: None,
+            #[cfg(all(feature = "social", feature = "behavior"))]
+            household_playback_rate: None,
             road,
             grid,
             occupancy,

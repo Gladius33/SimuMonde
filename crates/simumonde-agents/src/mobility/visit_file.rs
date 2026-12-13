@@ -4,7 +4,7 @@
 use super::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
     HouseholdVisitRow, IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld,
-    REST_ENERGY_VERSION,
+    HOUSEHOLD_PLAYBACK_VERSION, REST_ENERGY_VERSION, valid_saved_playback,
 };
 use crate::{
     mobility::{NavigationFileError, ScheduleError, Weather},
@@ -18,9 +18,11 @@ use super::super::navigation_checkpoint::file as navigation_file;
 const LEGACY_MAGIC: &[u8; 8] = b"SMVISD01";
 const MAGIC: &[u8; 8] = b"SMVISD02";
 const REST_MAGIC: &[u8; 8] = b"SMVISD03";
+const PLAYBACK_MAGIC: &[u8; 8] = b"SMVISD04";
 const REST_ROW_BYTES: usize = 1 + 4;
 const LEGACY_HEADER_BYTES: usize = MAGIC.len() + 2 + 8 + 8 + 4 + 4 + 4 + 4;
 const HEADER_BYTES: usize = LEGACY_HEADER_BYTES + 1;
+const PLAYBACK_HEADER_BYTES: usize = HEADER_BYTES + 8 + 1;
 const VISIT_ROW_BYTES: usize = 4 + 8 + 1 + 4 + 8 + 1;
 
 #[derive(Debug)]
@@ -181,24 +183,24 @@ pub(in crate::mobility) fn encode(
     let bonds = checkpoint.household_bonds.len();
     let visits = checkpoint.visits.len();
     let rest = checkpoint.rest_energy.as_ref();
-    match (checkpoint.version, rest) {
-        (HOUSEHOLD_VISIT_CHECKPOINT_VERSION, None) => (),
-        (REST_ENERGY_VERSION, Some(meters))
-            if meters.len() == visits && meters.iter().all(|meter| meter.valid()) => {}
-        _ => return Err(HouseholdVisitFileError::Format),
+    if rest.is_some_and(|meters| meters.len() != visits || meters.iter().any(|meter| !meter.valid())) {
+        return Err(HouseholdVisitFileError::Format);
     }
-    expected_size(HEADER_BYTES, 0, bonds, visits, rest.is_some())?;
+    let rate = checkpoint.saved_playback_rate;
+    let (magic, header) = match (checkpoint.version, rate, rest.is_some()) {
+        (HOUSEHOLD_VISIT_CHECKPOINT_VERSION, None, false) => (MAGIC, HEADER_BYTES),
+        (REST_ENERGY_VERSION, None, true) => (REST_MAGIC, HEADER_BYTES),
+        (HOUSEHOLD_PLAYBACK_VERSION, Some(rate), _) if valid_saved_playback(rate) => {
+            (PLAYBACK_MAGIC, PLAYBACK_HEADER_BYTES)
+        }
+        _ => return Err(HouseholdVisitFileError::Format),
+    };
+    expected_size(header, 0, bonds, visits, rest.is_some())?;
     let navigation = navigation_file::encode(&checkpoint.navigation)
         .map_err(HouseholdVisitFileError::Navigation)?;
-    let total = expected_size(
-        HEADER_BYTES,
-        navigation.len(),
-        bonds,
-        visits,
-        rest.is_some(),
-    )?;
+    let total = expected_size(header, navigation.len(), bonds, visits, rest.is_some())?;
     let mut buffer = Vec::with_capacity(total);
-    buffer.extend_from_slice(if rest.is_some() { REST_MAGIC } else { MAGIC });
+    buffer.extend_from_slice(magic);
     buffer.extend_from_slice(&checkpoint.version.to_le_bytes());
     buffer.extend_from_slice(&checkpoint.captured_tick.to_le_bytes());
     buffer.extend_from_slice(&checkpoint.captured_time.to_le_bytes());
@@ -211,6 +213,10 @@ pub(in crate::mobility) fn encode(
         Weather::Cloudy => 1,
         Weather::Rain => 2,
     });
+    if let Some(rate) = rate {
+        buffer.extend_from_slice(&rate.to_le_bytes());
+        buffer.push(u8::from(rest.is_some()));
+    }
     buffer.extend_from_slice(&navigation);
     buffer.extend_from_slice(&checkpoint.household_bonds);
     for row in &checkpoint.visits {
@@ -251,7 +257,9 @@ fn decode_with_population(
     population: PopulationBound,
 ) -> Result<HouseholdVisitCheckpoint, HouseholdVisitFileError> {
     use HouseholdVisitFileError::{Format, Navigation, Visit};
-    let (body, expected_version, header) = if let Some(body) = data.strip_prefix(REST_MAGIC) {
+    let (body, expected_version, header) = if let Some(body) = data.strip_prefix(PLAYBACK_MAGIC) {
+        (body, HOUSEHOLD_PLAYBACK_VERSION, PLAYBACK_HEADER_BYTES)
+    } else if let Some(body) = data.strip_prefix(REST_MAGIC) {
         (body, REST_ENERGY_VERSION, HEADER_BYTES)
     } else if let Some(body) = data.strip_prefix(MAGIC) {
         (body, HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HEADER_BYTES)
@@ -283,7 +291,23 @@ fn decode_with_population(
             _ => return Err(HouseholdVisitFileError::Weather),
         }
     };
-    let has_rest = version == REST_ENERGY_VERSION;
+    let (saved_playback_rate, has_rest) = if version == HOUSEHOLD_PLAYBACK_VERSION {
+        if !matches!(population, PopulationBound::Independent) {
+            return Err(Visit(HouseholdVisitError::Version));
+        }
+        let rate = f64::from_le_bytes(reader.read()?);
+        if !valid_saved_playback(rate) {
+            return Err(Visit(HouseholdVisitError::Version));
+        }
+        let has_rest = match reader.read::<1>()?[0] {
+            0 => false,
+            1 => true,
+            _ => return Err(Format),
+        };
+        (Some(rate), has_rest)
+    } else {
+        (None, version == REST_ENERGY_VERSION)
+    };
     if has_rest
         && (!matches!(population, PopulationBound::Independent) || cfg!(feature = "physiology"))
     {
@@ -343,7 +367,9 @@ fn decode_with_population(
         None
     };
     Ok(HouseholdVisitCheckpoint {
-        version: if has_rest {
+        version: if saved_playback_rate.is_some() {
+            HOUSEHOLD_PLAYBACK_VERSION
+        } else if has_rest {
             REST_ENERGY_VERSION
         } else {
             HOUSEHOLD_VISIT_CHECKPOINT_VERSION
@@ -356,6 +382,7 @@ fn decode_with_population(
         household_bonds: bonds.to_vec(),
         visits,
         rest_energy,
+        saved_playback_rate,
     })
 }
 

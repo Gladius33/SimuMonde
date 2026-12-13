@@ -1,4 +1,4 @@
-//! Typed input for one stationary, off-duty projection of a legacy v3 cut.
+//! Typed input for an off-duty projection of a legacy v3 cut.
 use simumonde_agents::{
     mobility::{MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld},
     road::RoadNetwork,
@@ -7,7 +7,7 @@ use std::io::{self, Read};
 
 const MAX_INPUT: usize = 12 * 1024;
 const MAX_TICK: u64 = (1 << 53) - 1;
-const INVALID: &str = "Invalid stationary v3 social projection";
+const INVALID: &str = "Invalid off-duty v3 social projection";
 
 pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     let mut raw = Vec::new();
@@ -21,9 +21,11 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     }
     let input = std::str::from_utf8(&raw).map_err(|_| INVALID)?;
     let mut lines = input.lines();
-    if lines.next() != Some("SM-SOCIAL-SEED-V03") {
-        return Err(INVALID.into());
-    }
+    let direct = match lines.next() {
+        Some("SM-SOCIAL-SEED-V03") => false,
+        Some("SM-SOCIAL-SEED-V03-DIRECT") => true,
+        _ => return Err(INVALID.into()),
+    };
     use super::legacy_social_seed::fields;
     let [seed, tick, time, observer_x, observer_y, weather, count] = fields(lines.next())?;
     let seed: u32 = seed.parse().ok().filter(|&v| v != 0).ok_or(INVALID)?;
@@ -67,6 +69,33 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         .zip(&mut saved.visits)
         .enumerate()
     {
+        let row = lines.next().ok_or(INVALID)?;
+        let (cols, target) = if direct {
+            let [
+                kind,
+                id,
+                x,
+                y,
+                hx,
+                hy,
+                last,
+                deadline,
+                social,
+                remainder,
+                activity,
+                gx,
+                gy,
+                moving,
+            ] = fields(Some(row))?;
+            (
+                [
+                    kind, id, x, y, hx, hy, last, deadline, social, remainder, activity,
+                ],
+                Some([gx, gy, moving]),
+            )
+        } else {
+            (fields(Some(row))?, None)
+        };
         let [
             kind,
             id,
@@ -79,7 +108,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             social,
             remainder,
             activity,
-        ] = fields(lines.next())?;
+        ] = cols;
         if kind != "resident" || id.parse::<usize>().ok() != Some(index + 1) {
             return Err(INVALID.into());
         }
@@ -87,6 +116,14 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         motion.goal = motion.position;
         motion.last_update = exact_range(last, 0.0, time)?;
         motion.moving = false;
+        if let Some([gx, gy, moving]) = target {
+            motion.goal = [exact_float(gx, 0.0, 2400.0)?, exact_float(gy, 0.0, 1600.0)?];
+            motion.moving = match moving {
+                "0" if motion.goal == motion.position => false,
+                "1" if motion.goal != motion.position && activity == "6" => true,
+                _ => return Err(INVALID.into()),
+            };
+        }
         motion.route_count = 0;
         motion.route_cursor = 0;
         motion.route_nodes.fill(0);
@@ -105,6 +142,21 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     }
     if lines.next().is_some() {
         return Err(INVALID.into());
+    }
+    if direct {
+        let mut active = false;
+        for (index, motion) in saved.navigation.agents.iter().enumerate() {
+            if motion.moving {
+                active = true;
+                let partner = saved.visits.get(index ^ 1).ok_or(INVALID)?;
+                if motion.goal != partner.home {
+                    return Err(INVALID.into());
+                }
+            }
+        }
+        if !active {
+            return Err(INVALID.into());
+        }
     }
     world
         .restore_household_visit_checkpoint(&saved)

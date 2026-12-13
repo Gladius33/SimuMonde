@@ -45,6 +45,30 @@ for (const [label, partnerX, expected] of [['contact',110,75],['separation',500,
   writeFileSync(label+'.json',bytes,{flag:'wx'});
   writeFileSync(label+'.expected.json',JSON.stringify({expected,bits,social:reopened.social[0]}),{flag:'wx'});
 }
+for (const [label, gx, gy] of [['direct-east',152,100],['direct-north',100,152]]) {
+  const w=new World(2);
+  w.speed=8;w.playerX=100;w.playerY=100;w.jobs.fill(0);w.employer.fill(0);
+  w.health.fill(100);w.energy.fill(100);w.hunger.fill(0);
+  w.x.set([100,224]);w.y.set([100,224]);w.goalX.set([gx,224]);w.goalY.set([gy,224]);
+  w.homeX.set([101,gx]);w.homeY.set([101,gy]);
+  w.nextDecision.fill(w.time+1000);w.activity.set([6,0]);w.social.set([50,55]);
+  w.adjustHouseholdBond(0,14);
+  w.step(0.5);
+  assert.equal(w.state[0],1);
+  assert.equal(w.routeCount[0],0);
+  const bytes=JSON.stringify(w.serialize());
+  const observed=(active)=>[active.time,active.tickCount,active.x[0],active.y[0],
+    active.goalX[0],active.goalY[0],active.householdBond(0),active.activity[0],active.state[0]];
+  const steps=[observed(w)];
+  const restored=World.deserialize(JSON.parse(bytes));
+  for (let i=0;i<2;++i) {
+    w.step(0.5); restored.step(0.5);
+    assert.deepEqual(observed(w),observed(restored));
+    steps.push(observed(restored));
+  }
+  writeFileSync(label+'.json',bytes,{flag:'wx'});
+  writeFileSync(label+'.expected.json',JSON.stringify(steps),{flag:'wx'});
+}
 """
 
 
@@ -123,6 +147,65 @@ class ExactSocialCut(unittest.TestCase):
                 self.assertEqual([row["time"] for row in rows], ["28848", "28848"])
                 self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), before)
                 self.assertEqual(dst.read_bytes(), original)
+
+    def test_v3_direct_household_trip_keeps_exact_direction_across_restarts(self):
+        flag = "--allow-direct-social-trip"
+        for label in ("direct-east", "direct-north"):
+            with self.subTest(label=label):
+                source = self.work / (label + ".json")
+                original = source.read_bytes()
+                mtime = source.stat().st_mtime_ns
+                expected = json.loads((self.work / (label + ".expected.json")).read_bytes())
+                refused = self.request(source)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                review = self.checked(self.request(source, flag))
+                self.assertEqual(json.loads(review)["schema"], "simumonde-direct-social-review-v1")
+                dst = self.work / (label + ".bin")
+                self.assertFalse(dst.exists())
+                self.checked(self.request(source, flag, "--publish", dst, "--expect-review-sha256", sha(review)))
+                reviewed = dst.read_bytes()
+                self.assertEqual(sha(reviewed), json.loads(review)["checkpoint_sha256"])
+                split = self.work / (label + ".step1")
+                second = self.work / (label + ".step2")
+                continuous = self.work / (label + ".two")
+                self.checked(call(self.binary, "fork-advance", dst, split, 1, 8, 1))
+                self.checked(call(self.binary, "fork-advance", split, second, 1, 8, 1))
+                self.checked(call(self.binary, "fork-advance", dst, continuous, 2, 8, 1))
+                self.assertEqual(second.read_bytes(), continuous.read_bytes())
+                for path, target in zip((dst, split, second), expected, strict=True):
+                    raw = self.checked(call(self.binary, "status", path)).decode()
+                    first = next(csv.DictReader(io.StringIO(raw), delimiter="\t"))
+                    fields = ("time", "tick", "x", "y", "goal_x", "goal_y", "bond", "activity")
+                    self.assertEqual([float(first[f]) for f in fields], target[:-1])
+                    self.assertEqual(target[-1], 1)
+                self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), (original, mtime))
+                self.assertEqual(dst.read_bytes(), reviewed)
+
+    def test_v3_direct_trip_refuses_an_unbound_goal_a_block_or_a_waypoint(self):
+        original = self.work / "direct-east.json"
+        flag = "--allow-direct-social-trip"
+        src = self.work / "changed.json"
+        out = self.work / "refused.bin"
+        review = self.checked(self.request(original, flag))
+        for column, value in (("goalX", 151), ("state", 0), ("routeCount", 1), ("activity", 0)):
+            mutated = json.loads(original.read_bytes())
+            mutated["arrays"][column][0] = value
+            src.write_text(json.dumps(mutated))
+            result = self.request(src, flag, "--publish", out, "--expect-review-sha256", sha(review))
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+            self.assertFalse(out.exists())
+        self.assertEqual(self.request(self.work / "contact.json", flag).returncode, 2)
+        crossed = self.request(self.work / "direct-north.json", flag, "--publish", out,
+                               "--expect-review-sha256", sha(review))
+        self.assertEqual((crossed.returncode, crossed.stdout), (2, b""))
+        self.assertFalse(out.exists())
+        projected, _ = runpy.run_path(str(SCRIPT))["project"](original.read_bytes(), allow_direct=True)
+        changed = projected.replace(b"\t152.0\t100.0\t1\n", b"\t151.0\t100.0\t1\n")
+        self.assertNotEqual(changed, projected)
+        unbound = call(self.binary, "migrate-v03-social", out, input=changed)
+        self.assertNotEqual(unbound.returncode, 0)
+        self.assertEqual(unbound.stdout, b"")
+        self.assertFalse(out.exists())
 
     def test_v3_social_native_reader_refuses_malformed_projection_before_output(self):
         projected, _ = runpy.run_path(str(SCRIPT))["project"]((self.work / "contact.json").read_bytes())

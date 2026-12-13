@@ -110,6 +110,56 @@ class ExactSocialCut(unittest.TestCase):
                     pin or sha(source.read_bytes()), "--native-bin", self.binary, "--native-sha256",
                     native or self.native_sha, *extra)
 
+    def test_pinned_social_triage_matches_native_review_and_writes_nothing(self):
+        inspector = SCRIPT.with_name("inspect-neutral-legacy-source.py")
+
+        def triage(source, pin, *extra):
+            return call(sys.executable, "-B", inspector, source,
+                        "--social-source-sha256", pin, *extra)
+
+        for label in ("contact", "separation", "direct-east", "direct-north"):
+            with self.subTest(label=label):
+                source = self.work / (label + ".json")
+                pin = sha(source.read_bytes())
+                before = {p.name: p.stat().st_mtime_ns for p in self.work.iterdir()}
+                routed_bytes = self.checked(triage(source, pin))
+                self.assertEqual(self.checked(triage(source, pin)), routed_bytes)
+                routed = json.loads(routed_bytes)
+                direct = label.startswith("direct-")
+                extra = ["--allow-direct-social-trip"] if direct else []
+                native = json.loads(self.checked(self.request(source, *extra)))
+                self.assertEqual(routed["profile"], native["schema"])
+                self.assertEqual(routed["projection_sha256"], native["projection_sha256"])
+                self.assertEqual(routed["residents"], native["residents"])
+                self.assertTrue(routed["source_sha256_verified"])
+                self.assertEqual(routed["source_sha256"], pin)
+                self.assertEqual(routed["requires_direct_trip_opt_in"], direct)
+                self.assertEqual(routed["review_tool"], SCRIPT.name)
+                for key in ("source_authority_verified", "native_compatibility_verified",
+                            "publishes_state", "full_world_import"):
+                    self.assertIs(routed[key], False)
+                self.assertEqual({p.name: p.stat().st_mtime_ns for p in self.work.iterdir()}, before)
+                self.assertEqual(sha(source.read_bytes()), pin)
+
+        source = self.work / "contact.json"
+        wrong_pin = triage(source, "0" * 64)
+        self.assertEqual(wrong_pin.returncode, 2)
+        self.assertEqual(json.loads(wrong_pin.stdout)["disposition"], "refused-source")
+        incompatible = triage(source, sha(source.read_bytes()), "--browser-slot-value")
+        self.assertEqual((incompatible.returncode, incompatible.stdout), (2, b""))
+        world = json.loads((self.work / "direct-east.json").read_bytes())
+        world["arrays"]["goalX"][0] += 1
+        raw = json.dumps(world).encode()
+        foreign = self.work / "foreign-goal.json"
+        foreign.write_bytes(raw)
+        refused = triage(foreign, sha(raw))
+        self.assertEqual(refused.returncode, 2)
+        report = json.loads(refused.stdout)
+        self.assertTrue(report["source_sha256_verified"])
+        self.assertEqual(report["disposition"], "unsupported-social-projection")
+        self.assertNotIn("profile", report)
+        self.assertNotIn("projection_sha256", report)
+
     def test_exact_v3_household_contact_and_separation_reopen_and_continue(self):
         for label in ("contact", "separation"):
             with self.subTest(label=label):

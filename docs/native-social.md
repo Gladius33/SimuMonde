@@ -372,3 +372,22 @@ The archive-backed suite also saves two in-progress visits, eastbound and
 northbound, after a real legacy World step. It compares the direct trip
 positions and the saved goal after two further steps, and checks that two
 separate native reopens produce the same bytes as one two-step fork.
+
+### Find the applicable review without starting the engine
+
+Given a separately recorded source pin, run the read-only inspector first:
+
+```sh
+python3 -B scripts/inspect-neutral-legacy-source.py world.json \
+  --social-source-sha256 "$SOURCE_SHA"
+```
+
+A `candidate-social-native-review` result names the exact projection digest
+and profile. Use the review command above with the same source pin. Add
+`--allow-direct-social-trip` only when `requires_direct_trip_opt_in` is true.
+The inspector calls the same projection validator, but does not run a
+native executable, create a checkpoint or attest source authenticity.
+Exit 2 distinguishes a failed source check from a pinned file outside both
+supported household profiles. Neither result authorizes automatic import or
+claims coverage of the original World. The browser and general envelope
+inspection modes remain separate.

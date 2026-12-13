@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import runpy
+import subprocess
 
 READER = runpy.run_path(str(Path(__file__).resolve().with_name("legacy-source-reader.py")))
 
@@ -52,16 +53,56 @@ def neutral_next_check(report):
     }
 
 
+def pinned_social_next_check(path, source_pin):
+    """Report a bounded, pinned source-shape decision; make no compatibility claim."""
+    report = {
+        "schema": "simumonde-social-legacy-source-triage-v1",
+        "source_sha256_verified": False,
+        "source_authority_verified": False,
+        "native_compatibility_verified": False,
+        "publishes_state": False,
+        "full_world_import": False,
+        "disposition": "refused-source",
+    }
+    try:
+        raw, _ = READER["captured_native_source"](path, None, None, None, base_pin=source_pin)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
+        return 2, report
+    report.update(source_sha256_verified=True, disposition="unsupported-social-projection")
+    social = runpy.run_path(str(Path(__file__).resolve().with_name("migrate-pinned-legacy-social.py")))
+    selected = social["select_household_projection"](raw)
+    if selected is None:
+        return 2, report
+    profile, pin, residents = selected
+    report.update(
+        disposition="candidate-social-native-review",
+        source_sha256=source_pin,
+        profile=profile,
+        projection_sha256=pin,
+        residents=residents,
+        requires_direct_trip_opt_in=(profile == social["DIRECT_PROFILE"]),
+        review_tool="migrate-pinned-legacy-social.py",
+    )
+    return 0, report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--browser-slot-value", action="store_true")
     parser.add_argument("--neutral-next-check", action="store_true",
                         help="report the next bounded check, not a migration or compatibility proof")
+    parser.add_argument("--social-source-sha256",
+                        help="select a candidate household review from a pinned bare v3 source")
     args = parser.parse_args()
-    code, report = READER["historical_classification"](args.source, args.browser_slot_value)
-    if args.neutral_next_check:
-        report = neutral_next_check(report)
+    if args.social_source_sha256 is not None:
+        if args.browser_slot_value or args.neutral_next_check:
+            parser.error("--social-source-sha256 cannot be combined with envelope or browser routing")
+        code, report = pinned_social_next_check(args.source, args.social_source_sha256)
+    else:
+        code, report = READER["historical_classification"](args.source, args.browser_slot_value)
+        if args.neutral_next_check:
+            report = neutral_next_check(report)
     print(json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(",", ":")))
     return code
 

@@ -70,6 +70,35 @@ for (const [label, gx, gy] of [['direct-east',152,100],['direct-north',100,152]]
   writeFileSync(label+'.json',bytes,{flag:'wx'});
   writeFileSync(label+'.expected.json',JSON.stringify(steps),{flag:'wx'});
 }
+const household = new World(3);
+household.speed=8; household.playerX=100; household.playerY=100;
+household.jobs.fill(0); household.employer.fill(0); household.health.fill(100);
+household.energy.fill(100); household.hunger.fill(0); household.activity.fill(0);
+household.state.fill(0); household.routeCount.fill(0); household.routeCursor.fill(0);
+household.routeNodes.fill(0); household.goalX.set(household.x); household.goalY.set(household.y);
+household.adjustHouseholdBond(1,-15);
+const relations = household.serialize();
+assert.deepEqual(World.deserialize(relations).serialize(), relations);
+const historicalBonds = save => [0,1,2].map(i => World.deserialize(save).householdBond(i));
+const omitted = {...relations}; delete omitted.householdTrust;
+const variants = [
+  ['relations-explicit', JSON.stringify(relations), [45,45,null]],
+  ['relations-omitted', JSON.stringify(omitted), [60,60,null]],
+  ['relations-60', JSON.stringify({...relations, householdTrust:[60,60]}), [60,60,null]],
+  ['relations-integral', JSON.stringify(relations).replace('"householdTrust":[45,60]',
+     '"householdTrust":[45.0,6e1]'), [45,45,null]],
+];
+for (const [label, raw, expected] of variants) {
+  assert.deepEqual(historicalBonds(JSON.parse(raw)), expected);
+  writeFileSync(label+'.json',raw,{flag:'wx'});
+  writeFileSync(label+'.expected.json',JSON.stringify(expected),{flag:'wx'});
+}
+for (const [suffix, householdTrust] of [['bounds',[101,60]], ['empty',[]],
+      ['null',null], ['fraction',[45.5,60]], ['boolean',[true,60]]]) {
+  const malformed={...relations, householdTrust};
+  assert.throws(()=>World.deserialize(malformed),/Relations invalides/);
+  writeFileSync('relations-bad-'+suffix+'.json',JSON.stringify(malformed),{flag:'wx'});
+}
 """
 
 
@@ -224,6 +253,50 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
                 self.assertEqual((dst.read_bytes(), dst.stat().st_mtime_ns), before)
                 self.assertEqual(review.read_bytes(), review_bytes)
+
+    def test_case_222_v3_native_household_column_matches_archived_preserve_default_and_refuse(self):
+        inspector = TOOLS / "inspect-neutral-legacy-source.py"
+
+        def classify(source, pin):
+            return call(sys.executable, "-B", inspector, source, "--social-source-sha256", pin)
+
+        sealed = {}
+        for label in ("relations-explicit", "relations-omitted", "relations-60", "relations-integral"):
+            with self.subTest(label=label):
+                source = self.work / (label + ".json")
+                raw, mtime = source.read_bytes(), source.stat().st_mtime_ns
+                pin = sha(raw)
+                route = json.loads(self.checked(classify(source, pin)))
+                self.assertEqual(route["household_bonds_defaulted"], label == "relations-omitted")
+                review = self.checked(self.request(source, pin=pin))
+                dst = self.work / (label + ".bin")
+                self.checked(self.request(source, "--publish", dst, "--expect-review-sha256", sha(review), pin=pin))
+                observed = self.checked(call(self.binary, "status", dst)).decode()
+                rows = list(csv.DictReader(io.StringIO(observed), delimiter="\t"))
+                expected = json.loads((self.work / (label + ".expected.json")).read_bytes())
+                self.assertEqual([int(row["id"]) for row in rows], [1, 2, 3])
+                self.assertEqual([None if row["bond"] == "-1" else int(row["bond"]) for row in rows], expected)
+                saved = dst.read_bytes()
+                duplicate = self.work / (label + ".copy")
+                self.checked(call(self.binary, "backup", dst, duplicate))
+                self.assertEqual(duplicate.read_bytes(), saved)
+                self.assertEqual(self.checked(call(self.binary, "status", duplicate)).decode(), observed)
+                self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), (raw, mtime))
+                sealed[label] = saved
+        self.assertEqual(sealed["relations-explicit"], sealed["relations-integral"])
+        self.assertEqual(sealed["relations-omitted"], sealed["relations-60"])
+        self.assertNotEqual(sealed["relations-explicit"], sealed["relations-omitted"])
+
+        target = self.work / "invalid.bin"
+        for label in ("bounds", "empty", "null", "fraction", "boolean"):
+            with self.subTest(label=label):
+                source = self.work / ("relations-bad-" + label + ".json")
+                declined = self.request(source, "--publish", target, "--expect-review-sha256", "0" * 64)
+                self.assertEqual((declined.returncode, declined.stdout), (2, b""))
+                self.assertFalse(target.exists())
+                disposition = classify(source, sha(source.read_bytes()))
+                self.assertEqual(disposition.returncode, 2)
+                self.assertEqual(json.loads(disposition.stdout)["disposition"], "unsupported-social-projection")
 
     def test_exact_v3_household_contact_and_separation_reopen_and_continue(self):
         for label in ("contact", "separation"):

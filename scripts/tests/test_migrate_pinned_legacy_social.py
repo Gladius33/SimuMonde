@@ -99,6 +99,35 @@ for (const [suffix, householdTrust] of [['bounds',[101,60]], ['empty',[]],
   assert.throws(()=>World.deserialize(malformed),/Relations invalides/);
   writeFileSync('relations-bad-'+suffix+'.json',JSON.stringify(malformed),{flag:'wx'});
 }
+const contact224=new World(2);
+contact224.speed=8; contact224.playerX=100; contact224.playerY=100;
+contact224.jobs.fill(0); contact224.employer.fill(0); contact224.health.fill(100);
+contact224.energy.fill(100); contact224.hunger.fill(0);
+contact224.activity.set([6,0]); contact224.state.fill(0); contact224.routeCount.fill(0);
+contact224.routeCursor.fill(0); contact224.routeNodes.fill(0);
+contact224.x.fill(100); contact224.y.fill(100);
+contact224.goalX.fill(100); contact224.goalY.fill(100);
+contact224.nextDecision.fill(contact224.time+1000);
+contact224.lastUpdate.fill(contact224.time); contact224.social[0]=50;
+for (const [phase, frontier, otherX, bond] of [
+  ['meeting',28932,100,61], ['departed',29112,500,61]]) {
+  // The archived unit case directly repositions the partner between calls.
+  // Use two separately pinned captures, not a fictional native teleport.
+  contact224.x[1]=otherX; contact224.goalX[1]=otherX;
+  contact224.time=frontier;
+  const raw=JSON.stringify(contact224.serialize());
+  const expected=World.deserialize(JSON.parse(raw));
+  expected.time=frontier+48;
+  expected._agentStep(0,expected.time);
+  assert.equal(expected.householdBond(0),bond);
+  assert.equal(expected.householdBond(1),bond);
+  assert.equal(expected.social[0],phase==='meeting'?51:52);
+  const bits=new Uint32Array(new Float32Array([expected.socialAcc[0]]).buffer)[0];
+  writeFileSync('case224-'+phase+'.json',raw,{flag:'wx'});
+  writeFileSync('case224-'+phase+'.expected.json',
+    JSON.stringify([expected.time,bond,expected.social[0],bits]),{flag:'wx'});
+  contact224._agentStep(0,expected.time);
+}
 """
 
 
@@ -297,6 +326,29 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 disposition = classify(source, sha(source.read_bytes()))
                 self.assertEqual(disposition.returncode, 2)
                 self.assertEqual(json.loads(disposition.stdout)["disposition"], "unsupported-social-projection")
+
+    def test_case_224_actual_elapsed_contact_and_departure_agree_after_native_reopen(self):
+        for phase in ("meeting", "departed"):
+            with self.subTest(phase=phase):
+                source = self.work / ("case224-" + phase + ".json")
+                original = source.read_bytes(), source.stat().st_mtime_ns
+                dst = self.work / ("case224-" + phase + ".bin")
+                review = self.checked(self.request(source))
+                self.checked(self.request(source, "--publish", dst, "--expect-review-sha256", sha(review)))
+                before = dst.read_bytes()
+                start = self.checked(call(self.binary, "status", dst)).decode()
+                start_rows = list(csv.DictReader(io.StringIO(start), delimiter="\t"))
+                self.assertEqual([int(row["bond"]) for row in start_rows],
+                                 [60,60] if phase == "meeting" else [61,61])
+                future = self.work / ("case224-" + phase + ".fork")
+                self.checked(call(self.binary, "fork-advance", dst, future, 1, 8, 1))
+                observed = self.checked(call(self.binary, "status", future)).decode()
+                rows = list(csv.DictReader(io.StringIO(observed), delimiter="\t"))
+                target = json.loads((self.work / ("case224-" + phase + ".expected.json")).read_bytes())
+                self.assertEqual([int(rows[0][key]) for key in ("time", "bond", "social", "social_bits")], target)
+                self.assertEqual([int(row["bond"]) for row in rows], [61,61])
+                self.assertEqual(dst.read_bytes(), before)
+                self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
 
     def test_exact_v3_household_contact_and_separation_reopen_and_continue(self):
         for label in ("contact", "separation"):

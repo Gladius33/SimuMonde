@@ -425,3 +425,15 @@ never part of the kit. The receiver follows the included
 `LEGACY-REVIEW.md`; Python and the standalone binary are sufficient for the
 bounded bare-source review. This does not publish an artifact or qualify
 full historical recovery.
+
+Case 224 is narrower than a World replay: it checks that effective
+contact raises the household bond once and absence does not. The exact
+legacy unit test passes, and the isolated Rust test compares the same
+two successive 180-second needs updates. In the native receiving path,
+two archived captures retain the resident's older update timestamp.
+After a 48-second global step the selected resident has accrued 180
+seconds since their last update. The two fresh processes match the
+archived bond (61 in both cases), social counter and fractional
+accumulator. The second input includes the archived test's direct
+repositioning of the partner, not a native teleport or an assertion of
+continuous migration of the whole World.

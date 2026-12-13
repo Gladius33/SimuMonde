@@ -368,3 +368,7 @@ goals. It preserves the exact in-progress direct position, goal and moving
 bit. It does not reconstruct waypoints, blocked travel, a visit to a
 different target, or a job or service trip. The reviewed scope has its own
 schema and cannot be substituted for the stationary review.
+The archive-backed suite also saves two in-progress visits, eastbound and
+northbound, after a real legacy World step. It compares the direct trip
+positions and the saved goal after two further steps, and checks that two
+separate native reopens produce the same bytes as one two-step fork.

@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Review and explicitly publish a reduced stationary household cut from a pinned bare v3 save."""
+
+import argparse
+import hashlib
+import hmac
+import json
+from pathlib import Path
+import runpy
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+READER = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+NATIVE = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+LIMIT = (1 << 53) - 1
+PROFILE = "simumonde-stationary-social-review-v1"
+SCHEMA = "SM-SOCIAL-SEED-V03"
+STATUS = b"tick\ttime\tbond\tseed\tid\tx\ty\tgoal_x\tgoal_y\tactivity\tsocial\tsocial_bits\tdeadline\n"
+
+
+def require(condition):
+    if not condition:
+        raise ValueError("outside the stationary social cut")
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def wire(record):
+    return (json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode()
+
+
+def integer(v, low, high):
+    require(type(v) is int and low <= v <= high)
+    return v
+
+
+def number(v, low, high, *, single=False):
+    require(type(v) in (int, float) and low <= v <= high)
+    if single:
+        require(struct.unpack("<f", struct.pack("<f", v))[0] == v)
+    return float(v)
+
+
+def project(raw):
+    save = READER["parse_save"](raw)
+    integer(save["v"], 3, 3)
+    count = integer(save["capacity"], 2, 32)
+    READER["known_world_shape"](save, 3)
+    READER["require_native_seed_receipt_handoff"](save)
+    require(not READER["neutral_projection_blockers"](save))
+    require(save.get("paused") is False and number(save["speed"], 8, 8) == 8)
+    require(save.get("weather") in ("clair", "nuageux", "pluie"))
+    require(all(save.get(field, []) == [] for field in (
+        "closedRoads", "capacityOverrides", "admissionWaiting", "serviceWaiting", "extraMarketAccounts"
+    )))
+    require(all(save.get(field, False) is False for field in ("centralSuspended", "eastSuspended")))
+    now = number(save["time"], 28800, LIMIT)
+    tick = integer(save["tickCount"], 0, LIMIT)
+    seed = integer(save["seed"], 1, (1 << 32) - 1)
+    observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
+    rows = [(SCHEMA,), (seed, tick, now, *observer, save["weather"], count)]
+    bonds = save["householdTrust"]
+    require(type(bonds) is list and len(bonds) == (count + 1) // 2)
+    rows.extend(("bond", i, integer(bond, 0, 100)) for i, bond in enumerate(bonds))
+    a = save["arrays"]
+    require(all(value == 0 for key in ("jobs", "employer", "state", "routeCount",
+                                        "routeCursor", "routeNodes", "workSeconds") for value in a[key]))
+    for i in range(count):
+        check = lambda key, lo, hi: integer(a[key][i], lo, hi)
+        check("agentIds", i + 1, i + 1)
+        check("health", 75, 100)
+        check("energy", 25, 100)
+        check("hunger", 0, 74)
+        x, y, hx, hy = [number(a[key][i], 0, limit, single=True) for key, limit in (
+            ("x", 2400), ("y", 1600), ("homeX", 2400), ("homeY", 1600)
+        )]
+        require(a["goalX"][i] == x and a["goalY"][i] == y)
+        last = number(a["lastUpdate"][i], 0, now)
+        deadline = number(a["nextDecision"][i], 0, LIMIT)
+        rem = number(a["socialAcc"][i], -1, 1, single=True)
+        require(abs(rem) < 1 and check("activity", 0, 6) in (0, 6))
+        rows.append(("resident", i + 1, x, y, hx, hy, last, deadline, check("social", 0, 100),
+                     rem, a["activity"][i]))
+    return "".join("\t".join(map(str, row)) + "\n" for row in rows).encode("ascii"), count
+
+
+def status(result, count):
+    require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= 8192
+            and result.stdout.startswith(STATUS) and len(result.stdout.splitlines()) == count + 1)
+    return result.stdout
+
+
+def prepare(args):
+    source, _ = READER["captured_native_source"](args.source, None, None, None,
+                                                  base_pin=args.source_sha256)
+    projection, resident_count = project(source)
+    with tempfile.TemporaryDirectory(prefix="simumonde-social-review-") as work, \
+            NATIVE["verified_linux_runner"](args.native_bin, args.native_sha256) as run:
+        candidate = Path(work) / "social.bin"
+        first = status(run("migrate-v03-social", candidate, input_bytes=projection), resident_count)
+        body, identity = READER["regular_input"](candidate, "stationary household", limit=65536)
+        require(status(run("status", candidate), resident_count) == first
+                and READER["regular_input"](candidate, "stationary household", limit=65536)
+                == (body, identity))
+    return wire({
+        "schema": PROFILE, "source_sha256": args.source_sha256, "native_sha256": args.native_sha256,
+        "projection_sha256": sha(projection), "checkpoint_sha256": sha(body),
+        "status_sha256": sha(first), "bytes": len(body), "residents": resident_count,
+        "household_projection_only": True, "full_world_import": False,
+    }), body
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--source-sha256", required=True)
+    parser.add_argument("--native-bin", type=Path, required=True)
+    parser.add_argument("--native-sha256", required=True)
+    parser.add_argument("--publish", type=Path)
+    parser.add_argument("--expect-review-sha256")
+    args = parser.parse_args()
+    try:
+        require((args.publish is None) == (args.expect_review_sha256 is None))
+        review, body = prepare(args)
+        if args.publish is None:
+            sys.stdout.buffer.write(review)
+            return 0
+        require(READER["digest"](args.expect_review_sha256)
+                and hmac.compare_digest(sha(review), args.expect_review_sha256))
+        NATIVE["publish_exact_neutral_file"](args.publish, body, staging_prefix=".social-stage-")
+    except NATIVE["PublicationUncertain"]:
+        print("Publication linked but not confirmed. Inspect the existing checkpoint against the review before retrying.",
+              file=sys.stderr)
+        return 3
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError, struct.error):
+        print("Stationary social cut refused; no confirmed publication.", file=sys.stderr)
+        return 2
+    sys.stdout.buffer.write(wire({"schema": PROFILE, "review_sha256": sha(review),
+                                  "checkpoint_sha256": sha(body), "published": True}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

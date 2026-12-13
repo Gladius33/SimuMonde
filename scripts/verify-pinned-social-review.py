@@ -33,7 +33,8 @@ def verify(args):
         "schema", "bytes", "residents", "household_projection_only", "full_world_import"
     } and all(pinned(report[key]) for key in DIGESTS) and wire(report) == raw)
     require(report["schema"] in (SOCIAL["PROFILE"], SOCIAL["DIRECT_PROFILE"], SOCIAL["HOME_PROFILE"],
-                                  SOCIAL["REST_PROFILE"], SOCIAL["MIXED_PROFILE"], SOCIAL["ROUTED_PROFILE"])
+                                  SOCIAL["REST_PROFILE"], SOCIAL["MIXED_PROFILE"], SOCIAL["ROUTED_PROFILE"],
+                                  SOCIAL["ROUTED_HOME_PROFILE"])
             and report["household_projection_only"] is True and report["full_world_import"] is False
             and hmac.compare_digest(report["native_sha256"], args.native_sha256))
     SOCIAL["integer"](report["bytes"], 1, MAX_MEMBER)

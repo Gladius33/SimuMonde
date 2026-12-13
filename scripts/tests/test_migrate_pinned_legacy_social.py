@@ -101,6 +101,39 @@ for (const [label,x,y,gx,gy,preadvance] of [
   writeFileSync(label+'.json',bytes,{flag:'wx'});
   writeFileSync(label+'.expected.json',JSON.stringify(steps),{flag:'wx'});
 }
+
+for (const [label,x,y,hx,hy,stepsBeforeSave] of [
+  ['routed-night-detour',350,430,1080,655,1],
+  ['routed-night-after-waypoint',694,690,1500,690,2]
+]) {
+  const w=new World(2);w.time=23*3600;w.speed=8;w.playerX=x;w.playerY=y;
+  w.jobs.fill(0);w.employer.fill(0);w.health.fill(100);w.energy.set([90,100]);
+  w.energyAcc[0]=0.4;w.hunger.fill(0);w.social.set([53,55]);
+  w.x.set([x,1800]);w.y.set([y,1300]);w.goalX.set(w.x);w.goalY.set(w.y);
+  w.homeX.set([hx,1800]);w.homeY.set([hy,1300]);w.lastUpdate.fill(w.time);
+  w.nextDecision.set([w.time,w.time+3000]);
+  for(let i=0;i<stepsBeforeSave;++i) w.step(.5);
+  assert.equal(w.activity[0],3);
+  assert.equal(w.state[0],1);
+  assert.deepEqual([w.goalX[0],w.goalY[0]],[hx,hy]);
+  assert.ok(w.routeCount[0]>1);
+  if(stepsBeforeSave===2) assert.equal(w.routeCursor[0],1);
+  const bytes=JSON.stringify(w.serialize());
+  const restored=World.deserialize(JSON.parse(bytes));
+  const seen=w=>({
+    time:w.time,tick:w.tickCount,x:w.x[0],y:w.y[0],goal_x:w.goalX[0],goal_y:w.goalY[0],
+    bond:w.householdBond(0),activity:w.activity[0],seed:w.seed,deadline:w.nextDecision[0],
+    energy:w.energy[0],remainder_bits:new Uint32Array(new Float32Array([w.energyAcc[0]]).buffer)[0]
+  });
+  const steps=[seen(w)];
+  for(let i=0;i<2;++i){
+    w.step(.5);restored.step(.5);
+    assert.deepEqual(seen(w),seen(restored));
+    steps.push(seen(restored));
+  }
+  writeFileSync(label+'.json',bytes,{flag:'wx'});
+  writeFileSync(label+'.expected.json',JSON.stringify(steps),{flag:'wx'});
+}
 for (const [label, hx, hy, energy, remainder] of [
   ['home-east',124,100,100,0],['home-north',100,124,100,0],
   ['energy-east',124,100,90,0.4],['energy-north',100,124,90,0.4]]) {
@@ -635,6 +668,60 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     self.assertFalse(missing.exists())
                     self.assertEqual(dst.read_bytes(), reviewed)
                 self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), (raw, mtime))
+                self.assertEqual(dst.read_bytes(), reviewed)
+
+    def test_archived_routed_night_return_keeps_waypoints_and_rest_state(self):
+        flag = "--allow-routed-home-rest-energy"
+        for label in ("routed-night-detour", "routed-night-after-waypoint"):
+            with self.subTest(label=label):
+                source = self.work / (label + ".json")
+                original = source.read_bytes(), source.stat().st_mtime_ns
+                targets = json.loads((self.work / (label + ".expected.json")).read_bytes())
+                for wrong in ((), ("--allow-routed-social-trip",), ("--allow-direct-home-rest-energy",)):
+                    refused = self.request(source, *wrong)
+                    self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                triage = json.loads(self.checked(call(sys.executable, "-B",
+                    TOOLS / "inspect-neutral-legacy-source.py", source, "--social-source-sha256", sha(original[0]))))
+                review = self.checked(self.request(source, flag))
+                plan = json.loads(review)
+                self.assertEqual(plan["schema"], "simumonde-routed-home-rest-energy-review-v1")
+                self.assertTrue(triage["requires_routed_home_rest_energy_opt_in"])
+                self.assertEqual(triage["projection_sha256"], plan["projection_sha256"])
+                dst = self.work / (label + ".bin")
+                self.checked(self.request(source, flag, "--publish", dst, "--expect-review-sha256", sha(review)))
+                reviewed = dst.read_bytes()
+                receipt = self.work / (label + ".review")
+                receipt.write_bytes(review)
+                verified = json.loads(self.checked(call(sys.executable, "-B", TOOLS / "verify-pinned-social-review.py",
+                    dst, "--review", receipt, "--review-sha256", sha(review),
+                    "--native-bin", self.binary, "--native-sha256", self.native_sha)))
+                self.assertEqual(verified["profile"], plan["schema"])
+                self.assertFalse(verified["replayed"])
+                one = self.work / (label + ".one")
+                two = self.work / (label + ".two")
+                joint = self.work / (label + ".joint")
+                self.checked(call(self.binary, "fork-advance", dst, one, 1, 8, 1))
+                self.checked(call(self.binary, "fork-advance", one, two, 1, 8, 1))
+                self.checked(call(self.binary, "fork-advance", dst, joint, 2, 8, 1))
+                self.assertEqual(two.read_bytes(), joint.read_bytes())
+                for saved, target in zip((dst, one, two), targets, strict=True):
+                    status = self.checked(call(self.binary, "status", saved)).decode()
+                    first = next(csv.DictReader(io.StringIO(status), delimiter="\t"))
+                    energy = self.checked(call(self.binary, "rest-energy", saved)).decode()
+                    meter = next(csv.DictReader(io.StringIO(energy), delimiter="\t"))
+                    for field in ("x", "y", "goal_x", "goal_y"):
+                        self.assertEqual(struct.pack("<f", float(first[field])), struct.pack("<f", target[field]), field)
+                    for field in ("time", "tick", "activity", "bond", "seed", "deadline"):
+                        self.assertEqual(float(first[field]), target[field], field)
+                    self.assertEqual([int(meter[f]) for f in ("energy", "remainder_bits")],
+                                     [target[f] for f in ("energy", "remainder_bits")])
+                bad = json.loads(original[0])
+                bad["arrays"]["goalX"][0] += 1
+                wrong_home = self.work / (label + ".wrong-home.json")
+                wrong_home.write_text(json.dumps(bad))
+                refused = self.request(wrong_home, flag, "--publish", dst, "--expect-review-sha256", sha(review))
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
                 self.assertEqual(dst.read_bytes(), reviewed)
 
     def test_archived_nightfall_returns_to_own_home_across_reopened_native_checkpoints(self):

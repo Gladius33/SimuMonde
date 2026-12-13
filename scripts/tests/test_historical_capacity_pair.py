@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import subprocess
 import tempfile
 import unittest
 
@@ -74,6 +75,50 @@ class HistoricalCapacityPair(unittest.TestCase):
             def reject(*args):
                 result = invoke(BINARY, *args)
                 self.assertEqual((result.returncode, result.stdout), (1, b""), args)
+            lost = folder / "lost-response.bin"
+            read("backup", native, lost)
+            key = "pair-with-lost-response"
+            write = ("admission-capacity-pair", "base", lost, key)
+            inspect = ("admission-capacity-pair-check", "base", lost, key)
+            body = ("0", "market", "0", "clinic", "2")
+            self.assertEqual(json.loads(read(*inspect, *body))["outcome"], "unknown-or-evicted")
+            self.assertEqual(lost.read_bytes(), frozen)
+            rd, wr = os.pipe()
+            os.close(rd)
+            try:
+                # Close the reader of the CLI acknowledgement after setting
+                # up the file owner. No command retry or fsync claim.
+                interrupted = subprocess.run([BINARY, *write, *body], stdout=wr,
+                                             stderr=subprocess.PIPE, timeout=30)
+            finally:
+                os.close(wr)
+            self.assertNotEqual(interrupted.returncode, 0)
+            saved_without_ack = lost.read_bytes(), lost.stat().st_mtime_ns
+            self.assertNotEqual(saved_without_ack[0], frozen)
+            observed = json.loads(read(*inspect, "0", "clinic", "2", "market", "0"))
+            self.assertEqual(observed, {
+                "scope": "historical-navigation-capacity-pair-check-v1",
+                "outcome": "matched", "recorded_tick": 0, "current_tick": 0,
+                "recorded_places": observed["current_places"], "current_places": observed["current_places"],
+            })
+            self.assertEqual(dict(observed["recorded_places"]), {"clinic": 2, "market": 0})
+            self.assertEqual(json.loads(read(*inspect, "0", "market", "0", "clinic", "3"))["outcome"],
+                             "conflict")
+            self.assertEqual((lost.read_bytes(), lost.stat().st_mtime_ns), saved_without_ack)
+            stage = folder / ".simumonde-stage-42-0"
+            stage.write_bytes(saved_without_ack[0])
+            reject("admission-capacity-pair-check", "base", stage, key, *body)
+            self.assertEqual(stage.read_bytes(), saved_without_ack[0])
+            read("admission-capacity", "base", lost, "another-clinic-control", "clinic", "3")
+            read("advance", lost, "following-native-tick", "100")
+            latest = lost.read_bytes(), lost.stat().st_mtime_ns
+            after = json.loads(read(*inspect, *body))
+            self.assertEqual(after["recorded_tick"], 0)
+            self.assertEqual(after["current_tick"], 1)
+            self.assertEqual(after["recorded_places"], observed["recorded_places"])
+            self.assertEqual(dict(after["current_places"]), {"clinic": 3, "market": 0})
+            self.assertEqual((lost.read_bytes(), lost.stat().st_mtime_ns), latest)
+
             prefix = ("admission-capacity-pair", "base", native, "archived-two-caps-01")
             for bad in (("1", "market", "0", "clinic", "2"),
                         ("0", "market", "0", "market", "2"),

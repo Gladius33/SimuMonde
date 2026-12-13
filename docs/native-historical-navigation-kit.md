@@ -185,3 +185,12 @@ Retry with the exact same key, original expected tick and same two rows
 different payload under that key is refused. Replaying a receipt after newer
 commands does not describe the current limits. This updates physical
 admission only; it does not migrate any economic or clinical rule.
+
+If the reply cannot be read, use the same arguments with
+`admission-capacity-pair-check` instead of resubmitting the write. It reads
+only the exact committed file. A matched result distinguishes the previously
+recorded limits and tick from the capacities at the current published tick.
+A conflict means the key binds different arguments. Unknown or evicted
+does not establish that the write never happened. No receipt is created,
+no staged path is accepted, and no existing command is replayed. A
+matching visible publication does not prove durability after power loss.

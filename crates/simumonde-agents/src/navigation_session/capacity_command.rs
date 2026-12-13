@@ -1,6 +1,11 @@
 //! Transactional administrative capacity edits on the native navigation owner.
-use super::{AdvanceError, NavigationSession, NavigationSessionError, decode, encode, field};
+use super::{
+    AdvanceError, HistoricalLayout, NavigationSession, NavigationSessionError, decode, encode,
+    field, historical_candidate_setup,
+};
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
+use simumonde_core::{command_checkpoint, command_receipts::ReceiptError};
+use std::path::Path;
 
 pub(super) const CAPACITY_COMMAND: &[u8; 8] = b"SMNCAP01";
 const REQUEST_BYTES: usize = 6;
@@ -84,6 +89,18 @@ pub struct CapacityPairReply {
     pub places: [(u16, u32); 2],
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum CapacityPairReceipt {
+    Matched {
+        recorded: CapacityPairReply,
+        current_tick: u64,
+        current_places: [(u16, u32); 2],
+    },
+    Conflict,
+    /// Never submitted and already evicted cannot be distinguished.
+    UnknownOrEvicted,
+}
+
 impl NavigationSession {
     /// Set two distinct capacities in one committed navigation checkpoint.
     /// No time advances. An exact older receipt replays even at a later tick.
@@ -92,25 +109,14 @@ impl NavigationSession {
         &mut self,
         key: &str,
         expected_tick: u64,
-        mut places: [(u16, u32); 2],
+        places: [(u16, u32); 2],
     ) -> Result<CommandOutcome<CapacityPairReply>, AdvanceError> {
-        places.sort_unstable_by_key(|row| row.0);
         let place_count = self.setup.places.len();
-        if !valid_pair(places, place_count) {
-            return Err(CommandError::Apply(NavigationSessionError::InvalidSetup));
-        }
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(CAPACITY_PAIR_COMMAND);
-        digest[8..16].copy_from_slice(&expected_tick.to_le_bytes());
-        for (row, (place, limit)) in digest[16..28]
-            .as_chunks_mut::<REQUEST_BYTES>()
-            .0
-            .iter_mut()
-            .zip(places)
-        {
-            row[..2].copy_from_slice(&place.to_le_bytes());
-            row[2..].copy_from_slice(&limit.to_le_bytes());
-        }
+        let digest =
+            pair_digest(expected_tick, places, place_count).map_err(CommandError::Apply)?;
+        let places = read_pair(&digest[8..8 + PAIR_BYTES], place_count)
+            .map_err(CommandError::Apply)?
+            .places;
         self.session
             .submit_cooperative(key, digest, |state| {
                 let (mut world, counters, controls) = decode(&self.setup, state)?;
@@ -140,6 +146,68 @@ impl NavigationSession {
                 }
             })
     }
+
+    /// Reconcile an uncertain response from exactly one published checkpoint.
+    /// No request is submitted; current limits and the older receipt are
+    /// separate observations. Temporary candidates never become authority.
+    pub fn check_historical_capacity_pair_receipt(
+        path: &Path,
+        layout: HistoricalLayout,
+        key: &str,
+        expected_tick: u64,
+        places: [(u16, u32); 2],
+    ) -> Result<CapacityPairReceipt, AdvanceError> {
+        let (_, candidate) =
+            command_checkpoint::read_published_v2(path).map_err(CommandError::Persist)?;
+        let setup = historical_candidate_setup(&candidate, layout).map_err(CommandError::Apply)?;
+        let count = setup.places.len();
+        let digest = pair_digest(expected_tick, places, count).map_err(CommandError::Apply)?;
+        let bytes = match candidate.receipts.lookup(key, digest) {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => return Ok(CapacityPairReceipt::UnknownOrEvicted),
+            Err(ReceiptError::ConflictingPayload) => return Ok(CapacityPairReceipt::Conflict),
+            Err(error) => return Err(CommandError::Receipt(error)),
+        };
+        let recorded = read_pair(bytes, count).map_err(CommandError::Apply)?;
+        let (world, _, _) = decode(&setup, &candidate.state).map_err(CommandError::Apply)?;
+        let occupancy = world.mobility().occupancy();
+        let mut current_places = recorded.places;
+        for (place, limit) in &mut current_places {
+            *limit = occupancy
+                .building_load(usize::from(*place))
+                .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))?
+                .capacity;
+        }
+        Ok(CapacityPairReceipt::Matched {
+            recorded,
+            current_tick: world.tick(),
+            current_places,
+        })
+    }
+}
+
+fn pair_digest(
+    expected_tick: u64,
+    mut places: [(u16, u32); 2],
+    place_count: usize,
+) -> Result<[u8; 32], NavigationSessionError> {
+    places.sort_unstable_by_key(|row| row.0);
+    if !valid_pair(places, place_count) {
+        return Err(NavigationSessionError::InvalidSetup);
+    }
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(CAPACITY_PAIR_COMMAND);
+    digest[8..16].copy_from_slice(&expected_tick.to_le_bytes());
+    for (row, (place, limit)) in digest[16..28]
+        .as_chunks_mut::<REQUEST_BYTES>()
+        .0
+        .iter_mut()
+        .zip(places)
+    {
+        row[..2].copy_from_slice(&place.to_le_bytes());
+        row[2..].copy_from_slice(&limit.to_le_bytes());
+    }
+    Ok(digest)
 }
 
 fn valid_pair(places: [(u16, u32); 2], place_count: usize) -> bool {

@@ -31,14 +31,16 @@ mod legacy_social_v3;
 mod reduced {
     use simumonde_agents::{
         decision::{Activity, JourneyStatus, Place},
-        mobility::{MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld},
+        mobility::{
+            MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld, geography::HistoricalLayout,
+        },
         road::RoadNetwork,
     };
     use simumonde_core::command_checkpoint::TypedRecoveryFile;
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social closed-roads FILE\n  simumonde-social playback FILE\n  simumonde-social pause-state FILE\n  simumonde-social set-paused FILE pause|resume\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social rest-energy FILE\n  simumonde-social closed-roads FILE\n  simumonde-social base-status FILE\n  simumonde-social base-rest-energy FILE\n  simumonde-social base-home-waits FILE\n  simumonde-social base-fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social playback FILE\n  simumonde-social pause-state FILE\n  simumonde-social set-paused FILE pause|resume\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE\n  simumonde-social migrate-v03-social NEW_FILE (reviewed projection on stdin)";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -92,6 +94,28 @@ mod reduced {
                 world
             }
             (Some("status"), [file]) => open(Path::new(file))?,
+            (Some("base-status"), [file]) => open_base(Path::new(file))?,
+            (Some("base-home-waits"), [file]) => {
+                let checkpoint = open_base(Path::new(file))?.household_visit_checkpoint();
+                let homes = HistoricalLayout::Base
+                    .admission_index("homes")
+                    .ok_or(HELP)?;
+                println!("id\tfirst\tlast");
+                for (place, rows) in checkpoint.navigation.infrastructure.1.queues {
+                    if place == homes {
+                        for row in rows {
+                            let resident = checkpoint
+                                .navigation
+                                .agents
+                                .get(row.id as usize)
+                                .ok_or("Unknown resident in home wait")?
+                                .id;
+                            println!("{resident}\t{}\t{}", row.first, row.last);
+                        }
+                    }
+                }
+                return Ok(());
+            }
             (Some("pause-state"), [file]) => {
                 let world = open(Path::new(file))?;
                 println!("paused\t{}", u8::from(world.paused()));
@@ -124,8 +148,13 @@ mod reduced {
                 }
                 return Ok(());
             }
-            (Some("rest-energy"), [file]) => {
-                let checkpoint = open(Path::new(file))?.household_visit_checkpoint();
+            (Some("rest-energy" | "base-rest-energy"), [file]) => {
+                let world = if command == OsStr::new("base-rest-energy") {
+                    open_base(Path::new(file))?
+                } else {
+                    open(Path::new(file))?
+                };
+                let checkpoint = world.household_visit_checkpoint();
                 let meters = checkpoint
                     .rest_energy
                     .ok_or("No independent rest energy section")?;
@@ -255,11 +284,17 @@ mod reduced {
                 world.save_household_visit_file(path).map_err(fail)?;
                 world
             }
-            (Some("fork-advance"), [source, destination, ticks, rate, selection @ ..])
-                if selection.len() <= 1 =>
-            {
-                let candidate = advance(
-                    Path::new(source),
+            (
+                Some("fork-advance" | "base-fork-advance"),
+                [source, destination, ticks, rate, selection @ ..],
+            ) if selection.len() <= 1 => {
+                let world = if command == OsStr::new("base-fork-advance") {
+                    open_base(Path::new(source))?
+                } else {
+                    open(Path::new(source))?
+                };
+                let candidate = advance_world(
+                    world,
                     ticks,
                     Some(playback_rate(rate)?),
                     selection.first().map(|id| id.as_os_str()),
@@ -288,12 +323,20 @@ mod reduced {
         explicit_rate: Option<f64>,
         selection: Option<&OsStr>,
     ) -> Result<MobilityWorld, String> {
+        advance_world(open(path)?, ticks, explicit_rate, selection)
+    }
+
+    fn advance_world(
+        mut world: MobilityWorld,
+        ticks: &OsStr,
+        explicit_rate: Option<f64>,
+        selection: Option<&OsStr>,
+    ) -> Result<MobilityWorld, String> {
         let ticks = ticks
             .to_str()
             .and_then(|tick| tick.parse::<u16>().ok())
             .filter(|ticks| (1..=240).contains(ticks))
             .ok_or("TICKS must be an integer from 1 to 240")?;
-        let mut world = open(path)?;
         if world.household_visit_checkpoint().navigation.paused {
             return Err("Cannot advance a paused household checkpoint".into());
         }
@@ -542,6 +585,10 @@ mod reduced {
 
     fn open(path: &Path) -> Result<MobilityWorld, String> {
         MobilityWorld::open_independent_household_visit_file(path).map_err(fail)
+    }
+
+    fn open_base(path: &Path) -> Result<MobilityWorld, String> {
+        MobilityWorld::open_base_household_visit_file(path).map_err(fail)
     }
 
     fn fail(error: impl Debug) -> String {

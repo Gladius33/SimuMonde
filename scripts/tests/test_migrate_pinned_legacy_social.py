@@ -24,7 +24,7 @@ ZIP_PIN = "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab"
 NODE_CASE = r"""
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {World} from './src/core.mjs';
+import {World,PLACES} from './src/core.mjs';
 for (const [label, partnerX, expected] of [['contact',110,75],['separation',500,74]]) {
   const w=new World(2);
   assert.equal(w.time,28800);
@@ -141,6 +141,34 @@ for (const [label,x,y,hx,hy,stepsBeforeSave] of [
   if(closed) assert.ok(w.routeCursor[0]>0);
   writeFileSync(label+'.json',bytes,{flag:'wx'});
   writeFileSync(label+'.expected.json',JSON.stringify(steps),{flag:'wx'});
+}
+{
+  let w=new World(2),h=PLACES.find(v=>v.id==='homes');
+  w.time=23*3600;w.speed=8;w.playerX=h.x;w.playerY=h.y;
+  w.jobs.fill(0);w.employer.fill(0);w.health.fill(100);w.energy.set([90,90]);
+  w.energyAcc[0]=0.4;w.hunger.fill(0);w.social.set([53,55]);
+  w.x.set([1648,1669]);w.y.set([291,299]);w.goalX.set(w.x);w.goalY.set(w.y);
+  w.homeX.set([1655,1644]);w.homeY.set(w.y);w.lastUpdate.fill(w.time);
+  w.nextDecision.set([w.time,w.time]);w.setBuildingCapacity('homes',1);
+  const reopened=w=>World.deserialize(JSON.parse(JSON.stringify(w.serialize())));
+  w.step(.5);w=reopened(w);w.step(.5);w=reopened(w);
+  assert.deepEqual(w.serialize().admissionWaiting,[['homes',[[0,82848,82896]]]]);
+  assert.equal(w.state[0],0);
+  assert.notEqual(w.goalX[0],w.x[0]);
+  const seen=w=>({
+    time:w.time,tick:w.tickCount,x:[...w.x],y:[...w.y],goal_x:[...w.goalX],goal_y:[...w.goalY],
+    bond:w.householdBond(0),activity:[...w.activity],seed:w.seed,deadline:[...w.nextDecision],
+    energy:[...w.energy],energy_bits:[...new Uint32Array(new Float32Array(w.energyAcc).buffer)],
+    waits:w.serialize().admissionWaiting
+  });
+  writeFileSync('base-home-admission.json',JSON.stringify(w.serialize()),{flag:'wx'});
+  const trace=[seen(w)];
+  for(let i=0;i<3;i++){w.step(.5);w=reopened(w);trace.push(seen(w));}
+  assert.deepEqual(trace.map(s=>s.waits),[[['homes',[[0,82848,82896]]]],
+    [['homes',[[0,82848,82944]]]],[],[]]);
+  assert.deepEqual(trace[1].energy,[91,90]);
+  assert.deepEqual(trace[2].x,[1655,1644]);
+  writeFileSync('base-home-admission.expected.json',JSON.stringify(trace),{flag:'wx'});
 }
 for (const [label, hx, hy, energy, remainder] of [
   ['home-east',124,100,100,0],['home-north',100,124,100,0],
@@ -796,6 +824,82 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         bad.write_text(json.dumps(wrong_route))
         denied = self.request(bad, flag)
         self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
+
+    def test_archived_home_admission_renews_and_reopens_with_exact_rest(self):
+        flag = "--allow-base-home-admission"
+        source = self.work / "base-home-admission.json"
+        targets = json.loads((self.work / "base-home-admission.expected.json").read_bytes())
+        original = source.read_bytes(), source.stat().st_mtime_ns
+        for wrong in ((), ("--allow-direct-home-rest-energy",), ("--allow-closed-road-home-rest-energy",)):
+            refused = self.request(source, *wrong)
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+        triage = json.loads(self.checked(call(sys.executable, "-B",
+            TOOLS / "inspect-neutral-legacy-source.py", source, "--social-source-sha256", sha(original[0]))))
+        review = self.checked(self.request(source, flag))
+        plan = json.loads(review)
+        self.assertEqual(plan["schema"], "simumonde-base-home-admission-review-v1")
+        self.assertTrue(triage["requires_base_home_admission_opt_in"])
+        self.assertEqual(triage["projection_sha256"], plan["projection_sha256"])
+        target = self.work / "home-admission.bin"
+        self.checked(self.request(source, flag, "--publish", target, "--expect-review-sha256", sha(review)))
+        seed = target.read_bytes()
+        ordinary = call(self.binary, "status", target)
+        self.assertNotEqual(ordinary.returncode, 0)
+        self.assertEqual(ordinary.stdout, b"")
+        zero_buildings = self.work / "ordinary-household.bin"
+        self.checked(call(self.binary, "init", zero_buildings, "meeting"))
+        wrong_geometry = call(self.binary, "base-status", zero_buildings)
+        self.assertNotEqual(wrong_geometry.returncode, 0)
+        self.assertEqual(wrong_geometry.stdout, b"")
+        receipt = self.work / "home-admission.review"
+        receipt.write_bytes(review)
+        verified = json.loads(self.checked(call(sys.executable, "-B", TOOLS / "verify-pinned-social-review.py",
+            target, "--review", receipt, "--review-sha256", sha(review),
+            "--native-bin", self.binary, "--native-sha256", self.native_sha)))
+        self.assertEqual(verified["profile"], plan["schema"])
+        self.assertFalse(verified["replayed"])
+        current = target
+        for index, expected in enumerate(targets):
+            if index:
+                evolved = self.work / f"home-admission-{index}.bin"
+                self.checked(call(self.binary, "base-fork-advance", current, evolved, 1, 8))
+                current = evolved
+            frozen = current.read_bytes(), current.stat().st_mtime_ns
+            status = self.checked(call(self.binary, "base-status", current)).decode()
+            energy = self.checked(call(self.binary, "base-rest-energy", current)).decode()
+            waits = self.checked(call(self.binary, "base-home-waits", current)).decode()
+            rows = list(csv.DictReader(io.StringIO(status), delimiter="\t"))
+            meters = list(csv.DictReader(io.StringIO(energy), delimiter="\t"))
+            self.assertEqual(len(rows), 2)
+            for i, (row, meter) in enumerate(zip(rows, meters, strict=True)):
+                for key in ("x", "y", "goal_x", "goal_y"):
+                    self.assertEqual(struct.pack("<f", float(row[key])), struct.pack("<f", expected[key][i]), key)
+                for key in ("time", "tick", "bond", "seed"):
+                    self.assertEqual(float(row[key]), expected[key], key)
+                for key in ("activity", "deadline"):
+                    self.assertEqual(float(row[key]), expected[key][i], key)
+                self.assertEqual([int(meter[f]) for f in ("energy", "remainder_bits")],
+                                 [expected["energy"][i], expected["energy_bits"][i]])
+            exported = [(int(r["id"]), float(r["first"]), float(r["last"]))
+                        for r in csv.DictReader(io.StringIO(waits), delimiter="\t")]
+            self.assertEqual(exported, [(slot+1, first, last[0] if last else first)
+                                        for _, queue in expected["waits"] for slot, first, *last in queue])
+            self.assertEqual((current.read_bytes(), current.stat().st_mtime_ns), frozen)
+        joint = self.work / "home-admission-all.bin"
+        self.checked(call(self.binary, "base-fork-advance", target, joint, len(targets)-1, 8))
+        self.assertEqual(current.read_bytes(), joint.read_bytes())
+        for label, change in (
+                ("unknown-place", {"admissionWaiting": [["clinic", [[0, 82848]]]]}),
+                ("future", {"admissionWaiting": [["homes", [[0, 82848, 83000]]]]}),
+                ("different-scope", {"capacityOverrides": [["clinic", 1]]}),
+                ("no-wait", {"admissionWaiting": []}),
+                ("service", {"serviceWaiting": [[0, 82848]]})):
+            bad = self.work / f"home-admission-{label}.json"
+            bad.write_text(json.dumps(json.loads(original[0]) | change))
+            refused = self.request(bad, flag, "--publish", target, "--expect-review-sha256", sha(review))
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertEqual(target.read_bytes(), seed)
         self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
 
     def test_archived_nightfall_returns_to_own_home_across_reopened_native_checkpoints(self):

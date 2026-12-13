@@ -1,8 +1,9 @@
 //! Typed input for an off-duty projection of a legacy v3 cut.
 use simumonde_agents::{
+    admission::Request,
     mobility::{
         HOUSEHOLD_PLAYBACK_VERSION, IndependentRestMeter, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
-        MobilityWorld, REST_ENERGY_VERSION,
+        MobilityWorld, REST_ENERGY_VERSION, geography::HistoricalLayout,
     },
     road::{ROAD_EDGES, ROAD_NODES, RoadNetwork},
 };
@@ -19,6 +20,7 @@ enum Trip {
     RoutedPartner,
     RoutedHomeEnergy,
     ClosedRoadHomeEnergy,
+    BaseAdmissionHomeEnergy,
     Home,
     HomeEnergy,
     MixedEnergy,
@@ -58,6 +60,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         Some("SM-SOCIAL-SEED-V03-ROUTED-PARTNER") => Trip::RoutedPartner,
         Some("SM-SOCIAL-SEED-V03-ROUTED-HOME-ENERGY") => Trip::RoutedHomeEnergy,
         Some("SM-SOCIAL-SEED-V03-CLOSED-ROAD-HOME-ENERGY") => Trip::ClosedRoadHomeEnergy,
+        Some("SM-SOCIAL-SEED-V03-BASE-HOME-ADMISSION") => Trip::BaseAdmissionHomeEnergy,
         Some("SM-SOCIAL-SEED-V03-HOME") => Trip::Home,
         Some("SM-SOCIAL-SEED-V03-HOME-ENERGY") => Trip::HomeEnergy,
         Some("SM-SOCIAL-SEED-V03-MIXED-ENERGY") => Trip::MixedEnergy,
@@ -71,6 +74,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             | Trip::MixedEnergy
             | Trip::RoutedHomeEnergy
             | Trip::ClosedRoadHomeEnergy
+            | Trip::BaseAdmissionHomeEnergy
     );
     let partner = matches!(
         trip,
@@ -82,7 +86,11 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     );
     let mut rest = matches!(
         trip,
-        Trip::HomeEnergy | Trip::MixedEnergy | Trip::RoutedHomeEnergy | Trip::ClosedRoadHomeEnergy
+        Trip::HomeEnergy
+            | Trip::MixedEnergy
+            | Trip::RoutedHomeEnergy
+            | Trip::ClosedRoadHomeEnergy
+            | Trip::BaseAdmissionHomeEnergy
     )
     .then(Vec::new);
     use super::legacy_social_seed::fields;
@@ -104,8 +112,16 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         .ok()
         .filter(|v| (2..=MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS).contains(v))
         .ok_or(INVALID)?;
-    let mut world =
-        MobilityWorld::new(count, seed, RoadNetwork::default(), &[]).map_err(|_| INVALID)?;
+    let base_admission = trip == Trip::BaseAdmissionHomeEnergy;
+    let mut world = if base_admission {
+        if saved_rate.is_some() || paused {
+            return Err(INVALID.into());
+        }
+        HistoricalLayout::Base.create_world(count, seed)
+    } else {
+        MobilityWorld::new(count, seed, RoadNetwork::default(), &[])
+    }
+    .map_err(|_| INVALID)?;
     let mut saved = world.household_visit_checkpoint();
     saved.captured_tick = tick;
     saved.captured_time = time;
@@ -143,6 +159,42 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             previous = Some(edge);
         }
         saved.navigation.infrastructure.0 = road.closure_checkpoint();
+    }
+    if base_admission {
+        let [kind, cap, length] = fields(lines.next())?;
+        let limit: u32 = cap
+            .parse()
+            .ok()
+            .filter(|v| (1..=31).contains(v))
+            .ok_or(INVALID)?;
+        let len: usize = length
+            .parse()
+            .ok()
+            .filter(|n| (1..=count).contains(n))
+            .ok_or(INVALID)?;
+        if kind != "homes-admission" {
+            return Err(INVALID.into());
+        }
+        let homes = HistoricalLayout::Base
+            .admission_index("homes")
+            .ok_or(INVALID)?;
+        let mut rows = Vec::with_capacity(len);
+        for _ in 0..len {
+            let [tag, id, first, last] = fields(lines.next())?;
+            let id: u32 = id
+                .parse()
+                .ok()
+                .filter(|id| (*id as usize) < count)
+                .ok_or(INVALID)?;
+            let first = exact_range(first, 0.0, time)?;
+            let last = exact_range(last, first, time)?;
+            if tag != "wait" || rows.iter().any(|r: &Request| r.id == id) {
+                return Err(INVALID.into());
+            }
+            rows.push(Request { id, first, last });
+        }
+        saved.navigation.infrastructure.1.capacity_overrides = vec![(homes, limit)];
+        saved.navigation.infrastructure.1.queues = vec![(homes, rows)];
     }
     for (index, bond) in saved.household_bonds.iter_mut().enumerate() {
         let [kind, slot, trust] = fields(lines.next())?;
@@ -229,7 +281,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         if let Some([gx, gy, moving]) = target {
             motion.goal = [exact_float(gx, 0.0, 2400.0)?, exact_float(gy, 0.0, 1600.0)?];
             motion.moving = match moving {
-                "0" if motion.goal == motion.position => false,
+                "0" if motion.goal == motion.position || base_admission => false,
                 "1" if motion.goal != motion.position
                     && ((partner && activity == "6") || (home && activity == "3")) =>
                 {
@@ -324,8 +376,46 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
                 }
             }
         }
-        if !(saw_home || saw_partner) || (trip == Trip::MixedEnergy && !(saw_home && saw_partner)) {
+        if !(saw_home || saw_partner || base_admission)
+            || (trip == Trip::MixedEnergy && !(saw_home && saw_partner))
+        {
             return Err(INVALID.into());
+        }
+    }
+    if base_admission {
+        let homes = HistoricalLayout::Base
+            .places()
+            .iter()
+            .find(|p| p.id == "homes")
+            .ok_or(INVALID)?
+            .rectangle;
+        let contains = |[x, y]: [f32; 2]| {
+            let (x, y) = (f64::from(x), f64::from(y));
+            (homes.x..=homes.x + homes.width).contains(&x)
+                && (homes.y..=homes.y + homes.height).contains(&y)
+        };
+        let queue = &saved.navigation.infrastructure.1.queues[0].1;
+        for (slot, (motion, visit)) in saved
+            .navigation
+            .agents
+            .iter()
+            .zip(&saved.visits)
+            .enumerate()
+        {
+            let waiting = queue.iter().any(|r| r.id as usize == slot);
+            if waiting
+                && (motion.moving
+                    || motion.position == motion.goal
+                    || visit.activity != 3
+                    || motion.goal != visit.home
+                    || contains(motion.position)
+                    || !contains(motion.goal))
+            {
+                return Err(INVALID.into());
+            }
+            if !waiting && !motion.moving && motion.position != motion.goal {
+                return Err(INVALID.into());
+            }
         }
     }
     if let Some(meters) = rest {

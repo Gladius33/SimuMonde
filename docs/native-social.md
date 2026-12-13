@@ -523,3 +523,21 @@ a no-op. While paused, advance and fork-advance fail without a write, and a
 new visit cannot be started. Use a typed backup first to retain the exact
 reviewed input. Two archived in-flight cases, at 8× and 2.75×, verify an
 unchanged frozen cut and exact native continuation after explicit resume.
+
+### Reopen an off-duty visit that already has road waypoints
+
+A pinned bare v3 source whose moving residents are already on a route to
+their exact household partner's saved home can use the separate
+`--allow-routed-social-trip` option in both review and publication. The
+read-only source inspector names this option; it does not start the
+native verifier. The projection preserves an active path's node order
+and cursor. Rust requires every node to exist and each consecutive pair
+to be an actual road edge. This narrow profile has no closures, services,
+unsupported route tails, disconnected legs or work activity.
+
+Two genuine archive-created routes are compared across native process
+restarts. The second source has already crossed its first waypoint. The
+test verifies positions as exact binary32 values, effective goals,
+decision deadlines, RNG state, bond and activity, and compares continuous
+with split native checkpoint bytes. It neither manufactures a new route
+at import nor qualifies the full historical World or any clinical model.

@@ -104,6 +104,20 @@ def project(raw, *, allow_direct=False):
     return "".join("\t".join(map(str, row)) + "\n" for row in rows).encode("ascii"), count
 
 
+PROJECTION_REFUSALS = (ValueError, KeyError, TypeError, RecursionError, struct.error)
+
+
+def select_household_projection(source):
+    """Select a supported shape from exact source bytes, without running Rust."""
+    for profile, allow_direct in ((PROFILE, False), (DIRECT_PROFILE, True)):
+        try:
+            projection, residents = project(source, allow_direct=allow_direct)
+        except PROJECTION_REFUSALS:
+            continue
+        return profile, sha(projection), residents
+    return None
+
+
 def status(result, count):
     require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= 8192
             and result.stdout.startswith(STATUS) and len(result.stdout.splitlines()) == count + 1)

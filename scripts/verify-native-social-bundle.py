@@ -43,6 +43,19 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def validate_archived_suite(suite):
+    rows = re.findall(
+        r"^(test_[a-z0-9_]+) \(test_migrate_pinned_legacy_social\.ExactSocialCut\.(test_[a-z0-9_]+)\) \.\.\. ok$",
+        suite.stderr, re.M,
+    )
+    tally = re.findall(r"^Ran (\d+) tests in [0-9.]+s$", suite.stderr, re.M)
+    require(suite.returncode == 0 and not suite.stdout and suite.stderr.endswith("\nOK\n")
+            and all(a == b for a, b in rows)
+            and len(rows) == len(ARCHIVED_TESTS) and {a for a, _ in rows} == ARCHIVED_TESTS
+            and tally == [str(len(ARCHIVED_TESTS))],
+            "extracted household tools did not pass the exact pinned archive suite")
+
+
 def digest(path):
     with path.open("rb") as source:
         return hashlib.file_digest(source, "sha256").hexdigest()
@@ -217,12 +230,7 @@ def verify(args, root):
                  "SIMUMONDE_SOCIAL_TOOLS_DIR": str(extracted / "review")},
             capture_output=True, text=True, timeout=180,
         )
-        passed = re.findall(r"^(test_[a-z0-9_]+) \(.*ExactSocialCut\.[^)]*\) \.\.\. ok$", suite.stderr, re.M)
-        tally = re.findall(r"^Ran (\d+) tests in [0-9.]+s$", suite.stderr, re.M)
-        require(suite.returncode == 0 and not suite.stdout and suite.stderr.endswith("\nOK\n")
-                and len(passed) == len(ARCHIVED_TESTS) and set(passed) == ARCHIVED_TESTS
-                and tally == [str(len(ARCHIVED_TESTS))],
-                "extracted household tools did not pass the exact pinned archive suite")
+        validate_archived_suite(suite)
         receipt.update(pinned_archive_tests=len(ARCHIVED_TESTS), extracted_legacy_review=True,
                        review_members_verified=len(expected), full_world_import=False,
                        verified_closed_road_home=True, verified_base_home_admission=True)

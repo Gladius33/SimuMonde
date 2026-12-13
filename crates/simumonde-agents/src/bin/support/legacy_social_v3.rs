@@ -152,8 +152,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             motion.moving = match moving {
                 "0" if motion.goal == motion.position => false,
                 "1" if motion.goal != motion.position
-                    && ((partner && activity == "6")
-                        || (home && activity == "3")) =>
+                    && ((partner && activity == "6") || (home && activity == "3")) =>
                 {
                     true
                 }

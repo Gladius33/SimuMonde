@@ -27,7 +27,7 @@ class SocialBundleAcceptanceReceipt(unittest.TestCase):
             self.record(self.lines[:-1] + [self.lines[0]]),
             self.record([line.replace("ExactSocialCut", "Other") for line in self.lines]),
             self.record([self.lines[0].replace(" ... ok", " ... skipped 'no archive'")] + self.lines[1:]),
-            self.record(self.lines, summary=self.summary.replace("Ran 18", "Ran 14")),
+            self.record(self.lines, summary=self.summary.replace(f"Ran {len(self.lines)}", f"Ran {len(self.lines) - 1}")),
             self.record(self.lines, code=1),
             self.record(self.lines, stdout="unexpected result"),
         ]

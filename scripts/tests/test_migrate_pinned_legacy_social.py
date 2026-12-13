@@ -162,6 +162,17 @@ for (const [label,x,y,hx,hy,stepsBeforeSave] of [
     waits:w.serialize().admissionWaiting
   });
   writeFileSync('base-home-admission.json',JSON.stringify(w.serialize()),{flag:'wx'});
+  let paused=reopened(w);paused.speed=2.75;paused.paused=true;paused=reopened(paused);
+  writeFileSync('base-home-paused.json',JSON.stringify(paused.serialize()),{flag:'wx'});
+  const stopped=seen(paused);paused.step(.5);paused=reopened(paused);
+  assert.deepEqual(seen(paused),stopped);
+  paused.paused=false;
+  const resumed=[seen(paused)];
+  for(let i=0;i<5;i++){paused.step(.5);paused=reopened(paused);resumed.push(seen(paused));}
+  assert.deepEqual(resumed.map(row=>row.time),[82896,82912.5,82929,82945.5,82962,82978.5]);
+  assert.ok(resumed.slice(1).some(row=>row.waits.length));
+  assert.ok(resumed.slice(1).some(row=>!row.waits.length));
+  writeFileSync('base-home-paused.expected.json',JSON.stringify(resumed),{flag:'wx'});
   const trace=[seen(w)];
   for(let i=0;i<3;i++){w.step(.5);w=reopened(w);trace.push(seen(w));}
   assert.deepEqual(trace.map(s=>s.waits),[[['homes',[[0,82848,82896]]]],
@@ -1209,6 +1220,81 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     self.assertFalse(rejected.exists())
                 self.assertEqual(source_bin.read_bytes(), frozen)
                 self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
+
+    def test_archived_paused_base_queue_resumes_at_saved_fractional_rate(self):
+        profile = "--allow-base-home-admission"
+        rate = "--preserve-saved-playback-rate"
+        pause = "--preserve-saved-pause"
+        source = self.work / "base-home-paused.json"
+        source_frozen = source.read_bytes(), source.stat().st_mtime_ns
+        for incomplete in ((profile,), (profile, rate), (profile, pause), (rate, pause)):
+            refused = self.request(source, *incomplete)
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+        review = self.checked(self.request(source, profile, rate, pause))
+        receipt = json.loads(review)
+        self.assertTrue(receipt["saved_paused"])
+        self.assertEqual(receipt["playback_rate_f64_be"], struct.pack(">d", 2.75).hex())
+        route = json.loads(self.checked(call(sys.executable, "-B",
+            TOOLS / "inspect-neutral-legacy-source.py", source, "--social-source-sha256", sha(source_frozen[0]))))
+        for decision in ("requires_saved_pause_opt_in", "requires_saved_playback_opt_in",
+                         "requires_base_home_admission_opt_in"):
+            self.assertTrue(route[decision])
+        self.assertEqual(route["projection_sha256"], receipt["projection_sha256"])
+        target = self.work / "base-paused.bin"
+        receipt_file = self.work / "base-paused.review"
+        receipt_file.write_bytes(review)
+        self.checked(self.request(source, profile, rate, pause, "--publish", target,
+                                  "--expect-review-sha256", sha(review)))
+        self.checked(call(sys.executable, "-B", TOOLS / "verify-pinned-social-review.py",
+            target, "--review", receipt_file, "--review-sha256", sha(review),
+            "--native-bin", self.binary, "--native-sha256", self.native_sha))
+        frozen = target.read_bytes(), target.stat().st_mtime_ns
+        absent = self.work / "base-paused.refused"
+        for command in (("base-fork-advance", target, absent, 1, "saved"),
+                        ("base-fork-advance", target, absent, 1, 8),
+                        ("set-paused", target, "resume")):
+            refused = call(self.binary, *command)
+            self.assertEqual((refused.returncode, refused.stdout), (1, b""), command)
+            self.assertFalse(absent.exists())
+        active = self.work / "base-resumed.bin"
+        self.assertEqual(self.checked(call(self.binary, "base-pause-state", target)), b"paused\t1\n")
+        self.checked(call(self.binary, "base-fork-resume", target, active))
+        self.assertEqual(self.checked(call(self.binary, "base-pause-state", active)), b"paused\t0\n")
+        for command in ("base-status", "base-home-waits", "base-rest-energy", "base-playback"):
+            self.assertEqual(self.checked(call(self.binary, command, active)),
+                             self.checked(call(self.binary, command, target)), command)
+        refused = call(self.binary, "base-fork-resume", active, absent)
+        self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+        self.assertFalse(absent.exists())
+        current = active
+        expected = json.loads((self.work / "base-home-paused.expected.json").read_bytes())
+        for index, row in enumerate(expected):
+            if index:
+                evolved = self.work / f"base-resumed-{index}.bin"
+                self.checked(call(self.binary, "base-fork-advance", current, evolved, 1, "saved"))
+                current = evolved
+            def table(command):
+                return list(csv.DictReader(io.StringIO(
+                    self.checked(call(self.binary, command, current)).decode()), delimiter="\t"))
+            for resident, (state, rest) in enumerate(zip(table("base-status"), table("base-rest-energy"), strict=True)):
+                for key in ("time", "tick", "seed", "bond"):
+                    self.assertEqual(float(state[key]), row[key], (index, resident, key))
+                for key in ("x", "y", "goal_x", "goal_y"):
+                    self.assertEqual(struct.pack("<f", float(state[key])),
+                                     struct.pack("<f", row[key][resident]), (index, resident, key))
+                for key in ("activity", "deadline"):
+                    self.assertEqual(float(state[key]), row[key][resident], (index, resident, key))
+                self.assertEqual((int(rest["energy"]), int(rest["remainder_bits"])),
+                                 (row["energy"][resident], row["energy_bits"][resident]))
+            self.assertEqual([(int(w["id"]), float(w["first"]), float(w["last"]))
+                              for w in table("base-home-waits")],
+                             [(slot+1, first, last[0] if last else first)
+                              for _, queue in row["waits"] for slot, first, *last in queue])
+        together = self.work / "base-resumed-all.bin"
+        self.checked(call(self.binary, "base-fork-advance", active, together, len(expected)-1, "saved"))
+        self.assertEqual(current.read_bytes(), together.read_bytes())
+        self.assertEqual((target.read_bytes(), target.stat().st_mtime_ns), frozen)
+        self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), source_frozen)
 
     def test_pinned_paused_archived_visit_remains_frozen_until_an_explicit_native_resume(self):
         flag = "--preserve-saved-pause"

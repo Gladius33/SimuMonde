@@ -114,9 +114,6 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         .ok_or(INVALID)?;
     let base_admission = trip == Trip::BaseAdmissionHomeEnergy;
     let mut world = if base_admission {
-        if saved_rate.is_some() || paused {
-            return Err(INVALID.into());
-        }
         HistoricalLayout::Base.create_world(count, seed)
     } else {
         MobilityWorld::new(count, seed, RoadNetwork::default(), &[])

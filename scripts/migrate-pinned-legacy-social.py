@@ -88,7 +88,7 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
                                        or allow_mixed or allow_routed or allow_routed_home)))
     require(not (allow_base_home and (allow_direct or allow_home or allow_rest_energy
                                     or allow_mixed or allow_routed or allow_routed_home
-                                    or allow_closed_home or preserve_rate or preserve_pause)))
+                                    or allow_closed_home)))
     allow_routed_home = allow_routed_home or allow_closed_home
     allow_direct = allow_direct or allow_mixed or allow_routed
     allow_rest_energy = allow_rest_energy or allow_mixed or allow_routed_home or allow_base_home
@@ -239,18 +239,18 @@ def status(result, count):
     return result.stdout
 
 
-def verify_saved_rate(run, candidate, bits):
+def verify_saved_rate(run, candidate, bits, *, base=False):
     require(type(bits) is str and len(bits) == 16 and all(c in "0123456789abcdef" for c in bits))
     rate = struct.unpack(">d", bytes.fromhex(bits))[0]
     require(0.25 <= rate < 8)
-    seen = run("playback", candidate)
+    seen = run("base-playback" if base else "playback", candidate)
     require(seen.returncode == 0 and not seen.stderr
             and seen.stdout == f"rate_f64_be\t{bits}\n".encode("ascii"))
 
 
-def verify_saved_pause(run, candidate, paused):
+def verify_saved_pause(run, candidate, paused, *, base=False):
     require(paused is True)
-    result = run("pause-state", candidate)
+    result = run("base-pause-state" if base else "pause-state", candidate)
     require(result.returncode == 0 and not result.stderr and result.stdout == b"paused\t1\n")
 
 
@@ -294,9 +294,9 @@ def prepare(args):
         first = status(run("migrate-v03-social", candidate, input_bytes=projection), resident_count)
         body, identity = READER["regular_input"](candidate, "bounded household", limit=65536)
         if rate_evidence:
-            verify_saved_rate(run, candidate, rate_evidence["playback_rate_f64_be"])
+            verify_saved_rate(run, candidate, rate_evidence["playback_rate_f64_be"], base=args.allow_base_home_admission)
         if args.preserve_saved_pause:
-            verify_saved_pause(run, candidate, True)
+            verify_saved_pause(run, candidate, True, base=args.allow_base_home_admission)
         read_command = "base-status" if args.allow_base_home_admission else "status"
         require(status(run(read_command, candidate), resident_count) == first
                 and READER["regular_input"](candidate, "bounded household", limit=65536)

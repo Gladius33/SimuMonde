@@ -43,9 +43,12 @@ def layout_projection(document, selected):
     return label, places
 
 
-def route_free_arrays(document, reader, version, *, reader_motion=False, reader_road_cut=False):
+def route_free_arrays(document, reader, version, *, reader_motion=False,
+                      reader_road_cut=False, reader_road_admission_cut=False):
     """Project eligible old reader state without inferring any pending route."""
-    if reader["stationary_early_navigation_blockers"](document, version, reader_motion=reader_motion, reader_road_cut=reader_road_cut):
+    if reader["stationary_early_navigation_blockers"](
+            document, version, reader_motion=reader_motion, reader_road_cut=reader_road_cut,
+            reader_road_admission_cut=reader_road_admission_cut):
         raise ValueError("outside the stationary early-navigation profile")
     arrays = document["arrays"]
     count = document["capacity"]
@@ -56,8 +59,9 @@ def route_free_arrays(document, reader, version, *, reader_motion=False, reader_
     return projected
 
 
-def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None, reader_motion=False, reader_road_cut=False, freeze_effective_capacity=False, frozen_limits_out=None):
-    if (reader_motion or reader_road_cut) and early_version != 2:
+def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None, reader_motion=False, reader_road_cut=False, reader_road_admission_cut=False,
+            freeze_effective_capacity=False, frozen_limits_out=None):
+    if (reader_motion or reader_road_cut or reader_road_admission_cut) and early_version != 2:
         raise ValueError("the motion profile requires v2")
     if early_version is not None and (layout != "v0.4.126-base" or bare_sha is None
             or any(value is not None for value in (journal, capture_pins, compaction, predecessor))):
@@ -100,7 +104,8 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
     ox, oy = [decimal(precise(parsed[k], 0, max_axis)) for k, max_axis in (("playerX", 2400), ("playerY", 1600))]
     lines = [HEADER, f"cut\t{label}\t{n}\t{seed}\t{decimal(now)}\t{tick}\t{int(paused)}\t{decimal(float(speed))}\t{weather}\t{ox}\t{oy}"]
     arrays = parsed["arrays"] if early_version is None else route_free_arrays(
-        parsed, reader, early_version, reader_motion=reader_motion, reader_road_cut=reader_road_cut)
+        parsed, reader, early_version, reader_motion=reader_motion, reader_road_cut=reader_road_cut,
+        reader_road_admission_cut=reader_road_admission_cut)
     for index in range(n):
         resident = bounded_int(arrays["agentIds"][index], index + 1, index + 1)
         coords = [decimal(precise(axes(arrays[k][index]), 0, ceiling))
@@ -163,6 +168,7 @@ def main():
     early.add_argument("--early-route-free-version", type=int, choices=(1, 2))
     early.add_argument("--early-v2-reader-motion", action="store_true")
     early.add_argument("--early-v2-reader-road-cut", action="store_true")
+    early.add_argument("--early-v2-reader-road-admission-cut", action="store_true")
     evidence = parser.add_mutually_exclusive_group(required=True)
     evidence.add_argument("--source-sha256")
     evidence.add_argument("--capture-pins", type=Path)
@@ -192,7 +198,8 @@ def main():
     expectations.add_argument("--expect-source-plan-sha256")
     args = parser.parse_args()
     try:
-        early_version = 2 if (args.early_v2_reader_motion or args.early_v2_reader_road_cut) else args.early_route_free_version
+        early_version = 2 if (args.early_v2_reader_motion or args.early_v2_reader_road_cut
+                              or args.early_v2_reader_road_admission_cut) else args.early_route_free_version
         expected = args.expect_source_plan_sha256 if args.expect_source_plan_sha256 is not None else args.expect_plan_sha256
         travel = args.preview_travel or args.review_travel or args.verify_travel is not None
         if (args.expect_travel_review_sha256 is not None) != (args.verify_travel is not None):
@@ -215,11 +222,14 @@ def main():
                          args.legacy_compaction_intent, args.legacy_compaction_predecessor,
                          layout=args.known_layout, evidence_out=source_evidence,
                          early_version=early_version, reader_motion=args.early_v2_reader_motion,
-                         reader_road_cut=args.early_v2_reader_road_cut)
+                         reader_road_cut=args.early_v2_reader_road_cut,
+                         reader_road_admission_cut=args.early_v2_reader_road_admission_cut)
         if need_native:
             publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
             profile = f"legacy-{LAYOUTS[args.known_layout][0]}-navigation-cut"
-            if args.early_v2_reader_road_cut:
+            if args.early_v2_reader_road_admission_cut:
+                source_evidence["closed_roads_and_admission_from_v2_reader"] = True
+            elif args.early_v2_reader_road_cut:
                 source_evidence["closed_roads_from_v2_reader"] = True
             elif args.early_v2_reader_motion:
                 source_evidence["motion_from_v2_reader"] = True

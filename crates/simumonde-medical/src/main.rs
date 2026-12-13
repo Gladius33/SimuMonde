@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture|reciprocal-inert-fixture>\n       simumonde-medical synthetic-reservoir-ramp < program.tsv\n       simumonde-medical synthetic-reservoir-ramp-observe <ms[,ms...]> < program.tsv\n       simumonde-medical synthetic-reservoir-ramp-save <phases> <new-path> < program.tsv\n       simumonde-medical synthetic-reservoir-ramp-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-run < program.tsv\n       simumonde-medical reciprocal-inert-retune <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> < program.tsv\n       simumonde-medical reciprocal-inert-retune-save <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-retune-resume <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> <path> < program.tsv\n       simumonde-medical reciprocal-inert-reference <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-inert-refined-run <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> < program.tsv\n       simumonde-medical reciprocal-inert-refined-save <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-refined-resume <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> <path> < program.tsv\n       simumonde-medical reciprocal-inert-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-branch <path> < alternate.tsv\n       simumonde-medical reciprocal-inert-compare <channel> <path> <alternate.tsv> < baseline.tsv\n       simumonde-medical reciprocal-inert-observe <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-observe <lower-l> <upper-l> <correction-cmh2o> <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical wall-energy-run < program.tsv\n       simumonde-medical reciprocal-passive-work-fixture\n       simumonde-medical joint-passive-reference-fixture\n       simumonde-medical joint-passive-work-run [--setup setup.tsv] < program.tsv\n       simumonde-medical joint-passive-work-save <phases> <new-path> [--setup setup.tsv] < program.tsv\n       simumonde-medical joint-passive-work-resume <path> [--setup setup.tsv] < program.tsv\n       simumonde-medical joint-passive-work-compare <path> <alternate.tsv> [--setup setup.tsv] < baseline.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture|reciprocal-inert-fixture>\n       simumonde-medical synthetic-reservoir-ramp < program.tsv\n       simumonde-medical synthetic-reservoir-ramp-observe <ms[,ms...]> < program.tsv\n       simumonde-medical synthetic-reservoir-ramp-save <phases> <new-path> < program.tsv\n       simumonde-medical synthetic-reservoir-ramp-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-run < program.tsv\n       simumonde-medical reciprocal-inert-retune <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> < program.tsv\n       simumonde-medical reciprocal-inert-retune-save <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-retune-resume <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> <path> < program.tsv\n       simumonde-medical reciprocal-inert-reference <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-inert-refined-run <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> < program.tsv\n       simumonde-medical reciprocal-inert-refined-save <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-refined-resume <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> <path> < program.tsv\n       simumonde-medical reciprocal-inert-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-branch <path> < alternate.tsv\n       simumonde-medical reciprocal-inert-compare <channel> <path> <alternate.tsv> < baseline.tsv\n       simumonde-medical reciprocal-inert-observe <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-observe <lower-l> <upper-l> <correction-cmh2o> <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical wall-energy-run < program.tsv\n       simumonde-medical reciprocal-passive-work-fixture\n       simumonde-medical joint-passive-reference-fixture\n       simumonde-medical joint-passive-work-run [--setup setup.tsv] < program.tsv\n       simumonde-medical joint-passive-work-save <phases> <new-path> [--setup setup.tsv] < program.tsv\n       simumonde-medical joint-passive-work-resume <path> [--setup setup.tsv] < program.tsv\n       simumonde-medical joint-passive-work-compare <path> <alternate.tsv> [--setup setup.tsv] < baseline.tsv\n       simumonde-medical joint-passive-work-compare-common <path> <alternate.tsv> [--setup setup.tsv] < baseline.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
@@ -86,9 +86,9 @@ fn main() -> ExitCode {
                 }
             };
         }
-        Some("joint-passive-work-compare") => {
+        Some(kind @ ("joint-passive-work-compare" | "joint-passive-work-compare-common")) => {
             use simumonde_medical::{
-                authored_joint_comparison::compare_joint_suffixes_from_files,
+                authored_joint_comparison::{compare_joint_common_boundaries_from_files, compare_joint_suffixes_from_files},
                 authored_joint_passive::AuthoredJointPassive,
             };
             let (Some(checkpoint), Some(alternate)) = (
@@ -112,6 +112,17 @@ fn main() -> ExitCode {
                     return ExitCode::FAILURE;
                 }
             };
+            if kind == "joint-passive-work-compare-common" {
+                return match compare_joint_common_boundaries_from_files(
+                    Path::new(&checkpoint), Path::new(&alternate), &base, initial,
+                ) {
+                    Ok(comparison) => emit_joint_common_comparison(comparison),
+                    Err(error) => {
+                        eprintln!("synthetic common-boundary comparison refused: {error:?}");
+                        ExitCode::FAILURE
+                    }
+                };
+            }
             return match compare_joint_suffixes_from_files(
                 Path::new(&checkpoint),
                 Path::new(&alternate),
@@ -1497,6 +1508,35 @@ fn selected_joint_setup(
         eprintln!("invalid mechanical joint setup: {error:?}");
         ExitCode::FAILURE
     })
+}
+
+fn emit_joint_common_comparison(
+    comparison: simumonde_medical::authored_joint_comparison::JointCommonBoundaryComparison,
+) -> ExitCode {
+    use std::fmt::Write as _;
+    let mut out = String::from(
+        "simumonde-joint-common-boundaries-v1\texact-endpoints-only\tnot-clinical\n",
+    );
+    writeln!(out, "fork_elapsed_ms\t{}", comparison.fork_elapsed_ms).unwrap();
+    writeln!(out, "unpaired_endpoints\t{}\t{}", comparison.baseline_only_endpoints,
+             comparison.alternate_only_endpoints).unwrap();
+    out.push_str(concat!(
+        "elapsed_ms\tbaseline_steps\talternate_steps\tbaseline_A_ml\talternate_A_ml\t",
+        "baseline_cumulative_external_J\talternate_cumulative_external_J\t",
+        "baseline_cumulative_physical_loss_J\talternate_cumulative_physical_loss_J\t",
+        "baseline_cumulative_implicit_loss_J\talternate_cumulative_implicit_loss_J\n",
+    ));
+    for row in comparison.rows {
+        write!(out, "{}\t{}\t{}", row.elapsed_ms, row.baseline_steps, row.alternate_steps).unwrap();
+        for value in row.liquid_a_ml.into_iter().chain(row.external_work_j)
+            .chain(row.physical_loss_j).chain(row.implicit_loss_j)
+        {
+            write!(out, "\t{value:.17e}").unwrap();
+        }
+        out.push('\n');
+    }
+    out.push_str("complete\n");
+    emit(&out)
 }
 
 fn emit_joint_comparison(

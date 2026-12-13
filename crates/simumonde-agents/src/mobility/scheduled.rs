@@ -19,7 +19,7 @@ mod visit_checkpoint;
 pub use visit_checkpoint::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
     HouseholdVisitFileError, HouseholdVisitRow, IndependentRestMeter,
-    MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
+    MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, REST_ENERGY_VERSION,
 };
 
 #[cfg(feature = "legacy-full")]

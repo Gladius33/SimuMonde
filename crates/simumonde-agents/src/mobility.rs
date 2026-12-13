@@ -35,7 +35,7 @@ pub use scheduled::{
 pub use scheduled::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
     HouseholdVisitFileError, HouseholdVisitRow, IndependentRestMeter,
-    MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
+    MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, REST_ENERGY_VERSION,
 };
 
 #[cfg(all(feature = "social", feature = "behavior"))]

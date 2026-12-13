@@ -9,7 +9,7 @@ pub(super) mod file;
 pub use file::HouseholdVisitFileError;
 
 pub const HOUSEHOLD_VISIT_CHECKPOINT_VERSION: u16 = 2;
-pub(super) const REST_ENERGY_VERSION: u16 = 3;
+pub const REST_ENERGY_VERSION: u16 = 3;
 /// Bound of the standalone ordinary social profile; other owners choose
 /// their own explicit receiving population. This is not a wire change.
 pub const MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS: usize = 32;

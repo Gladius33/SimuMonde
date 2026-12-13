@@ -82,6 +82,7 @@ def pinned_social_next_check(path, source_pin):
         residents=residents,
         requires_direct_trip_opt_in=(profile == social["DIRECT_PROFILE"]),
         requires_direct_home_return_opt_in=(profile == social["HOME_PROFILE"]),
+        requires_direct_home_rest_energy_opt_in=(profile == social["REST_PROFILE"]),
         household_bonds_defaulted=("householdTrust" not in READER["parse_save"](raw)),
         review_tool="migrate-pinned-legacy-social.py",
     )

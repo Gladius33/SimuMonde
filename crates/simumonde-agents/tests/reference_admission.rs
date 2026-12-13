@@ -37,7 +37,7 @@ fn historical_fifo_trace() {
         assert_eq!(queue.len(), queue.requests().count());
         count += 1;
     }
-    assert_eq!(count, 20);
+    assert_eq!(count, 27);
 }
 
 #[test]

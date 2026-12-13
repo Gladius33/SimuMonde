@@ -437,3 +437,15 @@ archived bond (61 in both cases), social counter and fractional
 accumulator. The second input includes the archived test's direct
 repositioning of the partner, not a native teleport or an assertion of
 continuous migration of the whole World.
+
+Use the separately reviewed `--allow-direct-home-return` profile for a
+direct Rest trip to the resident's own saved home. The inspector reports
+`requires_direct_home_return_opt_in`. The two trip profiles cannot be
+combined, and both the Python projector and independent Rust reader
+refuse a goal for any other home. An archived nightfall decision and
+two native restarts agree on the exact positions and arrival at home.
+The initial decision deadline is preserved; after arrival, the original
+engine can move the deadline as energy recovers. The reduced social
+owner does not model that rule, and the differential test records this
+difference explicitly. There is no claim of subsequent Rest scheduling
+parity or full World recovery.

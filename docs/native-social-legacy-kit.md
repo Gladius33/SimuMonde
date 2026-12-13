@@ -1,7 +1,7 @@
 # Optional standalone household review kit (Linux)
 
 This kit contains the standalone social binary and five Python review tools.
-It accepts a **bare, frozen v3 World JSON** in one of two bounded household
+It accepts a **bare, frozen v3 World JSON** in one of three bounded household
 profiles. It is not a full World importer and ships neither an original
 archive nor any user save. Do not copy browser stores or promote a backend
 checkpoint with a journal, compaction intent, or command receipts.
@@ -25,8 +25,12 @@ python3 -B review/migrate-pinned-legacy-social.py /path/to/world.json \
 sha256sum social-review.json
 ```
 
-If and only if the inspector reports `requires_direct_trip_opt_in: true`,
-add `--allow-direct-social-trip` when reviewing and publishing. The review
+If the inspector reports `requires_direct_trip_opt_in: true`, add
+`--allow-direct-social-trip` when reviewing and publishing. For
+`requires_direct_home_return_opt_in: true`, use the separate
+`--allow-direct-home-return` option instead. The home return preserves
+the exact saved path to the resident's own home, not energy recovery or
+the resulting decision deadline changes after arrival. The review
 runs the pinned Linux binary and reopens its staged checkpoint but does not
 publish it. Compare the source and projection digests and read the scope.
 Repeat the review command with `--publish NEW_FILE --expect-review-sha256

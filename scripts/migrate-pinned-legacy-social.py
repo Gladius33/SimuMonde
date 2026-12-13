@@ -20,6 +20,8 @@ PROFILE = "simumonde-stationary-social-review-v1"
 SCHEMA = "SM-SOCIAL-SEED-V03"
 DIRECT_PROFILE = "simumonde-direct-social-review-v1"
 DIRECT_SCHEMA = "SM-SOCIAL-SEED-V03-DIRECT"
+HOME_PROFILE = "simumonde-direct-home-return-review-v1"
+HOME_SCHEMA = "SM-SOCIAL-SEED-V03-HOME"
 STATUS = b"tick\ttime\tbond\tseed\tid\tx\ty\tgoal_x\tgoal_y\tactivity\tsocial\tsocial_bits\tdeadline\n"
 
 
@@ -64,7 +66,9 @@ def historic_v3_bonds(save, count):
     return result
 
 
-def project(raw, *, allow_direct=False):
+def project(raw, *, allow_direct=False, allow_home=False):
+    require(not (allow_direct and allow_home))
+    travelling = allow_direct or allow_home
     save = READER["parse_save"](raw)
     integer(save["v"], 3, 3)
     count = integer(save["capacity"], 2, 32)
@@ -81,7 +85,7 @@ def project(raw, *, allow_direct=False):
     tick = integer(save["tickCount"], 0, LIMIT)
     seed = integer(save["seed"], 1, (1 << 32) - 1)
     observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
-    rows = [(DIRECT_SCHEMA if allow_direct else SCHEMA,),
+    rows = [(HOME_SCHEMA if allow_home else DIRECT_SCHEMA if allow_direct else SCHEMA,),
             (seed, tick, now, *observer, save["weather"], count)]
     rows.extend(("bond", i, bond) for i, bond in enumerate(historic_v3_bonds(save, count)))
     a = save["arrays"]
@@ -100,21 +104,27 @@ def project(raw, *, allow_direct=False):
         gx, gy = [number(a[key][i], 0, cap, single=True)
                   for key, cap in (("goalX", 2400), ("goalY", 1600))]
         moving = check("state", 0, 1)
+        activity = check("activity", 0, 6)
+        require(activity in ((0, 3, 6) if allow_home else (0, 6)))
+        if activity == 3:
+            require((gx, gy) == (hx, hy))
         if moving:
             partner = i ^ 1
-            require(allow_direct and (gx, gy) != (x, y) and a["activity"][i] == 6
-                    and partner < count and (a["homeX"][partner], a["homeY"][partner]) == (gx, gy))
+            require((gx, gy) != (x, y))
+            require((allow_home and activity == 3)
+                    or (allow_direct and activity == 6 and partner < count
+                        and (a["homeX"][partner], a["homeY"][partner]) == (gx, gy)))
             active = True
         else:
             require((gx, gy) == (x, y))
         last = number(a["lastUpdate"][i], 0, now)
         deadline = number(a["nextDecision"][i], 0, LIMIT)
         rem = number(a["socialAcc"][i], -1, 1, single=True)
-        require(abs(rem) < 1 and check("activity", 0, 6) in (0, 6))
+        require(abs(rem) < 1)
         row = ("resident", i + 1, x, y, hx, hy, last, deadline, check("social", 0, 100),
-               rem, a["activity"][i])
-        rows.append((*row, gx, gy, moving) if allow_direct else row)
-    require(not allow_direct or active)
+               rem, activity)
+        rows.append((*row, gx, gy, moving) if travelling else row)
+    require(not travelling or active)
     return "".join("\t".join(map(str, row)) + "\n" for row in rows).encode("ascii"), count
 
 
@@ -123,9 +133,10 @@ PROJECTION_REFUSALS = (ValueError, KeyError, TypeError, RecursionError, struct.e
 
 def select_household_projection(source):
     """Select a supported shape from exact source bytes, without running Rust."""
-    for profile, allow_direct in ((PROFILE, False), (DIRECT_PROFILE, True)):
+    for profile, direct, home in ((PROFILE, False, False), (DIRECT_PROFILE, True, False),
+                                  (HOME_PROFILE, False, True)):
         try:
-            projection, residents = project(source, allow_direct=allow_direct)
+            projection, residents = project(source, allow_direct=direct, allow_home=home)
         except PROJECTION_REFUSALS:
             continue
         return profile, sha(projection), residents
@@ -138,10 +149,17 @@ def status(result, count):
     return result.stdout
 
 
+def requested_profile(args):
+    if args.allow_direct_home_return:
+        return HOME_PROFILE
+    return DIRECT_PROFILE if args.allow_direct_social_trip else PROFILE
+
+
 def prepare(args):
     source, _ = READER["captured_native_source"](args.source, None, None, None,
                                                   base_pin=args.source_sha256)
-    projection, resident_count = project(source, allow_direct=args.allow_direct_social_trip)
+    projection, resident_count = project(source, allow_direct=args.allow_direct_social_trip,
+                                         allow_home=args.allow_direct_home_return)
     with tempfile.TemporaryDirectory(prefix="simumonde-social-review-") as work, \
             NATIVE["verified_linux_runner"](args.native_bin, args.native_sha256) as run:
         candidate = Path(work) / "social.bin"
@@ -151,7 +169,7 @@ def prepare(args):
                 and READER["regular_input"](candidate, "bounded household", limit=65536)
                 == (body, identity))
     return wire({
-        "schema": DIRECT_PROFILE if args.allow_direct_social_trip else PROFILE,
+        "schema": requested_profile(args),
         "source_sha256": args.source_sha256, "native_sha256": args.native_sha256,
         "projection_sha256": sha(projection), "checkpoint_sha256": sha(body),
         "status_sha256": sha(first), "bytes": len(body), "residents": resident_count,
@@ -165,8 +183,11 @@ def main():
     parser.add_argument("--source-sha256", required=True)
     parser.add_argument("--native-bin", type=Path, required=True)
     parser.add_argument("--native-sha256", required=True)
-    parser.add_argument("--allow-direct-social-trip", action="store_true",
-                        help="select the narrow in-progress direct-to-partner-home profile")
+    trip_options = parser.add_mutually_exclusive_group()
+    trip_options.add_argument("--allow-direct-social-trip", action="store_true",
+                              help="select the narrow in-progress direct-to-partner-home profile")
+    trip_options.add_argument("--allow-direct-home-return", action="store_true",
+                              help="select the narrow in-progress direct return to the resident's own home")
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--expect-review-sha256")
     args = parser.parse_args()
@@ -186,7 +207,7 @@ def main():
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError, struct.error):
         print("Social cut refused; no confirmed publication.", file=sys.stderr)
         return 2
-    sys.stdout.buffer.write(wire({"schema": DIRECT_PROFILE if args.allow_direct_social_trip else PROFILE,
+    sys.stdout.buffer.write(wire({"schema": requested_profile(args),
                                   "review_sha256": sha(review),
                                   "checkpoint_sha256": sha(body), "published": True}))
     return 0

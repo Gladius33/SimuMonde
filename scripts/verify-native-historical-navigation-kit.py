@@ -332,6 +332,16 @@ def verify(native_bin, native_sha256, target, root):
     require(not early_target.exists() and details["published"] is False
             and details["source"]["closed_roads_and_admission_from_v2_reader"] is True,
             "installed v2 preview lost its exact source or created output")
+    # Neither a similarly named narrower profile nor approval from another
+    # source is authority for this composed handoff.
+    narrow = [arg if arg != "--early-v2-reader-road-admission-cut" else "--early-v2-reader-road-cut"
+              for arg in importer]
+    process([*narrow, "--preflight-exact-source"], success=False)
+    process([*importer, "--publish", early_target], success=False)
+    process([*importer, "--expect-source-plan-sha256", "0" * 64,
+             "--publish", early_target], success=False)
+    require(not early_target.exists() and early_source.read_bytes() == early_payload,
+            "refused installed v2 review unexpectedly published or changed the source")
     review = ["--expect-source-plan-sha256", digest(exact_plan)]
     installed_cut = process([*importer, *review, "--publish", early_target])
     require(installed_cut == status and early_target.read_bytes() == initial_native,
@@ -341,6 +351,21 @@ def verify(native_bin, native_sha256, target, root):
     require(readback["exact"] is True
             and (early_target.read_bytes(), early_target.stat().st_mtime_ns) == frozen,
             "installed exact v2 verification rewrote or did not match the checkpoint")
+    changed_early = work / "early-v2-other-source.json"
+    changed_early_payload = early_payload + b"\n"
+    changed_early.write_bytes(changed_early_payload)
+    swapped = [str(changed_early) if arg == early_source else
+               digest(changed_early_payload) if arg == digest(early_payload) else arg
+               for arg in importer]
+    different_plan = process([*swapped, "--preflight-exact-source"])
+    require(different_plan != exact_plan, "review did not bind the exact early-source bytes")
+    fresh_refused = work / "early-v2-mismatched-approval.bin"
+    process([*swapped, *review, "--publish", fresh_refused], success=False)
+    process([*swapped, *review, "--verify-existing", early_target], success=False)
+    require(not fresh_refused.exists()
+            and (early_target.read_bytes(), early_target.stat().st_mtime_ns) == frozen
+            and changed_early.read_bytes() == changed_early_payload,
+            "old approval altered an existing or fresh v2 checkpoint")
     process([binary, "advance", early_target, "historical-cut-kit-001", "100"])
     require(early_target.read_bytes() == advanced and early_source.read_bytes() == early_payload,
             "installed early cut restart diverged or modified the source")
@@ -353,7 +378,8 @@ def verify(native_bin, native_sha256, target, root):
                     "verified_restored_render_contract": True,
                     "verified_pinned_read_only_install": True,
                     "verified_installed_wait_withdrawal": True,
-                    "verified_installed_v2_road_admission": True}
+                    "verified_installed_v2_road_admission": True,
+                    "verified_installed_v2_exact_approval": True}
 
 
 def main():

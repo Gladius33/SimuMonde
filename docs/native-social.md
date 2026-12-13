@@ -394,6 +394,17 @@ supported household profiles. Neither result authorizes automatic import or
 claims coverage of the original World. The browser and general envelope
 inspection modes remain separate.
 
+Case 222's archived relation-column rules also apply to this bounded
+projection: an absent `householdTrust` column defaults to 60 per slot,
+and the inspector reports `household_bonds_defaulted: true`. An explicit
+column keeps the exact integral bond values, including integral JSON
+numbers such as `60.0`. Malformed or out-of-range values are refused,
+not defaulted. The third, unpaired resident retains no partner even
+though the last raw column slot exists. The archived and native readers
+agree on these relation values, with identical native checkpoint bytes
+for omitted versus explicit defaults. Full World round-trip parity is
+still outside this proof; historical case 222 remains partial.
+
 ### Prepare a standalone review kit for an offline Linux receiver
 
 Keep the standard standalone demonstration archive separate. For a household

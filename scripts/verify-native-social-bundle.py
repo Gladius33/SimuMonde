@@ -196,13 +196,14 @@ def verify(args, root):
                  "SIMUMONDE_SOCIAL_TOOLS_DIR": str(extracted / "review")},
             capture_output=True, text=True, timeout=90,
         )
-        require(suite.returncode == 0 and not suite.stdout and "Ran 7 tests in" in suite.stderr
+        require(suite.returncode == 0 and not suite.stdout and "Ran 8 tests in" in suite.stderr
                 and suite.stderr.endswith("\nOK\n") and "skipped" not in suite.stderr
                 and "test_pinned_social_triage_matches_native_review_and_writes_nothing" in suite.stderr
                 and "test_v3_direct_household_trip_keeps_exact_direction_across_restarts" in suite.stderr
-                and "test_verify_existing_household_after_publication_acknowledgement_was_lost" in suite.stderr,
-                "extracted household tools did not pass all seven pinned archive tests")
-        receipt.update(pinned_archive_tests=7, extracted_legacy_review=True,
+                and "test_verify_existing_household_after_publication_acknowledgement_was_lost" in suite.stderr
+                and "test_case_222_v3_native_household_column_matches_archived_preserve_default_and_refuse" in suite.stderr,
+                "extracted household tools did not pass all eight pinned archive tests")
+        receipt.update(pinned_archive_tests=8, extracted_legacy_review=True,
                        review_members_verified=len(expected), full_world_import=False)
     return receipt
 

@@ -50,11 +50,12 @@ def verify(args):
         candidate = Path(directory) / "expected-member"
         with candidate.open("xb") as file:
             file.write(raw_member)
+        base = report["schema"] == SOCIAL["BASE_HOME_PROFILE"]
         if selected_rate:
-            SOCIAL["verify_saved_rate"](run, candidate, report["playback_rate_f64_be"])
+            SOCIAL["verify_saved_rate"](run, candidate, report["playback_rate_f64_be"], base=base)
         if selected_pause:
-            SOCIAL["verify_saved_pause"](run, candidate, report["saved_paused"])
-        read_command = "base-status" if report["schema"] == SOCIAL["BASE_HOME_PROFILE"] else "status"
+            SOCIAL["verify_saved_pause"](run, candidate, report["saved_paused"], base=base)
+        read_command = "base-status" if base else "status"
         status = SOCIAL["status"](run(read_command, candidate), report["residents"])
         require(hmac.compare_digest(sha(status), report["status_sha256"]))
         require(candidate.read_bytes() == raw_member)

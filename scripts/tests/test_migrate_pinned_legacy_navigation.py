@@ -1709,6 +1709,86 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual((historical.read_bytes(), historical.stat().st_mtime_ns), frozen)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_187_movement_drops_only_the_incidental_wait_after_reopen(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            original = invoke(NODE, "--test", "--test-reporter=tap", "--test-name-pattern",
+                "^incidental requests are cancelled after moving away but destination requests survive$",
+                "tests/occupancy.test.mjs", cwd=ref)
+            self.assertEqual((original.returncode, original.stderr), (0, b""))
+            self.assertIn(b"# pass 1\n", original.stdout)
+            self.assertIn(b"# fail 0\n", original.stdout)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World,PLACES} from './src/core.mjs';
+                const world=new World(3),m=PLACES.find(v=>v.id==='market'),c=PLACES.find(v=>v.id==='clinic');
+                const lane=m.y+30,start=m.x+m.w+25;
+                world.speed=8;world.playerX=start;world.playerY=lane;
+                world.jobs.fill(0);world.employer.fill(0);world.activity.fill(0);
+                world.health.fill(100);world.energy.fill(100);world.hunger.fill(0);
+                world.x.set([start,start,m.x+20]);world.y.set([lane,lane+60,lane+30]);
+                world.goalX.set([c.x+20,start,m.x+20]);world.goalY.set(world.y);
+                world.lastUpdate.fill(world.time);world.nextDecision.fill(world.time+1000);
+                world.routeCount.fill(0);world.routeCursor.fill(0);world.routeNodes.fill(0);
+                world.state.set([1,0,0]);world.setBuildingCapacity('market',1);
+                const t=world.time,source=world.serialize();
+                source.admissionWaiting=[['market',[[0,t-12,t-5],[1,t-6]]],['clinic',[[0,t-9,t-2]]]];
+                let w=World.deserialize(source);
+                await writeFile('case187.json',JSON.stringify(w.serialize()),{flag:'wx'});
+                const observe=w=>[w.tickCount,w.time,w.x[0],w.y[0],w.serialize().admissionWaiting];
+                const trace=[observe(w)];
+                for(let i=0;i<4;i++){
+                    w.step(.1);trace.push(observe(w));
+                    w=World.deserialize(JSON.parse(JSON.stringify(w.serialize())));
+                }
+                const market=row=>row[4].find(v=>v[0]==='market')[1].map(q=>q[0]);
+                assert.deepEqual(trace.map(market),[[0,1],[0,1],[1],[1],[1]]);
+                assert.ok(trace[1][2]<=m.x+m.w+40 && trace[2][2]>m.x+m.w+40);
+                assert.ok(trace.every(row=>row[4].find(v=>v[0]==='clinic')[1][0][0]===0));
+                console.log(JSON.stringify(trace));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            historical, native = ref / "case187.json", folder / "case187.bin"
+            frozen = historical.read_bytes(), historical.stat().st_mtime_ns
+            installed = self.published(historical, native)
+            self.assertEqual((installed.returncode, installed.stderr), (0, b""))
+            initial = native.read_bytes()
+
+            def command(*args):
+                result = invoke(self.binary(), *args)
+                self.assertEqual((result.returncode, result.stderr), (0, b""), args)
+                return result.stdout
+
+            for tick, time, x, y, queues in json.loads(made.stdout):
+                if tick:
+                    command("advance", native, f"case187-motion-{tick}", "100")
+                saved = native.read_bytes(), native.stat().st_mtime_ns
+                status = command("status", native).decode().splitlines()
+                active = next(line.split("\t") for line in status if line.startswith("resident\t1\t"))
+                self.assertEqual([struct.pack(">f", float(v)) for v in active[2:4]],
+                                 [struct.pack(">f", v) for v in (x, y)])
+                expected = {(place, slot + 1): {"first": first, "last": tail[0] if tail else first}
+                            for place, rows in queues for slot, first, *tail in rows}
+                for place, resident in (("market", 1), ("market", 2), ("clinic", 1), ("clinic", 2)):
+                    observed = json.loads(command("admission-wait-status", "base", native, place, str(resident)))
+                    self.assertEqual(observed, {
+                        "scope": "historical-navigation-wait-status-v1", "place": place,
+                        "resident": resident, "world_tick": tick, "time": time,
+                        "request": expected.get((place, resident)),
+                    })
+                for layout, place, resident in (("east", "market", "1"), ("base", "unknown", "1"),
+                                                ("base", "market", "0"), ("base", "market", "4")):
+                    rejected = invoke(self.binary(), "admission-wait-status", layout, native, place, resident)
+                    self.assertEqual((rejected.returncode, rejected.stdout), (1, b""))
+                self.assertEqual((native.read_bytes(), native.stat().st_mtime_ns), saved)
+            self.assertNotEqual(native.read_bytes(), initial)
+            self.assertEqual((historical.read_bytes(), historical.stat().st_mtime_ns), frozen)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_case_174_bad_admission_queue_refuses_publication_atomically(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

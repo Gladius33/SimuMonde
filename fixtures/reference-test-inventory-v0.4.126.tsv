@@ -185,7 +185,7 @@ id	status	evidence	title
 184	verified	crates/simumonde-agents/tests/reference_fifo_lifecycle.rs#historical_fifo_prunes_consecutive_expirations_and_discards_closed_queues	linked admission FIFO prunes consecutive expired nodes and restores head
 185	verified	crates/simumonde-agents/tests/reference_admission_priority.rs#historical_admission_detects_a_later_saturated_building	sparse admission fast path still blocks a later saturated building
 186	verified	crates/simumonde-agents/tests/reference_queue_diagnostics.rs#historical_alternating_expirations_and_empty_diagnostics	direct queue traversal handles alternating expired nodes and empty diagnostics
-187	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incidental requests are cancelled after moving away but destination requests survive
+187	verified	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues;scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_case_187_movement_drops_only_the_incidental_wait_after_reopen	incidental requests are cancelled after moving away but destination requests survive
 188	partial	crates/simumonde-agents/tests/reference_occupancy.rs#historical_multi_building_trace	reverse admission index tracks multiple queues, renewal, expiry and closure
 189	verified	crates/simumonde-agents/tests/reference_queue_diagnostics.rs#historical_failed_restore_preserves_reverse_memberships_until_cancelled	reverse index survives rejected restore and cancels all memberships
 190	partial	crates/simumonde-agents/tests/reference_queue_membership.rs#closing_other_queues_keeps_place_zero_and_allows_later_reentry	reverse index promotes and demotes singleton including index zero

@@ -541,3 +541,22 @@ test verifies positions as exact binary32 values, effective goals,
 decision deadlines, RNG state, bond and activity, and compares continuous
 with split native checkpoint bytes. It neither manufactures a new route
 at import nor qualifies the full historical World or any clinical model.
+
+### Reopen an in-progress own-home route with its abstract rest state
+
+The separate review option `--allow-routed-home-rest-energy` restores a
+night return through the original open-road waypoints, with the exact cursor,
+decision deadline, and abstract rest-energy integer and fractional carry.
+It accepts only journeys to the same resident's saved home. Direct
+own-home and routed partner-home options do not accept this profile.
+The pinned source and native binary, explicit review digest, no-clobber
+publication, and independent read-back still apply.
+
+Two captures from the known-hash v0.4.126 World compare real night
+decisions and movement, including a save after a waypoint was passed.
+Fresh native processes match the archived position and goal at binary32
+precision, exact abstract rest state, clock, and deadline. Split and
+uninterrupted advancement produce identical native checkpoint bytes.
+An unrelated destination is refused without replacing an existing
+checkpoint. This is a household projection, not a whole-world import,
+a closed-road recovery, or a medical model.

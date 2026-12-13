@@ -1953,6 +1953,83 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), frozen)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_180_invalid_renewal_chronology_leaves_checkpoint_intact(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            original = invoke(NODE, "--test", "--test-reporter=tap", "--test-name-pattern",
+                "^renewed admission timestamps round trip and invalid chronology is rejected atomically$",
+                "tests/occupancy.test.mjs", cwd=ref)
+            self.assertEqual((original.returncode, original.stderr), (0, b""))
+            self.assertIn(b"# pass 1\n", original.stdout)
+            self.assertIn(b"# skipped 0\n", original.stdout)
+            captured = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world=new World(2), t=world.time;
+                const waits=[['market',[[1,t-8,t-2],[0,t-7]]]];
+                const first=world.serialize();
+                const control=World.deserialize({...first,admissionWaiting:waits});
+                const accepted=control.serialize();
+                assert.deepEqual(accepted.admissionWaiting,waits);
+                await writeFile('renewal-good.json',JSON.stringify(accepted),{flag:'wx'});
+                for(const [i,last] of [t-9,t+1,NaN].entries()){
+                    const bad=[['market',[[1,t-8,last]]]];
+                    assert.throws(()=>control._occupancy.restoreWaiting(bad,2,t),/File admission/);
+                    assert.deepEqual(control.serialize(),accepted);
+                    const encoded=JSON.stringify({...accepted,admissionWaiting:bad});
+                    assert.throws(()=>World.deserialize(JSON.parse(encoded)),/File admission/);
+                    await writeFile('renewal-bad-'+i+'.json',encoded,{flag:'wx'});
+                }
+                process.stdout.write(JSON.stringify({time:t,waits}));
+            """, cwd=ref)
+            self.assertEqual((captured.returncode, captured.stderr), (0, b""), captured.stderr.decode())
+            expected = json.loads(captured.stdout)
+            existing, unused = folder / "existing.bin", folder / "unused.bin"
+            accepted = self.published(ref / "renewal-good.json", existing)
+            self.assertEqual((accepted.returncode, accepted.stderr), (0, b""), accepted.stderr.decode())
+            before = existing.read_bytes(), existing.stat().st_mtime_ns
+            original_status = invoke(self.binary(), "status", existing)
+            self.assertEqual((original_status.returncode, original_status.stderr), (0, b""))
+            rows = [row.split("\t")[1:] for row in original_status.stdout.decode().splitlines()
+                    if row.startswith("wait\t")]
+            self.assertEqual([(place, int(slot), float(first), float(last))
+                              for place, slot, first, last in rows],
+                             [(place, slot, first, last[0] if last else first)
+                              for place, queue in expected["waits"] for slot, first, *last in queue])
+            projection = project(ref / "renewal-good.json")
+            self.assertEqual((projection.returncode, projection.stderr), (0, b""))
+            rows = projection.stdout.splitlines(keepends=True)
+            index = next(i for i, row in enumerate(rows) if row.startswith(b"wait\tmarket\t1\t"))
+            ready = invoke(self.binary(), "preflight", input=projection.stdout)
+            self.assertEqual((ready.returncode, ready.stderr), (0, b""))
+            self.assertEqual(json.loads(ready.stdout)["waiting_requests"], 2)
+            for i, invalid in enumerate((str(expected["time"] - 9), str(expected["time"] + 1), "NaN")):
+                direct = rows.copy()
+                direct[index] = rows[index].rsplit(b"\t", 1)[0] + b"\t" + invalid.encode() + b"\n"
+                for arguments in (("preflight",), ("seed", existing), ("seed", unused)):
+                    refused = invoke(self.binary(), *arguments, input=b"".join(direct))
+                    self.assertNotEqual(refused.returncode, 0)
+                    self.assertEqual(refused.stdout, b"")
+                    self.assertEqual((existing.read_bytes(), existing.stat().st_mtime_ns), before)
+                    self.assertFalse(unused.exists())
+                source = ref / f"renewal-bad-{i}.json"
+                initial = source.read_bytes(), source.stat().st_mtime_ns
+                for target in (existing, unused):
+                    rejected = self.published(source, target)
+                    self.assertNotEqual(rejected.returncode, 0)
+                    self.assertEqual(rejected.stdout, b"")
+                    self.assertEqual((existing.read_bytes(), existing.stat().st_mtime_ns), before)
+                    self.assertFalse(unused.exists())
+                    self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), initial)
+                again = invoke(self.binary(), "status", existing)
+                self.assertEqual((again.returncode, again.stderr, again.stdout),
+                                 (0, b"", original_status.stdout))
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_case_174_bad_admission_queue_refuses_publication_atomically(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

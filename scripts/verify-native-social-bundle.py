@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import struct
 import sys
@@ -15,6 +16,26 @@ import tarfile
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+ARCHIVED_TESTS = frozenset((
+    'test_archived_closed_road_home_detour_reopens_with_exact_rest_energy',
+    'test_archived_home_admission_renews_and_reopens_with_exact_rest',
+    'test_archived_nightfall_returns_to_own_home_across_reopened_native_checkpoints',
+    'test_archived_routed_night_return_keeps_waypoints_and_rest_state',
+    'test_both_households_resume_their_own_archived_journeys_from_one_checkpoint',
+    'test_case_222_v3_native_household_column_matches_archived_preserve_default_and_refuse',
+    'test_case_224_actual_elapsed_contact_and_departure_agree_after_native_reopen',
+    'test_exact_v3_household_contact_and_separation_reopen_and_continue',
+    'test_native_rest_energy_matches_saved_float_bits_and_the_strict_90_boundary',
+    'test_persisted_playback_replays_three_archived_rates_after_new_processes',
+    'test_pinned_paused_archived_visit_remains_frozen_until_an_explicit_native_resume',
+    'test_pinned_social_triage_matches_native_review_and_writes_nothing',
+    'test_routed_household_cuts_keep_positions_and_decisions_after_waypoint_restart',
+    'test_v3_direct_household_trip_keeps_exact_direction_across_restarts',
+    'test_v3_direct_trip_refuses_an_unbound_goal_a_block_or_a_waypoint',
+    'test_v3_social_native_reader_refuses_malformed_projection_before_output',
+    'test_v3_social_review_refuses_unselected_activity_shapes_and_changed_pins',
+    'test_verify_existing_household_after_publication_acknowledgement_was_lost',
+))
 
 
 def require(condition, reason):
@@ -194,23 +215,17 @@ def verify(args, root):
             env={**os.environ, "SIMUMONDE_REFERENCE_ZIP": str(args.reference_zip.resolve()),
                  "SIMUMONDE_SOCIAL_BIN": str(cli),
                  "SIMUMONDE_SOCIAL_TOOLS_DIR": str(extracted / "review")},
-            capture_output=True, text=True, timeout=90,
+            capture_output=True, text=True, timeout=180,
         )
-        require(suite.returncode == 0 and not suite.stdout and "Ran 14 tests in" in suite.stderr
-                and suite.stderr.endswith("\nOK\n") and "skipped" not in suite.stderr
-                and "test_pinned_social_triage_matches_native_review_and_writes_nothing" in suite.stderr
-                and "test_v3_direct_household_trip_keeps_exact_direction_across_restarts" in suite.stderr
-                and "test_verify_existing_household_after_publication_acknowledgement_was_lost" in suite.stderr
-                and "test_case_222_v3_native_household_column_matches_archived_preserve_default_and_refuse" in suite.stderr
-                and "test_case_224_actual_elapsed_contact_and_departure_agree_after_native_reopen" in suite.stderr
-                and "test_archived_nightfall_returns_to_own_home_across_reopened_native_checkpoints" in suite.stderr
-                and "test_native_rest_energy_matches_saved_float_bits_and_the_strict_90_boundary" in suite.stderr
-                and "test_both_households_resume_their_own_archived_journeys_from_one_checkpoint" in suite.stderr
-                and "test_persisted_playback_replays_three_archived_rates_after_new_processes" in suite.stderr
-                and "test_pinned_paused_archived_visit_remains_frozen_until_an_explicit_native_resume" in suite.stderr,
-                "extracted household tools did not pass all fourteen pinned archive tests")
-        receipt.update(pinned_archive_tests=14, extracted_legacy_review=True,
-                       review_members_verified=len(expected), full_world_import=False)
+        passed = re.findall(r"^(test_[a-z0-9_]+) \(.*ExactSocialCut\.[^)]*\) \.\.\. ok$", suite.stderr, re.M)
+        tally = re.findall(r"^Ran (\d+) tests in [0-9.]+s$", suite.stderr, re.M)
+        require(suite.returncode == 0 and not suite.stdout and suite.stderr.endswith("\nOK\n")
+                and len(passed) == len(ARCHIVED_TESTS) and set(passed) == ARCHIVED_TESTS
+                and tally == [str(len(ARCHIVED_TESTS))],
+                "extracted household tools did not pass the exact pinned archive suite")
+        receipt.update(pinned_archive_tests=len(ARCHIVED_TESTS), extracted_legacy_review=True,
+                       review_members_verified=len(expected), full_world_import=False,
+                       verified_closed_road_home=True, verified_base_home_admission=True)
     return receipt
 
 

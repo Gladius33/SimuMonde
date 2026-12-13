@@ -265,6 +265,19 @@ impl Occupancy {
         }
     }
 
+    /// Withdraw one observed queue entry without affecting any other venue.
+    pub(crate) fn withdraw_exact(&mut self, place: usize, id: u32, first: f64) -> bool {
+        if self
+            .queue(place)
+            .and_then(|queue| queue.exact_request(id))
+            .is_none_or(|request| request.first.to_bits() != first.to_bits())
+        {
+            return false;
+        }
+        self.remove(place, id);
+        true
+    }
+
     pub fn cancel(&mut self, id: u32) {
         while let Some(place) = self.by_agent.get(&id).and_then(|s| s.first().copied()) {
             self.remove(place, id);

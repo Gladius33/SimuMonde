@@ -11,6 +11,7 @@ mod observer_command;
 mod road_command;
 mod route_preview;
 mod timing;
+mod wait_withdrawal;
 use crate::admission::WaitingStats;
 use crate::mobility::{
     MobilityWorld, NavigationCheckpoint, NavigationFileError, ScheduleError, Weather,
@@ -47,6 +48,7 @@ use std::path::Path;
 use std::time::Instant;
 pub use timing::NavigationTiming;
 use timing::TimingWindow;
+pub use wait_withdrawal::WaitWithdrawal;
 
 const MAGIC: &[u8; 8] = b"SMNSES01";
 const SPEED_STATE_MAGIC: &[u8; 8] = b"SMNSES02";
@@ -238,6 +240,7 @@ pub enum NavigationSessionError {
     RoadEditTickChanged,
     ObserverTickChanged,
     CapacityPairTickChanged,
+    WaitWithdrawalChanged,
 }
 
 pub type AdvanceError = CommandError<NavigationSessionError, CheckpointError>;

@@ -166,6 +166,26 @@ for (const [label, source, rate] of [
   writeFileSync(label+'.json',raw,{flag:'wx'});
   writeFileSync(label+'.expected.json',JSON.stringify(states),{flag:'wx'});
 }
+for (const [label, source] of [
+  ['paused-default','direct-east'], ['paused-fraction','rate-fraction']]) {
+  const w=World.deserialize(JSON.parse(readFileSync(source+'.json','utf8')));
+  w.paused=true;
+  const raw=JSON.stringify(w.serialize()), restored=World.deserialize(JSON.parse(raw));
+  assert.equal(restored.paused,true);
+  for(let i=0;i<3;i++) restored.step(0.5);
+  assert.equal(JSON.stringify(restored.serialize()),raw);
+  restored.paused=false;
+  const observe=run=>[0,1].map(i=>[run.time,run.tickCount,run.x[i],run.y[i],
+    run.goalX[i],run.goalY[i],run.householdBond(i),run.activity[i],run.nextDecision[i]]);
+  const states=[observe(restored)];
+  for(let i=0;i<3;i++){
+    restored.step(0.5);
+    assert.equal(restored.time-states[i][0][0],6*restored.speed);
+    states.push(observe(restored));
+  }
+  writeFileSync(label+'.json',raw,{flag:'wx'});
+  writeFileSync(label+'.expected.json',JSON.stringify(states),{flag:'wx'});
+}
 const household = new World(3);
 household.speed=8; household.playerX=100; household.playerY=100;
 household.jobs.fill(0); household.employer.fill(0); household.health.fill(100);
@@ -784,6 +804,83 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     self.assertFalse(rejected.exists())
                 self.assertEqual(source_bin.read_bytes(), frozen)
                 self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
+
+    def test_pinned_paused_archived_visit_remains_frozen_until_an_explicit_native_resume(self):
+        flag = "--preserve-saved-pause"
+        for label, rate in (("paused-default", 8), ("paused-fraction", 2.75)):
+            with self.subTest(label=label):
+                source = self.work / (label + ".json")
+                original = source.read_bytes(), source.stat().st_mtime_ns
+                baseline = json.loads((self.work / (label + ".expected.json")).read_bytes())
+                profile = ("--allow-direct-social-trip",)
+                if rate != 8:
+                    profile += ("--preserve-saved-playback-rate",)
+                result = self.request(source, *profile)
+                self.assertEqual((result.returncode, result.stdout), (2, b""))
+                route = json.loads(self.checked(call(sys.executable, "-B",
+                    TOOLS / "inspect-neutral-legacy-source.py", source, "--social-source-sha256", sha(original[0]))))
+                self.assertTrue(route["requires_saved_pause_opt_in"])
+                self.assertEqual(route.get("requires_saved_playback_opt_in", False), rate != 8)
+                review = self.checked(self.request(source, flag, *profile))
+                receipt = json.loads(review)
+                self.assertIs(receipt["saved_paused"], True)
+                self.assertEqual(receipt["projection_sha256"], route["projection_sha256"])
+                review_path = self.work / (label + ".review")
+                review_path.write_bytes(review)
+                committed = self.work / (label + ".bin")
+                self.checked(self.request(source, flag, *profile, "--publish", committed,
+                                          "--expect-review-sha256", sha(review)))
+                frozen = committed.read_bytes(), committed.stat().st_mtime_ns
+                verify = (sys.executable, "-B", TOOLS / "verify-pinned-social-review.py",
+                          committed, "--review", review_path, "--native-bin", self.binary,
+                          "--native-sha256", self.native_sha)
+                self.checked(call(*verify, "--review-sha256", sha(review)))
+                false_review = runpy.run_path(str(SCRIPT))["wire"](dict(receipt, saved_paused=False))
+                review_path.write_bytes(false_review)
+                negative = call(*verify, "--review-sha256", sha(false_review))
+                self.assertEqual((negative.returncode, negative.stdout), (2, b""))
+                self.assertEqual(self.checked(call(self.binary, "pause-state", committed)), b"paused\t1\n")
+                absent = self.work / (label + ".refused-fork")
+                for cmd in (("advance", committed, 1), ("advance-at-rate", committed, 1, 8),
+                            ("fork-advance", committed, absent, 1, rate),
+                            ("request-visit", committed, 1), ("set-paused", committed, "toggle")):
+                    rejected = call(self.binary, *cmd)
+                    self.assertEqual((rejected.returncode, rejected.stdout), (1, b""), cmd)
+                self.assertFalse(absent.exists())
+                frozen_status = self.checked(call(self.binary, "status", committed))
+                self.assertEqual(self.checked(call(self.binary, "set-paused", committed, "pause")), frozen_status)
+                self.assertEqual((committed.read_bytes(), committed.stat().st_mtime_ns), frozen)
+                active = self.work / (label + ".active")
+                self.checked(call(self.binary, "backup", committed, active))
+                self.assertEqual(self.checked(call(self.binary, "set-paused", active, "resume")), frozen_status)
+                self.assertEqual(self.checked(call(self.binary, "pause-state", active)), b"paused\t0\n")
+                stopped = active.read_bytes(), active.stat().st_mtime_ns
+                self.checked(call(self.binary, "set-paused", active, "resume"))
+                self.assertEqual((active.read_bytes(), active.stat().st_mtime_ns), stopped)
+                self.checked(call(self.binary, "set-paused", active, "pause"))
+                self.assertEqual(active.read_bytes(), frozen[0])
+                self.checked(call(self.binary, "set-paused", active, "resume"))
+                for i, original_rows in enumerate(baseline):
+                    status = self.checked(call(self.binary, "status", active)).decode()
+                    fields = ("time", "tick", "x", "y", "goal_x", "goal_y", "bond", "activity", "deadline")
+                    actual = [[float(x[f]) for f in fields]
+                              for x in csv.DictReader(io.StringIO(status), delimiter="\t")]
+                    def wire_rows(rows):
+                        return [row[:2] + [struct.pack(">f", v) for v in row[2:6]] + row[6:] for row in rows]
+                    self.assertEqual(wire_rows(actual), wire_rows(original_rows))
+                    if i < len(baseline) - 1:
+                        self.checked(call(self.binary, "advance", active, 1))
+                single = self.work / (label + ".continuous")
+                self.checked(call(self.binary, "backup", committed, single))
+                self.checked(call(self.binary, "set-paused", single, "resume"))
+                self.checked(call(self.binary, "advance", single, len(baseline) - 1))
+                self.assertEqual(active.read_bytes(), single.read_bytes())
+                with_receipts = self.work / (label + ".receipts")
+                with_receipts.write_text(json.dumps(dict(json.loads(original[0]), commandReceipts=[{}])))
+                refused = self.request(with_receipts, flag, *profile)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
+                self.assertEqual((committed.read_bytes(), committed.stat().st_mtime_ns), frozen)
 
     def test_v3_direct_trip_refuses_an_unbound_goal_a_block_or_a_waypoint(self):
         original = self.work / "direct-east.json"

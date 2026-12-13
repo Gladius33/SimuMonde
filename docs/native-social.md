@@ -503,5 +503,23 @@ bounded historical clock by 6 times the rate in simulated seconds.
 The archived default 1×, fractional 2.75×, and minimum 0.25× cases are checked
 against the actual v0.4.126 serializer and stepping code. The optional rest
 meter is preserved alongside the setting when selected. The projection still
-refuses paused saves, unknown routes, and historical domain or service state
+refuses unknown routes and historical domain or service state
 outside its scope; it is not a full World migration.
+
+### Restore a paused source without resuming it
+
+The independent household owner can now take a paused bare v3 cut when the
+pinned source inspector asks for `--preserve-saved-pause`. Pass that option
+together with any travel or saved-rate flags, both when reviewing and when
+publishing. The typed navigation section retains the flag; the reviewer
+reopens the native checkpoint and checks it. No historical command receipt
+is replayed or dropped: nonempty receipt history is still refused.
+
+Use `simumonde-social pause-state FILE` to see the flag and
+`simumonde-social set-paused FILE resume` to explicitly resume the native
+file. This command does not move residents, change the speed, or advance
+time. `set-paused FILE pause` freezes it again. Repeating either choice is
+a no-op. While paused, advance and fork-advance fail without a write, and a
+new visit cannot be started. Use a typed backup first to retain the exact
+reviewed input. Two archived in-flight cases, at 8× and 2.75×, verify an
+unchanged frozen cut and exact native continuation after explicit resume.

@@ -34,15 +34,16 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     let input = std::str::from_utf8(&raw).map_err(|_| INVALID)?;
     let mut lines = input.lines();
     let first = lines.next().ok_or(INVALID)?;
-    let (first_schema, saved_rate) = if let Some(raw) = first.strip_prefix("SM-SOCIAL-PLAYBACK-V1\t") {
-        let rate = exact_range(raw, 0.25, 8.0)?;
-        if rate == 8.0 {
-            return Err(INVALID.into());
-        }
-        (lines.next().ok_or(INVALID)?, Some(rate))
-    } else {
-        (first, None)
-    };
+    let (first_schema, saved_rate) =
+        if let Some(raw) = first.strip_prefix("SM-SOCIAL-PLAYBACK-V1\t") {
+            let rate = exact_range(raw, 0.25, 8.0)?;
+            if rate == 8.0 {
+                return Err(INVALID.into());
+            }
+            (lines.next().ok_or(INVALID)?, Some(rate))
+        } else {
+            (first, None)
+        };
     let (schema, paused) = if first_schema == "SM-SOCIAL-PAUSED-V1" {
         (lines.next().ok_or(INVALID)?, true)
     } else {

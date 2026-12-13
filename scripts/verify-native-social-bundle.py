@@ -196,7 +196,7 @@ def verify(args, root):
                  "SIMUMONDE_SOCIAL_TOOLS_DIR": str(extracted / "review")},
             capture_output=True, text=True, timeout=90,
         )
-        require(suite.returncode == 0 and not suite.stdout and "Ran 13 tests in" in suite.stderr
+        require(suite.returncode == 0 and not suite.stdout and "Ran 14 tests in" in suite.stderr
                 and suite.stderr.endswith("\nOK\n") and "skipped" not in suite.stderr
                 and "test_pinned_social_triage_matches_native_review_and_writes_nothing" in suite.stderr
                 and "test_v3_direct_household_trip_keeps_exact_direction_across_restarts" in suite.stderr
@@ -206,9 +206,10 @@ def verify(args, root):
                 and "test_archived_nightfall_returns_to_own_home_across_reopened_native_checkpoints" in suite.stderr
                 and "test_native_rest_energy_matches_saved_float_bits_and_the_strict_90_boundary" in suite.stderr
                 and "test_both_households_resume_their_own_archived_journeys_from_one_checkpoint" in suite.stderr
-                and "test_persisted_playback_replays_three_archived_rates_after_new_processes" in suite.stderr,
-                "extracted household tools did not pass all thirteen pinned archive tests")
-        receipt.update(pinned_archive_tests=13, extracted_legacy_review=True,
+                and "test_persisted_playback_replays_three_archived_rates_after_new_processes" in suite.stderr
+                and "test_pinned_paused_archived_visit_remains_frozen_until_an_explicit_native_resume" in suite.stderr,
+                "extracted household tools did not pass all fourteen pinned archive tests")
+        receipt.update(pinned_archive_tests=14, extracted_legacy_review=True,
                        review_members_verified=len(expected), full_world_import=False)
     return receipt
 

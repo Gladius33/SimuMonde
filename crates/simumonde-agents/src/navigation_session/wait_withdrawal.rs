@@ -108,7 +108,54 @@ pub enum WaitWithdrawalReceipt {
     UnknownOrEvicted,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HistoricalWaitObservation {
+    pub tick: u64,
+    pub time: f64,
+    pub request: Option<(f64, f64)>,
+}
+
 impl NavigationSession {
+    /// Read one exact resident's request (first arrival and last contact)
+    /// from a published historical navigation cut, without opening a writer.
+    /// No request is inferred from proximity or a prior command receipt.
+    pub fn historical_wait_observation(
+        path: &std::path::Path,
+        layout: super::HistoricalLayout,
+        place: u16,
+        resident: u32,
+    ) -> Result<HistoricalWaitObservation, AdvanceError> {
+        let (_, candidate) = simumonde_core::command_checkpoint::read_published_v2(path)
+            .map_err(CommandError::Persist)?;
+        let setup =
+            super::historical_candidate_setup(&candidate, layout).map_err(CommandError::Apply)?;
+        if usize::from(place) >= setup.places.len()
+            || !(1..=u32::from(setup.population)).contains(&resident)
+        {
+            return Err(CommandError::Apply(NavigationSessionError::InvalidSetup));
+        }
+        let (world, _, _) = decode(&setup, &candidate.state).map_err(CommandError::Apply)?;
+        let mobility = world.mobility();
+        let slot = mobility
+            .population()
+            .agent_ids()
+            .iter()
+            .position(|id| *id == resident)
+            .and_then(|slot| u32::try_from(slot).ok())
+            .ok_or(CommandError::Apply(NavigationSessionError::InvalidSetup))?;
+        let queue = mobility
+            .occupancy()
+            .queue(usize::from(place))
+            .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))?;
+        Ok(HistoricalWaitObservation {
+            tick: world.tick(),
+            time: world.time(),
+            request: queue
+                .exact_request(slot)
+                .map(|request| (request.first, request.last)),
+        })
+    }
+
     /// Recover an exact retained withdrawal receipt without applying it again.
     pub fn check_historical_wait_withdrawal(
         path: &std::path::Path,

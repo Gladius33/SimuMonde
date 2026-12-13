@@ -118,3 +118,22 @@ that path rather than silently ignoring its sidecar. A pending
 compaction with a missing chain is not treated as this completed case.
 This evidence covers the physical queue only, not a reconstruction of
 the historical World's service, decision or economic state.
+
+## Archive cases 179 and 180: renewed waits
+
+The pinned archived runner produces the head's renewal before capture. The
+native cut preserves the original and last-contact times and FIFO. On matching
+100 ms steps at the stored 5× rate, the unrenewed waiter expires first, the
+renewed head is still present exactly 3,600 simulated seconds after last
+contact, and the next step removes it. The comparisons reopen after each step.
+The original queue-level test also verifies renewal; the native capture test
+does not generate the renewal during movement. Case 179 remains partial.
+
+Case 180 includes an actual archived round trip with distinct first and last
+contact. Reversed, future and non-finite times are refused by the archived
+queue without changing it. The equivalent JSON intake and direct native
+projection are both checked: neither may replace the existing checkpoint or
+publish a new one, and reads still return the exact original FIFO. The JSON
+case represents the non-finite JS value as null, while the direct native
+projection passes NaN separately. This verifies case 180, not world parity or
+a new V1 criterion.

@@ -1894,6 +1894,19 @@ class NativeNavigationHandoff(unittest.TestCase):
                 import {World,PLACES} from './src/core.mjs';
                 import {Occupancy} from './src/occupancy.mjs';
                 import {SpatialGrid} from './src/spatial.mjs';
+                const isolated=new Occupancy([{id:'a',x:10,y:10,w:10,h:10,maxOccupants:1}]);
+                isolated.moved(0,0,15,15);
+                const fixture=[];
+                const serial=()=>isolated.exportWaiting().flatMap(([,queue]) =>
+                    queue.map(([id,first,last=first])=>[id,first,last].join(':'))).join(',')||'-';
+                for(const [id,now] of [[3,1],[2,2],[3,3500]]){
+                    assert.equal(isolated.admit(id,0,15,15,15,now),false);
+                    fixture.push(['request',id,now,0,serial()]);
+                }
+                for(const now of [3603,7100,7101]){
+                    isolated.prune(now,3600);
+                    fixture.push(['prune',0,now,3600,serial()]);
+                }
                 let w=new World(3);
                 const p=PLACES.find(v=>v.id==='market');
                 const inside=[p.x+1,p.y+1], outside=[p.x-1,p.y+1];
@@ -1922,9 +1935,13 @@ class NativeNavigationHandoff(unittest.TestCase):
                     [1,t+6,[['market',[[2,first,renewed]]]]],
                     [2,t+12,[]],
                 ]);
-                console.log(JSON.stringify(trace));
+                console.log(JSON.stringify({fixture,trace}));
             """, cwd=ref)
             self.assertEqual((made.returncode, made.stderr), (0, b""), made.stderr.decode())
+            observed = json.loads(made.stdout)
+            fixture_rows = (SCRIPTS.parent / "fixtures" / "admission-fifo-v0.4.126.tsv").read_text(
+                encoding="ascii").splitlines()[-6:]
+            self.assertEqual(["\t".join(map(str, row)) for row in observed["fixture"]], fixture_rows)
             source, native = ref / "case179.json", folder / "case179.bin"
             frozen = source.read_bytes(), source.stat().st_mtime_ns
             placed = self.published(source, native)
@@ -1935,7 +1952,7 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stderr), (0, b""), result.stderr.decode())
                 return result.stdout.decode()
 
-            for tick, time, queues in json.loads(made.stdout):
+            for tick, time, queues in observed["trace"]:
                 if tick:
                     command("advance", native, f"case179-renewed-wait-step-{tick}", "100")
                 saved = native.read_bytes(), native.stat().st_mtime_ns

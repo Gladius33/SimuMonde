@@ -52,6 +52,16 @@ Do not place the reference ZIP in Git.
 
 ## File and protocol decisions
 
+The [format decisions](legacy-format-decisions.tsv) match each of the 18
+independently observed [format profiles](legacy-format-shapes.tsv) exactly
+once. These profiles are observations, not 18 distinct file formats. Five
+are conditional candidates for a named Rust receiving boundary; seven are
+evidence only in verified lineage; three are archived observations only; and
+three are shape observations, not receiving formats. The verifier rejects a
+missing, extra, duplicate or structurally contradictory decision. It does
+not verify the behavior stated by a decision or approve a V1 scope change.
+Browser storage, HTTP and coordination-file decisions remain separate below.
+
 | Historical surface | Migration disposition |
 |---|---|
 | Standalone `World.serialize()` JSON v3 | Explicit bounded projections only. Use the [compatibility check](legacy-v3-compatibility.md) against the receiving layout. Treat other state as unmigrated. Neither re-export nor historical file equivalence is promised. |

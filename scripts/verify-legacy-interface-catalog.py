@@ -20,6 +20,13 @@ PREFIX = "SimuMonde-v0.4.126/"
 CATALOG = Path(__file__).resolve().parents[1] / "docs" / "legacy-interface-catalog.tsv"
 CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
 FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
+DECISIONS = CATALOG.with_name("legacy-format-decisions.tsv")
+RECEIVING_BOUNDARIES = {
+    "archived-observation-only": {"none"},
+    "conditional-source": {"navigation", "neutral-projections", "pinned-lineage"},
+    "paired-evidence": {"pinned-lineage"},
+    "shape-only": {"none"},
+}
 NODE = r"""
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -493,6 +500,29 @@ def format_matrix(path):
     return rows
 
 
+def format_decisions(path):
+    with path.open(encoding="ascii", newline="") as stream:
+        text = stream.read(16385)
+    if len(text) > 16384:
+        raise ValueError("legacy format decisions exceed their read bound")
+    reader = csv.reader(io.StringIO(text, newline=""), delimiter="\t")
+    if next(reader, None) != ["profile", "disposition", "receiving_boundary", "decision"]:
+        raise ValueError("invalid legacy format decision header")
+    rows = {}
+    for row in reader:
+        if len(row) != 4:
+            raise ValueError(f"invalid legacy format decision row {reader.line_num}")
+        profile, disposition, boundary, reason = row
+        if (not re.fullmatch(r"[a-z][a-z0-9-]{0,60}", profile)
+                or profile in rows
+                or boundary not in RECEIVING_BOUNDARIES.get(disposition, set())
+                or not re.fullmatch(r"[ -~]{16,220}", reason)
+                or reason != reason.strip()):
+            raise ValueError(f"invalid legacy format decision row {reader.line_num}")
+        rows[profile] = disposition
+    return rows
+
+
 def observe(path, node):
     with path.open("rb") as stream:
         data = stream.read(MAX_ARCHIVE_BYTES + 1)
@@ -538,6 +568,7 @@ def main():
     parser.add_argument("--catalog", type=Path, default=CATALOG)
     parser.add_argument("--contracts", type=Path, default=CONTRACTS)
     parser.add_argument("--formats", type=Path, default=FORMATS)
+    parser.add_argument("--format-decisions", type=Path, default=DECISIONS)
     parser.add_argument("--observe-format-shapes", action="store_true",
                         help="include historical format names and types, never values")
     parser.add_argument("--node", default="node", help="Node.js 24 executable")
@@ -546,6 +577,7 @@ def main():
         expected = catalog(args.catalog)
         matrix = contract_matrix(args.contracts)
         format_expectation = format_matrix(args.formats)
+        decisions = format_decisions(args.format_decisions)
         observed, contracts, formats = observe(args.archive, args.node)
         missing = sorted(observed - expected.keys())
         extra = sorted(expected.keys() - observed)
@@ -571,6 +603,14 @@ def main():
         if changed_formats:
             print(json.dumps({"format_drift": changed_formats}), file=sys.stderr)
             return 2
+        missing = sorted(live_formats.keys() - decisions.keys())
+        extra = sorted(decisions.keys() - live_formats.keys())
+        if missing or extra:
+            print(json.dumps({"missing_format_decisions": missing,
+                              "unobserved_format_decisions": extra}), file=sys.stderr)
+            return 2
+        dispositions = {name: sum(mode == name for mode in decisions.values())
+                        for name in sorted(RECEIVING_BOUNDARIES)}
         counts = {category: sum(1 for c, _ in observed if c == category)
                   for category in sorted({c for c, _ in observed})}
         live_commands = sum(1 for (category, _), details in live.items()
@@ -579,7 +619,9 @@ def main():
                           "counts": counts,
                           "contracts": {"http": counts["http"], "commands": counts["command"],
                                         "live_commands": live_commands},
-                          "rust_behavior_verified": False}
+                          "format_decisions": dispositions,
+                          "rust_behavior_verified": False,
+                          "v1_scope_approved": False}
         if args.observe_format_shapes:
             report["observed_format_shapes"] = live_formats
         print(json.dumps(report, sort_keys=True))

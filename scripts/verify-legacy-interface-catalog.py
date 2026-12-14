@@ -21,6 +21,11 @@ CATALOG = Path(__file__).resolve().parents[1] / "docs" / "legacy-interface-catal
 CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
 FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
 DECISIONS = CATALOG.with_name("legacy-format-decisions.tsv")
+NESTED = CATALOG.with_name("legacy-nested-format-shapes.tsv")
+NESTED_BOUNDARIES = {
+    "navigation-decode-known-edge", "pair-state-projection-only", "typed-venue-first-and-last",
+    "typed-venue-capacity", "not-an-admission-queue",
+}
 RECEIVING_BOUNDARIES = {
     "archived-observation-only": {"none"},
     "conditional-source": {"navigation", "neutral-projections", "pinned-lineage"},
@@ -560,6 +565,31 @@ def format_decisions(path):
     return rows
 
 
+def nested_matrix(path):
+    with path.open("rb") as stream:
+        raw = stream.read(4097)
+    if len(raw) > 4096:
+        raise ValueError("nested matrix exceeds its read bound")
+    reader = csv.reader(io.StringIO(raw.decode("ascii")), delimiter="\t")
+    if next(reader, None) != ["profile", "field", "sample_shape", "receiving_boundary"]:
+        raise ValueError("invalid legacy nested format header")
+    rows = {}
+    for row in reader:
+        if len(row) != 4:
+            raise ValueError("invalid legacy nested format row")
+        profile, field, shape, boundary = row
+        key = (profile, field)
+        if (len(rows) >= 24 or key in rows or not re.fullmatch(r"[a-z0-9-]{1,48}", profile)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,47}", field)
+                or not re.fullmatch(r"(?:[\[\],]|number|string|boolean|null){1,96}", shape)
+                or boundary not in NESTED_BOUNDARIES):
+            raise ValueError("invalid legacy nested format row")
+        rows[key] = (shape, boundary)
+    if not rows:
+        raise ValueError("empty legacy nested format matrix")
+    return rows
+
+
 def observe(path, node):
     with path.open("rb") as stream:
         data = stream.read(MAX_ARCHIVE_BYTES + 1)
@@ -606,6 +636,7 @@ def main():
     parser.add_argument("--contracts", type=Path, default=CONTRACTS)
     parser.add_argument("--formats", type=Path, default=FORMATS)
     parser.add_argument("--format-decisions", type=Path, default=DECISIONS)
+    parser.add_argument("--nested-formats", type=Path, default=NESTED)
     parser.add_argument("--observe-format-shapes", action="store_true",
                         help="include historical format names and types, never values")
     parser.add_argument("--node", default="node", help="Node.js 24 executable")
@@ -615,7 +646,18 @@ def main():
         matrix = contract_matrix(args.contracts)
         format_expectation = format_matrix(args.formats)
         decisions = format_decisions(args.format_decisions)
+        nested_expectation = nested_matrix(args.nested_formats)
         observed, contracts, formats, nested = observe(args.archive, args.node)
+        live_nested = {(profile, field): signature for profile, field, signature in nested}
+        if len(live_nested) != len(nested):
+            raise ValueError("historical runtime probe has duplicate nested evidence")
+        changed_nested = sorted(key for key in nested_expectation.keys() | live_nested.keys()
+                                if key not in nested_expectation or key not in live_nested
+                                or nested_expectation[key][0] != live_nested[key])
+        if changed_nested:
+            print(json.dumps({"nested_format_drift": changed_nested}), file=sys.stderr)
+            return 2
+
         missing = sorted(observed - expected.keys())
         extra = sorted(expected.keys() - observed)
         if missing or extra:
@@ -657,10 +699,15 @@ def main():
                           "contracts": {"http": counts["http"], "commands": counts["command"],
                                         "live_commands": live_commands},
                           "format_decisions": dispositions,
+                          "nested_format_checks": len(live_nested),
                           "rust_behavior_verified": False,
                           "v1_scope_approved": False}
         if args.observe_format_shapes:
             report["observed_format_shapes"] = live_formats
+            report["observed_nested_format_shapes"] = [
+                [profile, field, live_nested[(profile, field)], nested_expectation[(profile, field)][1]]
+                for profile, field in sorted(live_nested)
+            ]
         print(json.dumps(report, sort_keys=True))
         return 0
     except (OSError, ValueError, subprocess.TimeoutExpired, zipfile.BadZipFile) as error:

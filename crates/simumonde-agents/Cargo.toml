@@ -53,3 +53,7 @@ required-features = ["navigation"]
 name = "simumonde-historical-game-receive"
 path = "src/bin/simumonde-historical-game-receive.rs"
 required-features = ["legacy-full"]
+
+[[example]]
+name = "historical-game-kit-sample"
+required-features = ["legacy-full"]

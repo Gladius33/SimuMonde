@@ -1,0 +1,4 @@
+simumonde-historical-game-plan-v1
+step 0.125 1
+agent 1 - venue - venue venue 0 0
+agent 2 - venue - venue venue 0 0

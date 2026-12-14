@@ -25,6 +25,7 @@ SCRIPTS = (
     "export-legacy-neutral-admission.py",
     "export-legacy-rng-state.py",
     "extend-neutral-cut-rng.py",
+    "fork-neutral-carrier.py",
     "legacy-journal-pins.py",
     "legacy-source-reader.py",
     "migrate-pinned-legacy-navigation.py",
@@ -40,7 +41,16 @@ LAYOUT = {name: (0o755, 24 * 1024**2) for name in BINARIES.values()}
 LAYOUT.update({f"scripts/{name}": (0o644, 128 * 1024) for name in SCRIPTS})
 LAYOUT["QUICKSTART.md"] = (0o644, 32 * 1024)
 NATIVE_READBACK = "scripts/reopen-neutral-successor-carrier.py"
-LAYOUT_V1 = {name: mode for name, mode in LAYOUT.items() if name != NATIVE_READBACK}
+DETACHED_FORK = "scripts/fork-neutral-carrier.py"
+LAYOUT_V2 = {name: mode for name, mode in LAYOUT.items() if name != DETACHED_FORK}
+LAYOUT_V1 = {name: mode for name, mode in LAYOUT_V2.items() if name != NATIVE_READBACK}
+KIT_LAYOUTS = {1: LAYOUT_V1, 2: LAYOUT_V2, 3: LAYOUT}
+
+
+def kit_version(files):
+    matching = [number for number, layout in KIT_LAYOUTS.items() if set(files) == set(layout)]
+    require(len(matching) == 1, "unexpected recipient kit layout")
+    return matching[0]
 
 
 def require(condition, reason):
@@ -127,7 +137,7 @@ def validate_archive(raw):
                 manifest = data
             else:
                 files[name] = data
-    version_layout = LAYOUT if NATIVE_READBACK in files else LAYOUT_V1
+    version_layout = KIT_LAYOUTS[kit_version(files)]
     require(manifest is not None and canonical_archive_for(files, version_layout) == raw,
             "kit is missing files or is noncanonical; checksums did not verify")
     return files
@@ -141,7 +151,7 @@ def inspect(archive, expected, target):
         check_native(files[name], target)
     pins = binary_pins(files)
     require(len(set(pins.values())) == 3, "expected three exact independent operators")
-    version = 2 if NATIVE_READBACK in files else 1
+    version = kit_version(files)
     return files, {"schema": f"simumonde-neutral-successor-kit-v{version}", "sha256": expected,
                    "target": target, "operators": pins, "members": len(files)}
 

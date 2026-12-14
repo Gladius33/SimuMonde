@@ -879,3 +879,14 @@ state, and queue state across five independent reopen/fork steps, and checks
 that the five-step fork is byte-identical. An unreviewed route, nonadjacent
 edge, closed-road-plus-queue cut or unrelated domain state remains refused.
 This is not a full World migration or a completed V1 criterion.
+
+For a cut in which an active Base queue and a closed road coexist, review
+with the separate `--allow-base-closed-road-admission` option. It requires
+both an actual queue and a saved detour that does not cross the affected
+road. It still refuses to interpret a routed or moving resident as a
+stationary waiter, and it does not infer a closure or authorize changes to
+the saved road state. On the pinned case, closing the road changes a route
+from `3,2` to `3,8,7,2` while the near household stays queued. One clock,
+road set and admission state agree through five native fork/reopen steps.
+The original file remains unchanged. This option is not a full World
+import or a complete authoritative migration.

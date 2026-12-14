@@ -18,6 +18,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ARCHIVED_TESTS = frozenset((
     'test_archived_closed_road_home_detour_reopens_with_exact_rest_energy',
+    'test_archived_base_closure_and_live_admission_reopen_on_one_clock',
     'test_archived_home_admission_renews_and_reopens_with_exact_rest',
     'test_base_routed_home_and_nearby_fifo_keep_one_archived_cut',
     'test_archived_paused_base_queue_resumes_at_saved_fractional_rate',
@@ -238,7 +239,8 @@ def verify(args, root):
                        verified_closed_road_home=True, verified_base_home_admission=True,
                        verified_base_paused_saved_rate=True, verified_exact_existing_base_fork=True,
                        verified_drained_base_capacity=True,
-                       verified_simultaneous_base_routes_and_admission=True)
+                       verified_simultaneous_base_routes_and_admission=True,
+                       verified_simultaneous_base_closure_and_admission=True)
     return receipt
 
 

@@ -253,6 +253,65 @@ mod tests {
         (clinic, frame, place)
     }
 
+    fn service_test_dir() -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "simumonde-clinic-file-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir(&path).unwrap();
+        path
+    }
+
+    #[test]
+    fn game_service_disk_reopen_replays_two_native_passes_without_a_live_handoff() {
+        let dir = service_test_dir();
+        let checkpoint = dir.join("service.native");
+        let resulting = dir.join("reference.native");
+        let reopened_result = dir.join("resumed.native");
+        let (mut original, input, _) = single_arrival();
+        let mut cancelled = Vec::new();
+        assert_eq!(
+            original
+                .step(0.1, 1.0, &[input], &mut cancelled)
+                .unwrap()
+                .1
+                .treated,
+            [0]
+        );
+        original.create_service_continuation(&checkpoint).unwrap();
+        let saved_bytes = std::fs::read(&checkpoint).unwrap();
+        assert!(original.create_service_continuation(&checkpoint).is_err());
+        assert_eq!(std::fs::read(&checkpoint).unwrap(), saved_bytes);
+        let expected = original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        original.create_service_continuation(&resulting).unwrap();
+        drop(original);
+
+        let (mut reopened, _, _) = single_arrival();
+        assert_eq!(reopened.world().tick(), 0);
+        reopened.set_medicine(0);
+        reopened.recover_service_continuation(&checkpoint).unwrap();
+        assert_eq!(reopened.world().tick(), 1);
+        assert_eq!(reopened.world().mobility().population().health(), &[60]);
+        assert_eq!(reopened.medicine(), 1);
+        assert_eq!(
+            reopened.step(0.1, 1.0, &[input], &mut cancelled).unwrap(),
+            expected
+        );
+        reopened
+            .create_service_continuation(&reopened_result)
+            .unwrap();
+        assert_eq!(std::fs::read(&checkpoint).unwrap(), saved_bytes);
+        assert_eq!(
+            std::fs::read(&resulting).unwrap(),
+            std::fs::read(&reopened_result).unwrap()
+        );
+        assert!(cancelled.is_empty());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
     #[test]
     fn game_service_handoff_retains_arrival_across_expired_decision() {
         let (mut original, input, place) = single_arrival();

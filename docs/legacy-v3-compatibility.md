@@ -937,3 +937,9 @@ sa commande annoncée ne correspond pas au reçu conservé par le composant.
 d'accusé, `--verify-existing` confirme les octets déjà publiés sans les
 réécrire. Ce transfert ne relie pas les états vivants des deux opérateurs
 et ne constitue pas une migration du monde historique complet.
+
+Pour une sortie avancée à trois composantes, la réception optionnelle
+`--native-rng-only` n'exécute que le binaire Rust neutre, sans moteurs
+navigation/admission. Elle contrôle l'état et le reçu natif avant
+publication, sans effectuer de tirage ni prétendre avoir rejoué la
+lignée ; le mode de vérification depuis la racine reste distinct.

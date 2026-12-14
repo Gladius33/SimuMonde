@@ -153,6 +153,44 @@ fn verify_exit_and_exact_reference_survive_a_committed_but_unacknowledged_comman
 }
 
 #[test]
+fn verify_exact_batch_survives_lost_stdout_and_retries_without_advancing() {
+    let temp = Scratch::new();
+    let live = temp.0.join("live.bin");
+    let reference = temp.0.join("reference.bin");
+    let workload = temp.0.join("two-intervals.workload");
+    init(&live, "add 0 2\ndraw 1 97\nmul 0 3\nset 3 -8\n");
+    fork(&live, &reference);
+    let initial = fs::read(&live).unwrap();
+    fs::write(
+        &workload,
+        "batch-uncertain-01 100\nbatch-uncertain-02 100\n",
+    )
+    .unwrap();
+
+    run_with_unwritable_stdout(
+        &[
+            word("advance-workload"),
+            live.as_os_str(),
+            workload.as_os_str(),
+        ],
+        &temp.0.join("read-only-stdout"),
+    );
+    let published = fs::read(&live).unwrap();
+    assert_ne!(published, initial);
+    assert_eq!(fs::read(&reference).unwrap(), initial);
+    assert!(denied(verify(&live, Some(&reference))).contains("differ"));
+    ok(batch(&reference, &workload));
+    assert_eq!(fs::read(&reference).unwrap(), published);
+    let verdict = ok(verify(&live, Some(&reference)));
+    assert!(verdict.contains(r#""exact_reference_match":true"#));
+    assert!(verdict.contains(r#""retained_receipts":2"#));
+
+    let retried = ok(batch(&live, &workload));
+    assert!(retried.starts_with(r#"{"applied":0,"replayed":2,"results":["#));
+    assert_eq!(fs::read(&live).unwrap(), published);
+}
+
+#[test]
 fn verification_never_promotes_staging_or_repairs_crc_valid_typed_mismatches() {
     let temp = Scratch::new();
     let live = temp.0.join("live.bin");

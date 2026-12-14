@@ -1634,12 +1634,13 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
 /// Emit a successful result only after the actual output accepts it.
 /// Rust's default stdout may suppress a bad-descriptor write; use a native
 /// file handle for redirected receipts so the OS write failure stays visible.
-fn acknowledge(response: &str) -> io::Result<()> {
+fn acknowledge(mut response: String) -> io::Result<()> {
+    response.push('\n');
     #[cfg(unix)]
     {
         use std::os::fd::AsFd;
         let mut out = std::fs::File::from(io::stdout().as_fd().try_clone_to_owned()?);
-        writeln!(out, "{response}")?;
+        out.write_all(response.as_bytes())?;
         out.flush()
     }
     #[cfg(windows)]
@@ -1649,17 +1650,17 @@ fn acknowledge(response: &str) -> io::Result<()> {
         if stdout.is_terminal() {
             // Keep the standard Unicode console conversion.
             let mut out = stdout.lock();
-            writeln!(out, "{response}")?;
+            out.write_all(response.as_bytes())?;
             return out.flush();
         }
         let mut out = std::fs::File::from(stdout.as_handle().try_clone_to_owned()?);
-        writeln!(out, "{response}")?;
+        out.write_all(response.as_bytes())?;
         out.flush()
     }
     #[cfg(not(any(unix, windows)))]
     {
         let mut out = io::stdout().lock();
-        writeln!(out, "{response}")?;
+        out.write_all(response.as_bytes())?;
         out.flush()
     }
 }
@@ -1668,7 +1669,7 @@ fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     match run(&args) {
         Ok(response) => {
-            if let Err(error) = acknowledge(&response) {
+            if let Err(error) = acknowledge(response) {
                 eprintln!("cannot write result: {error}");
                 ExitCode::FAILURE
             } else {

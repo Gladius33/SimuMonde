@@ -53,38 +53,43 @@ def native_target(target, system=None, machine=None):
 
 def executable_header(path, target):
     """Check only a bounded native executable header before launching this bundle."""
-    system, arch = native_target(target)
     require(path.is_file() and not path.is_symlink(), "scenario binary must be a regular file")
     with path.open("rb") as source:
-        header = source.read(64)
-        require(len(header) == 64, "truncated scenario executable header")
-        if system == "Linux":
-            elf = runpy.run_path(str(HERE / "export-native-headless.py"))["ELF_TARGETS"]
-            cpu_class, data, cpu = elf[arch]
-            order = {1: "little", 2: "big"}[data]
-            require(header[:4] == b"\x7fELF" and header[4:7] == bytes((cpu_class, data, 1))
-                    and int.from_bytes(header[16:18], order) in {2, 3}
-                    and int.from_bytes(header[18:20], order) == cpu,
-                    "scenario executable does not match the native ELF target")
-        elif system == "Darwin":
-            cpu = {"x86_64": 0x01000007, "aarch64": 0x0100000C}[arch]
-            require(header[:4] == b"\xcf\xfa\xed\xfe"
-                    and int.from_bytes(header[4:8], "little") == cpu
-                    and int.from_bytes(header[12:16], "little") == 2,
-                    "scenario executable does not match the native Mach-O target")
-        else:
-            offset = int.from_bytes(header[60:64], "little")
-            require(header[:2] == b"MZ" and 64 <= offset <= 1024 * 1024,
-                    "invalid Windows scenario executable header offset")
-            source.seek(offset)
-            pe = source.read(26)
-            cpu = {"x86_64": 0x8664, "aarch64": 0xAA64}[arch]
-            flags = int.from_bytes(pe[22:24], "little")
-            require(len(pe) == 26 and pe[:4] == b"PE\0\0"
-                    and int.from_bytes(pe[4:6], "little") == cpu
-                    and int.from_bytes(pe[20:22], "little") >= 112
-                    and flags & 0x0002 and not flags & 0x2000 and pe[24:26] == b"\x0b\x02",
-                    "scenario executable does not match the native PE32+ target")
+        verify_executable_header(source, target)
+
+
+def verify_executable_header(source, target):
+    """Check the target from an already pinned byte stream without extracting."""
+    system, arch = native_target(target)
+    header = source.read(64)
+    require(len(header) == 64, "truncated scenario executable header")
+    if system == "Linux":
+        elf = runpy.run_path(str(HERE / "export-native-headless.py"))["ELF_TARGETS"]
+        cpu_class, data, cpu = elf[arch]
+        order = {1: "little", 2: "big"}[data]
+        require(header[:4] == b"\x7fELF" and header[4:7] == bytes((cpu_class, data, 1))
+                and int.from_bytes(header[16:18], order) in {2, 3}
+                and int.from_bytes(header[18:20], order) == cpu,
+                "scenario executable does not match the native ELF target")
+    elif system == "Darwin":
+        cpu = {"x86_64": 0x01000007, "aarch64": 0x0100000C}[arch]
+        require(header[:4] == b"\xcf\xfa\xed\xfe"
+                and int.from_bytes(header[4:8], "little") == cpu
+                and int.from_bytes(header[12:16], "little") == 2,
+                "scenario executable does not match the native Mach-O target")
+    else:
+        offset = int.from_bytes(header[60:64], "little")
+        require(header[:2] == b"MZ" and 64 <= offset <= 1024 * 1024,
+                "invalid Windows scenario executable header offset")
+        source.seek(offset)
+        pe = source.read(26)
+        cpu = {"x86_64": 0x8664, "aarch64": 0xAA64}[arch]
+        flags = int.from_bytes(pe[22:24], "little")
+        require(len(pe) == 26 and pe[:4] == b"PE\0\0"
+                and int.from_bytes(pe[4:6], "little") == cpu
+                and int.from_bytes(pe[20:22], "little") >= 112
+                and flags & 0x0002 and not flags & 0x2000 and pe[24:26] == b"\x0b\x02",
+                "scenario executable does not match the native PE32+ target")
 
 
 def build_core(args, root):

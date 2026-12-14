@@ -12,7 +12,7 @@ use std::process::ExitCode;
 use std::str::FromStr;
 
 const USAGE: &str = "Standalone historical game queue (fictional only)\n\
-    init FILE CAPACITY TIME TICK\nstatus FILE\nmigrate-wait NEW_FILE\nadvance FILE TIME TICK TOKENS\nrun-script FILE\n\
+    init FILE CAPACITY TIME TICK\nstatus FILE\nmigrate-wait NEW_FILE\nadvance FILE TIME TICK TOKENS\nrun-script FILE\npreview-script FILE\nfork-script FILE NEW_FILE\n\
     advance reads the complete eligible roster as SLOT<TAB>LEGACY_SCORE rows, or empty stdin";
 const INPUT_BYTES: usize = 64 * 1024;
 const PROJECTION_BYTES: usize = 160 * 1024;
@@ -57,27 +57,29 @@ fn run(
             schedule.create(Path::new(path)).map_err(fail)?;
             (schedule, None)
         }
-        [command, path] if command == "run-script" => {
+        [command, path] if command == "run-script" || command == "preview-script" => {
             let frames = script(input)?;
-            let (schedule, results) =
-                LegacyServiceSchedule::advance_sequence_published(Path::new(path), &frames)
-                    .map_err(fail)?;
-            for (index, (frame, report)) in frames.iter().zip(results).enumerate() {
-                writeln!(
-                    output,
-                    "frame-result\t{index}\t{}\t{}\t{}\t{}\t{}",
-                    frame.supply - report.treated.len(),
-                    report.treated.len(),
-                    report.wait_seconds,
-                    report.abandoned,
-                    report.abandoned_seconds,
-                )
-                .map_err(fail)?;
-                for slot in report.treated {
-                    writeln!(output, "frame-served\t{index}\t{slot}").map_err(fail)?;
-                }
-            }
-            return describe(&mut output, &schedule, None);
+            let path = Path::new(path);
+            let (schedule, results) = if command == "preview-script" {
+                let staged =
+                    LegacyServiceSchedule::preview_sequence(path, &frames).map_err(fail)?;
+                writeln!(output, "publication\tpreview-only").map_err(fail)?;
+                staged
+            } else {
+                LegacyServiceSchedule::advance_sequence_published(path, &frames).map_err(fail)?
+            };
+            return describe_script(&mut output, &schedule, frames, results);
+        }
+        [command, source, destination] if command == "fork-script" => {
+            let frames = script(input)?;
+            let (schedule, results) = LegacyServiceSchedule::fork_sequence(
+                Path::new(source),
+                Path::new(destination),
+                &frames,
+            )
+            .map_err(fail)?;
+            writeln!(output, "publication\tnew-checkpoint").map_err(fail)?;
+            return describe_script(&mut output, &schedule, frames, results);
         }
         [command, path, now, tick, supply] if command == "advance" => {
             let supply = parse::<usize>(supply, "TOKENS")?;
@@ -95,6 +97,30 @@ fn run(
         _ => return Err(USAGE.to_owned()),
     };
     describe(&mut output, &schedule, report)
+}
+
+fn describe_script(
+    output: &mut impl Write,
+    schedule: &LegacyServiceSchedule,
+    frames: Vec<LegacyServiceFrame>,
+    results: Vec<ClinicReport>,
+) -> Result<(), String> {
+    for (index, (frame, report)) in frames.iter().zip(results).enumerate() {
+        writeln!(
+            output,
+            "frame-result\t{index}\t{}\t{}\t{}\t{}\t{}",
+            frame.supply - report.treated.len(),
+            report.treated.len(),
+            report.wait_seconds,
+            report.abandoned,
+            report.abandoned_seconds,
+        )
+        .map_err(fail)?;
+        for slot in report.treated {
+            writeln!(output, "frame-served\t{index}\t{slot}").map_err(fail)?;
+        }
+    }
+    describe(output, schedule, None)
 }
 
 fn parse<T: FromStr>(raw: &OsStr, field: &str) -> Result<T, String> {

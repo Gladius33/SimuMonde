@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import subprocess
 import sys
@@ -116,7 +117,23 @@ def executable_digest(runtime, target):
     return executable
 
 
-def inspect(archive, digest, revision, expected=None, *, installer_pin=None):
+def check_detached_review(manifest, files, digest, revision, review, installer_pin):
+    """Require the retained BOM and independently supplied byte pins before smoke."""
+    from p01_recipient_inventory import inspect_capture
+
+    bom_path, bom_pin = review
+    require(re.fullmatch(r"[a-f0-9]{64}", bom_pin),
+            "expected a BOM SHA-256 in lowercase hex")
+    require(installer_pin is not None, "a detached BOM review requires an independent installer pin")
+    inventory = inspect_capture(manifest, files, digest, revision, manifest["target"],
+                                native_header=True)
+    sbom = runpy.run_path(str(Path(__file__).with_name("p01-standalone-sbom.py")))
+    actual = sbom["compare_bom"](inventory, bom_path)
+    require(hmac.compare_digest(actual, bom_pin), "detached BOM SHA-256 mismatch")
+    return actual
+
+
+def inspect(archive, digest, revision, expected=None, *, installer_pin=None, detached_review=None):
     """Verify both layers in memory. An archive cannot supply executable Python."""
     kit = load_unpacker()
     manifest, files = kit.verify_kit(archive, digest, revision)
@@ -130,6 +147,8 @@ def inspect(archive, digest, revision, expected=None, *, installer_pin=None):
                 "expected an installer SHA-256 in lowercase hex")
         require(hmac.compare_digest(manifest["installer_sha256"], installer_pin),
                 "kit installer disagrees with independently pinned installer")
+    bom = check_detached_review(manifest, files, digest, revision, detached_review, installer_pin) \
+        if detached_review is not None else None
     installer_name = "install-p01-runtime.py"
     local = Path(__file__).with_name(installer_name)
     require(stat.S_ISREG(local.lstat().st_mode) and local.stat().st_size <= 64 * 1024,
@@ -160,14 +179,18 @@ def inspect(archive, digest, revision, expected=None, *, installer_pin=None):
         "installed": False,
         "executed": False,
     }
+    if bom is not None:
+        report["reviewed_bom_sha256"] = bom
     return report, installer, program, members
 
 
-def receive(archive, directory, digest, revision, expected=None, *, installer_pin=None):
+def receive(archive, directory, digest, revision, expected=None, *, installer_pin=None,
+            detached_review=None):
     directory = directory.absolute()
     ensure_absent(directory)
     report, installer, program, members = inspect(
         archive, digest, revision, expected, installer_pin=installer_pin,
+        detached_review=detached_review,
     )
     installer.require_linux_host(members, program, report["target"])
     with tempfile.TemporaryDirectory(prefix="simumonde-p01-receive-") as root:
@@ -189,7 +212,7 @@ def receive(archive, directory, digest, revision, expected=None, *, installer_pi
     installer.write_members(directory, members, program)
     require(hmac.compare_digest(installed_executable_digest(directory, report["target"]),
                                 report["binary_sha256"]), "final executable disagrees")
-    return {
+    result = {
         "schema": "simumonde-p01-recipient-receipt-v1",
         "revision": revision,
         "target": report["target"],
@@ -202,6 +225,9 @@ def receive(archive, directory, digest, revision, expected=None, *, installer_pi
         "exact_restart_suffix_steps": proof["exact_restart_suffix_steps"],
         "scope": "fictional-runtime-qualification",
     }
+    if "reviewed_bom_sha256" in report:
+        result["reviewed_bom_sha256"] = report["reviewed_bom_sha256"]
+    return result
 
 
 def main():
@@ -217,7 +243,13 @@ def main():
     parser.add_argument("--expect-revision", required=True)
     parser.add_argument("--expect-installer-sha256",
                         help="independently trusted digest of the exact embedded installer")
+    parser.add_argument("--reviewed-bom", type=Path,
+                        help="Previously reviewed, detached packaged-file inventory")
+    parser.add_argument("--expect-bom-sha256", help="Independently trusted digest of that BOM")
     args = parser.parse_args()
+    if bool(args.reviewed_bom) != bool(args.expect_bom_sha256) or (
+            args.reviewed_bom and not args.expect_installer_sha256):
+        parser.error("use --reviewed-bom with --expect-bom-sha256 and --expect-installer-sha256")
     if bool(args.candidate_evidence) != bool(args.expect_evidence_sha256):
         parser.error("--candidate-evidence and --expect-evidence-sha256 must be used together")
     try:
@@ -227,7 +259,9 @@ def main():
             expected = select_native_evidence(args.candidate_evidence, args.expect_evidence_sha256,
                                               args.expect_revision)
             digest = expected["kit_sha256"]
-        options = {"installer_pin": args.expect_installer_sha256}
+        options = {"installer_pin": args.expect_installer_sha256,
+                   "detached_review": ((args.reviewed_bom, args.expect_bom_sha256)
+                                       if args.reviewed_bom else None)}
         if args.inspect_only:
             result = inspect(args.archive, digest, args.expect_revision, expected, **options)[0]
         else:

@@ -136,3 +136,14 @@ vérifie la capture sans charger l’outil d’économie. Ajoutez
 ou `--emit-audit-pins` pour conserver des empreintes privées. Le mode
 `--classify-legacy-source` observe la forme sans rejouer. L’audit
 n’exécute aucun scénario et ne déduit aucune autorité d’un chemin.
+
+### Examiner une alternative sans écraser la file
+
+`preview-script FILE` exécute les mêmes frames dans une copie mémoire et
+préfixe exactement les résultats par `publication<TAB>preview-only`.
+`fork-script FILE NEW_FILE` produit les mêmes résultats mais écrit le
+nouveau point de reprise, sans toucher à `FILE` ni remplacer une
+destination existante. Une frame invalide ne donne aucun résultat partiel
+et ne crée aucun fichier. Les deux opérations lisent une seule version
+publiée d’une file de jeu isolée ; elles ne réservent pas le fichier
+source et ne prétendent pas reproduire une simulation de soins.

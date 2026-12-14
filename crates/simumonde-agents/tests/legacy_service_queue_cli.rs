@@ -391,7 +391,22 @@ fn archived_backlog_case_270_matches_all_frames_and_both_native_cut_paths() {
         );
     }
     assert_eq!(count_total, 120);
+    let source_before = fs::read(&script_path).unwrap();
+    let preview = ok(cli("preview-script", &script_path, &[], batch.as_bytes()));
+    assert_eq!(fs::read(&script_path).unwrap(), source_before);
+    let fork = temp.0.join("archived-alternative.bin");
+    let fork_name = fork.to_str().unwrap();
+    let report = ok(cli(
+        "fork-script",
+        &script_path,
+        &[fork_name],
+        batch.as_bytes(),
+    ));
+    assert_eq!(fs::read(&script_path).unwrap(), source_before);
+    assert_eq!(fs::read(&fork).unwrap(), fs::read(&direct).unwrap());
     let result = ok(cli("run-script", &script_path, &[], batch.as_bytes()));
+    assert_eq!(preview, format!("publication\tpreview-only\n{result}"));
+    assert_eq!(report, format!("publication\tnew-checkpoint\n{result}"));
     ok(cli("run-script", &cut, &[], tail.as_bytes()));
     let reported = result
         .lines()
@@ -400,6 +415,39 @@ fn archived_backlog_case_270_matches_all_frames_and_both_native_cut_paths() {
     assert_eq!(reported, expected);
     assert_eq!(fs::read(&script_path).unwrap(), fs::read(&direct).unwrap());
     assert_eq!(fs::read(&script_path).unwrap(), fs::read(&cut).unwrap());
+}
+
+#[test]
+fn game_queue_alternatives_never_touch_source_or_existing_destination() {
+    let scratch = Scratch::new();
+    let source = scratch.0.join("source");
+    let target = scratch.0.join("untouched");
+    let fresh = scratch.0.join("must-not-exist");
+    ok(cli("init", &source, &["4", "10", "0"], b""));
+    fs::write(&target, b"independent data").unwrap();
+    let initial = fs::read(&source).unwrap();
+    let good = format!("{SCRIPT_HEADER}frame\t11\t1\t0\ncandidate\t1\t40\n");
+    let late = format!("{good}frame\t12\t2\t1\ncandidate\t1\t40\ncandidate\t1\t40\n");
+    let result = cli("preview-script", &source, &[], late.as_bytes());
+    assert!(!result.status.success() && result.stdout.is_empty());
+    let result = cli(
+        "fork-script",
+        &source,
+        &[fresh.to_str().unwrap()],
+        late.as_bytes(),
+    );
+    assert!(!result.status.success() && result.stdout.is_empty() && !fresh.exists());
+    for destination in [&source, &target] {
+        let reply = cli(
+            "fork-script",
+            &source,
+            &[destination.to_str().unwrap()],
+            good.as_bytes(),
+        );
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+    }
+    assert_eq!(fs::read(&source).unwrap(), initial);
+    assert_eq!(fs::read(&target).unwrap(), b"independent data");
 }
 
 #[test]

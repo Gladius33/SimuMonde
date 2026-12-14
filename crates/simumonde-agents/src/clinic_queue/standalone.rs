@@ -176,14 +176,37 @@ impl LegacyServiceSchedule {
         Ok((schedule, report))
     }
 
+    /// Reopen a checked timeline and evaluate a complete alternative in memory.
+    /// No state is written, including on an invalid final frame.
+    pub fn preview_sequence(
+        path: &Path,
+        frames: &[LegacyServiceFrame],
+    ) -> Result<(Self, Vec<ClinicReport>), ServiceScheduleError> {
+        let mut schedule = Self::open(path)?;
+        let reports = schedule.advance_sequence(frames)?;
+        Ok((schedule, reports))
+    }
+
+    /// Fork the accepted alternative to a fresh destination, never replace the
+    /// authoritative source or an existing file. The source cut is the one
+    /// read at the beginning, not a lease on a later update by another writer.
+    pub fn fork_sequence(
+        source: &Path,
+        destination: &Path,
+        frames: &[LegacyServiceFrame],
+    ) -> Result<(Self, Vec<ClinicReport>), ServiceScheduleError> {
+        let (schedule, reports) = Self::preview_sequence(source, frames)?;
+        schedule.create(destination)?;
+        Ok((schedule, reports))
+    }
+
     /// One external publication after the entire script succeeds. A
     /// rejected frame leaves the committed bytes untouched.
     pub fn advance_sequence_published(
         path: &Path,
         frames: &[LegacyServiceFrame],
     ) -> Result<(Self, Vec<ClinicReport>), ServiceScheduleError> {
-        let mut schedule = Self::open(path)?;
-        let reports = schedule.advance_sequence(frames)?;
+        let (schedule, reports) = Self::preview_sequence(path, frames)?;
         command_checkpoint::save(path, &schedule.encode()?, &CommandReceipts::default())?;
         Ok((schedule, reports))
     }

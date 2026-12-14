@@ -8,9 +8,14 @@ Dans le dossier extrait, prenez deux noms de fichiers inutilisés :
 
 ```sh
 ./bin/simumonde-legacy-service-queue init partie.bin 3 28800 0
-./bin/simumonde-legacy-service-queue run-script partie.bin < samples/legacy-gameplay-service-demo.tsv
+./bin/simumonde-legacy-service-queue preview-script partie.bin < samples/legacy-gameplay-service-demo.tsv
+./bin/simumonde-legacy-service-queue fork-script partie.bin variante.bin < samples/legacy-gameplay-service-demo.tsv
 ./bin/simumonde-legacy-service-queue status partie.bin
 ```
+
+La prévisualisation ne modifie aucun fichier. La branche écrit uniquement
+`variante.bin`, qui doit être absent. Utilisez `run-script` seulement
+pour appliquer la même suite au fichier de départ.
 
 Le scénario enregistre d’abord deux arrivées sans distribuer de jeton.
 Le passage suivant constate un départ et attribue le seul jeton au

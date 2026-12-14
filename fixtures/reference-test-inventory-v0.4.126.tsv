@@ -37,10 +37,10 @@ id	status	evidence	title
 36	partial	crates/simumonde-core/tests/command_checkpoint.rs#distinct_processes_replay_the_persisted_result	receipt survives restart and returns original positive result; conflicting payload rejected
 37	verified	docs/native-receipts-historical-case37.md;crates/simumonde-core/tests/reference_receipts_case37.rs#archive_case_37_retention_projection	receipt retention bounded and malformed persisted receipts rejected
 38	partial	docs/native-receipts-historical-case38.md;crates/simumonde-core/tests/reference_receipts_case38.rs#archive_case_38_rollback_projection	partial kernel mutation is rolled back before persistence; key remains reusable
-39	unassessed	-	compaction: normal
+39	partial	scripts/tests/test_finalized_legacy_compaction.py#test_original_writer_finalized_compaction_reopens_from_exact_retained_lineage;scripts/tests/test_finalized_legacy_compaction.py#test_archived_predecessor_and_compacted_successor_reopen_the_same_native_members;https://github.com/Gladius33/SimuMonde/pull/941	compaction: normal
 40	partial	scripts/tests/test_classify_legacy_source.py#ArchivedSourceClassification.test_real_archived_legacy_readers_and_pending_compaction	compaction: intent
 41	partial	scripts/tests/test_classify_legacy_source.py#ArchivedSourceClassification.test_real_archived_legacy_readers_and_pending_compaction	compaction: checkpoint
-42	unassessed	-	compaction: rotation
+42	partial	scripts/tests/test_finalized_legacy_compaction.py#test_original_rotation_has_same_bytes_as_independent_legacy_reopen;scripts/tests/test_finalized_legacy_compaction.py#test_rotation_refuses_unselected_busy_or_unproven_evidence;https://github.com/Gladius33/SimuMonde/pull/943	compaction: rotation
 43	partial	crates/simumonde-agents/tests/reference_agents.rs#legacy_initialization_bits	initialisation déterministe, tableaux compacts par agent
 44	unassessed	-	déterminisme de la simulation à population élevée
 45	partial	crates/simumonde-core/tests/reference_lod.rs#legacy_world_schedule;crates/simumonde-agents/src/mobility/scheduled.rs#historical_world_mobility_clock	LOD proche, moyen, distant et respect des limites

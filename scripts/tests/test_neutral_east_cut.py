@@ -163,7 +163,8 @@ class NeutralEastCut(unittest.TestCase):
             _, done = self.checked(*advance, *binaries, "--publish", successor,
                                    "--expect-plan-sha256", digest(intent))
             self.assertEqual((done["generation"], done["successor_sha256"]), (1, pin(successor)))
-            _, bodies, _ = runpy.run_path(str(command))["decode_successor"](
+            step = runpy.run_path(str(command))
+            actual_plan, bodies, receipts = step["decode_successor"](
                 successor.read_bytes(), digest(report), operators)
             nav_member, adm_member = folder / "advanced.nav", folder / "advanced.adm"
             receiver = (SCRIPTS / "receive-neutral-successor-member.py", successor,
@@ -184,6 +185,25 @@ class NeutralEastCut(unittest.TestCase):
                 self.assertFalse(checked["published"])
                 self.assertTrue(checked["existing_component_verified"])
                 self.assertEqual(output.stat().st_mtime_ns, stamp)
+            # A correct new file pin does not make an invented step key
+            # match the receipts retained by the two actual native writers.
+            repinned = folder / "repinned-successor"
+            forged_plan = dict(actual_plan, parent_sha256="7" * 64)
+            repinned.write_bytes(step["encode"](forged_plan, bodies, receipts))
+            false_pair = (receiver[0], repinned, "--successor-sha256", pin(repinned),
+                          *receiver[4:])
+            for component, program, output in (
+                    ("navigation", nav, nav_member), ("admission", adm, adm_member)):
+                get = (*receiver, "--component", component, "--native-bin", program)
+                before = output.read_bytes(), output.stat().st_mtime_ns
+                busy = call(sys.executable, "-B", *get, "--publish", output)
+                self.assertEqual((busy.returncode, busy.stdout), (2, b""))
+                absent = folder / "never-created"
+                denied = call(sys.executable, "-B", *false_pair, "--component", component,
+                              "--native-bin", program, "--publish", absent)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                self.assertFalse(absent.exists())
+                self.assertEqual((output.read_bytes(), output.stat().st_mtime_ns), before)
             self.assertEqual(successor.read_bytes(), saved_successor)
             rows = call(nav, "status", nav_member, check=True).stdout.splitlines()
             self.assertIn(b"limit\tmarket-east\t0", rows)
@@ -442,6 +462,21 @@ runpy.run_path(script, run_name="__main__")
             invalid = call(sys.executable, "-B", *refused)
             self.assertEqual((invalid.returncode, invalid.stdout), (2, b""))
             self.assertEqual((final.read_bytes(), final.stat().st_mtime_ns, set(folder.iterdir())), before)
+            # A booked debt survives receiving the advanced admission member,
+            # without loading (or supplying) the navigation executable.
+            member = folder / "generation-five-admission"
+            _, member_receipt = self.checked(
+                SCRIPTS / "receive-neutral-successor-member.py", final,
+                "--successor-sha256", pin(final), "--original-review-sha256", digest(report),
+                "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm),
+                "--component", "admission", "--native-bin", adm, "--publish", member)
+            restored_member = folder / "generation-five-clock"
+            self.assertEqual(member_receipt["generation"], 5)
+            self.assertEqual(member_receipt["parent_sha256"], batched["frontier"][-2]["sha256"])
+            self.assertEqual(member_receipt["component_sha256"], pin(member))
+            call(adm, "bundle-restore-clock", member, restored_member, check=True)
+            self.assertIn(b"clock\t5\t0\t500",
+                          call(adm, "clock-status", restored_member, check=True).stdout)
             self.assertEqual(batched["frontier"][-1]["independent_step_receipts"]["admission"]["to_debt_ms"], 500)
             self.assertEqual(batch_input.read_bytes(), parent)
             self.assertEqual(cut.read_bytes(), cut_before)
@@ -513,6 +548,25 @@ runpy.run_path(script, run_name="__main__")
             active = {r["id"]: r["capacity"] for r in catalogue["places"]}
             self.assertEqual(len(active),7)
             self.assertEqual((active["market-east"], active["market"], active["park"]), (1,5700,None))
+            if paused:
+                pair_pins = ("--navigation-sha256", pin(nav), "--admission-sha256", pin(adm))
+                pair = (SCRIPTS / "continue-neutral-world-cut.py", cut,
+                        "--parent-sha256", pin(cut), "--original-review-sha256", digest(raw),
+                        *pair_pins, "--same-elapsed", "--resume-paused-navigation")
+                plan, _ = self.checked(*pair)
+                successor = folder / "paused-pair-next"
+                _, result = self.checked(*pair, "--navigation-bin", nav, "--admission-bin", adm,
+                                         "--expect-plan-sha256", digest(plan), "--publish", successor)
+                self.assertEqual(result["independent_step_receipts"]["navigation"]
+                                 ["explicit_resume_receipt"], "matched")
+                recovered = folder / "resumed-member"
+                _, checked = self.checked(
+                    SCRIPTS / "receive-neutral-successor-member.py", successor,
+                    "--successor-sha256", pin(successor), "--original-review-sha256", digest(raw),
+                    *pair_pins, "--component", "navigation", "--native-bin", nav, "--publish", recovered)
+                self.assertFalse(checked["replayed"])
+                row = call(nav, "status", recovered, check=True).stdout.splitlines()[1].split(b"\t")
+                self.assertEqual(row[5:7], [b"1", b"0"])
             overlay_tool = SCRIPTS / "extend-neutral-cut-rng.py"
             opts = (source, cut, "--source-sha256", pin(source), "--cut-sha256", pin(cut),
                     "--cut-review-sha256", digest(raw), "--scenario-sha256", pin(rng))

@@ -922,3 +922,18 @@ du successeur ne concorde pas, cette preuve n'est pas produite.
 Ce diagnostic ne retire pas le marqueur et n'autorise toujours pas
 l'importation native d'un état en cours de compaction. Il ne valide ni le
 monde complet ni la reprise autoritaire de tous les cas de rotation.
+
+### Recevoir un membre d'une paire neutre déjà avancée
+
+`receive-neutral-successor-member.py` accepte la paire successeur épinglée,
+la preuve du découpage d'origine, les deux empreintes d'exécutables et
+l'exécutable du **seul** composant sélectionné. Il relit le compteur et
+le reçu de commande dans le binaire natif, sans effectuer de nouveau pas.
+Pour l'admission, il contrôle aussi la dette d'horloge rechargée sur une
+copie temporaire. Une nouvelle empreinte du conteneur ne suffit pas si
+sa commande annoncée ne correspond pas au reçu conservé par le composant.
+
+`--publish` n'écrase pas une destination existante ; après perte
+d'accusé, `--verify-existing` confirme les octets déjà publiés sans les
+réécrire. Ce transfert ne relie pas les états vivants des deux opérateurs
+et ne constitue pas une migration du monde historique complet.

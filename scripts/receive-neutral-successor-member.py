@@ -89,7 +89,7 @@ def main():
     args = parser.parse_args()
     try:
         receipt = receive(args)
-    except NATIVE["PublicationUncertain"]:
+    except TOOLS["NATIVE"]["PublicationUncertain"]:
         parser.exit(3, f"successor member acknowledgement uncertain; component={args.component} "
                        f"successor-sha256={args.successor_sha256}\n")
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError):

@@ -68,6 +68,45 @@ class InstallNativeCoreScenario(unittest.TestCase):
         self.assertEqual(no_exec.returncode, 0, no_exec.stderr)
         self.assertIsNone(json.loads(no_exec.stdout)["smoke"])
 
+    def test_detached_checkpoint_receipt_from_an_independently_installed_prefix(self):
+        producer = self.root / "Producer prefix"
+        recipient = self.root / "Independent recipient prefix"
+        for prefix in (producer, recipient):
+            installed = self.install(prefix)
+            self.assertEqual(installed.returncode, 0, installed.stderr)
+            binary = json.loads(installed.stdout)["binary"]
+        private = self.root / "Only producer sees"
+        public = self.root / "Only recipient sees"
+        for directory in (private, public):
+            directory.mkdir()
+
+        def run(prefix, cwd, *args):
+            return subprocess.run([prefix / binary, *args], cwd=cwd,
+                                  capture_output=True, timeout=12)
+
+        initialized = run(producer, private, "init", "original", "50", "1",
+                          producer / "plans/smoke.plan")
+        self.assertEqual(initialized.returncode, 0, initialized.stderr)
+        first = run(producer, private, "advance", "original", "handoff-first-0001", "125")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        second = run(producer, private, "advance", "original", "handoff-next-0001", "75")
+        self.assertEqual(second.returncode, 0, second.stderr)
+        saved = (private / "original").read_bytes()
+        moved = public / "received"
+        moved.write_bytes(saved)
+        (private / "original").unlink()
+
+        accepted = run(recipient, public, "verify-advance-receipt", "received", "handoff-first-0001", "125")
+        self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        self.assertEqual(json.loads(accepted.stdout),
+                         {"schema": "simumonde-scenario-advance-receipt-v1", "matched": True})
+        wrong = run(recipient, public, "verify-advance-receipt", "received", "handoff-first-0001", "126")
+        self.assertNotEqual(wrong.returncode, 0)
+        self.assertEqual(wrong.stdout, b"")
+        self.assertEqual(moved.read_bytes(), saved)
+        self.assertEqual(list(public.iterdir()), [moved])
+        self.assertEqual(self.archive.read_bytes(), self.raw)
+
     def test_wrong_target_pin_corruption_and_rehashed_trailing_member_never_install(self):
         rejected = self.root / "Rejected prefix"
         self.declined(self.install(rejected, target="z99-impossible"), b"operating system or architecture")

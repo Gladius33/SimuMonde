@@ -155,3 +155,11 @@ candidats dans le même ordre. Seule la dotation peut varier. Le rapport
 distingue les deux trajectoires, y compris les files d'attente finales ;
 il ne modifie aucun fichier. Une entrée non comparable ou une frame
 tardive refusée ne produit aucun résultat, même pour l'autre alternative.
+
+Les écritures `advance` et `run-script` prennent le même verrou coopératif
+du répertoire avant de lire l'état à modifier. Si un autre processus le
+détient, la commande échoue sans écrire ni produire de résultat.
+Les lectures d'état et comparaisons restent possibles. Le verrou vide
+reste dans le répertoire ; ne pas le supprimer pendant une opération.
+Ce mécanisme protège les processus qui le respectent sur un système local,
+pas les modifications externes ni la durabilité après perte de courant.

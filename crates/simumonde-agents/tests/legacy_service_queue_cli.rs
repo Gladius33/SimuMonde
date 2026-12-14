@@ -518,3 +518,46 @@ fn supply_comparison_holds_the_cut_clock_and_roster_fixed() {
     assert_eq!(fs::read(&source).unwrap(), initial);
     assert_eq!(fs::read_to_string(&left).unwrap(), plan_a);
 }
+
+#[test]
+fn game_queue_writes_share_the_lease_but_comparisons_stay_read_only() {
+    use simumonde_core::command_checkpoint::CheckpointWriter;
+
+    let scratch = Scratch::new();
+    let source = scratch.0.join("source");
+    let sibling = scratch.0.join("sibling");
+    let left = scratch.0.join("left.tsv");
+    let right = scratch.0.join("right.tsv");
+    for path in [&source, &sibling] {
+        ok(cli("init", path, &["4", "10", "0"], b""));
+    }
+    let initial = fs::read(&source).unwrap();
+    let a = format!("{SCRIPT_HEADER}frame\t11\t1\t1\ncandidate\t1\t40\n");
+    let b = a.replacen("frame\t11\t1\t1", "frame\t11\t1\t0", 1);
+    fs::write(&left, &a).unwrap();
+    fs::write(&right, &b).unwrap();
+    let lease = CheckpointWriter::acquire(&sibling).unwrap();
+    for reply in [
+        cli("advance", &source, &["11", "1", "1"], b"1\t40\n"),
+        cli("run-script", &source, &[], a.as_bytes()),
+    ] {
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&reply.stderr).contains("WriterBusy"));
+    }
+    let compared = ok(cli(
+        "compare-supply",
+        &source,
+        &[left.to_str().unwrap(), right.to_str().unwrap()],
+        b"",
+    ));
+    assert!(compared.starts_with("publication\tcomparison-only\n"));
+    assert_eq!(fs::read(&source).unwrap(), initial);
+    assert_eq!(fs::read(&sibling).unwrap(), initial);
+    drop(lease);
+    let ok_body = ok(cli("run-script", &source, &[], a.as_bytes()));
+    assert!(ok_body.contains("frame-served\t0\t1"));
+    let committed = fs::read(&source).unwrap();
+    assert_ne!(committed, initial);
+    assert_eq!(fs::read(&sibling).unwrap(), initial);
+    assert!(ok(cli("status", &source, &[], b"")).contains("frontier\t11\t1\t4"));
+}

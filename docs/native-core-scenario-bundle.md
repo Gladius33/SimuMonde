@@ -42,6 +42,27 @@ checkpoint and export names. Initialization and export refuse to replace
 existing files. Use one writer per checkpoint, and avoid reusing keys
 after the bounded receipt history has expired. Checksums are not signatures.
 
+## Confirm a receipt on another installation
+
+Place a copy of the complete published V2 checkpoint in a writable recipient
+folder, separate from the installed application. Give the recipient the exact
+receipt key and elapsed milliseconds independently. Use a trusted native
+bundle that advertises `verify-advance-receipt`:
+
+```sh
+bin/simumonde-scenario verify-advance-receipt received.bin core-bundle-first-01 125
+```
+
+The expected result is
+`{"schema":"simumonde-scenario-advance-receipt-v1","matched":true}`.
+Inspection needs neither the producer, its plan nor a writer lease.
+It does not replay the advance, create files or edit the checkpoint.
+A wrong interval, a missing or expired receipt, or an unsupported
+checkpoint is refused. A match proves that the exact receipt is still
+retained in these bytes, not who produced the checkpoint or whether it is
+the newest copy. Verify a separately trusted checkpoint hash if provenance
+matters.
+
 ## Atomic workload and an independent fork
 
 Use the same extracted binary and choose fresh output names. A workload is a

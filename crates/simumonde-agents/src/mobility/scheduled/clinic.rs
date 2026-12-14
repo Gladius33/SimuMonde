@@ -1,8 +1,11 @@
 //! Post-movement clinic service integration for the historical world.
+#[path = "clinic_file.rs"]
+mod file;
 use super::{DecisionFrame, MobilityTick, MobilityWorld, ScheduleError};
 use crate::clinic_queue::{ClinicCandidate, ClinicQueue, ClinicReport, ServiceWaitSnapshot};
 use crate::decision::Activity;
 use crate::decision_transaction::Place;
+pub use file::ClinicServiceFileError;
 
 /// Typed state of the optional historical game service. The enclosing
 /// navigation and decision owner must be restored independently. This is
@@ -248,6 +251,113 @@ mod tests {
             food_waiting: false,
         };
         (clinic, frame, place)
+    }
+
+    fn service_test_dir() -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "simumonde-clinic-file-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir(&path).unwrap();
+        path
+    }
+
+    #[test]
+    fn game_service_disk_reopen_replays_two_native_passes_without_a_live_handoff() {
+        let dir = service_test_dir();
+        let checkpoint = dir.join("service.native");
+        let resulting = dir.join("reference.native");
+        let reopened_result = dir.join("resumed.native");
+        let (mut original, input, _) = single_arrival();
+        let mut cancelled = Vec::new();
+        assert_eq!(
+            original
+                .step(0.1, 1.0, &[input], &mut cancelled)
+                .unwrap()
+                .1
+                .treated,
+            [0]
+        );
+        original.create_service_continuation(&checkpoint).unwrap();
+        let saved_bytes = std::fs::read(&checkpoint).unwrap();
+        assert!(original.create_service_continuation(&checkpoint).is_err());
+        assert_eq!(std::fs::read(&checkpoint).unwrap(), saved_bytes);
+        let expected = original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        original.create_service_continuation(&resulting).unwrap();
+        drop(original);
+
+        let (mut reopened, _, _) = single_arrival();
+        assert_eq!(reopened.world().tick(), 0);
+        reopened.set_medicine(0);
+        reopened.recover_service_continuation(&checkpoint).unwrap();
+        assert_eq!(reopened.world().tick(), 1);
+        assert_eq!(reopened.world().mobility().population().health(), &[60]);
+        assert_eq!(reopened.medicine(), 1);
+        assert_eq!(
+            reopened.step(0.1, 1.0, &[input], &mut cancelled).unwrap(),
+            expected
+        );
+        reopened
+            .create_service_continuation(&reopened_result)
+            .unwrap();
+        assert_eq!(std::fs::read(&checkpoint).unwrap(), saved_bytes);
+        assert_eq!(
+            std::fs::read(&resulting).unwrap(),
+            std::fs::read(&reopened_result).unwrap()
+        );
+        assert!(cancelled.is_empty());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn game_service_disk_restores_wait_age_and_rejects_late_malformed_section_atomically() {
+        use simumonde_core::command_checkpoint::{self, CommandSession};
+        let dir = service_test_dir();
+        let checkpoint = dir.join("queued.native");
+        let bad = dir.join("invalid.native");
+        let before = dir.join("before.native");
+        let after = dir.join("after.native");
+        let (mut original, input, _) = single_arrival();
+        let mut cancelled = Vec::new();
+        original.set_medicine(0);
+        let (arrival, _) = original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert_eq!(original.queue.waiting().get(&0), Some(&arrival.time));
+        original.create_service_continuation(&checkpoint).unwrap();
+        drop(original);
+        let mut state = command_checkpoint::load_published(&checkpoint)
+            .unwrap()
+            .state;
+        let last = state.len() - 8;
+        state[last..].copy_from_slice(&(arrival.time + 1.0).to_le_bytes());
+        // Valid envelope and checksum, invalid late queue row. The failure
+        // must not install a navigation tick, population, queue or counters.
+        CommandSession::create_published(&bad, state).unwrap();
+        let (mut reopened, _, _) = single_arrival();
+        reopened.create_service_continuation(&before).unwrap();
+        assert!(matches!(
+            reopened.recover_service_continuation(&bad),
+            Err(ClinicServiceFileError::Format)
+        ));
+        reopened.create_service_continuation(&after).unwrap();
+        assert_eq!(
+            std::fs::read(&before).unwrap(),
+            std::fs::read(&after).unwrap()
+        );
+
+        reopened.recover_service_continuation(&checkpoint).unwrap();
+        assert_eq!(reopened.queue.waiting().get(&0), Some(&arrival.time));
+        assert_eq!(reopened.medicine(), 0);
+        reopened.set_medicine(1);
+        let (tick, served) = reopened.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert_eq!(served.treated, [0]);
+        assert_eq!(
+            served.wait_seconds.to_bits(),
+            (tick.time - arrival.time).to_bits()
+        );
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

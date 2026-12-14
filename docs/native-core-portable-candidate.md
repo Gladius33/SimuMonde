@@ -30,3 +30,26 @@ Le résultat de vérification vaut pour le compilateur, les outils de lien,
 le système, la révision et la cible réellement exercés, pas pour toutes les
 variantes possibles. Ne pas mélanger le reçu compilé d’une révision avec
 les archives d’une autre, même si leurs arbres Git se ressemblent.
+
+## Contrôle côté destinataire, avant installation
+
+Obtenir séparément d’une source de confiance l’empreinte SHA-256 de
+`candidate.json`, la révision Git attendue et la cible native. Depuis une
+copie de confiance des scripts, vérifier le dossier reçu sans lancer le
+binaire, reconstruire le SDK ni écrire dans le dossier :
+
+```sh
+python3 scripts/verify-portable-core-candidate.py candidat-neutre \
+  --expect-revision "$revision" --expect-target "$target" \
+  --receipt-sha256 "$empreinte_du_recu"
+```
+
+Le contrôle exige le reçu canonique, les deux archives exactes et leurs
+fichiers d’empreintes, la structure canonique du paquet natif ainsi que
+l’empreinte et l’en-tête du binaire. Il retourne les empreintes des octets
+vérifiés, pas une signature ni un nouveau test de fonctionnement. Pour
+installer ensuite dans un préfixe neuf, utiliser l’installateur de
+[scénario autonome](native-core-scenario-bundle.md) avec l’empreinte
+`runtime_sha256` du résultat. L’option `--smoke` est une exécution
+distincte, explicitement demandée. La source SDK est vérifiée ici par
+empreinte, pas recompilée ni qualifiée sur cette machine.

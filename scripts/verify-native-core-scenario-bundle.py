@@ -91,6 +91,7 @@ def verify_executable_header(source, target):
                 and flags & 0x0002 and not flags & 0x2000 and pe[24:26] == b"\x0b\x02",
                 "scenario executable does not match the native PE32+ target")
 
+
 def build_core(args, root):
     """Build only the deployable core target, then audit what Cargo actually resolved."""
     tools = runpy.run_path(str(HERE / "export-native-headless.py"))

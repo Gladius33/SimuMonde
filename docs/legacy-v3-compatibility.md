@@ -868,3 +868,14 @@ second resume after a later pause. It does not unpause any other member
 or edit the historical file. The reference witness checks the retained
 factor 2.75, one paused and one explicitly resumed step on the original
 v3 reader and on the extracted native owner.
+
+The explicit Base home-admission profile also accepts a shared open-road cut
+with both direct and routed off-duty returns. The saved Base capacity,
+waiting times, route waypoints and cursor come from one clock and one archived
+save. On the pinned four-resident cut, the near household's queue renews and
+then drains while another resident continues along a saved road path. The
+extracted native kit compares positions and goals, clock, decision and rest
+state, and queue state across five independent reopen/fork steps, and checks
+that the five-step fork is byte-identical. An unreviewed route, nonadjacent
+edge, closed-road-plus-queue cut or unrelated domain state remains refused.
+This is not a full World migration or a completed V1 criterion.

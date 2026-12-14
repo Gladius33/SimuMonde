@@ -167,6 +167,38 @@ class FinalizedLegacyCompaction(unittest.TestCase):
         self.assertFalse(Path(str(oracle) + ".compact").exists())
         self.assertEqual({p: p.read_bytes() for p in files}, before)
 
+    def test_rotation_refuses_unselected_busy_or_unproven_evidence(self):
+        import fcntl
+
+        case = self.interrupted_rotation()
+        base, journal, intent, lock = case
+        files = (*case, self.prior, self.journal, self.prior_pins)
+        before = {p: p.read_bytes() for p in files}
+
+        def refused(reply, expected):
+            self.assertEqual((reply.returncode, reply.stdout), (2, b""))
+            self.assertIn(expected, reply.stderr)
+
+        refused(self.rotation_review(case), b"compaction intent pending")
+        with lock.open("rb") as active_writer:
+            fcntl.flock(active_writer.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            refused(self.rotation_review(case, intent=intent), b"active writer")
+        refused(self.rotation_review(case, intent=intent, pin="0" * 64), b"retained journal tip")
+        substituted = self.src / "unrelated.compact"
+        substituted.write_bytes(before[intent])
+        refused(self.rotation_review(case, intent=substituted), b"exact sibling files")
+        marker = json.loads(before[intent])
+        marker["journal"] = "0" * 64
+        intent.write_text(json.dumps(marker), encoding="utf-8")
+        refused(self.rotation_review(case, intent=intent), b"retained full chain")
+        intent.write_bytes(before[intent])
+        journal.write_bytes(before[self.journal])
+        refused(self.rotation_review(case, intent=intent), b"retained full chain")
+        journal.write_bytes(before[journal])
+        self.assertEqual((self.rotation_review(case, intent=intent).returncode,
+                          base.read_bytes()), (0, before[base]))
+        self.assertEqual({p: p.read_bytes() for p in files}, before)
+
     @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
     def test_archived_predecessor_and_compacted_successor_reopen_the_same_native_members(self):
         successor_pins = self.work / "successor.pins"

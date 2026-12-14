@@ -1,8 +1,28 @@
 //! Post-movement clinic service integration for the historical world.
 use super::{DecisionFrame, MobilityTick, MobilityWorld, ScheduleError};
-use crate::clinic_queue::{ClinicCandidate, ClinicQueue, ClinicReport};
+use crate::clinic_queue::{ClinicCandidate, ClinicQueue, ClinicReport, ServiceWaitSnapshot};
 use crate::decision::Activity;
 use crate::decision_transaction::Place;
+
+/// Typed state of the optional historical game service. The enclosing
+/// navigation and decision owner must be restored independently. This is
+/// neither a disk format nor a complete historical World checkpoint.
+#[derive(Clone)]
+pub struct ClinicServiceCut {
+    place: Place,
+    tick: u64,
+    roster: Vec<u32>,
+    wait: ServiceWaitSnapshot,
+    medicine: usize,
+    treated: u64,
+    open: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClinicServiceCutError {
+    Boundary,
+    Wait,
+}
 
 pub struct ClinicWorld {
     world: MobilityWorld,
@@ -26,6 +46,52 @@ impl ClinicWorld {
             treated: 0,
             open: true,
         })
+    }
+
+    /// Keep stock, total service and original wait ages at one boundary.
+    pub fn service_cut(&self) -> Result<ClinicServiceCut, ClinicServiceCutError> {
+        let p = self.world.mobility().population();
+        let wait = self
+            .queue
+            .snapshot(self.world.time(), p.count())
+            .map_err(|_| ClinicServiceCutError::Wait)?;
+        Ok(ClinicServiceCut {
+            place: self.place,
+            tick: self.world.tick(),
+            roster: p.agent_ids().to_vec(),
+            wait,
+            medicine: self.medicine,
+            treated: self.treated,
+            open: self.open,
+        })
+    }
+
+    /// Reattach only to the same configured venue, instant and ordered stable
+    /// IDs. The caller must supply the independently restored population,
+    /// decisions and navigation; matching coordinates do not prove their bytes.
+    /// No state is installed if the cut and receiving boundary disagree.
+    pub fn restore_service_cut(
+        &mut self,
+        cut: &ClinicServiceCut,
+    ) -> Result<(), ClinicServiceCutError> {
+        let p = self.world.mobility().population();
+        if !same_place(self.place, cut.place)
+            || self.world.time().to_bits() != cut.wait.observed_at.to_bits()
+            || self.world.tick() != cut.tick
+            || p.agent_ids() != cut.roster
+            || p.count() != cut.wait.capacity
+        {
+            return Err(ClinicServiceCutError::Boundary);
+        }
+        let mut queue = ClinicQueue::default();
+        queue
+            .restore(&cut.wait)
+            .map_err(|_| ClinicServiceCutError::Wait)?;
+        self.queue = queue;
+        self.medicine = cut.medicine;
+        self.treated = cut.treated;
+        self.open = cut.open;
+        Ok(())
     }
 
     pub fn world(&self) -> &MobilityWorld {
@@ -67,13 +133,7 @@ impl ClinicWorld {
     ) -> Result<(MobilityTick, ClinicReport), ScheduleError> {
         // Closure and geometry must agree with the decisions used this tick.
         if frames.iter().any(|frame| match frame.places.clinic {
-            Some(p) => {
-                !self.open
-                    || p.x != self.place.x
-                    || p.y != self.place.y
-                    || p.width != self.place.width
-                    || p.height != self.place.height
-            }
+            Some(p) => !self.open || !same_place(p, self.place),
             None => self.open,
         }) {
             return Err(ScheduleError::DecisionInput);
@@ -133,6 +193,10 @@ impl ClinicWorld {
         self.treated += report.treated.len() as u64;
         Ok((stats, report))
     }
+}
+
+fn same_place(a: Place, b: Place) -> bool {
+    [a.x, a.y, a.width, a.height] == [b.x, b.y, b.width, b.height]
 }
 
 #[cfg(test)]

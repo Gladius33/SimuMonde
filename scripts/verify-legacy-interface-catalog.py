@@ -23,8 +23,11 @@ FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
 DECISIONS = CATALOG.with_name("legacy-format-decisions.tsv")
 NESTED = CATALOG.with_name("legacy-nested-format-shapes.tsv")
 NESTED_BOUNDARIES = {
-    "navigation-decode-known-edge", "pair-state-projection-only", "typed-venue-first-and-last",
-    "typed-venue-capacity", "not-an-admission-queue",
+    ("closed-road-v3", "closedRoads"): "navigation-decode-known-edge",
+    ("default-v3", "householdTrust"): "pair-state-projection-only",
+    ("queued-v3", "admissionWaiting"): "typed-venue-first-and-last",
+    ("queued-v3", "capacityOverrides"): "typed-venue-capacity",
+    ("queued-v3", "serviceWaiting"): "not-an-admission-queue",
 }
 RECEIVING_BOUNDARIES = {
     "archived-observation-only": {"none"},
@@ -582,7 +585,7 @@ def nested_matrix(path):
         if (len(rows) >= 24 or key in rows or not re.fullmatch(r"[a-z0-9-]{1,48}", profile)
                 or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,47}", field)
                 or not re.fullmatch(r"(?:[\[\],]|number|string|boolean|null){1,96}", shape)
-                or boundary not in NESTED_BOUNDARIES):
+                or NESTED_BOUNDARIES.get(key) != boundary):
             raise ValueError("invalid legacy nested format row")
         rows[key] = (shape, boundary)
     if not rows:

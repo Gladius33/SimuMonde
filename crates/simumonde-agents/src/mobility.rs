@@ -10,7 +10,7 @@ pub use replan::RoadChange;
 mod scheduled;
 #[cfg(feature = "legacy-full")]
 pub use scheduled::{
-    ClinicServiceCut, ClinicServiceCutError, ClinicWorld, DecisionFrame,
+    ClinicServiceCut, ClinicServiceCutError, ClinicServiceFileError, ClinicWorld, DecisionFrame,
     HOUSEHOLD_MARKET_CHECKPOINT_VERSION, HOUSEHOLD_TOWN_CHECKPOINT_VERSION,
     HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION, HouseholdEmploymentRow, HouseholdFoodService,
     HouseholdFoodVisit, HouseholdJobAssignment, HouseholdJobAssignmentEffect,

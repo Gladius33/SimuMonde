@@ -34,7 +34,8 @@ def verify(args):
     } and all(pinned(report[key]) for key in DIGESTS) and wire(report) == raw)
     require(report["schema"] in (SOCIAL["PROFILE"], SOCIAL["DIRECT_PROFILE"], SOCIAL["HOME_PROFILE"],
                                   SOCIAL["REST_PROFILE"], SOCIAL["MIXED_PROFILE"], SOCIAL["ROUTED_PROFILE"],
-                                  SOCIAL["ROUTED_HOME_PROFILE"], SOCIAL["CLOSED_HOME_PROFILE"], SOCIAL["BASE_HOME_PROFILE"])
+                                  SOCIAL["ROUTED_HOME_PROFILE"], SOCIAL["CLOSED_HOME_PROFILE"],
+                                  SOCIAL["BASE_HOME_PROFILE"], SOCIAL["BASE_CLOSED_HOME_PROFILE"])
             and report["household_projection_only"] is True and report["full_world_import"] is False
             and hmac.compare_digest(report["native_sha256"], args.native_sha256))
     SOCIAL["integer"](report["bytes"], 1, MAX_MEMBER)
@@ -50,7 +51,7 @@ def verify(args):
         candidate = Path(directory) / "expected-member"
         with candidate.open("xb") as file:
             file.write(raw_member)
-        base = report["schema"] == SOCIAL["BASE_HOME_PROFILE"]
+        base = report["schema"] in (SOCIAL["BASE_HOME_PROFILE"], SOCIAL["BASE_CLOSED_HOME_PROFILE"])
         if selected_rate:
             SOCIAL["verify_saved_rate"](run, candidate, report["playback_rate_f64_be"], base=base)
         if selected_pause:

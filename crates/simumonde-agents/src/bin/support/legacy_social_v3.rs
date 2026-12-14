@@ -22,6 +22,7 @@ enum Trip {
     ClosedRoadHomeEnergy,
     BaseAdmissionHomeEnergy,
     BaseRoutedAdmissionHomeEnergy,
+    BaseClosedAdmissionHomeEnergy,
     Home,
     HomeEnergy,
     MixedEnergy,
@@ -65,6 +66,9 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         Some("SM-SOCIAL-SEED-V03-BASE-ROUTED-HOME-ADMISSION") => {
             Trip::BaseRoutedAdmissionHomeEnergy
         }
+        Some("SM-SOCIAL-SEED-V03-BASE-CLOSED-HOME-ADMISSION") => {
+            Trip::BaseClosedAdmissionHomeEnergy
+        }
         Some("SM-SOCIAL-SEED-V03-HOME") => Trip::Home,
         Some("SM-SOCIAL-SEED-V03-HOME-ENERGY") => Trip::HomeEnergy,
         Some("SM-SOCIAL-SEED-V03-MIXED-ENERGY") => Trip::MixedEnergy,
@@ -80,6 +84,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             | Trip::ClosedRoadHomeEnergy
             | Trip::BaseAdmissionHomeEnergy
             | Trip::BaseRoutedAdmissionHomeEnergy
+            | Trip::BaseClosedAdmissionHomeEnergy
     );
     let partner = matches!(
         trip,
@@ -91,6 +96,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             | Trip::RoutedHomeEnergy
             | Trip::ClosedRoadHomeEnergy
             | Trip::BaseRoutedAdmissionHomeEnergy
+            | Trip::BaseClosedAdmissionHomeEnergy
     );
     let mut rest = matches!(
         trip,
@@ -100,6 +106,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             | Trip::ClosedRoadHomeEnergy
             | Trip::BaseAdmissionHomeEnergy
             | Trip::BaseRoutedAdmissionHomeEnergy
+            | Trip::BaseClosedAdmissionHomeEnergy
     )
     .then(Vec::new);
     use super::legacy_social_seed::fields;
@@ -121,7 +128,10 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
         .ok()
         .filter(|v| (2..=MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS).contains(v))
         .ok_or(INVALID)?;
-    let base_routed_admission = trip == Trip::BaseRoutedAdmissionHomeEnergy;
+    let base_closed_admission = trip == Trip::BaseClosedAdmissionHomeEnergy;
+    let base_routed_admission =
+        trip == Trip::BaseRoutedAdmissionHomeEnergy || base_closed_admission;
+    let closed = trip == Trip::ClosedRoadHomeEnergy || base_closed_admission;
     let base_admission = trip == Trip::BaseAdmissionHomeEnergy || base_routed_admission;
     let mut world = if base_admission {
         HistoricalLayout::Base.create_world(count, seed)
@@ -139,7 +149,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
     saved.decision_rng = seed;
     saved.weather = weather;
     let mut road = RoadNetwork::default();
-    if trip == Trip::ClosedRoadHomeEnergy {
+    if closed {
         let [tag, count] = fields(lines.next())?;
         let n: usize = count
             .parse()
@@ -175,7 +185,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             .filter(|v| (1..=31).contains(v))
             .ok_or(INVALID)?;
         let len: usize = length.parse().ok().filter(|&n| n <= count).ok_or(INVALID)?;
-        if kind != "homes-admission" {
+        if kind != "homes-admission" || (len == 0 && base_closed_admission) {
             return Err(INVALID.into());
         }
         let homes = HistoricalLayout::Base
@@ -333,7 +343,7 @@ pub(super) fn read_social_cut() -> Result<MobilityWorld, String> {
             }
             motion.route_count = count;
             motion.route_cursor = cursor;
-            if trip == Trip::ClosedRoadHomeEnergy && motion.moving {
+            if closed && motion.moving {
                 let pending = &motion.route_nodes[usize::from(cursor)..usize::from(count)];
                 let mut from = motion.position.map(f64::from);
                 for to in pending

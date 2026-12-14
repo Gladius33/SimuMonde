@@ -221,6 +221,38 @@ for (const [label,x,y,hx,hy,stepsBeforeSave] of [
   assert.notEqual(trace[0].x[2],trace[5].x[2]);
   writeFileSync('base-home-mixed.expected.json',JSON.stringify(trace),{flag:'wx'});
 }
+
+{
+  let w=new World(4),h=PLACES.find(v=>v.id==='homes');
+  w.time=23*3600;w.speed=8;w.playerX=h.x;w.playerY=h.y;
+  w.jobs.fill(0);w.employer.fill(0);w.health.fill(100);w.energy.set([90,90,90,100]);
+  w.energyAcc[0]=0.4;w.hunger.fill(0);w.social.set([53,55,50,59]);
+  w.x.set([1648,1669,1450,1800]);w.y.set([291,299,420,1300]);
+  w.goalX.set(w.x);w.goalY.set(w.y);w.homeX.set([1650,1644,1080,1800]);
+  w.homeY.set([291,299,655,1300]);w.lastUpdate.fill(w.time);
+  w.nextDecision.set([w.time,w.time,w.time,w.time+3000]);w.setBuildingCapacity('homes',1);
+  const reopened=w=>World.deserialize(JSON.parse(JSON.stringify(w.serialize())));
+  w.step(.5);w=reopened(w);
+  assert.deepEqual([...w.routeNodes.slice(24,26)],[3,2]);
+  w.setRoadClosed(2,3,true);w=reopened(w);
+  assert.deepEqual(w.serialize().closedRoads,[31]);
+  assert.deepEqual([...w.routeNodes.slice(24,28)],[3,8,7,2]);
+  w.step(.5);w=reopened(w);
+  assert.deepEqual(w.serialize().admissionWaiting,[['homes',[[0,82848,82896]]]]);
+  assert.equal(w.state[0],0);
+  const seen=w=>({time:w.time,tick:w.tickCount,x:[...w.x],y:[...w.y],
+    goal_x:[...w.goalX],goal_y:[...w.goalY],activity:[...w.activity],
+    seed:w.seed,deadline:[...w.nextDecision],energy:[...w.energy],
+    energy_bits:[...new Uint32Array(new Float32Array(w.energyAcc).buffer)],
+    waits:w.serialize().admissionWaiting});
+  writeFileSync('base-home-closed.json',JSON.stringify(w.serialize()),{flag:'wx'});
+  const trace=[seen(w)];
+  for(let i=0;i<5;i++){w.step(.5);w=reopened(w);trace.push(seen(w));}
+  assert.deepEqual(trace.map(s=>s.waits),[[['homes',[[0,82848,82896]]]],
+    [['homes',[[0,82848,82944]]]], [['homes',[[0,82848,82992]]]],[],[],[]]);
+  assert.notEqual(trace[0].x[2],trace[5].x[2]);
+  writeFileSync('base-home-closed.expected.json',JSON.stringify(trace),{flag:'wx'});
+}
 for (const [label, hx, hy, energy, remainder] of [
   ['home-east',124,100,100,0],['home-north',100,124,100,0],
   ['energy-east',124,100,90,0.4],['energy-north',100,124,90,0.4]]) {
@@ -894,7 +926,6 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.assertEqual(info["projection_sha256"], plan["projection_sha256"])
         target = self.work / "base-home-mixed.bin"
         self.checked(self.request(source, flag, "--publish", target, "--expect-review-sha256", sha(review)))
-        seed = target.read_bytes()
         for flaw in ("closed-road", "nonadjacent-edge", "stray-route"):
             damaged = json.loads(original[0])
             if flaw == "closed-road":
@@ -907,13 +938,57 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             candidate.write_text(json.dumps(damaged))
             refusal = self.request(candidate, flag)
             self.assertEqual((refusal.returncode, refusal.stdout), (2, b""), flaw)
+        self.compare_base_route_and_queue(source, original, trace, target)
+
+
+    def test_archived_base_closure_and_live_admission_reopen_on_one_clock(self):
+        flag = "--allow-base-closed-road-admission"
+        source = self.work / "base-home-closed.json"
+        original = source.read_bytes(), source.stat().st_mtime_ns
+        trace = json.loads((self.work / "base-home-closed.expected.json").read_bytes())
+        for wrong in ((), ("--allow-base-home-admission",), ("--allow-closed-road-home-rest-energy",)):
+            refuse = self.request(source, *wrong)
+            self.assertEqual((refuse.returncode, refuse.stdout), (2, b""))
+        review = self.checked(self.request(source, flag))
+        plan = json.loads(review)
+        info = json.loads(self.checked(call(sys.executable, "-B",
+            TOOLS / "inspect-neutral-legacy-source.py", source, "--social-source-sha256", sha(original[0]))))
+        self.assertTrue(info["requires_base_closed_road_admission_opt_in"])
+        self.assertEqual(info["projection_sha256"], plan["projection_sha256"])
+        target = self.work / "base-home-closed.bin"
+        self.checked(self.request(source, flag, "--publish", target, "--expect-review-sha256", sha(review)))
+        receipt = self.work / "base-home-closed.receipt"
+        receipt.write_bytes(review)
+        validated = json.loads(self.checked(call(sys.executable, "-B", TOOLS / "verify-pinned-social-review.py",
+            target, "--review", receipt, "--review-sha256", sha(review),
+            "--native-bin", self.binary, "--native-sha256", self.native_sha)))
+        self.assertEqual(validated["profile"], plan["schema"])
+        self.assertFalse(validated["replayed"])
+        for flaw in ("crosses-closure", "moving-waiter", "empty-queue"):
+            damaged = json.loads(original[0])
+            if flaw == "crosses-closure":
+                damaged["arrays"]["routeCount"][2] = 2
+                damaged["arrays"]["routeNodes"][24:28] = [3,2,0,0]
+            elif flaw == "moving-waiter":
+                damaged["arrays"]["state"][0] = 1
+            else:
+                damaged["admissionWaiting"] = []
+            candidate = self.work / (flaw + ".json")
+            candidate.write_text(json.dumps(damaged))
+            refusal = self.request(candidate, flag)
+            self.assertEqual((refusal.returncode, refusal.stdout), (2, b""), flaw)
+        self.compare_base_route_and_queue(source, original, trace, target, closed=b"2\t3\n")
+
+    def compare_base_route_and_queue(self, source, original, trace, target, *, closed=b""):
+        seed = target.read_bytes()
         current = target
         for index, expected in enumerate(trace):
             if index:
-                evolved = self.work / f"base-home-mixed-{index}.bin"
+                evolved = self.work / f"{target.stem}-{index}.bin"
                 self.checked(call(self.binary, "base-fork-advance", current, evolved, 1, "saved"))
                 current = evolved
             status = self.checked(call(self.binary, "base-status", current)).decode()
+            self.assertEqual(self.checked(call(self.binary, "base-closed-roads", current)), b"from\tto\n" + closed)
             energy = self.checked(call(self.binary, "base-rest-energy", current)).decode()
             waits = self.checked(call(self.binary, "base-home-waits", current)).decode()
             rows = list(csv.DictReader(io.StringIO(status), delimiter="\t"))
@@ -933,7 +1008,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                         for r in csv.DictReader(io.StringIO(waits), delimiter="\t")]
             self.assertEqual(exported, [(slot+1, first, last[0] if last else first)
                                         for _, queue in expected["waits"] for slot, first, *last in queue])
-        joint = self.work / "base-home-mixed-joint.bin"
+        joint = self.work / f"{target.stem}-joint.bin"
         self.checked(call(self.binary, "base-fork-advance", target, joint, len(trace)-1, "saved"))
         self.assertEqual(current.read_bytes(), joint.read_bytes())
         self.assertEqual(target.read_bytes(), seed)

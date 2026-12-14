@@ -98,6 +98,75 @@ class FinalizedLegacyCompaction(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout), (2, b""))
         self.assertEqual(self.final.read_bytes(), changed)
 
+    def interrupted_rotation(self):
+        made = call(NODE, "--input-type=module", "-e", """
+            import assert from 'node:assert/strict';
+            import {World} from './src/core.mjs';
+            import {openPersistence} from './outils/persistence.mjs';
+            import {lockSave} from './outils/save-lock.mjs';
+            const world = new World(12, 405);
+            const base = 'rotated.json';
+            const lease = await lockSave(base);
+            try {
+                const disk = await openPersistence(base, {
+                    compactAfter:2,
+                    onPhase: phase => {
+                        if (phase === 'journal-cleared') throw Error('rehearsal after rotation');
+                    }
+                });
+                world.setPlayer(1000,900);
+                assert.equal((await disk.save(world.serialize())).mode,'checkpoint');
+                world.setPlayer(1040,940);
+                assert.equal((await disk.save(world.serialize())).mode,'delta');
+                world.setPlayer(1090,930);
+                await assert.rejects(disk.save(world.serialize()), /rehearsal after rotation/);
+            } finally { await lease.close(); }
+        """, cwd=self.src, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+        self.assertEqual((made.returncode, made.stderr), (0, b""))
+        return tuple(self.src / ("rotated.json" + suffix)
+                     for suffix in ("", ".journal", ".compact", ".lock"))
+
+    def rotation_review(self, case, *, intent=None, pin=None):
+        base, journal, _, _ = case
+        args = (sys.executable, "-B", SCRIPTS / "review-finalized-legacy-compaction.py",
+                self.prior, "--predecessor-journal", self.journal,
+                "--predecessor-pins", self.prior_pins, base,
+                "--successor-journal", journal,
+                "--successor-sha256", pin or self.final_pin)
+        return call(*args, *(() if intent is None else ("--rotation-intent", intent)))
+
+    def test_original_rotation_has_same_bytes_as_independent_legacy_reopen(self):
+        case = self.interrupted_rotation()
+        base, journal, intent, _ = case
+        self.assertEqual(base.read_bytes(), self.final.read_bytes())
+        self.assertEqual(journal.read_bytes(), b"")
+        files = (*case, self.prior, self.journal, self.prior_pins)
+        before = {p: p.read_bytes() for p in files}
+        result = self.rotation_review(case, intent=intent)
+        self.assertEqual((result.returncode, result.stderr), (0, b""))
+        receipt = json.loads(result.stdout)
+        self.assertEqual(receipt["rotation_intent_sha256"], digest(before[intent]))
+        self.assertEqual(receipt["predecessor_records"], 2)
+        self.assertIs(receipt["original_intent_removed"], False)
+        self.assertIs(receipt["published"], False)
+        self.assertIs(receipt["world_state_migrated"], False)
+        oracle = self.src / "oracle.json"
+        for item, suffix in zip(case[:3], ("", ".journal", ".compact")):
+            shutil.copyfile(item, str(oracle) + suffix)
+        recovered = call(NODE, "--input-type=module", "-e", """
+            import {openPersistence} from './outils/persistence.mjs';
+            import {lockSave} from './outils/save-lock.mjs';
+            const lease = await lockSave('oracle.json');
+            try {
+                const disk = await openPersistence('oracle.json');
+                process.stdout.write(JSON.stringify(disk.state));
+            } finally { await lease.close(); }
+        """, cwd=self.src, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+        self.assertEqual((recovered.returncode, recovered.stderr), (0, b""))
+        self.assertEqual(digest(recovered.stdout), receipt["successor_sha256"])
+        self.assertFalse(Path(str(oracle) + ".compact").exists())
+        self.assertEqual({p: p.read_bytes() for p in files}, before)
+
     @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
     def test_archived_predecessor_and_compacted_successor_reopen_the_same_native_members(self):
         successor_pins = self.work / "successor.pins"

@@ -6,7 +6,8 @@ use simumonde_agents::{
     occupancy::Rectangle,
     road::RoadNetwork,
 };
-use std::io::{self, Read};
+use std::io::{self, Read, Write};
+use std::path::Path;
 use std::process::ExitCode;
 
 const MAX_LAYOUT_BYTES: usize = 8192;
@@ -92,9 +93,77 @@ fn receiver(source: impl Read) -> Result<ClinicWorld, &'static str> {
     ClinicWorld::new(world, venue, 0).map_err(|_| "invalid service venue")
 }
 
-fn main() -> ExitCode {
-    if receiver(io::stdin().lock()).is_err() {
-        return ExitCode::FAILURE;
+fn run(args: &[std::ffi::OsString], input: impl Read) -> Result<String, &'static str> {
+    let [source, destination] = args else {
+        return Err("usage: simumonde-historical-game-receive SOURCE NEW_FILE < LAYOUT");
+    };
+    let recovered = receiver(input)?
+        .recover_and_step_service_continuation(Path::new(source))
+        .map_err(|_| "historical planned state was not accepted")?;
+    recovered
+        .world
+        .create_service_continuation(Path::new(destination))
+        .map_err(|_| "new checkpoint was not confirmed; inspect it before retrying")?;
+    let slots = |rows: &[usize]| {
+        rows.iter()
+            .map(usize::to_string)
+            .collect::<Vec<_>>()
+            .join(",")
+    };
+    Ok(format!(
+        r#"{{"scope":"one-historical-game-step","tick":{},"time":{},"served_slots":[{}],"cancelled_external_food_slots":[{}]}}"#,
+        recovered.tick.tick,
+        recovered.tick.time,
+        slots(&recovered.service.treated),
+        slots(&recovered.cancelled_food),
+    ))
+}
+
+fn acknowledge(mut response: String) -> io::Result<()> {
+    response.push('\n');
+    #[cfg(unix)]
+    {
+        use std::os::fd::AsFd;
+        let mut out = std::fs::File::from(io::stdout().as_fd().try_clone_to_owned()?);
+        out.write_all(response.as_bytes())?;
+        out.flush()
     }
-    ExitCode::SUCCESS
+    #[cfg(windows)]
+    {
+        use std::{io::IsTerminal, os::windows::io::AsHandle};
+        let stdout = io::stdout();
+        if stdout.is_terminal() {
+            // Keep the standard Unicode console conversion.
+            let mut out = stdout.lock();
+            out.write_all(response.as_bytes())?;
+            return out.flush();
+        }
+        let mut out = std::fs::File::from(stdout.as_handle().try_clone_to_owned()?);
+        out.write_all(response.as_bytes())?;
+        out.flush()
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let mut out = io::stdout().lock();
+        out.write_all(response.as_bytes())?;
+        out.flush()
+    }
+}
+
+fn main() -> ExitCode {
+    let args = std::env::args_os().skip(1).take(3).collect::<Vec<_>>();
+    match run(&args, io::stdin().lock()) {
+        Ok(result) => {
+            if acknowledge(result).is_ok() {
+                ExitCode::SUCCESS
+            } else {
+                eprintln!("checkpoint already published; result was not acknowledged");
+                ExitCode::FAILURE
+            }
+        }
+        Err(reason) => {
+            eprintln!("{reason}");
+            ExitCode::FAILURE
+        }
+    }
 }

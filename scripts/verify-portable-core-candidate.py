@@ -77,7 +77,9 @@ def verify(directory, revision, target, receipt_pin):
         return data
 
     runtime_data = capture(runtime, record["runtime_sha256"], installer["LIMIT"])
-    capture(sdk, record["sdk_sha256"], SDK_LIMIT)
+    sdk_data = capture(sdk, record["sdk_sha256"], SDK_LIMIT)
+    source_packager = runpy.run_path(str(HERE / "package-native-core-sdk.py"))
+    sdk_count = source_packager["inspect_received"](sdk_data, sdk, revision)
     package = runpy.run_path(str(HERE / "package-native-core-scenario.py"))
     binary = f"bin/{package['executable_name'](target)}"
     members, _ = installer["verify_archive_bytes"](runtime_data, binary)
@@ -88,6 +90,7 @@ def verify(directory, revision, target, receipt_pin):
         "revision": revision, "target": target, "receipt_sha256": receipt_pin,
         "runtime_sha256": record["runtime_sha256"], "sdk_sha256": record["sdk_sha256"],
         "binary_sha256": record["binary_sha256"],
+        "sdk_members_checked": sdk_count,
         "runtime_executed": False, "sdk_built": False, "publication_authorized": False,
     }
 
@@ -101,7 +104,7 @@ def main():
     args = parser.parse_args()
     try:
         receipt = verify(args.directory, args.expect_revision, args.expect_target, args.receipt_sha256)
-    except (OSError, ValueError, tarfile.TarError) as error:
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, tarfile.TarError) as error:
         print(f"candidate verification refused: {error}", file=sys.stderr)
         return 2
     print(json.dumps(receipt, sort_keys=True))

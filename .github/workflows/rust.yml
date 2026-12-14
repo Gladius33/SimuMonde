@@ -275,6 +275,15 @@ jobs:
               digests = {hashlib.sha256(x.read_bytes()).hexdigest() for x in archives}
               assert digests == {proof["runtime_sha256"], proof["sdk_sha256"]}
               before = [(x.relative_to(dest), x.read_bytes()) for x in paths]
+              receipt_pin = hashlib.sha256((dest / "candidate.json").read_bytes()).hexdigest()
+              checked = json.loads(out(sys.executable, "-B", "scripts/verify-portable-core-candidate.py",
+                                       dest, "--expect-revision", rev, "--expect-target", target,
+                                       "--receipt-sha256", receipt_pin))
+              assert checked["status"] == "verified_core_candidate_bytes"
+              assert checked["sdk_members_checked"] > 4
+              assert not any(checked[k] for k in ("runtime_executed", "sdk_built",
+                                                 "publication_authorized"))
+              print(json.dumps(checked, sort_keys=True))
               refusal = subprocess.run(command, capture_output=True, timeout=30, check=False)
               assert refusal.returncode and not refusal.stdout
               assert before == [(x.relative_to(dest), x.read_bytes()) for x in paths]

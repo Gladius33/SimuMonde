@@ -1,11 +1,13 @@
 """Receive a real isolated build without using the delivered executable or SDK."""
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -64,6 +66,7 @@ class PortableCoreRecipient(unittest.TestCase):
         self.assertEqual(report["runtime_sha256"], before[self.runtime][0])
         self.assertFalse(report["runtime_executed"])
         self.assertFalse(report["sdk_built"])
+        self.assertGreater(report["sdk_members_checked"], 4)
         self.assertFalse(report["publication_authorized"])
         self.assertEqual(self.snapshot(), before)
         self.assertEqual(set(self.root.iterdir()), {self.candidate})
@@ -100,6 +103,38 @@ class PortableCoreRecipient(unittest.TestCase):
             unknown = directory / "foreign-file.txt"
             unknown.write_bytes(b"fixture")
             self.rejected(self.verify(candidate=directory, pin=sha(receipt)), b"file set")
+
+    def test_repinned_sdk_cannot_add_a_dependency_build_script_or_false_source_label(self):
+        packager = runpy.run_path(str(SCRIPTS / "package-native-core-sdk.py"))
+        with tempfile.TemporaryDirectory(dir=self.root) as tmp:
+            directory = Path(tmp)
+            for item in self.candidate.iterdir():
+                (directory / item.name).write_bytes(item.read_bytes())
+            sdk = next(directory.glob("simumonde-core-sdk-*.tar"))
+            receipt = directory / "candidate.json"
+            record = json.loads(receipt.read_bytes())
+            with tarfile.open(fileobj=io.BytesIO(sdk.read_bytes()), mode="r:") as archive:
+                files = {m.name: archive.extractfile(m).read() for m in archive
+                         if m.name != "SHA256SUMS"}
+            cases = (
+                ({"Cargo.toml": files["Cargo.toml"] + b'new-dependency = "1"\n'},
+                 b"differs from the library-only contract"),
+                ({"build.rs": b"fn main() {}\n"}, b"invalid received SDK archive member"),
+                ({"SDK-SOURCE.json": files["SDK-SOURCE.json"].replace(
+                    self.revision.encode("ascii"), b"0" * len(self.revision))},
+                 b"source identity differs"),
+                ({"Cargo.lock": files["Cargo.lock"] + b'\n[[package]]\nname = "extra"\nversion = "1.0.0"\n'},
+                 b"lockfile is not the dependency-free library"),
+            )
+            for changed, expected in cases:
+                with self.subTest(expected=expected):
+                    raw, _ = packager["canonical_archive"](files | changed)
+                    sdk.write_bytes(raw)
+                    record["sdk_sha256"] = sha(sdk)
+                    sdk.with_suffix(".tar.sha256").write_bytes(
+                        f"{sha(sdk)}  {sdk.name}\n".encode("ascii"))
+                    receipt.write_bytes(self.builder["canonical"](record))
+                    self.rejected(self.verify(candidate=directory, pin=sha(receipt)), expected)
 
 
 if __name__ == "__main__":

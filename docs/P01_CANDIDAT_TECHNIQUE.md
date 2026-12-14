@@ -76,3 +76,22 @@ fait le même contrôle pour chaque kit fourni.
 Le rapport ne prouve ni la compatibilité des bibliothèques sur la machine
 du destinataire, ni l'installation ou l'exécution sur cette machine.
 Il ne donne aucun droit de publication et ne valide aucun usage médical.
+
+### Reçu local réunissant paquet, installateur et inventaire
+
+Pour un seul kit réellement conservé, obtenir hors du ZIP les empreintes
+attendues du kit **et de son installateur**, ainsi que la révision, la
+cible et l'inventaire CycloneDX à contrôler. Faire ensuite un contrôle
+commun, sans exécuter de contenu livré :
+
+```sh
+python3 -B scripts/review-p01-recipient-kit.py KIT.zip \
+  --kit-sha256 SHA_ZIP --installer-sha256 SHA_INSTALLATEUR \
+  --bom runtime.cdx.json --expect-revision COMMIT --expect-target CIBLE
+```
+
+Le reçu associe les empreintes des archives, de l'exécutable, de
+l'installateur et du BOM à la même lecture vérifiée. Un autre installateur
+reste refusé même si son ZIP et son BOM ont été recalculés. Ce contrôle ne
+vaut que pour les octets et l'en-tête natif du kit fourni : ni test sur
+l'hôte, ni conformité clinique, ni décision de remise ou de publication.

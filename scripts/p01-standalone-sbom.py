@@ -53,6 +53,15 @@ def bom(inventory):
             "compositions": [{"aggregate": "incomplete", "assemblies": [SUBJECT]}]}
 
 
+def compare_bom(inventory, path):
+    """Match a supplied BOM against the same verified in-memory inventory."""
+    reader = runpy.run_path(str(SCRIPTS / "install-p01-runtime.py"))
+    stored = reader["read_regular"](path, 65536)
+    reader["require"](hmac.compare_digest(stored, encode(bom(inventory))),
+                      "BOM does not match the two pinned archive layers")
+    return hashlib.sha256(stored).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kit", type=Path)
@@ -63,13 +72,11 @@ def main():
     args = parser.parse_args()
     try:
         inventory = inspect(args.kit, args.kit_sha256, args.expect_revision, args.expect_target)
-        canonical = encode(bom(inventory))
-        if args.verify_bom is not None:
-            checked = runpy.run_path(str(SCRIPTS / "install-p01-runtime.py"))
-            stored = checked["read_regular"](args.verify_bom, 65536)
-            checked["require"](hmac.compare_digest(stored, canonical), "BOM does not match the two pinned archive layers")
+        if args.verify_bom is None:
+            canonical = encode(bom(inventory))
+        else:
             canonical = encode({"schema": "simumonde-p01-kit-bom-verified-v1",
-                                "bom_sha256": hashlib.sha256(stored).hexdigest(),
+                                "bom_sha256": compare_bom(inventory, args.verify_bom),
                                 "kit_sha256": args.kit_sha256,
                                 "target": inventory["target"], "revision": inventory["revision"],
                                 "packaged_file_count": len(inventory["kit_members"]) + len(inventory["runtime_members"]),

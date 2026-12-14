@@ -1,4 +1,6 @@
-//! Offline receiver for one optional historical game step, not a medical model.
+//! Offline writer and receiver for one optional historical game step.
+#[path = "support/historical_game/plan.rs"]
+mod plan;
 use simumonde_agents::{
     clinic_queue::MAX_SERVICE_SNAPSHOT_SLOTS,
     decision_transaction::Place,
@@ -39,7 +41,14 @@ fn geometry(words: &[&str]) -> Result<Place, &'static str> {
     Ok(place)
 }
 
-fn receiver(source: impl Read) -> Result<ClinicWorld, &'static str> {
+struct Receiver {
+    world: ClinicWorld,
+    count: usize,
+    venue: Place,
+    places: Vec<Place>,
+}
+
+fn receiver(source: impl Read) -> Result<Receiver, &'static str> {
     let mut bytes = Vec::new();
     source
         .take((MAX_LAYOUT_BYTES + 1) as u64)
@@ -90,14 +99,69 @@ fn receiver(source: impl Read) -> Result<ClinicWorld, &'static str> {
     }
     let world = MobilityWorld::new(count, 1, RoadNetwork::default(), &places)
         .map_err(|_| "invalid receiver layout")?;
-    ClinicWorld::new(world, venue, 0).map_err(|_| "invalid service venue")
+    let world = ClinicWorld::new(world, venue, 0).map_err(|_| "invalid service venue")?;
+    Ok(Receiver {
+        world,
+        count,
+        venue,
+        places: places
+            .into_iter()
+            .map(|(r, _)| Place {
+                x: r.x,
+                y: r.y,
+                width: r.width,
+                height: r.height,
+            })
+            .collect(),
+    })
+}
+
+fn author(
+    source: &Path,
+    destination: &Path,
+    decisions: &Path,
+    input: impl Read,
+) -> Result<String, &'static str> {
+    let Receiver {
+        mut world,
+        count,
+        venue,
+        places,
+    } = receiver(input)?;
+    let decisions =
+        std::fs::File::open(decisions).map_err(|_| "cannot open historical decisions")?;
+    let plan = plan::read(decisions, count, venue, &places)?;
+    world
+        .recover_service_continuation(source)
+        .map_err(|_| "historical checkpoint was not accepted")?;
+    world
+        .create_planned_service_continuation(destination, plan.seconds, plan.speed, &plan.frames)
+        .map_err(
+            |_| "new plan was not confirmed; inspect inputs and destination before retrying",
+        )?;
+    Ok(format!(
+        r#"{{"scope":"one-historical-game-plan","agents":{count}}}"#
+    ))
 }
 
 fn run(args: &[std::ffi::OsString], input: impl Read) -> Result<String, &'static str> {
+    if let [flag, source, destination, decisions] = args
+        && flag == "--plan"
+    {
+        return author(
+            Path::new(source),
+            Path::new(destination),
+            Path::new(decisions),
+            input,
+        );
+    }
     let [source, destination] = args else {
-        return Err("usage: simumonde-historical-game-receive SOURCE NEW_FILE < LAYOUT");
+        return Err(
+            "usage: simumonde-historical-game-receive [--plan] SOURCE NEW_FILE [DECISIONS] < LAYOUT",
+        );
     };
     let recovered = receiver(input)?
+        .world
         .recover_and_step_service_continuation(Path::new(source))
         .map_err(|_| "historical planned state was not accepted")?;
     recovered
@@ -151,13 +215,13 @@ fn acknowledge(mut response: String) -> io::Result<()> {
 }
 
 fn main() -> ExitCode {
-    let args = std::env::args_os().skip(1).take(3).collect::<Vec<_>>();
+    let args = std::env::args_os().skip(1).take(5).collect::<Vec<_>>();
     match run(&args, io::stdin().lock()) {
         Ok(result) => {
             if acknowledge(result).is_ok() {
                 ExitCode::SUCCESS
             } else {
-                eprintln!("checkpoint already published; result was not acknowledged");
+                eprintln!("output already published; result was not acknowledged");
                 ExitCode::FAILURE
             }
         }

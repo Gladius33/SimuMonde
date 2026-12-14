@@ -291,3 +291,30 @@ un lecteur World v3 ni une autorisation d’appliquer des effets externes.
 Le programme écrit uniquement un nouveau fichier et rapporte le pas après
 publication ; si celle-ci n’est pas confirmée, inspecter le fichier avant de
 relancer. Aucune connexion externe ni interface graphique.
+
+Pour préparer ce plan sans écrire un client Rust, fournir une sauvegarde
+native sans plan, le même fichier de configuration et une décision
+explicite pour chaque identifiant :
+
+```sh
+target/debug/simumonde-historical-game-receive --plan original.bin planned.bin decisions.txt < layout.txt
+target/debug/simumonde-historical-game-receive planned.bin new.bin < layout.txt
+```
+
+Le texte ASCII des décisions commence par
+`simumonde-historical-game-plan-v1`, suivi de `step 0.125 1` par exemple :
+durée réelle positive, au plus 0,5 s, puis vitesse de 0,25 à 8. Chaque
+ligne suivante est `agent ID TRAVAIL SERVICE ALIMENT PARC MARCHÉ LIEUX ÉTAT`,
+dans l’ordre 1 à N, sans doublon. Un lieu est `venue` ou l’indice
+commençant à 1 d’un `place` déclaré dans la configuration. Les trois
+premiers lieux acceptent aussi `-` pour « absent ». Les deux derniers
+champs sont des masques décimaux :
+
+- `LIEUX` : 1 demande d’admission, 2 autre marché disponible, 4 marché sélectionné modifié.
+- `ÉTAT` : 1 marché ouvert, 2 stock disponible, 4 accessible, 8 attente alimentaire.
+
+Ces données restent la responsabilité de l’appelant. La première commande
+n’exécute pas le pas, ne modifie aucun fichier source et refuse une
+destination existante. C’est le second processus qui reprend le pas déjà
+préparé. Aucun World complet, résultat clinique ni effet externe n’est
+produit par ces commandes.

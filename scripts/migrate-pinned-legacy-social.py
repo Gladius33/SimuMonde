@@ -28,6 +28,7 @@ CLOSED_HOME_PROFILE = "simumonde-closed-road-home-rest-energy-review-v1"
 CLOSED_HOME_SCHEMA = "SM-SOCIAL-SEED-V03-CLOSED-ROAD-HOME-ENERGY"
 BASE_HOME_PROFILE = "simumonde-base-home-admission-review-v1"
 BASE_HOME_SCHEMA = "SM-SOCIAL-SEED-V03-BASE-HOME-ADMISSION"
+BASE_ROUTED_HOME_SCHEMA = "SM-SOCIAL-SEED-V03-BASE-ROUTED-HOME-ADMISSION"
 HOME_PROFILE = "simumonde-direct-home-return-review-v1"
 HOME_SCHEMA = "SM-SOCIAL-SEED-V03-HOME"
 REST_PROFILE = "simumonde-home-return-rest-energy-review-v1"
@@ -133,7 +134,10 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     tick = integer(save["tickCount"], 0, LIMIT)
     seed = integer(save["seed"], 1, (1 << 32) - 1)
     observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
-    schema = (BASE_HOME_SCHEMA if allow_base_home else CLOSED_HOME_SCHEMA if allow_closed_home else ROUTED_HOME_SCHEMA if allow_routed_home
+    a = save["arrays"]
+    base_routed = allow_base_home and any(a["routeCount"])
+    has_waypoints = allow_routed or allow_routed_home or base_routed
+    schema = (BASE_ROUTED_HOME_SCHEMA if base_routed else BASE_HOME_SCHEMA if allow_base_home else CLOSED_HOME_SCHEMA if allow_closed_home else ROUTED_HOME_SCHEMA if allow_routed_home
               else ROUTED_SCHEMA if allow_routed
               else MIXED_SCHEMA if allow_mixed else REST_SCHEMA if allow_rest_energy
               else HOME_SCHEMA if allow_home else DIRECT_SCHEMA if allow_direct else SCHEMA)
@@ -148,9 +152,8 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
         rows.append(("homes-admission", limit, len(queue)))
         rows.extend(("wait", slot, first, last) for slot, (first, last) in queue.items())
     rows.extend(("bond", i, bond) for i, bond in enumerate(historic_v3_bonds(save, count)))
-    a = save["arrays"]
     require(all(value == 0 for key in ("jobs", "employer", "workSeconds") for value in a[key]))
-    if not (allow_routed or allow_routed_home):
+    if not has_waypoints:
         require(all(value == 0 for key in ("routeCount", "routeCursor", "routeNodes") for value in a[key]))
     moving_activities = set()
     for i in range(count):
@@ -192,11 +195,12 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
             energy_remainder = number(a["energyAcc"][i], -1, 1, single=True)
             require(abs(energy_remainder) < 1)
             row = (*row, check("energy", 25, 100), energy_remainder)
-        if allow_routed or allow_routed_home:
+        if has_waypoints:
             path_length = check("routeCount", 0, 12)
             cursor = check("routeCursor", 0, path_length)
             nodes = [integer(value, 0, 255) for value in a["routeNodes"][12 * i:12 * (i + 1)]]
-            require(len(nodes) == 12 and moving == bool(path_length)
+            require(len(nodes) == 12
+                    and (moving == bool(path_length) or (base_routed and moving and path_length == 0))
                     and all(node == 0 for node in nodes[path_length:]))
             row = (*row, path_length, cursor, ",".join(map(str, nodes[:path_length])) or "-")
         rows.append(row)

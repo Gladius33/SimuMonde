@@ -87,3 +87,27 @@ et fournir l'empreinte de l'inspection exacte avec
 Un succès signale `existing_output_matches: true`, jamais une nouvelle
 publication ou une nouvelle preuve de rejeu. Une sortie absente, altérée,
 accessible par lien symbolique ou provenant d'une autre revue n'est pas réconciliée.
+
+### Rouvrir le tar sur le poste destinataire, sans rejouer
+
+Le kit Linux v2 ajoute un contrôle natif des trois points de reprise en une
+commande. Du côté destinataire, la seule donnée transférée requise est le
+tar des checkpoints. L'archive historique, le plan initial et les outils de
+compilation ne sont pas nécessaires. Le kit v1 reste installable, mais ne
+contient pas cette commande.
+
+```sh
+python3 -I scripts/reopen-neutral-successor-carrier.py checkpoints.tar \
+  --carrier-sha256 "$CARRIER_SHA" --successor-sha256 "$SUCCESSOR_SHA" \
+  --navigation-bin bin/simumonde-historical-navigation --navigation-sha256 "$NAV_SHA" \
+  --admission-bin bin/simumonde-admission-map --admission-sha256 "$ADMISSION_SHA" \
+  --scenario-bin bin/simumonde-scenario --scenario-sha256 "$SCENARIO_SHA"
+```
+
+Utiliser les empreintes obtenues par un canal indépendant. Les trois lecteurs
+ouvrent des copies temporaires, vérifient la géométrie, le catalogue et
+l'horloge d'admission, ainsi que le reçu d'avancement du scénario RNG. La
+sortie donne les positions natives séparément ; elle ne prétend pas que les
+ticks ont la même unité ou valeur. Aucune avance, écriture persistante ou
+publication. Si un lecteur refuse, aucun reçu partiel n'est émis. Ce contrôle
+ne remplace ni la preuve du producteur ni une restauration du World complet.

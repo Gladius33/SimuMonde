@@ -90,6 +90,7 @@ def pinned_social_next_check(path, source_pin):
         **({"requires_routed_social_trip_opt_in": True} if profile == social["ROUTED_PROFILE"] else {}),
         **({"requires_routed_home_rest_energy_opt_in": True} if profile == social["ROUTED_HOME_PROFILE"] else {}),
         **({"requires_closed_road_home_rest_energy_opt_in": True} if profile == social["CLOSED_HOME_PROFILE"] else {}),
+        **({"requires_base_closed_road_admission_opt_in": True} if profile == social["BASE_CLOSED_HOME_PROFILE"] else {}),
         **({"requires_base_home_admission_opt_in": True} if profile == social["BASE_HOME_PROFILE"] else {}),
         **({"requires_saved_pause_opt_in": True} if paused else {}),
         **({"requires_saved_playback_opt_in": True, "playback_rate_f64_be": rate_bits} if rate_bits else {}),

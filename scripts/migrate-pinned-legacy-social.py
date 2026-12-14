@@ -28,6 +28,8 @@ CLOSED_HOME_PROFILE = "simumonde-closed-road-home-rest-energy-review-v1"
 CLOSED_HOME_SCHEMA = "SM-SOCIAL-SEED-V03-CLOSED-ROAD-HOME-ENERGY"
 BASE_HOME_PROFILE = "simumonde-base-home-admission-review-v1"
 BASE_HOME_SCHEMA = "SM-SOCIAL-SEED-V03-BASE-HOME-ADMISSION"
+BASE_CLOSED_HOME_PROFILE = "simumonde-base-closed-home-admission-review-v1"
+BASE_CLOSED_HOME_SCHEMA = "SM-SOCIAL-SEED-V03-BASE-CLOSED-HOME-ADMISSION"
 BASE_ROUTED_HOME_SCHEMA = "SM-SOCIAL-SEED-V03-BASE-ROUTED-HOME-ADMISSION"
 HOME_PROFILE = "simumonde-direct-home-return-review-v1"
 HOME_SCHEMA = "SM-SOCIAL-SEED-V03-HOME"
@@ -80,16 +82,19 @@ def historic_v3_bonds(save, count):
 
 
 def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=False, allow_mixed=False, allow_routed=False,
-            allow_routed_home=False, allow_closed_home=False, allow_base_home=False, preserve_rate=False, preserve_pause=False):
+            allow_routed_home=False, allow_closed_home=False, allow_base_home=False, allow_closed_base=False,
+            preserve_rate=False, preserve_pause=False):
     require(not (allow_direct and (allow_home or allow_rest_energy))
             and not (allow_mixed and (allow_direct or allow_home or allow_rest_energy))
             and not (allow_routed and (allow_direct or allow_home or allow_rest_energy or allow_mixed))
             and not (allow_routed_home and (allow_direct or allow_home or allow_rest_energy or allow_mixed or allow_routed)))
     require(not (allow_closed_home and (allow_direct or allow_home or allow_rest_energy
                                        or allow_mixed or allow_routed or allow_routed_home)))
-    require(not (allow_base_home and (allow_direct or allow_home or allow_rest_energy
+    require(not ((allow_base_home or allow_closed_base) and (allow_direct or allow_home or allow_rest_energy
                                     or allow_mixed or allow_routed or allow_routed_home
                                     or allow_closed_home)))
+    require(not (allow_base_home and allow_closed_base))
+    allow_base_home = allow_base_home or allow_closed_base
     allow_routed_home = allow_routed_home or allow_closed_home
     allow_direct = allow_direct or allow_mixed or allow_routed
     allow_rest_energy = allow_rest_energy or allow_mixed or allow_routed_home or allow_base_home
@@ -110,7 +115,7 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     )))
     require(all(save.get(field, False) is False for field in ("centralSuspended", "eastSuspended")))
     closed = READER["navigation_closure_pairs"](save.get("closedRoads", []))
-    require(bool(closed) == allow_closed_home)
+    require(bool(closed) == (allow_closed_home or allow_closed_base))
     now = number(save["time"], 28800, LIMIT)
     limits, waiting = save.get("capacityOverrides", []), save.get("admissionWaiting", [])
     queue = {}
@@ -136,8 +141,9 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     observer = [number(save[key], 0, limit) for key, limit in (("playerX", 2400), ("playerY", 1600))]
     a = save["arrays"]
     base_routed = allow_base_home and any(a["routeCount"])
+    require(not allow_closed_base or (queue and base_routed))
     has_waypoints = allow_routed or allow_routed_home or base_routed
-    schema = (BASE_ROUTED_HOME_SCHEMA if base_routed else BASE_HOME_SCHEMA if allow_base_home else CLOSED_HOME_SCHEMA if allow_closed_home else ROUTED_HOME_SCHEMA if allow_routed_home
+    schema = (BASE_CLOSED_HOME_SCHEMA if allow_closed_base else BASE_ROUTED_HOME_SCHEMA if base_routed else BASE_HOME_SCHEMA if allow_base_home else CLOSED_HOME_SCHEMA if allow_closed_home else ROUTED_HOME_SCHEMA if allow_routed_home
               else ROUTED_SCHEMA if allow_routed
               else MIXED_SCHEMA if allow_mixed else REST_SCHEMA if allow_rest_energy
               else HOME_SCHEMA if allow_home else DIRECT_SCHEMA if allow_direct else SCHEMA)
@@ -145,7 +151,7 @@ def project(raw, *, allow_direct=False, allow_home=False, allow_rest_energy=Fals
     if preserve_pause:
         rows.append(("SM-SOCIAL-PAUSED-V1",))
     rows.extend(((schema,), (seed, tick, now, *observer, save["weather"], count)))
-    if allow_closed_home:
+    if allow_closed_home or allow_closed_base:
         rows.append(("closed-roads", len(closed)))
         rows.extend(("closed", a, b) for a, b in closed)
     if allow_base_home:
@@ -227,7 +233,8 @@ def select_household_projection(source):
                              (MIXED_PROFILE, {"allow_mixed": True}), (ROUTED_PROFILE, {"allow_routed": True}),
                              (ROUTED_HOME_PROFILE, {"allow_routed_home": True}),
                              (CLOSED_HOME_PROFILE, {"allow_closed_home": True}),
-                             (BASE_HOME_PROFILE, {"allow_base_home": True})):
+                             (BASE_HOME_PROFILE, {"allow_base_home": True}),
+                             (BASE_CLOSED_HOME_PROFILE, {"allow_closed_base": True})):
         try:
             projection, residents = project(source, preserve_rate=preserve_rate,
                                             preserve_pause=preserve_pause, **options)
@@ -260,6 +267,8 @@ def verify_saved_pause(run, candidate, paused, *, base=False):
 
 
 def requested_profile(args):
+    if args.allow_base_closed_road_admission:
+        return BASE_CLOSED_HOME_PROFILE
     if args.allow_base_home_admission:
         return BASE_HOME_PROFILE
     if args.allow_closed_road_home_rest_energy:
@@ -288,8 +297,10 @@ def prepare(args):
                                          allow_routed_home=args.allow_routed_home_rest_energy,
                                          allow_closed_home=args.allow_closed_road_home_rest_energy,
                                          allow_base_home=args.allow_base_home_admission,
+                                         allow_closed_base=args.allow_base_closed_road_admission,
                                          preserve_rate=args.preserve_saved_playback_rate,
                                          preserve_pause=args.preserve_saved_pause)
+    base = args.allow_base_home_admission or args.allow_base_closed_road_admission
     rate_evidence = {}
     if args.preserve_saved_playback_rate:
         rate_evidence["playback_rate_f64_be"] = struct.pack(">d", READER["parse_save"](source)["speed"]).hex()
@@ -299,10 +310,10 @@ def prepare(args):
         first = status(run("migrate-v03-social", candidate, input_bytes=projection), resident_count)
         body, identity = READER["regular_input"](candidate, "bounded household", limit=65536)
         if rate_evidence:
-            verify_saved_rate(run, candidate, rate_evidence["playback_rate_f64_be"], base=args.allow_base_home_admission)
+            verify_saved_rate(run, candidate, rate_evidence["playback_rate_f64_be"], base=base)
         if args.preserve_saved_pause:
-            verify_saved_pause(run, candidate, True, base=args.allow_base_home_admission)
-        read_command = "base-status" if args.allow_base_home_admission else "status"
+            verify_saved_pause(run, candidate, True, base=base)
+        read_command = "base-status" if base else "status"
         require(status(run(read_command, candidate), resident_count) == first
                 and READER["regular_input"](candidate, "bounded household", limit=65536)
                 == (body, identity))
@@ -334,6 +345,8 @@ def main():
                               help="restore a checked home detour with a known closed road and bounded rest meter")
     trip_options.add_argument("--allow-base-home-admission", action="store_true",
                               help="restore the reviewed Base home capacity, queue and abstract rest")
+    trip_options.add_argument("--allow-base-closed-road-admission", action="store_true",
+                              help="restore an exact Base home queue alongside a validated closed-road detour")
     trip_options.add_argument("--allow-direct-home-return", action="store_true",
                               help="select the narrow in-progress direct return to the resident's own home")
     trip_options.add_argument("--allow-direct-home-rest-energy", action="store_true",

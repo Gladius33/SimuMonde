@@ -1,0 +1,19 @@
+profile	disposition	receiving_boundary	decision
+archived-compaction-copy-recovery	archived-observation-only	none	Archived recovery on isolated copies is evidence, not a native repair procedure.
+archived-neutral-control-reopen	archived-observation-only	none	Archived reopen is evidence for its own controls, not a native World import.
+backend-v3-checkpoint	conditional-source	pinned-lineage	Resolve sidecars and freshness first; nonempty receipts have no native migration.
+compaction-intent-after-checkpoint	paired-evidence	pinned-lineage	Use only with exact predecessor, complete journal, and lease; never recover from the intent alone.
+compaction-intent-after-journal-clear	archived-observation-only	none	Cleared journal cannot prove complete retained lineage; no native promotion.
+compaction-intent-before-checkpoint	paired-evidence	pinned-lineage	Require exact retained base and original journal under the lease; never repair the old store.
+journal-entry	paired-evidence	pinned-lineage	Ordered records need a verified base, complete chain, and typed receiving owner.
+journal-full-array-representation	paired-evidence	pinned-lineage	Replay full-array records only in an explicitly verified base-and-journal path.
+journal-pause-delta	paired-evidence	pinned-lineage	A delta requires its exact base and chain; it is not a standalone checkpoint.
+journal-pause-fields	paired-evidence	pinned-lineage	Retained clock controls only apply through replay and a typed receiver.
+journal-sparse-array-representation	paired-evidence	pinned-lineage	Replay sparse-array records only in an explicitly verified base-and-journal path.
+reader-v1-bounded-input	conditional-source	navigation	Only the explicitly bounded stationary navigation projection is evidenced.
+reader-v1-column-widths	shape-only	none	Widths describe an archived reader probe, not a v1 writer or a separate save format.
+reader-v2-bounded-input	conditional-source	navigation	Only selected stationary and bounded moving navigation profiles are evidenced.
+reader-v2-column-widths	shape-only	none	Widths describe an archived reader probe, not a v2 writer or a separate save format.
+world-v3-bare	conditional-source	neutral-projections	Use an explicitly selected typed receiving profile; never infer authoritative World equivalence.
+world-v3-column-widths	shape-only	none	Widths are observations for the sampled population and are not an import policy.
+world-v3-regional	conditional-source	neutral-projections	Only supported typed regional projections are candidates; no balances or full regional state migrate by inference.

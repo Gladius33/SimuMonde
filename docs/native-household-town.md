@@ -272,3 +272,22 @@ n’écrase pas la sauvegarde et ne déduit pas de décisions ni de données pat
 Ne pas assimiler ce fichier au format World v3 ou à l’ancien fichier natif
 sans plan. Rejouer deux fois le même plan restaure deux instances distinctes ;
 l’application d’un effet externe signalé reste à la charge de l’appelant.
+
+Pour exécuter ce fichier dans un processus neuf, construire le binaire
+optionnel :
+
+```sh
+cargo build --locked -p simumonde-agents --features legacy-full --bin simumonde-historical-game-receive
+target/debug/simumonde-historical-game-receive planned.bin new.bin < layout.txt
+```
+
+Le fichier ASCII commence par `simumonde-historical-game-layout-v1`, suivi
+de `agents N`, `venue X Y LARGEUR HAUTEUR` et, si nécessaire, de lignes
+`place X Y LARGEUR HAUTEUR CAPACITÉ` dans l’ordre exact du scénario.
+Ce récepteur prend en charge les identifiants générés de 1 à N, au
+maximum 4096 agents et 64 lieux. Le plan doit provenir du producteur
+Rust décrit ci-dessus et être reconnu par l’opérateur ; ce n’est ni
+un lecteur World v3 ni une autorisation d’appliquer des effets externes.
+Le programme écrit uniquement un nouveau fichier et rapporte le pas après
+publication ; si celle-ci n’est pas confirmée, inspecter le fichier avant de
+relancer. Aucune connexion externe ni interface graphique.

@@ -1,0 +1,3 @@
+simumonde-historical-game-layout-v1
+agents 2
+venue 100 100 40 40

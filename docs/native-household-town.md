@@ -257,3 +257,18 @@ It also checks immediate cancellation, unchanged balances and clock, no
 carry-over wait on reopening, and rejection of an unknown building or
 out-of-timeline queue without mutating capacity. This is a market-specific
 operation: no employment closure or general legacy World parity is claimed.
+
+
+### Rejouer une décision de service incorporée au fichier
+
+Avec `legacy-full`, `ClinicWorld::create_planned_service_continuation` écrit
+un nouveau fichier qui associe l’état natif à **un seul pas futur explicite**.
+Chaque rang du même ensemble d’identifiants stables contient une décision
+externe fournie par l’appelant, avec la durée et la vitesse demandées.
+`recover_and_step_service_continuation` reçoit le propriétaire configuré
+neuf, refuse toute structure inconnue avant reprise et retourne le résultat
+de ce pas avec le nouvel état. Il ne consulte pas de service externe,
+n’écrase pas la sauvegarde et ne déduit pas de décisions ni de données patient.
+Ne pas assimiler ce fichier au format World v3 ou à l’ancien fichier natif
+sans plan. Rejouer deux fois le même plan restaure deux instances distinctes ;
+l’application d’un effet externe signalé reste à la charge de l’appelant.

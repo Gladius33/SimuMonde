@@ -7,6 +7,8 @@ use crate::decision::Activity;
 use crate::decision_transaction::Place;
 pub use file::{ClinicPlannedOutcome, ClinicServiceFileError};
 
+const MAX_SERVICE_TIME_FOR_STEP: f64 = 9_007_199_254_740_991.0 / 4.0 - 48.0;
+
 /// Typed state of the optional historical game service. The enclosing
 /// navigation and decision owner must be restored independently. This is
 /// neither a disk format nor a complete historical World checkpoint.
@@ -149,7 +151,7 @@ impl ClinicWorld {
         }
         let previous = self.world.time();
         let old_tick = self.world.tick();
-        if previous > 9_007_199_254_740_991.0 / 4.0 - 48.0 {
+        if previous > MAX_SERVICE_TIME_FOR_STEP {
             return Err(ScheduleError::Time);
         }
         let stats = self
@@ -216,7 +218,7 @@ mod tests {
     use crate::mobility::Mobility;
     use crate::road::RoadNetwork;
 
-    fn single_arrival() -> (ClinicWorld, DecisionFrame, Place) {
+    pub(super) fn single_arrival() -> (ClinicWorld, DecisionFrame, Place) {
         let place = Place {
             x: 100.0,
             y: 100.0,

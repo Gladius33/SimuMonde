@@ -273,7 +273,7 @@ fn validate_plan(
         || !(0.25..=8.0).contains(&speed)
         || saved.visits.navigation.paused
         || saved.visits.captured_tick == u64::MAX
-        || saved.visits.captured_time > MAX_TREATED as f64 / 4.0 - 48.0
+        || saved.visits.captured_time > super::MAX_SERVICE_TIME_FOR_STEP
         || frames.len() != saved.rows.len()
         || !frames.iter().all(|&row| {
             row.valid()
@@ -409,5 +409,129 @@ impl ClinicWorld {
         self.treated = treated;
         self.open = open;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod planned_tests {
+    use super::*;
+    use std::{
+        fs,
+        path::PathBuf,
+        sync::atomic::{AtomicU64, Ordering},
+    };
+
+    struct Scratch(PathBuf);
+    impl Scratch {
+        fn new() -> Self {
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            let dir = std::env::temp_dir().join(format!(
+                "simumonde-clinic-planned-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed),
+            ));
+            fs::create_dir(&dir).unwrap();
+            Self(dir)
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn fixture() -> (ClinicWorld, DecisionFrame) {
+        let (world, frame, _) = super::super::tests::single_arrival();
+        (world, frame)
+    }
+
+    #[test]
+    fn game_service_embedded_step_reopens_without_resupplying_decisions() {
+        let tmp = Scratch::new();
+        let plan = tmp.0.join("plan.bin");
+        let uninterrupted = tmp.0.join("reference.bin");
+        let resumed = tmp.0.join("resumed.bin");
+        let ((expected, cancelled), frozen) = {
+            let (mut original, input) = fixture();
+            let mut cancelled = Vec::new();
+            original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+            original
+                .create_planned_service_continuation(&plan, 0.125, 1.0, &[input])
+                .unwrap();
+            let frozen = fs::read(&plan).unwrap();
+            assert!(
+                original
+                    .create_planned_service_continuation(&plan, 0.2, 1.0, &[input])
+                    .is_err()
+            );
+            let expected = original.step(0.125, 1.0, &[input], &mut cancelled).unwrap();
+            original
+                .create_service_continuation(&uninterrupted)
+                .unwrap();
+            ((expected, cancelled), frozen)
+        };
+        let fresh = fixture().0;
+        assert_eq!(fresh.world().tick(), 0);
+        let received = fresh.recover_and_step_service_continuation(&plan).unwrap();
+        assert_eq!((received.tick, received.service), expected);
+        assert_eq!(received.cancelled_food, cancelled);
+        assert_eq!(
+            received.world.world().mobility().population().health(),
+            &[80]
+        );
+        received
+            .world
+            .create_service_continuation(&resumed)
+            .unwrap();
+        assert_eq!(fs::read(uninterrupted).unwrap(), fs::read(resumed).unwrap());
+        assert_eq!(fs::read(plan).unwrap(), frozen);
+    }
+
+    #[test]
+    fn game_service_embedded_step_refuses_wrong_format_or_noncanonical_inputs() {
+        let tmp = Scratch::new();
+        let original = tmp.0.join("old.bin");
+        let plan = tmp.0.join("plan.bin");
+        let bad = tmp.0.join("bad.bin");
+        let (mut fixture_world, input) = fixture();
+        fixture_world
+            .create_service_continuation(&original)
+            .unwrap();
+        assert!(matches!(
+            fixture().0.recover_and_step_service_continuation(&original),
+            Err(Error::Format)
+        ));
+        assert!(
+            fixture_world
+                .create_planned_service_continuation(&bad, f64::NAN, 1.0, &[input])
+                .is_err()
+        );
+        assert!(
+            fixture_world
+                .create_planned_service_continuation(&bad, 0.1, 1.0, &[])
+                .is_err()
+        );
+        fixture_world.set_paused(true);
+        assert!(
+            fixture_world
+                .create_planned_service_continuation(&bad, 0.1, 1.0, &[input])
+                .is_err()
+        );
+        assert!(!bad.exists());
+        fixture_world.set_paused(false);
+        fixture_world
+            .create_planned_service_continuation(&plan, 0.1, 1.0, &[input])
+            .unwrap();
+        let mut state = command_checkpoint::load_published(&plan).unwrap().state;
+        let len = u32::from_le_bytes(state[8..12].try_into().unwrap()) as usize;
+        state[12 + len + 16] |= 0x80; // reserved bit, not an alternative codec
+        CommandSession::create_published(&bad, state).unwrap();
+        let frozen = fs::read(&bad).unwrap();
+        assert!(matches!(
+            fixture().0.recover_and_step_service_continuation(&bad),
+            Err(Error::Format)
+        ));
+        assert_eq!(fs::read(bad).unwrap(), frozen);
     }
 }

@@ -339,6 +339,15 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 summary = json.loads(inspect.stdout)
                 self.assertFalse(summary["installed"] or path.exists())
                 self.assertEqual(summary["operators"], pins)
+                self.assertEqual(summary["schema"], "simumonde-neutral-successor-kit-v2")
+                old_files = installer["validate_archive"](raw)
+                del old_files[installer["NATIVE_READBACK"]]
+                older = d / "old-layout.tar"
+                older.write_bytes(installer["canonical_archive_for"](old_files, installer["LAYOUT_V1"]))
+                result = standalone(sys.executable, "-I", setup, older,
+                                    "--target", target, "--sha256", pin(older))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["schema"], "simumonde-neutral-successor-kit-v1")
                 self.assertEqual(standalone(*install, "--sha256", "0" * 64, "--destination", path).returncode, 2)
                 self.assertFalse(path.exists())
                 malformed = d / "wrong-but-pinned.tar"
@@ -398,6 +407,56 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertEqual(stepped.returncode, 0, stepped.stderr)
             if expected_draws is not None:
                 self.assertEqual(json.loads(stepped.stdout)["result"]["state"]["rng_state"], expected_draws[2])
+            if installed:
+                carrier = d / "received-checkpoints.tar"
+                gather = [*base, last, "--parent-sha256", pin(last), "--component", "all"]
+                inspected = invoke(*gather)
+                self.assertEqual(inspected.returncode, 0, inspected.stderr)
+                carried = invoke(*gather, "--destination", carrier, *operators,
+                                 "--expect-inspection-sha256", hashlib.sha256(inspected.stdout).hexdigest())
+                self.assertEqual(carried.returncode, 0, carried.stderr)
+                encounter = json.loads(carried.stdout)
+                self.assertTrue(encounter["verified_against_genesis"])
+                original_carrier = carrier.read_bytes(), carrier.stat().st_mtime_ns
+                # Isolate the consumer from the archive and all producer outputs.
+                portable = inbox / "checkpoints.tar"
+                portable.write_bytes(original_carrier[0])
+                command = [sys.executable, "-I", recipient_scripts / "reopen-neutral-successor-carrier.py",
+                           portable, "--carrier-sha256", pin(portable), "--successor-sha256", pin(last),
+                           *operators, "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm),
+                           "--scenario-sha256", pin(scenario)]
+                got = standalone(*command)
+                self.assertEqual(got.returncode, 0, got.stderr)
+                opened = json.loads(got.stdout)
+                self.assertEqual(opened["members"], encounter["members"])
+                self.assertEqual(opened["navigation"]["tick"], receipt["navigation"]["to_tick"])
+                self.assertEqual(opened["admission"]["revision"], receipt["admission"]["to_revision"])
+                self.assertEqual(opened["rng_scenario"]["tick"], 2)
+                if expected_draws is not None:
+                    self.assertEqual(opened["rng_scenario"]["rng_state"], expected_draws[1])
+                self.assertTrue(opened["rng_scenario"]["advance_receipt_verified"])
+                self.assertFalse(opened["replayed"] or opened["published"] or opened["world_state_migrated"])
+                self.assertEqual(standalone(*command).stdout, got.stdout)
+                for flag in ("--carrier-sha256", "--successor-sha256", "--scenario-sha256"):
+                    wrong = command.copy()
+                    wrong[wrong.index(flag) + 1] = "0" * 64
+                    refused = standalone(*wrong)
+                    self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                # A canonical, correctly repinned carrier is not enough if any
+                # member cannot be reopened by its own native reader.
+                decoder = runpy.run_path(str(SCRIPTS / "receive-neutral-rng-successor.py"))
+                members, lineage, _ = decoder["decode_member_set"](portable.read_bytes(), pin(last))
+                wrong_raw, _ = decoder["member_set_archive"](
+                    members | {"admission": members["navigation"]}, lineage)
+                mixed = inbox / "mixed.tar"
+                mixed.write_bytes(wrong_raw)
+                wrong = command.copy()
+                wrong[3] = mixed
+                wrong[wrong.index("--carrier-sha256") + 1] = pin(mixed)
+                refused = standalone(*wrong)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertEqual((carrier.read_bytes(), carrier.stat().st_mtime_ns), original_carrier)
+                self.assertEqual(portable.read_bytes(), original_carrier[0])
             receive(replaced, "navigation", d / "no-navigation", good=False)
             self.assertEqual(last.read_bytes(), last_bytes)
             self.assertEqual(overlay.read_bytes(), before)

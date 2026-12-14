@@ -68,7 +68,21 @@ def verify(args, root):
     late = script + b"frame\t28802\t2\t1\ncandidate\t1\t40\ncandidate\t1\t40\n"
     run("run-script", checkpoint, data=late, expect_success=False)
     require(checkpoint.read_bytes() == original, "invalid last frame modified the publication")
+    preview = run("preview-script", checkpoint, data=script)
+    require(checkpoint.read_bytes() == original, "preview modified the source publication")
+    branch = work / "separate branch.bin"
+    run("fork-script", checkpoint, branch, data=late, expect_success=False)
+    require(not branch.exists(), "an invalid script created a branch")
+    forked = run("fork-script", checkpoint, branch, data=script)
+    require(checkpoint.read_bytes() == original, "fork modified the source publication")
+    committed_branch = branch.read_bytes()
+    run("fork-script", checkpoint, branch, data=script, expect_success=False)
+    require(branch.read_bytes() == committed_branch, "existing branch changed on refused fork")
     out = run("run-script", checkpoint, data=script)
+    require(preview == ["publication\tpreview-only", *out]
+            and forked == ["publication\tnew-checkpoint", *out]
+            and committed_branch == checkpoint.read_bytes(),
+            "preview or fork did not reproduce the authoritative results")
     require(out == [
         "frame-result\t0\t0\t0\t0\t0\t0", "frame-result\t1\t0\t1\t1\t1\t1",
         "frame-served\t1\t1", "scope\tlegacy-gameplay-service-queue", "frontier\t28801\t1\t3",
@@ -77,7 +91,8 @@ def verify(args, root):
     require(run("status", checkpoint) == out[-2:] and checkpoint.read_bytes() == committed,
             "extracted program did not read the committed publication exactly")
     return {"archive": first.name, "sha256": checksum, "native_game_queue_bundle": True,
-            "native_script_refuses_late_bad_frame": True, "committed_frames": 2}
+            "native_script_refuses_late_bad_frame": True, "native_preview_and_fork_exact": True,
+            "committed_frames": 2}
 
 
 def main():

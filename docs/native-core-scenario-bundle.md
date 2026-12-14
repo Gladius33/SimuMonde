@@ -142,6 +142,17 @@ signature. It leaves the input archive untouched. The result covers the
 bundled example and checkpoint contract, not historical World parity or
 independent build reproducibility.
 
+## If a native scenario response is lost
+
+A write or flush error on stdout is reported as a command failure. It does
+not roll back a checkpoint already published. For a plain `advance` or
+`advance-workload`, retain the original command keys and exact durations.
+If these receipts are still retained, retry those same inputs, not fresh
+keys. To verify the state independently, replay the inputs from a trusted
+pre-command copy and use `verify LIVE EXACT_REFERENCE`; it compares native
+checkpoint bytes without changing either file. A missing receipt is not
+proof that a command never ran.
+
 ## If a reviewed workload acknowledgement is lost
 
 Retry the same reviewed inputs with `retry-reviewed-workload` (live

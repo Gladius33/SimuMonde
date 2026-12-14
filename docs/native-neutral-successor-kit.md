@@ -111,3 +111,22 @@ sortie donne les positions natives séparément ; elle ne prétend pas que les
 ticks ont la même unité ou valeur. Aucune avance, écriture persistante ou
 publication. Si un lecteur refuse, aucun reçu partiel n'est émis. Ce contrôle
 ne remplace ni la preuve du producteur ni une restauration du World complet.
+
+### Faire avancer une copie reçue sans le producteur
+
+Sur Linux, depuis un checkout des scripts de ce dépôt, utiliser
+`scripts/fork-neutral-carrier.py` sur un tar reçu et épinglé à l'avance.
+Fournir le chemin du tar, les mêmes empreintes de tar et de successeur,
+et les trois empreintes natives indiquées ci-dessus. Ne fournir aucun
+binaire pour obtenir d'abord le plan JSON. Après revue, ajouter les trois
+chemins de binaires et `--expect-plan-sha256`, calculé sur la sortie exacte
+du plan, pour prévisualiser une avance locale sur copies temporaires.
+
+Après revue de la prévisualisation exacte, ajouter `--publish NOUVEAU_FICHIER
+--expect-preview-sha256 EMPREINTE`. Le nouveau fichier n'écrase rien et
+contient les trois états natifs avancés ainsi que leurs preuves séparées.
+Ce fichier de bifurcation locale est distinct du tar historique ; il ne
+prolonge pas l'autorité du journal d'origine et ne restaure pas le World.
+Pour ouvrir un état indépendamment, utiliser le même script avec
+`--inspect-fork FICHIER --fork-sha256 EMPREINTE --extract rng-scenario
+--destination NOUVEAU_CHECKPOINT` (ou `navigation` ou `admission`).

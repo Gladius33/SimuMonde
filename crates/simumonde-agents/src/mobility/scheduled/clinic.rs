@@ -313,6 +313,54 @@ mod tests {
     }
 
     #[test]
+    fn game_service_disk_restores_wait_age_and_rejects_late_malformed_section_atomically() {
+        use simumonde_core::command_checkpoint::{self, CommandSession};
+        let dir = service_test_dir();
+        let checkpoint = dir.join("queued.native");
+        let bad = dir.join("invalid.native");
+        let before = dir.join("before.native");
+        let after = dir.join("after.native");
+        let (mut original, input, _) = single_arrival();
+        let mut cancelled = Vec::new();
+        original.set_medicine(0);
+        let (arrival, _) = original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert_eq!(original.queue.waiting().get(&0), Some(&arrival.time));
+        original.create_service_continuation(&checkpoint).unwrap();
+        drop(original);
+        let mut state = command_checkpoint::load_published(&checkpoint)
+            .unwrap()
+            .state;
+        let last = state.len() - 8;
+        state[last..].copy_from_slice(&(arrival.time + 1.0).to_le_bytes());
+        // Valid envelope and checksum, invalid late queue row. The failure
+        // must not install a navigation tick, population, queue or counters.
+        CommandSession::create_published(&bad, state).unwrap();
+        let (mut reopened, _, _) = single_arrival();
+        reopened.create_service_continuation(&before).unwrap();
+        assert!(matches!(
+            reopened.recover_service_continuation(&bad),
+            Err(ClinicServiceFileError::Format)
+        ));
+        reopened.create_service_continuation(&after).unwrap();
+        assert_eq!(
+            std::fs::read(&before).unwrap(),
+            std::fs::read(&after).unwrap()
+        );
+
+        reopened.recover_service_continuation(&checkpoint).unwrap();
+        assert_eq!(reopened.queue.waiting().get(&0), Some(&arrival.time));
+        assert_eq!(reopened.medicine(), 0);
+        reopened.set_medicine(1);
+        let (tick, served) = reopened.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert_eq!(served.treated, [0]);
+        assert_eq!(
+            served.wait_seconds.to_bits(),
+            (tick.time - arrival.time).to_bits()
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn game_service_handoff_retains_arrival_across_expired_decision() {
         let (mut original, input, place) = single_arrival();
         let (mut second, _, _) = single_arrival();

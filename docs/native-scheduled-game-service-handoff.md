@@ -16,3 +16,22 @@ ticks and rosters and a future wait timestamp without installing partial state.
 These are fixed historical game counters, not physiology or treatment
 simulation. Case 271 remains partial: the archived complete on-disk World
 restoration and byte-for-byte world continuation are not established.
+
+## Native single-file continuation
+
+With the optional historical adapter, `create_service_continuation` writes
+one new file and refuses to replace an existing publication.
+`recover_service_continuation` reopens it into an independently configured
+receiver. The file groups the typed household/navigation state, game decision
+columns, stock, closure, count and original waiting timestamps under one
+bounded envelope. The receiver validates late queue rows before applying
+either component; a format error leaves both unchanged. The configured
+venue, native navigation layout and stable population must match.
+
+Tests reopen on a fresh owner after discarding the producer, replay the next
+service pass and compare the resulting native files byte for byte. A second
+test keeps the original age of a nonempty wait and rejects a future wait in a
+correctly checksummed envelope without changing the saved receiver. These
+tests do not prove resistance to tampering, sudden power loss or a complete
+historical World import. External decision inputs are still supplied by the
+caller. Case 271 remains partial at the historical World boundary.

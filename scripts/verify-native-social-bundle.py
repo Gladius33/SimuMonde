@@ -85,23 +85,53 @@ def verify(args, root):
     require(digest(archive) == sha and sidecar.read_bytes() == expected_checksum,
             "refused archive replacement did not preserve bytes")
 
+    native_pin = digest(args.bin_dir / binary_name)
+    recipient = [sys.executable, "-B", HERE / "install-native-social.py"]
+    pins = ["--archive-sha256", sha, "--native-sha256", native_pin, "--target", args.target]
+    profile = ["--legacy-review"] if legacy_review else []
+
+    def recipient_run(archive_path, arguments, succeeds=True):
+        result = subprocess.run([*recipient, archive_path, *arguments],
+                                capture_output=True, timeout=15)
+        if not succeeds:
+            require((result.returncode, result.stdout) == (2, b""),
+                    "invalid household kit recipient invocation did not fail cleanly")
+            return None
+        require(result.returncode == 0 and not result.stderr,
+                "household kit recipient invocation failed")
+        receipt = json.loads(result.stdout)
+        require(receipt["executed"] is False and receipt["full_world_import"] is False,
+                "recipient verification claimed execution or a World import")
+        return receipt
+
     extracted = root / "extracted"
-    expected = {"QUICKSTART.md", f"samples/{sample}", f"bin/{binary_name}"}
-    if legacy_review:
-        expected |= {"LEGACY-REVIEW.md", *(f"review/{name}" for name in tools["REVIEW_SCRIPTS"])}
-    with tarfile.open(archive, "r:") as stream:
-        entries = stream.getmembers()
-        require(len(entries) == len(expected) + 1 and
-                {member.name for member in entries} == expected | {"SHA256SUMS"}
-                and all(member.isfile() for member in entries), "archive has unexpected members")
-        stream.extractall(extracted, filter="data")
-    sums = {}
-    for line in (extracted / "SHA256SUMS").read_text(encoding="ascii").splitlines():
-        checksum, name = line.split("  ", 1)
-        require(name not in sums, "duplicate member checksum")
-        sums[name] = checksum
-    require(sums.keys() == expected and all(digest(extracted / name) == sums[name] for name in expected),
-            "extracted member checksum mismatch")
+    before = recipient_run(archive, [*pins, *profile])
+    expected_members = 4 + (1 + len(tools["REVIEW_SCRIPTS"]) if legacy_review else 0)
+    require(before["member_count"] == expected_members, "household kit member count differs")
+    require(before["installed"] is False and not extracted.exists(), "inspection installed files")
+    wrong_native = pins.copy()
+    wrong_native[3] = "0" * 64
+    recipient_run(archive, [*wrong_native, *profile, "--install", extracted], False)
+    recipient_run(archive, [*pins, *([] if profile else ["--legacy-review"]),
+                            "--install", extracted], False)
+    changed = root / "noncanonical.tar"
+    changed.write_bytes(archive.read_bytes() + b"\0")
+    repinned = pins.copy()
+    repinned[1] = digest(changed)
+    recipient_run(changed, [*repinned, *profile, "--install", extracted], False)
+    require(not extracted.exists(), "refused archive left an installation")
+    installed = recipient_run(archive, [*pins, *profile, "--install", extracted])
+    require(installed["installed"] is True, "installation was not acknowledged")
+    recipient_run(archive, [*pins, *profile, "--install", extracted], False)
+    verified = recipient_run(archive, [*pins, *profile, "--verify-install", extracted])
+    require(verified["installed"] is False and verified["existing_install_verified"] is True,
+            "installed household kit did not verify")
+    unexpected = extracted / "unexpected.txt"
+    unexpected.write_bytes(b"fixture")
+    recipient_run(archive, [*pins, *profile, "--verify-install", extracted], False)
+    require(unexpected.read_bytes() == b"fixture", "verify-install modified the existing tree")
+    unexpected.unlink()
+    recipient_run(archive, [*pins, *profile, "--verify-install", extracted])
     cli = extracted / "bin" / binary_name
     require("reduced" in subprocess.check_output([cli, "--help"], cwd=extracted,
             text=True, timeout=8), "binary is not the reduced feature build")
@@ -220,6 +250,7 @@ def verify(args, root):
             and split.read_bytes() == upgraded.read_bytes() and original.read_bytes() == saved,
             "fork continuation differs from the direct resumed copy or changed the source")
     receipt = {"archive": archive.name, "sha256": sha, "observations": len(observations),
+               "verified_recipient_installation": True,
                "tick_one": report, "exact_household_backup": True, "stage_not_promoted": True,
                "explicit_rate_one_then_default_seconds": [6, 48], "native_v1_upgrade_exact": True,
                "fork_publishes_only_success": True}
@@ -235,7 +266,7 @@ def verify(args, root):
         )
         validate_archived_suite(suite)
         receipt.update(pinned_archive_tests=len(ARCHIVED_TESTS), extracted_legacy_review=True,
-                       review_members_verified=len(expected), full_world_import=False,
+                       review_members_verified=expected_members - 1, full_world_import=False,
                        verified_closed_road_home=True, verified_base_home_admission=True,
                        verified_base_paused_saved_rate=True, verified_exact_existing_base_fork=True,
                        verified_drained_base_capacity=True,

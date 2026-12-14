@@ -243,7 +243,7 @@ id	status	evidence	title
 242	unassessed	-	distance calculée vers la destination bornée au monde
 243	unassessed	-	exclusive backend lock and release
 244	unassessed	-	byte threshold compacts before count threshold
-245	unassessed	-	SIGKILL backend releases lock and restores committed save
+245	partial	scripts/tests/test_export_frozen_legacy_checkpoint.py#test_exact_frozen_export_after_sigkill_and_active_writer_refusal;crates/simumonde-core/tests/persistent_clock_writer_lease.rs#killed_lease_holder_preserves_exact_reviewed_backup_and_receipt	SIGKILL backend releases lock and restores committed save
 246	verified	docs/native-clock-archived-differential.md#ce-que-couvre-le-rapprochement;crates/simumonde-core/tests/clock_absolute_cli.rs#absolute_clock_observes_bounded_backlog_and_pause_without_saving;crates/simumonde-core/tests/reference_clock.rs#reference_trace	horloge a pas fixe suit le temps reel y compris minuterie irreguliere
 247	verified	docs/native-clock-archived-differential.md#ce-que-couvre-le-rapprochement;crates/simumonde-core/tests/clock_absolute_cli.rs#absolute_clock_observes_bounded_backlog_and_pause_without_saving;crates/simumonde-core/tests/reference_clock.rs#reference_trace	rattrapage borne : dette suivie, temps ecarte rendu visible
 248	verified	docs/native-clock-archived-differential.md#ce-que-couvre-le-rapprochement;crates/simumonde-core/tests/clock_absolute_cli.rs#absolute_clock_observes_bounded_backlog_and_pause_without_saving;crates/simumonde-core/tests/reference_clock.rs#reject_invalid_and_reset_without_retroactive_ticks	pause et rechargement ne provoquent pas une avance retroactive

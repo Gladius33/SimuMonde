@@ -65,3 +65,31 @@ on the next command. This is native clock authority, not a reconstruction
 of the old World. Case 244 tests the old writer's byte-triggered journal
 compaction only; the Rust clock does not implement that journal. These
 checks do not qualify power-loss behavior or close a migration criterion.
+
+### Exporter le point exact après la disparition du writer
+
+Sur Linux, un opérateur qui possède le jeu de fichiers d'origine et ses
+empreintes approuvées peut exporter le point v3 matérialisé, sans toucher
+à l'original. Aucun export si le writer détient encore son verrou, si le
+marqueur d'origine manque, si un intent de compaction est présent, si le
+journal n'est pas le voisin exact, ou si des reçus non portés sont présents.
+
+```sh
+python3 -B scripts/export-frozen-legacy-checkpoint.py world.json \
+  --journal world.json.journal --capture-pins CAPTURE_APPROUVEE.json
+```
+
+La sortie est un plan, pas un état exporté ni une preuve que le writer a
+été tué. Pour l'export, relancer avec `--expect-plan-sha256` calculé sur
+cette sortie exacte et `--destination` vers un fichier JSON absent dans
+un autre répertoire. La prise de verrou partagée dure jusqu'à la
+publication ; elle ne protège pas contre un écrivain non coopératif.
+En cas de réponse incertaine, vérifier le fichier déjà présent avec
+`--verify-existing COPIE.json --expect-snapshot-sha256 EMPREINTE` depuis
+le plan approuvé. Ce contrôle ne relit pas l'origine et ne rejoue rien.
+
+Le cas 245 reste partiel. L'essai isolé tue le backend d'origine, vérifie
+que sa réouverture voit le tick commis 3, exporte les mêmes octets que
+la persistance d'origine, puis rouvre exactement la projection navigation
+native. Il ne démontre ni migration du World complet, ni récupération
+des reçus historiques, ni résistance à une panne matérielle.

@@ -5,7 +5,10 @@ use super::{
     ServiceWait, ServiceWaitSnapshot, valid_observation_time,
 };
 use simumonde_core::{
-    command_checkpoint::{self, CheckpointError, CommandSession},
+    command_checkpoint::{
+        self, CheckpointChange, CheckpointError, CheckpointUpdateError, CheckpointWriter,
+        CommandSession,
+    },
     command_receipts::CommandReceipts,
 };
 use std::path::Path;
@@ -161,9 +164,8 @@ impl LegacyServiceSchedule {
         Self::decode(&record.state)
     }
 
-    /// Reopen the authoritative state, run one accepted frame in memory,
-    /// then atomically replace it. The caller serializes operators on a
-    /// private quiescent directory. No multi-writer/power-loss guarantee.
+    /// Reopen and advance under the shared cooperative write lease. The
+    /// checkpoint and application are checked by the same native owner.
     pub fn advance_published(
         path: &Path,
         now: f64,
@@ -171,10 +173,30 @@ impl LegacyServiceSchedule {
         supply: usize,
         candidates: &[ClinicCandidate],
     ) -> Result<(Self, ClinicReport), ServiceScheduleError> {
-        let mut schedule = Self::open(path)?;
-        let report = schedule.advance(now, tick, supply, candidates)?;
-        command_checkpoint::save(path, &schedule.encode()?, &CommandReceipts::default())?;
-        Ok((schedule, report))
+        Self::update_published(path, |schedule| {
+            schedule.advance(now, tick, supply, candidates)
+        })
+    }
+
+    fn update_published<R>(
+        path: &Path,
+        apply: impl FnOnce(&mut Self) -> Result<R, ServiceScheduleError>,
+    ) -> Result<(Self, R), ServiceScheduleError> {
+        let mut writer = CheckpointWriter::acquire(path)?;
+        writer
+            .update(|record| {
+                if !record.receipts.is_empty() {
+                    return Err(ServiceScheduleError::ForeignReceipts);
+                }
+                let mut queue = Self::decode(&record.state)?;
+                let report = apply(&mut queue)?;
+                record.state = queue.encode()?;
+                Ok(CheckpointChange::Replace((queue, report)))
+            })
+            .map_err(|error| match error {
+                CheckpointUpdateError::Checkpoint(error) => ServiceScheduleError::Storage(error),
+                CheckpointUpdateError::Apply(error) => error,
+            })
     }
 
     /// Reopen a checked timeline and evaluate a complete alternative in memory.

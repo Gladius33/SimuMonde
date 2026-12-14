@@ -4,12 +4,9 @@ use super::{
     ClinicCandidate, ClinicError, ClinicQueue, ClinicReport, MAX_SERVICE_SNAPSHOT_SLOTS,
     ServiceWait, ServiceWaitSnapshot, valid_observation_time,
 };
-use simumonde_core::{
-    command_checkpoint::{
-        self, CheckpointChange, CheckpointError, CheckpointUpdateError, CheckpointWriter,
-        CommandSession,
-    },
-    command_receipts::CommandReceipts,
+use simumonde_core::command_checkpoint::{
+    self, CheckpointChange, CheckpointError, CheckpointUpdateError, CheckpointWriter,
+    CommandSession,
 };
 use std::path::Path;
 
@@ -259,9 +256,7 @@ impl LegacyServiceSchedule {
         path: &Path,
         frames: &[LegacyServiceFrame],
     ) -> Result<(Self, Vec<ClinicReport>), ServiceScheduleError> {
-        let (schedule, reports) = Self::preview_sequence(path, frames)?;
-        command_checkpoint::save(path, &schedule.encode()?, &CommandReceipts::default())?;
-        Ok((schedule, reports))
+        Self::update_published(path, |schedule| schedule.advance_sequence(frames))
     }
 
     fn encode(&self) -> Result<Vec<u8>, ServiceScheduleError> {

@@ -14,16 +14,26 @@ const LAYOUT: &str = "simumonde-historical-game-layout-v1\nagents 2\nvenue 100 1
 struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Self {
-        let path = std::env::temp_dir().join(format!(
-            "simumonde-game-cli-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let root = std::env::temp_dir();
+        for _ in 0..128 {
+            let time = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
-                .as_nanos()
-        ));
-        std::fs::create_dir(&path).unwrap();
-        Self(path)
+                .as_nanos();
+            let id = NEXT.fetch_add(1, Ordering::Relaxed);
+            let path = root.join(format!(
+                "simumonde-game-cli-{}-{time}-{id}",
+                std::process::id()
+            ));
+            match std::fs::create_dir(&path) {
+                Ok(()) => return Self(path),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(error) => panic!("could not create receiver test directory: {error}"),
+            }
+        }
+        panic!("could not allocate a unique receiver test directory");
     }
 }
 impl Drop for Scratch {

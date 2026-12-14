@@ -625,6 +625,20 @@ runpy.run_path(script, run_name="__main__")
         self.assertEqual(observed_batch["published_count"], 1)
         self.assertEqual([x["rng_state"] for x in observed_batch["frontier"]], draws)
         self.assertEqual(batch_output.read_bytes(), destination.read_bytes())
+        receive_rng = (SCRIPTS / "receive-neutral-rng-successor.py", overlay, destination,
+                       *pins, "--parent-sha256", pin(destination),
+                       "--component", "rng-scenario", "--native-rng-only",
+                       "--same-elapsed", *policy)
+        inspected, _ = self.checked(*receive_rng)
+        standalone = folder / "standalone-rng"
+        _, readback = self.checked(*receive_rng, "--scenario-bin", rng,
+                                   "--expect-inspection-sha256", digest(inspected),
+                                   "--destination", standalone)
+        self.assertTrue(readback["typed_readback_verified"])
+        self.assertFalse(readback["verified_against_genesis"])
+        self.assertEqual(readback["generation"], 2)
+        status = json.loads(call(rng, "status", standalone, check=True).stdout)
+        self.assertEqual((status["tick"], status["rng_state"]), (2, draws[1]))
         # A re-pinned outer record must not switch regions or lose its attached
         # reviewed layout even if it still contains a valid East checkpoint.
         code = runpy.run_path(str(SCRIPTS / "continue-neutral-rng-cut.py"))

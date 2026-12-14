@@ -130,6 +130,24 @@ def carrier_main(options):
     sys.stdout.buffer.write(wire(result))
 
 
+def verify_native_rng_member(args, chosen, state, generation, scenario_sha256):
+    with tempfile.TemporaryDirectory(prefix="simumonde-rng-receive-") as work, \
+            RNG["NATIVE"]["verified_linux_runner"](args.scenario_bin, scenario_sha256) as run:
+        candidate = Path(work) / "rng.checkpoint"
+        candidate.write_bytes(chosen)
+        status = json.loads(TWO["checked"](run("status", candidate)))
+        require(type(status["tick"]) is int and status["tick"] == generation
+                and type(status["rng_state"]) is int and status["rng_state"] == state
+                and status["tick_ms"] == RNG["STEP_MS"] and status["plan_length"] == 1
+                and status["debt_ms"] == status["dropped_ms"] == 0)
+        receipt = json.loads(TWO["checked"](run(
+            "verify-advance-receipt", candidate, f"neutral-rng-joint-step-{generation:02}",
+            str(RNG["STEP_MS"]))))
+        require(receipt == {"schema": "simumonde-scenario-advance-receipt-v1", "matched": True}
+                and JOINT["read"](candidate, len(chosen)) == chosen)
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("overlay", type=Path)
@@ -138,6 +156,8 @@ def main():
     parser.add_argument("--paused-genesis", action="store_true",
                         help="Replay from a paused original, resuming navigation only at generation one")
     parser.add_argument("--component", choices=(*KINDS, "all"), required=True)
+    parser.add_argument("--native-rng-only", action="store_true",
+                        help="Verify only the existing RNG member, without replay or other operators")
     for name in ("overlay-sha256", "review-sha256", "parent-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)
     output = parser.add_mutually_exclusive_group()
@@ -149,14 +169,19 @@ def main():
     args = parser.parse_args()
     try:
         bins = [getattr(args, name + "_bin") for name in ("navigation", "admission", "scenario")]
+        require(not args.native_rng_only or args.component == "rng-scenario")
         if args.destination is not None:
-            require(all(bins) and not os.path.lexists(args.destination))
+            if args.native_rng_only:
+                require(bins[0] is None and bins[1] is None and bins[2] is not None)
+            else:
+                require(all(bins))
+            require(not os.path.lexists(args.destination))
         elif args.verify_existing is not None:
             require(args.expect_inspection_sha256 is not None and not any(bins))
         else:
             require(args.expect_inspection_sha256 is None and not any(bins))
         review, root_plan, root_bodies, initial, pair_review = JOINT["root_state"](args)
-        plan, _, _, bodies, _, scenario, _, captured = JOINT["last_cut"](args, review, root_plan, initial)
+        plan, _, _, bodies, _, scenario, state, captured = JOINT["last_cut"](args, review, root_plan, initial)
         parts = bodies | {"rng-scenario": scenario}
         lineage = {"generation": plan["generation"], "root_overlay_sha256": args.overlay_sha256,
                    "overlay_review_sha256": args.review_sha256, "successor_sha256": args.parent_sha256}
@@ -174,13 +199,21 @@ def main():
         # as well as the bytes. Keep the existing inspection format otherwise.
         if args.paused_genesis:
             result["paused_navigation_genesis"] = True
+        if args.native_rng_only:
+            result.update(native_rng_only=True, typed_readback_verified=False)
         result.update(lineage, bytes=len(chosen), verified_against_genesis=False,
                       extracted=False, world_state_migrated=False)
         if args.destination is not None:
             JOINT["exact_pin"](wire(result), args.expect_inspection_sha256)
-            require(JOINT["reconstruct"](args, review, root_plan, root_bodies, initial, pair_review, plan["generation"]) == captured)
+            if args.native_rng_only:
+                verify_native_rng_member(args, chosen, state, plan["generation"], review["scenario_sha256"])
+                result["typed_readback_verified"] = True
+            else:
+                require(JOINT["reconstruct"](
+                    args, review, root_plan, root_bodies, initial, pair_review, plan["generation"]) == captured)
+                result["verified_against_genesis"] = True
             RNG["emit"](args.destination, chosen)
-            result.update(verified_against_genesis=True, extracted=True)
+            result["extracted"] = True
         if args.verify_existing is not None:
             JOINT["exact_pin"](wire(result), args.expect_inspection_sha256)
             verify_existing_output(args.verify_existing, chosen)

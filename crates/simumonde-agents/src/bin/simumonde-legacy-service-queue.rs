@@ -12,7 +12,7 @@ use std::process::ExitCode;
 use std::str::FromStr;
 
 const USAGE: &str = "Standalone historical game queue (fictional only)\n\
-    init FILE CAPACITY TIME TICK\nstatus FILE\nmigrate-wait NEW_FILE\nadvance FILE TIME TICK TOKENS\nrun-script FILE\npreview-script FILE\nfork-script FILE NEW_FILE\n\
+    init FILE CAPACITY TIME TICK\nstatus FILE\nmigrate-wait NEW_FILE\nadvance FILE TIME TICK TOKENS\nrun-script FILE\npreview-script FILE\nfork-script FILE NEW_FILE\ncompare-supply FILE LEFT_SCRIPT RIGHT_SCRIPT\n\
     advance reads the complete eligible roster as SLOT<TAB>LEGACY_SCORE rows, or empty stdin";
 const INPUT_BYTES: usize = 64 * 1024;
 const PROJECTION_BYTES: usize = 160 * 1024;
@@ -80,6 +80,19 @@ fn run(
             .map_err(fail)?;
             writeln!(output, "publication\tnew-checkpoint").map_err(fail)?;
             return describe_script(&mut output, &schedule, frames, results);
+        }
+        [command, path, left, right] if command == "compare-supply" => {
+            let left = script(std::fs::File::open(left).map_err(fail)?)?;
+            let right = script(std::fs::File::open(right).map_err(fail)?)?;
+            let [(a, ar), (b, br)] =
+                LegacyServiceSchedule::compare_supply_sequences(Path::new(path), &left, &right)
+                    .map_err(fail)?;
+            let mut staged = b"publication\tcomparison-only\n".to_vec();
+            writeln!(staged, "alternative\tleft").map_err(fail)?;
+            describe_script(&mut staged, &a, left, ar)?;
+            writeln!(staged, "alternative\tright").map_err(fail)?;
+            describe_script(&mut staged, &b, right, br)?;
+            return output.write_all(&staged).map_err(fail);
         }
         [command, path, now, tick, supply] if command == "advance" => {
             let supply = parse::<usize>(supply, "TOKENS")?;

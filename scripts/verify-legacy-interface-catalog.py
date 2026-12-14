@@ -51,6 +51,7 @@ const posts = ['/api/v1/save', '/api/v1/command'];
 const rows = [];
 const contracts = [];
 const formats = [];
+const nestedFormats = [];
 const suffix = name => '/api/v1/' + name;
 const safeReads = {
   admissions: ['?threshold=12', '?threshold=-1', 'buildings'],
@@ -102,6 +103,22 @@ const json = async (response, status) => {
 };
 const collect = (category, keys) => keys.forEach(key => rows.push([category, key]));
 const observeShape = (profile, object) => formats.push([profile, shape(object)]);
+// These are shapes of explicitly selected, small synthetic rows, not
+// population-size summaries. Fixed array positions matter: a queue row
+// with renewal time must not be confused with the older two-cell row.
+const nestedShape = (value, depth=0) => {
+  assert(depth <= 6);
+  if (Array.isArray(value)) {
+    assert(value.length <= 8);
+    return '[' + value.map(item => nestedShape(item, depth + 1)).join(',') + ']';
+  }
+  assert(['string', 'number', 'boolean', 'null'].includes(type(value)));
+  if (typeof value === 'number') assert(Number.isFinite(value));
+  return type(value);
+};
+const observeNested = (profile, field, value) =>
+  nestedFormats.push([profile, field, nestedShape(value)]);
+
 
 const hashBytes = bytes => createHash('sha256').update(bytes).digest('hex');
 const interruptedCompaction = async (worldClass, phase) => {
@@ -344,6 +361,26 @@ try {
     assert.deepEqual(await exactFiles('synthetic.json'), frozen);
   }
   markControl('road', closed, badRoad, 'repeat-unchanged');
+  observeNested('default-v3', 'householdTrust', bare.householdTrust);
+  observeNested('closed-road-v3', 'closedRoads', afterRoad.closedRoads);
+  // Only test serializer/deserializer structure, not runtime queue order.
+  // Time and occupant placements in this synthetic input are not user data.
+  const queuedV3 = {...bare, time:2,
+    capacityOverrides:[['clinic',1]],
+    admissionWaiting:[['clinic',[[0,0],[1,0,1]]]],
+    serviceWaiting:[[2,1]]};
+  const reserialized = world.constructor.deserialize(queuedV3).serialize();
+  for (const field of ['capacityOverrides','admissionWaiting','serviceWaiting']) {
+    assert.deepEqual(reserialized[field], queuedV3[field]);
+    observeNested('queued-v3', field, reserialized[field]);
+  }
+  for (const patch of [
+    {admissionWaiting:[['clinic',[[0,1,0]]]]},
+    {admissionWaiting:[['clinic',[[0,0],[0,1]]]]},
+    {serviceWaiting:[[2,1],[2,2]]},
+    {capacityOverrides:[['clinic',1],['clinic',2]]},
+  ]) assert.throws(() => world.constructor.deserialize({...queuedV3,...patch}));
+
   // The commands are not durable by themselves. Capture both in the
   // explicit save's next delta, then reopen only a copy of the exact pair.
   assert.deepEqual(await exactFiles('synthetic.json'), frozen);
@@ -422,7 +459,7 @@ try {
 } finally {
   await service.close();
 }
-process.stdout.write(JSON.stringify({ rows, contracts, formats }));
+process.stdout.write(JSON.stringify({ rows, contracts, formats, nestedFormats }));
 """
 
 
@@ -559,7 +596,7 @@ def observe(path, node):
         rows = [tuple(row) for row in report["rows"]]
         if len(set(rows)) != len(rows):
             raise ValueError("historical runtime reported duplicate inventory keys")
-        return set(rows), report["contracts"], report["formats"]
+        return set(rows), report["contracts"], report["formats"], report["nestedFormats"]
 
 
 def main():
@@ -578,7 +615,7 @@ def main():
         matrix = contract_matrix(args.contracts)
         format_expectation = format_matrix(args.formats)
         decisions = format_decisions(args.format_decisions)
-        observed, contracts, formats = observe(args.archive, args.node)
+        observed, contracts, formats, nested = observe(args.archive, args.node)
         missing = sorted(observed - expected.keys())
         extra = sorted(expected.keys() - observed)
         if missing or extra:

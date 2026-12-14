@@ -23,6 +23,7 @@ def receive(args):
     require(hmac.compare_digest(sha(raw), args.successor_sha256))
     plan, bodies, evidence = STEP["decode_successor"](raw, args.original_review_sha256, operators)
     component = args.component
+    key = "cut-" + sha(wire(plan))[:32]
     body, last = bodies[component], evidence[component]
     profile, _, places = TOOLS["PROFILES"][plan.get("regional_layout", TOOLS["LAYOUT"])]
     if args.verify_existing is not None:
@@ -36,7 +37,6 @@ def receive(args):
             geometry = profile.split("-")[1]
             count, _, tick = STEP["nav_status"](checked(run("status", stage)), geometry)
             require((count, tick) == (last["population"], last["to_tick"]))
-            key = "cut-" + sha(wire(plan))[:32]
             seen = json.loads(checked(run("receipt-check", geometry, stage, key,
                                           str(plan["elapsed_input_ms_per_operator"][component]))))
             require(seen == {"scope": "historical-navigation-advance-receipt-v2",
@@ -50,9 +50,17 @@ def receive(args):
                     and catalogue["revision"] == last["to_revision"]
                     and catalogue["ticks"] == last["to_tick"]
                     and [row["id"] for row in catalogue["places"]] == sorted((*places, "park")))
-            STEP["inspect_admission_clock"](run, stage, root / "readback.clock",
-                                            last["to_revision"], last["to_tick"],
-                                            last.get("to_debt_ms", 0))
+            clock = root / "readback.clock"
+            STEP["inspect_admission_clock"](run, stage, clock, last["to_revision"],
+                                            last["to_tick"], last.get("to_debt_ms", 0))
+            elapsed = plan["elapsed_input_ms_per_operator"][component]
+            query = ("SM-NEUTRAL-CLOCK-RECEIPT-QUERY-V1\n"
+                     f"{key}\t{last['from_revision']}\t{elapsed}\trunning\n").encode("ascii")
+            revision, tick = last["to_revision"], last["to_tick"]
+            batch = tick - last["from_tick"]
+            expected = (f"SM-NEUTRAL-CLOCK-RECEIPTS-V1\t{revision}\t{tick}\n"
+                        f"receipt\t0\tmatched\t{revision}\t{tick}\t{batch}\n").encode("ascii")
+            require(checked(run("clock-receipts", clock, input_bytes=query)) == expected)
         require(STEP["read_bounded"](stage, TOOLS["MAX_PART"]) == body)
     if args.verify_existing is not None:
         require(STEP["read_bounded"](args.verify_existing, TOOLS["MAX_PART"]) == body)

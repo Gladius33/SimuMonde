@@ -166,8 +166,25 @@ class NeutralEastCut(unittest.TestCase):
             _, bodies, _ = runpy.run_path(str(command))["decode_successor"](
                 successor.read_bytes(), digest(report), operators)
             nav_member, adm_member = folder / "advanced.nav", folder / "advanced.adm"
-            nav_member.write_bytes(bodies["navigation"])
-            adm_member.write_bytes(bodies["admission"])
+            receiver = (SCRIPTS / "receive-neutral-successor-member.py", successor,
+                        "--successor-sha256", pin(successor),
+                        "--original-review-sha256", digest(report), *pins)
+            saved_successor = successor.read_bytes()
+            for component, program, output in (
+                    ("navigation", nav, nav_member), ("admission", adm, adm_member)):
+                get = (*receiver, "--component", component, "--native-bin", program)
+                _, received = self.checked(*get, "--publish", output)
+                self.assertEqual(received["generation"], 1)
+                self.assertEqual(received["parent_sha256"], pin(cut))
+                self.assertTrue(received["typed_readback_verified"])
+                self.assertFalse(received["replayed"] or received["world_state_migrated"])
+                self.assertEqual(output.read_bytes(), bodies[component])
+                stamp = output.stat().st_mtime_ns
+                _, checked = self.checked(*get, "--verify-existing", output)
+                self.assertFalse(checked["published"])
+                self.assertTrue(checked["existing_component_verified"])
+                self.assertEqual(output.stat().st_mtime_ns, stamp)
+            self.assertEqual(successor.read_bytes(), saved_successor)
             rows = call(nav, "status", nav_member, check=True).stdout.splitlines()
             self.assertIn(b"limit\tmarket-east\t0", rows)
             self.assertIn(b"limit\tmarket\t3", rows)

@@ -135,6 +135,15 @@ def package_manifest(manifests):
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is not None
             and edition in ("2021", "2024") and re.fullmatch(r"[0-9]+\.[0-9]+", rust) is not None,
             "unsupported workspace package metadata")
+    return version, library_manifest(version, edition, rust)
+
+
+def library_manifest(version, edition, rust):
+    """The one library-only contract, used by exporter and receiving checker."""
+    require(isinstance(version, str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+            and edition in ("2021", "2024") and isinstance(rust, str)
+            and re.fullmatch(r"[0-9]+\.[0-9]+", rust),
+            "unsupported SDK package metadata")
     contents = f'''[package]
 name = "{PACKAGE}"
 version = "{version}"
@@ -158,7 +167,7 @@ default = []
 
 [dependencies]
 '''
-    return version, contents.encode("ascii")
+    return contents.encode("ascii")
 
 
 def cargo(directory, target, *args):
@@ -298,6 +307,47 @@ def graph(directory, sdk, target, root):
         if package["name"] == PACKAGE:
             require([(t["name"], t["kind"]) for t in package["targets"]]
                     == [("simumonde_core", ["lib"])], "SDK exposed a non-library Cargo target")
+
+
+def inspect_received(raw, name, revision):
+    """Validate a pinned archive's portable contract without Git or Cargo."""
+    require(0 < len(raw) <= LIMIT, "received SDK exceeds its archive bound")
+    required = {"Cargo.toml", "Cargo.lock", "SDK-SOURCE.json", "SHA256SUMS"}
+    files = {}
+    seen = set()
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as package:
+        for entry in package:
+            path = entry.name
+            require((path in required or (PORTABLE_SOURCE.fullmatch(path)
+                     and not path.startswith("src/bin/")))
+                    and len(path.encode("ascii")) <= 100 and path.lower() not in seen
+                    and all(part.split(".", 1)[0].lower() not in WINDOWS_RESERVED
+                            for part in path.split("/"))
+                    and len(files) < FILE_COUNT + len(required) and entry.isfile()
+                    and 0 < entry.size <= FILE_LIMIT,
+                    "invalid received SDK archive member")
+            with package.extractfile(entry) as source:
+                files[path] = source.read(entry.size + 1)
+            require(len(files[path]) == entry.size, "truncated received SDK archive member")
+            seen.add(path.lower())
+    require(required | {"src/lib.rs"} <= files.keys(), "received SDK is missing required members")
+    content = {path: data for path, data in files.items() if path != "SHA256SUMS"}
+    canonical, _ = canonical_archive(content)
+    require(canonical == raw, "received SDK archive or checksum manifest is not canonical")
+    package = tomllib.loads(files["Cargo.toml"].decode("ascii"))["package"]
+    version = package["version"]
+    expected = library_manifest(version, package["edition"], package["rust-version"])
+    require(files["Cargo.toml"] == expected
+            and name == f"{PACKAGE}-sdk-{version}.tar",
+            "received SDK manifest or filename differs from the library-only contract")
+    require(tomllib.loads(files["Cargo.lock"].decode("ascii")) == {
+        "version": 4, "package": [{"name": PACKAGE, "version": version}],
+    }, "received SDK lockfile is not the dependency-free library")
+    source = {"kind": "simumonde-core-library-source-v1", "revision": revision,
+              "package": PACKAGE, "version": version}
+    metadata = (json.dumps(source, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+    require(files["SDK-SOURCE.json"] == metadata, "received SDK source identity differs")
+    return len(files)
 
 
 def build_extracted(sdk, work):

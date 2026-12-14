@@ -292,6 +292,67 @@ mod tests {
     }
 
     #[test]
+    fn game_service_cut_restores_original_wait_age_and_refuses_mismatched_cuts() {
+        let (mut original, input, place) = single_arrival();
+        original.set_medicine(0);
+        let mut cancelled = Vec::new();
+        let (arrived, report) = original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert!(report.treated.is_empty());
+        assert_eq!(original.queue.waiting().get(&0), Some(&arrived.time));
+        let queued = original.service_cut().unwrap();
+
+        let mut reopened = ClinicWorld::new(original.into_mobility(), place, 9).unwrap();
+        let wrong_venue = ClinicServiceCut {
+            place: Place {
+                x: place.x + 1.0,
+                ..place
+            },
+            ..queued.clone()
+        };
+        let wrong_tick = ClinicServiceCut {
+            tick: queued.tick + 1,
+            ..queued.clone()
+        };
+        let wrong_roster = ClinicServiceCut {
+            roster: vec![99],
+            ..queued.clone()
+        };
+        for foreign in [wrong_venue, wrong_tick, wrong_roster] {
+            assert!(matches!(
+                reopened.restore_service_cut(&foreign),
+                Err(ClinicServiceCutError::Boundary)
+            ));
+            assert_eq!(reopened.medicine(), 9);
+            assert!(reopened.queue.waiting().is_empty());
+        }
+        let mut invalid_wait = queued.clone();
+        invalid_wait.wait.waiting[0].since = arrived.time + 1.0;
+        assert!(matches!(
+            reopened.restore_service_cut(&invalid_wait),
+            Err(ClinicServiceCutError::Wait)
+        ));
+        assert_eq!(reopened.medicine(), 9);
+        assert!(reopened.queue.waiting().is_empty());
+
+        reopened.restore_service_cut(&queued).unwrap();
+        assert_eq!(reopened.medicine(), 0);
+        assert_eq!(reopened.queue.waiting().get(&0), Some(&arrived.time));
+        reopened.set_medicine(1);
+        let (served, report) = reopened.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert_eq!(report.treated, [0]);
+        assert_eq!(
+            report.wait_seconds.to_bits(),
+            (served.time - arrived.time).to_bits()
+        );
+        assert!(reopened.queue.waiting().is_empty());
+        assert!(matches!(
+            reopened.restore_service_cut(&queued),
+            Err(ClinicServiceCutError::Boundary)
+        ));
+        assert_eq!(reopened.treated(), 1);
+    }
+
+    #[test]
     fn clinic_serves_arrived_slots_even_when_lod_skips_them() {
         let place = Place {
             x: 100.0,

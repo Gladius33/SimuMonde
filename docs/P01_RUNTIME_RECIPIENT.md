@@ -746,3 +746,17 @@ Ces commandes ne chargent ni kit ni moteur. Une différence de sortie
 est rapportée par cas (statut 1) ; un reçu invalide est refusé (statut 2).
 Deux reçus identiques n'attestent pas deux exécutions indépendantes,
 la validité des modèles ou une comparaison clinique.
+
+### Installer uniquement le kit relu avec son inventaire détaché
+
+L’option de réception `--reviewed-bom inventory.cdx.json` exige aussi
+`--expect-bom-sha256` et `--expect-installer-sha256`. Obtenez ces valeurs
+et celles du kit par un canal indépendant. Le script de réception a alors
+besoin des copies de confiance de `p01_recipient_inventory.py`,
+`p01_native_header.py` et `p01-standalone-sbom.py` en plus de ses deux
+compagnons habituels. Le contrôle réutilise les octets déjà capturés pour
+vérifier le kit : un inventaire autre que celui de cet exemplaire, une
+empreinte BOM différente ou un format natif inattendu arrêtent la réception
+avant essai et installation. La preuve réussie indique
+`reviewed_bom_sha256`. L’inventaire reste limité aux fichiers du paquet,
+pas à toutes les dépendances système ni à une validation clinique.

@@ -584,6 +584,28 @@ jobs:
                   "accepted": True, "installed": True, "calculated_signed_nmol": [0, 4, -4],
                   "exact_restart_suffix_steps": [1, 2], "scope": "fictional-runtime-qualification",
               }
+              # Bind a second no-tools receiver to the independently pinned
+              # installer and the exact reviewed BOM. Its trial uses the same
+              # verified bytes as the final installed copy.
+              for script in ("p01_recipient_inventory.py", "p01_native_header.py",
+                             "p01-standalone-sbom.py"):
+                  blob = subprocess.check_output(["git", "show", f"{rev}:scripts/{script}"], timeout=15)
+                  (trusted_tools / script).write_bytes(blob)
+              bom_sha256 = hashlib.sha256(exact_bom.read_bytes()).hexdigest()
+              reviewed_dir = pathlib.Path(temp, "reviewed-recipient")
+              audited_receiver = (sys.executable, trusted_tools / "receive-p01-runtime.py",
+                                  kit_first, "--install-dir", reviewed_dir, *trust_kit,
+                                  "--expect-installer-sha256", kit_one["installer_sha256"],
+                                  "--reviewed-bom", exact_bom)
+              invalid_bom_pin = ("0" if bom_sha256[0] != "0" else "1") + bom_sha256[1:]
+              refused = subprocess.run([*audited_receiver, "--expect-bom-sha256", invalid_bom_pin],
+                                       capture_output=True, timeout=60, env=recipient_env)
+              assert refused.returncode and not refused.stdout and not reviewed_dir.exists()
+              reviewed = json.loads(without_tools(*audited_receiver, "--expect-bom-sha256", bom_sha256))
+              assert reviewed == receipt | {"reviewed_bom_sha256": bom_sha256}
+              assert (reviewed_dir / installed_result["executable"]).read_bytes() == (
+                  received / installed_result["executable"]).read_bytes()
+              print(json.dumps(reviewed, sort_keys=True))
               prior = (received / installed_result["executable"]).read_bytes()
               clobber = subprocess.run([*receiver, *trust_kit], text=True, capture_output=True,
                                        timeout=60, env=recipient_env)

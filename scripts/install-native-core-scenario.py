@@ -49,6 +49,12 @@ def verify(archive, target, binary, pinned):
             "archive sidecar does not match the independent pin")
     raw = regular_bytes(archive, LIMIT)
     require(hashlib.sha256(raw).hexdigest() == pinned, "archive bytes do not match the independent pin")
+    return verify_archive_bytes(raw, binary)
+
+
+def verify_archive_bytes(raw, binary):
+    """Check canonical package contents after the caller has verified its pin."""
+    require(0 < len(raw) <= LIMIT, "runtime archive is outside its size bound")
     member = runpy.run_path(str(HERE / "package-native-clock.py"))["member"]
     source = io.BytesIO(raw)
     contents, modes = {}, {}

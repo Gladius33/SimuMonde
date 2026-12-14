@@ -457,6 +457,48 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 self.assertEqual((refused.returncode, refused.stdout), (2, b""))
                 self.assertEqual((carrier.read_bytes(), carrier.stat().st_mtime_ns), original_carrier)
                 self.assertEqual(portable.read_bytes(), original_carrier[0])
+                fork_tool = SCRIPTS / "fork-neutral-carrier.py"
+                unverified = [sys.executable, "-I", fork_tool, portable,
+                              "--carrier-sha256", pin(portable), "--successor-sha256", pin(last),
+                              "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm),
+                              "--scenario-sha256", pin(scenario)]
+                plan = standalone(*unverified)
+                self.assertEqual(plan.returncode, 0, plan.stderr)
+                staged = [*unverified, *operators, "--expect-plan-sha256",
+                          hashlib.sha256(plan.stdout).hexdigest()]
+                preview = standalone(*staged)
+                self.assertEqual(preview.returncode, 0, preview.stderr)
+                result = json.loads(preview.stdout)
+                self.assertFalse(result["published"])
+                self.assertEqual(result["evidence"]["rng_scenario"]["tick"], 3)
+                if expected_draws is not None:
+                    self.assertEqual(result["evidence"]["rng_scenario"]["rng_state"], expected_draws[2])
+                planned = d / "detached-fork"
+                denied = standalone(*staged, "--publish", planned, "--expect-preview-sha256", "0" * 64)
+                self.assertEqual((denied.returncode, denied.stdout, planned.exists()), (2, b"", False))
+                publish = [*staged, "--publish", planned,
+                           "--expect-preview-sha256", hashlib.sha256(preview.stdout).hexdigest()]
+                done = standalone(*publish)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertTrue(json.loads(done.stdout)["published"])
+                self.assertEqual(pin(planned), result["fork_sha256"])
+                refusal = standalone(*publish)
+                self.assertEqual((refusal.returncode, refusal.stdout, pin(planned)),
+                                 (2, b"", result["fork_sha256"]))
+                inspection = [sys.executable, "-I", fork_tool, "--inspect-fork", planned,
+                              "--fork-sha256", result["fork_sha256"]]
+                destination = d / "forked-rng"
+                exported = standalone(*inspection, "--extract", "rng-scenario", "--destination", destination)
+                self.assertEqual(exported.returncode, 0, exported.stderr)
+                self.assertEqual(pin(destination), result["output_sha256"]["rng-scenario"])
+                fresh_status = json.loads(invoke(scenario, "status", destination).stdout)
+                self.assertEqual(fresh_status["rng_state"], result["evidence"]["rng_scenario"]["rng_state"])
+                self.assertEqual(fresh_status["tick"], 3)
+                broken = d / "noncanonical-fork"
+                broken.write_bytes(planned.read_bytes() + b"x")
+                bad = standalone(*inspection[:4], broken, "--fork-sha256", pin(broken))
+                self.assertEqual((bad.returncode, bad.stdout), (2, b""))
+                self.assertEqual(portable.read_bytes(), original_carrier[0])
             receive(replaced, "navigation", d / "no-navigation", good=False)
             self.assertEqual(last.read_bytes(), last_bytes)
             self.assertEqual(overlay.read_bytes(), before)

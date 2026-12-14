@@ -1,6 +1,9 @@
 //! Optional historical game continuation. No clinical model or external World wire.
-use super::{ClinicQueue, ClinicServiceCutError, ClinicWorld, Place, ServiceWaitSnapshot};
+use super::{
+    ClinicQueue, ClinicServiceCutError, ClinicWorld, DecisionFrame, Place, ServiceWaitSnapshot,
+};
 use crate::clinic_queue::ServiceWait;
+use crate::decision_transaction::DecisionPlaces;
 use crate::mobility::HouseholdVisitCheckpoint;
 use simumonde_core::command_checkpoint::{self, CommandSession};
 use std::path::Path;
@@ -173,6 +176,75 @@ fn decode(world: &ClinicWorld, bytes: &[u8]) -> Result<Decoded, Error> {
         medicine,
         treated,
         open,
+    })
+}
+
+// Fixed-size rows use an explicit presence/flag byte. Geometry is lossless,
+// not decimal text; absent optional places are omitted in a fixed order.
+fn emit_frame(bytes: &mut Vec<u8>, frame: DecisionFrame) {
+    let places = frame.places;
+    bytes.push(
+        u8::from(places.workplace.is_some())
+            | (u8::from(places.clinic.is_some()) << 1)
+            | (u8::from(places.food.is_some()) << 2)
+            | (u8::from(places.has_admission_request) << 3)
+            | (u8::from(places.alternative_market_exists) << 4)
+            | (u8::from(places.selected_market_changed) << 5),
+    );
+    bytes.push(
+        u8::from(frame.market_open)
+            | (u8::from(frame.market_has_stock) << 1)
+            | (u8::from(frame.market_accessible) << 2)
+            | (u8::from(frame.food_waiting) << 3),
+    );
+    for place in [places.workplace, places.clinic, places.food]
+        .into_iter()
+        .flatten()
+        .chain([places.park, frame.current_market])
+    {
+        for value in place_parts(place) {
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+    }
+}
+
+fn read_place(reader: &mut Reader<'_>) -> Result<Place, Error> {
+    let mut value = || reader.take_array().map(f64::from_le_bytes);
+    Ok(Place {
+        x: value()?,
+        y: value()?,
+        width: value()?,
+        height: value()?,
+    })
+}
+
+fn read_frame(reader: &mut Reader<'_>) -> Result<DecisionFrame, Error> {
+    let [places, market] = reader.take_array::<2>()?;
+    if places & !0x3f != 0 || market & !0x0f != 0 {
+        return Err(Error::Format);
+    }
+    let mut optional = |bit| {
+        if places & bit == 0 {
+            Ok(None)
+        } else {
+            read_place(reader).map(Some)
+        }
+    };
+    Ok(DecisionFrame {
+        places: DecisionPlaces {
+            workplace: optional(1)?,
+            clinic: optional(2)?,
+            food: optional(4)?,
+            park: read_place(reader)?,
+            has_admission_request: places & 8 != 0,
+            alternative_market_exists: places & 16 != 0,
+            selected_market_changed: places & 32 != 0,
+        },
+        current_market: read_place(reader)?,
+        market_open: market & 1 != 0,
+        market_has_stock: market & 2 != 0,
+        market_accessible: market & 4 != 0,
+        food_waiting: market & 8 != 0,
     })
 }
 

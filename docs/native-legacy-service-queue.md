@@ -147,3 +147,11 @@ destination existante. Une frame invalide ne donne aucun résultat partiel
 et ne crée aucun fichier. Les deux opérations lisent une seule version
 publiée d’une file de jeu isolée ; elles ne réservent pas le fichier
 source et ne prétendent pas reproduire une simulation de soins.
+
+`compare-supply FILE LEFT_SCRIPT RIGHT_SCRIPT` compare deux calendriers
+de ressources depuis la même file publiée, lue une seule fois.
+Les deux scripts doivent porter exactement les mêmes dates, ticks et
+candidats dans le même ordre. Seule la dotation peut varier. Le rapport
+distingue les deux trajectoires, y compris les files d'attente finales ;
+il ne modifie aucun fichier. Une entrée non comparable ou une frame
+tardive refusée ne produit aucun résultat, même pour l'autre alternative.

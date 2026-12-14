@@ -29,6 +29,7 @@ pub struct LegacyServiceFrame {
 pub enum ServiceScheduleError {
     Frontier,
     BatchLimit,
+    IncomparableInputs,
     Queue(ClinicError),
     Wire,
     ForeignReceipts,
@@ -185,6 +186,36 @@ impl LegacyServiceSchedule {
         let mut schedule = Self::open(path)?;
         let reports = schedule.advance_sequence(frames)?;
         Ok((schedule, reports))
+    }
+
+    /// Compare supply plans on the same initial cut and the exact same
+    /// arrival schedule. This is read-only and never returns a partial pair.
+    pub fn compare_supply_sequences(
+        path: &Path,
+        left: &[LegacyServiceFrame],
+        right: &[LegacyServiceFrame],
+    ) -> Result<[(Self, Vec<ClinicReport>); 2], ServiceScheduleError> {
+        if left.len() != right.len()
+            || left.is_empty()
+            || left.len() > MAX_SERVICE_FRAMES
+            || left.iter().zip(right).any(|(a, b)| {
+                a.tick != b.tick
+                    || a.now.to_bits() != b.now.to_bits()
+                    || a.candidates.len() != b.candidates.len()
+                    || a.candidates.len() > MAX_SERVICE_SNAPSHOT_SLOTS
+                    || a.candidates
+                        .iter()
+                        .zip(&b.candidates)
+                        .any(|(x, y)| x.slot != y.slot || x.health != y.health)
+            })
+        {
+            return Err(ServiceScheduleError::IncomparableInputs);
+        }
+        let mut a = Self::open(path)?;
+        let mut b = a.clone();
+        let a_reports = a.advance_sequence(left)?;
+        let b_reports = b.advance_sequence(right)?;
+        Ok([(a, a_reports), (b, b_reports)])
     }
 
     /// Fork the accepted alternative to a fresh destination, never replace the

@@ -477,3 +477,44 @@ fn counted_game_queue_projection_rejects_complete_row_truncation_before_creation
     let out = ok(cli("migrate-wait", &refused, &[], empty));
     assert_eq!(out.lines().count(), 2);
 }
+
+#[test]
+fn supply_comparison_holds_the_cut_clock_and_roster_fixed() {
+    let scratch = Scratch::new();
+    let source = scratch.0.join("source");
+    let left = scratch.0.join("left.tsv");
+    let right = scratch.0.join("right.tsv");
+    ok(cli("init", &source, &["4", "10", "0"], b""));
+    let initial = fs::read(&source).unwrap();
+    let plan_a = format!(
+        "{SCRIPT_HEADER}frame\t11\t1\t0\ncandidate\t1\t40\nframe\t12\t2\t1\ncandidate\t1\t40\n"
+    );
+    let plan_b = plan_a.replacen("frame\t11\t1\t0", "frame\t11\t1\t1", 1);
+    fs::write(&left, &plan_a).unwrap();
+    fs::write(&right, &plan_b).unwrap();
+    let args = [left.to_str().unwrap(), right.to_str().unwrap()];
+    let compared = ok(cli("compare-supply", &source, &args, b""));
+    let left_expected = ok(cli("preview-script", &source, &[], plan_a.as_bytes()));
+    let right_expected = ok(cli("preview-script", &source, &[], plan_b.as_bytes()));
+    assert_ne!(left_expected, right_expected);
+    assert_eq!(
+        compared,
+        format!(
+            "publication\tcomparison-only\nalternative\tleft\n{}alternative\tright\n{}",
+            left_expected.split_once('\n').unwrap().1,
+            right_expected.split_once('\n').unwrap().1,
+        )
+    );
+    for bad in [
+        plan_b.replace("frame\t12\t2", "frame\t13\t2"),
+        plan_b.replace("candidate\t1\t40", "candidate\t1\t41"),
+        format!("{plan_b}candidate\t1\t40\n"),
+        plan_b.replace("frame\t12\t2\t1", "frame\t12\t2\t1000001"),
+    ] {
+        fs::write(&right, bad).unwrap();
+        let reply = cli("compare-supply", &source, &args, b"");
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+    }
+    assert_eq!(fs::read(&source).unwrap(), initial);
+    assert_eq!(fs::read_to_string(&left).unwrap(), plan_a);
+}

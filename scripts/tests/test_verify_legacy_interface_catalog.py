@@ -13,6 +13,7 @@ SCRIPT = ROOT / "scripts" / "verify-legacy-interface-catalog.py"
 CATALOG = ROOT / "docs" / "legacy-interface-catalog.tsv"
 CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
 FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
+DECISIONS = CATALOG.with_name("legacy-format-decisions.tsv")
 HEADER = "category\tname\tdisposition\tdecision\n"
 
 
@@ -70,6 +71,37 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (2, ""))
                 self.assertIn("invalid legacy format row", result.stderr)
 
+    def test_bad_format_decisions_refuse_before_launching_archive(self):
+        header, row, *_ = DECISIONS.read_text(encoding="ascii").splitlines()
+        for bad_rows in (
+            [row, row],
+            [row.replace("archived-observation-only", "approved")],
+            [row.replace("\tnone\t", "\tpinned-lineage\t")],
+            [row.replace("Archived recovery", "X" * 250)],
+        ):
+            with self.subTest(bad_rows=bad_rows), tempfile.TemporaryDirectory() as directory:
+                decisions = Path(directory, "bad.tsv")
+                decisions.write_text("\n".join([header, *bad_rows, ""]), encoding="ascii")
+                result = audit("not-opened.zip", "--format-decisions", decisions)
+                self.assertEqual((result.returncode, result.stdout), (2, ""))
+                self.assertIn("invalid legacy format decision row", result.stderr)
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
+    def test_live_archive_requires_one_decision_per_observed_shape(self):
+        archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+        lines = DECISIONS.read_text(encoding="ascii").splitlines()
+        self.assertIn("archived-compaction-copy-recovery\t", lines[1])
+        extra = lines[1].replace("archived-compaction-copy-recovery", "unseen-format", 1)
+        with tempfile.TemporaryDirectory() as directory:
+            altered = Path(directory, "altered.tsv")
+            altered.write_text("\n".join([lines[0], *lines[2:], extra, ""]), encoding="ascii")
+            rejected = audit(archive, "--format-decisions", altered)
+        self.assertEqual((rejected.returncode, rejected.stdout), (2, ""))
+        self.assertEqual(json.loads(rejected.stderr), {
+            "missing_format_decisions": ["archived-compaction-copy-recovery"],
+            "unobserved_format_decisions": ["unseen-format"],
+        })
+
     @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
     def test_real_archived_backend_and_catalog_drift(self):
         archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
@@ -78,6 +110,11 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertEqual(report["status"], "catalog_matches")
         self.assertFalse(report["rust_behavior_verified"])
+        self.assertFalse(report["v1_scope_approved"])
+        self.assertEqual(report["format_decisions"], {
+            "archived-observation-only": 3, "conditional-source": 5,
+            "paired-evidence": 7, "shape-only": 3,
+        })
         self.assertEqual(report["counts"], {
             "backend_checkpoint_field": 1, "command": 22, "durable_command": 9,
             "http": 17, "journal_delta_field": 2, "journal_entry_field": 4,

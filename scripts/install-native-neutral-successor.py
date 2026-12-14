@@ -31,6 +31,7 @@ SCRIPTS = (
     "pinned-native-publication.py",
     "receive-neutral-rng-successor.py",
     "receive-neutral-world-cut.py",
+    "reopen-neutral-successor-carrier.py",
     "replay-legacy-v3-journal.mjs",
     "review-neutral-world-cut.py",
     "seed-scenario-from-legacy-rng.py",
@@ -38,6 +39,8 @@ SCRIPTS = (
 LAYOUT = {name: (0o755, 24 * 1024**2) for name in BINARIES.values()}
 LAYOUT.update({f"scripts/{name}": (0o644, 128 * 1024) for name in SCRIPTS})
 LAYOUT["QUICKSTART.md"] = (0o644, 32 * 1024)
+NATIVE_READBACK = "scripts/reopen-neutral-successor-carrier.py"
+LAYOUT_V1 = {name: mode for name, mode in LAYOUT.items() if name != NATIVE_READBACK}
 
 
 def require(condition, reason):
@@ -124,7 +127,8 @@ def validate_archive(raw):
                 manifest = data
             else:
                 files[name] = data
-    require(manifest is not None and canonical_archive(files) == raw,
+    version_layout = LAYOUT if NATIVE_READBACK in files else LAYOUT_V1
+    require(manifest is not None and canonical_archive_for(files, version_layout) == raw,
             "kit is missing files or is noncanonical; checksums did not verify")
     return files
 
@@ -137,7 +141,8 @@ def inspect(archive, expected, target):
         check_native(files[name], target)
     pins = binary_pins(files)
     require(len(set(pins.values())) == 3, "expected three exact independent operators")
-    return files, {"schema": "simumonde-neutral-successor-kit-v1", "sha256": expected,
+    version = 2 if NATIVE_READBACK in files else 1
+    return files, {"schema": f"simumonde-neutral-successor-kit-v{version}", "sha256": expected,
                    "target": target, "operators": pins, "members": len(files)}
 
 

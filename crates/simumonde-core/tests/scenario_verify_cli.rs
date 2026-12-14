@@ -413,3 +413,38 @@ fn profile_advance_rejects_late_failure_without_partial_timing_or_checkpoint() {
     assert!(denied(output).contains("require failed at tick 2"));
     assert_eq!(fs::read(&live).unwrap(), before);
 }
+
+#[test]
+fn exact_advance_receipt_is_read_only_even_with_a_writer_lease() {
+    let dir = Scratch::new();
+    let checkpoint = dir.0.join("scenario");
+    init(&checkpoint, "draw 0 17\n");
+    ok(advance(&checkpoint, "retained-advance-01", "50"));
+    let exact = fs::read(&checkpoint).unwrap();
+    let _writer = command_checkpoint::CheckpointWriter::acquire(&checkpoint).unwrap();
+    let names = || {
+        let mut files: Vec<_> = fs::read_dir(&dir.0)
+            .unwrap()
+            .map(|file| file.unwrap().file_name())
+            .collect();
+        files.sort();
+        files
+    };
+    let before = names();
+    let lookup = |key, elapsed| {
+        run(&[
+            word("verify-advance-receipt"),
+            checkpoint.as_os_str(),
+            word(key),
+            word(elapsed),
+        ])
+    };
+    assert_eq!(
+        ok(lookup("retained-advance-01", "50")).trim(),
+        r#"{"schema":"simumonde-scenario-advance-receipt-v1","matched":true}"#
+    );
+    denied(lookup("retained-advance-01", "49"));
+    denied(lookup("absent-advance-01", "50"));
+    assert_eq!(names(), before);
+    assert_eq!(fs::read(&checkpoint).unwrap(), exact);
+}

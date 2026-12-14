@@ -61,7 +61,33 @@ def export(args):
         return plan
 
 
+def compare_existing(args):
+    # Reconciliation needs only independently retained materialized-byte
+    # authority, not the old writer or its lock, and never restarts a replay.
+    require(READER["digest"](args.expect_snapshot_sha256))
+    raw, identity = READER["regular_input"](args.existing, "already exported checkpoint")
+    require(READER["file_identity"](args.existing.lstat()) == identity
+            and hmac.compare_digest(sha(raw), args.expect_snapshot_sha256))
+    document = READER["parse_save"](raw)
+    require(type(document.get("v")) is int and document["v"] == 3
+            and READER["known_world_shape"](document, 3) == 0)
+    return {"schema": "simumonde-frozen-legacy-checkpoint-receipt-v1",
+            "bytes": len(raw), "snapshot_sha256": args.expect_snapshot_sha256,
+            "existing_bytes_verified": True, "journal_replayed": False,
+            "published": False, "world_state_migrated": False}
+
+
 def main():
+    if sys.argv[1:2] == ["--verify-existing"]:
+        parser = argparse.ArgumentParser(description="Verify an exact existing historical checkpoint without replay.")
+        parser.add_argument("--verify-existing", dest="existing", required=True, type=Path)
+        parser.add_argument("--expect-snapshot-sha256", required=True)
+        try:
+            result = compare_existing(parser.parse_args())
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
+            parser.exit(2, "frozen legacy checkpoint did not verify\n")
+        sys.stdout.buffer.write(wire(result))
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("--journal", type=Path, required=True)

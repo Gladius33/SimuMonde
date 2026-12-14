@@ -26,6 +26,30 @@ def call(*args, **kwargs):
     return subprocess.run(list(map(str, args)), capture_output=True, timeout=30, **kwargs)
 
 
+class FrozenCheckpointReceipt(unittest.TestCase):
+    def test_compare_existing_requires_exact_snapshot_and_leaves_file_untouched(self):
+        fixture = runpy.run_path(str(SCRIPTS / "tests/test_migrate_pinned_legacy_navigation.py"))["fixture"]()
+        with tempfile.TemporaryDirectory() as directory:
+            existing = Path(directory) / "frozen.json"
+            raw = json.dumps(fixture).encode("ascii")
+            existing.write_bytes(raw)
+            command = (sys.executable, "-B", SCRIPTS / "export-frozen-legacy-checkpoint.py",
+                       "--verify-existing", existing, "--expect-snapshot-sha256")
+            mtime = existing.stat().st_mtime_ns
+            result = call(*command, sha(raw))
+            self.assertEqual((result.returncode, result.stderr), (0, b""))
+            self.assertTrue(json.loads(result.stdout)["existing_bytes_verified"])
+            self.assertEqual((existing.read_bytes(), existing.stat().st_mtime_ns), (raw, mtime))
+            # Different bytes under the approved pin, and a freshly pinned
+            # non-checkpoint image, must both fail without mutating the input.
+            changed = b'{"v":3}'
+            existing.write_bytes(changed)
+            for pin in (sha(raw), sha(changed)):
+                refused = call(*command, pin)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertEqual(existing.read_bytes(), changed)
+
+
 @unittest.skipUnless(ARCHIVE and NODE and sys.platform.startswith("linux"),
                      "requires the pinned historical backend on Linux")
 class FrozenCheckpointExport(unittest.TestCase):
@@ -120,6 +144,18 @@ class FrozenCheckpointExport(unittest.TestCase):
         self.assertEqual(call(*commit).returncode, 2)
         self.assertEqual(output.read_bytes(), oracle.stdout)
         self.assertEqual({p: p.read_bytes() for p in source_paths}, before)
+        original_output = output.read_bytes(), output.stat().st_mtime_ns
+        detached = (sys.executable, "-B", SCRIPTS / "export-frozen-legacy-checkpoint.py",
+                    "--verify-existing", output, "--expect-snapshot-sha256")
+        accepted = call(*detached, plan["snapshot_sha256"])
+        self.assertEqual((accepted.returncode, accepted.stderr), (0, b""))
+        receipt = json.loads(accepted.stdout)
+        self.assertTrue(receipt["existing_bytes_verified"])
+        self.assertFalse(receipt["journal_replayed"] or receipt["published"])
+        for refusal in (call(*detached, "0" * 64), call(*detached[:-2], work / "missing.json",
+                                                      "--expect-snapshot-sha256", plan["snapshot_sha256"])):
+            self.assertEqual((refusal.returncode, refusal.stdout), (2, b""))
+        self.assertEqual((output.read_bytes(), output.stat().st_mtime_ns), original_output)
 
         # The exact copy still only qualifies for individual explicitly pinned
         # native projections, not an authoritative full-World restart.

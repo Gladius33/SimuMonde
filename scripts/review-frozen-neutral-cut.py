@@ -85,7 +85,48 @@ def run(args, work):
     return report
 
 
+def verify_existing():
+    parser = argparse.ArgumentParser(description="Reconcile a frozen neutral bundle without rerunning engines.")
+    parser.add_argument("--verify-existing", dest="bundle", type=Path, required=True)
+    parser.add_argument("--bundle-sha256", required=True)
+    parser.add_argument("--approved-review", type=Path, required=True)
+    parser.add_argument("--expect-review-sha256", required=True)
+    args = parser.parse_args()
+    sha, wire = CUT["sha"], CUT["wire"]
+    try:
+        require(all(READ["digest"](pin) for pin in (args.bundle_sha256, args.expect_review_sha256)))
+        raw, _ = READ["regular_input"](args.approved_review, "approved detached review",
+                                       limit=CUT["MAX_HEADER"])
+        require(hmac.compare_digest(sha(raw), args.expect_review_sha256))
+        report = json.loads(raw, object_pairs_hook=PINS["unique_object"], parse_constant=PINS["refuse_constant"])
+        expected = {"schema", "approved_export_plan_sha256", "native_review_sha256", "native_review",
+                    "source_sha256", "journal_replayed", "world_state_migrated", "published"}
+        require(type(report) is dict and report.keys() == expected and raw == wire(report)
+                and report["schema"] == "simumonde-reviewed-frozen-neutral-cut-v1"
+                and report["published"] is report["world_state_migrated"] is report["journal_replayed"] is False
+                and all(READ["digest"](report[key]) for key in
+                        ("approved_export_plan_sha256", "native_review_sha256", "source_sha256")))
+        bundle, _ = READ["regular_input"](args.bundle, "existing detached bundle", limit=CUT["MAX_BUNDLE"])
+        decode = runpy.run_path(str(HERE / "receive-neutral-world-cut.py"))["decode"]
+        native, _ = decode(bundle, args.bundle_sha256, report["native_review_sha256"])
+        require(native == report["native_review"] and sha(wire(native)) == report["native_review_sha256"]
+                and native["source_sha256"] == report["source_sha256"]
+                and native["navigation"]["source"]["evidence"] == "verified_bare")
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
+        parser.exit(2, "existing frozen neutral bundle did not verify\n")
+    sys.stdout.buffer.write(wire({"schema": "simumonde-frozen-neutral-cut-reconciliation-v1",
+                                 "approved_review_sha256": args.expect_review_sha256,
+                                 "approved_export_plan_sha256": report["approved_export_plan_sha256"],
+                                 "native_review_sha256": report["native_review_sha256"],
+                                 "bundle_sha256": args.bundle_sha256,
+                                 "existing_bundle_verified": True, "native_executed": False,
+                                 "journal_replayed": False, "world_state_migrated": False,
+                                 "published": False}))
+
+
 def main():
+    if sys.argv[1:2] == ["--verify-existing"]:
+        return verify_existing()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("--export-plan", type=Path, required=True)

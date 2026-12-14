@@ -131,3 +131,24 @@ class FrozenNeutralCut(unittest.TestCase):
                             "--expect-review-sha256", published["native_review_sha256"])
         self.assertEqual((wrong.returncode, wrong.stdout), (2, b""))
         self.assertFalse((work / "not-created.cut").exists())
+        snapshot.unlink()
+        plan.unlink()
+        reviewed = work / "approved-review.json"
+        reviewed.write_bytes(raw)
+        saved = bundle.read_bytes(), bundle.stat().st_mtime_ns
+        verify = (SCRIPTS / "review-frozen-neutral-cut.py", "--verify-existing", bundle,
+                  "--bundle-sha256", published["bundle_sha256"], "--approved-review", reviewed,
+                  "--expect-review-sha256", frozen.sha(raw))
+        exact = json.loads(self.python(*verify))
+        self.assertTrue(exact["existing_bundle_verified"])
+        self.assertFalse(exact["native_executed"] or exact["journal_replayed"] or exact["published"])
+        self.assertEqual(exact["approved_export_plan_sha256"], plan_sha)
+        for invalid in (verify[:-1] + ("0" * 64,), verify[:4] + ("0" * 64,) + verify[5:]):
+            result = frozen.call(sys.executable, "-B", *invalid)
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+        modified = json.loads(raw)
+        modified["native_review_sha256"] = "0" * 64
+        reviewed.write_bytes(runpy.run_path(str(SCRIPTS / "review-neutral-world-cut.py"))["wire"](modified))
+        changed = frozen.call(sys.executable, "-B", *verify[:-1], frozen.sha(reviewed.read_bytes()))
+        self.assertEqual((changed.returncode, changed.stdout), (2, b""))
+        self.assertEqual((bundle.read_bytes(), bundle.stat().st_mtime_ns), saved)

@@ -5,7 +5,7 @@ use super::{DecisionFrame, MobilityTick, MobilityWorld, ScheduleError};
 use crate::clinic_queue::{ClinicCandidate, ClinicQueue, ClinicReport, ServiceWaitSnapshot};
 use crate::decision::Activity;
 use crate::decision_transaction::Place;
-pub use file::ClinicServiceFileError;
+pub use file::{ClinicPlannedOutcome, ClinicServiceFileError};
 
 /// Typed state of the optional historical game service. The enclosing
 /// navigation and decision owner must be restored independently. This is

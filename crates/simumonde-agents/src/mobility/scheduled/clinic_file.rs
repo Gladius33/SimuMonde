@@ -1,6 +1,7 @@
 //! Optional historical game continuation. No clinical model or external World wire.
 use super::{
-    ClinicQueue, ClinicServiceCutError, ClinicWorld, DecisionFrame, Place, ServiceWaitSnapshot,
+    ClinicQueue, ClinicReport, ClinicServiceCutError, ClinicWorld, DecisionFrame, MobilityTick,
+    Place, ScheduleError, ServiceWaitSnapshot, same_place,
 };
 use crate::clinic_queue::ServiceWait;
 use crate::decision_transaction::DecisionPlaces;
@@ -11,6 +12,7 @@ use std::path::Path;
 use super::super::visit_checkpoint::file as visit;
 
 const MAGIC: &[u8; 8] = b"SMCLFD01";
+const PLANNED_MAGIC: &[u8; 8] = b"SMCLFP01";
 const MAX_TREATED: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug)]
@@ -19,6 +21,7 @@ pub enum ClinicServiceFileError {
     Storage(command_checkpoint::CheckpointError),
     Format,
     Layout,
+    Step(ScheduleError),
 }
 
 type Error = ClinicServiceFileError;
@@ -179,7 +182,7 @@ fn decode(world: &ClinicWorld, bytes: &[u8]) -> Result<Decoded, Error> {
     })
 }
 
-// Fixed-size rows use an explicit presence/flag byte. Geometry is lossless,
+// Bounded rows use explicit presence and flag bytes. Geometry is lossless,
 // not decimal text; absent optional places are omitted in a fixed order.
 fn emit_frame(bytes: &mut Vec<u8>, frame: DecisionFrame) {
     let places = frame.places;
@@ -248,6 +251,43 @@ fn read_frame(reader: &mut Reader<'_>) -> Result<DecisionFrame, Error> {
     })
 }
 
+/// Recovered owner and the result of its single stored step. External
+/// cancellation is data for the caller; no other service was changed.
+pub struct ClinicPlannedOutcome {
+    pub world: ClinicWorld,
+    pub tick: MobilityTick,
+    pub service: ClinicReport,
+    pub cancelled_food: Vec<usize>,
+}
+
+fn validate_plan(
+    saved: &Decoded,
+    place: Place,
+    real_seconds: f64,
+    speed: f64,
+    frames: &[DecisionFrame],
+) -> Result<(), Error> {
+    if !real_seconds.is_finite()
+        || real_seconds <= 0.0
+        || real_seconds > 0.5
+        || !(0.25..=8.0).contains(&speed)
+        || saved.visits.navigation.paused
+        || saved.visits.captured_tick == u64::MAX
+        || saved.visits.captured_time > MAX_TREATED as f64 / 4.0 - 48.0
+        || frames.len() != saved.rows.len()
+        || !frames.iter().all(|&row| {
+            row.valid()
+                && match row.places.clinic {
+                    Some(p) => saved.open && same_place(place, p),
+                    None => !saved.open,
+                }
+        })
+    {
+        return Err(Error::Format);
+    }
+    Ok(())
+}
+
 impl ClinicWorld {
     /// Write one new native file, combining navigation/decision state with the
     /// queue and game counters. Never replaces an existing path.
@@ -269,6 +309,76 @@ impl ClinicWorld {
         if !file.receipts.is_empty() {
             return Err(Error::Format);
         }
+        let decoded = decode(self, &file.state)?;
+        self.install_decoded_service(decoded)
+    }
+
+    /// Save a single explicit future frame per stable roster slot beside the
+    /// existing native gameplay state. This is not a future input resolver.
+    pub fn create_planned_service_continuation(
+        &self,
+        path: &Path,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+    ) -> Result<(), ClinicServiceFileError> {
+        let state = encode(self)?;
+        let saved = decode(self, &state)?;
+        validate_plan(&saved, self.place, real_seconds, speed, frames)?;
+        let length = u32::try_from(state.len()).map_err(|_| Error::Format)?;
+        let mut bytes = PLANNED_MAGIC.to_vec();
+        bytes.extend_from_slice(&length.to_le_bytes());
+        bytes.extend_from_slice(&state);
+        bytes.extend_from_slice(&real_seconds.to_le_bytes());
+        bytes.extend_from_slice(&speed.to_le_bytes());
+        for &frame in frames {
+            emit_frame(&mut bytes, frame);
+        }
+        CommandSession::create_published(path, bytes)
+            .map(drop)
+            .map_err(Error::Storage)
+    }
+
+    /// Restore a configured receiver and perform exactly one embedded step.
+    /// The new owner is returned only on success. Never republishes the input
+    /// file, chooses alternative inputs, or repeats external queue effects.
+    pub fn recover_and_step_service_continuation(
+        mut self,
+        path: &Path,
+    ) -> Result<ClinicPlannedOutcome, ClinicServiceFileError> {
+        let file = command_checkpoint::load_published(path).map_err(Error::Storage)?;
+        if !file.receipts.is_empty() {
+            return Err(Error::Format);
+        }
+        let mut plan = Reader(&file.state);
+        if plan.take(PLANNED_MAGIC.len())? != PLANNED_MAGIC {
+            return Err(Error::Format);
+        }
+        let len = u32::from_le_bytes(plan.take_array()?) as usize;
+        let saved = decode(&self, plan.take(len)?)?;
+        let real_seconds = f64::from_le_bytes(plan.take_array()?);
+        let speed = f64::from_le_bytes(plan.take_array()?);
+        let frames: Vec<_> = (0..saved.rows.len())
+            .map(|_| read_frame(&mut plan))
+            .collect::<Result<_, _>>()?;
+        if !plan.0.is_empty() {
+            return Err(Error::Format);
+        }
+        validate_plan(&saved, self.place, real_seconds, speed, &frames)?;
+        self.install_decoded_service(saved)?;
+        let mut cancelled_food = Vec::new();
+        let (tick, service) = self
+            .step(real_seconds, speed, &frames, &mut cancelled_food)
+            .map_err(Error::Step)?;
+        Ok(ClinicPlannedOutcome {
+            world: self,
+            tick,
+            service,
+            cancelled_food,
+        })
+    }
+
+    fn install_decoded_service(&mut self, decoded: Decoded) -> Result<(), Error> {
         let Decoded {
             visits,
             rows,
@@ -276,7 +386,7 @@ impl ClinicWorld {
             medicine,
             treated,
             open,
-        } = decode(self, &file.state)?;
+        } = decoded;
         // This typed restore validates all fields before modifying either owner.
         self.world
             .restore_household_visit_checkpoint(&visits)

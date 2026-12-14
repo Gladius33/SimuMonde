@@ -905,3 +905,20 @@ deux sources. Les provenances restent distinctes, mais les deux fichiers
 natifs d’admission et de navigation correspondent octet pour octet.
 Cette preuve porte sur ces deux composants d’une sauvegarde Base
 représentative ; elle n’établit pas la parité du World v3 complet.
+
+### Journal déjà tourné, intention encore présente
+
+En lecture seule, `review-finalized-legacy-compaction.py --rotation-intent BASE.compact`
+peut comparer la coupure « journal vidé, marqueur encore présent » à un
+prédécesseur et son journal complet conservés séparément. La copie du
+successeur est épinglée ; son marqueur et son journal vide doivent être les
+fichiers frères exacts. La vérification prend un verrou partagé sans créer
+de fichier et recalcule les trois empreintes du marqueur. L'original
+v0.4.126 produit cette coupure sur un scénario Base, puis une copie est
+rouverte séparément par l'original pour vérifier l'identité des octets.
+Sans chaîne antérieure, avec écrivain actif, ou si un octet du marqueur ou
+du successeur ne concorde pas, cette preuve n'est pas produite.
+
+Ce diagnostic ne retire pas le marqueur et n'autorise toujours pas
+l'importation native d'un état en cours de compaction. Il ne valide ni le
+monde complet ni la reprise autoritaire de tous les cas de rotation.

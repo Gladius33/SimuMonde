@@ -339,15 +339,26 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 summary = json.loads(inspect.stdout)
                 self.assertFalse(summary["installed"] or path.exists())
                 self.assertEqual(summary["operators"], pins)
-                self.assertEqual(summary["schema"], "simumonde-neutral-successor-kit-v2")
-                old_files = installer["validate_archive"](raw)
-                del old_files[installer["NATIVE_READBACK"]]
-                older = d / "old-layout.tar"
-                older.write_bytes(installer["canonical_archive_for"](old_files, installer["LAYOUT_V1"]))
-                result = standalone(sys.executable, "-I", setup, older,
-                                    "--target", target, "--sha256", pin(older))
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(json.loads(result.stdout)["schema"], "simumonde-neutral-successor-kit-v1")
+                self.assertEqual(summary["schema"], "simumonde-neutral-successor-kit-v3")
+                all_files = installer["validate_archive"](raw)
+                for version in (1, 2):
+                    layout = installer[f"LAYOUT_V{version}"]
+                    old_files = {name: all_files[name] for name in layout}
+                    older = d / f"old-layout-{version}.tar"
+                    older.write_bytes(installer["canonical_archive_for"](old_files, layout))
+                    result = standalone(sys.executable, "-I", setup, older,
+                                        "--target", target, "--sha256", pin(older))
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(json.loads(result.stdout)["schema"],
+                                     f"simumonde-neutral-successor-kit-v{version}")
+                orphan_tool = d / "fork-tool-without-dependency.tar"
+                missing = {name: mode for name, mode in installer["LAYOUT"].items()
+                           if name != installer["NATIVE_READBACK"]}
+                orphan_tool.write_bytes(installer["canonical_archive_for"](
+                    {name: all_files[name] for name in missing}, missing))
+                rejected = standalone(sys.executable, "-I", setup, orphan_tool,
+                                      "--target", target, "--sha256", pin(orphan_tool))
+                self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
                 self.assertEqual(standalone(*install, "--sha256", "0" * 64, "--destination", path).returncode, 2)
                 self.assertFalse(path.exists())
                 malformed = d / "wrong-but-pinned.tar"
@@ -457,7 +468,7 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 self.assertEqual((refused.returncode, refused.stdout), (2, b""))
                 self.assertEqual((carrier.read_bytes(), carrier.stat().st_mtime_ns), original_carrier)
                 self.assertEqual(portable.read_bytes(), original_carrier[0])
-                fork_tool = SCRIPTS / "fork-neutral-carrier.py"
+                fork_tool = recipient_scripts / "fork-neutral-carrier.py"
                 unverified = [sys.executable, "-I", fork_tool, portable,
                               "--carrier-sha256", pin(portable), "--successor-sha256", pin(last),
                               "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm),
@@ -494,6 +505,17 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 fresh_status = json.loads(invoke(scenario, "status", destination).stdout)
                 self.assertEqual(fresh_status["rng_state"], result["evidence"]["rng_scenario"]["rng_state"])
                 self.assertEqual(fresh_status["tick"], 3)
+                exact_destination = destination.read_bytes(), destination.stat().st_mtime_ns
+                check_member = [*inspection, "--extract", "rng-scenario", "--verify-existing", destination]
+                confirmed = standalone(*check_member)
+                self.assertEqual(confirmed.returncode, 0, confirmed.stderr)
+                check = json.loads(confirmed.stdout)
+                self.assertEqual(check["existing_member_verified"], "rng-scenario")
+                self.assertIsNone(check["extracted"])
+                self.assertFalse(check["replayed"])
+                wrong_member = standalone(*inspection, "--extract", "navigation", "--verify-existing", destination)
+                self.assertEqual((wrong_member.returncode, wrong_member.stdout), (2, b""))
+                self.assertEqual((destination.read_bytes(), destination.stat().st_mtime_ns), exact_destination)
                 broken = d / "noncanonical-fork"
                 broken.write_bytes(planned.read_bytes() + b"x")
                 bad = standalone(*inspection[:4], broken, "--fork-sha256", pin(broken))

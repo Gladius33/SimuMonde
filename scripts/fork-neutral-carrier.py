@@ -59,15 +59,21 @@ def inspect_fork(argv):
     parser.add_argument("fork", type=Path)
     parser.add_argument("--fork-sha256", required=True)
     parser.add_argument("--extract", choices=MEMBERS)
-    parser.add_argument("--destination", type=Path)
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--destination", type=Path)
+    output.add_argument("--verify-existing", type=Path)
     args = parser.parse_args(argv)
-    require((args.extract is None) == (args.destination is None))
+    require((args.extract is None) == (args.destination is None and args.verify_existing is None))
     header, parts = open_fork(JOINT["read"](args.fork, MAX_FORK), args.fork_sha256)
     if args.destination is not None:
         RNG["emit"](args.destination, parts[args.extract])
+    if args.verify_existing is not None:
+        RECEIVE["verify_existing_output"](args.verify_existing, parts[args.extract])
     return {"schema": "simumonde-detached-neutral-fork-inspection-v1",
             "fork_sha256": args.fork_sha256, "header": header,
-            "extracted": args.extract, "replayed": False, "world_state_migrated": False}
+            "extracted": args.extract if args.destination is not None else None,
+            "existing_member_verified": args.extract if args.verify_existing is not None else None,
+            "replayed": False, "world_state_migrated": False}
 
 
 def prepare(args):

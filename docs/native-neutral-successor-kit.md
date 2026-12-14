@@ -114,8 +114,9 @@ ne remplace ni la preuve du producteur ni une restauration du World complet.
 
 ### Faire avancer une copie reçue sans le producteur
 
-Sur Linux, depuis un checkout des scripts de ce dépôt, utiliser
+Sur Linux, avec le kit v3 installé, utiliser
 `scripts/fork-neutral-carrier.py` sur un tar reçu et épinglé à l'avance.
+Les kits v1 et v2 existants restent installables sans cet outil.
 Fournir le chemin du tar, les mêmes empreintes de tar et de successeur,
 et les trois empreintes natives indiquées ci-dessus. Ne fournir aucun
 binaire pour obtenir d'abord le plan JSON. Après revue, ajouter les trois
@@ -130,3 +131,9 @@ prolonge pas l'autorité du journal d'origine et ne restaure pas le World.
 Pour ouvrir un état indépendamment, utiliser le même script avec
 `--inspect-fork FICHIER --fork-sha256 EMPREINTE --extract rng-scenario
 --destination NOUVEAU_CHECKPOINT` (ou `navigation` ou `admission`).
+
+
+Si l’extraction a peut-être déjà eu lieu, remplacer `--destination` par
+`--verify-existing FICHIER`. Le résultat compare le membre exact sans
+rouvrir les opérateurs, relancer le pas ni écrire sur disque. Un fichier
+différent, absent ou associé à un autre membre ne donne aucun reçu.

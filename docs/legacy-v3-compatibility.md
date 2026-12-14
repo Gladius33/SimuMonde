@@ -890,3 +890,18 @@ from `3,2` to `3,8,7,2` while the near household stays queued. One clock,
 road set and admission state agree through five native fork/reopen steps.
 The original file remains unchanged. This option is not a full World
 import or a complete authoritative migration.
+
+### Revoir une compaction finalisée avec son ancienne lignée conservée
+
+`review-finalized-legacy-compaction.py` accepte deux copies gelées : un
+ancien checkpoint, son journal non vide et les empreintes obtenues par
+audit ; puis le checkpoint compacté, son journal vide et une empreinte
+indépendamment fixée. Il refuse un marqueur de compaction en attente ou
+une lignée dont le rejeu ne donne pas les octets exacts du successeur.
+La revue ne modifie aucun fichier et ne publie aucune sauvegarde.
+
+La recette avec le producteur historique épinglé vérifie séparément les
+deux sources. Les provenances restent distinctes, mais les deux fichiers
+natifs d’admission et de navigation correspondent octet pour octet.
+Cette preuve porte sur ces deux composants d’une sauvegarde Base
+représentative ; elle n’établit pas la parité du World v3 complet.

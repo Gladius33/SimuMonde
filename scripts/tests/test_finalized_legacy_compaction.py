@@ -1,0 +1,138 @@
+"""Use the pinned original writer to prove a finalized compaction lineage."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+ARCHIVE = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
+NODE = shutil.which("node")
+BINS = [os.environ.get("SIMUMONDE_" + name) for name in
+        ("HISTORICAL_NAVIGATION_BIN", "NEUTRAL_ADMISSION_MAP_BIN")]
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def call(*args, **kwargs):
+    return subprocess.run(list(map(str, args)), capture_output=True, timeout=30, **kwargs)
+
+
+@unittest.skipUnless(ARCHIVE and NODE and sys.platform.startswith("linux"),
+                     "requires the pinned original writer on Linux")
+class FinalizedLegacyCompaction(unittest.TestCase):
+    def setUp(self):
+        self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        extraction = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+        self.src = extraction["extract_reference"](Path(ARCHIVE).resolve(), self.work)
+        made = call(NODE, "--input-type=module", "-e", """
+            import assert from 'node:assert/strict';
+            import {World} from './src/core.mjs';
+            import {openPersistence} from './outils/persistence.mjs';
+            import {readFile} from 'node:fs/promises';
+            import {lockSave} from './outils/save-lock.mjs';
+            const world = new World(12, 405);
+            for (const [file, threshold] of [['prior.json', 50], ['final.json', 2]]) {
+                world.setPlayer(1000,900);
+                const lease = await lockSave(file);
+                try {
+                    const disk = await openPersistence(file,{compactAfter:threshold});
+                    assert.equal((await disk.save(world.serialize())).mode,'checkpoint');
+                    world.setPlayer(1040,940);
+                    assert.equal((await disk.save(world.serialize())).mode,'delta');
+                    world.setPlayer(1090,930);
+                    assert.equal((await disk.save(world.serialize())).mode,threshold===2?'compacted':'delta');
+                } finally { await lease.close(); }
+            }
+            assert.equal(await readFile('final.json.journal','utf8'),'');
+        """, cwd=self.src, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+        self.assertEqual((made.returncode, made.stderr), (0, b""))
+        self.prior, self.journal, self.final, self.empty = (
+            self.src / n for n in ("prior.json", "prior.json.journal", "final.json", "final.json.journal")
+        )
+        self.final_pin = digest(self.final.read_bytes())
+        self.prior_pins = self.work / "prior.pins"
+        auditor = call(sys.executable, "-B", SCRIPTS / "audit-legacy-capture.py",
+                       self.prior, "--legacy-journal", self.journal,
+                       "--expect-materialized", self.final, "--emit-audit-pins")
+        self.assertEqual((auditor.returncode, auditor.stderr), (0, b""))
+        self.prior_pins.write_text(json.dumps(json.loads(auditor.stdout)["pins"]), encoding="ascii")
+
+    def read(self, pin=None):
+        return call(sys.executable, "-B", SCRIPTS / "review-finalized-legacy-compaction.py",
+                    self.prior, "--predecessor-journal", self.journal,
+                    "--predecessor-pins", self.prior_pins, self.final,
+                    "--successor-journal", self.empty,
+                    "--successor-sha256", pin or self.final_pin)
+
+    def test_original_writer_finalized_compaction_reopens_from_exact_retained_lineage(self):
+        files = [self.prior, self.journal, self.final, self.empty, self.prior_pins]
+        before = {p: p.read_bytes() for p in files}
+        result = self.read()
+        self.assertEqual((result.returncode, result.stderr), (0, b""))
+        accepted = json.loads(result.stdout)
+        self.assertEqual(accepted["predecessor_records"], 2)
+        self.assertEqual(accepted["remaining_records"], 0)
+        self.assertEqual(accepted["source"]["sha256"]["materialized"], self.final_pin)
+        self.assertEqual(accepted["successor_sha256"], self.final_pin)
+        self.assertIs(accepted["published"], False)
+        self.assertIs(accepted["world_state_migrated"], False)
+        self.assertEqual({p: p.read_bytes() for p in files}, before)
+
+    def test_different_successor_or_mismatched_pin_does_not_yield_a_compaction_receipt(self):
+        wrong = self.read("0" * 64)
+        self.assertEqual((wrong.returncode, wrong.stdout), (2, b""))
+        prior = json.loads(self.final.read_bytes())
+        prior["playerX"] += 1
+        self.final.write_text(json.dumps(prior, separators=(",", ":")), encoding="utf-8")
+        changed = self.final.read_bytes()
+        result = self.read(digest(changed))
+        self.assertEqual((result.returncode, result.stdout), (2, b""))
+        self.assertEqual(self.final.read_bytes(), changed)
+
+    @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
+    def test_archived_predecessor_and_compacted_successor_reopen_the_same_native_members(self):
+        successor_pins = self.work / "successor.pins"
+        auditor = call(sys.executable, "-B", SCRIPTS / "audit-legacy-capture.py",
+                       self.final, "--legacy-journal", self.empty,
+                       "--expect-materialized", self.final, "--emit-audit-pins")
+        self.assertEqual((auditor.returncode, auditor.stderr), (0, b""))
+        successor_pins.write_text(json.dumps(json.loads(auditor.stdout)["pins"]), encoding="ascii")
+        nav, adm = map(Path, BINS)
+        project = (sys.executable, "-B", SCRIPTS / "review-neutral-world-cut.py")
+        native = ("--navigation-bin", nav, "--navigation-sha256", digest(nav.read_bytes()),
+                  "--admission-bin", adm, "--admission-sha256", digest(adm.read_bytes()),
+                  "--ttl-seconds", 0)
+        files = [self.prior, self.journal, self.final, self.empty, self.prior_pins, successor_pins]
+        before = {p: p.read_bytes() for p in files}
+        views = []
+        for label, base, journal, pins in [
+                ("prior", self.prior, self.journal, self.prior_pins),
+                ("final", self.final, self.empty, successor_pins)]:
+            args = (*project, base, "--capture-pins", pins, "--legacy-journal", journal, *native)
+            reviewed = call(*args)
+            self.assertEqual((reviewed.returncode, reviewed.stderr), (0, b""))
+            report = json.loads(reviewed.stdout)
+            self.assertEqual(report["source_sha256"], self.final_pin)
+            self.assertIs(report["world_state_migrated"], False)
+            cut = self.work / f"{label}.native"
+            published = call(*args, "--publish", cut, "--expect-review-sha256", digest(reviewed.stdout))
+            self.assertEqual((published.returncode, published.stderr), (0, b""))
+            raw = cut.read_bytes()
+            self.assertEqual(raw[:8], b"SMCUT001")
+            header_size, nav_size, adm_size = struct.unpack_from("<III", raw, 8)
+            header_end = 20 + header_size
+            self.assertEqual(header_end + nav_size + adm_size, len(raw))
+            views.append((report["navigation"]["source"], raw[header_end:header_end + nav_size],
+                          raw[header_end + nav_size:]))
+        self.assertNotEqual(views[0][0], views[1][0])
+        self.assertEqual(views[0][1:], views[1][1:])
+        self.assertEqual({p: p.read_bytes() for p in files}, before)

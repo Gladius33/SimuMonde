@@ -336,6 +336,16 @@ def accept_archive(archive, sha, target, root):
     require(replayed == {"outcome": "replayed", "result": first["result"]}
             and conflict.returncode != 0 and not conflict.stdout and run("status", trial) == final
             and trial.read_bytes() == live, "receipt replay changed or failed to reproduce the original")
+    # A recipient may only have a detached checkpoint, not the producer or its plan.
+    recipient = root / "detached recipient checkpoint"
+    recipient.write_bytes(live)
+    require(run("verify-advance-receipt", recipient, "core-bundle-first-01", "125")
+            == {"schema": "simumonde-scenario-advance-receipt-v1", "matched": True},
+            "extracted scenario did not confirm the retained exact receipt")
+    refused("verify-advance-receipt", recipient, "core-bundle-first-01", "150")
+    refused("verify-advance-receipt", recipient, "unknown-receipt", "125")
+    require(recipient.read_bytes() == live and trial.read_bytes() == live,
+            "receipt inspection changed a checkpoint")
     transactions = verify_transactions(root, run, refused, trial, first, second)
     exported = run("export-causal", trial, snapshot, "873")
     run("export-causal", trial, verification, "873")
@@ -357,6 +367,7 @@ def accept_archive(archive, sha, target, root):
     return {"archive": archive.name, "sha256": sha, "tick": final["tick"],
             "registers": final["registers"], "causal_events": exported["events"],
             "target": target, "transactions": transactions,
+            "detached_receipt_verified_without_write": True,
             "scope": "exact-native-core-scenario-archive"}
 
 

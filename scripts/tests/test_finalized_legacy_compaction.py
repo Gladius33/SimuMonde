@@ -269,6 +269,73 @@ class FinalizedLegacyCompaction(unittest.TestCase):
                           base.read_bytes()), (0, before[base]))
         self.assertEqual({p: p.read_bytes() for p in files}, before)
 
+    @unittest.skipUnless(SCENARIO and all(BINS), "requires all three pinned native runtimes")
+    def test_exact_native_overlays_match_but_review_receipts_are_not_interchangeable(self):
+        def checked(*args):
+            result = call(sys.executable, "-B", *args)
+            self.assertEqual((result.returncode, result.stderr), (0, b""))
+            return result.stdout
+
+        comparison = self.work / "compaction.receipt"
+        receipt = self.read()
+        self.assertEqual((receipt.returncode, receipt.stderr), (0, b""))
+        comparison.write_bytes(receipt.stdout)
+        final_pins = self.work / "compacted-three.pins"
+        captured = checked(SCRIPTS / "audit-legacy-capture.py", self.final,
+                           "--legacy-journal", self.empty,
+                           "--expect-materialized", self.final, "--emit-audit-pins")
+        final_pins.write_text(json.dumps(json.loads(captured)["pins"]), encoding="ascii")
+        nav, adm, rng = (Path(p).resolve() for p in (*BINS, SCENARIO))
+        owners = ("--navigation-bin", nav, "--navigation-sha256", digest(nav.read_bytes()),
+                  "--admission-bin", adm, "--admission-sha256", digest(adm.read_bytes()))
+        items, provenance = [], []
+        for label, src, journal, pins in [("prior", self.prior, self.journal, self.prior_pins),
+                                           ("final", self.final, self.empty, final_pins)]:
+            source = (src, "--legacy-journal", journal, "--capture-pins", pins)
+            cut_tool = (SCRIPTS / "review-neutral-world-cut.py", *source, *owners, "--ttl-seconds", 0)
+            cut_plan = checked(*cut_tool)
+            cut = self.work / f"{label}-pair.native"
+            checked(*cut_tool, "--publish", cut, "--expect-review-sha256", digest(cut_plan))
+            extend = SCRIPTS / "extend-neutral-cut-rng.py"
+            opts = (*source, cut, "--cut-sha256", digest(cut.read_bytes()),
+                    "--cut-review-sha256", digest(cut_plan), "--scenario-sha256", digest(rng.read_bytes()))
+            plan = checked(extend, "check", *opts)
+            dest = self.work / f"{label}-overlay.native"
+            checked(extend, "publish", *opts, "--scenario-bin", rng,
+                    "--expect-overlay-plan-sha256", digest(plan), dest)
+            items.append((dest, digest(dest.read_bytes()), digest(plan)))
+            provenance.append(json.loads(plan)["seed_plan"]["projection"]["source"])
+
+        self.assertNotEqual(provenance[0], provenance[1])
+        self.assertNotEqual(items[0][1], items[1][1])
+        compare = (SCRIPTS / "compare-finalized-neutral-cuts.py", comparison)
+        paths = (comparison, self.prior, self.journal, self.final, self.empty, self.prior_pins,
+                 final_pins, items[0][0], items[1][0])
+        frozen = {f: f.read_bytes() for f in paths}
+
+        def opts(prior, final):
+            return (prior[0], final[0], "--receipt-sha256", digest(frozen[comparison]),
+                    "--predecessor-sha256", prior[1], "--predecessor-plan-sha256", prior[2],
+                    "--successor-sha256", final[1], "--successor-plan-sha256", final[2])
+
+        report = json.loads(checked(*compare, *opts(*items)))
+        self.assertEqual(set(report["equal_members"]), {"navigation", "admission", "rng"})
+        self.assertEqual(report["source_sha256"], self.final_pin)
+        self.assertIs(report["checked_checkpoint_bytes_only"], True)
+        self.assertIs(report["published"], False)
+        self.assertIs(report["replayed"], False)
+        self.assertIs(report["world_state_migrated"], False)
+        overlay = runpy.run_path(str(SCRIPTS / "extend-neutral-cut-rng.py"))
+        after, pair, rng_bytes = overlay["decode"](frozen[items[1][0]], *items[1][1:])
+        edited = self.work / "different-repinned-rng.native"
+        edited.write_bytes(overlay["bundle"](after, pair, rng_bytes[:-1] + bytes([rng_bytes[-1] ^ 1])))
+        for args in (opts(items[1], items[0]),
+                     opts(items[0], (edited, digest(edited.read_bytes()), items[1][2])),
+                     opts(items[0], (items[1][0], items[1][1], items[0][2]))):
+            denied = call(sys.executable, "-B", *compare, *args)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertEqual({f: f.read_bytes() for f in paths}, frozen)
+
     @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
     def test_archived_predecessor_and_compacted_successor_reopen_the_same_native_members(self):
         successor_pins = self.work / "successor.pins"

@@ -906,6 +906,26 @@ natifs d’admission et de navigation correspondent octet pour octet.
 Cette preuve porte sur ces deux composants d’une sauvegarde Base
 représentative ; elle n’établit pas la parité du World v3 complet.
 
+Pour ajouter le contrôle RNG, produisez sur chaque source le paquet à trois
+composantes avec `extend-neutral-cut-rng.py`, en gardant séparément les
+empreintes de chaque paquet et de sa revue. Sauvegardez aussi la sortie de
+la revue de compaction finalisée et épinglez-la indépendamment. Comparez :
+
+```text
+python3 scripts/compare-finalized-neutral-cuts.py compaction-receipt.json prior.overlay final.overlay --receipt-sha256 RECEIPT --predecessor-sha256 PRIOR --predecessor-plan-sha256 PRIOR_PLAN --successor-sha256 FINAL --successor-plan-sha256 FINAL_PLAN
+```
+
+La commande vérifie la provenance et l'égalité exacte des trois sauvegardes
+(navigation, admission et RNG), pas l'égalité des deux conteneurs. Elle ne
+contacte aucun moteur et ne publie ni état, ni autorisation de reprise.
+Un octet différent reste refusé même si le conteneur modifié a été épinglé ;
+une revue échangée entre deux sources l'est aussi. La recette séparée relit
+le checkpoint compacté avec le lecteur d'origine et compare les six tirages
+suivants avec Rust, après réouverture de chaque branche. Pour les deux essais,
+fournissez l'archive épinglée et les binaires Linux dont les variables sont en
+tête de `scripts/tests/test_finalized_legacy_compaction.py`. Pas de parité du
+World complet ni de prise en charge d'une rotation encore en cours.
+
 ### Journal déjà tourné, intention encore présente
 
 En lecture seule, `review-finalized-legacy-compaction.py --rotation-intent BASE.compact`

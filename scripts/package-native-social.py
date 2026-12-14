@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Package only the reduced-feature native household social CLI for Linux."""
 import argparse
+import hashlib
+import io
 from pathlib import Path
 import re
 import runpy
@@ -18,6 +20,37 @@ REVIEW_SCRIPTS = (
     "pinned-native-publication.py",
     "verify-pinned-social-review.py",
 )
+
+
+def recipient_layout(legacy_review):
+    layout = {
+        f"bin/{NAME}": (0o755, 64 * 1024**2),
+        "QUICKSTART.md": (0o644, 32 * 1024),
+        f"samples/{REFERENCE}": (0o644, 128 * 1024),
+    }
+    if legacy_review:
+        layout |= {f"review/{name}": (0o644, 128 * 1024) for name in REVIEW_SCRIPTS}
+        layout["LEGACY-REVIEW.md"] = (0o644, 64 * 1024)
+    return layout
+
+
+def canonical_recipient_archive(files, layout):
+    if set(files) != set(layout):
+        raise ValueError("unexpected household kit members")
+    member = runpy.run_path(str(HERE / "package-native-clock.py"))["member"]
+    manifest = b"".join(
+        f"{hashlib.sha256(files[name]).hexdigest()}  {name}\n".encode("ascii")
+        for name in sorted(files)
+    )
+    output = io.BytesIO()
+    with tarfile.open(fileobj=output, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for name, body in sorted(files.items()):
+            mode, limit = layout[name]
+            if not 0 < len(body) <= limit:
+                raise ValueError("household kit member outside its size bound")
+            archive.addfile(member(name, len(body), mode), io.BytesIO(body))
+        archive.addfile(member("SHA256SUMS", len(manifest), 0o644), io.BytesIO(manifest))
+    return output.getvalue()
 
 
 def package(bin_dir, output_dir, target, *, legacy_review=False):

@@ -72,3 +72,23 @@ checkpoint from a supported old native envelope. To explore a different
 future without modifying the published save, use
 `fork-advance SOURCE UNUSED_NEW_FILE TICKS RATE [IDS]`. It creates no
 file when the requested advance is refused.
+
+### Receiving a kit offline
+
+Use the trusted project checkout's recipient tool and independently obtained
+SHA-256 digests for both the archive and the Linux executable. With no
+output option, it only inspects the archive. For example, as an unprivileged
+user in a directory you own:
+
+```sh
+python3 -B scripts/install-native-social.py "$ARCHIVE" \
+  --archive-sha256 "$ARCHIVE_SHA256" --native-sha256 "$NATIVE_SHA256" \
+  --target x86_64-unknown-linux-gnu --install ./simumonde-social-installed
+```
+
+Add `--legacy-review` for the separate historical review kit. Use
+`--verify-install` instead of `--install` to check the exact files and modes
+in an existing directory without changing them. The installer will not
+replace an existing directory or run any of the installed contents. A digest
+printed beside the downloaded file is not independent proof of its origin.
+This is a scoped household kit, not a full historical World import.

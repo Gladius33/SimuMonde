@@ -1,8 +1,28 @@
 //! Post-movement clinic service integration for the historical world.
 use super::{DecisionFrame, MobilityTick, MobilityWorld, ScheduleError};
-use crate::clinic_queue::{ClinicCandidate, ClinicQueue, ClinicReport};
+use crate::clinic_queue::{ClinicCandidate, ClinicQueue, ClinicReport, ServiceWaitSnapshot};
 use crate::decision::Activity;
 use crate::decision_transaction::Place;
+
+/// Typed state of the optional historical game service. The enclosing
+/// navigation and decision owner must be restored independently. This is
+/// neither a disk format nor a complete historical World checkpoint.
+#[derive(Clone)]
+pub struct ClinicServiceCut {
+    place: Place,
+    tick: u64,
+    roster: Vec<u32>,
+    wait: ServiceWaitSnapshot,
+    medicine: usize,
+    treated: u64,
+    open: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClinicServiceCutError {
+    Boundary,
+    Wait,
+}
 
 pub struct ClinicWorld {
     world: MobilityWorld,
@@ -28,8 +48,60 @@ impl ClinicWorld {
         })
     }
 
+    /// Keep stock, total service and original wait ages at one boundary.
+    pub fn service_cut(&self) -> Result<ClinicServiceCut, ClinicServiceCutError> {
+        let p = self.world.mobility().population();
+        let wait = self
+            .queue
+            .snapshot(self.world.time(), p.count())
+            .map_err(|_| ClinicServiceCutError::Wait)?;
+        Ok(ClinicServiceCut {
+            place: self.place,
+            tick: self.world.tick(),
+            roster: p.agent_ids().to_vec(),
+            wait,
+            medicine: self.medicine,
+            treated: self.treated,
+            open: self.open,
+        })
+    }
+
+    /// Reattach only to the same configured venue, instant and ordered stable
+    /// IDs. The caller must supply the independently restored population,
+    /// decisions and navigation; matching coordinates do not prove their bytes.
+    /// No state is installed if the cut and receiving boundary disagree.
+    pub fn restore_service_cut(
+        &mut self,
+        cut: &ClinicServiceCut,
+    ) -> Result<(), ClinicServiceCutError> {
+        let p = self.world.mobility().population();
+        if !same_place(self.place, cut.place)
+            || self.world.time().to_bits() != cut.wait.observed_at.to_bits()
+            || self.world.tick() != cut.tick
+            || p.agent_ids() != cut.roster
+            || p.count() != cut.wait.capacity
+        {
+            return Err(ClinicServiceCutError::Boundary);
+        }
+        let mut queue = ClinicQueue::default();
+        queue
+            .restore(&cut.wait)
+            .map_err(|_| ClinicServiceCutError::Wait)?;
+        self.queue = queue;
+        self.medicine = cut.medicine;
+        self.treated = cut.treated;
+        self.open = cut.open;
+        Ok(())
+    }
+
     pub fn world(&self) -> &MobilityWorld {
         &self.world
+    }
+
+    /// Hand off the exact running mobility owner without simulating a tick.
+    /// Capture `service_cut` first if its separate service state is needed.
+    pub fn into_mobility(self) -> MobilityWorld {
+        self.world
     }
 
     pub fn medicine(&self) -> usize {
@@ -67,13 +139,7 @@ impl ClinicWorld {
     ) -> Result<(MobilityTick, ClinicReport), ScheduleError> {
         // Closure and geometry must agree with the decisions used this tick.
         if frames.iter().any(|frame| match frame.places.clinic {
-            Some(p) => {
-                !self.open
-                    || p.x != self.place.x
-                    || p.y != self.place.y
-                    || p.width != self.place.width
-                    || p.height != self.place.height
-            }
+            Some(p) => !self.open || !same_place(p, self.place),
             None => self.open,
         }) {
             return Err(ScheduleError::DecisionInput);
@@ -135,6 +201,10 @@ impl ClinicWorld {
     }
 }
 
+fn same_place(a: Place, b: Place) -> bool {
+    [a.x, a.y, a.width, a.height] == [b.x, b.y, b.width, b.height]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -142,6 +212,145 @@ mod tests {
     use crate::decision_transaction::DecisionPlaces;
     use crate::mobility::Mobility;
     use crate::road::RoadNetwork;
+
+    fn single_arrival() -> (ClinicWorld, DecisionFrame, Place) {
+        let place = Place {
+            x: 100.0,
+            y: 100.0,
+            width: 40.0,
+            height: 40.0,
+        };
+        let mut p = LegacyPopulation::new(1, 1).unwrap();
+        p.x[0] = 120.0;
+        p.y[0] = 120.0;
+        p.goal_x[0] = 120.0;
+        p.goal_y[0] = 120.0;
+        p.activity[0] = Activity::Care as u8;
+        p.health[0] = 40;
+        p.next_decision[0] = 1e9;
+        let m = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        let world = MobilityWorld::from_initial_mobility(m);
+        let clinic = ClinicWorld::new(world, place, 2).unwrap();
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: Some(place),
+                food: None,
+                park: place,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: place,
+            market_open: false,
+            market_has_stock: false,
+            market_accessible: false,
+            food_waiting: false,
+        };
+        (clinic, frame, place)
+    }
+
+    #[test]
+    fn game_service_handoff_retains_arrival_across_expired_decision() {
+        let (mut original, input, place) = single_arrival();
+        let (mut second, _, _) = single_arrival();
+        let mut cancelled = Vec::new();
+        for clinic in [&mut original, &mut second] {
+            let (tick, report) = clinic.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+            let p = clinic.world().mobility().population();
+            assert_eq!(report.treated, [0]);
+            assert_eq!(p.health[0], 60);
+            assert_eq!(p.next_decision[0], tick.time);
+            assert!(clinic.queue.waiting().is_empty());
+        }
+
+        let saved = second.service_cut().unwrap();
+        let mut reopened = ClinicWorld::new(second.into_mobility(), place, 0).unwrap();
+        reopened.restore_service_cut(&saved).unwrap();
+        assert_eq!(reopened.medicine(), 1);
+        assert_eq!(reopened.treated(), 1);
+        let left = original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        let right = reopened.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert_eq!(left, right);
+        let a = original.world().mobility().population();
+        let b = reopened.world().mobility().population();
+        assert_eq!(left.1.treated, [0]);
+        assert_eq!(a.health, [80]);
+        assert_eq!(a.health, b.health);
+        assert_eq!(a.activity, [Activity::Care as u8]);
+        assert_eq!(a.activity, b.activity);
+        assert_eq!(a.goal_x, [120.0]);
+        assert_eq!(a.goal_x, b.goal_x);
+        assert_eq!(a.goal_y, [120.0]);
+        assert_eq!(a.goal_y, b.goal_y);
+        assert_eq!(a.next_decision, b.next_decision);
+        assert_eq!(a.rng.state(), b.rng.state());
+        assert_eq!(reopened.treated(), 2);
+        assert_eq!(reopened.medicine(), 0);
+        assert!(reopened.queue.waiting().is_empty());
+        assert!(cancelled.is_empty());
+    }
+
+    #[test]
+    fn game_service_cut_restores_original_wait_age_and_refuses_mismatched_cuts() {
+        let (mut original, input, place) = single_arrival();
+        original.set_medicine(0);
+        let mut cancelled = Vec::new();
+        let (arrived, report) = original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert!(report.treated.is_empty());
+        assert_eq!(original.queue.waiting().get(&0), Some(&arrived.time));
+        let queued = original.service_cut().unwrap();
+
+        let mut reopened = ClinicWorld::new(original.into_mobility(), place, 9).unwrap();
+        let wrong_venue = ClinicServiceCut {
+            place: Place {
+                x: place.x + 1.0,
+                ..place
+            },
+            ..queued.clone()
+        };
+        let wrong_tick = ClinicServiceCut {
+            tick: queued.tick + 1,
+            ..queued.clone()
+        };
+        let wrong_roster = ClinicServiceCut {
+            roster: vec![99],
+            ..queued.clone()
+        };
+        for foreign in [wrong_venue, wrong_tick, wrong_roster] {
+            assert!(matches!(
+                reopened.restore_service_cut(&foreign),
+                Err(ClinicServiceCutError::Boundary)
+            ));
+            assert_eq!(reopened.medicine(), 9);
+            assert!(reopened.queue.waiting().is_empty());
+        }
+        let mut invalid_wait = queued.clone();
+        invalid_wait.wait.waiting[0].since = arrived.time + 1.0;
+        assert!(matches!(
+            reopened.restore_service_cut(&invalid_wait),
+            Err(ClinicServiceCutError::Wait)
+        ));
+        assert_eq!(reopened.medicine(), 9);
+        assert!(reopened.queue.waiting().is_empty());
+
+        reopened.restore_service_cut(&queued).unwrap();
+        assert_eq!(reopened.medicine(), 0);
+        assert_eq!(reopened.queue.waiting().get(&0), Some(&arrived.time));
+        reopened.set_medicine(1);
+        let (served, report) = reopened.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert_eq!(report.treated, [0]);
+        assert_eq!(
+            report.wait_seconds.to_bits(),
+            (served.time - arrived.time).to_bits()
+        );
+        assert!(reopened.queue.waiting().is_empty());
+        assert!(matches!(
+            reopened.restore_service_cut(&queued),
+            Err(ClinicServiceCutError::Boundary)
+        ));
+        assert_eq!(reopened.treated(), 1);
+    }
 
     #[test]
     fn clinic_serves_arrived_slots_even_when_lod_skips_them() {

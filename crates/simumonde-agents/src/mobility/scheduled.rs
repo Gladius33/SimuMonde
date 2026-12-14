@@ -3,7 +3,7 @@
 #[cfg(feature = "legacy-full")]
 mod clinic;
 #[cfg(feature = "legacy-full")]
-pub use clinic::ClinicWorld;
+pub use clinic::{ClinicServiceCut, ClinicServiceCutError, ClinicWorld};
 
 #[path = "navigation_checkpoint.rs"]
 mod navigation_checkpoint;

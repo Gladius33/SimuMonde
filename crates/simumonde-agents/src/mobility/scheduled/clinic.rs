@@ -98,6 +98,12 @@ impl ClinicWorld {
         &self.world
     }
 
+    /// Hand off the exact running mobility owner without simulating a tick.
+    /// Capture `service_cut` first if its separate service state is needed.
+    pub fn into_mobility(self) -> MobilityWorld {
+        self.world
+    }
+
     pub fn medicine(&self) -> usize {
         self.medicine
     }
@@ -206,6 +212,84 @@ mod tests {
     use crate::decision_transaction::DecisionPlaces;
     use crate::mobility::Mobility;
     use crate::road::RoadNetwork;
+
+    fn single_arrival() -> (ClinicWorld, DecisionFrame, Place) {
+        let place = Place {
+            x: 100.0,
+            y: 100.0,
+            width: 40.0,
+            height: 40.0,
+        };
+        let mut p = LegacyPopulation::new(1, 1).unwrap();
+        p.x[0] = 120.0;
+        p.y[0] = 120.0;
+        p.goal_x[0] = 120.0;
+        p.goal_y[0] = 120.0;
+        p.activity[0] = Activity::Care as u8;
+        p.health[0] = 40;
+        p.next_decision[0] = 1e9;
+        let m = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        let world = MobilityWorld::from_initial_mobility(m);
+        let clinic = ClinicWorld::new(world, place, 2).unwrap();
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: Some(place),
+                food: None,
+                park: place,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: place,
+            market_open: false,
+            market_has_stock: false,
+            market_accessible: false,
+            food_waiting: false,
+        };
+        (clinic, frame, place)
+    }
+
+    #[test]
+    fn game_service_handoff_retains_arrival_across_expired_decision() {
+        let (mut original, input, place) = single_arrival();
+        let (mut second, _, _) = single_arrival();
+        let mut cancelled = Vec::new();
+        for clinic in [&mut original, &mut second] {
+            let (tick, report) = clinic.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+            let p = clinic.world().mobility().population();
+            assert_eq!(report.treated, [0]);
+            assert_eq!(p.health[0], 60);
+            assert_eq!(p.next_decision[0], tick.time);
+            assert!(clinic.queue.waiting().is_empty());
+        }
+
+        let saved = second.service_cut().unwrap();
+        let mut reopened = ClinicWorld::new(second.into_mobility(), place, 0).unwrap();
+        reopened.restore_service_cut(&saved).unwrap();
+        assert_eq!(reopened.medicine(), 1);
+        assert_eq!(reopened.treated(), 1);
+        let left = original.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        let right = reopened.step(0.1, 1.0, &[input], &mut cancelled).unwrap();
+        assert_eq!(left, right);
+        let a = original.world().mobility().population();
+        let b = reopened.world().mobility().population();
+        assert_eq!(left.1.treated, [0]);
+        assert_eq!(a.health, [80]);
+        assert_eq!(a.health, b.health);
+        assert_eq!(a.activity, [Activity::Care as u8]);
+        assert_eq!(a.activity, b.activity);
+        assert_eq!(a.goal_x, [120.0]);
+        assert_eq!(a.goal_x, b.goal_x);
+        assert_eq!(a.goal_y, [120.0]);
+        assert_eq!(a.goal_y, b.goal_y);
+        assert_eq!(a.next_decision, b.next_decision);
+        assert_eq!(a.rng.state(), b.rng.state());
+        assert_eq!(reopened.treated(), 2);
+        assert_eq!(reopened.medicine(), 0);
+        assert!(reopened.queue.waiting().is_empty());
+        assert!(cancelled.is_empty());
+    }
 
     #[test]
     fn clinic_serves_arrived_slots_even_when_lod_skips_them() {

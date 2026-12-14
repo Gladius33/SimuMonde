@@ -703,3 +703,17 @@ World capture in the native navigation owner and reopens the checkpoint
 at the corresponding scheduler cuts. Scope is queue renewal and expiry;
 no economic rule is executed, no household or complete World compatibility
 is inferred, and this result alone does not close M07-01.
+
+### Nested queue and closure samples
+
+The [nested sample table](legacy-nested-format-shapes.tsv) pins five
+populated shapes instead of using an empty-array placeholder. The exact
+archived reader and writer preserve two forms of admission row (with and
+without a separate renewed timestamp), the capacity pair and the separate
+service queue. The road control produces the old packed scalar form. Tests
+refuse duplicate residents/rows and renewal before admission on the
+reference. Matrix drift reports only profile and field names, never a
+payload or coordinate. The adapter dispositions are explicit boundaries,
+not claims of receiving the entire historical state. In particular a
+service-queue row is not a neutral admission row. More populated modes,
+nested records and full parity are still open.

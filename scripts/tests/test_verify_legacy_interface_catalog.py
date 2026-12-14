@@ -14,6 +14,7 @@ CATALOG = ROOT / "docs" / "legacy-interface-catalog.tsv"
 CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
 FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
 DECISIONS = CATALOG.with_name("legacy-format-decisions.tsv")
+NESTED = CATALOG.with_name("legacy-nested-format-shapes.tsv")
 HEADER = "category\tname\tdisposition\tdecision\n"
 
 
@@ -86,6 +87,35 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (2, ""))
                 self.assertIn("invalid legacy format decision row", result.stderr)
 
+    def test_bad_nested_matrix_refuses_to_launch_archive(self):
+        header, row, *_ = NESTED.read_text(encoding="ascii").splitlines()
+        for rows in ([row, row], [row.replace("navigation-decode-known-edge", "typed-venue-capacity")],
+                     [row.replace("[number]", "[SomeValue]")]):
+            with self.subTest(rows=rows), tempfile.TemporaryDirectory() as directory:
+                bad = Path(directory, "bad.tsv")
+                bad.write_text("\n".join([header, *rows, ""]), encoding="ascii")
+                result = audit("not-opened.zip", "--nested-formats", bad)
+                self.assertEqual((result.returncode, result.stdout), (2, ""))
+                self.assertIn("invalid legacy nested format row", result.stderr)
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
+    def test_populated_nested_shapes_refuse_wrong_width_or_missing_profile(self):
+        archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+        lines = NESTED.read_text(encoding="ascii").splitlines()
+        self.assertIn("queued-v3\tadmissionWaiting\t", lines[3])
+        for rows in (
+            lines[:3] + lines[4:],
+            lines[:3] + [lines[3].replace("[number,number,number]", "[number,number]")] + lines[4:],
+        ):
+            with self.subTest(rows=rows), tempfile.TemporaryDirectory() as directory:
+                bad = Path(directory, "bad.tsv")
+                bad.write_text("\n".join([*rows, ""]), encoding="ascii")
+                result = audit(archive, "--nested-formats", bad)
+                self.assertEqual((result.returncode, result.stdout), (2, ""))
+                self.assertEqual(json.loads(result.stderr), {
+                    "nested_format_drift": [["queued-v3", "admissionWaiting"]],
+                })
+
     @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
     def test_live_archive_requires_one_decision_per_observed_shape(self):
         archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
@@ -109,6 +139,7 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         report = json.loads(result.stdout)
         self.assertEqual(report["status"], "catalog_matches")
+        self.assertEqual(report["nested_format_checks"], 5)
         self.assertFalse(report["rust_behavior_verified"])
         self.assertFalse(report["v1_scope_approved"])
         self.assertEqual(report["format_decisions"], {
@@ -124,7 +155,11 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertEqual(result.stderr, "")
         live = audit(archive, "--observe-format-shapes")
         self.assertEqual(live.returncode, 0, live.stderr)
-        shapes = json.loads(live.stdout)["observed_format_shapes"]
+        observed = json.loads(live.stdout)
+        self.assertIn(["queued-v3", "admissionWaiting",
+                       "[[string,[[number,number],[number,number,number]]]]",
+                       "typed-venue-first-and-last"], observed["observed_nested_format_shapes"])
+        shapes = observed["observed_format_shapes"]
         self.assertIn("routeNodes:number-x12", shapes["world-v3-column-widths"])
         self.assertNotIn("commandReceipts:", shapes["world-v3-bare"])
         self.assertIn("commandReceipts:", shapes["backend-v3-checkpoint"])

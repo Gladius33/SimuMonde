@@ -126,6 +126,39 @@ class NeutralSourceTriage(unittest.TestCase):
             self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), (modified, saved))
             self.assertEqual({path.name for path in folder.iterdir()}, before)
 
+    def test_exact_source_review_is_repeatable_and_confers_no_native_approval(self):
+        fixture = runpy.run_path(str(CASE / "test_migrate_pinned_legacy_navigation.py"))["fixture"]
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source = folder / "world.json"
+            original = json.dumps(fixture()).encode()
+            source.write_bytes(original)
+            pin = hashlib.sha256(original).hexdigest()
+            cli = (sys.executable, "-B", SCRIPTS / "review-neutral-world-cut.py", source,
+                   "--source-sha256", pin, "--verify-source-only")
+            execute = lambda *args: subprocess.run(args, capture_output=True, timeout=15, cwd=folder)
+            first, second = execute(*cli), execute(*cli)
+            self.assertEqual((first.returncode, first.stderr, first.stdout), (0, b"", second.stdout))
+            report = json.loads(first.stdout)
+            self.assertEqual(report["schema"], "simumonde-neutral-source-projection-review-v1")
+            self.assertEqual(report["source_sha256"], pin)
+            self.assertEqual(report["layout"], "v0.4.126-base")
+            self.assertFalse(any(report[name] for name in ("native_verified", "published", "world_state_migrated")))
+            self.assertEqual(set(report["projected_inputs"]), {"navigation", "admission", "registry"})
+            for artifact in report["projected_inputs"].values():
+                self.assertRegex(artifact["sha256"], r"^[a-f0-9]{64}$")
+                self.assertGreater(artifact["size_bytes"], 0)
+            publish = folder / "unexpected.cut"
+            for flags in (("--publish", publish, "--expect-review-sha256", hashlib.sha256(first.stdout).hexdigest()),
+                          ("--navigation-bin", folder / "missing"),
+                          ("--expect-source-review-sha256", pin), ("--ttl-seconds", "30")):
+                refused = execute(*cli, *flags)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            source.write_bytes(original + b"\n")
+            refused = execute(*cli)
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertEqual(list(folder.iterdir()), [source])
+
     def test_standalone_envelope_preserves_the_legacy_cli_output(self):
         with tempfile.TemporaryDirectory() as work:
             source = Path(work) / "pending.new-11"

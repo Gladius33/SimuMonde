@@ -1026,3 +1026,30 @@ both venue catalogues still agree before emitting an ordinary successor.
 This successor can be fed to the existing paired continuation command;
 the preserved revision offset reflects the earlier same-clock edit.
 See the [capacity-kit quickstart](native-neutral-capacity-kit.md).
+
+### Review a pinned bare source before running the native tools
+
+If you have the exact SHA-256 from the original capture but not the native
+binaries, inspect the actual bounded navigation and admission projections:
+
+```sh
+python3 scripts/review-neutral-world-cut.py world.json \
+  --source-sha256 "$SOURCE_SHA" --verify-source-only > source-review.json
+```
+
+This checks both projection inputs from one verified materialized buffer and
+reports only their sizes and hashes, the source hash, and the layout. Use the
+same explicit layout and frozen-capacity options in any subsequent native
+review. The report is deterministic; pin its exact bytes and pass that hash
+as `--expect-source-review-sha256` to the normal native review to refuse a
+different input **before** running either engine. This cannot replace the
+separate native review hash used for publication. The command creates no
+native checkpoint and does not establish trusted provenance, recreate the
+historical World, or inspect a live legacy backend. Journal and compaction
+captures still require their separate exact replay review.
+
+Historical case 52: the pinned archive produces the clean v3 sample.
+The archived reader and the neutral importer refuse a shortened health
+column and a social number decoded as non-finite. The native neutral
+control can be reopened in a separate run; the invalid cases cannot
+publish or replace a cut. This does not certify full World restoration.

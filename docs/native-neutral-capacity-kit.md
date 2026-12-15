@@ -52,3 +52,27 @@ then be handled by its own Rust executable. The two clocks remain separate.
 The historic label `market-east` is a neutral venue identifier, not a market
 or medical simulation. This kit does not migrate a complete World, resume a
 frozen suspension, or qualify another operating system.
+
+## Continue the pair directly after the capacity change
+
+To carry the edited policy into the ordinary paired successor format,
+preview a specifically authorized first elapsed-time step:
+
+```bash
+resume=("${inputs[@]}" --advance-after-capacity --successor east-policy.cut
+        --successor-sha256 "$successor_sha")
+python3 -I -B "$python" "${resume[@]}" > east-next-plan.json
+next_plan_sha=$(sha256sum east-next-plan.json | cut -d' ' -f1)
+python3 -I -B "$python" "${resume[@]}" \
+  --navigation-bin "$nav" --admission-bin "$adm" \
+  --expect-plan-sha256 "$next_plan_sha" --publish east-policy-advanced.cut
+```
+
+This rechecks the exact parent and its two capacity-edit receipts before
+staging a single ordinary interval (100 ms input for navigation, 1000 ms
+for admission). Both new publications must report unchanged venue
+capacities. The result can feed the installed
+`scripts/continue-neutral-world-cut.py` for later ordinary paired steps.
+Use the normal elapsed-time mode; the two owners still have independent
+clocks. The preview does not accept a mismatched parent pin and the commit
+does not overwrite either input. It will not resume a paused navigation owner.

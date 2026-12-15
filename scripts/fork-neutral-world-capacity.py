@@ -39,6 +39,20 @@ def number(value, maximum=(1 << 53) - 1):
     return type(value) is int and 0 <= value <= maximum
 
 
+def continuation_plan(prior_successor, successor_sha256, plan):
+    """Plan a normal paired step from one exact, already published capacity fork."""
+    require(READER["digest"](successor_sha256)
+            and hmac.compare_digest(sha(prior_successor), successor_sha256))
+    bodies, proof = unpack(prior_successor, plan)
+    step = runpy.run_path(str(HERE / "continue-neutral-world-cut.py"))
+    continuation = step["next_plan"](successor_sha256, plan["review_sha256"], 0, bodies,
+                                    plan["operators"], shared=False, layout=EAST)
+    require(continuation["generation"] == 1
+            and continuation["members"] == member_pins(bodies))
+    return continuation, bodies, proof
+
+
+
 def plan_input(args):
     operators = {name: getattr(args, name + "_sha256") for name in KINDS}
     require(all(READER["digest"](pin) for pin in
@@ -215,6 +229,53 @@ def commit(args, plan, review, bodies):
     return data, out, proof
 
 
+def advance_committed(args, policy, review, intended):
+    """Continue an exact policy fork as an ordinary neutral-world pair."""
+    step = runpy.run_path(str(HERE / "continue-neutral-world-cut.py"))
+    continuation, bodies, prior = continuation_plan(
+        read(args.successor), args.successor_sha256, policy)
+    require(continuation == intended)
+    _, meter = TOOLS["require_cut_layout"](review)
+    wanted = policy["change"]["capacity"]
+    edit_key = "east-cap-" + sha(wire(policy))[:32]
+    step_key = "cut-" + sha(wire(continuation))[:32]
+    with executors(args, policy) as (nav, adm, work):
+        inputs = {name: work / (name + ".approved") for name in KINDS}
+        for name in KINDS:
+            inputs[name].write_bytes(bodies[name])
+        replay(nav, adm, inputs, bodies, edit_key, prior, wanted, meter, work)
+        before_tick, before = navigation_report(nav, inputs["navigation"], meter)
+        stages = work / "stages"
+        stages.mkdir(mode=0o700)
+        moved, nav_proof = step["stage_navigation"](
+            nav, stages, bodies["navigation"], step_key, "east")
+        admitted, adm_proof = step["stage_admission"](
+            adm, stages, bodies["admission"], step_key, sorted((*meter, "park")))
+        require(nav_proof["from_tick"] == prior["navigation_tick"] == before_tick[0]
+                and nav_proof["population"] == review["population"]
+                and adm_proof["from_revision"] == prior["admission_revision"]
+                and adm_proof["from_tick"] == prior["admission_tick"])
+        out = {"navigation": moved, "admission": admitted}
+        paths = {name: work / (name + ".advanced") for name in KINDS}
+        for name in KINDS:
+            paths[name].write_bytes(out[name])
+        after_tick, after = navigation_report(nav, paths["navigation"], meter)
+        final = catalogue(adm, paths["admission"], meter)
+        require(after_tick[0] == nav_proof["to_tick"]
+                and final["ticks"] == adm_proof["to_tick"]
+                and final["revision"] == adm_proof["to_revision"]
+                and same_capacity(after, final)
+                and all(before[name][1] == after[name][1] for name in meter)
+                and after[TARGET][1] == wanted
+                and all(read(paths[name], TOOLS["MAX_PART"]) == out[name] for name in KINDS))
+    evidence = {"navigation": nav_proof, "admission": adm_proof}
+    packed = step["encode"](continuation, out, evidence)
+    require(step["decode_successor"](packed, policy["review_sha256"], policy["operators"])
+            == (continuation, out, evidence))
+    return packed, out, evidence
+
+
+
 def receive(args, plan, review):
     require(READER["digest"](args.successor_sha256))
     data = read(args.successor)
@@ -244,23 +305,39 @@ def main():
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--successor", type=Path)
     parser.add_argument("--successor-sha256")
-    parser.add_argument("--receive-component", choices=KINDS)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--receive-component", choices=KINDS)
+    mode.add_argument("--advance-after-capacity", action="store_true",
+                      help="plan a paired elapsed-time step from the exact published capacity fork")
     args = parser.parse_args()
     try:
-        sections = (args.successor, args.successor_sha256, args.receive_component)
-        receiving = all(value is not None for value in sections)
-        require(receiving or all(value is None for value in sections))
+        receiving = args.receive_component is not None
+        advancing = args.advance_after_capacity
+        has_successor = receiving or advancing
+        require((args.successor is not None) == has_successor
+                and (args.successor_sha256 is not None) == has_successor)
         binaries = tuple(getattr(args, name + "_bin") for name in KINDS)
         plan, review, bodies = plan_input(args)
         result = plan
+        if advancing:
+            result, _, _ = continuation_plan(read(args.successor), args.successor_sha256, plan)
         if args.publish is None:
             require(not receiving and args.expect_plan_sha256 is None and all(b is None for b in binaries))
         else:
+            approved = result
             require(not os.path.lexists(args.publish)
                     and all(b is not None for b in binaries)
                     and READER["digest"](args.expect_plan_sha256)
-                    and hmac.compare_digest(args.expect_plan_sha256, sha(wire(plan))))
-            if receiving:
+                    and hmac.compare_digest(args.expect_plan_sha256, sha(wire(approved))))
+            if advancing:
+                data, successor, receipt_data = advance_committed(args, plan, review, approved)
+                result = {"schema": "simumonde-neutral-world-cut-successor-v1",
+                          "published": True, "successor_sha256": sha(data),
+                          "plan_sha256": args.expect_plan_sha256, "generation": approved["generation"],
+                          "members": member_pins(successor), "capacity_fork_parent_sha256": args.successor_sha256,
+                          "independent_step_receipts": receipt_data, "shared_live_state": False,
+                          "world_state_migrated": False}
+            elif receiving:
                 data, receipt_data = receive(args, plan, review)
                 result = {"schema": "simumonde-neutral-east-capacity-member-v1", "published": True,
                           "member": args.receive_component, "member_sha256": sha(data),

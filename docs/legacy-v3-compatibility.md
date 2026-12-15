@@ -1016,3 +1016,13 @@ first version accepts only an explicit neutral capacity at the East
 venue. It neither reopens a frozen historical suspension nor simulates
 market activity. This is a bounded joint policy change, not the complete
 World import or a claim that the two services share a running clock.
+
+To continue directly from the edited envelope, use
+`fork-neutral-world-capacity.py --advance-after-capacity` with that exact
+successor and its digest, the original inputs, and a separately approved
+elapsed-time plan. This verifies both existing capacity receipts, advances
+each neutral member within the ordinary paired interval, and checks that
+both venue catalogues still agree before emitting an ordinary successor.
+This successor can be fed to the existing paired continuation command;
+the preserved revision offset reflects the earlier same-clock edit.
+See the [capacity-kit quickstart](native-neutral-capacity-kit.md).

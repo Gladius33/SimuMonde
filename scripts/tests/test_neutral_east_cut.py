@@ -215,6 +215,54 @@ class NeutralEastCut(unittest.TestCase):
                                                     "admission_revision": 1})
             self.assertEqual(published["successor_sha256"], pin(successor))
             original_successor = successor.read_bytes()
+            advance = (*arguments, "--advance-after-capacity", "--successor", successor,
+                       "--successor-sha256", pin(successor))
+            step_plan, preview = checked(*advance)
+            self.assertEqual(preview["parent_sha256"], pin(successor))
+            self.assertEqual(preview["members"], published["members"])
+            self.assertFalse(preview["shared_live_state"])
+            stepped = folder / "east-policy-advanced.cut"
+            wrong_step = invoke(*advance, *binaries, "--expect-plan-sha256", digest(plan),
+                                "--publish", stepped)
+            self.assertEqual((wrong_step.returncode, wrong_step.stdout), (2, b""))
+            self.assertFalse(stepped.exists())
+            _, first_step = checked(*advance, *binaries, "--expect-plan-sha256", digest(step_plan),
+                                    "--publish", stepped)
+            self.assertEqual((first_step["generation"], first_step["capacity_fork_parent_sha256"]),
+                             (1, pin(successor)))
+            observed = first_step["independent_step_receipts"]
+            self.assertEqual((observed["navigation"]["from_tick"], observed["navigation"]["to_tick"]),
+                             (0, 1))
+            self.assertEqual(observed["admission"],
+                             {"from_tick": 0, "to_tick": 1, "from_revision": 1, "to_revision": 2})
+            ordinary = program.with_name("continue-neutral-world-cut.py")
+            _, ordinary_state = checked(ordinary, "--inspect-existing", stepped,
+                                        "--successor-sha256", pin(stepped),
+                                        "--original-review-sha256", digest(report), *pins)
+            self.assertEqual(ordinary_state["parent_sha256"], pin(successor))
+            self.assertEqual(ordinary_state["members"], first_step["members"])
+            following = (ordinary, stepped, "--parent-sha256", pin(stepped),
+                         "--original-review-sha256", digest(report), *pins)
+            following_plan, preview = checked(*following)
+            self.assertEqual(preview["generation"], 2)
+            step_two = folder / "east-policy-next.cut"
+            _, second_step = checked(*following, *binaries, "--expect-plan-sha256",
+                                     digest(following_plan), "--publish", step_two)
+            self.assertEqual(second_step["independent_step_receipts"]["admission"],
+                             {"from_tick": 1, "to_tick": 2, "from_revision": 2, "to_revision": 3})
+            if not installed:
+                received = folder / "normal-successor-admission"
+                _, saved_member = checked(SCRIPTS / "receive-neutral-successor-member.py", step_two,
+                                          "--successor-sha256", pin(step_two),
+                                          "--original-review-sha256", digest(report), *pins,
+                                          "--native-bin", adm, "--component", "admission",
+                                          "--publish", received)
+                self.assertTrue(saved_member["typed_readback_verified"])
+                resumed = call(adm, "bundle-catalogue-json", received)
+                self.assertEqual((resumed.returncode, resumed.stderr), (0, b""))
+                rows = {r["id"]: r["capacity"] for r in json.loads(resumed.stdout)["places"]}
+                self.assertEqual((rows["market"], rows["market-east"]), (3, 0))
+
             copy = folder / "east-repeat.capacity"
             checked(*commit, "--publish", copy)
             self.assertEqual(copy.read_bytes(), original_successor)

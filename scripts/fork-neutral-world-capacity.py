@@ -229,6 +229,53 @@ def commit(args, plan, review, bodies):
     return data, out, proof
 
 
+def advance_committed(args, policy, review, intended):
+    """Continue an exact policy fork as an ordinary neutral-world pair."""
+    step = runpy.run_path(str(HERE / "continue-neutral-world-cut.py"))
+    continuation, bodies, prior = continuation_plan(
+        read(args.successor), args.successor_sha256, policy)
+    require(continuation == intended)
+    _, meter = TOOLS["require_cut_layout"](review)
+    wanted = policy["change"]["capacity"]
+    edit_key = "east-cap-" + sha(wire(policy))[:32]
+    step_key = "cut-" + sha(wire(continuation))[:32]
+    with executors(args, policy) as (nav, adm, work):
+        inputs = {name: work / (name + ".approved") for name in KINDS}
+        for name in KINDS:
+            inputs[name].write_bytes(bodies[name])
+        replay(nav, adm, inputs, bodies, edit_key, prior, wanted, meter, work)
+        before_tick, before = navigation_report(nav, inputs["navigation"], meter)
+        stages = work / "stages"
+        stages.mkdir(mode=0o700)
+        moved, nav_proof = step["stage_navigation"](
+            nav, stages, bodies["navigation"], step_key, "east")
+        admitted, adm_proof = step["stage_admission"](
+            adm, stages, bodies["admission"], step_key, sorted((*meter, "park")))
+        require(nav_proof["from_tick"] == prior["navigation_tick"] == before_tick[0]
+                and nav_proof["population"] == review["population"]
+                and adm_proof["from_revision"] == prior["admission_revision"]
+                and adm_proof["from_tick"] == prior["admission_tick"])
+        out = {"navigation": moved, "admission": admitted}
+        paths = {name: work / (name + ".advanced") for name in KINDS}
+        for name in KINDS:
+            paths[name].write_bytes(out[name])
+        after_tick, after = navigation_report(nav, paths["navigation"], meter)
+        final = catalogue(adm, paths["admission"], meter)
+        require(after_tick[0] == nav_proof["to_tick"]
+                and final["ticks"] == adm_proof["to_tick"]
+                and final["revision"] == adm_proof["to_revision"]
+                and same_capacity(after, final)
+                and all(before[name][1] == after[name][1] for name in meter)
+                and after[TARGET][1] == wanted
+                and all(read(paths[name], TOOLS["MAX_PART"]) == out[name] for name in KINDS))
+    evidence = {"navigation": nav_proof, "admission": adm_proof}
+    packed = step["encode"](continuation, out, evidence)
+    require(step["decode_successor"](packed, policy["review_sha256"], policy["operators"])
+            == (continuation, out, evidence))
+    return packed, out, evidence
+
+
+
 def receive(args, plan, review):
     require(READER["digest"](args.successor_sha256))
     data = read(args.successor)
@@ -277,11 +324,20 @@ def main():
         if args.publish is None:
             require(not receiving and args.expect_plan_sha256 is None and all(b is None for b in binaries))
         else:
-            require(not advancing and not os.path.lexists(args.publish)
+            approved = result
+            require(not os.path.lexists(args.publish)
                     and all(b is not None for b in binaries)
                     and READER["digest"](args.expect_plan_sha256)
-                    and hmac.compare_digest(args.expect_plan_sha256, sha(wire(plan))))
-            if receiving:
+                    and hmac.compare_digest(args.expect_plan_sha256, sha(wire(approved))))
+            if advancing:
+                data, successor, receipt_data = advance_committed(args, plan, review, approved)
+                result = {"schema": "simumonde-neutral-world-cut-successor-v1",
+                          "published": True, "successor_sha256": sha(data),
+                          "plan_sha256": args.expect_plan_sha256, "generation": approved["generation"],
+                          "members": member_pins(successor), "capacity_fork_parent_sha256": args.successor_sha256,
+                          "independent_step_receipts": receipt_data, "shared_live_state": False,
+                          "world_state_migrated": False}
+            elif receiving:
                 data, receipt_data = receive(args, plan, review)
                 result = {"schema": "simumonde-neutral-east-capacity-member-v1", "published": True,
                           "member": args.receive_component, "member_sha256": sha(data),

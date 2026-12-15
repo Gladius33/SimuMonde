@@ -269,6 +269,9 @@ def main():
     for name in ("overlay-sha256", "review-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--parent-sha256")
+    parser.add_argument("--verify-existing", action="store_true",
+                        help="Check the pinned parent at the reported generation without replay")
+    parser.add_argument("--expect-generation", type=int, choices=range(1, MAX_GENERATION + 1))
     parser.add_argument("--expect-plan-sha256")
     parser.add_argument("--destination", type=Path)
     for name in ("navigation", "admission", "scenario"):
@@ -276,6 +279,12 @@ def main():
     args = parser.parse_args()
     try:
         bins = [args.navigation_bin, args.admission_bin, args.scenario_bin]
+        if args.verify_existing:
+            require(args.destination is None and args.expect_plan_sha256 is None
+                    and not any(bins) and args.steps == 1 and args.parent_sha256 is not None)
+            sys.stdout.buffer.write(wire(verify_existing_successor(args)))
+            return
+        require(args.expect_generation is None)
         if args.destination is None:
             require(args.expect_plan_sha256 is None and not any(bins))
         else:

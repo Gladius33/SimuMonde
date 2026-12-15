@@ -51,7 +51,6 @@ class NeutralVerifiedParent(unittest.TestCase):
                 emit(out, b"unexpected replay")
             self.assertEqual(out.read_bytes(), body)
 
-    @unittest.skipUnless(sys.platform == "linux", "directory synchronization is Linux-specific")
     def test_uncertain_neutral_publication_has_no_success_output_and_is_not_refusal(self):
         main = runpy.run_path(str(SCRIPT))["main"]
         g = main.__globals__
@@ -70,12 +69,23 @@ class NeutralVerifiedParent(unittest.TestCase):
                     raise OSError("injected late error")
                 real_sync(fd)
             real_sync = os.fsync
+
+            def portable_uncertain(target, body):
+                target.write_bytes(body)
+                raise g["RNG"]["PublicationUncertain"]("injected late error")
+
+            # Linux exercises the real directory sync transition. Other
+            # platforms still test the same CLI boundary without claiming
+            # their producer performs a Linux-only directory sync.
+            publisher_hook = (patch.object(os, "fsync", side_effect=late_sync)
+                              if sys.platform == "linux"
+                              else patch.dict(g["RNG"], {"emit": portable_uncertain}))
             with patch.object(sys, "argv", argv), patch.dict(g, {
                     "operation": lambda *_: plan,
                     "frontier": lambda _: (root, frontier),
                     "staged_successor": lambda *_: (b"complete", None, {}, {}, b"rng", 9),
                     "verify_root_pair": lambda *_: None,
-                }), patch.object(os, "fsync", side_effect=late_sync), \
+                }), publisher_hook, \
                  patch.object(sys, "stdout", SimpleStdout()) as stdout, \
                  redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit) as exc:
                 main()

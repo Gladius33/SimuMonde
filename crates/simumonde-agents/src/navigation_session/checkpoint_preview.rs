@@ -164,6 +164,14 @@ pub(super) fn valid_receipts(
                 }
                 Some(reply.world_tick)
             }
+            super::observed_step::OBSERVED_STEP_COMMAND => {
+                let Some(tick) =
+                    super::observed_step::verified_tick(args, response, place_count, population)
+                else {
+                    return false;
+                };
+                Some(tick)
+            }
             HISTORICAL_RATE_COMMAND
                 if zero_suffix(8)
                     && NavigationSpeed::from_historical_bits(

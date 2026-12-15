@@ -7,6 +7,7 @@ mod checkpoint_preview;
 mod control_receipt;
 mod destination_command;
 mod maintenance_command;
+mod observed_step;
 mod observer_command;
 mod road_command;
 mod route_preview;
@@ -31,6 +32,7 @@ pub use checkpoint_preview::{
 pub use control_receipt::{HistoricalControlQuery, HistoricalControlReceipt};
 pub use destination_command::{DestinationReply, HistoricalDestinationReceipt};
 pub use maintenance_command::MaintenanceStatus;
+pub use observed_step::ObservedNavigationStep;
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};
 pub use route_preview::{

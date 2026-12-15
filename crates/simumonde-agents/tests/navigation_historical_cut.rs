@@ -642,3 +642,84 @@ fn projected_travel_stdin_verifier_checks_complete_candidate_without_writes() {
     assert!(rejected.stdout.is_empty());
     assert_eq!(fs::read(&file).unwrap(), changed);
 }
+
+#[test]
+fn observed_step_commits_one_frontier_and_replays_its_original_observation() {
+    use simumonde_core::command_checkpoint::{decode_v2, encode_v2};
+    use simumonde_core::command_transaction::CommandOutcome;
+    use std::{process::Command, time::SystemTime};
+
+    let dir = std::env::temp_dir().join(format!(
+        "sim-observed-step-{}-{}",
+        std::process::id(),
+        SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap().as_nanos(),
+    ));
+    fs::create_dir(&dir).unwrap();
+    let _scratch = Scratch(dir.clone());
+    for (geometry, layout) in [("base", HistoricalLayout::Base), ("east", HistoricalLayout::EastMarket)] {
+        let path = dir.join(geometry);
+        let reference = dir.join(format!("{geometry}-direct"));
+        let setup = NavigationSetup::historical(layout, 3, 73);
+        let cut = layout.create_world(3, 73).unwrap().navigation_checkpoint();
+        let place = layout.admission_index("clinic").unwrap();
+        let speed = NavigationSpeed::from_historical_factor(0.75).unwrap();
+        drop(NavigationSession::create_from_cut(
+            &path, setup.clone(), cut.clone(), speed, Weather::Clear
+        ).unwrap());
+        let mut direct = NavigationSession::create_from_cut(
+            &reference, setup, cut.clone(), speed, Weather::Clear
+        ).unwrap();
+        let invoke = |key: &str, tick: &str, rate: &str, id: &str, venue: &str| {
+            Command::new(env!("CARGO_BIN_EXE_simumonde-historical-navigation"))
+                .args(["observed-step", geometry])
+                .arg(&path).args([key, tick, rate, id, venue]).output().unwrap()
+        };
+        let initial = fs::read(&path).unwrap();
+        for (tick, rate, id, venue) in [
+            ("1", "0.75", "1", "clinic"), ("0", "1", "1", "clinic"),
+            ("0", "0.75", "4", "clinic"), ("0", "0.75", "1", "park"), ("0", "0.75", "0", "clinic"),
+        ] {
+            let refused = invoke("observed-first-0001", tick, rate, id, venue);
+            assert!(!refused.status.success(), "{refused:?}");
+            assert!(refused.stdout.is_empty());
+            assert_eq!(fs::read(&path).unwrap(), initial);
+        }
+
+        let applied = invoke("observed-first-0001", "0", "0.75", "1", "clinic");
+        assert!(applied.status.success(), "{applied:?}");
+        let printed = String::from_utf8(applied.stdout).unwrap();
+        assert!(printed.contains(r#""outcome":"applied""#));
+        let mut session = NavigationSession::open_historical(&path, layout).unwrap();
+        let CommandOutcome::Replayed(receipt) = session.advance_observed_step(
+            "observed-first-0001", 0, speed, 1, place as u16,
+        ).unwrap() else { panic!("expected persisted receipt"); };
+        direct.advance_exact_step("reference-first-0001", 0, speed).unwrap();
+        let restored = session.navigation_cut().unwrap();
+        let expected = direct.navigation_cut().unwrap();
+        assert_eq!(restored.agents, expected.agents);
+        assert_eq!(restored.infrastructure, expected.infrastructure);
+        assert_eq!((receipt.tick, receipt.time), (expected.tick, expected.time));
+        assert_eq!(receipt.position, expected.agents[0].position);
+        let loads = direct.admission_snapshot(0.0).unwrap();
+        assert_eq!(receipt.load, loads.buildings[place].load);
+        assert_eq!(receipt.waiting as usize, loads.buildings[place].waiting.waiting);
+
+        session.edit_capacity("new-capacity-after-step", place as u16, 1).unwrap();
+        drop(session);
+        let newer = fs::read(&path).unwrap();
+        let replayed = invoke("observed-first-0001", "0", "0.75", "1", "clinic");
+        assert!(replayed.status.success(), "{replayed:?}");
+        assert_eq!(String::from_utf8(replayed.stdout).unwrap(), printed.replace("applied", "replayed"));
+        let conflict = invoke("observed-first-0001", "0", "0.75", "2", "clinic");
+        assert!(!conflict.status.success() && conflict.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), newer);
+
+        let mut forged = decode_v2(&newer).unwrap();
+        let mut receipts = forged.receipts.snapshot();
+        receipts[0].response[42..46].copy_from_slice(&u32::MAX.to_le_bytes());
+        forged.receipts.restore(receipts).unwrap();
+        let forged_file = dir.join(format!("{geometry}-forged"));
+        fs::write(&forged_file, encode_v2(&forged).unwrap()).unwrap();
+        assert!(NavigationSession::open_historical(&forged_file, layout).is_err());
+    }
+}

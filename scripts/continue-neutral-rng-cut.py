@@ -75,6 +75,26 @@ def last_cut(args, review, root_plan, initial_rng):
     return prev, pair, pair_plan, bodies, evidence, checkpoint, record["rng_state"], raw
 
 
+def verify_existing_successor(args):
+    """Confirm bytes and envelope at the reported generation, not ancestry."""
+    require(args.parent is not None and type(args.expect_generation) is int)
+    review, root_plan, _, initial_rng, _ = root_state(args)
+    plan, _, _, bodies, _, checkpoint, _, raw = last_cut(args, review, root_plan, initial_rng)
+    require(plan["generation"] == args.expect_generation)
+    return {
+        "schema": "simumonde-verified-neutral-rng-cut-file-v1",
+        "successor_sha256": sha(raw),
+        "generation": plan["generation"],
+        "overlay_sha256": args.overlay_sha256,
+        "overlay_review_sha256": args.review_sha256,
+        "members": {key: sha(body) for key, body in (bodies | {"rng-scenario": checkpoint}).items()},
+        "published": False,
+        "replayed": False,
+        "verified_against_genesis": False,
+        "world_state_migrated": False,
+    }
+
+
 def frontier(args):
     root = root_state(args)
     review, root_plan, root_bodies, initial_rng, _ = root
@@ -249,6 +269,9 @@ def main():
     for name in ("overlay-sha256", "review-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--parent-sha256")
+    parser.add_argument("--verify-existing", action="store_true",
+                        help="Check the pinned parent at the reported generation without replay")
+    parser.add_argument("--expect-generation", type=int, choices=range(1, MAX_GENERATION + 1))
     parser.add_argument("--expect-plan-sha256")
     parser.add_argument("--destination", type=Path)
     for name in ("navigation", "admission", "scenario"):
@@ -256,6 +279,12 @@ def main():
     args = parser.parse_args()
     try:
         bins = [args.navigation_bin, args.admission_bin, args.scenario_bin]
+        if args.verify_existing:
+            require(args.destination is None and args.expect_plan_sha256 is None
+                    and not any(bins) and args.steps == 1 and args.parent_sha256 is not None)
+            sys.stdout.buffer.write(wire(verify_existing_successor(args)))
+            return
+        require(args.expect_generation is None)
         if args.destination is None:
             require(args.expect_plan_sha256 is None and not any(bins))
         else:

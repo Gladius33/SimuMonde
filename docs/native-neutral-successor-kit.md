@@ -202,3 +202,10 @@ destination; compare its hash before passing it as the pinned parent to
 the read-only successor inspector. A batch reports only the final
 destination, never an intermediate generation as published. A matching
 hash is an exact-byte check, not a new replay or proof of crash durability.
+
+To check an ambiguous three-member write, run the installed continuation
+script with the same pinned overlay, review, operator hashes and elapsed
+policy, adding `--verify-existing --parent SUCCESSOR --parent-sha256 SHA256
+--expect-generation N`. Do not pass an output or executables. This compares
+the exact whole file, validates its envelope and reports the three member
+hashes. It neither replays the operation nor proves all earlier generations.

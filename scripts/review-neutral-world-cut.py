@@ -96,12 +96,11 @@ def require_cut_layout(review):
     return profile, places
 
 
-def prepare(args, work):
+def project_exact_cut(args, work):
+    """Create both neutral input projections from one verified materialized buffer."""
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
-    require(all(reader["digest"](pin) for pin in (args.navigation_sha256, args.admission_sha256)))
-    require(0 <= args.ttl_seconds <= 86400)
     layout = getattr(args, "known_layout", LAYOUT)
-    profile, map_layout, places = PROFILES[layout]
+    _, map_layout, places = PROFILES[layout]
     freeze = getattr(args, "freeze_effective_capacity", False)
     frozen_limits = {} if freeze else None
     evidence = {}
@@ -123,6 +122,17 @@ def prepare(args, work):
     artifacts["admission"] = adm["export_map"](snapshot, materialized, layout=map_layout,
                                                places=places, freeze_effective_capacity=freeze)
     artifacts["registry"] = adm["full_registry_manifest"](map_layout)
+    require(hmac.compare_digest(sha(snapshot.read_bytes()), materialized))
+    return layout, snapshot, evidence, artifacts, frozen_limits
+
+
+def prepare(args, work):
+    reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    require(all(reader["digest"](pin) for pin in (args.navigation_sha256, args.admission_sha256)))
+    require(0 <= args.ttl_seconds <= 86400)
+    layout, snapshot, evidence, artifacts, frozen_limits = project_exact_cut(args, work)
+    materialized = evidence["sha256"]["materialized"]
+    profile, _, places = PROFILES[layout]
     native = NATIVE
     nav_plan = native["preflight_navigation"](
         artifacts["navigation"], args.navigation_bin, args.navigation_sha256,
@@ -145,7 +155,7 @@ def prepare(args, work):
               "published": False, "shared_live_state": False, "world_state_migrated": False}
     if layout != LAYOUT:
         report["layout"] = layout
-    if freeze:
+    if frozen_limits is not None:
         report["frozen_effective_capacity"] = frozen_limits
     require_cut_source(report)
     require_cut_layout(report)

@@ -137,3 +137,28 @@ Si l’extraction a peut-être déjà eu lieu, remplacer `--destination` par
 `--verify-existing FICHIER`. Le résultat compare le membre exact sans
 rouvrir les opérateurs, relancer le pas ni écrire sur disque. Un fichier
 différent, absent ou associé à un autre membre ne donne aucun reçu.
+
+### Revue détachée depuis un export historique approuvé (kit v4)
+
+Le kit v4 ajoute `scripts/review-frozen-neutral-cut.py` pour ouvrir un
+export déjà gelé et deux projections Rust depuis l'installation seule.
+Il n'embarque ni outil de capture du writer historique, ni archive de
+référence, ni sauvegarde cliente. Les kits v1–v3 restent vérifiables ;
+seul v4 contient cette entrée. Le contrôle `--help` ne vérifie aucun état.
+
+À partir du préfixe installé, indiquer le JSON exporté, le plan canonique
+précédant sa publication et son empreinte obtenue indépendamment :
+
+```sh
+python3 -I scripts/review-frozen-neutral-cut.py GELE.json \
+  --export-plan PLAN.json --expect-export-plan-sha256 SHA_PLAN \
+  --navigation-bin bin/simumonde-historical-navigation --navigation-sha256 SHA_NAV \
+  --admission-bin bin/simumonde-admission-map --admission-sha256 SHA_ADMISSION \
+  --ttl-seconds 30
+```
+
+Le parcours avec publication approuvée, réconciliation sans réécriture et
+réception des deux composants est décrit dans
+[Reprise du point historique](native-compaction-crash-gap.md#reprendre-deux-membres-rust-sans-lancien-producteur).
+L'installation fournit les programmes locaux ; elle ne certifie ni la
+provenance des empreintes reçues ni la reconstruction de tout le World.

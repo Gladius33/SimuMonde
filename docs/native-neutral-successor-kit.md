@@ -209,3 +209,15 @@ policy, adding `--verify-existing --parent SUCCESSOR --parent-sha256 SHA256
 --expect-generation N`. Do not pass an output or executables. This compares
 the exact whole file, validates its envelope and reports the three member
 hashes. It neither replays the operation nor proves all earlier generations.
+
+### Interrupted packaging
+
+The producer checks the optional installer and the archive destinations
+before writing either file. Each complete file is staged privately, flushed,
+and published exclusively; on Linux the parent directory is synchronized.
+If the optional second write fails after the first was linked, the producer
+returns exit code 3 and the expected SHA-256 values rather than deleting the
+first file. Code 3 means the pair was not fully confirmed, not that any final
+file is invalid or absent. Compare any existing byte hashes before using them.
+Do not retry over an existing destination; if a new pair is needed, use two
+new names. This is not an atomic two-file transaction.

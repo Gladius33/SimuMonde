@@ -179,6 +179,24 @@ def staged_successor(args, work, plan, review, pair_plan, bodies, prior, parent_
     return successor, pair, bodies, evidence, rng, state
 
 
+def publish_successor(destination, payload, generation):
+    expected = sha(payload)
+    try:
+        RNG["emit"](destination, payload)
+    except RNG["PublicationUncertain"] as error:
+        # Let the operator compare the exact final bytes, rather than retry
+        # an operation whose publication outcome is unknown.
+        raise SuccessorPublicationUncertain(expected, generation) from error
+    return expected
+
+
+class SuccessorPublicationUncertain(OSError):
+    def __init__(self, successor_sha256, generation):
+        self.successor_sha256 = successor_sha256
+        self.generation = generation
+        super().__init__("neutral successor publication not confirmed")
+
+
 def apply(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
     successor, _, _, evidence, rng, state = staged_successor(
         args, work, plan, review, pair_plan, bodies, prior, parent_rng)

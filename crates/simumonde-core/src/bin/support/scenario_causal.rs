@@ -350,7 +350,11 @@ pub(super) fn resume_checkpoint_prefix(
         return Err("a nonempty consumed prefix is required".into());
     }
     resume_open_prefix(
-        previous, current, through, filter, "neutral-checkpoint-causal-prefix-v1",
+        previous,
+        current,
+        through,
+        filter,
+        "neutral-checkpoint-causal-prefix-v1",
     )
 }
 
@@ -386,7 +390,11 @@ pub(super) fn resume_paired_checkpoints(
     let current = build(newer, stream).map_err(|e| format!("newer checkpoint: {e}"))?;
     require_complete_history(&current)?;
     resume_open_prefix(
-        previous, current, consumed, filter, "neutral-paired-checkpoint-causal-v1",
+        previous,
+        current,
+        consumed,
+        filter,
+        "neutral-paired-checkpoint-causal-v1",
     )
 }
 

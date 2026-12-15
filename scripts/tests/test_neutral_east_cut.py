@@ -113,6 +113,69 @@ class NeutralEastCut(unittest.TestCase):
             self.assertFalse(other.exists())
             self.assertEqual(cut.read_bytes(), bundle)
 
+    def test_archived_case_52_malformed_resident_columns_cannot_enter_either_projection(self):
+        arc = Path(ARCHIVE).resolve()
+        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
+            made = call(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {World} from './src/core.mjs';
+                const world = new World(20);
+                const clean = world.serialize();
+                assert.deepEqual(World.deserialize(clean).serialize(), clean);
+                const malformed = world.serialize();
+                malformed.arrays.health = [];
+                assert.throws(() => World.deserialize(malformed));
+                const overflow = world.serialize();
+                overflow.arrays.social[0] = '__VALUE__';
+                const raw = JSON.stringify(overflow).replace('"__VALUE__"', '1e309');
+                assert.throws(() => World.deserialize(JSON.parse(raw)));
+                process.stdout.write([JSON.stringify(clean), JSON.stringify(malformed), raw].join('\\n'));
+            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            source = folder / "source.json"
+            clean, malformed, overflowing = made.stdout.splitlines()
+            program = SCRIPTS / "review-neutral-world-cut.py"
+            native = ("--navigation-bin", nav, "--navigation-sha256", pin(nav), "--admission-bin", adm,
+                      "--admission-sha256", pin(adm), "--ttl-seconds", 30)
+            source.write_bytes(clean)
+            selected = (program, source, "--source-sha256", pin(source))
+            portable, _ = self.checked(*selected, "--verify-source-only")
+            args = (*selected, *native, "--expect-source-review-sha256", digest(portable))
+            wanted, _ = self.checked(*args)
+            # Adding the portable binding does not change the native review wire.
+            self.assertEqual(wanted, self.checked(*selected, *native)[0])
+            dest = folder / "native.cut"
+            self.checked(*args, "--publish", dest, "--expect-review-sha256", digest(wanted))
+            sealed = dest.read_bytes()
+            for component, executable in (("navigation", nav), ("admission", adm)):
+                member = folder / ("copy-" + component)
+                self.checked(SCRIPTS / "receive-neutral-world-cut.py", dest, "--bundle-sha256", pin(dest),
+                             "--expect-review-sha256", digest(wanted), "--component", component,
+                             "--native-bin", executable, "--native-sha256", pin(executable), "--publish", member)
+                self.assertGreater(member.stat().st_size, 0)
+            for body in (malformed, overflowing):
+                source.write_bytes(body)
+                pin_args = (program, source, "--source-sha256", pin(source))
+                for flags in (("--verify-source-only",), native):
+                    refused = call(sys.executable, "-B", *pin_args, *flags)
+                    self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                    self.assertEqual(refused.stderr, b"joint neutral cut refused\n")
+                other = folder / "refused.cut"
+                refused = call(sys.executable, "-B", *pin_args, *native,
+                               "--publish", other, "--expect-review-sha256", digest(wanted))
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertFalse(other.exists())
+                self.assertEqual((source.read_bytes(), dest.read_bytes()), (body, sealed))
+            source.write_bytes(clean + b" ")
+            changed = (program, source, "--source-sha256", pin(source))
+            refused = call(sys.executable, "-B", *changed, *native,
+                           "--expect-source-review-sha256", digest(portable))
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+
     def test_explicit_base_clinic_capacity_reopens_and_continues_while_market_is_unchanged(self):
         arc = Path(ARCHIVE).resolve()
         nav, adm, _ = [Path(p).resolve() for p in BINS]

@@ -50,7 +50,7 @@ id	status	evidence	title
 49	unassessed	-	plugin déclaratif validé, aucune exécution arbitraire
 50	unassessed	-	sauvegarde version 0.4 et restauration complète
 51	partial	crates/simumonde-agents/tests/social_cli.rs#legacy_social_seed_migrates_archived_defaults_then_makes_real_native_decisions;crates/simumonde-agents/tests/social_seed_singleton.rs#three_resident_v01_seed_keeps_a_real_pair_and_one_unpaired_resident;crates/simumonde-agents/tests/social_seed_historical25.rs#archived_v1_twenty_five_defaults_and_real_one_x_clock_survive_native_reopen	migration de sauvegarde v0.1, valeurs sociales initialisées
-52	unassessed	-	sauvegarde corrompue et champs non finis refusés
+52	partial	scripts/tests/test_neutral_east_cut.py#test_archived_case_52_malformed_resident_columns_cannot_enter_either_projection	corruption de deux colonnes refusée à l’entrée neutre ; restauration World complète hors preuve
 53	unassessed	-	conditions extrêmes et métriques sans NaN
 54	partial	crates/simumonde-agents/tests/reference_agents.rs#population_bounds_and_payload	100000 agents : données compactes sans multiplier les objets JS
 55	partial	crates/simumonde-agents/src/mobility/household_visit_tests.rs#scheduled_weather_is_observable_but_clear_and_rain_match_archived_night_motion	déplacement et météo contrôlés

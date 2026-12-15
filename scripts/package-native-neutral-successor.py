@@ -2,6 +2,7 @@
 """Build a deterministic Linux recipient kit for a bounded neutral successor."""
 import argparse
 import json
+import os
 from pathlib import Path
 import runpy
 import sys
@@ -38,6 +39,24 @@ def build(target, binaries, pins, *, capacity_fork=False):
     return canonical_archive(files)
 
 
+def checked_output_plan(outputs):
+    """Check all same-machine destinations before writing any package bytes."""
+    destinations = []
+    observed = set()
+    for path, body in outputs:
+        path = Path(path)
+        # Resolve only the parent: a destination symlink, including a broken
+        # one, is itself an occupied pathname, not permission to follow it.
+        final = path.parent.resolve(strict=True) / path.name
+        require(final.parent.is_dir() and not os.path.lexists(final), "output occupied")
+        key = os.path.normcase(os.fspath(final))
+        require(key not in observed, "duplicate output")
+        observed.add(key)
+        destinations.append((final, body))
+    require(bool(destinations), "no outputs")
+    return destinations
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
@@ -58,6 +77,7 @@ def main():
         outputs = [(args.out, raw)]
         if installer is not None:
             outputs.append((args.recipient_installer, installer))
+        outputs = checked_output_plan(outputs)
         created = []
         try:
             for path, body in outputs:

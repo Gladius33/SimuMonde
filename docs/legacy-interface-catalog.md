@@ -764,3 +764,39 @@ that both arrays and the pause survive, and checks that neither source nor
 copy is rewritten by the read. The four-cell width is a fixture property,
 not a universal population width. Neither array representation is an
 independent Rust receiving format.
+
+### Un pas natif avec une observation de sa propre admission
+
+Sur un checkpoint de navigation déjà importé, le moteur peut avancer un
+pas fixe et publier au même instant une position et l'état d'admission
+d'un lieu :
+
+```sh
+simumonde-historical-navigation observed-step base checkpoint.bin \
+  observed-step-example-001 0 0.75 1 clinic
+```
+
+Le tick `0` et la vitesse `0.75` sont les valeurs attendues avant le pas ;
+utiliser celles du checkpoint. La réponse donne le nouveau tick, l'heure
+simulée, la position du résident, l'indice du lieu dans les places
+d'admission, sa capacité, sa présence, son dépassement et la taille de sa
+file. Tous viennent du même propriétaire du checkpoint, sans ouvrir de
+deuxième carte ni relire un état postérieur. Le résultat et son reçu sont
+publiés avec l'état. Un pas frais est refusé avec une horloge en pause,
+une dette de planification, un tick ou une vitesse inattendus, un
+résident inconnu ou un lieu sans contrôle d'admission. Le tick n'est pas
+une version de chaque commande : un réglage effectué au même tick n'est
+pas exclu par cette seule précondition.
+
+Rejouer les mêmes paramètres et la même clé, tant que son reçu est
+conservé, renvoie l'observation originale et ne refait pas le pas, même
+si une capacité a changé ensuite. Réutiliser la clé avec un résident
+ou un lieu différent entraîne un refus. Un reçu évincé n'est pas une
+preuve de non-exécution.
+
+Le test de référence crée deux sauvegardes avec le moteur historique
+épinglé, Base et Est, puis compare un pas sans déplacement : tick,
+heure, position et quatre mesures du lieu identiques. Le test Rust
+contrôle aussi la restauration, un refus sans écriture et la demande
+altérée. Ce périmètre ne porte pas les décisions des agents, l'économie,
+les services, les effets de soins ni le World entier.

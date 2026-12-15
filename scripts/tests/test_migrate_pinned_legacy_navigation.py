@@ -1776,6 +1776,70 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(native.read_bytes(), unchanged)
             self.assertEqual({path: path.read_bytes() for path in originals}, originals)
 
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_base_and_east_stationary_step_matches_one_native_owner(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const results = [];
+                for (const [mode, venue] of [['base','clinic'],['east','market-east']]) {
+                  const world = new World(3,73);
+                  if(mode==='east') assert.ok(world.activateEastMarket(20));
+                  const area = world.occupancyPlaces().find(row=>row.id===venue);
+                  for(let i=0;i<world.capacity;i++){
+                    world.x[i]=area.x+1; world.y[i]=area.y+1;
+                    world.goalX[i]=world.x[i]; world.goalY[i]=world.y[i];
+                    world.state[i]=0; world.activity[i]=0;
+                    world.nextDecision[i]=world.time+3600;
+                  }
+                  world.setBuildingCapacity(venue,2);
+                  world.speed=0.75;
+                  const source=world.serialize();
+                  await writeFile(mode+'.json', JSON.stringify(source));
+                  const reopened=World.deserialize(source);
+                  reopened.step(0.1);
+                  const row=reopened.buildingOccupancy().find(row=>row.id===venue);
+                  results.push({mode,venue,tick:reopened.tickCount,time:reopened.time,
+                    x:reopened.x[0],y:reopened.y[0],resident:reopened.agentIds[0],
+                    capacity:row.capacity,occupants:row.occupants,overCapacity:row.overCapacity,
+                    waiting:reopened.serialize().admissionWaiting.find(x=>x[0]===venue)?.[1].length ?? 0});
+                }
+                process.stdout.write(JSON.stringify(results));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            binary = self.binary()
+            for row in json.loads(made.stdout):
+                mode, venue = row.pop("mode"), row.pop("venue")
+                source, native = ref / (mode + ".json"), folder / (mode + ".bin")
+                original = source.read_bytes()
+                layout = "v0.4.126-" + mode
+                args = ("--native-bin", binary, "--native-sha256", pin(binary))
+                approved = project(source, *args, "--preflight-exact-source", layout=layout)
+                self.assertEqual((approved.returncode, approved.stderr), (0, b""))
+                delivered = project(source, *args, "--expect-source-plan-sha256",
+                                    hashlib.sha256(approved.stdout).hexdigest(),
+                                    "--publish", native, layout=layout)
+                self.assertEqual((delivered.returncode, delivered.stderr), (0, b""))
+                tick = str(json.loads(original)["tickCount"])
+                step = (binary, "observed-step", mode, native, "archived-observed-2335",
+                        tick, "0.75", str(row["resident"]), venue)
+                observed = invoke(*step)
+                self.assertEqual((observed.returncode, observed.stderr), (0, b""))
+                outcome = json.loads(observed.stdout)
+                self.assertEqual(outcome["outcome"], "applied")
+                self.assertEqual({k: outcome[k] for k in row}, row)
+                published = native.read_bytes()
+                replay = invoke(*step)
+                self.assertEqual((replay.returncode, replay.stderr), (0, b""))
+                self.assertEqual(json.loads(replay.stdout), outcome | {"outcome": "replayed"})
+                self.assertEqual((source.read_bytes(), native.read_bytes()), (original, published))
+
     def test_renderer_trace_matches_separate_published_frames_without_partial_output(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

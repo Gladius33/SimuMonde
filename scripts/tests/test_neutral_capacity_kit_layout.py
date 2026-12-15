@@ -1,10 +1,16 @@
 """Canonical versioned layout checks without starting native operators."""
+import errno
 import io
+import os
 from pathlib import Path
 import runpy
+import stat
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 TOOLS = runpy.run_path(str(SCRIPTS / "install-native-neutral-successor.py"))
@@ -83,3 +89,89 @@ class NeutralCapacityKitLayout(unittest.TestCase):
             self.assertEqual(archive.read_bytes(), bundle)
             self.assertEqual(installer.read_bytes(), script)
             self.assertEqual(sorted(x.name for x in folder.iterdir()), ["install.py", "recipient.tar"])
+
+
+    @unittest.skipUnless(sys.platform == "linux", "the recipient installer targets Linux")
+    def test_installer_publishes_only_complete_exclusive_roots_and_preserves_uncertain_output(self):
+        install = TOOLS["install"]
+        namespace = install.__globals__
+        native_publish = namespace["publish_noreplace"]
+        native_fsync = os.fsync
+        source = {name: name.encode() for name in TOOLS["KIT_LAYOUTS"][5]}
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            destination = folder / "kit"
+
+            def raced(parent, staged, final):
+                os.mkdir(final, dir_fd=parent)
+                (destination / "owned-by-other-writer").write_bytes(b"untouched")
+                native_publish(parent, staged, final)
+
+            with patch.dict(namespace, {"publish_noreplace": raced}):
+                with self.assertRaises(FileExistsError):
+                    install(source, destination)
+            self.assertEqual(list(destination.iterdir()), [destination / "owned-by-other-writer"])
+            self.assertEqual((destination / "owned-by-other-writer").read_bytes(), b"untouched")
+            moved = folder / "existing"
+            destination.rename(moved)
+
+            def fails_after_rename(fd):
+                if os.path.samestat(os.fstat(fd), folder.stat()) and destination.is_dir():
+                    raise OSError(errno.EIO, "simulated parent sync failure")
+                native_fsync(fd)
+
+            with patch.object(os, "fsync", side_effect=fails_after_rename):
+                with self.assertRaises(TOOLS["InstallationUncertain"]):
+                    install(source, destination)
+            actual = {f.relative_to(destination).as_posix(): f.read_bytes()
+                      for f in destination.rglob("*") if f.is_file()}
+            self.assertEqual(actual, source)
+            self.assertEqual(stat.S_IMODE(destination.stat().st_mode), 0o700)
+            self.assertEqual(stat.S_IMODE((destination / "QUICKSTART.md").stat().st_mode), 0o644)
+            self.assertEqual(stat.S_IMODE((destination / TOOLS["BINARIES"]["navigation"]).stat().st_mode), 0o755)
+            self.assertEqual(sorted(f.name for f in folder.iterdir()), ["existing", "kit"])
+
+    @unittest.skipUnless(sys.platform == "linux", "the recipient installer targets Linux")
+    def test_installer_interruption_and_replaced_parent_cannot_report_success(self):
+        install = TOOLS["install"]
+        namespace = install.__globals__
+        native_publish = namespace["publish_noreplace"]
+        source = {name: name.encode() for name in TOOLS["KIT_LAYOUTS"][5]}
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            original = folder / "recipient"
+            original.mkdir()
+            destination = original / "kit"
+            script = """
+import os
+from pathlib import Path
+import runpy
+import sys
+install = runpy.run_path(sys.argv[1])["install"]
+tools = install.__globals__
+tools["publish_noreplace"] = lambda *args: os._exit(73)
+install({n: n.encode() for n in tools["KIT_LAYOUTS"][5]}, Path(sys.argv[2]))
+"""
+            result = subprocess.run(
+                [sys.executable, "-B", "-c", script,
+                 str(SCRIPTS / "install-native-neutral-successor.py"), str(destination)],
+                check=False, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 73, result.stderr)
+            self.assertEqual(result.stdout, b"")
+            self.assertFalse(destination.exists())
+            self.assertEqual(len(list(original.glob(".simumonde-stage-*"))), 1)
+
+            renamed = folder / "retired-recipient"
+
+            def moved_after_rename(parent, staged, final):
+                native_publish(parent, staged, final)
+                original.rename(renamed)
+                original.mkdir()
+                (original / "unrelated").write_bytes(b"untouched")
+
+            with patch.dict(namespace, {"publish_noreplace": moved_after_rename}):
+                with self.assertRaises(TOOLS["InstallationUncertain"]):
+                    install(source, destination)
+            self.assertFalse(destination.exists())
+            self.assertEqual((original / "unrelated").read_bytes(), b"untouched")
+            self.assertEqual((renamed / "kit" / "QUICKSTART.md").read_bytes(), source["QUICKSTART.md"])

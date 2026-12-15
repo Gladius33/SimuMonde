@@ -179,12 +179,30 @@ def staged_successor(args, work, plan, review, pair_plan, bodies, prior, parent_
     return successor, pair, bodies, evidence, rng, state
 
 
+def publish_successor(destination, payload, generation):
+    expected = sha(payload)
+    try:
+        RNG["emit"](destination, payload)
+    except RNG["PublicationUncertain"] as error:
+        # Let the operator compare the exact final bytes, rather than retry
+        # an operation whose publication outcome is unknown.
+        raise SuccessorPublicationUncertain(expected, generation) from error
+    return expected
+
+
+class SuccessorPublicationUncertain(OSError):
+    def __init__(self, successor_sha256, generation):
+        self.successor_sha256 = successor_sha256
+        self.generation = generation
+        super().__init__("neutral successor publication not confirmed")
+
+
 def apply(args, work, plan, review, pair_plan, bodies, prior, parent_rng):
     successor, _, _, evidence, rng, state = staged_successor(
         args, work, plan, review, pair_plan, bodies, prior, parent_rng)
-    RNG["emit"](args.destination, successor)
+    successor_pin = publish_successor(args.destination, successor, plan["generation"])
     return {"schema": "simumonde-neutral-rng-cut-successor-v1", "generation": plan["generation"],
-            "successor_sha256": sha(successor), "plan_sha256": args.expect_plan_sha256,
+            "successor_sha256": successor_pin, "plan_sha256": args.expect_plan_sha256,
             "navigation": evidence["navigation"], "admission": evidence["admission"],
             "rng": {"tick": plan["generation"], "state": state, "checkpoint_sha256": sha(rng)},
             "published": True, "shared_live_state": False, "world_state_migrated": False}
@@ -212,7 +230,7 @@ def apply_batch(args, work, authorization, review, pair_plan, bodies, prior, rng
                                          pair_plan.get("regional_layout", TWO["TOOLS"]["LAYOUT"]))
             plan = operation(args, successor_pin, pair_plan, sha(rng), review)
     require(generation == authorization["final_generation"])
-    RNG["emit"](args.destination, successor)
+    require(publish_successor(args.destination, successor, generation) == successor_pin)
     return {"schema":"simumonde-neutral-rng-cut-batch-successor-v1", "final_generation":generation,
             "successor_sha256":successor_pin, "plan_sha256":args.expect_plan_sha256,
             "frontier":frontier, "published":True, "published_count":1,
@@ -260,8 +278,10 @@ def main():
                     result = apply(args, Path(work), plan, review, pair, bodies, prior, rng)
                 else:
                     result = apply_batch(args, Path(work), reviewed, review, pair, bodies, prior, rng)
-    except RNG["PublicationUncertain"]:
-        parser.exit(3, "neutral publication may already exist; inspect the destination without replay\n")
+    except SuccessorPublicationUncertain as error:
+        parser.exit(3, "neutral publication may already exist; inspect without replay; "
+                    f"generation {error.generation}; expected successor SHA-256: "
+                    f"{error.successor_sha256}\n")
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
         parser.exit(2, "neutral three-member successor refused\n")
     sys.stdout.buffer.write(wire(result))

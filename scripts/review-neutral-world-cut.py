@@ -126,6 +126,26 @@ def project_exact_cut(args, work):
     return layout, snapshot, evidence, artifacts, frozen_limits
 
 
+def source_projection_review(layout, evidence, artifacts, frozen_limits):
+    """Describe exact proposed inputs; never substitute for native approval."""
+    pin = evidence["sha256"]["materialized"]
+    require(evidence == {"schema": "simumonde-legacy-bare-source-v1", "evidence": "verified_bare",
+                         "sha256": {"base": pin, "materialized": pin}})
+    report = {
+        "schema": "simumonde-neutral-source-projection-review-v1",
+        "source_sha256": pin,
+        "layout": layout,
+        "projected_inputs": {name: {"sha256": sha(artifacts[name]), "size_bytes": len(artifacts[name])}
+                             for name in (*MEMBERS, "registry")},
+        "native_verified": False,
+        "published": False,
+        "world_state_migrated": False,
+    }
+    if frozen_limits is not None:
+        report["frozen_effective_capacity"] = frozen_limits
+    return report
+
+
 def prepare(args, work):
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     require(all(reader["digest"](pin) for pin in (args.navigation_sha256, args.admission_sha256)))
@@ -133,6 +153,10 @@ def prepare(args, work):
     layout, snapshot, evidence, artifacts, frozen_limits = project_exact_cut(args, work)
     materialized = evidence["sha256"]["materialized"]
     profile, _, places = PROFILES[layout]
+    approved_projection = getattr(args, "expect_source_review_sha256", None)
+    if approved_projection is not None:
+        require(reader["digest"](approved_projection) and hmac.compare_digest(
+            approved_projection, sha(wire(source_projection_review(layout, evidence, artifacts, frozen_limits)))))
     native = NATIVE
     nav_plan = native["preflight_navigation"](
         artifacts["navigation"], args.navigation_bin, args.navigation_sha256,
@@ -266,21 +290,38 @@ def main():
     parser.add_argument("--freeze-effective-capacity", action="store_true",
                         help="preserve recorded regional market closures in both typed members")
     for name in ("navigation", "admission"):
-        parser.add_argument(f"--{name}-bin", type=Path, required=True)
-        parser.add_argument(f"--{name}-sha256", required=True)
-    parser.add_argument("--ttl-seconds", type=int, required=True)
+        parser.add_argument(f"--{name}-bin", type=Path)
+        parser.add_argument(f"--{name}-sha256")
+    parser.add_argument("--ttl-seconds", type=int)
+    parser.add_argument("--verify-source-only", action="store_true",
+                        help="review pinned bare-source projections without any native engine")
+    parser.add_argument("--expect-source-review-sha256",
+                        help="refuse before invoking native tools if the bare-source review differs")
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--expect-review-sha256")
     args = parser.parse_args()
     try:
         require((args.publish is None) == (args.expect_review_sha256 is None))
+        native_options = (args.navigation_bin, args.navigation_sha256, args.admission_bin,
+                          args.admission_sha256, args.ttl_seconds)
+        if args.verify_source_only:
+            require(all(value is None for value in native_options)
+                    and args.source_sha256 is not None and args.publish is None
+                    and args.expect_source_review_sha256 is None)
+        else:
+            require(all(value is not None for value in native_options))
+            require(args.expect_source_review_sha256 is None or args.source_sha256 is not None)
         if args.publish is not None:
             args.publish = args.publish.absolute()
             require(not os.path.lexists(args.publish)
                     and len(args.expect_review_sha256) == 64)
         with tempfile.TemporaryDirectory(prefix="simumonde-reviewed-cut-") as directory:
             work = Path(directory)
-            report, artifacts = prepare(args, work)
+            if args.verify_source_only:
+                layout, _, evidence, artifacts, frozen_limits = project_exact_cut(args, work)
+                report = source_projection_review(layout, evidence, artifacts, frozen_limits)
+            else:
+                report, artifacts = prepare(args, work)
             if args.publish is not None:
                 approved = sha(wire(report))
                 require(hmac.compare_digest(approved, args.expect_review_sha256))

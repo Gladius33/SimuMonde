@@ -1631,6 +1631,26 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
             self.assertEqual(native.read_bytes(), original)
 
+    def test_native_weather_uses_exact_labels_and_never_mutates_on_refusal(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "source.json", folder / "native.bin"
+            source.write_text(json.dumps(fixture()), encoding="utf-8")
+            self.assertEqual(self.published(source, native).returncode, 0)
+            binary = self.binary()
+            changed = invoke(binary, "weather", "base", native, "weather-public-001", "pluie")
+            self.assertEqual((changed.returncode, changed.stderr), (0, b""))
+            self.assertEqual(json.loads(changed.stdout)["current_weather"], "pluie")
+            snapshot = {p.name: p.read_bytes() for p in folder.iterdir()}
+            for geometry, key, label in (
+                ("base", "weather-public-001", "clair"),
+                ("base", "weather-public-002", "Pluie"),
+                ("east", "weather-public-002", "clair"),
+            ):
+                refused = invoke(binary, "weather", geometry, native, key, label)
+                self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual({p.name: p.read_bytes() for p in folder.iterdir()}, snapshot)
+
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_v3_descriptive_weather_native_retry_does_not_restore_old_value(self):
         with tempfile.TemporaryDirectory() as work:

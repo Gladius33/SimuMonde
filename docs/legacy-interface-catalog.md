@@ -56,7 +56,27 @@ archived weather command likewise applies a known label but silently ignores
 an unknown one while returning HTTP 200. Neither observed no-op is a native
 contract. Use the native bounded observer and descriptive weather contracts,
 not an adapter that equates the archived success envelope with a state change.
-The evidence samples the isolated archived backend only, not weather effects.
+The catalog evidence samples the isolated archived backend, not weather effects.
+To change descriptive weather on an already imported navigation checkpoint,
+use the native command:
+
+```sh
+simumonde-historical-navigation weather base world.bin weather-rain-001 pluie
+```
+
+Choose the known geometry (`base` or `east`) and a unique receipt key.
+Only `clair`, `nuageux` and `pluie` are accepted. A successful reply reports
+the weather recorded by that key and the current weather separately; replaying
+an old key after a more recent change returns the old result without undoing
+the newer value. An unknown label or key reuse with another value is refused.
+This command changes a descriptive label, not the clock, routes, or economy.
+The archived World file is not modified and the legacy HTTP contract is not
+served by the command.
+
+The private-reference navigation suite verifies this using an archived v3
+save emitted after a real tick. It checks native reopen, the descriptive
+label, positions, receipt conflict, exact bytes after retry, and no archived
+source write.
 
 ## File and protocol decisions
 

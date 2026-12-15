@@ -27,7 +27,7 @@ Do not place the reference ZIP in Git.
   success envelope, and what was exercised. The bounded sample covers 15
   safe reads, four known invalid read parameters, both POST paths'
   missing-token rejection, a full render frame followed by a matching
-  revision delta, and authenticated synthetic pause, speed, road, observer and weather controls.
+  revision delta, and authenticated synthetic pause, speed, road, observer, weather and admission capacity controls.
 - The root member names and JSON types are checked exactly in these samples.
   Selected nested maps and array row shapes also have checks; `empty` means
   the test observed no rows, not that populated rows are supported or tested.
@@ -72,6 +72,16 @@ the newer value. An unknown label or key reuse with another value is refused.
 This command changes a descriptive label, not the clock, routes, or economy.
 The archived World file is not modified and the legacy HTTP contract is not
 served by the command.
+
+For `buildingCapacity`, the archived backend applies a positive clinic
+override, then removes it when the value is explicitly `null`. Omitting the
+value, supplying a negative number, or naming an unknown place returns
+HTTP 400 without mutating state. The private-reference test imports both
+v3 snapshots and compares occupancy, effective capacity and overflow to the
+separate native admissions report. A typed native reset restores the default;
+replaying that reset after a newer edit does not overwrite the newer value.
+This is admission-only evidence. It does not cover the historical operation's
+workplace closure effects when the limit is zero, or HTTP wire compatibility.
 
 The private-reference navigation suite verifies this using an archived v3
 save emitted after a real tick. It checks native reopen, the descriptive

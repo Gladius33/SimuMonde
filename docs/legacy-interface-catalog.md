@@ -27,7 +27,7 @@ Do not place the reference ZIP in Git.
   success envelope, and what was exercised. The bounded sample covers 15
   safe reads, four known invalid read parameters, both POST paths'
   missing-token rejection, a full render frame followed by a matching
-  revision delta, and authenticated synthetic pause, speed and road controls.
+  revision delta, and authenticated synthetic pause, speed, road, observer and weather controls.
 - The root member names and JSON types are checked exactly in these samples.
   Selected nested maps and array row shapes also have checks; `empty` means
   the test observed no rows, not that populated rows are supported or tested.
@@ -49,6 +49,14 @@ Do not place the reference ZIP in Git.
   field along at least one supported path, not that every value or behavior is
   implemented; `different` means a narrowed/replaced contract; `unsupported`
   means no compatibility is promised by this adapter.
+
+The archived observer clamps a finite coordinate outside the map, but an
+invalid coordinate type returns HTTP 200 without moving the observer. The
+archived weather command likewise applies a known label but silently ignores
+an unknown one while returning HTTP 200. Neither observed no-op is a native
+contract. Use the native bounded observer and descriptive weather contracts,
+not an adapter that equates the archived success envelope with a state change.
+The evidence samples the isolated archived backend only, not weather effects.
 
 ## File and protocol decisions
 

@@ -133,6 +133,28 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         })
 
     @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
+    def test_silent_legacy_noops_must_not_be_documented_as_applied(self):
+        archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+        lines = CONTRACTS.read_text(encoding="utf-8").splitlines()
+        controls = {"player", "weather"}
+        changed = set()
+        for index, line in enumerate(lines):
+            category, name, *_ = line.split("\t")
+            if category == "command" and name in controls:
+                self.assertIn("invalid-noop-200", line)
+                lines[index] = line.replace("invalid-noop-200", "accepted-and-applied")
+                changed.add(name)
+        self.assertEqual(changed, controls)
+        with tempfile.TemporaryDirectory() as directory:
+            altered = Path(directory, "altered.tsv")
+            altered.write_text("\n".join([*lines, ""]), encoding="utf-8")
+            result = audit(archive, "--contracts", altered)
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertEqual(json.loads(result.stderr), {
+            "contract_drift": [["command", name] for name in sorted(controls)],
+        })
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
     def test_real_archived_backend_and_catalog_drift(self):
         archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
         result = audit(archive)

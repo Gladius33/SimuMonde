@@ -63,6 +63,14 @@ class FrozenNeutralCut(unittest.TestCase):
         return self.checked(sys.executable, "-B", *args)
 
     def test_detached_historical_backend_cut_reopens_both_native_receivers(self):
+        self.exercise_detached_receivers(installed=False)
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_NEUTRAL_SCENARIO_BIN"),
+                         "the installed kit also carries the pinned scenario executable")
+    def test_installed_kit_opens_detached_historical_cut_without_path_tools(self):
+        self.exercise_detached_receivers(installed=True)
+
+    def exercise_detached_receivers(self, installed):
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")}
         self.env = env
         work = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -99,12 +107,43 @@ class FrozenNeutralCut(unittest.TestCase):
         exact.unlink()
         pins.unlink()
         nav, adm = map(Path, BINS)
-        review = (SCRIPTS / "review-frozen-neutral-cut.py", snapshot,
+        recipient_scripts = SCRIPTS
+        invoke = self.python
+        if installed:
+            import platform
+            scenario = Path(os.environ["SIMUMONDE_NEUTRAL_SCENARIO_BIN"]).resolve()
+            original = {"navigation": nav, "admission": adm, "scenario": scenario}
+            pins = {role: frozen.sha(path.read_bytes()) for role, path in original.items()}
+            target = f"{platform.machine()}-unknown-linux-gnu"
+            kit = runpy.run_path(str(SCRIPTS / "package-native-neutral-successor.py"))
+            package = kit["build"](target, original, pins)
+            self.assertEqual(package, kit["build"](target, original, pins))
+            inbox = work / "recipient"
+            inbox.mkdir()
+            archive, setup, destination = inbox / "kit.tar", inbox / "setup.py", inbox / "installed"
+            archive.write_bytes(package)
+            shutil.copyfile(SCRIPTS / "install-native-neutral-successor.py", setup)
+
+            def standalone(*args):
+                return self.checked(sys.executable, "-I", "-B", *args, cwd=inbox,
+                                    env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"})
+
+            receipt = json.loads(standalone(setup, archive, "--target", target,
+                                             "--sha256", frozen.sha(package), "--destination", destination))
+            self.assertEqual(receipt["schema"], "simumonde-neutral-successor-kit-v4")
+            self.assertTrue(receipt["installed"])
+            recipient_scripts = destination / "scripts"
+            nav = destination / "bin/simumonde-historical-navigation"
+            adm = destination / "bin/simumonde-admission-map"
+            self.assertEqual((frozen.sha(nav.read_bytes()), frozen.sha(adm.read_bytes())),
+                             (pins["navigation"], pins["admission"]))
+            invoke = standalone
+        review = (recipient_scripts / "review-frozen-neutral-cut.py", snapshot,
                   "--export-plan", plan, "--expect-export-plan-sha256", plan_sha,
                   "--navigation-bin", nav, "--navigation-sha256", frozen.sha(nav.read_bytes()),
                   "--admission-bin", adm, "--admission-sha256", frozen.sha(adm.read_bytes()),
                   "--ttl-seconds", 30)
-        raw = self.python(*review)
+        raw = invoke(*review)
         approved = json.loads(raw)
         self.assertEqual((approved["source_sha256"], approved["approved_export_plan_sha256"]),
                          (frozen.sha(oracle), plan_sha))
@@ -114,18 +153,18 @@ class FrozenNeutralCut(unittest.TestCase):
         self.assertEqual(approved["native_review"]["population"], 10)
         before = snapshot.read_bytes(), snapshot.stat().st_mtime_ns
         bundle = work / "neutral.cut"
-        published = json.loads(self.python(*review, "--publish", bundle,
+        published = json.loads(invoke(*review, "--publish", bundle,
                                            "--expect-review-sha256", frozen.sha(raw)))
         self.assertEqual((published["approved_review_sha256"], published["bundle_sha256"]),
                          (frozen.sha(raw), frozen.sha(bundle.read_bytes())))
         for component, binary in (("navigation", nav), ("admission", adm)):
             recipient = work / f"{component}.checkpoint"
-            receive = (SCRIPTS / "receive-neutral-world-cut.py", bundle, "--component", component,
+            receive = (recipient_scripts / "receive-neutral-world-cut.py", bundle, "--component", component,
                        "--bundle-sha256", published["bundle_sha256"],
                        "--expect-review-sha256", published["native_review_sha256"],
                        "--native-bin", binary, "--native-sha256", frozen.sha(binary.read_bytes()))
-            self.python(*receive, "--publish", recipient)
-            self.python(*receive, "--verify-existing", recipient)
+            invoke(*receive, "--publish", recipient)
+            invoke(*receive, "--verify-existing", recipient)
         self.assertEqual((snapshot.read_bytes(), snapshot.stat().st_mtime_ns), before)
         wrong = frozen.call(sys.executable, "-B", *review, "--publish", work / "not-created.cut",
                             "--expect-review-sha256", published["native_review_sha256"])
@@ -136,10 +175,10 @@ class FrozenNeutralCut(unittest.TestCase):
         reviewed = work / "approved-review.json"
         reviewed.write_bytes(raw)
         saved = bundle.read_bytes(), bundle.stat().st_mtime_ns
-        verify = (SCRIPTS / "review-frozen-neutral-cut.py", "--verify-existing", bundle,
+        verify = (recipient_scripts / "review-frozen-neutral-cut.py", "--verify-existing", bundle,
                   "--bundle-sha256", published["bundle_sha256"], "--approved-review", reviewed,
                   "--expect-review-sha256", frozen.sha(raw))
-        exact = json.loads(self.python(*verify))
+        exact = json.loads(invoke(*verify))
         self.assertTrue(exact["existing_bundle_verified"])
         self.assertFalse(exact["native_executed"] or exact["journal_replayed"] or exact["published"])
         self.assertEqual(exact["approved_export_plan_sha256"], plan_sha)

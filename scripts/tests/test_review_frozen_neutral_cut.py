@@ -254,12 +254,27 @@ class FrozenNeutralCut(unittest.TestCase):
             invoke(*receive, "neutral-cut", copied)
             self.assertEqual(frozen.sha(copied.read_bytes()), published["bundle_sha256"])
             invoke(*receive, "rng-scenario", rng, "--scenario-bin", scenario)
+            for name, existing in (("neutral-cut", copied), ("rng-scenario", rng)):
+                before = existing.read_bytes(), existing.stat().st_mtime_ns
+                check = json.loads(invoke(*receive, name, "--verify-existing", existing))
+                self.assertEqual(check["component_sha256"], frozen.sha(before[0]))
+                self.assertTrue(check["existing_output_matches"])
+                self.assertFalse(check["native_executed"] or check["published"])
+                self.assertEqual((existing.read_bytes(), existing.stat().st_mtime_ns), before)
             actual = []
             for i in range(len(expected_draws)):
                 raw = self.checked(scenario, "advance-guarded", rng, f"approved-frozen-rng-draw-{i:02}", "100",
                                    env={"PATH": ""})
                 actual.append(json.loads(raw)["result"]["state"]["rng_state"])
             self.assertEqual(actual, expected_draws)
+            alias = work / "pair-alias"
+            alias.symlink_to(copied)
+            absent = work / "missing-member"
+            for name, wrong in (("neutral-cut", alias), ("rng-scenario", copied),
+                                ("rng-scenario", rng), ("rng-scenario", absent)):
+                refused = frozen.call(sys.executable, "-B", *receive, name, "--verify-existing", wrong)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertFalse(absent.exists())
             self.assertEqual(frozen.sha(overlay.read_bytes()), receipt["overlay_sha256"])
         finally:
             for source in sources:

@@ -287,3 +287,57 @@ fn authoritative_checkpoint_prefix_recovers_without_replaying_and_refuses_a_trun
     }
     assert_eq!(inputs.map(|p| fs::read(p).unwrap()), before);
 }
+
+#[test]
+fn paired_checkpoints_recover_only_after_the_proven_native_committed_tail() {
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let other_plan = dir.0.join("alternate-plan");
+    let older = dir.0.join("older");
+    let current = dir.0.join("current");
+    let unrelated = dir.0.join("unrelated");
+    let prefix = dir.0.join("prefix");
+    fs::write(&plan, "add 0 2\nset 1 77\n").unwrap();
+    fs::write(&other_plan, "add 0 3\nset 1 77\n").unwrap();
+    for (checkpoint, plan) in [(&older, &plan), (&unrelated, &other_plan)] {
+        run("init", checkpoint, &["50", "1", plan.to_str().unwrap()]);
+        run("advance", checkpoint, &["first-clock-command-01", "200"]);
+    }
+    fs::copy(&older, &current).unwrap();
+    run("advance", &current, &["next-clock-command-01", "100"]);
+    run("export-causal", &older, &[prefix.to_str().unwrap(), "804"]);
+    let inputs = [&older, &current, &unrelated, &prefix];
+    let before = inputs.map(|p| fs::read(p).unwrap());
+    let expected = run(
+        "resume-causal-prefix-checkpoint",
+        &current,
+        &[prefix.to_str().unwrap(), "4", "set"],
+    );
+    let actual = run(
+        "resume-causal-paired-checkpoints",
+        &older,
+        &[current.to_str().unwrap(), "804", "4", "set"],
+    );
+    assert_eq!(
+        actual,
+        expected.replace(
+            "neutral-checkpoint-causal-prefix-v1",
+            "neutral-paired-checkpoint-causal-v1"
+        )
+    );
+    for (checkpoint, target, tick) in [
+        (&older, &current, "3"),
+        (&older, &current, "5"),
+        (&unrelated, &current, "4"),
+        (&current, &older, "6"),
+    ] {
+        let out = scenario(
+            "resume-causal-paired-checkpoints",
+            checkpoint,
+            &[target.to_str().unwrap(), "804", tick, "set"],
+        );
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+    assert_eq!(inputs.map(|p| fs::read(p).unwrap()), before);
+}

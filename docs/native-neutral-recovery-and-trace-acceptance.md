@@ -81,3 +81,17 @@ prefix, a retention gap, or a cursor outside the saved prefix yields no
 partial result. No trace, cursor, or checkpoint is written. This verifies
 event equality for the neutral scenario, not the sender's identity,
 absolute file provenance or restoration of the historical World.
+
+If the consumer retained the older native checkpoint instead of a separately
+exported trace, compare it directly with the new committed checkpoint:
+
+```sh
+simumonde-scenario resume-causal-paired-checkpoints before.chk live.chk 804 4 set
+```
+
+The declared consumed tick must equal the older checkpoint's verified full
+history tail. A shorter cursor is refused rather than redelivering older
+events. The runner compares the two complete native prefixes even for
+operations excluded by the subscription. Supply trusted stopped snapshots;
+the reads are independent, not a simultaneous lease, and matching receipts
+do not establish provenance for an untrusted file.

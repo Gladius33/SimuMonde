@@ -322,6 +322,20 @@ try {
   observeShape('journal-full-array-representation', records[2].delta.arrays.wallet);
   observeNested('journal-sparse-array-representation', 'changes', records[1].delta.arrays.hunger.changes);
   observeNested('journal-full-array-representation', 'full', records[2].delta.arrays.wallet.full);
+  // The format inventory describes a replay chain, not two import formats.
+  // Read an exact copy using the archived reader, never changing the source.
+  const journalCopyBase = await readFile('synthetic.json');
+  const journalCopyDeltas = await readFile('synthetic.json.journal');
+  await writeFile('reopen-sparse-full.json', journalCopyBase, {flag:'wx'});
+  await writeFile('reopen-sparse-full.json.journal', journalCopyDeltas, {flag:'wx'});
+  const journalCopy = await openPersistence('reopen-sparse-full.json');
+  assert.deepEqual(journalCopy.state.arrays.hunger, Array.from(world.hunger));
+  assert.deepEqual(journalCopy.state.arrays.wallet, Array.from(world.wallet));
+  assert.equal(journalCopy.state.paused, true);
+  assert.deepEqual(await readFile('reopen-sparse-full.json'), journalCopyBase);
+  assert.deepEqual(await readFile('reopen-sparse-full.json.journal'), journalCopyDeltas);
+  assert.deepEqual(await readFile('synthetic.json'), journalCopyBase);
+  assert.deepEqual(await readFile('synthetic.json.journal'), journalCopyDeltas);
   // Exercise old neutral control contracts without promising a native HTTP
   // match. Frozen clock and private synthetic data keep observations exact.
   const submitControl = async (control, status=200) => json(await request('/api/v1/command', {

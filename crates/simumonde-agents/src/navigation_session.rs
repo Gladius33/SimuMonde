@@ -6,6 +6,7 @@ mod capacity_reset;
 mod checkpoint_preview;
 mod control_receipt;
 mod destination_command;
+mod frontier_report;
 mod maintenance_command;
 mod observed_step;
 mod observer_command;
@@ -31,6 +32,9 @@ pub use checkpoint_preview::{
 };
 pub use control_receipt::{HistoricalControlQuery, HistoricalControlReceipt};
 pub use destination_command::{DestinationReply, HistoricalDestinationReceipt};
+pub use frontier_report::{
+    MAX_FRONTIER_QUERIES, NavigationFrontierQuery, NavigationFrontierReport, NavigationFrontierRow,
+};
 pub use maintenance_command::MaintenanceStatus;
 pub use observed_step::{
     MAX_OBSERVED_STEP_QUERIES, ObservedNavigationStep, ObservedStepQuery, ObservedStepReceipt,

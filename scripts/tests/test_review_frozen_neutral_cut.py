@@ -287,6 +287,23 @@ class FrozenNeutralCut(unittest.TestCase):
                 "--expect-plan-sha256", frozen.sha(plan_bytes)))
             self.assertEqual(completed["successor_sha256"], frozen.sha(successor.read_bytes()))
             self.assertEqual((completed["generation"], completed["rng"]["state"]), (1, expected_draws[0]))
+            raw = successor.read_bytes()
+            stat = successor.stat()
+            verify = (*next_step, "--verify-existing", "--parent", successor,
+                      "--parent-sha256", completed["successor_sha256"])
+            inspection = json.loads(invoke(*verify, "--expect-generation", "1"))
+            self.assertEqual(inspection["generation"], 1)
+            self.assertEqual(inspection["successor_sha256"], completed["successor_sha256"])
+            self.assertEqual(set(inspection["members"]), {"navigation", "admission", "rng-scenario"})
+            self.assertFalse(inspection["published"] or inspection["replayed"]
+                             or inspection["verified_against_genesis"])
+            for flags in (("--expect-generation", "2"),
+                          ("--expect-generation", "1", "--scenario-bin", scenario)):
+                refused = frozen.call(sys.executable, "-I", "-B", *verify, *flags,
+                                     env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"})
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertEqual(successor.read_bytes(), raw)
+            self.assertEqual(successor.stat().st_mtime_ns, stat.st_mtime_ns)
             for role in ("navigation", "admission"):
                 self.assertIn("from_tick", completed[role])
                 self.assertIn("to_tick", completed[role])

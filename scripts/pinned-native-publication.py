@@ -43,7 +43,10 @@ def publish_exact_neutral_file(path, body, *, staging_prefix):
         with tempfile.TemporaryDirectory(prefix=staging_prefix, dir=path.parent) as tmp:
             staged = Path(tmp) / "complete"
             with staged.open("xb") as file:
-                os.fchmod(file.fileno(), 0o600)
+                if hasattr(os, "fchmod"):
+                    os.fchmod(file.fileno(), 0o600)
+                else:
+                    staged.chmod(0o600)
                 file.write(body)
                 file.flush()
                 os.fsync(file.fileno())

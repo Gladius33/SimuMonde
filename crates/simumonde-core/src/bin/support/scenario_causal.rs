@@ -325,7 +325,13 @@ pub(super) fn resume(
 ) -> Result<String, String> {
     let previous = open_published(previous).map_err(|e| format!("previous trace: {e}"))?;
     let current = open_published(current).map_err(|e| format!("new trace: {e}"))?;
-    resume_open_prefix(previous, current, after, filter, "neutral-verified-causal-resume-v1")
+    resume_open_prefix(
+        previous,
+        current,
+        after,
+        filter,
+        "neutral-verified-causal-resume-v1",
+    )
 }
 
 /// Rebuild the current side from one authoritative committed checkpoint.
@@ -350,7 +356,13 @@ pub(super) fn resume_checkpoint_prefix(
             return Err("a nonempty consumed prefix is required".into());
         }
     }
-    resume_open_prefix(previous, current, through, filter, "neutral-checkpoint-causal-prefix-v1")
+    resume_open_prefix(
+        previous,
+        current,
+        through,
+        filter,
+        "neutral-checkpoint-causal-prefix-v1",
+    )
 }
 
 fn resume_open_prefix(

@@ -339,9 +339,9 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 summary = json.loads(inspect.stdout)
                 self.assertFalse(summary["installed"] or path.exists())
                 self.assertEqual(summary["operators"], pins)
-                self.assertEqual(summary["schema"], "simumonde-neutral-successor-kit-v3")
+                self.assertEqual(summary["schema"], "simumonde-neutral-successor-kit-v4")
                 all_files = installer["validate_archive"](raw)
-                for version in (1, 2):
+                for version in (1, 2, 3):
                     layout = installer[f"LAYOUT_V{version}"]
                     old_files = {name: all_files[name] for name in layout}
                     older = d / f"old-layout-{version}.tar"

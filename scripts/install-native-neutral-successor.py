@@ -34,6 +34,7 @@ SCRIPTS = (
     "receive-neutral-world-cut.py",
     "reopen-neutral-successor-carrier.py",
     "replay-legacy-v3-journal.mjs",
+    "review-frozen-neutral-cut.py",
     "review-neutral-world-cut.py",
     "seed-scenario-from-legacy-rng.py",
 )
@@ -42,9 +43,11 @@ LAYOUT.update({f"scripts/{name}": (0o644, 128 * 1024) for name in SCRIPTS})
 LAYOUT["QUICKSTART.md"] = (0o644, 32 * 1024)
 NATIVE_READBACK = "scripts/reopen-neutral-successor-carrier.py"
 DETACHED_FORK = "scripts/fork-neutral-carrier.py"
-LAYOUT_V2 = {name: mode for name, mode in LAYOUT.items() if name != DETACHED_FORK}
+FROZEN_REVIEW = "scripts/review-frozen-neutral-cut.py"
+LAYOUT_V3 = {name: mode for name, mode in LAYOUT.items() if name != FROZEN_REVIEW}
+LAYOUT_V2 = {name: mode for name, mode in LAYOUT_V3.items() if name != DETACHED_FORK}
 LAYOUT_V1 = {name: mode for name, mode in LAYOUT_V2.items() if name != NATIVE_READBACK}
-KIT_LAYOUTS = {1: LAYOUT_V1, 2: LAYOUT_V2, 3: LAYOUT}
+KIT_LAYOUTS = {1: LAYOUT_V1, 2: LAYOUT_V2, 3: LAYOUT_V3, 4: LAYOUT}
 
 
 def kit_version(files):

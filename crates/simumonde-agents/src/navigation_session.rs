@@ -8,6 +8,7 @@ mod control_receipt;
 mod destination_command;
 mod maintenance_command;
 mod observer_command;
+mod observed_step;
 mod road_command;
 mod route_preview;
 mod timing;
@@ -32,6 +33,7 @@ pub use control_receipt::{HistoricalControlQuery, HistoricalControlReceipt};
 pub use destination_command::{DestinationReply, HistoricalDestinationReceipt};
 pub use maintenance_command::MaintenanceStatus;
 pub use observer_command::{ObserverDirection, ObserverPosition};
+pub use observed_step::ObservedNavigationStep;
 pub use road_command::{RoadCommandReply, RoadObservation};
 pub use route_preview::{
     MAX_TRAVEL_PREVIEW_INPUTS, NavigationTravelPoint, NavigationTravelPreview,

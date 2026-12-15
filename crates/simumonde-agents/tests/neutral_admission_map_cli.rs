@@ -1446,3 +1446,94 @@ fn immutable_registry_bundle_fork_matches_the_regular_clock_and_keeps_source() {
             .contains("viewpoint")
     );
 }
+
+#[test]
+fn immutable_named_limit_fork_preserves_clock_and_the_other_venue() {
+    use simumonde_agents::place_registry::ClockedRegistryBundle;
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let clock = dir.0.join("clock");
+    let registry = dir.0.join("registry");
+    let bundle = dir.0.join("bundle");
+    let target = dir.0.join("target");
+    let refused = dir.0.join("refused");
+    let nested = dir.0.join("nested");
+    let path = |p: &Path| p.to_str().unwrap().to_owned();
+    seed(&map, 25, "wait\t0\t1\t25\t25\n");
+    run(
+        "registry-create",
+        &map,
+        &[&path(&registry)],
+        concat!(
+            "SM-NEUTRAL-PLACE-REGISTRY-V1\nbounds\t100\t100\n",
+            "place\tupper-gate\taccess\t10\t10\t10\t10\tmetered\t0\t1\n",
+            "place\tviewpoint\tlandmark\t75\t25\t5\t5\tunmetered\n",
+            "place\twest-gate\taccess\t40\t10\t10\t10\tmetered\t1\t1\n",
+        )
+        .as_bytes(),
+    );
+    run("clock-seed", &map, &[&path(&clock), "1"], b"");
+    run(
+        "registry-backup",
+        &registry,
+        &[&path(&clock), "0", &path(&bundle)],
+        b"",
+    );
+    let source = fs::read(&bundle).unwrap();
+    let open = |p: &Path| ClockedRegistryBundle::open(p).unwrap();
+    let key = "named-bundle-fixed-limit";
+    for (revision, name) in [(0, "missing"), (0, "viewpoint"), (1, "upper-gate")] {
+        assert!(
+            open(&bundle)
+                .fork_named_limit(&refused, key, revision, name, 0)
+                .is_err()
+        );
+    }
+    assert!(!refused.exists());
+    let applied = run(
+        "bundle-fork-limit",
+        &bundle,
+        &[&path(&target), key, "0", "upper-gate", "0"],
+        b"",
+    );
+    assert!(applied.contains(
+        r#""outcome":"applied","published":true,"receipt_revision":1,"receipt_ticks":0"#
+    ));
+    let after = open(&target);
+    let status = after.catalogue().unwrap();
+    assert_eq!((status.revision, status.ticks), (1, 0));
+    assert_eq!(
+        status
+            .rows
+            .iter()
+            .map(|(row, limit)| (row.id.as_str(), *limit))
+            .collect::<Vec<_>>(),
+        [
+            ("upper-gate", Some(0)),
+            ("viewpoint", None),
+            ("west-gate", Some(1))
+        ]
+    );
+    assert!(
+        open(&bundle)
+            .fork_named_limit(&target, key, 0, "upper-gate", 0)
+            .is_err()
+    );
+    assert!(
+        open(&target)
+            .fork_named_limit(&refused, key, 0, "west-gate", 0)
+            .is_err()
+    );
+    let again = run(
+        "bundle-fork-limit",
+        &target,
+        &[&path(&refused), key, "0", "upper-gate", "0"],
+        b"",
+    );
+    assert!(again.contains(r#""outcome":"replayed","published":false"#));
+    assert!(!refused.exists());
+    after.restore_clock(&nested).unwrap();
+    run("clock-limit", &clock, &[key, "0", "0", "0"], b"");
+    assert_eq!(fs::read(&nested).unwrap(), fs::read(&clock).unwrap());
+    assert_eq!(fs::read(&bundle).unwrap(), source);
+}

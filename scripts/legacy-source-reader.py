@@ -2,6 +2,7 @@
 """Neutral read-only capture, pin checking and metadata for frozen historical World sources."""
 from contextlib import contextmanager
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -488,7 +489,7 @@ def observed_journal_fragment(raw):
     return count, coverage
 
 
-def historical_classification(source, browser_slot_value=False):
+def historical_classification(source, browser_slot_value=False, *, expect_input_sha256=None):
     """Classify an envelope only. Do not execute it, replay records or migrate state."""
     report = {"schema": "simumonde-legacy-source-classification-v1",
               "proof": "envelope_and_local_sidecars_only"}
@@ -504,6 +505,11 @@ def historical_classification(source, browser_slot_value=False):
         raw, identity = regular_input(source, "legacy classification input")
         if file_identity(source.lstat()) != identity:
             raise LegacySourceClassificationError("classification input changed during reading")
+        if expect_input_sha256 is not None:
+            if not digest(expect_input_sha256) or not hmac.compare_digest(
+                    hashlib.sha256(raw).hexdigest(), expect_input_sha256):
+                raise LegacySourceClassificationError("input does not match the expected SHA-256")
+            report["input_sha256_matched"] = True
         if browser_slot_value:
             report["declared_browser_slot"] = "simumonde-save-v1"
 

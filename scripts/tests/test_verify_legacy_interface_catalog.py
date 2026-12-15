@@ -159,6 +159,12 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertIn(["queued-v3", "admissionWaiting",
                        "[[string,[[number,number],[number,number,number]]]]",
                        "typed-venue-first-and-last"], observed["observed_nested_format_shapes"])
+        for name, field, shape in (
+            ("journal-sparse-array-representation", "changes", "[number,number]"),
+            ("journal-full-array-representation", "full", "[number,number,number,number]"),
+        ):
+            self.assertIn([name, field, shape, "paired-journal-not-standalone"],
+                          observed["observed_nested_format_shapes"])
         shapes = observed["observed_format_shapes"]
         self.assertIn("routeNodes:number-x12", shapes["world-v3-column-widths"])
         self.assertNotIn("commandReceipts:", shapes["world-v3-bare"])

@@ -717,3 +717,12 @@ payload or coordinate. The adapter dispositions are explicit boundaries,
 not claims of receiving the entire historical state. In particular a
 service-queue row is not a neutral admission row. More populated modes,
 nested records and full parity are still open.
+
+For the two observed journal array encodings, the nested matrix records
+two different layouts: the two-cell sparse index/value change, and the
+four-cell replacement of the sampled four-resident column. The verifier
+also reopens a byte-exact copy of the archived base and journal, confirms
+that both arrays and the pause survive, and checks that neither source nor
+copy is rewritten by the read. The four-cell width is a fixture property,
+not a universal population width. Neither array representation is an
+independent Rust receiving format.

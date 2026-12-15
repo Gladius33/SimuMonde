@@ -963,3 +963,19 @@ Pour une sortie avancée à trois composantes, la réception optionnelle
 navigation/admission. Elle contrôle l'état et le reçu natif avant
 publication, sans effectuer de tirage ni prétendre avoir rejoué la
 lignée ; le mode de vérification depuis la racine reste distinct.
+
+## Preflight selection for a pinned, bare v3 source
+
+`python3 scripts/inspect-neutral-legacy-source.py legacy.json --require-v3-candidate SHA256`
+is a read-only gate for operators deciding whether to invoke the isolated
+neutral v3 reviewer. Supply the hash from your independent capture record.
+Exit 0 means the same bounded input bytes match the pin and the classifier
+recommends the bare v3 reviewer. Exit 2 includes older formats, unsupported
+World fields, retained receipts, and interrupted saves with sidecars; the
+JSON names the next check without exporting input values. For a journaled
+source, keep the exact original companions and use the separately pinned
+journal review; do not strip them to obtain a successful bare check.
+
+This is not source authority, native restore, full World compatibility, or
+an authorization token. The reviewer must check its own source and binary
+pins again. No legacy serializer or economy engine is required to classify.

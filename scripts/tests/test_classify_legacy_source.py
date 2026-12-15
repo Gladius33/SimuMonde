@@ -1,6 +1,7 @@
 """Actual historical World versions, compaction states and browser slot writer."""
 
 import functools
+import hashlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import json
@@ -224,6 +225,18 @@ class ArchivedSourceClassification(unittest.TestCase):
             self.assertFalse(report["native_compatibility_verified"])
             self.assertFalse(report["full_world_import"])
 
+        def pinned(path, expected_code, observed=None):
+            data = path.read_bytes()
+            result = call(sys.executable, "-B", SCRIPTS / "inspect-neutral-legacy-source.py",
+                          path, "--require-v3-candidate",
+                          hashlib.sha256(data).hexdigest() if observed is None else observed)
+            self.assertEqual((result.returncode, result.stderr), (expected_code, b""))
+            report = json.loads(result.stdout)
+            self.assertEqual(report["pinned_bare_v3_candidate"], expected_code == 0)
+            self.assertFalse(report["source_authority_verified"])
+            self.assertFalse(report["native_compatibility_verified"])
+            return report
+
         for version in (1, 2, 3):
             source = self.reference / f"sample-v{version}.json"
             before = source.read_bytes()
@@ -250,7 +263,16 @@ class ArchivedSourceClassification(unittest.TestCase):
                 2: "v2-reader-motion-only",
                 3: "exact-v3-neutral-cut-review",
             }[version])
+            self.assertTrue(pinned(source, 0 if version == 3 else 2)["envelope"]["input_sha256_matched"])
             self.assertEqual(source.read_bytes(), before)
+        source = self.reference / "sample-v3.json"
+        original = source.read_bytes()
+        self.assertNotIn("input_sha256_matched", pinned(source, 2, "0" * 64)["envelope"])
+        altered = self.reference / "unknown-v3.json"
+        altered.write_text(json.dumps(json.loads(original) | {"unknownFixtureField": "do not echo"}))
+        report = pinned(altered, 2)
+        self.assertEqual(report["next_check"], "unrecognized-world-structure-refused-for-neutral-projection")
+        self.assertNotIn("do not echo", json.dumps(report))
         for phase, relation in (("intent-synced", "previous"), ("checkpoint-synced", "next")):
             source = self.reference / f"{phase}.json"
             intent = source.with_name(source.name + ".compact")
@@ -266,6 +288,8 @@ class ArchivedSourceClassification(unittest.TestCase):
             self.assertEqual(classify(journal)[1]["disposition"], "requires_base_and_verified_replay")
             triage(source, 2, "frozen-compaction-companions-need-exact-replay-evidence")
             triage(journal, 2, "journal-fragment-needs-original-base")
+            self.assertTrue(pinned(source, 2)["envelope"]["input_sha256_matched"])
+            pinned(journal, 2)
             for path, state in originals.items():
                 self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), state)
 

@@ -17,7 +17,7 @@ MAX, BINARIES, SCRIPTS, LAYOUT, canonical_archive = (
 )
 
 
-def build(target, binaries, pins):
+def build(target, binaries, pins, *, capacity_fork=False):
     require(set(binaries) == set(pins) == set(BINARIES), "missing exact executable")
     files = {}
     for role, name in BINARIES.items():
@@ -28,9 +28,13 @@ def build(target, binaries, pins):
     require(len(set(pins.values())) == 3, "the native kit needs three distinct operators")
     files.update({f"scripts/{name}": read_regular(HERE / name, LAYOUT[f"scripts/{name}"][1])
                   for name in SCRIPTS})
-    files["QUICKSTART.md"] = read_regular(
-        HERE.parent / "docs/native-neutral-successor-kit.md", LAYOUT["QUICKSTART.md"][1]
-    )
+    guide = "native-neutral-successor-kit.md"
+    if capacity_fork:
+        capacity_script = INSTALL["CAPACITY_FORK"]
+        files[capacity_script] = read_regular(HERE / Path(capacity_script).name,
+                                              LAYOUT[capacity_script][1])
+        guide = "native-neutral-capacity-kit.md"
+    files["QUICKSTART.md"] = read_regular(HERE.parent / "docs" / guide, LAYOUT["QUICKSTART.md"][1])
     return canonical_archive(files)
 
 
@@ -38,6 +42,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--capacity-fork", action="store_true",
+                        help="include the neutral East paired-capacity operator (kit v5)")
     parser.add_argument("--recipient-installer", type=Path, help="copy the independent installer beside the kit")
     for role in BINARIES:
         parser.add_argument(f"--{role}-bin", type=Path, required=True)
@@ -46,7 +52,7 @@ def main():
     binaries = {role: getattr(args, f"{role}_bin") for role in BINARIES}
     pins = {role: getattr(args, f"{role}_sha256") for role in BINARIES}
     try:
-        raw = build(args.target, binaries, pins)
+        raw = build(args.target, binaries, pins, capacity_fork=args.capacity_fork)
         installer = None if args.recipient_installer is None else read_regular(
             HERE / "install-native-neutral-successor.py", 32 * 1024)
         outputs = [(args.out, raw)]

@@ -3,7 +3,8 @@ use crate::admission::venue::map::clocked::{ClockedAdmissionMap, ClockedAdmissio
 use crate::admission::venue::map::{AdmissionMap, MAX_ADMISSION_PLACES, PlaceCatalogueEntry};
 use simumonde_core::command_checkpoint::{CommandSession, STATE_LIMIT, read_published_v2};
 use simumonde_core::{
-    command_transaction::CommandOutcome, extension_checkpoint::ClockedExtensionReceipt,
+    command_transaction::CommandOutcome,
+    extension_checkpoint::{ClockedExtensionReceipt, ClockedSectionEditReceipt},
 };
 use std::fmt::Write as _;
 use std::path::Path;
@@ -195,6 +196,46 @@ impl ClockedRegistryBundle {
         .map_err(|error| format!("{error:?}"))?;
         if matches!(&successor.outcome, CommandOutcome::Applied(_)) {
             Self::validated(self.registry, successor.bytes)?.publish(destination)?;
+        }
+        Ok(successor.outcome)
+    }
+
+    /// Publish an immutable fork with a named site's changed capacity and
+    /// the exact edit receipt. Never advances the clock. A retained replay
+    /// never creates a new file, and no existing destination is replaced.
+    pub fn fork_named_limit(
+        self,
+        destination: &Path,
+        key: &str,
+        expected_revision: u64,
+        place_id: &str,
+        limit: u32,
+    ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, String> {
+        let slot = self
+            .registry
+            .places
+            .iter()
+            .find(|row| row.id == place_id)
+            .and_then(|row| row.admission.map(|(slot, _)| slot))
+            .and_then(|slot| u32::try_from(slot).ok())
+            .ok_or("unknown or unmetered admission place")?;
+        let successor = ClockedAdmissionMap::derive_limit_snapshot(
+            &self.clock,
+            key,
+            expected_revision,
+            slot,
+            limit,
+        )
+        .map_err(|error| format!("{error:?}"))?;
+        if let CommandOutcome::Applied(receipt) = &successor.outcome {
+            let derived = Self::validated(self.registry, successor.bytes)?;
+            if derived.status.ticks != self.status.ticks
+                || receipt.clock_ticks != self.status.ticks
+                || derived.status.revision != receipt.revision
+            {
+                return Err("named admission limit moved the clock".into());
+            }
+            derived.publish(destination)?;
         }
         Ok(successor.outcome)
     }

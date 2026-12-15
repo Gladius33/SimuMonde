@@ -113,6 +113,106 @@ class NeutralEastCut(unittest.TestCase):
             self.assertFalse(other.exists())
             self.assertEqual(cut.read_bytes(), bundle)
 
+    def test_explicit_mirrored_east_capacity_fork_reopens_both_members_without_clock_drift(self):
+        arc = Path(ARCHIVE).resolve()
+        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
+            made = call(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {World} from './src/core.mjs';
+                const world = new World(4,79);
+                assert.ok(world.activateEastMarket(20));
+                world.setBuildingCapacity('market',3);
+                world.setBuildingCapacity('market-east',2);
+                process.stdout.write(JSON.stringify(world.serialize()));
+            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            source = folder / "east.json"
+            source.write_bytes(made.stdout)
+            cut = folder / "east.cut"
+            successor = folder / "east.capacity"
+            pins = ("--navigation-sha256", pin(nav), "--admission-sha256", pin(adm))
+            binaries = ("--navigation-bin", nav, "--admission-bin", adm)
+            review = (SCRIPTS / "review-neutral-world-cut.py", source, "--source-sha256", pin(source),
+                      "--known-layout", "v0.4.126-east", *pins, *binaries, "--ttl-seconds", 30)
+            report, _ = self.checked(*review)
+            self.checked(*review, "--publish", cut, "--expect-review-sha256", digest(report))
+            saved = (source.read_bytes(), cut.read_bytes())
+            program = SCRIPTS / "fork-neutral-world-capacity.py"
+            common = (program, cut, "--parent-sha256", pin(cut), "--review-sha256", digest(report),
+                      *pins, "--capacity", 0)
+            wrong = common + ("--previous-capacity", 3)
+            wrong_plan, _ = self.checked(*wrong)
+            arguments = common + ("--previous-capacity", 2)
+            plan, planned = self.checked(*arguments)
+            self.assertFalse(planned["advances_time"] or planned["world_state_migrated"])
+            self.assertEqual(planned["change"], {"venue": "market-east", "previous_capacity": 2, "capacity": 0})
+            for attempt, approved in ((wrong, digest(wrong_plan)), (arguments, "0" * 64)):
+                refused = call(sys.executable, "-B", *attempt, *binaries, "--publish", successor,
+                               "--expect-plan-sha256", approved)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertFalse(successor.exists())
+                self.assertEqual((source.read_bytes(), cut.read_bytes()), saved)
+            commit = (*arguments, *binaries, "--expect-plan-sha256", digest(plan))
+            _, published = self.checked(*commit, "--publish", successor)
+            self.assertEqual(published["receipt"], {"navigation_tick": 0, "admission_tick": 0,
+                                                    "admission_revision": 1})
+            self.assertEqual(published["successor_sha256"], pin(successor))
+            original_successor = successor.read_bytes()
+            copy = folder / "east-repeat.capacity"
+            self.checked(*commit, "--publish", copy)
+            self.assertEqual(copy.read_bytes(), original_successor)
+            bad = folder / "corrupt.capacity"
+            changed = bytearray(original_successor)
+            changed[-1] ^= 1
+            bad.write_bytes(changed)
+            nav_member, adm_member = folder / "native-navigation", folder / "native-admission"
+            failed = call(sys.executable, "-B", *commit, "--successor", bad,
+                          "--successor-sha256", pin(bad), "--receive-component", "navigation",
+                          "--publish", nav_member)
+            self.assertEqual((failed.returncode, failed.stdout), (2, b""))
+            self.assertFalse(nav_member.exists())
+            # A caller who repins the wrapper still cannot substitute a mistyped
+            # counter for a native receipt with the same Python numeric value.
+            encoding = runpy.run_path(str(program))
+            before, evidence = encoding["unpack"](original_successor, planned)
+            mistyped = folder / "mistyped.capacity"
+            mistyped.write_bytes(encoding["envelope"](planned, before, evidence | {"navigation_tick": False}))
+            refused = call(sys.executable, "-B", *commit, "--successor", mistyped,
+                           "--successor-sha256", pin(mistyped), "--receive-component", "navigation",
+                           "--publish", nav_member)
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertFalse(nav_member.exists())
+            for kind, path in (("navigation", nav_member), ("admission", adm_member)):
+                _, receipt = self.checked(*commit, "--successor", successor, "--successor-sha256", pin(successor),
+                                          "--receive-component", kind, "--publish", path)
+                self.assertEqual(receipt["member_sha256"], pin(path))
+            nav_report = call(nav, "admission-report", "east", nav_member, 0)
+            self.assertEqual((nav_report.returncode, nav_report.stderr), (0, b""))
+            self.assertIn(b"frontier\t0\t28800\t0\n", nav_report.stdout)
+            nav_limits = {row[1]: int(row[3]) for row in
+                          (line.split("\t") for line in nav_report.stdout.decode().splitlines()[2:])}
+            self.assertEqual((nav_limits["market"], nav_limits["market-east"]), (3, 0))
+            later_nav = call(nav, "advance", nav_member, "after-east-policy-nav", 100)
+            self.assertEqual((later_nav.returncode, later_nav.stderr), (0, b""))
+            self.assertTrue(later_nav.stdout.startswith(b"receipt\tapplied\t1\t1\n"))
+            self.assertIn(b"limit\tmarket\t3\n", later_nav.stdout)
+            self.assertIn(b"limit\tmarket-east\t0\n", later_nav.stdout)
+            later_admission = folder / "later-admission"
+            progressed = call(adm, "bundle-fork-advance", adm_member, later_admission,
+                              "after-east-policy-adm", 1, 1000, "running")
+            self.assertEqual((progressed.returncode, progressed.stderr), (0, b""))
+            self.assertEqual(json.loads(progressed.stdout)["receipt_ticks"], 1)
+            catalogue = call(adm, "bundle-catalogue-json", later_admission)
+            self.assertEqual((catalogue.returncode, catalogue.stderr), (0, b""))
+            limits = {row["id"]: row["capacity"] for row in json.loads(catalogue.stdout)["places"]}
+            self.assertEqual((limits["market"], limits["market-east"]), (3, 0))
+            self.assertEqual((source.read_bytes(), cut.read_bytes(), successor.read_bytes()),
+                             saved + (original_successor,))
+
     def test_joint_east_suspension_survives_a_native_successor_without_closing_centre(self):
         arc = Path(ARCHIVE).resolve()
         nav, adm, _ = [Path(p).resolve() for p in BINS]

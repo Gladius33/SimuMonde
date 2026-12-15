@@ -658,29 +658,44 @@ impl ClockedAdmissionMap {
         query: ClockedAdmissionEditQuery<'_>,
     ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedAdmissionError> {
         Ok(self.owner.edit_section(query.command()?, |bytes| {
-            let change = || -> Result<Vec<u8>, ClockedMapPhaseError> {
-                let mut state = PhaseState::decode(bytes)?;
-                match query.edit {
-                    ClockedAdmissionEdit::Limit { place, limit } => {
-                        let place =
-                            usize::try_from(place).map_err(|_| ClockedMapPhaseError::BadState)?;
-                        let change = match limit {
-                            Some(limit) => CapacityChange::Set { place, limit },
-                            None => CapacityChange::Reset { place },
-                        };
-                        state.map.change_limits(&[change])?;
-                    }
-                    ClockedAdmissionEdit::Cancel { slot } => {
-                        state.map.cancel_waits(slot, state.map.now)?;
-                    }
-                    ClockedAdmissionEdit::Attempt { slot, target } => {
-                        state.map.attempt(slot, target.position(), state.map.now)?;
-                    }
-                }
-                state.encode()
-            };
-            change().map_err(|_| ClockedExtensionError::RejectedApplicationState)
+            apply_clocked_admission_edit(bytes, query.edit)
+                .map_err(|_| ClockedExtensionError::RejectedApplicationState)
         })?)
+    }
+
+    /// Derive the exact clocked capacity mutation without opening a second
+    /// live owner. The immutable registry revalidates the resulting geometry.
+    pub(crate) fn derive_limit_snapshot(
+        bytes: &[u8],
+        key: &str,
+        expected_revision: u64,
+        place: u32,
+        limit: u32,
+    ) -> Result<
+        simumonde_core::extension_checkpoint::ClockedSectionEditDerivation,
+        ClockedAdmissionError,
+    > {
+        let edit = ClockedAdmissionEdit::Limit {
+            place,
+            limit: Some(limit),
+        };
+        let query = ClockedAdmissionEditQuery {
+            key,
+            expected_revision,
+            edit,
+        };
+        Ok(ClockedExtensionCheckpoint::derive_section_edit_checked(
+            bytes,
+            &SPEC,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            query.command()?,
+            |_, clock, view| section_matches_clock(clock, view),
+            |previous| {
+                apply_clocked_admission_edit(previous, edit)
+                    .map_err(|_| ClockedExtensionError::RejectedApplicationState)
+            },
+        )?)
     }
 
     /// Repeating the same retained key verifies and returns its original
@@ -696,6 +711,30 @@ impl ClockedAdmissionMap {
             .owner
             .submit(command(key, expected_revision, elapsed_ms, paused)?)?)
     }
+}
+
+fn apply_clocked_admission_edit(
+    bytes: &[u8],
+    edit: ClockedAdmissionEdit,
+) -> Result<Vec<u8>, ClockedMapPhaseError> {
+    let mut state = PhaseState::decode(bytes)?;
+    match edit {
+        ClockedAdmissionEdit::Limit { place, limit } => {
+            let place = usize::try_from(place).map_err(|_| ClockedMapPhaseError::BadState)?;
+            let change = match limit {
+                Some(limit) => CapacityChange::Set { place, limit },
+                None => CapacityChange::Reset { place },
+            };
+            state.map.change_limits(&[change])?;
+        }
+        ClockedAdmissionEdit::Cancel { slot } => {
+            state.map.cancel_waits(slot, state.map.now)?;
+        }
+        ClockedAdmissionEdit::Attempt { slot, target } => {
+            state.map.attempt(slot, target.position(), state.map.now)?;
+        }
+    }
+    state.encode()
 }
 
 fn command(

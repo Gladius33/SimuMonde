@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Commit one named neutral capacity in both archived East members, or neither."""
+import argparse
+from contextlib import contextmanager
+import hmac
+import json
+import math
+import os
+from pathlib import Path
+import runpy
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+RECEIVE = runpy.run_path(str(HERE / "receive-neutral-world-cut.py"))
+TOOLS = RECEIVE["TOOLS"]
+NATIVE = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+READER = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+sha, wire, require = (TOOLS[k] for k in ("sha", "wire", "require"))
+KINDS = TOOLS["MEMBERS"]
+EAST = TOOLS["EAST_LAYOUT"]
+TARGET = "market-east"
+SCHEMA = "simumonde-neutral-east-capacity-fork-v1"
+MAGIC = b"SMCUTC01"
+MAX = TOOLS["MAX_BUNDLE"]
+
+
+def read(path, limit=MAX):
+    return READER["regular_input"](path, "neutral capacity fork", limit=limit)[0]
+
+
+def member_pins(bodies):
+    return {name: {"sha256": sha(bodies[name]), "size_bytes": len(bodies[name])} for name in KINDS}
+
+
+def number(value, maximum=(1 << 53) - 1):
+    return type(value) is int and 0 <= value <= maximum
+
+
+def plan_input(args):
+    operators = {name: getattr(args, name + "_sha256") for name in KINDS}
+    require(all(READER["digest"](pin) for pin in
+                (*operators.values(), args.parent_sha256, args.review_sha256)))
+    require(number(args.previous_capacity, (1 << 32) - 1)
+            and number(args.capacity, (1 << 32) - 1)
+            and args.previous_capacity != args.capacity)
+    review, bodies = RECEIVE["decode"](read(args.parent), args.parent_sha256, args.review_sha256)
+    require(review.get("layout") == EAST and not review.get("frozen_effective_capacity")
+            and all(review[name]["native_sha256"] == operators[name] for name in KINDS))
+    return {
+        "schema": "simumonde-neutral-east-capacity-plan-v1",
+        "parent_sha256": args.parent_sha256,
+        "review_sha256": args.review_sha256,
+        "operators": operators,
+        "input_members": member_pins(bodies),
+        "layout": EAST,
+        "change": {"venue": TARGET, "previous_capacity": args.previous_capacity, "capacity": args.capacity},
+        "advances_time": False,
+        "world_state_migrated": False,
+    }, review, bodies
+
+
+@contextmanager
+def executors(args, plan):
+    with NATIVE["verified_linux_runner"](args.navigation_bin, plan["operators"]["navigation"]) as nav, \
+            NATIVE["verified_linux_runner"](args.admission_bin, plan["operators"]["admission"]) as adm, \
+            tempfile.TemporaryDirectory(prefix="simumonde-capacity-fork-") as work:
+        yield nav, adm, Path(work)
+
+
+def check_run(result):
+    require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= 1024 * 1024)
+    return result.stdout
+
+
+def navigation_report(run, path, metered):
+    lines = check_run(run("admission-report", "east", path, "0")).decode("ascii").splitlines()
+    require(len(lines) == len(metered) + 2 and lines[0] == "scope\tneutral-historical-admission-report-v1\teast")
+    prefix, tick, instant, threshold = lines[1].split("\t")
+    tick, instant = int(tick), float(instant)
+    require(prefix == "frontier" and number(tick) and math.isfinite(instant) and instant >= 0 and threshold == "0")
+    rows = {}
+    for line in lines[2:]:
+        kind, name, occupants, limit, surplus, waiting, oldest, mean, overdue = line.split("\t")
+        occupants, limit, surplus, waiting, overdue = map(int, (occupants, limit, surplus, waiting, overdue))
+        age = [float(oldest), float(mean)]
+        require(kind == "place" and name in metered and name not in rows
+                and all(number(v, (1 << 32) - 1) for v in (occupants, limit, surplus, waiting, overdue))
+                and surplus == max(0, occupants - limit) and overdue <= waiting
+                and all(math.isfinite(v) and v >= 0 for v in age))
+        rows[name] = (occupants, limit, surplus, waiting, *age, overdue)
+    require(set(rows) == set(metered))
+    return (tick, instant), rows
+
+
+def unaffected_navigation(run, path):
+    lines = check_run(run("status", path)).decode("ascii").splitlines()
+    require(len(lines) > 2 and lines[0] == "scope\tlegacy-east-navigation-cut")
+    excluded = (f"limit\t{TARGET}\t", f"wait\t{TARGET}\t")
+    return [line for line in lines if not line.startswith(excluded)]
+
+
+def catalogue(run, path, metered):
+    result = json.loads(check_run(run("bundle-catalogue-json", path)))
+    require(set(result) == {"schema", "revision", "ticks", "places"}
+            and result["schema"] == "simumonde-neutral-clocked-place-catalogue-json-v1"
+            and number(result["revision"]) and number(result["ticks"])
+            and [r["id"] for r in result["places"]] == sorted((*metered, "park")))
+    for row in result["places"]:
+        require(set(row) == {"id", "kind", "x", "y", "w", "h", "capacity"}
+                and (row["capacity"] is None if row["id"] == "park"
+                     else number(row["capacity"], (1 << 32) - 1)))
+    return result
+
+
+def same_capacity(rows, report):
+    return {name: row[1] for name, row in rows.items()} == {
+        r["id"]: r["capacity"] for r in report["places"] if r["capacity"] is not None
+    }
+
+
+def receipt(run, other, nav, adm, key, revision, cap, *, replay=False):
+    a = json.loads(check_run(run("admission-capacity", "east", nav, key, TARGET, str(cap))))
+    b = json.loads(check_run(other("bundle-fork-limit", adm[0], adm[1], key, str(revision), TARGET, str(cap))))
+    label = "replayed" if replay else "applied"
+    require(set(a) == {"scope", "outcome", "geometry", "place", "limit", "world_tick"}
+            and number(a["world_tick"])
+            and a == {"scope": "historical-navigation-capacity-v1", "outcome": label,
+                      "geometry": "east", "place": TARGET, "limit": cap, "world_tick": a["world_tick"]})
+    require(set(b) == {"scope", "outcome", "published", "receipt_revision", "receipt_ticks"}
+            and number(b["receipt_revision"]) and number(b["receipt_ticks"])
+            and b["scope"] == "neutral-registry-bundle-limit-fork-v1" and b["outcome"] == label
+            and b["published"] is (not replay) and b["receipt_revision"] == revision + 1)
+    return {"navigation_tick": a["world_tick"], "admission_tick": b["receipt_ticks"],
+            "admission_revision": b["receipt_revision"]}
+
+
+def envelope(plan, bodies, evidence):
+    header = wire({"schema": SCHEMA, "plan": plan, "members": member_pins(bodies), "receipt": evidence})
+    lengths = [len(bodies[name]) for name in KINDS]
+    require(0 < len(header) <= TOOLS["MAX_HEADER"]
+            and all(0 < size <= TOOLS["MAX_PART"] for size in lengths))
+    return MAGIC + struct.pack("<III", len(header), *lengths) + header + b"".join(bodies[name] for name in KINDS)
+
+
+def unpack(blob, plan):
+    offset = len(MAGIC) + 12
+    require(offset <= len(blob) <= MAX and blob.startswith(MAGIC))
+    header, first, second = struct.unpack_from("<III", blob, len(MAGIC))
+    require(0 < header <= TOOLS["MAX_HEADER"] and all(0 < v <= TOOLS["MAX_PART"] for v in (first, second))
+            and offset + header + first + second == len(blob))
+    record = json.loads(blob[offset:offset+header].decode("ascii"))
+    at = offset + header
+    bodies = {"navigation": blob[at:at+first], "admission": blob[at+first:]}
+    evidence = record["receipt"]
+    require(type(evidence) is dict
+            and set(evidence) == {"navigation_tick", "admission_tick", "admission_revision"}
+            and all(number(value) for value in evidence.values())
+            and evidence["admission_revision"] == 1
+            and record["plan"] == plan and blob == envelope(plan, bodies, evidence))
+    return bodies, evidence
+
+
+def replay(nav, adm, files, untouched, key, evidence, cap, meter, root):
+    absent = root / "no-replay-output"
+    require(not os.path.lexists(absent))
+    frontier, nav_rows = navigation_report(nav, files["navigation"], meter)
+    snapshot = catalogue(adm, files["admission"], meter)
+    require(nav_rows[TARGET][1] == cap and same_capacity(nav_rows, snapshot)
+            and frontier[0] == evidence["navigation_tick"]
+            and snapshot["ticks"] == evidence["admission_tick"]
+            and snapshot["revision"] == evidence["admission_revision"] == 1
+            and receipt(nav, adm, files["navigation"], (files["admission"], absent), key, 0,
+                        cap, replay=True) == evidence)
+    require(not os.path.lexists(absent)
+            and all(read(files[name], TOOLS["MAX_PART"]) == untouched[name] for name in KINDS))
+
+
+def commit(args, plan, review, bodies):
+    _, metered = TOOLS["require_cut_layout"](review)
+    wanted = plan["change"]["capacity"]
+    key = "east-cap-" + sha(wire(plan))[:32]
+    with executors(args, plan) as (nav, adm, work):
+        files = {name: work / (name + ".input") for name in KINDS}
+        for name, runner in (("navigation", nav), ("admission", adm)):
+            files[name].write_bytes(bodies[name])
+            TOOLS["initial_component_clock"](runner, files[name], name, review, work)
+            require(read(files[name], TOOLS["MAX_PART"]) == bodies[name])
+        origin, old_nav = navigation_report(nav, files["navigation"], metered)
+        protected = unaffected_navigation(nav, files["navigation"])
+        old_admission = catalogue(adm, files["admission"], metered)
+        require(old_admission["revision"] == 0 and old_admission["ticks"] == 0
+                and old_nav[TARGET][1] == plan["change"]["previous_capacity"]
+                and same_capacity(old_nav, old_admission))
+        fork = work / "admission.fork"
+        proof = receipt(nav, adm, files["navigation"], (files["admission"], fork), key, 0, wanted)
+        require(proof == {"navigation_tick": origin[0], "admission_tick": 0, "admission_revision": 1})
+        require(read(files["admission"], TOOLS["MAX_PART"]) == bodies["admission"])
+        files["admission"] = fork
+        final, changed = navigation_report(nav, files["navigation"], metered)
+        require(final == origin and unaffected_navigation(nav, files["navigation"]) == protected
+                and all(changed[name] == old_nav[name] for name in metered if name != TARGET))
+        occupants, _, _, waiting, oldest, mean, overdue = old_nav[TARGET]
+        waiting_state = (waiting, oldest, mean, overdue) if wanted else (0, 0.0, 0.0, 0)
+        require(changed[TARGET] == (occupants, wanted, max(0, occupants-wanted), *waiting_state))
+        expected_places = [row | {"capacity": wanted} if row["id"] == TARGET else row
+                           for row in old_admission["places"]]
+        require(catalogue(adm, fork, metered) == old_admission | {"revision": 1, "places": expected_places})
+        out = {name: read(files[name], TOOLS["MAX_PART"]) for name in KINDS}
+        replay(nav, adm, files, out, key, proof, wanted, metered, work)
+    data = envelope(plan, out, proof)
+    require(unpack(data, plan) == (out, proof))
+    return data, out, proof
+
+
+def receive(args, plan, review):
+    require(READER["digest"](args.successor_sha256))
+    data = read(args.successor)
+    require(hmac.compare_digest(sha(data), args.successor_sha256))
+    bodies, proof = unpack(data, plan)
+    _, metered = TOOLS["require_cut_layout"](review)
+    key = "east-cap-" + sha(wire(plan))[:32]
+    with executors(args, plan) as (nav, adm, work):
+        files = {name: work / (name + ".received") for name in KINDS}
+        for name in KINDS:
+            files[name].write_bytes(bodies[name])
+        replay(nav, adm, files, bodies, key, proof, plan["change"]["capacity"], metered, work)
+    return bodies[args.receive_component], proof
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("parent", type=Path)
+    parser.add_argument("--parent-sha256", required=True)
+    parser.add_argument("--review-sha256", required=True)
+    parser.add_argument("--previous-capacity", type=int, required=True)
+    parser.add_argument("--capacity", type=int, required=True)
+    for name in KINDS:
+        parser.add_argument(f"--{name}-sha256", required=True)
+        parser.add_argument(f"--{name}-bin", type=Path)
+    parser.add_argument("--expect-plan-sha256")
+    parser.add_argument("--publish", type=Path)
+    parser.add_argument("--successor", type=Path)
+    parser.add_argument("--successor-sha256")
+    parser.add_argument("--receive-component", choices=KINDS)
+    args = parser.parse_args()
+    try:
+        sections = (args.successor, args.successor_sha256, args.receive_component)
+        receiving = all(value is not None for value in sections)
+        require(receiving or all(value is None for value in sections))
+        binaries = tuple(getattr(args, name + "_bin") for name in KINDS)
+        plan, review, bodies = plan_input(args)
+        result = plan
+        if args.publish is None:
+            require(not receiving and args.expect_plan_sha256 is None and all(b is None for b in binaries))
+        else:
+            require(not os.path.lexists(args.publish)
+                    and all(b is not None for b in binaries)
+                    and READER["digest"](args.expect_plan_sha256)
+                    and hmac.compare_digest(args.expect_plan_sha256, sha(wire(plan))))
+            if receiving:
+                data, receipt_data = receive(args, plan, review)
+                result = {"schema": "simumonde-neutral-east-capacity-member-v1", "published": True,
+                          "member": args.receive_component, "member_sha256": sha(data),
+                          "successor_sha256": args.successor_sha256, "receipt": receipt_data}
+            else:
+                data, successor, receipt_data = commit(args, plan, review, bodies)
+                result = {"schema": SCHEMA, "published": True, "successor_sha256": sha(data),
+                          "members": member_pins(successor), "receipt": receipt_data}
+            NATIVE["publish_exact_neutral_file"](args.publish, data, staging_prefix=".simumonde-capacity-")
+    except NATIVE["PublicationUncertain"]:
+        parser.exit(3, f"capacity fork publication may already exist; expected SHA-256: {sha(data)}\n")
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, OverflowError,
+            subprocess.SubprocessError):
+        parser.exit(2, "neutral capacity fork refused\n")
+    sys.stdout.buffer.write(wire(result))
+
+
+if __name__ == "__main__":
+    main()

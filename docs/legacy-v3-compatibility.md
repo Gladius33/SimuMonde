@@ -979,3 +979,40 @@ journal review; do not strip them to obtain a successful bare check.
 This is not source authority, native restore, full World compatibility, or
 an authorization token. The reviewer must check its own source and binary
 pins again. No legacy serializer or economy engine is required to classify.
+
+### Apply one reviewed neutral East capacity in both Rust members
+
+A reviewed v0.4.126 East cut without a frozen legacy suspension
+can be forked with a single named policy change at `market-east`.
+`scripts/fork-neutral-world-capacity.py` records one exact parent, original
+review, two binary digests, prior effective capacity, and new capacity.
+The first invocation emits only the plan; it does not run either binary.
+For example, for an existing reviewed cut with East capacity 2:
+
+```sh
+parent_cut=east.cut
+args=("$parent_cut" --parent-sha256 "$cut_sha" --review-sha256 "$review_sha"
+      --navigation-sha256 "$nav_sha" --admission-sha256 "$adm_sha"
+      --previous-capacity 2 --capacity 0)
+python3 scripts/fork-neutral-world-capacity.py "${args[@]}" > east-plan.json
+plan_sha=$(sha256sum east-plan.json | cut -d' ' -f1)
+python3 scripts/fork-neutral-world-capacity.py "${args[@]}" \
+  --navigation-bin "$nav" --admission-bin "$adm" \
+  --expect-plan-sha256 "$plan_sha" --publish east-policy.cut
+```
+
+The two native transitions are staged privately, their receipts and both
+catalogues are checked, and no final file appears unless the requested
+capacity agrees in both members. Neither clock advances. Other venue
+capacities stay unchanged, and the original source is untouched. To
+receive a member, reuse the same plan, operator pins and binaries, supply
+`--successor east-policy.cut --successor-sha256 … --receive-component
+navigation|admission` and name an unused output path. Both receipts are
+rechecked against the saved members before the selected file is written.
+
+This envelope is separate from the ordinary elapsed-time successor format:
+each member can resume via its own native CLI after extraction. The
+first version accepts only an explicit neutral capacity at the East
+venue. It neither reopens a frozen historical suspension nor simulates
+market activity. This is a bounded joint policy change, not the complete
+World import or a claim that the two services share a running clock.

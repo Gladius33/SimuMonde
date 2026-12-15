@@ -416,3 +416,101 @@ fn same_clock_edit_lookup_is_read_only_even_during_writer_contention() {
     );
     assert_eq!(fs::read(&path).unwrap(), baseline);
 }
+
+#[test]
+fn derived_section_edit_matches_live_bytes_and_refuses_a_late_disagreement() {
+    let dir = Temp::new();
+    let path = dir.0.join("derived-fixed-frontier.bin");
+    let processors = processors();
+    let specs = specs();
+    let config = Config {
+        tick_ms: 100.0,
+        max_catch_up: 2,
+        max_gap_ms: 1000.0,
+        max_debt_ms: 1000.0,
+    };
+    let mut live =
+        ClockedExtensionCheckpoint::create(&path, &specs, &seed(), PHASE, &processors, config)
+            .unwrap();
+    live.submit(PRIME).unwrap();
+    let clock = live.clock_status().unwrap();
+    let baseline = fs::read(&path).unwrap();
+    let unchanged = live.get(SIGNAL).unwrap().to_vec();
+    let request = ClockedSectionEdit {
+        key: "derived-neutral-section-edit",
+        phase_id: PHASE,
+        expected_revision: 1,
+        schema: COUNTER,
+        operation: std::num::NonZeroU16::MIN,
+        argument: 39,
+    };
+    let after_slice = 39u16.to_le_bytes();
+    let update = |_: &[u8]| Ok(after_slice.to_vec());
+    let accept = |revision, snapshot: SchedulerSnapshot, view: ExtensionSnapshot<'_>| {
+        snapshot.counters == clock.counters
+            && view.get(SIGNAL) == Some(unchanged.as_slice())
+            && (revision == 1
+                || (revision == 2 && view.get(COUNTER) == Some(after_slice.as_slice())))
+    };
+    let denied = ClockedExtensionCheckpoint::derive_section_edit_checked(
+        &baseline,
+        &specs,
+        PHASE,
+        &processors,
+        request,
+        |revision, snapshot, view| revision == 1 && accept(revision, snapshot, view),
+        update,
+    );
+    assert!(matches!(
+        denied,
+        Err(ClockedExtensionError::RejectedApplicationState)
+    ));
+    assert_eq!(fs::read(&path).unwrap(), baseline);
+
+    let result = ClockedExtensionCheckpoint::derive_section_edit_checked(
+        &baseline,
+        &specs,
+        PHASE,
+        &processors,
+        request,
+        accept,
+        update,
+    )
+    .unwrap();
+    assert_eq!(fs::read(&path).unwrap(), baseline);
+    assert_eq!(result.outcome, live.edit_section(request, update).unwrap());
+    assert_eq!(result.bytes, fs::read(&path).unwrap());
+    let replay = ClockedExtensionCheckpoint::derive_section_edit_checked(
+        &result.bytes,
+        &specs,
+        PHASE,
+        &processors,
+        request,
+        accept,
+        |_| panic!("retained edit must never run again"),
+    )
+    .unwrap();
+    assert_eq!(
+        replay.outcome,
+        CommandOutcome::Replayed(ClockedSectionEditReceipt {
+            revision: 2,
+            clock_ticks: 2,
+        })
+    );
+    assert_eq!(replay.bytes, result.bytes);
+    assert!(
+        ClockedExtensionCheckpoint::derive_section_edit_checked(
+            &result.bytes,
+            &specs,
+            PHASE,
+            &processors,
+            ClockedSectionEdit {
+                argument: 40,
+                ..request
+            },
+            accept,
+            |_| panic!("conflicting edit must never run"),
+        )
+        .is_err()
+    );
+}

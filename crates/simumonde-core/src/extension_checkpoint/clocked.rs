@@ -50,6 +50,12 @@ pub struct ClockedSectionEdit<'a> {
     pub argument: u64,
 }
 
+/// A prospective fixed-clock edit with its exact retained result.
+pub struct ClockedSectionEditDerivation {
+    pub bytes: Vec<u8>,
+    pub outcome: CommandOutcome<ClockedSectionEditReceipt>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ClockedSectionEditReceipt {
     pub revision: u64,
@@ -564,6 +570,96 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         Ok(ClockedSnapshotDerivation {
             bytes: command_checkpoint::encode_v2(&record)?,
             outcome: CommandOutcome::Applied(staged.receipt),
+        })
+    }
+
+    /// Derive the same fixed-clock section edit as the live owner from a V2
+    /// checkpoint in memory. The trusted application validates both frontiers.
+    /// No filesystem operation, scheduler step, or unused section is edited.
+    pub fn derive_section_edit_checked(
+        bytes: &[u8],
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        command: ClockedSectionEdit<'_>,
+        accept: impl Fn(u64, SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+        update: impl FnOnce(&[u8]) -> Result<Vec<u8>, ClockedExtensionError<E>>,
+    ) -> Result<ClockedSectionEditDerivation, ClockedExtensionError<E>> {
+        use ClockedExtensionError as Failure;
+        let specs = manifest(specs)?;
+        let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
+        let (index, digest) = exact_edit_request(&specs, phase, command)?;
+        let mut record = command_checkpoint::decode_v2(bytes)?;
+        let decoded = decode_clocked_record(&record, &specs, phase, mask)?;
+        if !accept(
+            decoded.revision,
+            decoded.snapshot,
+            ExtensionSnapshot {
+                specs: &specs,
+                sections: &decoded.sections,
+                step: None,
+            },
+        ) {
+            return Err(Failure::RejectedApplicationState);
+        }
+        if let Some(raw) = record
+            .receipts
+            .lookup(command.key, digest)
+            .map_err(Failure::Receipt)?
+        {
+            let receipt = read_reply(raw).ok_or(Failure::InvalidReceipt)?;
+            return Ok(ClockedSectionEditDerivation {
+                bytes: bytes.to_vec(),
+                outcome: CommandOutcome::Replayed(ClockedSectionEditReceipt {
+                    revision: receipt.revision,
+                    clock_ticks: receipt.clock_ticks,
+                }),
+            });
+        }
+        if decoded.revision != command.expected_revision {
+            return Err(Failure::StaleRevision);
+        }
+        let revision = decoded
+            .revision
+            .checked_add(1)
+            .ok_or(Failure::RevisionExhausted)?;
+        let mut sections = decoded.sections;
+        sections[index] = update(&sections[index])?;
+        super::validate_payload(specs[index], command.schema.version, &sections[index])?;
+        if !accept(
+            revision,
+            decoded.snapshot,
+            ExtensionSnapshot {
+                specs: &specs,
+                sections: &sections,
+                step: None,
+            },
+        ) {
+            return Err(Failure::RejectedApplicationState);
+        }
+        let receipt = ClockedExtensionReceipt {
+            revision,
+            clock_ticks: decoded.snapshot.counters.ticks,
+            batch: decoded.snapshot.counters.last_batch,
+        };
+        record.state = pack(
+            phase,
+            mask,
+            revision,
+            decoded.clock,
+            decoded.origin_clock,
+            encode(&specs, &sections)?,
+        );
+        record
+            .receipts
+            .record_success(command.key, digest, reply_bytes(receipt))
+            .map_err(Failure::Receipt)?;
+        Ok(ClockedSectionEditDerivation {
+            bytes: command_checkpoint::encode_v2(&record)?,
+            outcome: CommandOutcome::Applied(ClockedSectionEditReceipt {
+                revision,
+                clock_ticks: receipt.clock_ticks,
+            }),
         })
     }
 

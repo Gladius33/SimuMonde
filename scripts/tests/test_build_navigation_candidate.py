@@ -63,5 +63,6 @@ class NavigationCandidate(unittest.TestCase):
             self.assertEqual(proof["revision"], revision)
             self.assertEqual(proof["packages"], ["simumonde-agents", "simumonde-core"])
             self.assertTrue(proof["local_verification"]["exact_pair_continuation"])
+            self.assertTrue(proof["local_verification"]["verified_installed_atomic_dual_venue_frontier"])
             self.assertFalse(proof["full_world_import"])
             self.assertFalse(proof["distribution_signed"])

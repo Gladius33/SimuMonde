@@ -1929,18 +1929,29 @@ class NativeNavigationHandoff(unittest.TestCase):
                                 hashlib.sha256(plan.stdout).hexdigest(),
                                 "--publish", native, layout="v0.4.126-east")
             self.assertEqual((published.returncode, published.stderr), (0, b""))
-            pairs = b"1\tclinic\n3\tmarket-east\n1\tclinic\n"
+            step_pairs = b"1\tclinic\n3\tmarket-east\n"
+            pairs = step_pairs + b"1\tclinic\n"
             def observe(tick, payload=pairs, layout="east"):
                 return subprocess.run([binary, "observe-frontier", layout, native, str(tick)],
                                       input=payload, capture_output=True, timeout=30)
+            def step(i, payload=step_pairs):
+                return subprocess.run([binary, "frontier-pair-step", "east", native,
+                                       f"shared-east-frontier-step-{i}", str(i-1), "1"],
+                                      input=payload, capture_output=True, timeout=30)
+            original_receipt = None
             for i, frame in enumerate(expected["trace"]):
                 if i == 2:
                     moved = invoke(binary, "set-destination", "east", native, "shared-east-frontier-exit-2341",
                                    "2", *map(str, expected["exit"]), "1")
                     self.assertEqual((moved.returncode, moved.stderr), (0, b""))
+                committed = None
                 if i:
-                    advanced = invoke(binary, "advance", native, f"shared-east-frontier-step-{i}", "100")
+                    advanced = step(i)
                     self.assertEqual((advanced.returncode, advanced.stderr), (0, b""))
+                    committed = json.loads(advanced.stdout)
+                    self.assertEqual(committed["outcome"], "applied")
+                    if i == 1:
+                        original_receipt = committed
                 snapshot = native.read_bytes()
                 actual = observe(frame["tick"])
                 self.assertEqual((actual.returncode, actual.stderr), (0, b""))
@@ -1948,6 +1959,9 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual((report["geometry"], report["tick"]), ("east", frame["tick"]))
                 self.assertAlmostEqual(report["time"], frame["time"], places=8)
                 self.assertEqual(len(report["rows"]), 3)
+                if committed:
+                    self.assertEqual((committed["tick"], committed["time"], committed["rows"]),
+                                     (report["tick"], report["time"], report["rows"][:2]))
                 self.assertEqual(report["rows"][0], report["rows"][2])
                 self.assertNotEqual(report["rows"][0]["place"], report["rows"][1]["place"])
                 for got, want in zip(report["rows"][:2], frame["rows"], strict=True):
@@ -1957,6 +1971,12 @@ class NativeNavigationHandoff(unittest.TestCase):
                                      {k:v for k,v in want.items() if k not in ("name","x","y")})
                 self.assertEqual(native.read_bytes(), snapshot)
             frozen = native.read_bytes()
+            replay = step(1)
+            self.assertEqual((replay.returncode, replay.stderr), (0, b""))
+            self.assertEqual(json.loads(replay.stdout), original_receipt | {"outcome": "replayed"})
+            self.assertNotEqual(json.loads(replay.stdout)["rows"], report["rows"][:2])
+            conflict = step(1, b"3\tmarket-east\n1\tclinic\n")
+            self.assertEqual((conflict.returncode, conflict.stdout), (1, b""))
             for rejected in (observe(0), observe(5, pairs + b"bad\n"), observe(5, layout="base"),
                              observe(5, b"1\tclinic\n9999\tmarket-east\n")):
                 self.assertEqual((rejected.returncode, rejected.stdout), (1, b""))

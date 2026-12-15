@@ -471,6 +471,32 @@ try {
   assert.deepEqual(await exactFiles('synthetic.json'), written);
   markNoopControl('weather', weather, 'known-label-applied|invalid-noop-200');
 
+  // A positive override and its reset are occupancy operations here.
+  // A zero limit can also close workplaces; do not infer domain equivalence.
+  const beforeCapacity = world.serialize();
+  assert(!beforeCapacity.capacityOverrides.some(([id]) => id === 'clinic'));
+  const defaultClinic = world.buildingOccupancy().find(row => row.id === 'clinic').capacity;
+  assert.notEqual(defaultClinic, 1);
+  const capacitySet = await submitControl({type:'buildingCapacity', id:'clinic', value:1});
+  assert.deepEqual(capacitySet, {ok:true, result:true, ...stationary});
+  const capacityState = world.serialize();
+  assert.deepEqual(capacityState, {...beforeCapacity,
+    capacityOverrides:[...beforeCapacity.capacityOverrides, ['clinic', 1]]});
+  assert.equal(world.buildingOccupancy().find(row => row.id === 'clinic').capacity, 1);
+  let invalidCapacity;
+  for (const control of [{id:'clinic', value:-1}, {id:'clinic'}, {id:'unknown', value:1}]) {
+    invalidCapacity = await submitControl({type:'buildingCapacity', ...control}, 400);
+    assert.equal(invalidCapacity.ok, false);
+    assert.equal(typeof invalidCapacity.error, 'string');
+    assert.deepEqual(world.serialize(), capacityState);
+  }
+  const capacityReset = await submitControl({type:'buildingCapacity', id:'clinic', value:null});
+  assert.deepEqual(capacityReset, capacitySet);
+  assert.deepEqual(world.serialize(), beforeCapacity);
+  assert.equal(world.buildingOccupancy().find(row => row.id === 'clinic').capacity, defaultClinic);
+  assert.deepEqual(await exactFiles('synthetic.json'), written);
+  markControl('buildingCapacity', capacitySet, invalidCapacity, 'positive-override|null-resets');
+
   const firstCut = await interruptedCompaction(world.constructor, 'intent-synced');
   assert.equal(hashBytes(firstCut.rawBase), firstCut.intent.previous);
   assert(firstCut.rawJournal.length > 0);

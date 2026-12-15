@@ -93,3 +93,34 @@ que sa réouverture voit le tick commis 3, exporte les mêmes octets que
 la persistance d'origine, puis rouvre exactement la projection navigation
 native. Il ne démontre ni migration du World complet, ni récupération
 des reçus historiques, ni résistance à une panne matérielle.
+
+### Reprendre deux membres Rust sans l’ancien producteur
+
+Conserver le **plan** d’export avant publication (pas son accusé marqué
+`published: true`) et son empreinte obtenue indépendamment. Après avoir
+vérifié la copie, transférer le JSON gelé et ce plan dans un répertoire
+privé. Le producteur, le journal et son verrou ne sont plus nécessaires :
+
+```sh
+python3 -B scripts/review-frozen-neutral-cut.py GELE.json \
+  --export-plan PLAN.json --expect-export-plan-sha256 SHA_PLAN \
+  --navigation-bin NAV --navigation-sha256 SHA_NAV \
+  --admission-bin ADMISSION --admission-sha256 SHA_ADMISSION --ttl-seconds 30
+```
+
+Conserver le résultat exact `REVUE.json`. Le même appel avec
+`--expect-review-sha256 SHA_REVUE --publish NOUVEAU.cut` publie sans écraser.
+Il lie les octets au plan approuvé puis les moteurs relisent leur
+projection. Le conteneur natif garde l’origine « octets nus vérifiés » ;
+l’empreinte du plan de l’export figure dans la revue et l’accusé externes,
+pas comme une preuve fabriquée de rejeu à la réception.
+
+Si l’accusé de publication manque, contrôler le fichier existant avec
+`review-frozen-neutral-cut.py --verify-existing NOUVEAU.cut --bundle-sha256 SHA_CONTENEUR --approved-review REVUE.json --expect-review-sha256 SHA_REVUE`.
+Cette vérification compare les empreintes et le contenu du conteneur sans
+écrire, retrouver le JSON gelé ou démarrer un moteur. Elle ne remplace pas
+la lecture typée : transmettre séparément `native_review_sha256` et les
+empreintes de réception à `receive-neutral-world-cut.py` pour navigation et
+admission. Il n’y a ni autorité de conservation des commandes historiques,
+ni restauration de tout le World, ni nouveau critère qualifié (M01-04 et
+M06-02 restent ouverts).

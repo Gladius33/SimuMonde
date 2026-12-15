@@ -1,0 +1,154 @@
+"""Offline materialized handoff to two typed native receivers."""
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import signal
+import sys
+import tempfile
+import unittest
+
+from scripts.tests import test_export_frozen_legacy_checkpoint as frozen
+
+SCRIPTS = frozen.SCRIPTS
+BINS = [os.environ.get("SIMUMONDE_" + name) for name in
+        ("HISTORICAL_NAVIGATION_BIN", "NEUTRAL_ADMISSION_MAP_BIN")]
+
+
+class FrozenNeutralManifest(unittest.TestCase):
+    def test_exact_frozen_plan_rejects_replaced_bytes_without_native_runtime(self):
+        tool = runpy.run_path(str(SCRIPTS / "review-frozen-neutral-cut.py"))
+        fixture = runpy.run_path(str(SCRIPTS / "tests/test_migrate_pinned_legacy_navigation.py"))["fixture"]()
+        raw = json.dumps(fixture).encode("ascii")
+        wire = tool["CUT"]["wire"]
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = Path(directory) / "frozen.json"
+            plan = Path(directory) / "plan.json"
+            snapshot.write_bytes(raw)
+            evidence = {
+                "schema": "simumonde-legacy-journal-pins-v1", "evidence": "verified_frozen_pair",
+                "records": 1, "sha256": {"base": "1" * 64, "journal": "2" * 64,
+                                         "materialized": frozen.sha(raw)}
+            }
+            record = {"schema": "simumonde-frozen-legacy-checkpoint-export-v1",
+                      "source": evidence, "bytes": len(raw), "snapshot_sha256": frozen.sha(raw),
+                      "historical_only": True, "world_state_migrated": False, "published": False}
+            plan.write_bytes(wire(record))
+            approved = frozen.sha(plan.read_bytes())
+            self.assertEqual(tool["approved_snapshot"](snapshot, plan, approved), (raw, frozen.sha(raw)))
+            snapshot.write_bytes(raw + b" ")
+            with self.assertRaises(ValueError):
+                tool["approved_snapshot"](snapshot, plan, approved)
+            snapshot.write_bytes(raw)
+            record["published"] = True
+            plan.write_bytes(wire(record))
+            for pin in (approved, frozen.sha(plan.read_bytes())):
+                with self.assertRaises(ValueError):
+                    tool["approved_snapshot"](snapshot, plan, pin)
+            self.assertEqual(snapshot.read_bytes(), raw)
+
+
+@unittest.skipUnless(frozen.ARCHIVE and frozen.NODE and all(BINS) and sys.platform.startswith("linux"),
+                     "requires the pinned historical backend and native Linux receivers")
+class FrozenNeutralCut(unittest.TestCase):
+    stop = staticmethod(frozen.FrozenCheckpointExport.stop)
+
+    def checked(self, *args, **kwargs):
+        result = frozen.call(*args, **kwargs)
+        self.assertEqual((result.returncode, result.stderr), (0, b""))
+        return result.stdout
+
+    def python(self, *args):
+        return self.checked(sys.executable, "-B", *args)
+
+    def test_detached_historical_backend_cut_reopens_both_native_receivers(self):
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")}
+        self.env = env
+        work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        ref = frozen.ARCHIVED["extract_reference"](Path(frozen.ARCHIVE).resolve(), work)
+        source = ref / "world.json"
+        journal = ref / "world.json.journal"
+        writer = frozen.FrozenCheckpointExport.writer(self, ref, source, True)
+        frozen.FrozenCheckpointExport.stop(writer)
+        self.assertEqual(writer.returncode, -signal.SIGKILL)
+        # Native receivers must see exactly the archive reader's committed cut.
+        oracle = self.checked(frozen.NODE, "--input-type=module", "-e", """
+            import assert from 'node:assert/strict';
+            import {openPersistence} from './outils/persistence.mjs';
+            const p=await openPersistence(process.argv[1]);
+            assert.equal(p.state.tickCount,3);
+            process.stdout.write(JSON.stringify(p.state));
+        """, source, cwd=ref, env=env)
+        exact, pins, plan, snapshot = [work / name for name in
+                                     ("exact.json", "pins.json", "plan.json", "detached.json")]
+        exact.write_bytes(oracle)
+        observed = self.python(SCRIPTS / "audit-legacy-capture.py", source,
+                               "--legacy-journal", journal, "--expect-materialized", exact,
+                               "--emit-audit-pins")
+        pins.write_text(json.dumps(json.loads(observed)["pins"]), encoding="ascii")
+        export = (SCRIPTS / "export-frozen-legacy-checkpoint.py", source,
+                  "--journal", journal, "--capture-pins", pins)
+        plan.write_bytes(self.python(*export))
+        plan_sha = frozen.sha(plan.read_bytes())
+        self.python(*export, "--expect-plan-sha256", plan_sha, "--destination", snapshot)
+        self.assertEqual(snapshot.read_bytes(), oracle)
+        # Remove the extracted historical program and source family, not the
+        # user's archive, before invoking the two native receivers.
+        shutil.rmtree(ref)
+        exact.unlink()
+        pins.unlink()
+        nav, adm = map(Path, BINS)
+        review = (SCRIPTS / "review-frozen-neutral-cut.py", snapshot,
+                  "--export-plan", plan, "--expect-export-plan-sha256", plan_sha,
+                  "--navigation-bin", nav, "--navigation-sha256", frozen.sha(nav.read_bytes()),
+                  "--admission-bin", adm, "--admission-sha256", frozen.sha(adm.read_bytes()),
+                  "--ttl-seconds", 30)
+        raw = self.python(*review)
+        approved = json.loads(raw)
+        self.assertEqual((approved["source_sha256"], approved["approved_export_plan_sha256"]),
+                         (frozen.sha(oracle), plan_sha))
+        self.assertFalse(approved["journal_replayed"] or approved["published"]
+                         or approved["world_state_migrated"])
+        self.assertEqual(approved["native_review"]["navigation"]["ticks"], 3)
+        self.assertEqual(approved["native_review"]["population"], 10)
+        before = snapshot.read_bytes(), snapshot.stat().st_mtime_ns
+        bundle = work / "neutral.cut"
+        published = json.loads(self.python(*review, "--publish", bundle,
+                                           "--expect-review-sha256", frozen.sha(raw)))
+        self.assertEqual((published["approved_review_sha256"], published["bundle_sha256"]),
+                         (frozen.sha(raw), frozen.sha(bundle.read_bytes())))
+        for component, binary in (("navigation", nav), ("admission", adm)):
+            recipient = work / f"{component}.checkpoint"
+            receive = (SCRIPTS / "receive-neutral-world-cut.py", bundle, "--component", component,
+                       "--bundle-sha256", published["bundle_sha256"],
+                       "--expect-review-sha256", published["native_review_sha256"],
+                       "--native-bin", binary, "--native-sha256", frozen.sha(binary.read_bytes()))
+            self.python(*receive, "--publish", recipient)
+            self.python(*receive, "--verify-existing", recipient)
+        self.assertEqual((snapshot.read_bytes(), snapshot.stat().st_mtime_ns), before)
+        wrong = frozen.call(sys.executable, "-B", *review, "--publish", work / "not-created.cut",
+                            "--expect-review-sha256", published["native_review_sha256"])
+        self.assertEqual((wrong.returncode, wrong.stdout), (2, b""))
+        self.assertFalse((work / "not-created.cut").exists())
+        snapshot.unlink()
+        plan.unlink()
+        reviewed = work / "approved-review.json"
+        reviewed.write_bytes(raw)
+        saved = bundle.read_bytes(), bundle.stat().st_mtime_ns
+        verify = (SCRIPTS / "review-frozen-neutral-cut.py", "--verify-existing", bundle,
+                  "--bundle-sha256", published["bundle_sha256"], "--approved-review", reviewed,
+                  "--expect-review-sha256", frozen.sha(raw))
+        exact = json.loads(self.python(*verify))
+        self.assertTrue(exact["existing_bundle_verified"])
+        self.assertFalse(exact["native_executed"] or exact["journal_replayed"] or exact["published"])
+        self.assertEqual(exact["approved_export_plan_sha256"], plan_sha)
+        for invalid in (verify[:-1] + ("0" * 64,), verify[:4] + ("0" * 64,) + verify[5:]):
+            result = frozen.call(sys.executable, "-B", *invalid)
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+        modified = json.loads(raw)
+        modified["native_review_sha256"] = "0" * 64
+        reviewed.write_bytes(runpy.run_path(str(SCRIPTS / "review-neutral-world-cut.py"))["wire"](modified))
+        changed = frozen.call(sys.executable, "-B", *verify[:-1], frozen.sha(reviewed.read_bytes()))
+        self.assertEqual((changed.returncode, changed.stdout), (2, b""))
+        self.assertEqual((bundle.read_bytes(), bundle.stat().st_mtime_ns), saved)

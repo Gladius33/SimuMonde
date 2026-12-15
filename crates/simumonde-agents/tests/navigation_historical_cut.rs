@@ -866,3 +866,86 @@ fn observed_step_receipts_never_execute_missing_requests_or_emit_partial_results
     }
     assert_eq!(fs::read(&path).unwrap(), after);
 }
+
+#[test]
+fn shared_frontier_reports_multiple_venues_but_refuses_a_same_tick_replacement() {
+    use simumonde_agents::navigation_session::{MAX_FRONTIER_QUERIES, NavigationFrontierQuery};
+
+    let dir = std::env::temp_dir().join(format!(
+        "sim-shared-frontier-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos(),
+    ));
+    fs::create_dir(&dir).unwrap();
+    let _scratch = Scratch(dir.clone());
+    let path = dir.join("navigation");
+    let layout = HistoricalLayout::EastMarket;
+    let world = layout.create_world(3, 73).unwrap();
+    let clinic = layout.admission_index("clinic").unwrap() as u16;
+    let east = layout.admission_index("market-east").unwrap() as u16;
+    let mut owner = NavigationSession::create_from_cut(
+        &path,
+        NavigationSetup::historical(layout, 3, 73),
+        world.navigation_checkpoint(),
+        NavigationSpeed::Normal,
+        Weather::Clear,
+    )
+    .unwrap();
+    let first = NavigationFrontierQuery {
+        resident: 1,
+        place: east,
+    };
+    let second = NavigationFrontierQuery {
+        resident: 2,
+        place: clinic,
+    };
+    let selection = [first, second, first];
+    let stale = NavigationSession::open_historical(&path, layout).unwrap();
+    let before = fs::read(&path).unwrap();
+    let initial = stale.observe_published_frontier(0, &selection).unwrap();
+    assert_eq!(initial.tick, 0);
+    assert_eq!(
+        (initial.rows[0].query, initial.rows[1].query),
+        (first, second)
+    );
+    assert_eq!(initial.rows[0], initial.rows[2]);
+    assert!(stale.observe_published_frontier(1, &selection).is_err());
+    assert!(stale.observe_published_frontier(0, &[]).is_err());
+    assert!(
+        stale
+            .observe_published_frontier(0, &[first; MAX_FRONTIER_QUERIES + 1])
+            .is_err()
+    );
+    assert!(
+        stale
+            .observe_published_frontier(
+                0,
+                &[
+                    first,
+                    NavigationFrontierQuery {
+                        resident: 9999,
+                        place: clinic
+                    }
+                ]
+            )
+            .is_err()
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+
+    owner
+        .edit_capacity("shared-frontier-replace", east, 0)
+        .unwrap();
+    assert!(stale.observe_published_frontier(0, &selection).is_err());
+    let changed = fs::read(&path).unwrap();
+    assert_ne!(before, changed);
+    let reopened = NavigationSession::open_historical(&path, layout).unwrap();
+    let current = reopened.observe_published_frontier(0, &selection).unwrap();
+    assert_eq!(current.rows[0].load.capacity, 0);
+    assert_ne!(current.rows[0].load.capacity, initial.rows[0].load.capacity);
+    assert_eq!(current.rows[1], initial.rows[1]);
+    assert_eq!(current.rows[0], current.rows[2]);
+    assert_eq!(fs::read(&path).unwrap(), changed);
+}

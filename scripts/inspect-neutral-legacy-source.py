@@ -54,6 +54,14 @@ def neutral_next_check(report):
     }
 
 
+def pinned_v3_next_check(path, source_pin):
+    code, envelope = READER["historical_classification"](path, expect_input_sha256=source_pin)
+    report = neutral_next_check(envelope)
+    eligible = code == 0 and report["next_check"] == "exact-v3-neutral-cut-review"
+    report["pinned_bare_v3_candidate"] = eligible
+    return (0 if eligible else 2), report
+
+
 def pinned_social_next_check(path, source_pin):
     """Report a bounded, pinned source-shape decision; make no compatibility claim."""
     report = {
@@ -106,11 +114,18 @@ def main():
                         help="report the next bounded check, not a migration or compatibility proof")
     parser.add_argument("--social-source-sha256",
                         help="select a candidate household review from a pinned bare v3 source")
+    parser.add_argument("--require-v3-candidate", metavar="SHA256",
+                        help="fail unless these exact bytes can enter bare v3 neutral preflight")
     args = parser.parse_args()
+    if args.require_v3_candidate is not None and (
+            args.browser_slot_value or args.neutral_next_check or args.social_source_sha256 is not None):
+        parser.error("--require-v3-candidate is a separate pinned mode")
     if args.social_source_sha256 is not None:
         if args.browser_slot_value or args.neutral_next_check:
             parser.error("--social-source-sha256 cannot be combined with envelope or browser routing")
         code, report = pinned_social_next_check(args.source, args.social_source_sha256)
+    elif args.require_v3_candidate is not None:
+        code, report = pinned_v3_next_check(args.source, args.require_v3_candidate)
     else:
         code, report = READER["historical_classification"](args.source, args.browser_slot_value)
         if args.neutral_next_check:

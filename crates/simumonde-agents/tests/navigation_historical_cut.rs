@@ -760,3 +760,109 @@ fn observed_step_commits_one_frontier_and_replays_its_original_observation() {
         assert!(NavigationSession::open_historical(&forged_file, layout).is_err());
     }
 }
+
+#[test]
+fn observed_step_receipts_never_execute_missing_requests_or_emit_partial_results() {
+    use simumonde_agents::navigation_session::{ObservedStepQuery, ObservedStepReceipt};
+    use std::{
+        io::Write,
+        process::{Command, Stdio},
+        time::SystemTime,
+    };
+
+    let dir = std::env::temp_dir().join(format!(
+        "sim-observed-receipts-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos(),
+    ));
+    fs::create_dir(&dir).unwrap();
+    let _scratch = Scratch(dir.clone());
+    let path = dir.join("navigation");
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let receipt_key = "observed-receipt-original";
+    let speed = NavigationSpeed::Normal;
+    let place = layout.admission_index("clinic").unwrap() as u16;
+    let mut owner = NavigationSession::create_from_cut(
+        &path,
+        NavigationSetup::historical(layout, 3, 73),
+        world.navigation_checkpoint(),
+        speed,
+        Weather::Clear,
+    )
+    .unwrap();
+    let opened = fs::read(&path).unwrap();
+    let query = ObservedStepQuery {
+        key: receipt_key,
+        expected_tick: 0,
+        expected_speed: speed,
+        resident: 1,
+        place,
+    };
+    assert_eq!(
+        owner
+            .check_observed_step_receipts(&[query])
+            .unwrap()
+            .receipts,
+        [ObservedStepReceipt::UnknownOrEvicted]
+    );
+    assert_eq!(fs::read(&path).unwrap(), opened);
+    owner
+        .advance_observed_step(receipt_key, 0, speed, 1, place)
+        .unwrap();
+    let stale = NavigationSession::open_historical(&path, layout).unwrap();
+    owner
+        .advance_exact_step("observed-receipt-second-step", 1, speed)
+        .unwrap();
+    assert!(stale.check_observed_step_receipts(&[query]).is_err());
+    let after = fs::read(&path).unwrap();
+
+    let invoke = |rows: &str| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-historical-navigation"))
+            .args(["observed-step-receipts", "base"])
+            .arg(&path)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(rows.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let match_row = format!("{receipt_key}\t0\t1\t1\tclinic\n");
+    let conflict = format!("{receipt_key}\t0\t1\t2\tclinic\n");
+    let unknown = format!("{receipt_key}-unknown\t2\t1\t1\tclinic\n");
+    let out = invoke(&format!("{match_row}{conflict}{unknown}{match_row}"));
+    assert!(out.status.success(), "{out:?}");
+    let out = String::from_utf8(out.stdout).unwrap();
+    assert!(
+        out.contains(r#""currentTick":2,"results":[{"status":"matched","observation":{"tick":1"#)
+    );
+    assert!(
+        out.contains(
+            r#"{"status":"conflict"},{"status":"unknown-or-evicted"},{"status":"matched""#
+        )
+    );
+    assert_eq!(out.matches(r#""status":"matched""#).count(), 2);
+    for input in [
+        format!("{match_row}{receipt_key}\t0\t1\t0\tclinic\n"),
+        format!("{match_row}\n"),
+        match_row.repeat(129),
+        match_row.trim_end_matches('\n').to_owned(),
+    ] {
+        let denied = invoke(&input);
+        assert!(
+            !denied.status.success() && denied.stdout.is_empty(),
+            "{denied:?}"
+        );
+    }
+    assert_eq!(fs::read(&path).unwrap(), after);
+}

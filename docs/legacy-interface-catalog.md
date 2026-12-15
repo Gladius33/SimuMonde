@@ -800,3 +800,22 @@ heure, position et quatre mesures du lieu identiques. Le test Rust
 contrôle aussi la restauration, un refus sans écriture et la demande
 altérée. Ce périmètre ne porte pas les décisions des agents, l'économie,
 les services, les effets de soins ni le World entier.
+
+Après une réponse perdue, préférer la lecture du reçu à une nouvelle
+soumission. Une lecture compare jusqu’à 128 demandes au même checkpoint
+publié, sans avancer le moteur ni renouveler une clé :
+
+```sh
+printf '%s\t%s\t%s\t%s\t%s\n' observed-step-example-001 0 0.75 1 clinic |
+  simumonde-historical-navigation observed-step-receipts base checkpoint.bin
+```
+
+Les lignes ASCII doivent se terminer par un saut de ligne et contenir la
+clé, le tick avant le pas, la vitesse, le résident et le lieu. Le résultat
+indique le tick actuel de la sauvegarde et, dans l’ordre des demandes,
+l’observation historique correspondante, un conflit, ou un reçu inconnu
+ou évincé. Une ligne invalide refuse toute la liste. Une observation
+retrouvée prouve le reçu retenu, pas l’état actuel du lieu. Un reçu
+inconnu ou évincé ne prouve pas qu’un pas n’a jamais eu lieu. La lecture
+ne répare pas une sauvegarde indisponible et n’est pas une garantie après
+panne physique du support.

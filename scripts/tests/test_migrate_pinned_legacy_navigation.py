@@ -1840,6 +1840,30 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual(json.loads(replay.stdout), outcome | {"outcome": "replayed"})
                 self.assertEqual((source.read_bytes(), native.read_bytes()), (original, published))
 
+                later = invoke(binary, "advance", native, "archived-later-2338", "100")
+                self.assertEqual((later.returncode, later.stderr), (0, b""))
+                current = native.read_bytes()
+                records = (
+                    f"archived-observed-2335\t{tick}\t0.75\t{row['resident']}\t{venue}\n"
+                    f"archived-observed-2335\t{tick}\t0.75\t2\t{venue}\n"
+                    f"archived-unknown-2338\t{outcome['tick']+1}\t0.75\t{row['resident']}\t{venue}\n"
+                ).encode("ascii")
+                def receipts(body):
+                    return subprocess.run([binary, "observed-step-receipts", mode, native],
+                                          input=body, capture_output=True, timeout=30)
+                recovered = receipts(records)
+                self.assertEqual((recovered.returncode, recovered.stderr), (0, b""))
+                answer = json.loads(recovered.stdout)
+                self.assertEqual(answer["currentTick"], outcome["tick"] + 1)
+                stored = {k:v for k,v in outcome.items() if k not in ("scope", "outcome", "geometry")}
+                self.assertEqual(answer["results"], [
+                    {"status":"matched", "observation":stored}, {"status":"conflict"},
+                    {"status":"unknown-or-evicted"},
+                ])
+                refused = receipts(records + b"bad\n")
+                self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+                self.assertEqual((source.read_bytes(), native.read_bytes()), (original, current))
+
     def test_renderer_trace_matches_separate_published_frames_without_partial_output(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

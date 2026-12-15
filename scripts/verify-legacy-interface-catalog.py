@@ -25,6 +25,8 @@ NESTED = CATALOG.with_name("legacy-nested-format-shapes.tsv")
 NESTED_BOUNDARIES = {
     ("closed-road-v3", "closedRoads"): "navigation-decode-known-edge",
     ("default-v3", "householdTrust"): "pair-state-projection-only",
+    ("journal-sparse-array-representation", "changes"): "paired-journal-not-standalone",
+    ("journal-full-array-representation", "full"): "paired-journal-not-standalone",
     ("queued-v3", "admissionWaiting"): "typed-venue-first-and-last",
     ("queued-v3", "capacityOverrides"): "typed-venue-capacity",
     ("queued-v3", "serviceWaiting"): "not-an-admission-queue",
@@ -318,6 +320,8 @@ try {
   assert.deepEqual(records[2].delta.arrays.wallet, {full:[77, 77, 77, 77]});
   observeShape('journal-sparse-array-representation', records[1].delta.arrays.hunger);
   observeShape('journal-full-array-representation', records[2].delta.arrays.wallet);
+  observeNested('journal-sparse-array-representation', 'changes', records[1].delta.arrays.hunger.changes);
+  observeNested('journal-full-array-representation', 'full', records[2].delta.arrays.wallet.full);
   // Exercise old neutral control contracts without promising a native HTTP
   // match. Frozen clock and private synthetic data keep observations exact.
   const submitControl = async (control, status=200) => json(await request('/api/v1/command', {

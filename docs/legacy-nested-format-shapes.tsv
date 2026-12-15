@@ -4,3 +4,5 @@ default-v3	householdTrust	[number,number]	pair-state-projection-only
 queued-v3	admissionWaiting	[[string,[[number,number],[number,number,number]]]]	typed-venue-first-and-last
 queued-v3	capacityOverrides	[[string,number]]	typed-venue-capacity
 queued-v3	serviceWaiting	[[number,number]]	not-an-admission-queue
+journal-sparse-array-representation	changes	[number,number]	paired-journal-not-standalone
+journal-full-array-representation	full	[number,number,number,number]	paired-journal-not-standalone

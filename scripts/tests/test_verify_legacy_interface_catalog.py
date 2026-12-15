@@ -139,7 +139,7 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         report = json.loads(result.stdout)
         self.assertEqual(report["status"], "catalog_matches")
-        self.assertEqual(report["nested_format_checks"], 5)
+        self.assertEqual(report["nested_format_checks"], 7)
         self.assertFalse(report["rust_behavior_verified"])
         self.assertFalse(report["v1_scope_approved"])
         self.assertEqual(report["format_decisions"], {

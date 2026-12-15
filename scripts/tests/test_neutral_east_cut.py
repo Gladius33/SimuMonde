@@ -113,6 +113,71 @@ class NeutralEastCut(unittest.TestCase):
             self.assertFalse(other.exists())
             self.assertEqual(cut.read_bytes(), bundle)
 
+    def test_explicit_base_clinic_capacity_reopens_and_continues_while_market_is_unchanged(self):
+        arc = Path(ARCHIVE).resolve()
+        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](arc, folder)
+            made = call(NODE, "--input-type=module", "-e", """
+                import {World} from './src/core.mjs';
+                const world = new World(4,79);
+                world.setBuildingCapacity('market',3);
+                world.setBuildingCapacity('clinic',2);
+                process.stdout.write(JSON.stringify(world.serialize()));
+            """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            source = folder / "base.json"
+            source.write_bytes(made.stdout)
+            cut = folder / "base.cut"
+            binaries = ("--navigation-bin", nav, "--admission-bin", adm)
+            pins = ("--navigation-sha256", pin(nav), "--admission-sha256", pin(adm))
+            review = (SCRIPTS / "review-neutral-world-cut.py", source,
+                      "--source-sha256", pin(source), *binaries, *pins, "--ttl-seconds", 30)
+            report, state = self.checked(*review)
+            self.assertNotIn("layout", state)
+            self.checked(*review, "--publish", cut, "--expect-review-sha256", digest(report))
+            saved = cut.read_bytes()
+            base = (SCRIPTS / "fork-neutral-world-capacity.py", cut, "--parent-sha256", pin(cut),
+                    "--review-sha256", digest(report), *pins, "--previous-capacity", 2, "--capacity", 1)
+            for selection in ((), ("--geometry", "east", "--venue", "clinic"),
+                              ("--geometry", "base", "--venue", "market-east")):
+                refused = call(sys.executable, "-B", *base, *selection)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            args = (*base, "--geometry", "base", "--venue", "clinic")
+            planned, plan = self.checked(*args)
+            self.assertEqual(plan["schema"], "simumonde-neutral-capacity-plan-v2")
+            self.assertEqual(plan["change"], {"venue": "clinic", "previous_capacity": 2, "capacity": 1})
+            fork = folder / "clinic.fork"
+            _, committed = self.checked(*args, *binaries, "--expect-plan-sha256", digest(planned),
+                                        "--publish", fork)
+            self.assertEqual(committed["schema"], "simumonde-neutral-capacity-fork-v2")
+            self.assertEqual(committed["receipt"], {"navigation_tick": 0, "admission_tick": 0,
+                                                    "admission_revision": 1})
+            prior = ("--successor", fork, "--successor-sha256", pin(fork))
+            for component in ("navigation", "admission"):
+                part = folder / component
+                _, received = self.checked(*args, *prior, *binaries, "--receive-component", component,
+                                           "--expect-plan-sha256", digest(planned), "--publish", part)
+                self.assertEqual(received["member_sha256"], pin(part))
+                if component == "navigation":
+                    rows = call(nav, "status", part, check=True).stdout.splitlines()
+                    self.assertIn(b"limit\tmarket\t3", rows)
+                    self.assertIn(b"limit\tclinic\t1", rows)
+                else:
+                    catalog = json.loads(call(adm, "bundle-catalogue-json", part, check=True).stdout)
+                    limits = {entry["id"]: entry["capacity"] for entry in catalog["places"]}
+                    self.assertEqual((limits["market"], limits["clinic"]), (3, 1))
+            advancement = (*args, *prior, "--advance-after-capacity")
+            preview, step = self.checked(*advancement)
+            self.assertNotIn("regional_layout", step)
+            _, advanced = self.checked(*advancement, *binaries, "--expect-plan-sha256", digest(preview),
+                                       "--publish", folder / "clinic.advanced")
+            self.assertEqual(advanced["capacity_fork_parent_sha256"], pin(fork))
+            self.assertEqual(advanced["generation"], 1)
+            self.assertEqual((source.read_bytes(), cut.read_bytes()), (made.stdout, saved))
+
     def test_explicit_mirrored_east_capacity_fork_reopens_both_members_without_clock_drift(self):
         self.exercise_mirrored_east_capacity(installed=False)
 

@@ -76,3 +76,23 @@ capacities. The result can feed the installed
 Use the normal elapsed-time mode; the two owners still have independent
 clocks. The preview does not accept a mismatched parent pin and the commit
 does not overwrite either input. It will not resume a paused navigation owner.
+
+### Explicit Base or East place
+
+A new preview can select a place by passing both `--geometry base`
+(or `east`) and `--venue clinic` (or another named, capacity-limited
+place in that approved cut). The geometry must match the pinned parent;
+a place from another geometry, the unmetered park, only one of the two selectors,
+or a frozen effective-capacity snapshot is not promoted into a fork.
+For example, the preserved archived Base test starts with market at 3
+and clinic at 2; applying `--geometry base --venue clinic
+--previous-capacity 2 --capacity 1` changes the clinic while preserving
+the market. The original preview/publish/receive workflow and exact
+approval digest still apply. The verified Base example can continue into
+the normal paired successor from the published fork; it is not a full
+historical World migration.
+
+Explicit selectors produce the v2 plan and fork schemas even on East.
+To access the original v1 East-market contract, omit **both** selectors.
+Pass the original selectors when reopening or generating a continuation;
+a v1 approval is not interchangeable with a v2 approval.

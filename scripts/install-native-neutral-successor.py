@@ -44,10 +44,13 @@ LAYOUT["QUICKSTART.md"] = (0o644, 32 * 1024)
 NATIVE_READBACK = "scripts/reopen-neutral-successor-carrier.py"
 DETACHED_FORK = "scripts/fork-neutral-carrier.py"
 FROZEN_REVIEW = "scripts/review-frozen-neutral-cut.py"
-LAYOUT_V3 = {name: mode for name, mode in LAYOUT.items() if name != FROZEN_REVIEW}
+CAPACITY_FORK = "scripts/fork-neutral-world-capacity.py"
+LAYOUT_V4 = dict(LAYOUT)
+LAYOUT[CAPACITY_FORK] = (0o644, 128 * 1024)
+LAYOUT_V3 = {name: mode for name, mode in LAYOUT_V4.items() if name != FROZEN_REVIEW}
 LAYOUT_V2 = {name: mode for name, mode in LAYOUT_V3.items() if name != DETACHED_FORK}
 LAYOUT_V1 = {name: mode for name, mode in LAYOUT_V2.items() if name != NATIVE_READBACK}
-KIT_LAYOUTS = {1: LAYOUT_V1, 2: LAYOUT_V2, 3: LAYOUT_V3, 4: LAYOUT}
+KIT_LAYOUTS = {1: LAYOUT_V1, 2: LAYOUT_V2, 3: LAYOUT_V3, 4: LAYOUT_V4, 5: LAYOUT}
 
 
 def kit_version(files):
@@ -113,7 +116,7 @@ def canonical_archive_for(files, layout):
 
 
 def canonical_archive(files):
-    return canonical_archive_for(files, LAYOUT)
+    return canonical_archive_for(files, KIT_LAYOUTS[kit_version(files)])
 
 
 def binary_pins(files):

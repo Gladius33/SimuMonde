@@ -819,3 +819,33 @@ retrouvée prouve le reçu retenu, pas l’état actuel du lieu. Un reçu
 inconnu ou évincé ne prouve pas qu’un pas n’a jamais eu lieu. La lecture
 ne répare pas une sauvegarde indisponible et n’est pas une garantie après
 panne physique du support.
+
+### One frontier for admissions in two regions
+
+Given an already published native East checkpoint and its expected tick,
+query both the Central clinic and the East venue without advancing time:
+
+```sh
+printf '1\tclinic\n3\tmarket-east\n' |
+  simumonde-historical-navigation observe-frontier east navigation.bin 5
+```
+
+The versioned JSON response includes one tick and time for the entire
+report. Each ordered row gives a resident’s coordinates and route
+cursor/length plus the selected venue’s occupancy, capacity and waiting
+count. The two selectors are independent; the row does not assert that
+the resident is inside, queued at, or travelling to the venue. Up to 128
+pairs are allowed. Unknown residents, wrong geometry, a tick mismatch,
+and an invalid final row produce no report. A held Rust session also
+refuses a published checkpoint replaced by a same-tick command. A new
+invocation at the same tick can see newer same-tick changes: the tick
+is not itself a revision identifier. The command never writes or
+promotes a checkpoint.
+
+The pinned v0.4.126 archive test imports one East save, reopens the same
+Rust owner on six successive boundaries, and compares Central and East
+position/admission observations against the original scheduler. Both
+queues form; after one Central departure, only Central admits its waiting
+resident, while the East waiting count stays at one. This demonstrates
+one neutral mobility/admission scenario (M01-04, M06-02), not the legacy
+World contract, clinic treatment, market activity, or general parity.

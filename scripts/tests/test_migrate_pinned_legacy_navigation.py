@@ -1864,6 +1864,104 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual((refused.returncode, refused.stdout), (1, b""))
                 self.assertEqual((source.read_bytes(), native.read_bytes()), (original, current))
 
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_east_frontier_keeps_both_live_queues_in_one_native_owner(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(4,73);
+                assert.ok(world.activateEastMarket(20));
+                const names=['clinic','market-east'];
+                world.setPlayer(1545, 800);
+                world.jobs.fill(0); world.employer.fill(0); world.activity.fill(0);
+                world.health.fill(100); world.energy.fill(100); world.hunger.fill(0);
+                world.lastUpdate.fill(world.time); world.nextDecision.fill(world.time+1000);
+                world.routeCount.fill(0); world.routeCursor.fill(0); world.routeNodes.fill(0);
+                const exitX=[];
+                for (const [region,name] of names.entries()){
+                  const p=world.occupancyPlaces().find(row=>row.id===name);
+                  const i=region*2;
+                  world.x.set([p.x-1,p.x+2],i); world.y.set([p.y+4,p.y+24],i);
+                  world.goalX.set([p.x+50,p.x+2],i);
+                  world.goalY.set([world.y[i],world.y[i+1]],i);
+                  world.state.set([1,0],i);
+                  world.setBuildingCapacity(name,1);
+                  exitX.push(p.x-25);
+                }
+                const source=world.serialize();
+                await writeFile('east-both.json',JSON.stringify(source),{flag:'wx'});
+                const w=World.deserialize(source);
+                const observe=()=>{
+                  const waiting=new Map(w.serialize().admissionWaiting);
+                  const loads=w.buildingOccupancy();
+                  const rows=names.map((name,region)=>{
+                    const i=region*2,row=loads.find(row=>row.id===name);
+                    return {name,resident:w.agentIds[i],x:w.x[i],y:w.y[i],
+                      routeCursor:w.routeCursor[i],routeCount:w.routeCount[i],
+                      capacity:row.capacity,occupants:row.occupants,overCapacity:row.overCapacity,
+                      waiting:waiting.get(name)?.length??0};
+                  });
+                  return {tick:w.tickCount,time:w.time,rows};
+                };
+                const trace=[observe()];
+                w.step(0.1); trace.push(observe());
+                assert.deepEqual(trace[1].rows.map(row=>row.waiting),[1,1]);
+                w.goalX[1]=exitX[0];
+                for(let i=0;i<4;i++){w.step(0.1);trace.push(observe());}
+                assert.equal(trace.at(-1).rows[0].waiting,0);
+                assert.equal(trace.at(-1).rows[1].waiting,1);
+                console.log(JSON.stringify({exit:[exitX[0],w.y[1]],trace}));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            expected = json.loads(made.stdout)
+            binary, source, native = self.binary(), ref / "east-both.json", folder / "frontier.bin"
+            original = source.read_bytes()
+            arguments = ("--native-bin", binary, "--native-sha256", pin(binary))
+            plan = project(source, *arguments, "--preflight-exact-source", layout="v0.4.126-east")
+            self.assertEqual((plan.returncode, plan.stderr), (0, b""))
+            published = project(source, *arguments, "--expect-source-plan-sha256",
+                                hashlib.sha256(plan.stdout).hexdigest(),
+                                "--publish", native, layout="v0.4.126-east")
+            self.assertEqual((published.returncode, published.stderr), (0, b""))
+            pairs = b"1\tclinic\n3\tmarket-east\n1\tclinic\n"
+            def observe(tick, payload=pairs, layout="east"):
+                return subprocess.run([binary, "observe-frontier", layout, native, str(tick)],
+                                      input=payload, capture_output=True, timeout=30)
+            for i, frame in enumerate(expected["trace"]):
+                if i == 2:
+                    moved = invoke(binary, "set-destination", "east", native, "shared-east-frontier-exit-2341",
+                                   "2", *map(str, expected["exit"]), "1")
+                    self.assertEqual((moved.returncode, moved.stderr), (0, b""))
+                if i:
+                    advanced = invoke(binary, "advance", native, f"shared-east-frontier-step-{i}", "100")
+                    self.assertEqual((advanced.returncode, advanced.stderr), (0, b""))
+                snapshot = native.read_bytes()
+                actual = observe(frame["tick"])
+                self.assertEqual((actual.returncode, actual.stderr), (0, b""))
+                report = json.loads(actual.stdout)
+                self.assertEqual((report["geometry"], report["tick"]), ("east", frame["tick"]))
+                self.assertAlmostEqual(report["time"], frame["time"], places=8)
+                self.assertEqual(len(report["rows"]), 3)
+                self.assertEqual(report["rows"][0], report["rows"][2])
+                self.assertNotEqual(report["rows"][0]["place"], report["rows"][1]["place"])
+                for got, want in zip(report["rows"][:2], frame["rows"], strict=True):
+                    self.assertAlmostEqual(got["x"], want["x"], places=4)
+                    self.assertAlmostEqual(got["y"], want["y"], places=4)
+                    self.assertEqual({k:v for k,v in got.items() if k not in ("place","x","y")},
+                                     {k:v for k,v in want.items() if k not in ("name","x","y")})
+                self.assertEqual(native.read_bytes(), snapshot)
+            frozen = native.read_bytes()
+            for rejected in (observe(0), observe(5, pairs + b"bad\n"), observe(5, layout="base"),
+                             observe(5, b"1\tclinic\n9999\tmarket-east\n")):
+                self.assertEqual((rejected.returncode, rejected.stdout), (1, b""))
+            self.assertEqual((native.read_bytes(), source.read_bytes()), (frozen, original))
+
     def test_renderer_trace_matches_separate_published_frames_without_partial_output(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

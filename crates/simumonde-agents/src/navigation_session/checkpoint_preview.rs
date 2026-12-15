@@ -164,6 +164,14 @@ pub(super) fn valid_receipts(
                 }
                 Some(reply.world_tick)
             }
+            super::frontier_step::FRONTIER_PAIR_STEP_COMMAND => {
+                let Some(tick) =
+                    super::frontier_step::verified_tick(args, response, place_count, population)
+                else {
+                    return false;
+                };
+                Some(tick)
+            }
             super::observed_step::OBSERVED_STEP_COMMAND => {
                 let Some(tick) =
                     super::observed_step::verified_tick(args, response, place_count, population)

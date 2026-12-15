@@ -1,5 +1,5 @@
 //! Single-checkpoint observation of several resident/venue pairs.
-use super::{AdvanceError, NavigationSession, NavigationSessionError, decode};
+use super::{AdvanceError, MobilityWorld, NavigationSession, NavigationSessionError, decode};
 use crate::occupancy::BuildingLoad;
 use simumonde_core::command_transaction::CommandError;
 use std::collections::BTreeMap;
@@ -57,6 +57,14 @@ impl NavigationSession {
                 NavigationSessionError::ExactStepUnavailable,
             ));
         }
+        Self::frontier_report_at(&world, queries).map_err(CommandError::Apply)
+    }
+
+    pub(super) fn frontier_report_at(
+        world: &MobilityWorld,
+        queries: &[NavigationFrontierQuery],
+    ) -> Result<NavigationFrontierReport, NavigationSessionError> {
+        let invalid = || NavigationSessionError::InvalidSetup;
         let population = world.mobility().population();
         let mut slots: BTreeMap<_, _> = queries.iter().map(|q| (q.resident, None)).collect();
         for (index, id) in population.agent_ids().iter().enumerate() {
@@ -67,8 +75,7 @@ impl NavigationSession {
         if slots.values().any(Option::is_none) {
             return Err(invalid());
         }
-        let admissions =
-            Self::admission_snapshot_at(&world, expected_tick, 0.0).map_err(CommandError::Apply)?;
+        let admissions = Self::admission_snapshot_at(world, world.tick(), 0.0)?;
         let places: BTreeMap<_, _> = admissions
             .buildings
             .into_iter()
@@ -77,7 +84,11 @@ impl NavigationSession {
         let rows = queries
             .iter()
             .map(|&query| {
-                let slot = slots[&query.resident].ok_or_else(invalid)?;
+                let slot = slots
+                    .get(&query.resident)
+                    .copied()
+                    .flatten()
+                    .ok_or_else(invalid)?;
                 let place = places.get(&usize::from(query.place)).ok_or_else(invalid)?;
                 Ok(NavigationFrontierRow {
                     query,
@@ -88,9 +99,9 @@ impl NavigationSession {
                     waiting: place.waiting.waiting,
                 })
             })
-            .collect::<Result<_, AdvanceError>>()?;
+            .collect::<Result<_, NavigationSessionError>>()?;
         Ok(NavigationFrontierReport {
-            tick: expected_tick,
+            tick: world.tick(),
             time: world.time(),
             rows,
         })

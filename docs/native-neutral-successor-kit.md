@@ -194,3 +194,11 @@ seule, avec `continue-neutral-rng-cut.py` et les empreintes exactes de
 l'enveloppe, de sa revue et des opérateurs. Faire d'abord établir le plan,
 puis fournir son empreinte et les trois exécutables pour publier un
 successeur neuf. Cela ne restaure pas l'autorité du journal historique.
+
+For the three-member continuation, exit 3 reports the **final generation**
+and the expected successor SHA-256 if linking the exact bytes succeeded
+but publication was not confirmed. No success JSON is emitted. Retain the
+destination; compare its hash before passing it as the pinned parent to
+the read-only successor inspector. A batch reports only the final
+destination, never an intermediate generation as published. A matching
+hash is an exact-byte check, not a new replay or proof of crash durability.

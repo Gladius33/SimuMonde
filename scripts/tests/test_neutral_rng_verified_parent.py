@@ -51,6 +51,7 @@ class NeutralVerifiedParent(unittest.TestCase):
                 emit(out, b"unexpected replay")
             self.assertEqual(out.read_bytes(), body)
 
+    @unittest.skipUnless(sys.platform == "linux", "directory synchronization is Linux-specific")
     def test_uncertain_neutral_publication_has_no_success_output_and_is_not_refusal(self):
         main = runpy.run_path(str(SCRIPT))["main"]
         g = main.__globals__
@@ -64,17 +65,24 @@ class NeutralVerifiedParent(unittest.TestCase):
                     "--destination",str(output),
                     "--expect-plan-sha256",g["sha"](g["wire"](plan)),
                     "--navigation-bin","nav", "--admission-bin","adm", "--scenario-bin","rng"]
-            def uncertain(*_):
-                output.write_bytes(b"complete")
-                raise g["RNG"]["PublicationUncertain"]("injected late error")
+            def late_sync(fd):
+                if stat.S_ISDIR(os.fstat(fd).st_mode) and output.exists():
+                    raise OSError("injected late error")
+                real_sync(fd)
+            real_sync = os.fsync
             with patch.object(sys, "argv", argv), patch.dict(g, {
-                    "operation":lambda *_:plan, "frontier":lambda _: (root,frontier), "apply":uncertain,
-                    "verify_root_pair":lambda *_:None,
-                }), patch.object(sys, "stdout", SimpleStdout()) as stdout, \
+                    "operation": lambda *_: plan,
+                    "frontier": lambda _: (root, frontier),
+                    "staged_successor": lambda *_: (b"complete", None, {}, {}, b"rng", 9),
+                    "verify_root_pair": lambda *_: None,
+                }), patch.object(os, "fsync", side_effect=late_sync), \
+                 patch.object(sys, "stdout", SimpleStdout()) as stdout, \
                  redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit) as exc:
                 main()
             self.assertEqual(exc.exception.code, 3)
             self.assertIn("may already exist", stderr.getvalue())
+            self.assertIn("generation 1", stderr.getvalue())
+            self.assertIn(g["sha"](output.read_bytes()), stderr.getvalue())
             self.assertEqual(stdout.buffer.getvalue(), b"")
             self.assertEqual(output.read_bytes(), b"complete")
 
@@ -208,6 +216,33 @@ class NeutralVerifiedParent(unittest.TestCase):
                       {"operators":{}},{},None,b"checkpoint")
             self.assertFalse(args.destination.exists())
         self.assertEqual(seen,[10,11])
+
+    def test_batch_uncertain_receipt_names_final_bytes_not_intermediate(self):
+        module = runpy.run_path(str(SCRIPT))
+        apply = module["apply_batch"]
+        g = apply.__globals__
+        seen = []
+        def stage(_args, _work, plan, *_):
+            gen = plan["generation"]
+            return bytes([gen]), b"pair", {}, None, b"rng", gen
+        def emit(out, payload):
+            out.write_bytes(payload)
+            seen.append(payload)
+            raise g["RNG"]["PublicationUncertain"]("late failure")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            args = type("Args", (), {"destination": folder / "final", "same_elapsed": True})()
+            first = {"generation": 10}
+            with patch.dict(g, {"staged_successor": stage, "operation": lambda *_: {"generation": 11}}), \
+                 patch.dict(g["TWO"], {"next_plan": lambda *_: {"generation": 11}}), \
+                 patch.dict(g["RNG"], {"emit": emit}), \
+                 self.assertRaises(module["SuccessorPublicationUncertain"]) as exc:
+                apply(args, folder, module["batch_plan"](first, 2), {"cut_review_sha256": "pin"},
+                      {"operators": {}}, {}, None, b"checkpoint")
+            self.assertEqual(seen, [bytes([11])])
+            self.assertEqual(exc.exception.generation, 11)
+            self.assertEqual(exc.exception.successor_sha256, module["sha"](args.destination.read_bytes()))
+
 
 
 class SimpleStdout:

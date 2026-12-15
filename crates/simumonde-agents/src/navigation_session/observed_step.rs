@@ -4,6 +4,7 @@ use super::{
     encode, field, restored_scheduler,
 };
 use crate::occupancy::BuildingLoad;
+use simumonde_core::command_receipts::ReceiptError;
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use std::time::Instant;
 
@@ -21,7 +22,97 @@ pub struct ObservedNavigationStep {
     pub waiting: u32,
 }
 
+/// Identity of one exact observed step. Its original speed is required
+/// even after a later rate change.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ObservedStepQuery<'a> {
+    pub key: &'a str,
+    pub expected_tick: u64,
+    pub expected_speed: NavigationSpeed,
+    pub resident: u32,
+    pub place: u16,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ObservedStepReceipt {
+    Matched(ObservedNavigationStep),
+    Conflict,
+    /// Absence cannot distinguish a never-applied step from an evicted one.
+    UnknownOrEvicted,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ObservedStepReceipts {
+    pub current_tick: u64,
+    pub receipts: Vec<ObservedStepReceipt>,
+}
+
+pub const MAX_OBSERVED_STEP_QUERIES: usize = 128;
+
+impl ObservedStepQuery<'_> {
+    fn digest(self, places: usize, population: u16) -> Result<[u8; 32], NavigationSessionError> {
+        if usize::from(self.place) >= places
+            || self.resident == 0
+            || self.resident > u32::from(population)
+        {
+            return Err(NavigationSessionError::InvalidSetup);
+        }
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(OBSERVED_STEP_COMMAND);
+        digest[8..16].copy_from_slice(&self.expected_tick.to_le_bytes());
+        digest[16..24].copy_from_slice(&self.expected_speed.multiplier().to_bits().to_le_bytes());
+        digest[24..28].copy_from_slice(&self.resident.to_le_bytes());
+        digest[28..30].copy_from_slice(&self.place.to_le_bytes());
+        Ok(digest)
+    }
+}
+
 impl NavigationSession {
+    /// Resolve receipt acknowledgments from one exact published checkpoint.
+    /// No missing key can create a step. An invalid row rejects the entire
+    /// request; results retain the requested order, including duplicates.
+    pub fn check_observed_step_receipts(
+        &self,
+        queries: &[ObservedStepQuery<'_>],
+    ) -> Result<ObservedStepReceipts, AdvanceError> {
+        if queries.is_empty() || queries.len() > MAX_OBSERVED_STEP_QUERIES {
+            return Err(CommandError::Apply(NavigationSessionError::InvalidSetup));
+        }
+        self.session
+            .published_v2_bytes()
+            .map_err(CommandError::Persist)?;
+        let current_tick = self.status().map_err(CommandError::Apply)?.clock.ticks;
+        let places = self.setup.places.len();
+        let population = self.setup.population;
+        let receipts = queries
+            .iter()
+            .map(|query| {
+                let digest = query
+                    .digest(places, population)
+                    .map_err(CommandError::Apply)?;
+                match self.session.lookup_receipt(query.key, digest) {
+                    Ok(Some(bytes)) => {
+                        let tick = verified_tick(&digest[8..], bytes, places, population)
+                            .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))?;
+                        if tick > current_tick {
+                            return Err(CommandError::Apply(NavigationSessionError::InvalidState));
+                        }
+                        Ok(ObservedStepReceipt::Matched(
+                            ObservedNavigationStep::decode(bytes).map_err(CommandError::Apply)?,
+                        ))
+                    }
+                    Ok(None) => Ok(ObservedStepReceipt::UnknownOrEvicted),
+                    Err(ReceiptError::ConflictingPayload) => Ok(ObservedStepReceipt::Conflict),
+                    Err(error) => Err(CommandError::Receipt(error)),
+                }
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(ObservedStepReceipts {
+            current_tick,
+            receipts,
+        })
+    }
+
     /// Apply one fixed step and publish the selected position, physical load
     /// and queue count in the same checkpoint and receipt. Exact retries
     /// return the recorded observation even when the owner has advanced.
@@ -36,15 +127,15 @@ impl NavigationSession {
     ) -> Result<CommandOutcome<ObservedNavigationStep>, AdvanceError> {
         let pages = self.setup.places.len();
         let population = self.setup.population;
-        if usize::from(place) >= pages || resident == 0 || resident > u32::from(population) {
-            return Err(CommandError::Apply(NavigationSessionError::InvalidSetup));
+        let digest = ObservedStepQuery {
+            key,
+            expected_tick,
+            expected_speed,
+            resident,
+            place,
         }
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(OBSERVED_STEP_COMMAND);
-        digest[8..16].copy_from_slice(&expected_tick.to_le_bytes());
-        digest[16..24].copy_from_slice(&expected_speed.multiplier().to_bits().to_le_bytes());
-        digest[24..28].copy_from_slice(&resident.to_le_bytes());
-        digest[28..30].copy_from_slice(&place.to_le_bytes());
+        .digest(pages, population)
+        .map_err(CommandError::Apply)?;
 
         let mut elapsed = None;
         let result = self.session.submit_cooperative(key, digest, |state| {

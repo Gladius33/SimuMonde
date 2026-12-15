@@ -10,8 +10,8 @@ use simumonde_agents::{
         CapacityPairReceipt, CapacityResetReceipt, HistoricalAdvanceReceipt,
         HistoricalControlQuery, HistoricalControlReceipt, HistoricalDestinationReceipt,
         HistoricalPauseReceipt, MAX_POPULATION, MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession,
-        NavigationSetup, NavigationSpeed, NavigationTravelPreview, WaitWithdrawal,
-        WaitWithdrawalReceipt,
+        NavigationSetup, NavigationSpeed, NavigationTravelPreview, ObservedStepQuery,
+        ObservedStepReceipt, WaitWithdrawal, WaitWithdrawalReceipt,
     },
     occupancy::{AdmissionCheckpoint, EntryBlockReason},
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
@@ -29,7 +29,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | control-receipt-list base|east FILE [typed road or observer rows on stdin] | observer-at base|east FILE KEY X Y EXPECTED_TICK | road-route base|east FILE FROM TO | road-edit base|east FILE KEY FROM TO open|closed EXPECTED_TICK | set-destination base|east FILE KEY ID X Y EXPECTED_TICK | destination-receipt-list base|east FILE [KEY<TAB>ID<TAB>X<TAB>Y<TAB>TICK per line on stdin] | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | observed-step base|east FILE KEY EXPECTED_TICK RATE RESIDENT PLACE | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | weather base|east FILE KEY clair|nuageux|pluie | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-capacity-reset base|east FILE KEY PLACE EXPECTED_TICK | admission-capacity-reset-check base|east FILE KEY PLACE EXPECTED_TICK | admission-capacity-pair base|east FILE KEY EXPECTED_TICK PLACE LIMIT PLACE LIMIT | admission-capacity-pair-check base|east FILE KEY EXPECTED_TICK PLACE LIMIT PLACE LIMIT | admission-wait-withdraw base|east FILE KEY PLACE RESIDENT FIRST_TIME TICK | admission-wait-withdraw-check base|east FILE KEY PLACE RESIDENT FIRST_TIME TICK | admission-wait-status base|east FILE PLACE RESIDENT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | control-receipt-list base|east FILE [typed road or observer rows on stdin] | observer-at base|east FILE KEY X Y EXPECTED_TICK | road-route base|east FILE FROM TO | road-edit base|east FILE KEY FROM TO open|closed EXPECTED_TICK | set-destination base|east FILE KEY ID X Y EXPECTED_TICK | destination-receipt-list base|east FILE [KEY<TAB>ID<TAB>X<TAB>Y<TAB>TICK per line on stdin] | resident-schedule base|east FILE RESIDENT_ID | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | observed-step base|east FILE KEY EXPECTED_TICK RATE RESIDENT PLACE | observed-step-receipts base|east FILE [KEY<TAB>TICK<TAB>RATE<TAB>RESIDENT<TAB>PLACE per line on stdin] | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | weather base|east FILE KEY clair|nuageux|pluie | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-capacity-reset base|east FILE KEY PLACE EXPECTED_TICK | admission-capacity-reset-check base|east FILE KEY PLACE EXPECTED_TICK | admission-capacity-pair base|east FILE KEY EXPECTED_TICK PLACE LIMIT PLACE LIMIT | admission-capacity-pair-check base|east FILE KEY EXPECTED_TICK PLACE LIMIT PLACE LIMIT | admission-wait-withdraw base|east FILE KEY PLACE RESIDENT FIRST_TIME TICK | admission-wait-withdraw-check base|east FILE KEY PLACE RESIDENT FIRST_TIME TICK | admission-wait-status base|east FILE PLACE RESIDENT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     // Retain a tenth argument solely to detect and reject excess input.
@@ -154,6 +154,36 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
                 observed.resident, observed.position[0], observed.position[1], observed.place,
                 observed.load.capacity, observed.load.occupants, observed.load.over_capacity, observed.waiting
             ).map_err(fail);
+        }
+        [operation, geometry, file] if operation == "observed-step-receipts" => {
+            let layout = known_layout(geometry.to_str())?;
+            let buffer = read_receipt_queries(input)?;
+            let queries = buffer[..buffer.len() - 1]
+                .split('\n')
+                .map(|row| parse_observed_step_query(row, layout))
+                .collect::<Result<Vec<_>, _>>()?;
+            let owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            let report = owner.check_observed_step_receipts(&queries).map_err(fail)?;
+            write!(out, r#"{{"scope":"neutral-historical-observed-step-receipts-v1","geometry":"{}","currentTick":{},"results":["#,
+                layout_label(layout), report.current_tick).map_err(fail)?;
+            for (index, row) in report.receipts.iter().enumerate() {
+                if index != 0 {
+                    write!(out, ",").map_err(fail)?;
+                }
+                match row {
+                    ObservedStepReceipt::Matched(row) => write!(out, concat!(
+                        r#"{{"status":"matched","observation":{{"tick":{},"time":{},"resident":{},"x":{},"y":{},"place":{},"#,
+                        r#""capacity":{},"occupants":{},"overCapacity":{},"waiting":{}}}}}"#
+                    ), row.tick, row.time, row.resident, row.position[0], row.position[1], row.place,
+                       row.load.capacity, row.load.occupants, row.load.over_capacity, row.waiting).map_err(fail)?,
+                    ObservedStepReceipt::Conflict =>
+                        write!(out, r#"{{"status":"conflict"}}"#).map_err(fail)?,
+                    ObservedStepReceipt::UnknownOrEvicted =>
+                        write!(out, r#"{{"status":"unknown-or-evicted"}}"#).map_err(fail)?,
+                }
+            }
+            return writeln!(out, "]}}").map_err(fail);
         }
         [operation, geometry, file, key, rate] if operation == "speed" => {
             let layout = known_layout(geometry.to_str())?;
@@ -1318,6 +1348,30 @@ fn read_receipt_queries(input: impl Read) -> Result<String, String> {
         return Err("expected a bounded newline-terminated ASCII receipt list".into());
     }
     Ok(buffer)
+}
+
+fn parse_observed_step_query(
+    row: &str,
+    layout: HistoricalLayout,
+) -> Result<ObservedStepQuery<'_>, String> {
+    let mut fields = row.split('\t');
+    let key = fields.next().ok_or("missing receipt key")?;
+    let tick = value(fields.next().ok_or("missing expected tick")?)?;
+    let rate = value(fields.next().ok_or("missing expected rate")?)?;
+    let speed =
+        NavigationSpeed::from_historical_factor(rate).ok_or("unsupported navigation speed")?;
+    let resident = value(fields.next().ok_or("missing resident ID")?)?;
+    let place = u16::try_from(place_id(fields.next(), layout)?).map_err(fail)?;
+    if fields.next().is_some() {
+        return Err("unexpected observed step field".into());
+    }
+    Ok(ObservedStepQuery {
+        key,
+        expected_tick: tick,
+        expected_speed: speed,
+        resident,
+        place,
+    })
 }
 
 fn parse_control_receipt_row(row: &str) -> Result<(&str, HistoricalControlQuery), String> {

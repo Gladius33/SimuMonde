@@ -32,7 +32,10 @@ pub use checkpoint_preview::{
 pub use control_receipt::{HistoricalControlQuery, HistoricalControlReceipt};
 pub use destination_command::{DestinationReply, HistoricalDestinationReceipt};
 pub use maintenance_command::MaintenanceStatus;
-pub use observed_step::ObservedNavigationStep;
+pub use observed_step::{
+    MAX_OBSERVED_STEP_QUERIES, ObservedNavigationStep, ObservedStepQuery, ObservedStepReceipt,
+    ObservedStepReceipts,
+};
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};
 pub use route_preview::{

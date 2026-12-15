@@ -949,3 +949,127 @@ fn shared_frontier_reports_multiple_venues_but_refuses_a_same_tick_replacement()
     assert_eq!(current.rows[0], current.rows[2]);
     assert_eq!(fs::read(&path).unwrap(), changed);
 }
+
+#[test]
+fn paired_frontier_step_commits_once_replays_both_rows_and_rejects_relabelled_receipts() {
+    use simumonde_agents::navigation_session::NavigationFrontierQuery;
+    use simumonde_core::{
+        command_checkpoint::{decode_v2, encode_v2},
+        command_transaction::CommandOutcome,
+    };
+    use std::{
+        io::Write,
+        process::{Command, Stdio},
+        time::SystemTime,
+    };
+
+    let dir = std::env::temp_dir().join(format!(
+        "sim-frontier-pair-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos(),
+    ));
+    fs::create_dir(&dir).unwrap();
+    let _scratch = Scratch(dir.clone());
+    let path = dir.join("navigation");
+    let layout = HistoricalLayout::EastMarket;
+    let world = layout.create_world(4, 73).unwrap();
+    let native = NavigationSession::create_from_cut(
+        &path,
+        NavigationSetup::historical(layout, 4, 73),
+        world.navigation_checkpoint(),
+        NavigationSpeed::Normal,
+        Weather::Clear,
+    )
+    .unwrap();
+    let clinic = layout.admission_index("clinic").unwrap() as u16;
+    let east = layout.admission_index("market-east").unwrap() as u16;
+    let pairs = [
+        NavigationFrontierQuery {
+            resident: 1,
+            place: clinic,
+        },
+        NavigationFrontierQuery {
+            resident: 3,
+            place: east,
+        },
+    ];
+    let record = "paired-frontier-0001";
+    let call = |tick: &str, rate: &str, input: &str| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-historical-navigation"))
+            .args(["frontier-pair-step", "east"])
+            .arg(&path)
+            .args([record, tick, rate])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let frozen = fs::read(&path).unwrap();
+    for (tick, rate, input) in [
+        ("1", "1", "1\tclinic\n3\tmarket-east\n"),
+        ("0", "0.75", "1\tclinic\n3\tmarket-east\n"),
+        ("0", "1", "1\tclinic\n3\tclinic\n"),
+        ("0", "1", "1\tclinic\n999\tmarket-east\n"),
+        ("0", "1", "1\tclinic\n3\tmarket-east\n3\tclinic\n"),
+    ] {
+        let result = call(tick, rate, input);
+        assert!(
+            !result.status.success() && result.stdout.is_empty(),
+            "{result:?}"
+        );
+        assert_eq!(fs::read(&path).unwrap(), frozen);
+    }
+    drop(native);
+    let valid = "1\tclinic\n3\tmarket-east\n";
+    let applied = call("0", "1", valid);
+    assert!(applied.status.success(), "{applied:?}");
+    let applied = String::from_utf8(applied.stdout).unwrap();
+    assert!(applied.contains(r#""outcome":"applied","geometry":"east","tick":1"#));
+    let mut restarted = NavigationSession::open_historical(&path, layout).unwrap();
+    let initial = restarted.observe_published_frontier(1, &pairs).unwrap();
+    assert_eq!(
+        restarted
+            .advance_frontier_pair(record, 0, NavigationSpeed::Normal, pairs)
+            .unwrap(),
+        CommandOutcome::Replayed(initial),
+    );
+    restarted
+        .edit_capacity("paired-frontier-capacity", clinic, 0)
+        .unwrap();
+    restarted
+        .advance_exact_step("paired-frontier-next", 1, NavigationSpeed::Normal)
+        .unwrap();
+    drop(restarted);
+    let later = fs::read(&path).unwrap();
+
+    let replayed = call("0", "1", valid);
+    assert!(replayed.status.success(), "{replayed:?}");
+    assert_eq!(
+        String::from_utf8(replayed.stdout).unwrap(),
+        applied.replace("applied", "replayed")
+    );
+    let swapped = call("0", "1", "3\tmarket-east\n1\tclinic\n");
+    assert!(!swapped.status.success() && swapped.stdout.is_empty());
+    assert_eq!(fs::read(&path).unwrap(), later);
+
+    let corrupted_path = dir.join("relabelled");
+    let mut forged = decode_v2(&later).unwrap();
+    let mut receipts = forged.receipts.snapshot();
+    // Alter the second record's resident without changing the enclosing tick.
+    // Response: 16-byte shared header followed by two 29-byte rows.
+    receipts[0].response[45..47].copy_from_slice(&2_u16.to_le_bytes());
+    forged.receipts.restore(receipts).unwrap();
+    fs::write(&corrupted_path, encode_v2(&forged).unwrap()).unwrap();
+    assert!(NavigationSession::open_historical(&corrupted_path, layout).is_err());
+}

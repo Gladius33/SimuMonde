@@ -301,3 +301,29 @@ An existing destination is never replaced. Paths with spaces are supported.
 This is a local candidate, not an authenticated distribution, a full World
 import, or validation of any other operating system. The checksum is not a
 signature. It does not include historical reference saves or domain modules.
+
+### Advance once and retain both venue observations
+
+For a reviewed East checkpoint at tick 0 and speed 1, use exactly two
+rows with distinct venues, in the order you want in the retained report:
+
+```sh
+printf '1\tclinic\n3\tmarket-east\n' |
+  ./bin/simumonde-historical-navigation frontier-pair-step east navigation.bin paired-run-first-0001 0 1
+```
+
+This changes the checkpoint: it advances exactly one scheduled tick
+and atomically stores both observations with the command receipt. If
+the acknowledgment is lost, repeat the same key, original tick,
+speed, and ordered rows. When the receipt is retained, the command
+returns the original report with `outcome: replayed` without advancing,
+even after later changes. A different payload under that key is refused.
+An evicted receipt is not a guarantee of replay; the original tick is
+still required, so it cannot silently execute again after the clock
+has advanced. Do not edit or reset a checkpoint to force a retry.
+
+Use `observe-frontier` instead to read the current state without
+committing anything. Both commands describe neutral movement and
+admission only; the historic venue name does not imply a market
+simulation or a health service, and an observation does not assert
+that the selected resident attends that venue.

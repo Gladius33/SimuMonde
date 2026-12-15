@@ -283,6 +283,31 @@ def verify(native_bin, native_sha256, target, root):
             and east_status == process([binary, "status", east_native])
             and east_source.read_bytes() == east_payload,
             "extracted kit did not reopen the independently declared east geometry")
+    east_original = east_native.read_bytes()
+    paired_frontier = work / "east-frontier.bin"
+    process([binary, "backup", east_native, paired_frontier])
+    selection = b"1\tclinic\n2\tmarket-east\n"
+    command = [binary, "frontier-pair-step", "east", paired_frontier, "kit-east-frontier-first", "3", "2"]
+    first_frontier = json.loads(process(command, data=selection))
+    require(first_frontier["outcome"] == "applied" and first_frontier["tick"] == 4
+            and len(first_frontier["rows"]) == 2
+            and [row["resident"] for row in first_frontier["rows"]] == [1, 2]
+            and first_frontier["rows"][0]["place"] != first_frontier["rows"][1]["place"]
+            and first_frontier["rows"][1]["capacity"] == 1,
+            "installed paired step did not publish both ordered venues under one tick")
+    process([binary, "admission-capacity", "east", paired_frontier,
+             "kit-east-frontier-close", "market-east", "0"])
+    current = paired_frontier.read_bytes()
+    observed = json.loads(process([binary, "observe-frontier", "east", paired_frontier, "4"],
+                                  data=selection))
+    require(observed["rows"][1]["capacity"] == 0
+            and json.loads(process(command, data=selection))
+                == (first_frontier | {"outcome": "replayed"}),
+            "installed paired receipt was recomputed from a later checkpoint")
+    process(command, data=b"2\tmarket-east\n1\tclinic\n", success=False)
+    require(paired_frontier.read_bytes() == current and east_native.read_bytes() == east_original
+            and east_source.read_bytes() == east_payload,
+            "installed paired receipt retry changed the test checkpoint or its input")
     stage = work / ".simumonde-stage-42-0"
     stage.write_bytes(east_native.read_bytes())
     recovery = json.loads(process([binary, "recovery-verify", "base", native, stage]))
@@ -379,7 +404,8 @@ def verify(native_bin, native_sha256, target, root):
                     "verified_pinned_read_only_install": True,
                     "verified_installed_wait_withdrawal": True,
                     "verified_installed_v2_road_admission": True,
-                    "verified_installed_v2_exact_approval": True}
+                    "verified_installed_v2_exact_approval": True,
+                    "verified_installed_atomic_dual_venue_frontier": True}
 
 
 def main():

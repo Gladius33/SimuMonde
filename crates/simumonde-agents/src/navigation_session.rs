@@ -7,6 +7,7 @@ mod checkpoint_preview;
 mod control_receipt;
 mod destination_command;
 mod frontier_report;
+mod frontier_step;
 mod maintenance_command;
 mod observed_step;
 mod observer_command;

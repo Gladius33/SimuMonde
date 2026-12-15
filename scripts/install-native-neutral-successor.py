@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Inspect or install an exact canonical neutral recipient kit without running it."""
 import argparse
+import ctypes
+import errno
 import hashlib
 import io
 import os
@@ -12,6 +14,7 @@ import stat
 import shutil
 import sys
 import tarfile
+import tempfile
 
 MAX = 66 * 1024**2
 BINARIES = {
@@ -162,21 +165,71 @@ def inspect(archive, expected, target):
                    "target": target, "operators": pins, "members": len(files)}
 
 
-def install(files, destination):
-    # Exclusive publication root. A pre-existing path must not be touched;
-    # all names and bytes were already validated before any file is created.
-    destination.mkdir(mode=0o700, exist_ok=False)
+class InstallationUncertain(OSError):
+    """The complete root is visible but its directory sync did not succeed."""
+
+
+def publish_noreplace(parent, source, destination):
+    # The supported receiver is Linux. An unavailable kernel/filesystem
+    # primitive is a refusal, never a fallback to a clobbering rename.
+    libc = ctypes.CDLL(None, use_errno=True)
     try:
+        rename = libc.renameat2
+    except AttributeError as exc:
+        raise OSError(errno.ENOTSUP, "exclusive directory rename unavailable") from exc
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    if rename(parent, os.fsencode(source), parent, os.fsencode(destination), 1) != 0:
+        code = ctypes.get_errno()
+        raise OSError(code, os.strerror(code))
+
+
+def sync_directory(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def install(files, destination):
+    # All archive bytes were verified before staging. Work relative to the
+    # opened parent so a replacement of its pathname cannot redirect publication.
+    require(destination.name not in ("", ".", ".."), "invalid destination")
+    parent = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    stage = None
+    try:
+        root = Path(f"/proc/self/fd/{parent}")
+        try:
+            os.stat(destination.name, dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise FileExistsError(errno.EEXIST, "installation destination already exists")
+        stage = Path(tempfile.mkdtemp(prefix=".simumonde-stage-", dir=root))
         for directory in ("bin", "scripts"):
-            (destination / directory).mkdir(mode=0o700)
+            (stage / directory).mkdir(mode=0o700)
         for relative, data in files.items():
-            path = destination / relative
-            with path.open("xb") as file:
+            with (stage / relative).open("xb") as file:
                 file.write(data)
-            path.chmod(LAYOUT[relative][0])
-    except BaseException:
-        shutil.rmtree(destination)
-        raise
+                os.fchmod(file.fileno(), LAYOUT[relative][0])
+                file.flush()
+                os.fsync(file.fileno())
+        for directory in ("bin", "scripts"):
+            sync_directory(stage / directory)
+        sync_directory(stage)
+        publish_noreplace(parent, stage.name, destination.name)
+        stage = None
+        try:
+            os.fsync(parent)
+        except OSError as exc:
+            raise InstallationUncertain("published install directory was not synced") from exc
+    finally:
+        try:
+            if stage is not None:
+                shutil.rmtree(stage)
+        finally:
+            os.close(parent)
 
 
 def main():
@@ -191,6 +244,8 @@ def main():
         if args.destination is not None:
             install(files, args.destination)
         receipt["installed"] = args.destination is not None
+    except InstallationUncertain:
+        parser.exit(3, f"neutral successor kit publication uncertain (archive {args.sha256})\n")
     except (OSError, ValueError, tarfile.TarError):
         parser.exit(2, "neutral successor kit refused\n")
     print(json.dumps(receipt, sort_keys=True))

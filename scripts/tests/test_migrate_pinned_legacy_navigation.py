@@ -1631,6 +1631,62 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
             self.assertEqual(native.read_bytes(), original)
 
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_v3_descriptive_weather_native_retry_does_not_restore_old_value(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = support["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import {World} from './src/core.mjs';
+                import {writeFile} from 'node:fs/promises';
+                const world = new World(4,73);
+                world.step();
+                world.setPlayer(124.5, 556.25);
+                world.setWeather('pluie');
+                world.paused = true;
+                await writeFile('weather-v3.json', JSON.stringify(world.serialize()));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            source, native = ref / "weather-v3.json", folder / "native.bin"
+            source_bytes = source.read_bytes()
+            result = self.published(source, native)
+            self.assertEqual((result.returncode, result.stderr), (0, b""))
+            binary = self.binary()
+
+            def status():
+                report = invoke(binary, "status", native)
+                self.assertEqual((report.returncode, report.stderr), (0, b""))
+                return [line.split(b"\t") for line in report.stdout.splitlines()]
+
+            def change(key, label):
+                return invoke(binary, "weather", "base", native, key, label)
+
+            initial = status()
+            self.assertEqual(initial[1][7:], [b"1", b"pluie", b"124.5", b"556.25"])
+            for key, label in (("saved-weather-001", "nuageux"), ("saved-weather-002", "clair")):
+                written = change(key, label)
+                self.assertEqual((written.returncode, written.stderr), (0, b""))
+                reply = json.loads(written.stdout)
+                self.assertEqual((reply["outcome"], reply["recorded_weather"], reply["current_weather"]),
+                                 ("applied", label, label))
+            exact = native.read_bytes()
+            time = native.stat().st_mtime_ns
+            retry = change("saved-weather-001", "nuageux")
+            self.assertEqual((retry.returncode, retry.stderr), (0, b""))
+            reply = json.loads(retry.stdout)
+            self.assertEqual((reply["outcome"], reply["recorded_weather"], reply["current_weather"]),
+                             ("replayed", "nuageux", "clair"))
+            for key, label in (("saved-weather-001", "pluie"), ("invalid-weather-001", "neige")):
+                refusal = change(key, label)
+                self.assertEqual((refusal.returncode, refusal.stdout), (1, b""))
+            initial[1][8] = b"clair"
+            self.assertEqual(status(), initial)
+            self.assertEqual((native.read_bytes(), native.stat().st_mtime_ns), (exact, time))
+            self.assertEqual(source.read_bytes(), source_bytes)
+
     def test_renderer_trace_matches_separate_published_frames_without_partial_output(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

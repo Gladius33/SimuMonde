@@ -10,6 +10,7 @@ import tarfile
 
 HERE = Path(__file__).resolve().parent
 INSTALL = runpy.run_path(str(HERE / "install-native-neutral-successor.py"))
+PUBLICATION = runpy.run_path(str(HERE / "pinned-native-publication.py"))
 require, digest, read_regular, check_native = (
     INSTALL[key] for key in ("require", "digest", "read_regular", "check_native")
 )
@@ -57,6 +58,30 @@ def checked_output_plan(outputs):
     return destinations
 
 
+class PackagePublicationUncertain(OSError):
+    """One or more final names exist or may exist; no cleanup or blind retry."""
+
+    def __init__(self, confirmed):
+        super().__init__("package publication not fully confirmed")
+        self.confirmed = confirmed
+
+
+def publish_outputs(outputs, *, publish=PUBLICATION["publish_exact_neutral_file"]):
+    """Never expose partial bytes at a final name or delete a linked name."""
+    destinations = checked_output_plan(outputs)
+    confirmed = 0
+    for path, body in destinations:
+        try:
+            publish(path, body, staging_prefix=".simumonde-kit-")
+        except PUBLICATION["PublicationUncertain"] as error:
+            raise PackagePublicationUncertain(confirmed) from error
+        except (OSError, ValueError) as error:
+            if confirmed:
+                raise PackagePublicationUncertain(confirmed) from error
+            raise
+        confirmed += 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
@@ -77,18 +102,12 @@ def main():
         outputs = [(args.out, raw)]
         if installer is not None:
             outputs.append((args.recipient_installer, installer))
-        outputs = checked_output_plan(outputs)
-        created = []
-        try:
-            for path, body in outputs:
-                with path.open("xb") as file:
-                    created.append(path)
-                    file.write(body)
-                    file.flush()
-        except BaseException:
-            for path in reversed(created):
-                path.unlink(missing_ok=True)
-            raise
+        publish_outputs(outputs)
+    except PackagePublicationUncertain as error:
+        installer_pin = "not-requested" if installer is None else digest(installer)
+        parser.exit(3, f"neutral successor packaging not fully confirmed; "
+                       f"confirmed={error.confirmed} archive-sha256={digest(raw)} "
+                       f"installer-sha256={installer_pin}\n")
     except (OSError, ValueError, tarfile.TarError):
         parser.exit(2, "neutral successor packaging refused\n")
     print(json.dumps({"sha256": digest(raw), "operators": pins, "contains_reference_data": False,

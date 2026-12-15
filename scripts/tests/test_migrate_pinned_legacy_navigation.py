@@ -339,9 +339,9 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 summary = json.loads(inspect.stdout)
                 self.assertFalse(summary["installed"] or path.exists())
                 self.assertEqual(summary["operators"], pins)
-                self.assertEqual(summary["schema"], "simumonde-neutral-successor-kit-v3")
+                self.assertEqual(summary["schema"], "simumonde-neutral-successor-kit-v4")
                 all_files = installer["validate_archive"](raw)
-                for version in (1, 2):
+                for version in (1, 2, 3):
                     layout = installer[f"LAYOUT_V{version}"]
                     old_files = {name: all_files[name] for name in layout}
                     older = d / f"old-layout-{version}.tar"
@@ -351,14 +351,16 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(json.loads(result.stdout)["schema"],
                                      f"simumonde-neutral-successor-kit-v{version}")
-                orphan_tool = d / "fork-tool-without-dependency.tar"
-                missing = {name: mode for name, mode in installer["LAYOUT"].items()
-                           if name != installer["NATIVE_READBACK"]}
-                orphan_tool.write_bytes(installer["canonical_archive_for"](
-                    {name: all_files[name] for name in missing}, missing))
-                rejected = standalone(sys.executable, "-I", setup, orphan_tool,
-                                      "--target", target, "--sha256", pin(orphan_tool))
-                self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+                for dependency in (installer["NATIVE_READBACK"],
+                                   "scripts/receive-neutral-world-cut.py"):
+                    orphan_tool = d / ("missing-" + Path(dependency).stem + ".tar")
+                    missing = {name: mode for name, mode in installer["LAYOUT"].items()
+                               if name != dependency}
+                    orphan_tool.write_bytes(installer["canonical_archive_for"](
+                        {name: all_files[name] for name in missing}, missing))
+                    rejected = standalone(sys.executable, "-I", setup, orphan_tool,
+                                          "--target", target, "--sha256", pin(orphan_tool))
+                    self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
                 self.assertEqual(standalone(*install, "--sha256", "0" * 64, "--destination", path).returncode, 2)
                 self.assertFalse(path.exists())
                 malformed = d / "wrong-but-pinned.tar"

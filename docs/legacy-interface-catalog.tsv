@@ -4,7 +4,7 @@ command	activateEastMarket	unsupported	Do not accept this historical HTTP comman
 command	advanceLiquidation	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
 command	assignMarketWorker	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
 command	beginLiquidation	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
-command	buildingCapacity	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	buildingCapacity	different	Use typed native admission edit/reset for occupancy only; do not accept the historical HTTP command or infer workplace closure equivalence.
 command	delivery	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
 command	dissolveFirm	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
 command	distributeLiquidationSurplus	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.

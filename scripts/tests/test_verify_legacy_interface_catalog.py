@@ -133,6 +133,18 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         })
 
     @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
+    def test_capacity_reset_requires_explicit_null_in_evidence(self):
+        archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+        original = CONTRACTS.read_text(encoding="utf-8")
+        self.assertEqual(original.count("positive-override|null-resets"), 1)
+        with tempfile.TemporaryDirectory() as directory:
+            altered = Path(directory, "altered.tsv")
+            altered.write_text(original.replace("null-resets", "omission-resets"), encoding="utf-8")
+            result = audit(archive, "--contracts", altered)
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertEqual(json.loads(result.stderr), {"contract_drift": [["command", "buildingCapacity"]]})
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
     def test_silent_legacy_noops_must_not_be_documented_as_applied(self):
         archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
         lines = CONTRACTS.read_text(encoding="utf-8").splitlines()
@@ -173,7 +185,7 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
             "http": 17, "journal_delta_field": 2, "journal_entry_field": 4,
             "world_v3_column": 25, "world_v3_field": 61,
         })
-        self.assertEqual(report["contracts"], {"http": 17, "commands": 22, "live_commands": 5})
+        self.assertEqual(report["contracts"], {"http": 17, "commands": 22, "live_commands": 6})
         self.assertEqual(result.stderr, "")
         live = audit(archive, "--observe-format-shapes")
         self.assertEqual(live.returncode, 0, live.stderr)

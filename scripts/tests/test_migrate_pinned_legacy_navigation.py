@@ -1707,6 +1707,75 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((native.read_bytes(), native.stat().st_mtime_ns), (exact, time))
             self.assertEqual(source.read_bytes(), source_bytes)
 
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_capacity_reset_matches_native_admission_only(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {createSimulationBackend} from './outils/backend.mjs';
+                const server = await createSimulationBackend({count:4, seed:73, startClock:false});
+                try {
+                  const origin = new URL(server.url);
+                  assert.equal(origin.hostname, '127.0.0.1');
+                  const out = [];
+                  for (const value of [1, null]) {
+                    const reply = await fetch(new URL('/api/v1/command', origin), {
+                      method:'POST', redirect:'error', signal:AbortSignal.timeout(3000),
+                      headers:{authorization:'Bearer '+server.token, 'content-type':'application/json'},
+                      body:JSON.stringify({type:'buildingCapacity', id:'clinic', value}),
+                    });
+                    assert.equal(reply.status, 200);
+                    assert.equal((await reply.json()).result, true);
+                    const world = server.world();
+                    const save = world.serialize();
+                    await writeFile(value === null ? 'default.json' : 'override.json', JSON.stringify(save));
+                    const row = world.buildingOccupancy().find(row => row.id === 'clinic');
+                    out.push([row.occupants,row.capacity,row.overCapacity]);
+                  }
+                  console.log(JSON.stringify(out));
+                } finally {
+                  await server.close();
+                }
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            expected = json.loads(made.stdout)
+            self.assertEqual(expected[0][1], 1)
+            self.assertNotEqual(expected[1][1], 1)
+            first, final = ref / "override.json", ref / "default.json"
+            originals = {path: path.read_bytes() for path in (first, final)}
+            native, baseline = folder / "override.bin", folder / "default.bin"
+            for source, target in ((first, native), (final, baseline)):
+                result = self.published(source, target)
+                self.assertEqual((result.returncode, result.stderr), (0, b""))
+
+            def command(*args):
+                result = invoke(self.binary(), *args)
+                self.assertEqual((result.returncode, result.stderr), (0, b""))
+                return result.stdout
+
+            def capacity(file):
+                report = command("admission-report", "base", file, "0").splitlines()
+                return next(list(map(int, row.split(b"\t")[2:5]))
+                            for row in report if row.startswith(b"place\tclinic\t"))
+
+            self.assertEqual(capacity(native), expected[0])
+            self.assertEqual(capacity(baseline), expected[1])
+            tick = json.loads(originals[first])["tickCount"]
+            reset = ("admission-capacity-reset", "base", native, "clinic-reset-2328", "clinic", str(tick))
+            self.assertEqual(json.loads(command(*reset))["outcome"], "applied")
+            self.assertEqual(capacity(native), expected[1])
+            command("admission-capacity", "base", native, "clinic-change-2328", "clinic", "1")
+            unchanged = native.read_bytes()
+            self.assertEqual(json.loads(command(*reset))["outcome"], "replayed")
+            self.assertEqual(capacity(native), expected[0])
+            self.assertEqual(native.read_bytes(), unchanged)
+            self.assertEqual({path: path.read_bytes() for path in originals}, originals)
+
     def test_renderer_trace_matches_separate_published_frames_without_partial_output(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

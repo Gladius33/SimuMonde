@@ -139,7 +139,7 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         report = json.loads(result.stdout)
         self.assertEqual(report["status"], "catalog_matches")
-        self.assertEqual(report["nested_format_checks"], 5)
+        self.assertEqual(report["nested_format_checks"], 7)
         self.assertFalse(report["rust_behavior_verified"])
         self.assertFalse(report["v1_scope_approved"])
         self.assertEqual(report["format_decisions"], {
@@ -159,6 +159,12 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertIn(["queued-v3", "admissionWaiting",
                        "[[string,[[number,number],[number,number,number]]]]",
                        "typed-venue-first-and-last"], observed["observed_nested_format_shapes"])
+        for name, field, shape in (
+            ("journal-sparse-array-representation", "changes", "[number,number]"),
+            ("journal-full-array-representation", "full", "[number,number,number,number]"),
+        ):
+            self.assertIn([name, field, shape, "paired-journal-not-standalone"],
+                          observed["observed_nested_format_shapes"])
         shapes = observed["observed_format_shapes"]
         self.assertIn("routeNodes:number-x12", shapes["world-v3-column-widths"])
         self.assertNotIn("commandReceipts:", shapes["world-v3-bare"])

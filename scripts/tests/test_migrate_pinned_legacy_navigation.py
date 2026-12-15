@@ -354,7 +354,7 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 for dependency in (installer["NATIVE_READBACK"],
                                    "scripts/receive-neutral-world-cut.py"):
                     orphan_tool = d / ("missing-" + Path(dependency).stem + ".tar")
-                    missing = {name: mode for name, mode in installer["LAYOUT"].items()
+                    missing = {name: mode for name, mode in installer["LAYOUT_V4"].items()
                                if name != dependency}
                     orphan_tool.write_bytes(installer["canonical_archive_for"](
                         {name: all_files[name] for name in missing}, missing))

@@ -114,8 +114,14 @@ class NeutralEastCut(unittest.TestCase):
             self.assertEqual(cut.read_bytes(), bundle)
 
     def test_explicit_mirrored_east_capacity_fork_reopens_both_members_without_clock_drift(self):
+        self.exercise_mirrored_east_capacity(installed=False)
+
+    def test_installed_capacity_kit_applies_and_recovers_both_venues_without_archive_tools(self):
+        self.exercise_mirrored_east_capacity(installed=True)
+
+    def exercise_mirrored_east_capacity(self, *, installed):
         arc = Path(ARCHIVE).resolve()
-        nav, adm, _ = [Path(p).resolve() for p in BINS]
+        nav, adm, scenario = [Path(p).resolve() for p in BINS]
         self.assertEqual(pin(arc), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
@@ -142,35 +148,82 @@ class NeutralEastCut(unittest.TestCase):
             self.checked(*review, "--publish", cut, "--expect-review-sha256", digest(report))
             saved = (source.read_bytes(), cut.read_bytes())
             program = SCRIPTS / "fork-neutral-world-capacity.py"
+            if installed:
+                import platform
+                inbox = folder / "recipient"
+                inbox.mkdir()
+                kit, replica, installer = (inbox / name for name in ("kit.tar", "replica.tar", "setup.py"))
+                target = f"{platform.machine()}-unknown-linux-gnu"
+                package = SCRIPTS / "package-native-neutral-successor.py"
+                pack = (package, "--capacity-fork", "--target", target, *binaries, *pins,
+                        "--scenario-bin", scenario, "--scenario-sha256", pin(scenario))
+                _, packaged = self.checked(*pack, "--out", kit, "--recipient-installer", installer)
+                self.checked(*pack, "--out", replica)
+                self.assertEqual(kit.read_bytes(), replica.read_bytes())
+                self.assertEqual(packaged["sha256"], pin(kit))
+                self.assertFalse(packaged["contains_reference_data"])
+                self.assertEqual(packaged["installer_sha256"], pin(installer))
+                layouts = runpy.run_path(str(SCRIPTS / "install-native-neutral-successor.py"))["KIT_LAYOUTS"]
+                with tarfile.open(kit, mode="r") as contents:
+                    self.assertEqual(set(contents.getnames()), set(layouts[5]) | {"SHA256SUMS"})
+                destination = inbox / "kit"
+                fresh = call(sys.executable, "-I", "-B", installer, kit, "--sha256", pin(kit),
+                             "--target", target, "--destination", destination, cwd=inbox,
+                             env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"})
+                self.assertEqual((fresh.returncode, fresh.stderr), (0, b""))
+                installed_receipt = json.loads(fresh.stdout)
+                self.assertEqual(installed_receipt["schema"], "simumonde-neutral-successor-kit-v5")
+                self.assertTrue(installed_receipt["installed"])
+                nav, adm = (destination / "bin" / name for name in
+                            ("simumonde-historical-navigation", "simumonde-admission-map"))
+                self.assertEqual((pin(nav), pin(adm)),
+                                 (installed_receipt["operators"]["navigation"],
+                                  installed_receipt["operators"]["admission"]))
+                binaries = ("--navigation-bin", nav, "--admission-bin", adm)
+                program = destination / "scripts/fork-neutral-world-capacity.py"
+                shutil.rmtree(ref)
+                self.assertFalse(ref.exists())
+
+            def invoke(*args):
+                if installed:
+                    return call(sys.executable, "-I", "-B", *args, cwd=inbox,
+                                env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"})
+                return call(sys.executable, "-B", *args)
+
+            def checked(*args):
+                result = invoke(*args)
+                self.assertEqual((result.returncode, result.stderr), (0, b""))
+                return result.stdout, json.loads(result.stdout)
+
             common = (program, cut, "--parent-sha256", pin(cut), "--review-sha256", digest(report),
                       *pins, "--capacity", 0)
             wrong = common + ("--previous-capacity", 3)
-            wrong_plan, _ = self.checked(*wrong)
+            wrong_plan, _ = checked(*wrong)
             arguments = common + ("--previous-capacity", 2)
-            plan, planned = self.checked(*arguments)
+            plan, planned = checked(*arguments)
             self.assertFalse(planned["advances_time"] or planned["world_state_migrated"])
             self.assertEqual(planned["change"], {"venue": "market-east", "previous_capacity": 2, "capacity": 0})
             for attempt, approved in ((wrong, digest(wrong_plan)), (arguments, "0" * 64)):
-                refused = call(sys.executable, "-B", *attempt, *binaries, "--publish", successor,
+                refused = invoke(*attempt, *binaries, "--publish", successor,
                                "--expect-plan-sha256", approved)
                 self.assertEqual((refused.returncode, refused.stdout), (2, b""))
                 self.assertFalse(successor.exists())
                 self.assertEqual((source.read_bytes(), cut.read_bytes()), saved)
             commit = (*arguments, *binaries, "--expect-plan-sha256", digest(plan))
-            _, published = self.checked(*commit, "--publish", successor)
+            _, published = checked(*commit, "--publish", successor)
             self.assertEqual(published["receipt"], {"navigation_tick": 0, "admission_tick": 0,
                                                     "admission_revision": 1})
             self.assertEqual(published["successor_sha256"], pin(successor))
             original_successor = successor.read_bytes()
             copy = folder / "east-repeat.capacity"
-            self.checked(*commit, "--publish", copy)
+            checked(*commit, "--publish", copy)
             self.assertEqual(copy.read_bytes(), original_successor)
             bad = folder / "corrupt.capacity"
             changed = bytearray(original_successor)
             changed[-1] ^= 1
             bad.write_bytes(changed)
             nav_member, adm_member = folder / "native-navigation", folder / "native-admission"
-            failed = call(sys.executable, "-B", *commit, "--successor", bad,
+            failed = invoke(*commit, "--successor", bad,
                           "--successor-sha256", pin(bad), "--receive-component", "navigation",
                           "--publish", nav_member)
             self.assertEqual((failed.returncode, failed.stdout), (2, b""))
@@ -181,13 +234,13 @@ class NeutralEastCut(unittest.TestCase):
             before, evidence = encoding["unpack"](original_successor, planned)
             mistyped = folder / "mistyped.capacity"
             mistyped.write_bytes(encoding["envelope"](planned, before, evidence | {"navigation_tick": False}))
-            refused = call(sys.executable, "-B", *commit, "--successor", mistyped,
+            refused = invoke(*commit, "--successor", mistyped,
                            "--successor-sha256", pin(mistyped), "--receive-component", "navigation",
                            "--publish", nav_member)
             self.assertEqual((refused.returncode, refused.stdout), (2, b""))
             self.assertFalse(nav_member.exists())
             for kind, path in (("navigation", nav_member), ("admission", adm_member)):
-                _, receipt = self.checked(*commit, "--successor", successor, "--successor-sha256", pin(successor),
+                _, receipt = checked(*commit, "--successor", successor, "--successor-sha256", pin(successor),
                                           "--receive-component", kind, "--publish", path)
                 self.assertEqual(receipt["member_sha256"], pin(path))
             nav_report = call(nav, "admission-report", "east", nav_member, 0)

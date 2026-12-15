@@ -10,7 +10,7 @@ FORK = runpy.run_path(str(SCRIPTS / "fork-neutral-world-capacity.py"))
 class NeutralCapacityContinuation(unittest.TestCase):
     def test_capacity_continuation_plan_pins_exact_members_and_immediate_parent(self):
         members = {"navigation": b"vacant", "admission": b"closed"}
-        policy = {"review_sha256": "1" * 64, "operators": {"navigation": "2" * 64, "admission": "3" * 64}}
+        policy = {"schema": FORK["PLAN_V1"], "layout": FORK["EAST"], "review_sha256": "1" * 64, "operators": {"navigation": "2" * 64, "admission": "3" * 64}}
         evidence = {"navigation_tick": 40, "admission_tick": 0, "admission_revision": 1}
         encoded = FORK["envelope"](policy, members, evidence)
         pin = FORK["sha"](encoded)

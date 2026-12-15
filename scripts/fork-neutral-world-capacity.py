@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Commit one named neutral capacity in both archived East members, or neither."""
+"""Commit one named neutral capacity in both reviewed members, or neither."""
 import argparse
 from contextlib import contextmanager
 import hmac
@@ -23,6 +23,11 @@ KINDS = TOOLS["MEMBERS"]
 EAST = TOOLS["EAST_LAYOUT"]
 TARGET = "market-east"
 SCHEMA = "simumonde-neutral-east-capacity-fork-v1"
+PLAN_V1 = "simumonde-neutral-east-capacity-plan-v1"
+PLAN_V2 = "simumonde-neutral-capacity-plan-v2"
+SCHEMA_V2 = "simumonde-neutral-capacity-fork-v2"
+MEMBER_V1 = "simumonde-neutral-east-capacity-member-v1"
+MEMBER_V2 = "simumonde-neutral-capacity-member-v2"
 MAGIC = b"SMCUTC01"
 MAX = TOOLS["MAX_BUNDLE"]
 
@@ -46,11 +51,31 @@ def continuation_plan(prior_successor, successor_sha256, plan):
     bodies, proof = unpack(prior_successor, plan)
     step = runpy.run_path(str(HERE / "continue-neutral-world-cut.py"))
     continuation = step["next_plan"](successor_sha256, plan["review_sha256"], 0, bodies,
-                                    plan["operators"], shared=False, layout=plan.get("layout", EAST))
+                                    plan["operators"], shared=False, layout=plan["layout"])
     require(continuation["generation"] == 1
             and continuation["members"] == member_pins(bodies))
     return continuation, bodies, proof
 
+
+
+def select_policy(review, requested, target):
+    layout = review.get("layout", TOOLS["LAYOUT"])
+    require(layout in TOOLS["PROFILES"])
+    if requested is None and target is None:
+        require(layout == EAST)
+        return EAST, TARGET, PLAN_V1
+    require(requested == geometry(layout) and target in TOOLS["PROFILES"][layout][2])
+    return layout, target, PLAN_V2
+
+
+def contract_schema(plan, v1, v2):
+    require(plan["schema"] in (PLAN_V1, PLAN_V2))
+    return v1 if plan["schema"] == PLAN_V1 else v2
+
+
+def edit_key(plan):
+    prefix = contract_schema(plan, "east-cap-", "cut-cap-")
+    return prefix + sha(wire(plan))[:32]
 
 
 def plan_input(args):
@@ -61,16 +86,17 @@ def plan_input(args):
             and number(args.capacity, (1 << 32) - 1)
             and args.previous_capacity != args.capacity)
     review, bodies = RECEIVE["decode"](read(args.parent), args.parent_sha256, args.review_sha256)
-    require(review.get("layout") == EAST and not review.get("frozen_effective_capacity")
+    layout, target, schema = select_policy(review, args.geometry, args.venue)
+    require(not review.get("frozen_effective_capacity")
             and all(review[name]["native_sha256"] == operators[name] for name in KINDS))
     return {
-        "schema": "simumonde-neutral-east-capacity-plan-v1",
+        "schema": schema,
         "parent_sha256": args.parent_sha256,
         "review_sha256": args.review_sha256,
         "operators": operators,
         "input_members": member_pins(bodies),
-        "layout": EAST,
-        "change": {"venue": TARGET, "previous_capacity": args.previous_capacity, "capacity": args.capacity},
+        "layout": layout,
+        "change": {"venue": target, "previous_capacity": args.previous_capacity, "capacity": args.capacity},
         "advances_time": False,
         "world_state_migrated": False,
     }, review, bodies
@@ -159,7 +185,7 @@ def receipt(run, other, nav, adm, key, revision, cap, layout, target, *, replay=
 
 
 def envelope(plan, bodies, evidence):
-    header = wire({"schema": SCHEMA, "plan": plan, "members": member_pins(bodies), "receipt": evidence})
+    header = wire({"schema": contract_schema(plan, SCHEMA, SCHEMA_V2), "plan": plan, "members": member_pins(bodies), "receipt": evidence})
     lengths = [len(bodies[name]) for name in KINDS]
     require(0 < len(header) <= TOOLS["MAX_HEADER"]
             and all(0 < size <= TOOLS["MAX_PART"] for size in lengths))
@@ -203,7 +229,7 @@ def commit(args, plan, review, bodies):
     layout, target = plan["layout"], plan["change"]["venue"]
     _, metered = TOOLS["require_cut_layout"](review)
     wanted = plan["change"]["capacity"]
-    key = "east-cap-" + sha(wire(plan))[:32]
+    key = edit_key(plan)
     with executors(args, plan) as (nav, adm, work):
         files = {name: work / (name + ".input") for name in KINDS}
         for name, runner in (("navigation", nav), ("admission", adm)):
@@ -246,13 +272,13 @@ def advance_committed(args, policy, review, intended):
     _, meter = TOOLS["require_cut_layout"](review)
     layout, target = policy["layout"], policy["change"]["venue"]
     wanted = policy["change"]["capacity"]
-    edit_key = "east-cap-" + sha(wire(policy))[:32]
+    change_key = edit_key(policy)
     step_key = "cut-" + sha(wire(continuation))[:32]
     with executors(args, policy) as (nav, adm, work):
         inputs = {name: work / (name + ".approved") for name in KINDS}
         for name in KINDS:
             inputs[name].write_bytes(bodies[name])
-        replay(nav, adm, inputs, bodies, edit_key, prior, wanted, meter, work, layout, target)
+        replay(nav, adm, inputs, bodies, change_key, prior, wanted, meter, work, layout, target)
         before_tick, before = navigation_report(nav, inputs["navigation"], meter, layout)
         stages = work / "stages"
         stages.mkdir(mode=0o700)
@@ -291,7 +317,7 @@ def receive(args, plan, review):
     require(hmac.compare_digest(sha(data), args.successor_sha256))
     bodies, proof = unpack(data, plan)
     _, metered = TOOLS["require_cut_layout"](review)
-    key = "east-cap-" + sha(wire(plan))[:32]
+    key = edit_key(plan)
     with executors(args, plan) as (nav, adm, work):
         files = {name: work / (name + ".received") for name in KINDS}
         for name in KINDS:
@@ -306,6 +332,8 @@ def main():
     parser.add_argument("parent", type=Path)
     parser.add_argument("--parent-sha256", required=True)
     parser.add_argument("--review-sha256", required=True)
+    parser.add_argument("--geometry", choices=("base", "east"))
+    parser.add_argument("--venue", help="explicit place in the approved geometry")
     parser.add_argument("--previous-capacity", type=int, required=True)
     parser.add_argument("--capacity", type=int, required=True)
     for name in KINDS:
@@ -349,12 +377,12 @@ def main():
                           "world_state_migrated": False}
             elif receiving:
                 data, receipt_data = receive(args, plan, review)
-                result = {"schema": "simumonde-neutral-east-capacity-member-v1", "published": True,
+                result = {"schema": contract_schema(plan, MEMBER_V1, MEMBER_V2), "published": True,
                           "member": args.receive_component, "member_sha256": sha(data),
                           "successor_sha256": args.successor_sha256, "receipt": receipt_data}
             else:
                 data, successor, receipt_data = commit(args, plan, review, bodies)
-                result = {"schema": SCHEMA, "published": True, "successor_sha256": sha(data),
+                result = {"schema": contract_schema(plan, SCHEMA, SCHEMA_V2), "published": True, "successor_sha256": sha(data),
                           "members": member_pins(successor), "receipt": receipt_data}
             NATIVE["publish_exact_neutral_file"](args.publish, data, staging_prefix=".simumonde-capacity-")
     except NATIVE["PublicationUncertain"]:

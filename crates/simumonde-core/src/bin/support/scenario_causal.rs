@@ -325,6 +325,53 @@ pub(super) fn resume(
 ) -> Result<String, String> {
     let previous = open_published(previous).map_err(|e| format!("previous trace: {e}"))?;
     let current = open_published(current).map_err(|e| format!("new trace: {e}"))?;
+    resume_open_prefix(
+        previous,
+        current,
+        after,
+        filter,
+        "neutral-verified-causal-resume-v1",
+    )
+}
+
+/// Rebuild the current side from one authoritative committed checkpoint.
+/// Only a trace with the entire prefix from tick 1 can authorize this mode.
+pub(super) fn resume_checkpoint_prefix(
+    source: &Path,
+    previous: &Path,
+    through: u64,
+    filter: Option<Operation>,
+) -> Result<String, String> {
+    let previous = open_published(previous).map_err(|e| format!("previous trace: {e}"))?;
+    let current = build(source, previous.start().stream)?;
+    let all = capabilities();
+    for trace in [&previous, &current] {
+        let mut events = trace.replay(trace.start(), &all).map_err(fail)?;
+        for tick in 1..=trace.tail().through {
+            if events.next().map(|event| event.at.tick) != Some(tick) {
+                return Err("causal history does not contain a complete prefix from tick 1".into());
+            }
+        }
+        if trace.tail().through == 0 || through == 0 {
+            return Err("a nonempty consumed prefix is required".into());
+        }
+    }
+    resume_open_prefix(
+        previous,
+        current,
+        through,
+        filter,
+        "neutral-checkpoint-causal-prefix-v1",
+    )
+}
+
+fn resume_open_prefix(
+    previous: CausalTrace,
+    current: CausalTrace,
+    after: u64,
+    filter: Option<Operation>,
+    scope: &str,
+) -> Result<String, String> {
     let all = capabilities();
     for (name, trace) in [("previous", &previous), ("new", &current)] {
         for event in trace.replay(trace.start(), &all).map_err(fail)? {
@@ -349,9 +396,10 @@ pub(super) fn resume(
         .collect::<Result<Vec<_>, _>>()?;
     Ok(format!(
         concat!(
-            r#"{{"scope":"neutral-verified-causal-resume-v1","stream":{},"#,
+            r#"{{"scope":"{}","stream":{},"#,
             r#""verified_prefix":{after},"through":{},"delivered":{},"events":[{}]}}"#,
         ),
+        scope,
         cursor.stream,
         current.tail().through,
         rows.len(),

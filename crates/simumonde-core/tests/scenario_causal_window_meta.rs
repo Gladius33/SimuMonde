@@ -224,3 +224,66 @@ fn direct_checkpoint_resume_matches_published_suffix_and_rejects_stale_overlap_r
     }
     assert_eq!(snapshot(), before);
 }
+
+#[test]
+fn authoritative_checkpoint_prefix_recovers_without_replaying_and_refuses_a_truncated_history() {
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let other_plan = dir.0.join("other-plan");
+    let source = dir.0.join("scenario");
+    let other = dir.0.join("other-scenario");
+    let previous = dir.0.join("prior");
+    let wrong = dir.0.join("alternate-prior");
+    let partial = dir.0.join("cut-prior");
+    let full = dir.0.join("full-current");
+    fs::write(&plan, "add 0 2\nset 1 77\n").unwrap();
+    fs::write(&other_plan, "add 0 3\nset 1 77\n").unwrap();
+    for (checkpoint, plan, history) in [(&source, &plan, &previous), (&other, &other_plan, &wrong)]
+    {
+        run("init", checkpoint, &["50", "1", plan.to_str().unwrap()]);
+        run("advance", checkpoint, &["first-clock-command-01", "200"]);
+        run(
+            "export-causal",
+            checkpoint,
+            &[history.to_str().unwrap(), "804"],
+        );
+    }
+    run(
+        "export-causal-window",
+        &source,
+        &[partial.to_str().unwrap(), "804", "2"],
+    );
+    run("advance", &source, &["next-clock-command-01", "100"]);
+    run("export-causal", &source, &[full.to_str().unwrap(), "804"]);
+    let inputs = [&source, &previous, &partial, &wrong, &full];
+    let before = inputs.map(|p| fs::read(p).unwrap());
+    let expected = run(
+        "resume-causal",
+        &previous,
+        &[full.to_str().unwrap(), "4", "set"],
+    );
+    let actual = run(
+        "resume-causal-prefix-checkpoint",
+        &source,
+        &[previous.to_str().unwrap(), "4", "set"],
+    );
+    assert_eq!(
+        actual,
+        expected.replace(
+            "neutral-verified-causal-resume-v1",
+            "neutral-checkpoint-causal-prefix-v1"
+        )
+    );
+    assert!(actual.contains(r#""verified_prefix":4,"through":6,"delivered":1"#));
+    for args in [
+        [wrong.to_str().unwrap(), "4", "set"],
+        [partial.to_str().unwrap(), "3", "set"],
+        [previous.to_str().unwrap(), "0", "set"],
+        [previous.to_str().unwrap(), "5", "set"],
+    ] {
+        let out = scenario("resume-causal-prefix-checkpoint", &source, &args);
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+    assert_eq!(inputs.map(|p| fs::read(p).unwrap()), before);
+}

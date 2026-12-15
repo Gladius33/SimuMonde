@@ -61,3 +61,23 @@ committed snapshot and returns nothing if the old consumed overlap does
 not match. It reports no events at or before the cursor. A concurrent
 writer can advance after that snapshot; the result is not a lease, a
 proof of earlier lineage, or a new saved consumer cursor.
+
+### Require the entire consumed prefix
+
+For a consumer who kept an exact trusted full trace, use this stricter
+mode instead of a window. Export the first trace before advancing the
+runner again:
+
+```sh
+simumonde-scenario export-causal before.chk before-full.trace 804
+simumonde-scenario resume-causal-prefix-checkpoint live.chk before-full.trace 4 set
+```
+
+The runner validates one committed checkpoint, reconstructs the causal
+events from its command receipts, and compares all consumed events,
+including operations excluded by the subscription. Both histories must
+be nonempty and contiguous from absolute tick 1. An older or incompatible
+prefix, a retention gap, or a cursor outside the saved prefix yields no
+partial result. No trace, cursor, or checkpoint is written. This verifies
+event equality for the neutral scenario, not the sender's identity,
+absolute file provenance or restoration of the historical World.

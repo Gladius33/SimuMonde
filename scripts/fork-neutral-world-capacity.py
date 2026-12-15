@@ -39,6 +39,20 @@ def number(value, maximum=(1 << 53) - 1):
     return type(value) is int and 0 <= value <= maximum
 
 
+def continuation_plan(prior_successor, successor_sha256, plan):
+    """Plan a normal paired step from one exact, already published capacity fork."""
+    require(READER["digest"](successor_sha256)
+            and hmac.compare_digest(sha(prior_successor), successor_sha256))
+    bodies, proof = unpack(prior_successor, plan)
+    step = runpy.run_path(str(HERE / "continue-neutral-world-cut.py"))
+    continuation = step["next_plan"](successor_sha256, plan["review_sha256"], 0, bodies,
+                                    plan["operators"], shared=False, layout=EAST)
+    require(continuation["generation"] == 1
+            and continuation["members"] == member_pins(bodies))
+    return continuation, bodies, proof
+
+
+
 def plan_input(args):
     operators = {name: getattr(args, name + "_sha256") for name in KINDS}
     require(all(READER["digest"](pin) for pin in
@@ -244,19 +258,26 @@ def main():
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--successor", type=Path)
     parser.add_argument("--successor-sha256")
-    parser.add_argument("--receive-component", choices=KINDS)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--receive-component", choices=KINDS)
+    mode.add_argument("--advance-after-capacity", action="store_true",
+                      help="plan a paired elapsed-time step from the exact published capacity fork")
     args = parser.parse_args()
     try:
-        sections = (args.successor, args.successor_sha256, args.receive_component)
-        receiving = all(value is not None for value in sections)
-        require(receiving or all(value is None for value in sections))
+        receiving = args.receive_component is not None
+        advancing = args.advance_after_capacity
+        has_successor = receiving or advancing
+        require((args.successor is not None) == has_successor
+                and (args.successor_sha256 is not None) == has_successor)
         binaries = tuple(getattr(args, name + "_bin") for name in KINDS)
         plan, review, bodies = plan_input(args)
         result = plan
+        if advancing:
+            result, _, _ = continuation_plan(read(args.successor), args.successor_sha256, plan)
         if args.publish is None:
             require(not receiving and args.expect_plan_sha256 is None and all(b is None for b in binaries))
         else:
-            require(not os.path.lexists(args.publish)
+            require(not advancing and not os.path.lexists(args.publish)
                     and all(b is not None for b in binaries)
                     and READER["digest"](args.expect_plan_sha256)
                     and hmac.compare_digest(args.expect_plan_sha256, sha(wire(plan))))

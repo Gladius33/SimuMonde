@@ -199,10 +199,15 @@ def main():
     p.add_argument("--expect-overlay-plan-sha256", required=True)
     p.add_argument("--component", choices=("neutral-cut", "rng-scenario"), required=True)
     p.add_argument("--scenario-bin", type=Path)
-    p.add_argument("destination", type=Path)
+    p.add_argument("destination", type=Path, nargs="?")
+    p.add_argument("--verify-existing", type=Path)
     args = parser.parse_args()
     try:
-        if args.action != "check":
+        if args.action == "receive":
+            require((args.destination is None) != (args.verify_existing is None))
+            if args.verify_existing is not None:
+                require(args.scenario_bin is None)
+        if args.action != "check" and args.destination is not None:
             require(not os.path.lexists(args.destination))
         with tempfile.TemporaryDirectory(prefix="simumonde-cut-rng-work-") as temp:
             work = Path(temp)
@@ -221,15 +226,21 @@ def main():
                 report, cut, rng = decode(read(args.overlay, MAX), args.overlay_sha256,
                                           args.expect_overlay_plan_sha256)
                 chosen = cut if args.component == "neutral-cut" else rng
-                require((args.scenario_bin is None) == (args.component == "neutral-cut"))
-                if args.scenario_bin is not None:
-                    staged = work / "exact.scenario"
-                    staged.write_bytes(chosen)
-                    with NATIVE["verified_linux_runner"](args.scenario_bin, report["scenario_sha256"]) as run:
-                        verify_rng(run, staged, report, chosen)
-                emit(args.destination, chosen)
                 output = {"schema": SCHEMA, "component": args.component, "component_sha256": sha(chosen),
-                          "published": True, "shared_live_state": False, "world_state_migrated": False}
+                          "published": False, "shared_live_state": False, "world_state_migrated": False}
+                if args.verify_existing is not None:
+                    limit = TOOLS["MAX_BUNDLE"] if args.component == "neutral-cut" else TOOLS["MAX_PART"]
+                    require(read(args.verify_existing, limit) == chosen)
+                    output.update(existing_output_matches=True, native_executed=False)
+                else:
+                    require((args.scenario_bin is None) == (args.component == "neutral-cut"))
+                    if args.scenario_bin is not None:
+                        staged = work / "exact.scenario"
+                        staged.write_bytes(chosen)
+                        with NATIVE["verified_linux_runner"](args.scenario_bin, report["scenario_sha256"]) as run:
+                            verify_rng(run, staged, report, chosen)
+                    emit(args.destination, chosen)
+                    output["published"] = True
     except PublicationUncertain:
         parser.exit(3, "neutral publication may already exist; inspect the destination without replay\n")
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):

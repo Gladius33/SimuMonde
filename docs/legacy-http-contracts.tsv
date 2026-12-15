@@ -10,7 +10,7 @@ command	distributeLiquidationSurplus	unsupported	firm,type	ok:boolean,result:com
 command	incident	unsupported	type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
 command	mod	unsupported	data,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
 command	pause	different	type	ok:boolean,result:boolean,tick:number,time:number	live-synthetic
-command	player	different	type,x,y	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	player	different	type,x,y	ok:boolean,result:boolean,tick:number,time:number	live-synthetic|clamp-coordinate|invalid-noop-200
 command	releaseLiquidationWorkers	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
 command	reset	unsupported	count,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
 command	road	different	a,b,closed,type	ok:boolean,result:boolean,tick:number,time:number	live-synthetic|400=error:string,ok:boolean|repeat-unchanged
@@ -19,7 +19,7 @@ command	sellLiquidationStock	unsupported	buyer,firm,limit,type	ok:boolean,result
 command	settleClosedPayroll	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
 command	speed	different	type,value	ok:boolean,result:boolean,tick:number,time:number	live-synthetic|400=error:string,ok:boolean|bounded-fractional-control
 command	treat	unsupported	type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
-command	weather	different	type,value	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	weather	different	type,value	ok:boolean,result:boolean,tick:number,time:number	live-synthetic|known-label-applied|invalid-noop-200
 command	writeOffLiquidationClaims	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
 http	GET /api/v1/admissions	unsupported	threshold	buildings:array,threshold:number,time:number|buildings=available:number,id:string,meanSeconds:number,oldestSeconds:number,overdue:number,waiting:number	live-200|400=error:string
 http	GET /api/v1/ledger	unsupported	-	entries:array,externalRevenue:number,runningCosts:number,seq:number,totalWallets:number,treasury:number|entries=empty	live-200

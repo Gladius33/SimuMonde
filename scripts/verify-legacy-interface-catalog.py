@@ -387,6 +387,26 @@ try {
     assert.deepEqual(await exactFiles('synthetic.json'), frozen);
   }
   markControl('road', closed, badRoad, 'repeat-unchanged');
+  const markNoopControl = (name, success, label) => {
+    const row = contracts.find(row => row[0] === 'command' && row[1] === name);
+    assert(row && row[4] === 'schema-not-executed');
+    row[3] = shape(success);
+    row[4] = 'live-synthetic|' + label;
+  };
+  // Observe the legacy wrapper's successful no-op separately from validation.
+  const beforePlayer = world.serialize();
+  const moved = await submitControl({type:'player', x:-1, y:7});
+  assert.deepEqual(moved, {ok:true, result:true, ...stationary});
+  assert.deepEqual(world.serialize(), {...beforePlayer, playerX:0, playerY:7});
+  const playerState = world.serialize();
+  const invalidPlayer = await submitControl({type:'player', x:'6', y:4});
+  assert.deepEqual(invalidPlayer, moved);
+  assert.deepEqual(world.serialize(), playerState);
+  assert.deepEqual(await exactFiles('synthetic.json'), frozen);
+  markNoopControl('player', moved, 'clamp-coordinate|invalid-noop-200');
+  // Restore the archived observer before the separate speed/road replay.
+  await submitControl({type:'player', x:beforePlayer.playerX, y:beforePlayer.playerY});
+  assert.deepEqual(world.serialize(), afterRoad);
   observeNested('default-v3', 'householdTrust', bare.householdTrust);
   observeNested('closed-road-v3', 'closedRoads', afterRoad.closedRoads);
   // Only test serializer/deserializer structure, not runtime queue order.
@@ -438,6 +458,18 @@ try {
 
 
 
+
+  // Weather's success envelope is not a promise that an arbitrary value applied.
+  const beforeWeather = world.serialize();
+  assert.notEqual(beforeWeather.weather, 'pluie');
+  const weather = await submitControl({type:'weather', value:'pluie'});
+  assert.deepEqual(weather, {ok:true, result:true, ...stationary});
+  const weatherState = world.serialize();
+  assert.equal(weatherState.weather, 'pluie');
+  assert.deepEqual(await submitControl({type:'weather', value:'invalid-weather'}), weather);
+  assert.deepEqual(world.serialize(), weatherState);
+  assert.deepEqual(await exactFiles('synthetic.json'), written);
+  markNoopControl('weather', weather, 'known-label-applied|invalid-noop-200');
 
   const firstCut = await interruptedCompaction(world.constructor, 'intent-synced');
   assert.equal(hashBytes(firstCut.rawBase), firstCut.intent.previous);

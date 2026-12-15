@@ -35,17 +35,40 @@ def exact_pin(raw, pin):
     require(SOURCE["digest"](pin) and hmac.compare_digest(sha(raw), pin))
 
 
+def frozen_approval(args, work, prior):
+    options = (args.frozen_export_plan, args.expect_frozen_export_plan_sha256,
+               args.frozen_review, args.expect_frozen_review_sha256)
+    if not any(item is not None for item in options):
+        return None, args.source
+    require(all(item is not None for item in options) and args.source_sha256 is not None
+            and args.legacy_journal is args.capture_pins is args.legacy_compaction_intent
+            is args.legacy_compaction_predecessor is None)
+    frozen = runpy.run_path(str(HERE / "review-frozen-neutral-cut.py"))
+    review = frozen["load_approved_review"](args.frozen_review, args.expect_frozen_review_sha256)
+    frozen["bind_native_review"](review, prior)
+    snapshot, pin = frozen["approved_snapshot"](args.source, args.frozen_export_plan,
+                                                args.expect_frozen_export_plan_sha256)
+    require(pin == args.source_sha256 == review["source_sha256"]
+            and review["approved_export_plan_sha256"] == args.expect_frozen_export_plan_sha256)
+    # Seed from the bytes independently approved here, not a second read of
+    # a shared pathname. The native pair has already been decoded and bound.
+    source = work / "approved-frozen-source.json"
+    source.write_bytes(snapshot)
+    return {"review_sha256": args.expect_frozen_review_sha256, "review": review}, source
+
+
 def reviewed_inputs(args, work):
     base = read(args.cut, TOOLS["MAX_BUNDLE"])
     exact_pin(base, args.cut_sha256)
     require(SOURCE["digest"](args.scenario_sha256)
             and SOURCE["digest"](args.cut_review_sha256))
     prior_review, _ = RECEIVER["decode"](base, args.cut_sha256, args.cut_review_sha256)
+    approval, source = frozen_approval(args, work, prior_review)
     step_plan = work / "one-draw.plan"
     step_plan.write_bytes(PLAN)
     options = TOOLS["source_options"](args)
     options["pins"] = options.pop("capture_pins")
-    seed, _ = SEED["prepared"](args.source, **options, plan=step_plan,
+    seed, _ = SEED["prepared"](source, **options, plan=step_plan,
                                plan_pin=sha(PLAN), tick=STEP_MS)
     projection = seed["projection"]
     require(projection["source"] == prior_review["navigation"]["source"]
@@ -57,6 +80,8 @@ def reviewed_inputs(args, work):
               "scenario_sha256": args.scenario_sha256, "plan_sha256": sha(PLAN), "step_input_ms": STEP_MS,
               "seed_plan": seed, "scope": "independent-rng-continuation-only", "world_state_migrated": False,
               "shared_live_state": False}
+    if approval is not None:
+        report["frozen_source_approval"] = approval
     return report, base, seed
 
 
@@ -114,7 +139,8 @@ def decode(raw, envelope_pin, report_pin):
     base = raw[start:start+base_len]
     checkpoint = raw[start+base_len:]
     prior, _ = RECEIVER["decode"](base, report["cut_sha256"], report["cut_review_sha256"])
-    require(set(report) == {"schema", "cut_sha256", "cut_review_sha256", "source_sha256", "scenario_sha256",
+    fields = set(report) - {"frozen_source_approval"}
+    require(fields == {"schema", "cut_sha256", "cut_review_sha256", "source_sha256", "scenario_sha256",
                             "plan_sha256", "step_input_ms", "seed_plan", "scope",
                             "world_state_migrated", "shared_live_state"}
             and report["schema"] == REVIEW and SOURCE["digest"](report["scenario_sha256"])
@@ -122,6 +148,13 @@ def decode(raw, envelope_pin, report_pin):
             and report["scope"] == "independent-rng-continuation-only"
             and report["plan_sha256"] == sha(PLAN) and report["step_input_ms"] == STEP_MS
             and report["world_state_migrated"] is False and report["shared_live_state"] is False)
+    if "frozen_source_approval" in report:
+        approval = report["frozen_source_approval"]
+        require(type(approval) is dict and approval.keys() == {"review_sha256", "review"})
+        exact_pin(wire(approval["review"]), approval["review_sha256"])
+        frozen = runpy.run_path(str(HERE / "review-frozen-neutral-cut.py"))
+        review = frozen["validate_approved_review"](approval["review"])
+        frozen["bind_native_review"](review, prior)
     seed = report["seed_plan"]
     src = seed["projection"]
     require(set(seed) == {"schema", "scope", "tick_ms", "plan_sha256", "projection"}
@@ -151,6 +184,9 @@ def main():
         p.add_argument("source", type=Path)
         p.add_argument("cut", type=Path)
         TOOLS["add_source_options"](p)
+        for option in ("frozen-export-plan", "frozen-review"):
+            p.add_argument("--" + option, type=Path)
+            p.add_argument("--expect-" + option + "-sha256")
         for option in ("cut-sha256", "cut-review-sha256", "scenario-sha256"):
             p.add_argument("--" + option, required=True)
         if name == "publish":

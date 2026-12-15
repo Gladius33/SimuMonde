@@ -276,3 +276,28 @@ l’autre habitant. Les identifiants, temps, positions et horodatages des files
 concordent après réouverture ; les lectures et refus ne réécrivent pas les
 fichiers. Ce n’est ni une qualification du World complet ni un nouveau
 critère V1.
+
+## Build and verify a local candidate from a trusted checkout
+
+On x86_64 Linux GNU, use a clean checkout at the exact trusted Git revision,
+the pinned Rust toolchain (1.100.1) with its local Cargo cache, and Node.js 24
+for the bundled journal replay check. Choose an output directory that does
+not yet exist:
+
+```sh
+python3 scripts/build-native-historical-navigation-candidate.py \
+  --expect-revision TRUSTED_FULL_COMMIT_SHA \
+  --output /existing/parent/navigation-candidate
+```
+
+The build reads archived Git sources at that revision instead of untracked
+files. It builds offline with only the navigation profile and checks that
+the normal dependency graph contains just the core and agents crates.
+The candidate contains a pinned navigation kit, its checksum and
+`candidate.json`. The latter records an independently packaged and installed
+local replay, including the read-only reproduction of prior results.
+An existing destination is never replaced. Paths with spaces are supported.
+
+This is a local candidate, not an authenticated distribution, a full World
+import, or validation of any other operating system. The checksum is not a
+signature. It does not include historical reference saves or domain modules.

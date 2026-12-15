@@ -162,3 +162,23 @@ réception des deux composants est décrit dans
 [Reprise du point historique](native-compaction-crash-gap.md#reprendre-deux-membres-rust-sans-lancien-producteur).
 L'installation fournit les programmes locaux ; elle ne certifie ni la
 provenance des empreintes reçues ni la reconstruction de tout le World.
+
+### Ajouter le tirage indépendant au point gelé
+
+Avec un résultat de revue du point gelé approuvé séparément, utiliser
+`scripts/extend-neutral-cut-rng.py check GELE.json PAIRE`. En plus des
+empreintes de la source, de la paire, de sa revue native et de l’exécutable
+scénario, fournir les deux documents d’approbation :
+
+- `--frozen-export-plan PLAN.json --expect-frozen-export-plan-sha256 SHA_PLAN` ;
+- `--frozen-review REVUE.json --expect-frozen-review-sha256 SHA_REVUE`.
+
+Le plan de continuation associe ces approbations à la même paire et aux
+mêmes octets v3. La commande `publish` utilise le même ensemble, plus
+`--scenario-bin`, l’empreinte indépendante du plan de continuation via
+`--expect-overlay-plan-sha256` et un chemin de destination neuf. Après
+publication, `receive` peut ouvrir la paire ou le scénario RNG sans
+le programme historique ni les documents de l’export. Le scénario reprend
+le générateur indépendamment ; il ne synchronise pas une horloge du monde
+et ne rejoue pas le journal. Ce chemin d’approbation est optionnel et les
+anciennes continuations restent lisibles.

@@ -70,7 +70,12 @@ class FrozenNeutralCut(unittest.TestCase):
     def test_installed_kit_opens_detached_historical_cut_without_path_tools(self):
         self.exercise_detached_receivers(installed=True)
 
-    def exercise_detached_receivers(self, installed):
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_NEUTRAL_SCENARIO_BIN"),
+                         "the independently pinned native RNG executable is required")
+    def test_installed_frozen_approval_keeps_three_native_members_linked_without_source(self):
+        self.exercise_detached_receivers(installed=True, carry_rng=True)
+
+    def exercise_detached_receivers(self, installed, carry_rng=False):
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")}
         self.env = env
         work = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -103,6 +108,16 @@ class FrozenNeutralCut(unittest.TestCase):
         self.assertEqual(snapshot.read_bytes(), oracle)
         # Remove the extracted historical program and source family, not the
         # user's archive, before invoking the two native receivers.
+        expected_draws = None
+        if carry_rng:
+            expected_draws = json.loads(self.checked(frozen.NODE, "--input-type=module", "-e", """
+                import fs from 'node:fs';
+                import {World} from './src/core.mjs';
+                const world = World.deserialize(JSON.parse(fs.readFileSync(process.argv[1])));
+                const result = [];
+                for (let i=0;i<4;i++){world.rand();result.push(world.seed);}
+                process.stdout.write(JSON.stringify(result));
+            """, exact, cwd=ref, env=env))
         shutil.rmtree(ref)
         exact.unlink()
         pins.unlink()
@@ -135,6 +150,7 @@ class FrozenNeutralCut(unittest.TestCase):
             recipient_scripts = destination / "scripts"
             nav = destination / "bin/simumonde-historical-navigation"
             adm = destination / "bin/simumonde-admission-map"
+            scenario = destination / "bin/simumonde-scenario"
             self.assertEqual((frozen.sha(nav.read_bytes()), frozen.sha(adm.read_bytes())),
                              (pins["navigation"], pins["admission"]))
             invoke = standalone
@@ -170,10 +186,13 @@ class FrozenNeutralCut(unittest.TestCase):
                             "--expect-review-sha256", published["native_review_sha256"])
         self.assertEqual((wrong.returncode, wrong.stdout), (2, b""))
         self.assertFalse((work / "not-created.cut").exists())
-        snapshot.unlink()
-        plan.unlink()
         reviewed = work / "approved-review.json"
         reviewed.write_bytes(raw)
+        if carry_rng:
+            self.link_frozen_rng(invoke, work, recipient_scripts, scenario, plan, plan_sha,
+                                 snapshot, bundle, published, reviewed, expected_draws)
+        snapshot.unlink()
+        plan.unlink()
         saved = bundle.read_bytes(), bundle.stat().st_mtime_ns
         verify = (recipient_scripts / "review-frozen-neutral-cut.py", "--verify-existing", bundle,
                   "--bundle-sha256", published["bundle_sha256"], "--approved-review", reviewed,
@@ -191,3 +210,57 @@ class FrozenNeutralCut(unittest.TestCase):
         changed = frozen.call(sys.executable, "-B", *verify[:-1], frozen.sha(reviewed.read_bytes()))
         self.assertEqual((changed.returncode, changed.stdout), (2, b""))
         self.assertEqual((bundle.read_bytes(), bundle.stat().st_mtime_ns), saved)
+
+    def link_frozen_rng(self, invoke, work, scripts, scenario, plan, plan_sha,
+                        snapshot, bundle, published, reviewed, expected_draws):
+        tool = scripts / "extend-neutral-cut-rng.py"
+        scenario_pin = frozen.sha(scenario.read_bytes())
+        approved = frozen.sha(reviewed.read_bytes())
+        common = (snapshot, bundle, "--source-sha256", frozen.sha(snapshot.read_bytes()),
+                  "--cut-sha256", published["bundle_sha256"],
+                  "--cut-review-sha256", published["native_review_sha256"],
+                  "--scenario-sha256", scenario_pin,
+                  "--frozen-export-plan", plan, "--expect-frozen-export-plan-sha256", plan_sha,
+                  "--frozen-review", reviewed, "--expect-frozen-review-sha256", approved)
+        reviewed_overlay = invoke(tool, "check", *common)
+        overlay_plan = frozen.sha(reviewed_overlay)
+        details = json.loads(reviewed_overlay)
+        self.assertEqual(details["frozen_source_approval"]["review_sha256"], approved)
+        self.assertFalse(details["world_state_migrated"] or details["shared_live_state"])
+        other = work / "wrong-review.json"
+        forged = json.loads(reviewed.read_bytes())
+        forged["approved_export_plan_sha256"] = "0" * 64
+        wire = runpy.run_path(str(SCRIPTS / "review-neutral-world-cut.py"))["wire"]
+        other.write_bytes(wire(forged))
+        denied = frozen.call(sys.executable, "-B", tool, "check", *common[:-3],
+                             other, "--expect-frozen-review-sha256", frozen.sha(other.read_bytes()))
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        overlay = work / "continuation"
+        receipt = json.loads(invoke(tool, "publish", *common, overlay, "--scenario-bin", scenario,
+                                   "--expect-overlay-plan-sha256", overlay_plan))
+        self.assertEqual(receipt["overlay_sha256"], frozen.sha(overlay.read_bytes()))
+
+        # The source inputs are not needed by either receiver. Move them
+        # away while preserving the original fixture for the pair test.
+        parked = work / "parked"
+        parked.mkdir()
+        sources = (snapshot, plan, bundle, reviewed)
+        for source in sources:
+            source.rename(parked / source.name)
+        try:
+            receive = (tool, "receive", overlay, "--overlay-sha256", receipt["overlay_sha256"],
+                       "--expect-overlay-plan-sha256", overlay_plan, "--component")
+            copied, rng = work / "received-pair", work / "rng.checkpoint"
+            invoke(*receive, "neutral-cut", copied)
+            self.assertEqual(frozen.sha(copied.read_bytes()), published["bundle_sha256"])
+            invoke(*receive, "rng-scenario", rng, "--scenario-bin", scenario)
+            actual = []
+            for i in range(len(expected_draws)):
+                raw = self.checked(scenario, "advance-guarded", rng, f"approved-frozen-rng-draw-{i:02}", "100",
+                                   env={"PATH": ""})
+                actual.append(json.loads(raw)["result"]["state"]["rng_state"])
+            self.assertEqual(actual, expected_draws)
+            self.assertEqual(frozen.sha(overlay.read_bytes()), receipt["overlay_sha256"])
+        finally:
+            for source in sources:
+                (parked / source.name).rename(source)

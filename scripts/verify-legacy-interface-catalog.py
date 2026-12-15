@@ -459,6 +459,18 @@ try {
 
 
 
+  // Weather's success envelope is not a promise that an arbitrary value applied.
+  const beforeWeather = world.serialize();
+  assert.notEqual(beforeWeather.weather, 'pluie');
+  const weather = await submitControl({type:'weather', value:'pluie'});
+  assert.deepEqual(weather, {ok:true, result:true, ...stationary});
+  const weatherState = world.serialize();
+  assert.equal(weatherState.weather, 'pluie');
+  assert.deepEqual(await submitControl({type:'weather', value:'invalid-weather'}), weather);
+  assert.deepEqual(world.serialize(), weatherState);
+  assert.deepEqual(await exactFiles('synthetic.json'), written);
+  markNoopControl('weather', weather, 'known-label-applied|invalid-noop-200');
+
   const firstCut = await interruptedCompaction(world.constructor, 'intent-synced');
   assert.equal(hashBytes(firstCut.rawBase), firstCut.intent.previous);
   assert(firstCut.rawJournal.length > 0);

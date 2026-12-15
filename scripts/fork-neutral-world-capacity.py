@@ -46,7 +46,7 @@ def continuation_plan(prior_successor, successor_sha256, plan):
     bodies, proof = unpack(prior_successor, plan)
     step = runpy.run_path(str(HERE / "continue-neutral-world-cut.py"))
     continuation = step["next_plan"](successor_sha256, plan["review_sha256"], 0, bodies,
-                                    plan["operators"], shared=False, layout=EAST)
+                                    plan["operators"], shared=False, layout=plan.get("layout", EAST))
     require(continuation["generation"] == 1
             and continuation["members"] == member_pins(bodies))
     return continuation, bodies, proof
@@ -89,9 +89,15 @@ def check_run(result):
     return result.stdout
 
 
-def navigation_report(run, path, metered):
-    lines = check_run(run("admission-report", "east", path, "0")).decode("ascii").splitlines()
-    require(len(lines) == len(metered) + 2 and lines[0] == "scope\tneutral-historical-admission-report-v1\teast")
+def geometry(layout):
+    return "east" if layout == EAST else "base"
+
+
+def navigation_report(run, path, metered, layout):
+    region = geometry(layout)
+    lines = check_run(run("admission-report", region, path, "0")).decode("ascii").splitlines()
+    require(len(lines) == len(metered) + 2
+            and lines[0] == f"scope\tneutral-historical-admission-report-v1\t{region}")
     prefix, tick, instant, threshold = lines[1].split("\t")
     tick, instant = int(tick), float(instant)
     require(prefix == "frontier" and number(tick) and math.isfinite(instant) and instant >= 0 and threshold == "0")
@@ -109,10 +115,10 @@ def navigation_report(run, path, metered):
     return (tick, instant), rows
 
 
-def unaffected_navigation(run, path):
+def unaffected_navigation(run, path, layout, target):
     lines = check_run(run("status", path)).decode("ascii").splitlines()
-    require(len(lines) > 2 and lines[0] == "scope\tlegacy-east-navigation-cut")
-    excluded = (f"limit\t{TARGET}\t", f"wait\t{TARGET}\t")
+    require(len(lines) > 2 and lines[0] == f"scope\t{TOOLS['PROFILES'][layout][0]}")
+    excluded = (f"limit\t{target}\t", f"wait\t{target}\t")
     return [line for line in lines if not line.startswith(excluded)]
 
 
@@ -135,14 +141,15 @@ def same_capacity(rows, report):
     }
 
 
-def receipt(run, other, nav, adm, key, revision, cap, *, replay=False):
-    a = json.loads(check_run(run("admission-capacity", "east", nav, key, TARGET, str(cap))))
-    b = json.loads(check_run(other("bundle-fork-limit", adm[0], adm[1], key, str(revision), TARGET, str(cap))))
+def receipt(run, other, nav, adm, key, revision, cap, layout, target, *, replay=False):
+    region = geometry(layout)
+    a = json.loads(check_run(run("admission-capacity", region, nav, key, target, str(cap))))
+    b = json.loads(check_run(other("bundle-fork-limit", adm[0], adm[1], key, str(revision), target, str(cap))))
     label = "replayed" if replay else "applied"
     require(set(a) == {"scope", "outcome", "geometry", "place", "limit", "world_tick"}
             and number(a["world_tick"])
             and a == {"scope": "historical-navigation-capacity-v1", "outcome": label,
-                      "geometry": "east", "place": TARGET, "limit": cap, "world_tick": a["world_tick"]})
+                      "geometry": region, "place": target, "limit": cap, "world_tick": a["world_tick"]})
     require(set(b) == {"scope", "outcome", "published", "receipt_revision", "receipt_ticks"}
             and number(b["receipt_revision"]) and number(b["receipt_ticks"])
             and b["scope"] == "neutral-registry-bundle-limit-fork-v1" and b["outcome"] == label
@@ -177,22 +184,23 @@ def unpack(blob, plan):
     return bodies, evidence
 
 
-def replay(nav, adm, files, untouched, key, evidence, cap, meter, root):
+def replay(nav, adm, files, untouched, key, evidence, cap, meter, root, layout, target):
     absent = root / "no-replay-output"
     require(not os.path.lexists(absent))
-    frontier, nav_rows = navigation_report(nav, files["navigation"], meter)
+    frontier, nav_rows = navigation_report(nav, files["navigation"], meter, layout)
     snapshot = catalogue(adm, files["admission"], meter)
-    require(nav_rows[TARGET][1] == cap and same_capacity(nav_rows, snapshot)
+    require(nav_rows[target][1] == cap and same_capacity(nav_rows, snapshot)
             and frontier[0] == evidence["navigation_tick"]
             and snapshot["ticks"] == evidence["admission_tick"]
             and snapshot["revision"] == evidence["admission_revision"] == 1
             and receipt(nav, adm, files["navigation"], (files["admission"], absent), key, 0,
-                        cap, replay=True) == evidence)
+                        cap, layout, target, replay=True) == evidence)
     require(not os.path.lexists(absent)
             and all(read(files[name], TOOLS["MAX_PART"]) == untouched[name] for name in KINDS))
 
 
 def commit(args, plan, review, bodies):
+    layout, target = plan["layout"], plan["change"]["venue"]
     _, metered = TOOLS["require_cut_layout"](review)
     wanted = plan["change"]["capacity"]
     key = "east-cap-" + sha(wire(plan))[:32]
@@ -202,28 +210,28 @@ def commit(args, plan, review, bodies):
             files[name].write_bytes(bodies[name])
             TOOLS["initial_component_clock"](runner, files[name], name, review, work)
             require(read(files[name], TOOLS["MAX_PART"]) == bodies[name])
-        origin, old_nav = navigation_report(nav, files["navigation"], metered)
-        protected = unaffected_navigation(nav, files["navigation"])
+        origin, old_nav = navigation_report(nav, files["navigation"], metered, layout)
+        protected = unaffected_navigation(nav, files["navigation"], layout, target)
         old_admission = catalogue(adm, files["admission"], metered)
         require(old_admission["revision"] == 0 and old_admission["ticks"] == 0
-                and old_nav[TARGET][1] == plan["change"]["previous_capacity"]
+                and old_nav[target][1] == plan["change"]["previous_capacity"]
                 and same_capacity(old_nav, old_admission))
         fork = work / "admission.fork"
-        proof = receipt(nav, adm, files["navigation"], (files["admission"], fork), key, 0, wanted)
+        proof = receipt(nav, adm, files["navigation"], (files["admission"], fork), key, 0, wanted, layout, target)
         require(proof == {"navigation_tick": origin[0], "admission_tick": 0, "admission_revision": 1})
         require(read(files["admission"], TOOLS["MAX_PART"]) == bodies["admission"])
         files["admission"] = fork
-        final, changed = navigation_report(nav, files["navigation"], metered)
-        require(final == origin and unaffected_navigation(nav, files["navigation"]) == protected
-                and all(changed[name] == old_nav[name] for name in metered if name != TARGET))
-        occupants, _, _, waiting, oldest, mean, overdue = old_nav[TARGET]
+        final, changed = navigation_report(nav, files["navigation"], metered, layout)
+        require(final == origin and unaffected_navigation(nav, files["navigation"], layout, target) == protected
+                and all(changed[name] == old_nav[name] for name in metered if name != target))
+        occupants, _, _, waiting, oldest, mean, overdue = old_nav[target]
         waiting_state = (waiting, oldest, mean, overdue) if wanted else (0, 0.0, 0.0, 0)
-        require(changed[TARGET] == (occupants, wanted, max(0, occupants-wanted), *waiting_state))
-        expected_places = [row | {"capacity": wanted} if row["id"] == TARGET else row
+        require(changed[target] == (occupants, wanted, max(0, occupants-wanted), *waiting_state))
+        expected_places = [row | {"capacity": wanted} if row["id"] == target else row
                            for row in old_admission["places"]]
         require(catalogue(adm, fork, metered) == old_admission | {"revision": 1, "places": expected_places})
         out = {name: read(files[name], TOOLS["MAX_PART"]) for name in KINDS}
-        replay(nav, adm, files, out, key, proof, wanted, metered, work)
+        replay(nav, adm, files, out, key, proof, wanted, metered, work, layout, target)
     data = envelope(plan, out, proof)
     require(unpack(data, plan) == (out, proof))
     return data, out, proof
@@ -236,6 +244,7 @@ def advance_committed(args, policy, review, intended):
         read(args.successor), args.successor_sha256, policy)
     require(continuation == intended)
     _, meter = TOOLS["require_cut_layout"](review)
+    layout, target = policy["layout"], policy["change"]["venue"]
     wanted = policy["change"]["capacity"]
     edit_key = "east-cap-" + sha(wire(policy))[:32]
     step_key = "cut-" + sha(wire(continuation))[:32]
@@ -243,12 +252,12 @@ def advance_committed(args, policy, review, intended):
         inputs = {name: work / (name + ".approved") for name in KINDS}
         for name in KINDS:
             inputs[name].write_bytes(bodies[name])
-        replay(nav, adm, inputs, bodies, edit_key, prior, wanted, meter, work)
-        before_tick, before = navigation_report(nav, inputs["navigation"], meter)
+        replay(nav, adm, inputs, bodies, edit_key, prior, wanted, meter, work, layout, target)
+        before_tick, before = navigation_report(nav, inputs["navigation"], meter, layout)
         stages = work / "stages"
         stages.mkdir(mode=0o700)
         moved, nav_proof = step["stage_navigation"](
-            nav, stages, bodies["navigation"], step_key, "east")
+            nav, stages, bodies["navigation"], step_key, geometry(layout))
         admitted, adm_proof = step["stage_admission"](
             adm, stages, bodies["admission"], step_key, sorted((*meter, "park")))
         require(nav_proof["from_tick"] == prior["navigation_tick"] == before_tick[0]
@@ -259,14 +268,14 @@ def advance_committed(args, policy, review, intended):
         paths = {name: work / (name + ".advanced") for name in KINDS}
         for name in KINDS:
             paths[name].write_bytes(out[name])
-        after_tick, after = navigation_report(nav, paths["navigation"], meter)
+        after_tick, after = navigation_report(nav, paths["navigation"], meter, layout)
         final = catalogue(adm, paths["admission"], meter)
         require(after_tick[0] == nav_proof["to_tick"]
                 and final["ticks"] == adm_proof["to_tick"]
                 and final["revision"] == adm_proof["to_revision"]
                 and same_capacity(after, final)
                 and all(before[name][1] == after[name][1] for name in meter)
-                and after[TARGET][1] == wanted
+                and after[target][1] == wanted
                 and all(read(paths[name], TOOLS["MAX_PART"]) == out[name] for name in KINDS))
     evidence = {"navigation": nav_proof, "admission": adm_proof}
     packed = step["encode"](continuation, out, evidence)
@@ -287,7 +296,8 @@ def receive(args, plan, review):
         files = {name: work / (name + ".received") for name in KINDS}
         for name in KINDS:
             files[name].write_bytes(bodies[name])
-        replay(nav, adm, files, bodies, key, proof, plan["change"]["capacity"], metered, work)
+        replay(nav, adm, files, bodies, key, proof, plan["change"]["capacity"], metered, work,
+               plan["layout"], plan["change"]["venue"])
     return bodies[args.receive_component], proof
 
 

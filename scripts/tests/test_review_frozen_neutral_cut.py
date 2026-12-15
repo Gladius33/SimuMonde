@@ -190,7 +190,7 @@ class FrozenNeutralCut(unittest.TestCase):
         reviewed.write_bytes(raw)
         if carry_rng:
             self.link_frozen_rng(invoke, work, recipient_scripts, scenario, plan, plan_sha,
-                                 snapshot, bundle, published, reviewed, expected_draws)
+                                 snapshot, bundle, published, reviewed, expected_draws, nav, adm)
         snapshot.unlink()
         plan.unlink()
         saved = bundle.read_bytes(), bundle.stat().st_mtime_ns
@@ -212,7 +212,7 @@ class FrozenNeutralCut(unittest.TestCase):
         self.assertEqual((bundle.read_bytes(), bundle.stat().st_mtime_ns), saved)
 
     def link_frozen_rng(self, invoke, work, scripts, scenario, plan, plan_sha,
-                        snapshot, bundle, published, reviewed, expected_draws):
+                        snapshot, bundle, published, reviewed, expected_draws, nav, adm):
         tool = scripts / "extend-neutral-cut-rng.py"
         scenario_pin = frozen.sha(scenario.read_bytes())
         approved = frozen.sha(reviewed.read_bytes())
@@ -275,6 +275,22 @@ class FrozenNeutralCut(unittest.TestCase):
                 refused = frozen.call(sys.executable, "-B", *receive, name, "--verify-existing", wrong)
                 self.assertEqual((refused.returncode, refused.stdout), (2, b""))
             self.assertFalse(absent.exists())
+            next_step = (scripts / "continue-neutral-rng-cut.py", overlay, "--same-elapsed",
+                         "--overlay-sha256", receipt["overlay_sha256"],
+                         "--review-sha256", overlay_plan,
+                         "--navigation-sha256", frozen.sha(nav.read_bytes()),
+                         "--admission-sha256", frozen.sha(adm.read_bytes()))
+            plan_bytes = invoke(*next_step)
+            successor = work / "detached-successor"
+            completed = json.loads(invoke(*next_step, "--destination", successor,
+                "--navigation-bin", nav, "--admission-bin", adm, "--scenario-bin", scenario,
+                "--expect-plan-sha256", frozen.sha(plan_bytes)))
+            self.assertEqual(completed["successor_sha256"], frozen.sha(successor.read_bytes()))
+            self.assertEqual((completed["generation"], completed["rng"]["state"]), (1, expected_draws[0]))
+            for role in ("navigation", "admission"):
+                self.assertIn("from_tick", completed[role])
+                self.assertIn("to_tick", completed[role])
+            self.assertFalse(completed["world_state_migrated"] or completed["shared_live_state"])
             self.assertEqual(frozen.sha(overlay.read_bytes()), receipt["overlay_sha256"])
         finally:
             for source in sources:

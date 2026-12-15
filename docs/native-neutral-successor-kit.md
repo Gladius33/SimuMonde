@@ -182,3 +182,15 @@ le programme historique ni les documents de l’export. Le scénario reprend
 le générateur indépendamment ; il ne synchronise pas une horloge du monde
 et ne rejoue pas le journal. Ce chemin d’approbation est optionnel et les
 anciennes continuations restent lisibles.
+
+Après perte du retour de réception, remplacer la destination de
+`receive` par `--verify-existing FICHIER`. Le contrôle compare les octets
+au membre de la continuation épinglée, sans exécuter de programme natif ni
+modifier le fichier. Une copie absente, modifiée ou redirigée est refusée.
+Ce succès prouve la correspondance des octets, pas une nouvelle reprise.
+
+Le kit peut également avancer ces trois états sur la base de l'enveloppe
+seule, avec `continue-neutral-rng-cut.py` et les empreintes exactes de
+l'enveloppe, de sa revue et des opérateurs. Faire d'abord établir le plan,
+puis fournir son empreinte et les trois exécutables pour publier un
+successeur neuf. Cela ne restaure pas l'autorité du journal historique.

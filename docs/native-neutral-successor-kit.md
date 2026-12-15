@@ -15,6 +15,20 @@ Inspection writes nothing. Add `--destination NEW_DIRECTORY` to install
 the checked files in a private, fresh directory. Do not share that working
 directory with other writers. The verifier never executes an installed file.
 
+Installation stages all verified files in a private sibling directory on
+Linux. The receiver syncs their contents and publishes the entire completed
+directory with a no-replace rename, then confirms the destination and syncs
+its parent. It refuses to overwrite an existing destination, including one
+created while installation was in progress. A system without the exclusive
+rename primitive refuses rather than falling back to a replacing rename.
+Before publication an abrupt interruption can leave a hidden staging
+directory, not an installed kit. If publication happened but could not be
+confirmed, exit **3** prints the expected kit digest and no success receipt.
+Do not delete or overwrite the named destination based on that exit code.
+Verify the delivered tar against its trusted pin and install again into a
+different private destination if the state cannot be established. These
+checks do not validate power-loss behavior of a specific filesystem.
+
 Run the installed `scripts/receive-neutral-rng-successor.py` with the
 original review and successor pins. When extracting one member, supply the
 three installed binaries from `bin/` and the pin of the inspection output.

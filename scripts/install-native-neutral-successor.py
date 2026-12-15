@@ -192,6 +192,12 @@ def sync_directory(path):
         os.close(fd)
 
 
+def assert_same_named_parent(parent, destination):
+    listed = destination.parent.stat(follow_symlinks=False)
+    if not os.path.samestat(listed, os.fstat(parent)):
+        raise OSError(errno.ESTALE, "installation parent changed")
+
+
 def install(files, destination):
     # All archive bytes were verified before staging. Work relative to the
     # opened parent so a replacement of its pathname cannot redirect publication.
@@ -218,12 +224,18 @@ def install(files, destination):
         for directory in ("bin", "scripts"):
             sync_directory(stage / directory)
         sync_directory(stage)
+        candidate = stage.stat(follow_symlinks=False)
+        assert_same_named_parent(parent, destination)
         publish_noreplace(parent, stage.name, destination.name)
         stage = None
         try:
             os.fsync(parent)
+            assert_same_named_parent(parent, destination)
+            installed = os.stat(destination.name, dir_fd=parent, follow_symlinks=False)
+            if not os.path.samestat(candidate, installed):
+                raise OSError(errno.ESTALE, "installed directory no longer matches the staged kit")
         except OSError as exc:
-            raise InstallationUncertain("published install directory was not synced") from exc
+            raise InstallationUncertain("published install directory was not confirmed") from exc
     finally:
         try:
             if stage is not None:

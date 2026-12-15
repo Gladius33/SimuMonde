@@ -344,17 +344,10 @@ pub(super) fn resume_checkpoint_prefix(
 ) -> Result<String, String> {
     let previous = open_published(previous).map_err(|e| format!("previous trace: {e}"))?;
     let current = build(source, previous.start().stream)?;
-    let all = capabilities();
-    for trace in [&previous, &current] {
-        let mut events = trace.replay(trace.start(), &all).map_err(fail)?;
-        for tick in 1..=trace.tail().through {
-            if events.next().map(|event| event.at.tick) != Some(tick) {
-                return Err("causal history does not contain a complete prefix from tick 1".into());
-            }
-        }
-        if trace.tail().through == 0 || through == 0 {
-            return Err("a nonempty consumed prefix is required".into());
-        }
+    require_complete_history(&previous)?;
+    require_complete_history(&current)?;
+    if through == 0 {
+        return Err("a nonempty consumed prefix is required".into());
     }
     resume_open_prefix(
         previous,
@@ -362,6 +355,46 @@ pub(super) fn resume_checkpoint_prefix(
         through,
         filter,
         "neutral-checkpoint-causal-prefix-v1",
+    )
+}
+
+fn require_complete_history(trace: &CausalTrace) -> Result<(), String> {
+    let all = capabilities();
+    let mut events = trace.replay(trace.start(), &all).map_err(fail)?;
+    if trace.tail().through == 0 {
+        return Err("a nonempty consumed prefix is required".into());
+    }
+    for tick in 1..=trace.tail().through {
+        if events.next().map(|event| event.at.tick) != Some(tick) {
+            return Err("causal history does not contain a complete prefix from tick 1".into());
+        }
+    }
+    Ok(())
+}
+
+/// Verify from two independently opened, stopped native checkpoints. The
+/// consumption cursor is the entire older event history, never a caller-
+/// selected subset that could redeliver already consumed observations.
+pub(super) fn resume_paired_checkpoints(
+    older: &Path,
+    newer: &Path,
+    stream: u64,
+    consumed: u64,
+    filter: Option<Operation>,
+) -> Result<String, String> {
+    let previous = build(older, stream).map_err(|e| format!("older checkpoint: {e}"))?;
+    require_complete_history(&previous)?;
+    if consumed != previous.tail().through {
+        return Err("consumed tick must match the complete older checkpoint".into());
+    }
+    let current = build(newer, stream).map_err(|e| format!("newer checkpoint: {e}"))?;
+    require_complete_history(&current)?;
+    resume_open_prefix(
+        previous,
+        current,
+        consumed,
+        filter,
+        "neutral-paired-checkpoint-causal-v1",
     )
 }
 

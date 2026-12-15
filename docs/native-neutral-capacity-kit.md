@@ -1,0 +1,54 @@
+# Neutral successor kit v5: one reviewed East capacity fork
+
+This is a portable Linux operator kit, not a simulator release. It contains
+the v4 successor commands and adds the `fork-neutral-world-capacity.py`
+operator. It contains no archive, input World state, clinical model or market
+data. Start with a separately delivered **reviewed v0.4.126 East cut without
+a frozen suspension**. Obtain the cut, review and operator digests from the
+trusted handoff, not from an unverified copy.
+
+After validating the kit and installing it with the accompanying
+`install-native-neutral-successor.py`, enter its root and verify the
+installation manifest with `sha256sum -c SHA256SUMS`. For an East venue with
+prior capacity 2, the following example previews and applies a closure:
+
+```bash
+nav="$PWD/bin/simumonde-historical-navigation"
+adm="$PWD/bin/simumonde-admission-map"
+python="$PWD/scripts/fork-neutral-world-capacity.py"
+# Supply cut_sha, review_sha, nav_sha and adm_sha from the trusted handoff.
+inputs=(east.cut --parent-sha256 "$cut_sha" --review-sha256 "$review_sha"
+        --navigation-sha256 "$nav_sha" --admission-sha256 "$adm_sha"
+        --previous-capacity 2 --capacity 0)
+python3 -I -B "$python" "${inputs[@]}" > east-plan.json
+plan_sha=$(sha256sum east-plan.json | cut -d' ' -f1)
+approved=("${inputs[@]}" --expect-plan-sha256 "$plan_sha"
+          --navigation-bin "$nav" --admission-bin "$adm")
+python3 -I -B "$python" "${approved[@]}" --publish east-policy.cut
+```
+
+The plan does not run either operator; publication requires approval of its
+exact bytes. One capacity change is applied in both native members in private
+staging. The command publishes one immutable envelope only after checking both
+receipts and unchanged clock frontiers. It will not overwrite a destination.
+On uncertain publication, compare the reported expected digest to the final
+file rather than retrying or deleting it.
+
+To receive each native member without rerunning the capacity change, pass
+the trusted successor digest printed by the accepted publication:
+
+```bash
+for role in navigation admission; do
+  python3 -I -B "$python" "${approved[@]}" --successor east-policy.cut \
+    --successor-sha256 "$successor_sha" --receive-component "$role" \
+    --publish "east-${role}.checkpoint"
+done
+"$nav" status east-navigation.checkpoint
+"$adm" bundle-catalogue-json east-admission.checkpoint
+```
+
+Both receipts are checked before either selected member is written. Each can
+then be handled by its own Rust executable. The two clocks remain separate.
+The historic label `market-east` is a neutral venue identifier, not a market
+or medical simulation. This kit does not migrate a complete World, resume a
+frozen suspension, or qualify another operating system.

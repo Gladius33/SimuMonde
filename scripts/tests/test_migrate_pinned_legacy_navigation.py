@@ -869,6 +869,33 @@ class NavigationProjection(unittest.TestCase):
             with self.assertRaises(ValueError):
                 normalize(closed | changed, reader, 2, reader_road_cut=True)
 
+    def test_all_early_profiles_refuse_uncatalogued_top_level_state(self):
+        reader = runpy.run_path(str(SCRIPTS / "legacy-source-reader.py"))
+        road = v2_road_fixture()
+        stationary = fixture()
+        known = reader["CLASSIC_COLUMNS"] | reader["SOCIAL_COLUMNS"]
+        arrays = {key: value for key, value in stationary["arrays"].items() if key in known}
+        arrays.update(goalX=list(arrays["x"]), goalY=list(arrays["y"]), state=[0, 0, 0])
+        stationary.update(v=2, arrays=arrays, closedRoads=[])
+        v1 = stationary | {"v": 1, "arrays": {
+            key: value for key, value in arrays.items() if key in reader["CLASSIC_COLUMNS"]}}
+        motion = road | {"closedRoads": []}
+        joint = road | {"capacityOverrides": [["market", 2]],
+                        "admissionWaiting": [["market", [[1, 28800]]]]}
+        for source, options in [
+            (v1, {}),
+            (stationary, {}),
+            (motion, {"reader_motion": True}),
+            (road, {"reader_road_cut": True}),
+            (joint, {"reader_road_admission_cut": True}),
+        ]:
+            with self.subTest(version=source["v"], options=options):
+                classify = reader["stationary_early_navigation_blockers"]
+                self.assertEqual(classify(source, source["v"], **options), [])
+                self.assertEqual(classify(source | {"UNREVIEWED": {"field": 1}},
+                                          source["v"], **options),
+                                 ["unrecognized-historical-world-field"])
+
     def test_base_navigation_projection_refuses_ambiguous_routes_and_profiles(self):
         with tempfile.TemporaryDirectory() as work:
             source = Path(work) / "frozen.json"
@@ -1140,6 +1167,21 @@ class NativeNavigationHandoff(unittest.TestCase):
                     changed["arrays"]["goalX"][0] += 1
                     alternate.write_text(json.dumps(changed))
                     self.assertEqual(project(alternate, *options, "--preflight-exact-source").returncode, 2)
+                    unreviewed = folder / f"unreviewed{version}.json"
+                    unreviewed.write_text(json.dumps(json.loads(original) | {
+                        "PRIVATE_UNREVIEWED": "PRIVATE_SAVED_VALUE",
+                    }))
+                    raw = unreviewed.read_bytes()
+                    triage = invoke(sys.executable, SCRIPTS / "inspect-neutral-legacy-source.py",
+                                    unreviewed, "--neutral-next-check")
+                    self.assertEqual((triage.returncode, triage.stderr), (2, b""))
+                    self.assertIn(b"unrecognized-historical-world-field", triage.stdout)
+                    self.assertNotIn(b"PRIVATE_", triage.stdout)
+                    denied = project(unreviewed, *options, "--preflight-exact-source")
+                    self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                    self.assertNotIn(b"PRIVATE_", denied.stderr)
+                    self.assertEqual(unreviewed.read_bytes(), raw)
+                    self.assertEqual(native.read_bytes(), before)
                     self.assertEqual(source.read_bytes(), original)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")

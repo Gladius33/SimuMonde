@@ -381,6 +381,14 @@ certifie pas d'anciens producteurs v1/v2, ni la reprise d'un trajet en cours,
 de la comptabilité ou du World complet. Une source modifiée n'est pas
 acceptée sous un ancien plan, même si les coordonnées sont identiques.
 
+Pour toutes les coupes v1/v2, les champs de premier niveau doivent appartenir
+au catalogue borné du lecteur v0.4.126. Un nouveau champ n'est pas assimilé à
+un état absent, même si les octets ont été épinglés par empreinte. Le tri
+reporte un motif fixe sans révéler le nom ni la valeur ; le préflight ne
+produit pas de plan et ne modifie aucun fichier. Les coupes saines relues par
+le lecteur archivé restent comparées aux octets natifs de leur réexport v3.
+Cette règle ne transforme pas le catalogue en promesse de reprise complète.
+
 ### Reprendre un déplacement explicite du lecteur v2
 
 Pour le seul format v2, `--early-v2-reader-motion` choisit séparément

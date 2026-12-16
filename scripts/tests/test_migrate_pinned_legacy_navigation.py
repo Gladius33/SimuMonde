@@ -658,6 +658,11 @@ class NeutralWorldCutDelivery(unittest.TestCase):
     def test_two_native_members_resume_twice_from_successive_joint_publications(self):
         self.check_successors(json.dumps(fixture()).encode("ascii"))
 
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_NEUTRAL_SCENARIO_BIN"),
+                         "an independent core-only executable is required in the kit")
+    def test_installed_pair_recipient_reopens_last_two_native_receipts_offline(self):
+        self.check_successors(json.dumps(fixture()).encode("ascii"), installed_pair=True)
+
     def test_explicit_paused_joint_cut_resume_is_receipted_once(self):
         path = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
         if path and NODE:
@@ -679,7 +684,7 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             raw = json.dumps({**fixture(), "paused": True}).encode("ascii")
         self.check_successors(raw, paused=True)
 
-    def check_successors(self, raw, *, paused=False):
+    def check_successors(self, raw, *, paused=False, installed_pair=False):
         nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
         adm = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:
@@ -787,7 +792,59 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertEqual((stale.returncode, stale.stdout), (2, b""))
             self.assertEqual(root.read_bytes(), original)
             self.assertEqual(source.read_bytes(), raw)
+            if installed_pair:
+                self.check_installed_pair_recipient(folder, second, review_pin, nav, adm, last)
             return last
+
+    def check_installed_pair_recipient(self, folder, successor, review_pin, nav, adm, last):
+        import platform
+        scenario = Path(os.environ["SIMUMONDE_NEUTRAL_SCENARIO_BIN"]).resolve()
+        target = f"{platform.machine()}-unknown-linux-gnu"
+        tools = {"navigation": nav, "admission": adm, "scenario": scenario}
+        pins = {role: pin(binary) for role, binary in tools.items()}
+        kit = runpy.run_path(str(SCRIPTS / "package-native-neutral-successor.py"))
+        expected_archive = kit["build"](target, tools, pins, pair_receipt=True)
+        self.assertEqual(kit["build"](target, tools, pins, pair_receipt=True), expected_archive)
+        inbox = folder / "offline inbox"
+        inbox.mkdir()
+        archive, installer = inbox / "kit.tar", inbox / "installer.py"
+        build = [sys.executable, "-I", SCRIPTS / "package-native-neutral-successor.py",
+                 "--pair-receipt", "--target", target, "--out", archive,
+                 "--recipient-installer", installer]
+        for role, binary in tools.items():
+            build.extend([f"--{role}-bin", binary, f"--{role}-sha256", pins[role]])
+        packed = invoke(*build)
+        self.assertEqual((packed.returncode, packed.stderr), (0, b""))
+        self.assertEqual(json.loads(packed.stdout)["installer_sha256"], pin(installer))
+        self.assertEqual(archive.read_bytes(), expected_archive)
+        handoff = inbox / "existing-successor.bin"
+        handoff.write_bytes(successor.read_bytes())
+        accepted = inbox / "installed"
+        independent = lambda *args: subprocess.run(
+            list(map(str, args)), cwd=inbox, env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"},
+            capture_output=True, timeout=30, check=False,
+        )
+        installed = independent(sys.executable, "-I", installer, archive,
+                                "--sha256", pin(archive), "--target", target, "--destination", accepted)
+        self.assertEqual((installed.returncode, installed.stderr), (0, b""))
+        self.assertEqual(json.loads(installed.stdout)["schema"], "simumonde-neutral-successor-kit-v6")
+        self.assertNotIn("source", {p.name for p in inbox.iterdir()})
+        before = (handoff.read_bytes(), handoff.stat().st_mtime_ns, tuple(sorted(inbox.iterdir())))
+        tool = accepted / "scripts" / "receive-neutral-successor-member.py"
+        native = accepted / "bin"
+        reply = independent(
+            sys.executable, "-I", tool, handoff, "--successor-sha256", pin(handoff),
+            "--original-review-sha256", review_pin, "--verify-both",
+            "--navigation-bin", native / "simumonde-historical-navigation", "--navigation-sha256", pins["navigation"],
+            "--admission-bin", native / "simumonde-admission-map", "--admission-sha256", pins["admission"],
+        )
+        self.assertEqual((reply.returncode, reply.stderr), (0, b""))
+        verified = json.loads(reply.stdout)
+        self.assertEqual(verified["independent_step_receipts"], last["independent_step_receipts"])
+        self.assertEqual(verified["successor_sha256"], last["successor_sha256"])
+        self.assertTrue(verified["typed_readback_verified"])
+        self.assertFalse(verified["published"] or verified["replayed"])
+        self.assertEqual((handoff.read_bytes(), handoff.stat().st_mtime_ns, tuple(sorted(inbox.iterdir()))), before)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_first_tick_delivers_independent_typed_members(self):

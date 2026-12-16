@@ -53,7 +53,11 @@ LAYOUT[CAPACITY_FORK] = (0o644, 128 * 1024)
 LAYOUT_V3 = {name: mode for name, mode in LAYOUT_V4.items() if name != FROZEN_REVIEW}
 LAYOUT_V2 = {name: mode for name, mode in LAYOUT_V3.items() if name != DETACHED_FORK}
 LAYOUT_V1 = {name: mode for name, mode in LAYOUT_V2.items() if name != NATIVE_READBACK}
-KIT_LAYOUTS = {1: LAYOUT_V1, 2: LAYOUT_V2, 3: LAYOUT_V3, 4: LAYOUT_V4, 5: LAYOUT}
+LAYOUT_V5 = dict(LAYOUT)
+PAIR_RECEIPT = "scripts/receive-neutral-successor-member.py"
+LAYOUT[PAIR_RECEIPT] = (0o644, 128 * 1024)
+KIT_LAYOUTS = {1: LAYOUT_V1, 2: LAYOUT_V2, 3: LAYOUT_V3,
+               4: LAYOUT_V4, 5: LAYOUT_V5, 6: LAYOUT}
 
 
 def kit_version(files):

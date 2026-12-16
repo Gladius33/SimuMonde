@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Receive one typed checkpoint from a pinned, already advanced neutral pair."""
+"""Verify one or both typed checkpoints in a pinned, already advanced neutral pair."""
 import argparse
 import hmac
 import json
@@ -81,19 +81,64 @@ def receive(args):
             "shared_live_state": False, "world_state_migrated": False}
 
 
+def verify_both(args):
+    """Do not acknowledge either member unless both readbacks match the same file."""
+    operators = {k: getattr(args, k + "_sha256") for k in STEP["KINDS"]}
+    require(all(READER["digest"](pin) for pin in
+                (args.successor_sha256, args.original_review_sha256, *operators.values())))
+    require(len(set(operators.values())) == len(STEP["KINDS"]))
+
+    def read():
+        return READER["regular_input"](args.successor, "neutral successor pair", limit=STEP["MAX"])
+
+    raw, identity = read()
+    require(hmac.compare_digest(sha(raw), args.successor_sha256))
+    plan, bodies, evidence = STEP["decode_successor"](raw, args.original_review_sha256, operators)
+    for k in STEP["KINDS"]:
+        verify_typed_member(plan, k, bodies[k], evidence[k], getattr(args, k + "_bin"))
+    require(read() == (raw, identity))
+    return {
+        "schema": "simumonde-neutral-successor-pair-verification-v1",
+        "successor_sha256": args.successor_sha256,
+        "original_review_sha256": args.original_review_sha256,
+        "parent_sha256": plan["parent_sha256"],
+        "last_plan_sha256": sha(wire(plan)),
+        "generation": plan["generation"],
+        "members": STEP["member_receipts"](bodies),
+        "independent_step_receipts": evidence,
+        "typed_readback_verified": True,
+        "published": False,
+        "replayed": False,
+        "shared_live_state": False,
+        "world_state_migrated": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("successor", type=Path)
     for pin in ("successor", "original-review", "navigation", "admission"):
         parser.add_argument(f"--{pin}-sha256", required=True)
-    parser.add_argument("--component", choices=STEP["KINDS"], required=True)
-    parser.add_argument("--native-bin", type=Path, required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--component", choices=STEP["KINDS"])
+    selection.add_argument("--verify-both", action="store_true",
+                           help="verify both native receipts and frontiers without publication")
+    parser.add_argument("--native-bin", type=Path)
+    for kind in STEP["KINDS"]:
+        parser.add_argument(f"--{kind}-bin", type=Path)
     dest = parser.add_mutually_exclusive_group()
     dest.add_argument("--publish", type=Path)
     dest.add_argument("--verify-existing", type=Path)
     args = parser.parse_args()
+    pair = [getattr(args, kind + "_bin") for kind in STEP["KINDS"]]
+    if args.verify_both:
+        if any(binary is None for binary in pair) or any(
+                item is not None for item in (args.native_bin, args.publish, args.verify_existing)):
+            parser.error("--verify-both requires both native binaries and no destination")
+    elif args.native_bin is None or any(binary is not None for binary in pair):
+        parser.error("--component requires only its own --native-bin")
     try:
-        receipt = receive(args)
+        receipt = verify_both(args) if args.verify_both else receive(args)
     except TOOLS["NATIVE"]["PublicationUncertain"]:
         parser.exit(3, f"successor member acknowledgement uncertain; component={args.component} "
                        f"successor-sha256={args.successor_sha256}\n")

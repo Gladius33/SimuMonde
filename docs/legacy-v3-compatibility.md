@@ -1053,3 +1053,14 @@ The archived reader and the neutral importer refuse a shortened health
 column and a social number decoded as non-finite. The native neutral
 control can be reopened in a separate run; the invalid cases cannot
 publish or replace a cut. This does not certify full World restoration.
+
+### Neutral native checkpoint journal verification
+
+`simumonde-scenario verify-journal <initial-checkpoint> <workload-file> <published-checkpoint>`
+checks a stopped publication without updating it. Supply the original empty-journal
+native checkpoint and the independent ordered list of receipt keys and elapsed
+milliseconds (the workload format, at most 32 unique intervals, including any
+zero-duration commands). The verifier reconstructs privately, checks every ordered
+receipt including event records, and compares the full serialized scenario state.
+This does not establish provenance or historical World recovery, resume a live
+writer, or replace preserving the independent journal.

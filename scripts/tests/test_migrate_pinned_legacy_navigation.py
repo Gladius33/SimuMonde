@@ -1293,6 +1293,73 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_152_v2_defaults_reopen_as_exact_neutral_routes(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = support["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(25);
+                const oldest = world.serialize();
+                oldest.v = 2;
+                for (const k of ['routeCount','routeCursor','routeNodes','workSeconds']) delete oldest.arrays[k];
+                const reopened = World.deserialize(oldest);
+                assert.equal(reopened.allocatedBytes(),25*84+13);
+                assert.equal(reopened.routeCount[0],0);
+                await writeFile('case152-v2.json', JSON.stringify(oldest));
+                await writeFile('case152-v3.json', JSON.stringify(reopened.serialize()));
+                const invalid = world.serialize();
+                invalid.arrays.routeCount[0] = 13;
+                assert.throws(() => World.deserialize(invalid), /Route corrompue/);
+                await writeFile('case152-bad-v3.json', JSON.stringify(invalid));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            old, new = ref / "case152-v2.json", ref / "case152-v3.json"
+            existing = {p: p.read_bytes() for p in (old, new)}
+            binary = self.binary()
+            flags = ("--native-bin", binary, "--native-sha256", pin(binary))
+            opts = ("--early-route-free-version", "2")
+            left, right = folder / "old.native", folder / "new.native"
+            for source, output, mode in ((old, left, opts), (new, right, ())):
+                plan = project(source, *mode, *flags, "--preflight-exact-source")
+                self.assertEqual((plan.returncode, plan.stderr), (0, b""), plan.stdout)
+                accepted = project(source, *mode, *flags, "--expect-source-plan-sha256",
+                                   hashlib.sha256(plan.stdout).hexdigest(), "--publish", output)
+                self.assertEqual((accepted.returncode, accepted.stderr), (0, b""), accepted.stdout)
+                reopened = invoke(binary, "status", output)
+                self.assertEqual((reopened.returncode, reopened.stderr, reopened.stdout),
+                                 (0, b"", accepted.stdout))
+                rows = [row.split(b"\t") for row in reopened.stdout.splitlines()
+                        if row.startswith(b"resident\t")]
+                self.assertEqual([int(row[1]) for row in rows], list(range(1, 26)))
+                self.assertTrue(all(row[-14:] == [b"0"] * 14 for row in rows))
+            self.assertEqual(left.read_bytes(), right.read_bytes())
+            corrupt = ref / "case152-bad-v3.json"
+            existing[corrupt] = corrupt.read_bytes()
+            before = left.read_bytes()
+            rejected = project(corrupt, *flags, "--preflight-exact-source")
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+            rejected = project(corrupt, *flags, "--publish", left)
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+            self.assertEqual(left.read_bytes(), before)
+            ambiguous = folder / "case152-mixed-schema-v2.json"
+            variant = json.loads(existing[old])
+            variant["arrays"]["routeCount"] = [0] * 25
+            ambiguous.write_text(json.dumps(variant), encoding="utf-8")
+            untouched = ambiguous.read_bytes()
+            # Deliberately narrower than the historical reader: an early
+            # save must not silently mix in individual newer route columns.
+            conflict = project(ambiguous, *opts, *flags, "--preflight-exact-source")
+            self.assertEqual((conflict.returncode, conflict.stdout), (2, b""))
+            self.assertEqual(ambiguous.read_bytes(), untouched)
+            self.assertEqual({p: p.read_bytes() for p in existing}, existing)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_case_151_reopens_exact_neutral_route_without_importing_wages(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

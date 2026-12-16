@@ -349,7 +349,8 @@ def known_world_shape(document, version):
 
 # Top-level World keys observed in the pinned v0.4.126 serializer.
 # Keep this set in sync with the archive-backed catalog; these are known
-# input keys, not a list of fields preserved by the neutral cut.
+# input keys, not a list of fields preserved by the neutral cut. Early-reader
+# candidates are bounded cuts of this same catalog, not new writer formats.
 NEUTRAL_V3_WORLD_KEYS = frozenset("""
 activeMod admissionWaiting arrays businessCash capacity capacityOverrides causalEvents
 causalSeq centralDistressCycles centralSuspended closedRoads dissolvedFirms
@@ -367,7 +368,7 @@ NEUTRAL_V3_WORLD_KEYS |= {"commandReceipts"}
 def neutral_projection_blockers(document):
     """Report only fixed labels, not mod contents or purported executable code."""
     blockers = []
-    if document.get("v") == 3 and not document.keys() <= NEUTRAL_V3_WORLD_KEYS:
+    if document.get("v") in (1, 2, 3) and not document.keys() <= NEUTRAL_V3_WORLD_KEYS:
         # Never echo an unreviewed name or its values in an operator report.
         blockers.append("unrecognized-historical-world-field")
     if document.get("activeMod") is not None or document.get("modName", "") != "":
@@ -428,8 +429,6 @@ def stationary_early_navigation_blockers(document, version, *, reader_motion=Fal
         if not any(state == 1 for state in arrays["state"]):
             labels.append("missing-moving-resident")
         if reader_road_admission_cut:
-            if not document.keys() <= NEUTRAL_V3_WORLD_KEYS:
-                labels.append("unrecognized-historical-world-field")
             if document.get("serviceWaiting", []) != []:
                 labels.append("unsupported-service-queue")
             limits = document.get("capacityOverrides")

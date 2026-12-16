@@ -40,6 +40,24 @@ class NeutralCapacityKitLayout(unittest.TestCase):
             members = archive.getmembers()
         self.assertEqual([m.name for m in members], sorted(set(v5) | {"SHA256SUMS"}))
 
+    def test_pair_receipt_layout_is_exact_and_preserves_every_previous_layout(self):
+        layouts = TOOLS["KIT_LAYOUTS"]
+        v5, v6 = layouts[5], layouts[6]
+        pair = TOOLS["PAIR_RECEIPT"]
+        self.assertEqual(set(v6) - set(v5), {pair})
+        self.assertEqual(v6[pair], (0o644, 128 * 1024))
+        for version, layout in layouts.items():
+            files = {name: name.encode() for name in layout}
+            packed = TOOLS["canonical_archive_for"](files, layout)
+            self.assertEqual(TOOLS["kit_version"](TOOLS["validate_archive"](packed)), version)
+        # A port of the v6 reader is not a valid new kit if a required
+        # dependency is missing, even with exact valid member checksums.
+        orphan = {name: mode for name, mode in v6.items()
+                  if name != "scripts/receive-neutral-world-cut.py"}
+        packed = TOOLS["canonical_archive_for"]({name: name.encode() for name in orphan}, orphan)
+        with self.assertRaises(ValueError):
+            TOOLS["validate_archive"](packed)
+
     def test_kit_outputs_are_preflighted_and_linked_bytes_are_never_removed_on_uncertainty(self):
         with tempfile.TemporaryDirectory() as work:
             # Production canonicalizes each parent (e.g. /var on macOS and

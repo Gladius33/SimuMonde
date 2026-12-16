@@ -62,8 +62,15 @@ publication, including the receipt window, and never overwrites an
 existing destination. In the native witness, source and backup replay
 the previous receipt without advancing, then continue to identical bytes
 on the next command. This is native clock authority, not a reconstruction
-of the old World. Case 244 tests the old writer's byte-triggered journal
-compaction only; the Rust clock does not implement that journal. In the separate case 243 witness, a native owner commits three ticks,
+of the old World. The original case 244 checks the byte-triggered journal
+compaction. A separate local witness triggers that same condition in the
+archived writer with a real v3 World: two delta records are below the
+50-record limit, while their combined byte size exceeds the selected
+threshold. It compares a preserved replayable journal with the finalized
+archive snapshot at that same point, then independently opens exact and
+equal Rust navigation and admission checkpoint bytes. The Rust writer
+does not reproduce the archived compaction trigger or restore an entire
+World. Case 244 stays partial. In the separate case 243 witness, a native owner commits three ticks,
 then holds its writer lease in one process. A second process can read
 the status but cannot write. After the owner exits normally, the same
 refused command succeeds once, and its retry only replays the receipt.

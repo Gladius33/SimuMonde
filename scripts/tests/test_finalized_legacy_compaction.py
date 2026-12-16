@@ -34,33 +34,55 @@ class FinalizedLegacyCompaction(unittest.TestCase):
         self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
         extraction = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
         self.src = extraction["extract_reference"](Path(ARCHIVE).resolve(), self.work)
+        self.make_captures()
+
+    def make_captures(self, *, by_bytes=False, prefix=""):
+        """Create two archived captures, one retaining the exact journal."""
+        names = [f"{prefix}{stem}.json" for stem in ("prior", "final")]
         made = call(NODE, "--input-type=module", "-e", """
             import assert from 'node:assert/strict';
             import {World} from './src/core.mjs';
             import {openPersistence} from './outils/persistence.mjs';
             import {readFile} from 'node:fs/promises';
             import {lockSave} from './outils/save-lock.mjs';
+            const [prior, final, kind] = process.argv.slice(1);
             const world = new World(12, 405);
-            for (const [file, threshold] of [['prior.json', 50], ['final.json', 2]]) {
+            const useByteThreshold = kind === 'bytes';
+            let firstBytes = 0, journalBytes = 0;
+            for (const [file, threshold] of [[prior, 50], [final, 2]]) {
                 world.setPlayer(1000,900);
+                const isFinal = file === final;
+                const countBound = useByteThreshold ? 50 : threshold;
+                const byteBound = useByteThreshold && isFinal ? firstBytes + 1 : 32*1024*1024;
+                if (useByteThreshold && isFinal) {
+                    assert.ok(2 < countBound && firstBytes < byteBound && journalBytes >= byteBound);
+                }
                 const lease = await lockSave(file);
                 try {
-                    const disk = await openPersistence(file,{compactAfter:threshold});
+                    const disk = await openPersistence(file,{compactAfter:countBound,compactBytes:byteBound});
                     assert.equal((await disk.save(world.serialize())).mode,'checkpoint');
                     world.setPlayer(1040,940);
                     assert.equal((await disk.save(world.serialize())).mode,'delta');
+                    const actualFirst = (await readFile(file+'.journal')).length;
+                    if (isFinal) assert.equal(actualFirst, firstBytes);
+                    else firstBytes = actualFirst;
                     world.setPlayer(1090,930);
-                    assert.equal((await disk.save(world.serialize())).mode,threshold===2?'compacted':'delta');
+                    assert.equal((await disk.save(world.serialize())).mode,isFinal?'compacted':'delta');
+                    if (!isFinal) {
+                        journalBytes = (await readFile(file+'.journal')).length;
+                        assert.ok(journalBytes > firstBytes);
+                    }
                 } finally { await lease.close(); }
             }
-            assert.equal(await readFile('final.json.journal','utf8'),'');
-        """, cwd=self.src, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            assert.equal(await readFile(final+'.journal','utf8'),'');
+        """, *names, "bytes" if by_bytes else "count", cwd=self.src,
+                    env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
         self.assertEqual((made.returncode, made.stderr), (0, b""))
         self.prior, self.journal, self.final, self.empty = (
-            self.src / n for n in ("prior.json", "prior.json.journal", "final.json", "final.json.journal")
+            self.src / n for base in names for n in (base, base + ".journal")
         )
         self.final_pin = digest(self.final.read_bytes())
-        self.prior_pins = self.work / "prior.pins"
+        self.prior_pins = self.work / f"{prefix}prior.pins"
         auditor = call(sys.executable, "-B", SCRIPTS / "audit-legacy-capture.py",
                        self.prior, "--legacy-journal", self.journal,
                        "--expect-materialized", self.final, "--emit-audit-pins")
@@ -338,6 +360,26 @@ class FinalizedLegacyCompaction(unittest.TestCase):
 
     @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
     def test_archived_predecessor_and_compacted_successor_reopen_the_same_native_members(self):
+        self.expect_equal_native_members()
+
+    @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
+    def test_archived_case_244_byte_threshold_recovers_equivalent_neutral_members(self):
+        suite = call(NODE, "--test", "--test-reporter=tap", "--test-name-pattern",
+                     "^byte threshold compacts before count threshold$",
+                     "tests/save-lock.test.mjs", cwd=self.src)
+        self.assertEqual((suite.returncode, suite.stderr), (0, b""))
+        self.assertIn(b"ok 1 - byte threshold compacts before count threshold", suite.stdout)
+        self.assertIn(b"# pass 1\n", suite.stdout)
+        self.make_captures(by_bytes=True, prefix="byte-")
+        checked = self.read()
+        self.assertEqual((checked.returncode, checked.stderr), (0, b""))
+        observed = json.loads(checked.stdout)
+        self.assertEqual((observed["predecessor_records"], observed["remaining_records"]), (2, 0))
+        self.assertTrue(observed["same_materialized_bytes"])
+        self.assertFalse(observed["world_state_migrated"] or observed["published"])
+        self.expect_equal_native_members()
+
+    def expect_equal_native_members(self):
         successor_pins = self.work / "successor.pins"
         auditor = call(sys.executable, "-B", SCRIPTS / "audit-legacy-capture.py",
                        self.final, "--legacy-journal", self.empty,

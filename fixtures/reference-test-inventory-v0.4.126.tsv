@@ -255,7 +255,7 @@ id	status	evidence	title
 254	partial	crates/simumonde-agents/src/mobility/scheduled/clinic.rs#clinic_serves_arrived_slots_even_when_lod_skips_them	services require actual building presence and completed route
 255	unassessed	-	service selection survives save restoration
 256	unassessed	-	indexed service selection matches exhaustive rotation and triage
-257	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index;crates/simumonde-agents/tests/reference_spatial_candidates.rs#historical_rectangle_candidates_preserve_order	rectangle query tracks moves and excludes points outside exact bounds
+257	verified	crates/simumonde-agents/tests/reference_occupancy_rectangle.rs#archived_257_exact_rectangle_excludes_same_cell_and_tracks_move	rectangle query tracks moves and excludes points outside exact bounds
 258	unassessed	-	indexed filtering preserves live triage and stock exhaustion across ticks
 259	unassessed	-	profiling isolates service phase without changing saved state
 260	unassessed	-	service throughput follows simulated time across subdivisions

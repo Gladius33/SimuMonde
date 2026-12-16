@@ -102,3 +102,30 @@ fn fixed_rectangle_candidates_refuse_capacity_and_bad_geometry_without_writes() 
     );
     assert_eq!(short, [1, 0]);
 }
+
+#[test]
+fn archived_257_exact_rectangle_excludes_same_cell_and_tracks_move() {
+    let (mut x, y) = ([10., 9., 20.], [10., 10., 20.]);
+    let mut grid = SpatialGrid::new(100., 100., x.len(), 4.).unwrap();
+    grid.rebuild(&x, &y).unwrap();
+    let r = rect(10., 10., 10., 10.);
+    assert_eq!(grid.key(10., 10.), grid.key(9., 10.));
+    let mut out = [usize::MAX; 3];
+    for expected in [&[0, 2][..], &[0, 1, 2][..]] {
+        assert_eq!(
+            grid.rectangle_candidates_slice(r, &x, &y, &mut out)
+                .unwrap(),
+            RectangleCandidates::Written {
+                written: expected.len()
+            }
+        );
+        let candidates = &mut out[..expected.len()];
+        candidates.sort_unstable();
+        assert_eq!(candidates, expected);
+        if expected.len() == 2 {
+            assert_eq!(out[2], usize::MAX);
+            grid.update(1, 12., 10.).unwrap();
+            x[1] = 12.;
+        }
+    }
+}

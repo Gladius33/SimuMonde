@@ -118,6 +118,54 @@ def build_core(args, root):
     }
 
 
+def verify_detached_journal(root, run, refused, initial, published, final):
+    """The recipient has only a separately retained origin and journal."""
+    journal = root / "independent recipient.workload"
+    input_bytes = b"core-bundle-first-01 125\ncore-bundle-second-01 75\n"
+    journal.write_bytes(input_bytes)
+    snapshots = {path: path.read_bytes() for path in (initial, published)}
+    verdict = {"verified": True, "journal_intervals": 2, "state": final}
+    require(run("verify-journal", initial, journal, published) == verdict,
+            "packaged verifier did not reconstruct every receipt and byte of state")
+    for bad, diagnostic in (
+        (input_bytes.splitlines(keepends=True)[0], b"cover every"),
+        (b"".join(reversed(input_bytes.splitlines(keepends=True))), b"ordered published receipts"),
+    ):
+        journal.write_bytes(bad)
+        refused("verify-journal", initial, journal, published, diagnostic=diagnostic)
+        require(journal.read_bytes() == bad, "invalid journal was modified")
+    journal.write_bytes(input_bytes)
+    require(run("verify-journal", initial, journal, published) == verdict
+            and journal.read_bytes() == input_bytes
+            and all(path.read_bytes() == before for path, before in snapshots.items()),
+            "detached journal verification unexpectedly changed an input")
+    return {"intervals": 2, "exact_state_and_receipts": True, "read_only": True}
+
+
+def verify_detached_causal_resume(root, run, refused, older, newer, first, second):
+    prefix = root / "recipient saved causal prefix"
+    consumed = first["result"]["state"]["tick"]
+    suffix = second["result"]["events"]
+    require(run("export-causal", older, prefix, "873") == {"stream": 873, "events": consumed},
+            "extracted executable did not export the previously consumed prefix")
+    files = {path: path.read_bytes() for path in (older, newer, prefix)}
+    expected = {"stream": 873, "verified_prefix": consumed,
+                "through": second["result"]["state"]["tick"],
+                "delivered": len(suffix), "events": suffix}
+    require(run("resume-causal-paired-checkpoints", older, newer, "873", str(consumed))
+            == expected | {"scope": "neutral-paired-checkpoint-causal-v1"},
+            "checkpoint-only resume did not deliver exactly the unseen suffix")
+    require(run("resume-causal-prefix-checkpoint", newer, prefix, str(consumed))
+            == expected | {"scope": "neutral-checkpoint-causal-prefix-v1"},
+            "checkpoint and retained trace did not agree with the exact native suffix")
+    refused("resume-causal-paired-checkpoints", older, newer, "873", str(consumed - 1),
+            diagnostic=b"consumed tick must match")
+    require(all(path.read_bytes() == before for path, before in files.items()),
+            "causal resume changed one of its detached inputs")
+    return {"consumed_tick": consumed, "new_events": len(suffix),
+            "checkpoint_and_trace_agree": True, "read_only": True}
+
+
 def verify_transactions(root, run, refused, trial, first, second):
     """Use only the extracted CLI, reopening the checkpoint for every command."""
     batched = root / "atomic workload checkpoint"
@@ -319,11 +367,15 @@ def accept_archive(archive, sha, target, root):
     initial = run("init", trial, "50", "1", "plans/smoke.plan")
     require(initial["tick"] == 0 and initial["plan_length"] == 3, "packaged plan did not initialize")
     created = trial.read_bytes()
+    origin = root / "detached original checkpoint"
+    origin.write_bytes(created)
     reinit = subprocess.run([cli, "init", trial, "50", "1", "plans/smoke.plan"],
                             cwd=extracted, capture_output=True, timeout=8)
     require(reinit.returncode != 0 and not reinit.stdout and trial.read_bytes() == created,
             "extracted scenario initializer did not enforce no-clobber publication")
     first = run("advance", trial, "core-bundle-first-01", "125")
+    older = root / "detached consumed checkpoint"
+    older.write_bytes(trial.read_bytes())
     second = run("advance", trial, "core-bundle-second-01", "75")
     final = second["result"]["state"]
     require(first["result"]["state"]["debt_ms"] == 25
@@ -346,6 +398,8 @@ def accept_archive(archive, sha, target, root):
     refused("verify-advance-receipt", recipient, "unknown-receipt", "125")
     require(recipient.read_bytes() == live and trial.read_bytes() == live,
             "receipt inspection changed a checkpoint")
+    journal = verify_detached_journal(root, run, refused, origin, recipient, final)
+    resume = verify_detached_causal_resume(root, run, refused, older, recipient, first, second)
     transactions = verify_transactions(root, run, refused, trial, first, second)
     exported = run("export-causal", trial, snapshot, "873")
     run("export-causal", trial, verification, "873")
@@ -368,6 +422,8 @@ def accept_archive(archive, sha, target, root):
             "registers": final["registers"], "causal_events": exported["events"],
             "target": target, "transactions": transactions,
             "detached_receipt_verified_without_write": True,
+            "detached_journal": journal,
+            "detached_causal_resume": resume,
             "scope": "exact-native-core-scenario-archive"}
 
 

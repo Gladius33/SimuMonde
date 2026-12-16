@@ -887,6 +887,26 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                           [options[0], nav_path, options[2], nav_path]):
                 denied = invoke(*pair, *extra)
                 self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            # Replace the second file with identical bytes during the typed readbacks.
+            # Equality of contents alone must not certify the old path set.
+            from unittest.mock import patch
+            from types import SimpleNamespace
+            replacement = folder / "replacement.bin"
+            replacement.write_bytes(adm_bytes)
+            def substitute_if_admission(review, body, name, binary, digest):
+                if name == "admission":
+                    replacement.replace(adm_path)
+            sample = SimpleNamespace(
+                bundle=cut, bundle_sha256=pin(cut), expect_review_sha256=digest,
+                navigation_bin=navigation, navigation_sha256=pin(navigation),
+                admission_bin=admission, admission_sha256=pin(admission),
+                verify_existing_navigation=nav_path, verify_existing_admission=adm_path,
+            )
+            fn = parts["verify_both"]
+            with patch.dict(fn.__globals__, {"verify_member": substitute_if_admission}):
+                with self.assertRaises(ValueError):
+                    fn(sample)
+            self.assertEqual((nav_path.read_bytes(), adm_path.read_bytes()), (nav_bytes, adm_bytes))
             stale = adm_bytes[:-1] + bytes([adm_bytes[-1] ^ 1])
             adm_path.write_bytes(stale)
             denied = invoke(*pair, *options)

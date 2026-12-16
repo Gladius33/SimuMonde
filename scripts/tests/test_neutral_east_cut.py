@@ -791,6 +791,16 @@ runpy.run_path(script, run_name="__main__")
             invalid = call(sys.executable, "-B", *refused)
             self.assertEqual((invalid.returncode, invalid.stdout), (2, b""))
             self.assertEqual((final.read_bytes(), final.stat().st_mtime_ns, set(folder.iterdir())), before)
+            verify_pair = (SCRIPTS / "receive-neutral-successor-member.py", final,
+                           "--successor-sha256", pin(final), "--original-review-sha256", digest(report),
+                           "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm),
+                           "--verify-both", "--navigation-bin", nav, "--admission-bin", adm)
+            _, paired = self.checked(*verify_pair)
+            self.assertTrue(paired["typed_readback_verified"])
+            self.assertEqual(paired["independent_step_receipts"], batched["frontier"][-1]["independent_step_receipts"])
+            self.assertFalse(paired["published"] or paired["replayed"])
+            self.assertEqual(paired["independent_step_receipts"]["admission"]["to_debt_ms"], 500)
+            self.assertEqual((final.read_bytes(), final.stat().st_mtime_ns, set(folder.iterdir())), before)
             # A booked debt survives receiving the advanced admission member,
             # without loading (or supplying) the navigation executable.
             member = folder / "generation-five-admission"

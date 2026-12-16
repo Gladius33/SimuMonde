@@ -705,6 +705,27 @@ python3 scripts/continue-neutral-world-cut.py --inspect-existing FINAL \
   --navigation-sha256 SHA_NAV --admission-sha256 SHA_ADMISSION
 ```
 
+Ce premier contrôle vérifie la structure et les empreintes, sans exécutable
+natif. Pour confirmer la reprise des **deux** propriétaires après une
+publication potentiellement effectuée, relire les reçus natifs du même
+successeur sans le rejouer :
+
+```sh
+python3 scripts/receive-neutral-successor-member.py FINAL \
+  --successor-sha256 SHA_FINAL --original-review-sha256 SHA_REVUE --verify-both \
+  --navigation-sha256 SHA_NAV --admission-sha256 SHA_ADMISSION \
+  --navigation-bin NAV --admission-bin ADMISSION
+```
+
+Le contrôle exige les deux frontières exactes et les reçus conservés pour
+le dernier pas, y compris le reste de temps d’admission quand il est
+spécifié et le reçu de reprise après une pause. Il refuse un membre
+valide d’une autre génération, même si le conteneur a été recalculé.
+Il n’écrit ni ne rejoue le successeur et ne rend aucun rapport partiel.
+Il ne vérifie pas toute la chaîne des parents, ne partage pas un état
+vivant et ne garantit pas la persistance après une coupure physique.
+
+
 Cette vérification lit et compare les octets et le dernier reçu. Elle n'exécute
 aucun moteur, ne reconstitue pas les intermédiaires et ne garantit pas la tenue
 du support à une coupure physique. Le refus ou l'absence de fichier ne prouve

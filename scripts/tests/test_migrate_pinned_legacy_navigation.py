@@ -744,6 +744,40 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                                         "--expect-plan-sha256", wanted).returncode, 2)
                 self.assertEqual(out.read_bytes(), copy)
                 self.assertEqual(parent.read_bytes(), before)
+                verify = [sys.executable, SCRIPTS / "receive-neutral-successor-member.py",
+                          out, "--successor-sha256", pin(out), "--original-review-sha256",
+                          review_pin, *pins, "--verify-both", *bin_args]
+                before_read = (out.stat().st_mtime_ns, set(folder.iterdir()))
+                paired = invoke(*verify)
+                self.assertEqual((paired.returncode, paired.stderr), (0, b""))
+                proof = json.loads(paired.stdout)
+                self.assertTrue(proof["typed_readback_verified"])
+                self.assertEqual(proof["independent_step_receipts"], receipts)
+                self.assertEqual(proof["generation"], generation)
+                self.assertFalse(any(proof[k] for k in ("published", "replayed", "shared_live_state")))
+                self.assertEqual((out.read_bytes(), out.stat().st_mtime_ns, set(folder.iterdir())),
+                                 (copy, *before_read))
+                refused = invoke(*verify, "--publish", folder / "must-not-write")
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                if generation == 2:
+                    # An earlier admission member is valid by itself and can be
+                    # rewrapped under a self-consistent header. It is not the
+                    # admitted generation 2 frontier or the receipt of this plan.
+                    step = runpy.run_path(str(SCRIPTS / "continue-neutral-world-cut.py"))
+                    ops = {"navigation": pin(nav), "admission": pin(adm)}
+                    _, prior_members, _ = step["decode_successor"](before, review_pin, ops)
+                    plan, current, expected = step["decode_successor"](copy, review_pin, ops)
+                    foreign = folder / "foreign-advanced-pair"
+                    foreign.write_bytes(step["encode"](plan, {
+                        **current, "admission": prior_members["admission"],
+                    }, expected))
+                    mismatched = verify.copy()
+                    mismatched[2] = foreign
+                    mismatched[4] = pin(foreign)
+                    refused = invoke(*mismatched)
+                    self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                    self.assertEqual(pin(foreign), mismatched[4])
+                    self.assertFalse((folder / "must-not-write").exists())
                 last = result
             corrupt = folder / "corrupt"
             raw_second = second.read_bytes()

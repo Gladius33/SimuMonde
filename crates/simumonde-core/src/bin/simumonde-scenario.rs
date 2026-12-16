@@ -1485,9 +1485,11 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                 .ok_or("elapsed-ms must be an integer in 0..=1000")?;
             profile_advance(Path::new(path), elapsed)
         }
-        [op, initial, workload, published] if op == "verify-journal" => {
-            verify_scenario_journal(Path::new(initial), Path::new(workload), Path::new(published))
-        }
+        [op, initial, workload, published] if op == "verify-journal" => verify_scenario_journal(
+            Path::new(initial),
+            Path::new(workload),
+            Path::new(published),
+        ),
         [op, path] if op == "verify" => verify_scenario(Path::new(path), None),
         [op, path, reference] if op == "verify" => {
             verify_scenario(Path::new(path), Some(Path::new(reference)))

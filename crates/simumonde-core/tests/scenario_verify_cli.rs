@@ -448,3 +448,61 @@ fn exact_advance_receipt_is_read_only_even_with_a_writer_lease() {
     assert_eq!(names(), before);
     assert_eq!(fs::read(&checkpoint).unwrap(), exact);
 }
+
+#[test]
+fn independent_journal_verifies_interrupted_neutral_publication_from_origin() {
+    let temp = Scratch::new();
+    let origin = temp.0.join("origin.bin");
+    let wrong = temp.0.join("wrong-origin.bin");
+    let live = temp.0.join("resumed.bin");
+    let journal = temp.0.join("expected.workload");
+    init(&origin, "add 0 2\ndraw 1 97\nmul 0 3\nset 3 -8\n");
+    init(&wrong, "add 0 3\ndraw 1 97\nmul 0 3\nset 3 -8\n");
+    fork(&origin, &live);
+    let initial = fs::read(&origin).unwrap();
+    let key1 = "journal-entry-01";
+    let key2 = "journal-entry-02";
+    run_with_unwritable_stdout(
+        &[word("advance"), live.as_os_str(), word(key1), word("115")],
+        &temp.0.join("read-only-stdout"),
+    );
+    assert!(ok(advance(&live, key1, "115")).contains(r#""outcome":"replayed""#));
+    ok(advance(&live, key2, "50"));
+    let saved = fs::read(&live).unwrap();
+    let inspect = |origin: &Path| {
+        run(&[
+            word("verify-journal"),
+            origin.as_os_str(),
+            journal.as_os_str(),
+            live.as_os_str(),
+        ])
+    };
+
+    let valid = format!("{key1} 115\n{key2} 50\n");
+    fs::write(&journal, &valid).unwrap();
+    let verified = ok(inspect(&origin));
+    assert!(verified.starts_with(r#"{"verified":true,"journal_intervals":2,"state":"#));
+    assert!(verified.contains(r#""tick":3"#));
+    assert!(verified.contains(r#""debt_ms":15"#));
+    assert!(denied(inspect(&wrong)).contains("ordered published receipts"));
+    assert!(denied(inspect(&live)).contains("initial checkpoint"));
+    for (bad, expected) in [
+        (format!("{key1} 115\n"), "cover every"),
+        (
+            format!("{key2} 50\n{key1} 115\n"),
+            "ordered published receipts",
+        ),
+        (
+            format!("{key1} 116\n{key2} 50\n"),
+            "ordered published receipts",
+        ),
+    ] {
+        fs::write(&journal, &bad).unwrap();
+        assert!(denied(inspect(&origin)).contains(expected));
+        assert_eq!(fs::read_to_string(&journal).unwrap(), bad);
+    }
+    fs::write(&journal, &valid).unwrap();
+    assert_eq!(ok(inspect(&origin)), verified);
+    assert_eq!(fs::read(&origin).unwrap(), initial);
+    assert_eq!(fs::read(&live).unwrap(), saved);
+}

@@ -47,16 +47,31 @@ class FinalizedLegacyCompaction(unittest.TestCase):
             import {lockSave} from './outils/save-lock.mjs';
             const [prior, final, kind] = process.argv.slice(1);
             const world = new World(12, 405);
+            const useByteThreshold = kind === 'bytes';
+            let firstBytes = 0, journalBytes = 0;
             for (const [file, threshold] of [[prior, 50], [final, 2]]) {
                 world.setPlayer(1000,900);
+                const isFinal = file === final;
+                const countBound = useByteThreshold ? 50 : threshold;
+                const byteBound = useByteThreshold && isFinal ? firstBytes + 1 : 32*1024*1024;
+                if (useByteThreshold && isFinal) {
+                    assert.ok(2 < countBound && firstBytes < byteBound && journalBytes >= byteBound);
+                }
                 const lease = await lockSave(file);
                 try {
-                    const disk = await openPersistence(file,{compactAfter:threshold});
+                    const disk = await openPersistence(file,{compactAfter:countBound,compactBytes:byteBound});
                     assert.equal((await disk.save(world.serialize())).mode,'checkpoint');
                     world.setPlayer(1040,940);
                     assert.equal((await disk.save(world.serialize())).mode,'delta');
+                    const actualFirst = (await readFile(file+'.journal')).length;
+                    if (isFinal) assert.equal(actualFirst, firstBytes);
+                    else firstBytes = actualFirst;
                     world.setPlayer(1090,930);
-                    assert.equal((await disk.save(world.serialize())).mode,threshold===2?'compacted':'delta');
+                    assert.equal((await disk.save(world.serialize())).mode,isFinal?'compacted':'delta');
+                    if (!isFinal) {
+                        journalBytes = (await readFile(file+'.journal')).length;
+                        assert.ok(journalBytes > firstBytes);
+                    }
                 } finally { await lease.close(); }
             }
             assert.equal(await readFile(final+'.journal','utf8'),'');
@@ -345,6 +360,23 @@ class FinalizedLegacyCompaction(unittest.TestCase):
 
     @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
     def test_archived_predecessor_and_compacted_successor_reopen_the_same_native_members(self):
+        self.expect_equal_native_members()
+
+    @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
+    def test_archived_case_244_byte_threshold_recovers_equivalent_neutral_members(self):
+        suite = call(NODE, "--test", "--test-reporter=tap", "--test-name-pattern",
+                     "^byte threshold compacts before count threshold$",
+                     "tests/save-lock.test.mjs", cwd=self.src)
+        self.assertEqual((suite.returncode, suite.stderr), (0, b""))
+        self.assertIn(b"ok 1 - byte threshold compacts before count threshold", suite.stdout)
+        self.assertIn(b"# pass 1\n", suite.stdout)
+        self.make_captures(by_bytes=True, prefix="byte-")
+        checked = self.read()
+        self.assertEqual((checked.returncode, checked.stderr), (0, b""))
+        observed = json.loads(checked.stdout)
+        self.assertEqual((observed["predecessor_records"], observed["remaining_records"]), (2, 0))
+        self.assertTrue(observed["same_materialized_bytes"])
+        self.assertFalse(observed["world_state_migrated"] or observed["published"])
         self.expect_equal_native_members()
 
     def expect_equal_native_members(self):

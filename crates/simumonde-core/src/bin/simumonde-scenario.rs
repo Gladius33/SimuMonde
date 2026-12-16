@@ -1175,6 +1175,29 @@ fn verify_scenario(path: &Path, reference: Option<&Path>) -> Result<String, Stri
     ))
 }
 
+fn read_journal_start(initial: &Path) -> Result<command_checkpoint::CommandCheckpoint, String> {
+    let (_, reconstructed) = command_checkpoint::read_published_v2(initial).map_err(fail)?;
+    validate_fork_source(&reconstructed)?;
+    if !reconstructed.receipts.is_empty() {
+        return Err("journal origin must be an initial checkpoint".into());
+    }
+    Ok(reconstructed)
+}
+
+fn verify_journal_boundary(
+    reconstructed: &command_checkpoint::CommandCheckpoint,
+    bytes: &[u8],
+    observed: &command_checkpoint::CommandCheckpoint,
+) -> Result<(), String> {
+    if observed.receipts.snapshot() != reconstructed.receipts.snapshot() {
+        return Err("journal does not reproduce the ordered published receipts".into());
+    }
+    if bytes != command_checkpoint::encode_v2(reconstructed).map_err(fail)? {
+        return Err("journal does not reproduce the published checkpoint bytes".into());
+    }
+    Ok(())
+}
+
 /// Reconstruct a neutral checkpoint from an independent origin and journal.
 /// The staged reconstruction never writes to any of the input paths.
 fn verify_scenario_journal(
@@ -1182,23 +1205,14 @@ fn verify_scenario_journal(
     workload: &Path,
     published: &Path,
 ) -> Result<String, String> {
-    let (_, mut reconstructed) = command_checkpoint::read_published_v2(initial).map_err(fail)?;
-    validate_fork_source(&reconstructed)?;
-    if !reconstructed.receipts.is_empty() {
-        return Err("journal origin must be an initial checkpoint".into());
-    }
-    let (_, observed) = command_checkpoint::read_published_v2(published).map_err(fail)?;
+    let mut reconstructed = read_journal_start(initial)?;
+    let (bytes, observed) = command_checkpoint::read_published_v2(published).map_err(fail)?;
     let rows = read_workload(workload)?;
     if observed.receipts.len() != rows.len() {
         return Err("journal does not cover every published receipt".into());
     }
     stage_workload(&mut reconstructed, &rows)?;
-    if observed.receipts.snapshot() != reconstructed.receipts.snapshot() {
-        return Err("journal does not reproduce the ordered published receipts".into());
-    }
-    if observed.state != reconstructed.state {
-        return Err("journal does not reproduce the published state bytes".into());
-    }
+    verify_journal_boundary(&reconstructed, &bytes, &observed)?;
     let state = Scenario::decode(&observed.state)?.state_json();
     Ok(format!(
         r#"{{"verified":true,"journal_intervals":{},"state":{state}}}"#,

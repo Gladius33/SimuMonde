@@ -506,3 +506,56 @@ fn independent_journal_verifies_interrupted_neutral_publication_from_origin() {
     assert_eq!(fs::read(&origin).unwrap(), initial);
     assert_eq!(fs::read(&live).unwrap(), saved);
 }
+
+#[test]
+fn journal_prefix_refuses_different_command_history_at_the_same_tick_and_state() {
+    let temp = Scratch::new();
+    let initial = temp.0.join("initial");
+    let prefix = temp.0.join("prefix");
+    let rival = temp.0.join("wrong-prefix");
+    let final_path = temp.0.join("current");
+    let journal = temp.0.join("expected.workload");
+    init(&initial, "add 0 3\ndraw 1 101\n");
+    fork(&initial, &prefix);
+    fork(&initial, &rival);
+    let first = ok(advance(&prefix, "journal-prefix-01", "50"));
+    assert_eq!(ok(advance(&rival, "journal-prefix-bad", "50")), first);
+    // Zero elapsed still introduces a unique committed command without
+    // changing the tick. The verifier counts receipts, not only events.
+    ok(advance(&prefix, "journal-prefix-02", "0"));
+    ok(advance(&rival, "journal-prefix-02", "0"));
+    fork(&prefix, &final_path);
+    ok(advance(&final_path, "journal-prefix-03", "50"));
+    let exact = "journal-prefix-01 50\njournal-prefix-02 0\njournal-prefix-03 50\n";
+    fs::write(&journal, exact).unwrap();
+    let files = [&initial, &prefix, &rival, &final_path];
+    let before = files.map(|path| fs::read(path).unwrap());
+    let verify = |older: &Path| {
+        run(&[
+            word("verify-journal-prefix"),
+            initial.as_os_str(),
+            journal.as_os_str(),
+            older.as_os_str(),
+            final_path.as_os_str(),
+        ])
+    };
+    let value = ok(verify(&prefix));
+    assert!(value.starts_with(
+        r#"{"verified":true,"prefix_intervals":2,"prefix_tick":1,"remaining_intervals":1,"state":"#
+    ));
+    assert!(
+        denied(verify(&rival))
+            .contains("prefix: journal does not reproduce the ordered published receipts")
+    );
+    assert!(denied(verify(&final_path)).contains("nonempty proper journal prefix"));
+    fs::write(&journal, exact.replace("03 50", "03 49")).unwrap();
+    assert!(
+        denied(verify(&prefix)).contains(
+            "full publication: journal does not reproduce the ordered published receipts"
+        )
+    );
+    fs::write(&journal, exact).unwrap();
+    assert_eq!(ok(verify(&prefix)), value);
+    assert_eq!(files.map(|path| fs::read(path).unwrap()), before);
+    assert_eq!(fs::read_to_string(&journal).unwrap(), exact);
+}

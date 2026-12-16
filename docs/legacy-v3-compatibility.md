@@ -1072,3 +1072,11 @@ reader. A fresh source review for a different payroll value yields identical
 native bytes, whereas reusing the old review or supplying a route count of
 13 refuses. This demonstrates the neutral projection and its exclusions,
 not wage, delivery-ledger or complete World persistence.
+
+For a retained checkpoint pair, `verify-journal-prefix` takes the same
+independent initial state and journal plus the older and current checkpoint
+paths. It checks both exact boundaries and reports remaining commands.
+A zero-duration committed command still counts. Identical ticks and
+registers do not excuse a different command key or ordering. This is a
+read-only check of stopped native checkpoints, bounded by the workload
+format. It does not open or recover a legacy World.

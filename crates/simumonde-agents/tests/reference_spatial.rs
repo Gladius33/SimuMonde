@@ -147,3 +147,21 @@ fn archived_284_exact_index_removes_then_restores_the_original_blocker() {
     g.update(1, 5., 2.).unwrap();
     assert!(g.fraction(0, [1., 2.], [9., 2.], &x, &y, 0.6).unwrap() < 1.);
 }
+
+#[test]
+fn archived_290_exact_budget_exhaustion_is_not_a_geometrically_blocked_move() {
+    let (mut x, mut y) = (vec![5.0; 515], vec![5.0; 515]);
+    x[0] = 1.;
+    y[0] = 4.1;
+    let mut g = SpatialGrid::new(20., 20., x.len(), 4.).unwrap();
+    g.rebuild(&x, &y).unwrap();
+    assert_eq!(
+        g.fraction(0, [1., 4.1], [6., 4.1], &x, &y, 0.6).unwrap(),
+        0.
+    );
+    let m = g.metrics();
+    assert_eq!(
+        (m.queries, m.budget_stops, m.checks, m.blocked),
+        (1, 1, 513, 0)
+    );
+}

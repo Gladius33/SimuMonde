@@ -25,3 +25,20 @@ classes (including boundary touches and inside-to-outside egress) in 165,
 immediate reopening of both overlapped gates in 166 and historical default
 densities and explicit override in 167. The 165 queries also leave the native
 checkpoint and derived count unchanged. The source archive is not bundled.
+
+### Archived rectangle count (case 161)
+
+The standalone navigation test `archived_161_exact_rectangle_count_and_order_after_move`
+checks all six queries from the pinned v0.4.126 occupancy case. Independently
+running the archived test and recording the candidate order gave counts
+10, 5, 5, 12, 3 and 6. The last query follows a move from a clamped position
+into an occupied interior cell. Both native candidate interfaces must match
+the order, not merely the counts.
+
+Consumers with fixed storage can call `SpatialGrid::rectangle_candidates_slice`.
+`NeedCapacity` reports the exact required size without writing any output;
+`Written` replaces only the returned prefix. It makes two bounded passes
+over the same immutable query so it does not allocate or expose an incomplete
+result. The existing allocation-free count retains its interior-cell shortcut.
+As with other spatial queries, the caller owns coordinate/index synchronization.
+This is isolated occupancy evidence, not World migration or V1 qualification.

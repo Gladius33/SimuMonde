@@ -207,24 +207,87 @@ def intervals(count):
     return [INTERVALS[i % len(INTERVALS)] for i in range(count)]
 
 
-def execute(binary, root, values, chunk, plan):
+def batches(count, chunk, handoff_at=None):
+    """Split at the exact handoff even if it is not at a normal batch boundary."""
+    boundaries = (0, count) if handoff_at is None else (0, handoff_at, count)
+    for lower, upper in zip(boundaries, boundaries[1:]):
+        for pos in range(lower, upper, chunk):
+            yield pos, min(pos + chunk, upper)
+
+
+def receipt_key(index):
+    return f"measure-interval-{index:05}"
+
+
+def file_identity(path):
+    observed = path.stat()
+    return (observed.st_dev, observed.st_ino, observed.st_size,
+            observed.st_mtime_ns, observed.st_ctime_ns)
+
+
+def execute(binary, root, values, chunk, plan, handoff_at=None):
     root.mkdir()
     checkpoint = root / "state.bin"
     _, init = native(binary, "init", checkpoint, str(TICK_MS), SEED, plan)
     input_path = root / "intervals.txt"
     measurements = []
-    for pos in range(0, len(values), chunk):
-        group = values[pos:pos + chunk]
+    handoff = None
+    source = None
+    last_receipt = None
+    for pos, end in batches(len(values), chunk, handoff_at):
+        if pos == handoff_at:
+            source = checkpoint
+            source_identity = file_identity(source)
+            prefix_bytes = source.read_bytes()
+            receiver = root / "receiver"
+            receiver.mkdir()
+            checkpoint = receiver / "state.bin"
+            start, fork_metrics = native(binary, "fork", source, checkpoint)
+            ticks, debt = divmod(sum(values[:pos]), TICK_MS)
+            if (start["tick"] != ticks or start["debt_ms"] != debt
+                    or start != last_receipt["result"]["state"]
+                    or checkpoint.read_bytes() != prefix_bytes
+                    or source.read_bytes() != prefix_bytes
+                    or file_identity(source) != source_identity
+                    or source.samefile(checkpoint)):
+                raise ValueError("native handoff did not reproduce the exact independent prefix")
+            receiver_identity = file_identity(checkpoint)
+            retry, retry_metrics = native(
+                binary, "advance", checkpoint, receipt_key(pos - 1), str(values[pos - 1]),
+            )
+            if (retry != {"outcome": "replayed", "result": last_receipt["result"]}
+                    or checkpoint.read_bytes() != prefix_bytes
+                    or file_identity(checkpoint) != receiver_identity):
+                raise ValueError("native handoff did not retain the last receipt without rewriting")
+            handoff = {
+                "prefix_intervals": pos,
+                "prefix_tick": ticks,
+                "prefix_debt_ms": debt,
+                "prefix_sha256": sha256(prefix_bytes).hexdigest(),
+                "prefix_bytes": len(prefix_bytes),
+                "fork": fork_metrics,
+                "receipt_retry": retry_metrics,
+                "exact_unchanged_retry": True,
+            }
+        group = values[pos:end]
         input_path.write_text(
-            "".join(f"measure-interval-{pos+i:05} {elapsed}\n" for i, elapsed in enumerate(group)),
+            "".join(f"{receipt_key(pos+i)} {elapsed}\n" for i, elapsed in enumerate(group)),
             encoding="ascii",
         )
         response, observed = native(binary, "advance-workload", checkpoint, input_path)
         if (response["applied"] != len(group) or response["replayed"] != 0
                 or len(response["results"]) != len(group)):
             raise ValueError("scenario did not apply exactly its bounded interval workload")
+        last_receipt = response["results"][-1]
+        if (last_receipt["key"] != receipt_key(end - 1)
+                or last_receipt["result"]["elapsed_ms"] != values[end - 1]):
+            raise ValueError("scenario returned an unexpected last receipt")
         measurements.append(observed)
-    return checkpoint, {
+    if source is not None:
+        if source.read_bytes() != prefix_bytes or file_identity(source) != source_identity:
+            raise ValueError("advancing the native receiver modified its source prefix")
+        handoff["source_unchanged_after_resume"] = True
+    metrics = {
         "init": init,
         "advances": {
             "processes": len(measurements),
@@ -234,14 +297,20 @@ def execute(binary, root, values, chunk, plan):
         },
     }
 
+    if handoff is not None:
+        metrics["handoff"] = handoff
+    return checkpoint, metrics
 
-def series(binary, root, count, chunk, repeats, plan):
+
+def series(binary, root, count, chunk, repeats, plan, handoff_at=None):
     values = intervals(count)
     expected_ticks, expected_debt = divmod(sum(values), TICK_MS)
     records = []
     identity = None
     for repeat in range(repeats + 1):
-        split, split_metrics = execute(binary, root / f"{count}-{repeat}-split", values, chunk, plan)
+        split, split_metrics = execute(
+            binary, root / f"{count}-{repeat}-split", values, chunk, plan, handoff_at,
+        )
         baseline, baseline_metrics = execute(
             binary, root / f"{count}-{repeat}-baseline", values, BASELINE_CHUNK, plan,
         )
@@ -304,6 +373,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--intervals", type=bounded(2, 1024), nargs="+", default=[64, 512])
     parser.add_argument("--chunk", type=bounded(1, 16), default=8, help="intervals per split restart")
+    parser.add_argument(
+        "--handoff-at", type=bounded(1, 1023),
+        help="fork exactly after this many intervals, then retry and resume in a new directory",
+    )
     parser.add_argument("--repeats", type=bounded(1, 15), default=5, help="measured pairs per size")
     args = parser.parse_args()
     if sys.platform != "linux" or not hasattr(os, "wait4") or not hasattr(os, "posix_spawn"):
@@ -312,8 +385,11 @@ def main():
         parser.error("specify at most three distinct workload sizes")
     if any(size <= args.chunk for size in args.intervals):
         parser.error("every workload must run at least two split processes")
+    if args.handoff_at is not None and any(size <= args.handoff_at for size in args.intervals):
+        parser.error("handoff must leave at least one interval after it in every workload")
     calls = (args.repeats + 1) * sum(
-        3 + math.ceil(size / args.chunk) + math.ceil(size / BASELINE_CHUNK)
+        3 + sum(1 for _ in batches(size, args.chunk, args.handoff_at))
+        + math.ceil(size / BASELINE_CHUNK) + 2 * (args.handoff_at is not None)
         for size in args.intervals
     )
     if calls > MAX_TIMED_CALLS:
@@ -336,11 +412,12 @@ def main():
                     "plan_sha256": sha256(PLAN.encode("ascii")).hexdigest(),
                     "interval_pattern_ms": INTERVALS,
                     "split_chunk": args.chunk,
+                    "handoff_at": args.handoff_at,
                     "baseline_chunk": BASELINE_CHUNK,
                     "measured_repeats": args.repeats,
                     "discarded_warmups_per_size": 1,
                 },
-                "results": [series(binary, root, n, args.chunk, args.repeats, plan)
+                "results": [series(binary, root, n, args.chunk, args.repeats, plan, args.handoff_at)
                             for n in args.intervals],
             }
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:

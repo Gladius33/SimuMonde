@@ -39,6 +39,54 @@ memory across sequential processes. This requires readable Linux procfs
 including per-child executable, status and pipe-wait observation; the
 tool refuses rather than substituting an unreliable RSS value.
 
+## Handoff into a fresh native receiver
+
+```sh
+python3 scripts/measure-native-scenario.py --handoff-at 5
+```
+
+The optional cut splits a batch if needed. The source process first commits
+five intervals, then the native `fork` command opens that published
+checkpoint and writes the exact prefix bytes to a new file in a different
+directory. This workload has six ticks and 21 ms of debt at the cut.
+The receiver reissues the exact last receipt key and input before any new
+work. The response must match the original exactly and report a replay; the
+receiver's checkpoint identity, size, timestamps and bytes must stay the
+same through that retry. After the receiver completes the remaining
+intervals, the original checkpoint still has its initial identity and bytes.
+The final file is compared byte for byte with the independent 32-interval
+reference and reopened by the native verifier.
+
+Each sample reports fork and retry measurements separately from advance
+costs. The optional cut does not change the default workload. Its position
+must leave at least one interval on each side for every reported size.
+Process accounting includes both additional commands and the extra batch
+when the cut falls between normal boundaries.
+
+### Exact Linux observation, 16 December 2026
+
+On Linux x86_64, AMD EPYC 9V74, Rust 1.100.1, the 64- and 512-interval
+workloads each passed one discarded warm-up and five observed pairs at
+`358a44b97e74859dfce4aea7f3a0181ffb2da3f5`. The two workloads independently
+produced the same 1,891-byte prefix with SHA-256
+`a3cedc3ebdff7b428a1535672f0d9b580be982ba9ecf8180213eb5f0e76f1632`.
+The release binary was exactly the same as the one measured without handoff
+on the preceding local revision; SHA-256
+`da850965d0aa596016d1e2cdd79139af6fdf1c2b700cced5311ce2d174199c99`.
+Both measured final checkpoint hashes were also identical with and without
+handoff.
+
+| Intervals / ticks | Fork CPU median / peak RSS max | Retry CPU median / peak RSS max | Split advances CPU median / peak RSS max |
+| --- | ---: | ---: | ---: |
+| 64 / 96 | 0.970 ms / 1,508 KiB | 0.843 ms / 1,484 KiB | 9.848 ms / 1,620 KiB |
+| 512 / 768 | 1.083 ms / 1,516 KiB | 0.885 ms / 1,476 KiB | 154.811 ms / 2,304 KiB |
+
+This checks a real native file handoff on one local filesystem. It does not
+measure copying over a network, product-scale entities or extensions,
+performance under concurrent writers, or recovery after power loss. It
+adds a neutral reproducible measurement toward M07-03; it does not qualify
+that criterion or the full product.
+
 ## Example local observation
 
 GNU Linux x86_64, kernel 6.18.64, AMD EPYC 9V74, nine logical CPUs available,

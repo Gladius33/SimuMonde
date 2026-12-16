@@ -282,6 +282,18 @@ impl MobilityWorld {
             .map_err(ScheduleError::Mobility)
     }
 
+    /// Legacy-compatible goal and distance pair, explicitly separate from
+    /// strict native goal edits. It does not advance the world clock.
+    pub fn set_legacy_clamped_goal(
+        &mut self,
+        slot: usize,
+        goal: [f64; 2],
+    ) -> Result<f64, ScheduleError> {
+        self.mobility
+            .set_legacy_clamped_goal(slot, goal)
+            .map_err(ScheduleError::Mobility)
+    }
+
     /// Snapshot admission only; the world clock and population are not serialized.
     pub fn admission_checkpoint(&self) -> AdmissionCheckpoint {
         self.mobility.occupancy().admission_checkpoint()

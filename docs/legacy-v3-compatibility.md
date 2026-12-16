@@ -1119,3 +1119,22 @@ la réouverture), la transition de trajet direct à inaccessible, et les six
 prédicats de barrière, y compris le contact et l’évacuation directionnelle.
 Elles n’établissent ni la parité HTTP des fermetures (234), ni la reprise
 planifiée complète (236, 239), ni la fermeture de M07-01.
+
+### Destination bornée et détour conservé (cas 242 et 241)
+
+Le point d’entrée historique explicite `MobilityWorld::set_legacy_clamped_goal`
+borne une destination finie et mesure la route vers les mêmes coordonnées
+arrondies que celles qui sont enregistrées. Les entrées non finies sont
+refusées, et `set_goal` reste strict. Pour la position [2390, 690] et la
+destination demandée [2500, 690], le but enregistré est [2400, 690] et la
+distance vaut exactement 10 (cas 242).
+
+Le cas 241 est partiel : le détour natif contourne le carrefour 1 via les
+nœuds actifs [6, 7, 8], à la même distance que dans le ZIP v0.4.126. Le
+checkpoint natif préserve la ligne de navigation et les fermetures, pas
+l’intégralité des tableaux du World JavaScript. Le recalcul après reprise
+n’avance pas l’horloge et ne réécrit pas le checkpoint.
+
+```sh
+cargo test --locked -p simumonde-agents --features navigation --test reference_road archived_24
+```

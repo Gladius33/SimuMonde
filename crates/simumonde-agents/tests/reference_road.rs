@@ -122,3 +122,91 @@ fn archived_238_closed_barrier_contact_and_evacuation_are_directional() {
         assert_eq!(road.blocked_leg(from, to), expected, "{from:?} → {to:?}");
     }
 }
+
+fn restored_position(at: [f32; 2]) -> simumonde_agents::mobility::MobilityWorld {
+    use simumonde_agents::mobility::MobilityWorld;
+    let mut world = MobilityWorld::new(1, 1, RoadNetwork::default(), &[]).unwrap();
+    let mut cut = world.navigation_checkpoint();
+    let row = &mut cut.agents[0];
+    row.position = at;
+    row.goal = at;
+    row.moving = false;
+    row.route_count = 0;
+    row.route_cursor = 0;
+    row.route_nodes.fill(0);
+    world.restore_navigation_checkpoint(&cut).unwrap();
+    world
+}
+
+#[test]
+fn archived_242_goal_is_bounded_before_measuring() {
+    let mut world = restored_position([2390.0, 690.0]);
+    let first = world.navigation_checkpoint();
+    assert!(world.set_goal(0, [2500.0, 690.0]).is_err());
+    assert!(world.set_legacy_clamped_goal(0, [f64::NAN, 690.0]).is_err());
+    assert!(
+        world
+            .set_legacy_clamped_goal(0, [2500.0, f64::INFINITY])
+            .is_err()
+    );
+    assert!(world.set_legacy_clamped_goal(1, [2500.0, 690.0]).is_err());
+    let last = world.navigation_checkpoint();
+    assert_eq!(last.agents, first.agents);
+    assert_eq!((last.tick, last.time), (first.tick, first.time));
+
+    assert_eq!(
+        world.set_legacy_clamped_goal(0, [2500.0, 690.0]).unwrap(),
+        10.0
+    );
+    let bounded = world.navigation_checkpoint();
+    assert_eq!(bounded.agents[0].goal, [2400.0, 690.0]);
+    assert_eq!(bounded.agents[0].position, [2390.0, 690.0]);
+    assert_eq!((bounded.tick, bounded.time), (first.tick, first.time));
+}
+
+#[test]
+fn archived_241_alternate_access_is_exact_after_native_reopen() {
+    use simumonde_agents::mobility::MobilityWorld;
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    let mut world = restored_position([525.0, 700.0]);
+    for (a, b) in [(1, 2), (1, 6), (1, 10), (0, 1)] {
+        world.set_road_closed(a, b, true).unwrap();
+    }
+    let distance = world.set_legacy_clamped_goal(0, [1600.0, 1030.0]).unwrap();
+    assert!((distance - 1_273.530_453_912_395_2).abs() < 1e-9);
+    let saved = world.navigation_checkpoint();
+    let row = saved.agents[0];
+    assert_eq!(row.goal, [1600.0, 1030.0]);
+    assert_eq!(row.route_count, 3);
+    assert_eq!(row.route_cursor, 0);
+    assert_eq!(&row.route_nodes[..3], [6, 7, 8]);
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir =
+        std::env::temp_dir().join(format!("simumonde-road-241-{}-{stamp}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("navigation.bin");
+    world.save_navigation_file(&path).unwrap();
+    let bytes = fs::read(&path).unwrap();
+
+    let mut copy = MobilityWorld::new(1, 1, RoadNetwork::default(), &[]).unwrap();
+    copy.recover_navigation_file(&path).unwrap();
+    assert_eq!(copy.navigation_checkpoint().agents, saved.agents);
+    assert_eq!(copy.road_closure_checkpoint(), saved.infrastructure.0);
+    assert_eq!(
+        copy.set_legacy_clamped_goal(0, [1600.0, 1030.0]).unwrap(),
+        distance
+    );
+    let rebuilt = copy.navigation_checkpoint();
+    assert_eq!(rebuilt.agents, saved.agents);
+    assert_eq!((rebuilt.tick, rebuilt.time), (saved.tick, saved.time));
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+    drop(copy);
+    fs::remove_dir_all(dir).unwrap();
+}

@@ -562,3 +562,51 @@ fn journal_prefix_refuses_different_command_history_at_the_same_tick_and_state()
     assert_eq!(files.map(|path| fs::read(path).unwrap()), before);
     assert_eq!(fs::read_to_string(&journal).unwrap(), exact);
 }
+
+#[test]
+fn journal_resume_returns_only_verified_suffix_including_stationary_receipt() {
+    let temp = Scratch::new();
+    let initial = temp.0.join("initial");
+    let older = temp.0.join("older");
+    let current = temp.0.join("current");
+    let journal = temp.0.join("expected.workload");
+    init(&initial, "add 0 3\ndraw 1 101\n");
+    fork(&initial, &older);
+    ok(advance(&older, "resume-journal-01", "75"));
+    fork(&older, &current);
+    let next = ok(advance(&current, "resume-journal-02", "25"));
+    let stationary = ok(advance(&current, "resume-journal-03", "0"));
+    let expected = "resume-journal-01 75\nresume-journal-02 25\nresume-journal-03 0\n";
+    fs::write(&journal, expected).unwrap();
+    let inputs = [&initial, &older, &current, &journal];
+    let saved = inputs.map(|path| fs::read(path).unwrap());
+    let resume = || {
+        run(&[
+            word("resume-journal-prefix"),
+            initial.as_os_str(),
+            journal.as_os_str(),
+            older.as_os_str(),
+            current.as_os_str(),
+            word("1"),
+        ])
+    };
+    let result = ok(resume());
+    let suffix = |s: &str| {
+        s.strip_prefix(r#"{"outcome":"applied","result":"#)
+            .unwrap()
+            .strip_suffix("}\n")
+            .unwrap()
+            .to_owned()
+    };
+    assert!(result.contains(r#""prefix_intervals":1,"prefix_tick":1,"remaining_intervals":2"#));
+    assert!(result.ends_with(&(format!(
+        r#","read_only":true,"results":[{{"key":"resume-journal-02","result":{}}},{{"key":"resume-journal-03","result":{}}}]}}"#,
+        suffix(&next), suffix(&stationary)
+    ) + "\n")));
+    assert!(!result.contains("resume-journal-01"));
+    assert_eq!(ok(resume()), result);
+    fs::write(&journal, expected.replace("03 0", "03 50")).unwrap();
+    assert!(denied(resume()).contains("full publication:"));
+    fs::write(&journal, expected).unwrap();
+    assert_eq!(inputs.map(|path| fs::read(path).unwrap()), saved);
+}

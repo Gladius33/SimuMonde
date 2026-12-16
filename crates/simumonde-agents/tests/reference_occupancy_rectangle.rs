@@ -102,3 +102,55 @@ fn fixed_rectangle_candidates_refuse_capacity_and_bad_geometry_without_writes() 
     );
     assert_eq!(short, [1, 0]);
 }
+
+#[test]
+fn archived_257_exact_rectangle_excludes_same_cell_and_tracks_move() {
+    let (mut x, y) = ([10., 9., 20.], [10., 10., 20.]);
+    let mut grid = SpatialGrid::new(100., 100., x.len(), 4.).unwrap();
+    grid.rebuild(&x, &y).unwrap();
+    let r = rect(10., 10., 10., 10.);
+    assert_eq!(grid.key(10., 10.), grid.key(9., 10.));
+    let mut out = [usize::MAX; 3];
+    for expected in [&[0, 2][..], &[0, 1, 2][..]] {
+        assert_eq!(
+            grid.rectangle_candidates_slice(r, &x, &y, &mut out)
+                .unwrap(),
+            RectangleCandidates::Written {
+                written: expected.len()
+            }
+        );
+        let candidates = &mut out[..expected.len()];
+        candidates.sort_unstable();
+        assert_eq!(candidates, expected);
+        if expected.len() == 2 {
+            assert_eq!(out[2], usize::MAX);
+            grid.update(1, 12., 10.).unwrap();
+            x[1] = 12.;
+        }
+    }
+}
+
+#[test]
+fn archived_287_exact_far_edges_clamp_to_historical_cell_keys() {
+    let grid = SpatialGrid::new(20., 20., 2, 4.).unwrap();
+    assert_eq!(grid.key(-1., -1.).unwrap(), 0);
+    assert_eq!(grid.key(21., 21.).unwrap(), 35);
+}
+
+#[test]
+fn archived_291_exact_density_after_both_cross_cell_moves() {
+    use simumonde_agents::spatial::Density;
+    let mut grid = SpatialGrid::new(20., 20., 3, 4.).unwrap();
+    let density = |occupied, max, total| Density {
+        occupied,
+        max,
+        total,
+    };
+    assert_eq!(grid.density(), density(0, 0, 0));
+    grid.rebuild(&[1., 2., 9.], &[1., 2., 9.]).unwrap();
+    assert_eq!(grid.density(), density(2, 2, 3));
+    grid.update(1, 9., 9.).unwrap();
+    assert_eq!(grid.density(), density(2, 2, 3));
+    grid.update(0, 9., 9.).unwrap();
+    assert_eq!(grid.density(), density(1, 3, 3));
+}

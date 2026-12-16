@@ -1313,6 +1313,10 @@ class NativeNavigationHandoff(unittest.TestCase):
                 assert.equal(reopened.routeCount[0],0);
                 await writeFile('case152-v2.json', JSON.stringify(oldest));
                 await writeFile('case152-v3.json', JSON.stringify(reopened.serialize()));
+                const invalid = world.serialize();
+                invalid.arrays.routeCount[0] = 13;
+                assert.throws(() => World.deserialize(invalid), /Route corrompue/);
+                await writeFile('case152-bad-v3.json', JSON.stringify(invalid));
             """, cwd=ref)
             self.assertEqual((made.returncode, made.stderr), (0, b""))
             old, new = ref / "case152-v2.json", ref / "case152-v3.json"
@@ -1335,6 +1339,14 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual([int(row[1]) for row in rows], list(range(1, 26)))
                 self.assertTrue(all(row[-14:] == [b"0"] * 14 for row in rows))
             self.assertEqual(left.read_bytes(), right.read_bytes())
+            corrupt = ref / "case152-bad-v3.json"
+            existing[corrupt] = corrupt.read_bytes()
+            before = left.read_bytes()
+            rejected = project(corrupt, *flags, "--preflight-exact-source")
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+            rejected = project(corrupt, *flags, "--publish", left)
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+            self.assertEqual(left.read_bytes(), before)
             self.assertEqual({p: p.read_bytes() for p in existing}, existing)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")

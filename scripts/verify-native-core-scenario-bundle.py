@@ -142,6 +142,38 @@ def verify_detached_journal(root, run, refused, initial, published, final):
     return {"intervals": 2, "exact_state_and_receipts": True, "read_only": True}
 
 
+def verify_detached_journal_cursor(root, run, refused, initial, older, published, final):
+    # The recipient keeps just the origin, two stopped checkpoints, a
+    # separate command journal and its own consumed-command count.
+    journal = root / "detached journal with stationary command.workload"
+    frontier = root / "detached stationary frontier"
+    end = root / "detached continuation with stationary command"
+    inputs = b"core-bundle-first-01 125\ncore-bundle-zero-001 0\ncore-bundle-second-01 75\n"
+    journal.write_bytes(inputs)
+    run("fork", older, frontier)
+    zero = run("advance", frontier, "core-bundle-zero-001", "0")
+    prefix_tick = zero["result"]["state"]["tick"]
+    require(prefix_tick == 2 and zero["result"]["events"] == [],
+            "the stationary receipt did not exercise a same-tick boundary")
+    run("fork", frontier, end)
+    reached = run("advance", end, "core-bundle-second-01", "75")
+    require(reached["result"]["state"] == final and end.read_bytes() != published.read_bytes(),
+            "equal state should still carry different complete receipt history")
+    frozen = {path: path.read_bytes() for path in (initial, older, published, frontier, end, journal)}
+    expected = {"verified": True, "prefix_intervals": 2, "prefix_tick": prefix_tick,
+                "remaining_intervals": 1, "state": final}
+    require(run("verify-journal-prefix", initial, journal, frontier, end, "2") == expected,
+            "the packaged command-count cursor did not reconcile the exact journal")
+    refused("verify-journal-prefix", initial, journal, older, end, "2",
+            diagnostic=b"consumed interval count does not match")
+    refused("verify-journal-prefix", initial, journal, frontier, published, "2",
+            diagnostic=b"expected a nonempty proper journal prefix and full publication")
+    require(all(path.read_bytes() == value for path, value in frozen.items()),
+            "detached command-count cursor verification changed an input")
+    return {"consumed_intervals": 2, "remaining_intervals": 1, "tick": prefix_tick,
+            "same_tick_stale_prefix_refused": True, "read_only": True}
+
+
 def verify_detached_causal_resume(root, run, refused, older, newer, first, second):
     prefix = root / "recipient saved causal prefix"
     consumed = first["result"]["state"]["tick"]
@@ -399,6 +431,7 @@ def accept_archive(archive, sha, target, root):
     require(recipient.read_bytes() == live and trial.read_bytes() == live,
             "receipt inspection changed a checkpoint")
     journal = verify_detached_journal(root, run, refused, origin, recipient, final)
+    journal_cursor = verify_detached_journal_cursor(root, run, refused, origin, older, recipient, final)
     resume = verify_detached_causal_resume(root, run, refused, older, recipient, first, second)
     transactions = verify_transactions(root, run, refused, trial, first, second)
     exported = run("export-causal", trial, snapshot, "873")
@@ -423,6 +456,7 @@ def accept_archive(archive, sha, target, root):
             "target": target, "transactions": transactions,
             "detached_receipt_verified_without_write": True,
             "detached_journal": journal,
+            "detached_journal_cursor": journal_cursor,
             "detached_causal_resume": resume,
             "scope": "exact-native-core-scenario-archive"}
 

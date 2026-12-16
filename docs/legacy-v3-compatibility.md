@@ -1075,7 +1075,10 @@ not wage, delivery-ledger or complete World persistence.
 
 For a retained checkpoint pair, `verify-journal-prefix` takes the same
 independent initial state and journal plus the older and current checkpoint
-paths. It checks both exact boundaries and reports remaining commands.
+paths, followed by the independently retained number of consumed commands.
+It checks both exact boundaries and reports remaining commands. A saved
+frontier at the same tick but with fewer commands cannot substitute for
+the recipient’s own recorded cursor.
 A zero-duration committed command still counts. Identical ticks and
 registers do not excuse a different command key or ordering. This is a
 read-only check of stopped native checkpoints, bounded by the workload

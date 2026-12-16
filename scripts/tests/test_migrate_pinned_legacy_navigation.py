@@ -1293,6 +1293,57 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), original)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_151_reopens_exact_neutral_route_without_importing_wages(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(40,37);
+                world._setDestination(0,300,400);
+                world.deliver();
+                world.workSeconds[0]=999;
+                const saved = world.serialize();
+                assert.equal(saved.v,3);
+                const reopened = World.deserialize(saved);
+                assert.deepEqual(reopened.serialize(),saved);
+                const a=saved.arrays;
+                await writeFile('case151-world.json',JSON.stringify(saved));
+                console.log(JSON.stringify({route:a.routeNodes.slice(0,12),
+                    count:a.routeCount[0], cursor:a.routeCursor[0], goal:[a.goalX[0],a.goalY[0]],
+                    tick:saved.tickCount, time:saved.time}));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            expected = json.loads(made.stdout)
+            self.assertGreater(expected["count"], 0)
+            self.assertLessEqual(expected["count"], 12)
+            source, native = ref / "case151-world.json", folder / "route.bin"
+            raw = source.read_bytes()
+            binary = self.binary()
+            flags = ("--native-bin", binary, "--native-sha256", pin(binary))
+            plan = project(source, *flags, "--preflight-exact-source")
+            self.assertEqual((plan.returncode, plan.stderr), (0, b""), plan.stdout)
+            review = hashlib.sha256(plan.stdout).hexdigest()
+            published = project(source, *flags, "--expect-source-plan-sha256", review, "--publish", native)
+            self.assertEqual((published.returncode, published.stderr), (0, b""), published.stdout)
+            frozen = native.read_bytes()
+            observed = invoke(binary, "status", native)
+            self.assertEqual((observed.returncode, observed.stderr, observed.stdout),
+                             (0, b"", published.stdout))
+            rows = observed.stdout.splitlines()
+            header = next(row for row in rows if row.startswith(b"cut\tbase\t40\t")).split(b"\t")
+            self.assertEqual((int(header[5]), float(header[4])), (expected["tick"], expected["time"]))
+            resident = next(row for row in rows if row.startswith(b"resident\t1\t")).split(b"\t")
+            self.assertEqual(list(map(float,resident[4:6])), expected["goal"])
+            self.assertEqual(list(map(int,resident[-14:-12])), [expected["count"],expected["cursor"]])
+            self.assertEqual(list(map(int,resident[-12:])), expected["route"])
+            self.assertEqual(native.read_bytes(), frozen)
+            self.assertEqual(source.read_bytes(), raw)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_v3_route_closure_and_wait_survive_one_native_cut(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

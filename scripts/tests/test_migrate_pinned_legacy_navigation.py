@@ -1363,6 +1363,11 @@ class NativeNavigationHandoff(unittest.TestCase):
                              (0, b"", observed.stdout))
             self.assertEqual(second.read_bytes(), frozen)
 
+            variant_doc["arrays"]["routeCount"][0] = 13
+            variant.write_text(json.dumps(variant_doc), encoding="utf-8")
+            bad = project(variant, *flags, "--preflight-exact-source")
+            self.assertEqual((bad.returncode, bad.stdout), (2, b""))
+            self.assertEqual(second.read_bytes(), frozen)
             self.assertEqual(native.read_bytes(), frozen)
             self.assertEqual(source.read_bytes(), raw)
 

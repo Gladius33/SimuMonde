@@ -149,7 +149,7 @@ id	status	evidence	title
 148	verified	crates/simumonde-agents/tests/reference_road.rs#archived_case_148_all_road_node_pairs_are_exact_and_independent	graphe routier : chemins continus, reproductibles, copie indépendante
 149	verified	crates/simumonde-agents/tests/reference_movement.rs#archived_long_commute_route_and_direct_movement_match;scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_case_149_distinguishes_direct_motion_and_scheduled_resume	long trajet domicile-travail : route compacte, sans téléportation ni recalcul permanent
 150	unassessed	-	registre comptable borné et transfert sans création d’argent interne
-151	unassessed	-	sauvegarde v3 : route, salaires et registre sont persistants
+151	partial	scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_case_151_reopens_exact_neutral_route_without_importing_wages	trajet, curseur, destination et horloge neutres identiques après réouverture ; salaires et registre historiques non importés
 152	unassessed	-	migration depuis l’ancien format v2, et rejet d’itinéraires invalides
 153	unassessed	-	déterminisme du routage et des salaires au fil de 1000 ticks
 154	partial	scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_cases_154_to_157_match_neutral_travel_observer;docs/native-historical-navigation-kit.md	stationary observations track unchanged position and reset on progress

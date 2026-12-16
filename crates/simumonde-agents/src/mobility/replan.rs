@@ -175,6 +175,27 @@ mod tests {
     }
 
     #[test]
+    fn archived_235_only_the_affected_journey_is_replanned() {
+        let mut p = LegacyPopulation::new(2, 1).unwrap();
+        p.x.copy_from_slice(&[700.0, 1600.0]);
+        p.y.fill(690.0);
+        let mut world = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        world.set_goal(0, [1600.0, 690.0]).unwrap();
+        world.set_goal(1, [2400.0, 690.0]).unwrap();
+        let unaffected = world.population().route_nodes[ROUTE_CAP..2 * ROUTE_CAP].to_vec();
+        let close = world.set_road_closed(1, 2, true).unwrap();
+        assert_eq!(close.replanned, 1);
+        assert!(close.changed);
+        assert_eq!(
+            world.population().route_nodes[ROUTE_CAP..2 * ROUTE_CAP],
+            unaffected
+        );
+        let open = world.set_road_closed(1, 2, false).unwrap();
+        assert!(open.changed);
+        assert_eq!(close.replanned + open.replanned, 1);
+    }
+
+    #[test]
     fn invalid_edge_or_route_leaves_network_and_routes_unchanged() {
         let mut p = LegacyPopulation::new(2, 1).unwrap();
         p.x.fill(0.0);

@@ -233,7 +233,7 @@ id	status	evidence	title
 232	unassessed	-	HTTP stream round trip and invalid revision
 233	partial	crates/simumonde-agents/src/mobility/geography.rs#historical_dispatch_installs_detour_survives_isolation_and_resumes_real_motion;crates/simumonde-agents/tests/paired_market_cli.rs#same_file_joint_food_travel_restores_actual_movement_and_charges_each_sale_once	fermeture, détour, isolement, reprise et sauvegarde
 234	unassessed	-	fermetures HTTP authentifiées et validation
-235	partial	crates/simumonde-agents/src/mobility/replan.rs#historical_road_changes_preserve_unaffected_routes	fermeture ciblée : les routes indépendantes ne sont pas recalculées
+235	verified	crates/simumonde-agents/src/mobility/replan.rs#archived_235_only_the_affected_journey_is_replanned	fermeture ciblée : les routes indépendantes ne sont pas recalculées
 236	partial	crates/simumonde-agents/tests/reference_movement.rs#historical_primary_movement_trace;https://github.com/Gladius33/SimuMonde/pull/696	un agent atteint exactement un carrefour avant de tourner ; route, positions au carrefour et curseurs confrontés à Node ; orchestration historique non établie
 237	partial	crates/simumonde-agents/src/mobility/replan.rs#historical_road_changes_preserve_unaffected_routes	un trajet direct en cours est replanifié lors de la fermeture
 238	unassessed	-	barrière géométrique : traversée, contact, chevauchement et évacuation

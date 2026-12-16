@@ -1175,6 +1175,37 @@ fn verify_scenario(path: &Path, reference: Option<&Path>) -> Result<String, Stri
     ))
 }
 
+/// Reconstruct a neutral checkpoint from an independent origin and journal.
+/// The staged reconstruction never writes to any of the input paths.
+fn verify_scenario_journal(
+    initial: &Path,
+    workload: &Path,
+    published: &Path,
+) -> Result<String, String> {
+    let (_, mut reconstructed) = command_checkpoint::read_published_v2(initial).map_err(fail)?;
+    validate_fork_source(&reconstructed)?;
+    if !reconstructed.receipts.is_empty() {
+        return Err("journal origin must be an initial checkpoint".into());
+    }
+    let (_, observed) = command_checkpoint::read_published_v2(published).map_err(fail)?;
+    let rows = read_workload(workload)?;
+    if observed.receipts.len() != rows.len() {
+        return Err("journal does not cover every published receipt".into());
+    }
+    stage_workload(&mut reconstructed, &rows)?;
+    if observed.receipts.snapshot() != reconstructed.receipts.snapshot() {
+        return Err("journal does not reproduce the ordered published receipts".into());
+    }
+    if observed.state != reconstructed.state {
+        return Err("journal does not reproduce the published state bytes".into());
+    }
+    let state = Scenario::decode(&observed.state)?.state_json();
+    Ok(format!(
+        r#"{{"verified":true,"journal_intervals":{},"state":{state}}}"#,
+        rows.len()
+    ))
+}
+
 // Compare stopped publications, not snapshot lineage or transport idempotency.
 fn compare_scenario(left: &Path, right: &Path) -> Result<String, String> {
     fn load_operand(
@@ -1453,6 +1484,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                 .filter(|n| *n <= 1000)
                 .ok_or("elapsed-ms must be an integer in 0..=1000")?;
             profile_advance(Path::new(path), elapsed)
+        }
+        [op, initial, workload, published] if op == "verify-journal" => {
+            verify_scenario_journal(Path::new(initial), Path::new(workload), Path::new(published))
         }
         [op, path] if op == "verify" => verify_scenario(Path::new(path), None),
         [op, path, reference] if op == "verify" => {

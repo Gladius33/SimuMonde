@@ -164,6 +164,10 @@ def verify_detached_journal_cursor(root, run, refused, initial, older, published
                 "remaining_intervals": 1, "state": final}
     require(run("verify-journal-prefix", initial, journal, frontier, end, "2") == expected,
             "the packaged command-count cursor did not reconcile the exact journal")
+    resumed = run("resume-journal-prefix", initial, journal, frontier, end, "2")
+    require(resumed == expected | {"read_only": True, "results": [
+        {"key": "core-bundle-second-01", "result": reached["result"]},
+    ]}, "the packaged command-count resume did not return only the exact unseen result")
     refused("verify-journal-prefix", initial, journal, older, end, "2",
             diagnostic=b"consumed interval count does not match")
     refused("verify-journal-prefix", initial, journal, frontier, published, "2",
@@ -171,7 +175,7 @@ def verify_detached_journal_cursor(root, run, refused, initial, older, published
     require(all(path.read_bytes() == value for path, value in frozen.items()),
             "detached command-count cursor verification changed an input")
     return {"consumed_intervals": 2, "remaining_intervals": 1, "tick": prefix_tick,
-            "same_tick_stale_prefix_refused": True, "read_only": True}
+            "same_tick_stale_prefix_refused": True, "read_only": True, "exact_suffix_returned": True}
 
 
 def verify_detached_causal_resume(root, run, refused, older, newer, first, second):

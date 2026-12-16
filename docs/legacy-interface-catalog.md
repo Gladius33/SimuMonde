@@ -19,6 +19,24 @@ missing/extra inventory identifiers on drift. It never needs a real user save
 or copies historical source, save values, tokens or HTTP bodies into the repo.
 Do not place the reference ZIP in Git.
 
+## Audit des 320 cas de référence
+
+Le registre d’essais historiques reste distinct du compteur V1 et du
+nombre d’itérations. Pour le relire sur un commit exact :
+
+```sh
+python3 scripts/audit-reference-inventory.py --revision "$(git rev-parse HEAD)"
+# Une autre révision exacte peut être donnée avec --baseline pour voir les changements de statut.
+```
+
+Le contrôle lit uniquement les objets Git, pas les fichiers de travail.
+Il exige les 320 identifiants, un statut explicite par cas, et pour chaque
+cas déjà marqué vérifié au moins un test local nommé dans les sources
+commitées. Une note seule, un test disparu ou un chemin redirigé ne suffit
+pas. Le JSON affiche séparément les cas vérifiés, partiels et non instruits,
+et l’empreinte de l’inventaire. Ce contrôle n’exécute pas les tests
+référencés, ne modifie aucun statut et ne qualifie ni M07-01 ni la V1.
+
 ## Observations
 
 - Compare the separate [HTTP contract matrix](legacy-http-contracts.tsv)

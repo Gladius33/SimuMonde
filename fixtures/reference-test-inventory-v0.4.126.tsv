@@ -281,7 +281,7 @@ id	status	evidence	title
 280	unassessed	-	additional market capital, wholesale and purchases preserve independent balances and restore
 281	unassessed	-	additional accounts reject invalid capital and malformed or duplicate saved accounts
 282	unassessed	-	additional accounts survive journal replay and compaction
-283	partial	crates/simumonde-agents/tests/reference_spatial.rs#historical_swept_collision_trace	swept disc prevents tunnelling and permits departure
+283	verified	crates/simumonde-agents/tests/reference_spatial.rs#archived_283_exact_swept_disc_allows_departure_but_not_tunnelling	swept disc prevents tunnelling and permits departure
 284	partial	crates/simumonde-agents/tests/reference_spatial.rs#historical_swept_collision_trace	index updates across cells and removes old occupancy
 285	partial	crates/simumonde-agents/tests/reference_movement.rs#historical_primary_movement_trace	world local movement stops before occupied position
 286	partial	crates/simumonde-agents/tests/reference_spatial.rs#bounded_allocation_and_saturation	spatial allocation reported separately and included in total

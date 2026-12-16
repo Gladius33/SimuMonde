@@ -121,3 +121,16 @@ fn bounded_allocation_and_saturation() {
     assert!(grid.admit(33, 5.0, 5.0, 32).unwrap());
     assert_eq!(grid.density().total, 34);
 }
+
+#[test]
+fn archived_283_exact_swept_disc_allows_departure_but_not_tunnelling() {
+    let (mut x, y) = ([1., 5.], [2., 2.]);
+    let mut g = SpatialGrid::new(20., 20., x.len(), 4.).unwrap();
+    g.rebuild(&x, &y).unwrap();
+    assert!(g.fraction(0, [1., 2.], [9., 2.], &x, &y, 0.6).unwrap() < 0.5);
+    assert_eq!(g.fraction(0, [1., 2.], [0., 2.], &x, &y, 0.6).unwrap(), 1.);
+    x[0] = 4.8;
+    g.update(0, 4.8, 2.).unwrap();
+    assert_eq!(g.fraction(0, [4.8, 2.], [4., 2.], &x, &y, 0.6).unwrap(), 1.);
+    assert_eq!(g.fraction(0, [4.8, 2.], [6., 2.], &x, &y, 0.6).unwrap(), 0.);
+}

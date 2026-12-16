@@ -107,9 +107,28 @@ def verify_both(args):
     # Reject an obviously mismatched pair before executing either trusted receiver.
     require(all(review[name]["native_sha256"] == digest
                 for name, (_, digest) in members.items()))
+    paths = {
+        "navigation": args.verify_existing_navigation,
+        "admission": args.verify_existing_admission,
+    }
+    existing = all(path is not None for path in paths.values())
+
+    def observed_files():
+        observed = {}
+        for name, path in paths.items():
+            raw_file, identity = reader["regular_input"](
+                path, "received component pair", limit=TOOLS["MAX_PART"])
+            require(raw_file == bodies[name])
+            observed[name] = identity
+        require(observed["navigation"][:2] != observed["admission"][:2])
+        return observed
+
+    before = observed_files() if existing else None
     for name, (binary, digest) in members.items():
         verify_member(review, bodies[name], name, binary, digest)
-    return {
+    if existing:
+        require(observed_files() == before)
+    receipt = {
         "schema": "simumonde-neutral-world-cut-pair-verification-v1",
         "source_sha256": review["source_sha256"],
         "bundle_sha256": args.bundle_sha256,
@@ -122,6 +141,9 @@ def verify_both(args):
         "shared_live_state": False,
         "world_state_migrated": False,
     }
+    if existing:
+        receipt["existing_members_verified"] = True
+    return receipt
 
 
 def main():
@@ -139,6 +161,8 @@ def main():
     parser.add_argument("--navigation-sha256")
     parser.add_argument("--admission-bin", type=Path)
     parser.add_argument("--admission-sha256")
+    parser.add_argument("--verify-existing-navigation", type=Path)
+    parser.add_argument("--verify-existing-admission", type=Path)
     destination = parser.add_mutually_exclusive_group()
     destination.add_argument("--publish", type=Path)
     destination.add_argument("--verify-existing", type=Path,
@@ -146,6 +170,10 @@ def main():
     args=parser.parse_args()
     paired = [args.navigation_bin, args.navigation_sha256, args.admission_bin,
               args.admission_sha256]
+    existing_paths = (args.verify_existing_navigation, args.verify_existing_admission)
+    if any(path is not None for path in existing_paths) and (
+            not args.verify_both or any(path is None for path in existing_paths)):
+        parser.error("checking existing files requires --verify-both and both existing member paths")
     if args.verify_both:
         if (any(value is None for value in paired) or any(value is not None for value in
                 (args.native_bin, args.native_sha256, args.publish, args.verify_existing))):

@@ -134,3 +134,16 @@ fn archived_283_exact_swept_disc_allows_departure_but_not_tunnelling() {
     assert_eq!(g.fraction(0, [4.8, 2.], [4., 2.], &x, &y, 0.6).unwrap(), 1.);
     assert_eq!(g.fraction(0, [4.8, 2.], [6., 2.], &x, &y, 0.6).unwrap(), 0.);
 }
+
+#[test]
+fn archived_284_exact_index_removes_then_restores_the_original_blocker() {
+    let (mut x, y) = ([1., 5.], [2., 2.]);
+    let mut g = SpatialGrid::new(20., 20., x.len(), 4.).unwrap();
+    g.rebuild(&x, &y).unwrap();
+    x[1] = 15.;
+    g.update(1, 15., 2.).unwrap();
+    assert_eq!(g.fraction(0, [1., 2.], [9., 2.], &x, &y, 0.6).unwrap(), 1.);
+    x[1] = 5.;
+    g.update(1, 5., 2.).unwrap();
+    assert!(g.fraction(0, [1., 2.], [9., 2.], &x, &y, 0.6).unwrap() < 1.);
+}

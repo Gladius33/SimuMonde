@@ -1347,6 +1347,16 @@ class NativeNavigationHandoff(unittest.TestCase):
             rejected = project(corrupt, *flags, "--publish", left)
             self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
             self.assertEqual(left.read_bytes(), before)
+            ambiguous = folder / "case152-mixed-schema-v2.json"
+            variant = json.loads(existing[old])
+            variant["arrays"]["routeCount"] = [0] * 25
+            ambiguous.write_text(json.dumps(variant), encoding="utf-8")
+            untouched = ambiguous.read_bytes()
+            # Deliberately narrower than the historical reader: an early
+            # save must not silently mix in individual newer route columns.
+            conflict = project(ambiguous, *opts, *flags, "--preflight-exact-source")
+            self.assertEqual((conflict.returncode, conflict.stdout), (2, b""))
+            self.assertEqual(ambiguous.read_bytes(), untouched)
             self.assertEqual({p: p.read_bytes() for p in existing}, existing)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")

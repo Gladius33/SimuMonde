@@ -1080,3 +1080,11 @@ A zero-duration committed command still counts. Identical ticks and
 registers do not excuse a different command key or ordering. This is a
 read-only check of stopped native checkpoints, bounded by the workload
 format. It does not open or recover a legacy World.
+
+Case 152 is partial. Using the original 25-resident example, the pinned
+v2 save without the four newer columns and the archived reader's upgraded
+v3 save produce byte-identical neutral checkpoints with all route defaults.
+The original corrupt route count (13) is refused without replacing a valid
+checkpoint. A v2 save with just one newer route column is explicitly outside
+the native migration profile. This is not a claim about full allocation,
+complete World recovery, or wage defaults in the neutral engine.

@@ -188,7 +188,33 @@ impl Mobility {
 
     /// Install a new goal and route together, cancelling obsolete admission requests.
     pub fn set_goal(&mut self, slot: usize, goal: [f32; 2]) -> Result<(), MobilityError> {
-        let p = &mut self.population;
+        self.install_goal_and_measure(slot, goal).map(drop)
+    }
+
+    /// Reproduce the archived destination contract: round and store the goal
+    /// inside the world before measuring the route. Non-finite values are
+    /// rejected, and the normal native goal method remains strict.
+    pub fn set_legacy_clamped_goal(
+        &mut self,
+        slot: usize,
+        goal: [f64; 2],
+    ) -> Result<f64, MobilityError> {
+        if !goal.into_iter().all(f64::is_finite) {
+            return Err(MobilityError::Road(RoadError::Geometry));
+        }
+        let bounded = [
+            goal[0].clamp(0.0, 2400.0) as f32,
+            goal[1].clamp(0.0, 1600.0) as f32,
+        ];
+        self.install_goal_and_measure(slot, bounded)
+    }
+
+    fn install_goal_and_measure(
+        &mut self,
+        slot: usize,
+        goal: [f32; 2],
+    ) -> Result<f64, MobilityError> {
+        let p = &self.population;
         if slot >= p.count() {
             return Err(MobilityError::Movement(MovementError::Agent));
         }
@@ -198,7 +224,7 @@ impl Mobility {
             .plan(from, goal.map(f64::from))
             .map_err(MobilityError::Road)?;
         self.install_planned_goal(slot, goal, route);
-        Ok(())
+        Ok(route.distance)
     }
 
     fn install_planned_goal(&mut self, slot: usize, goal: [f32; 2], route: crate::road::RoadRoute) {

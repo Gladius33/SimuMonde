@@ -48,3 +48,9 @@ Three additional archived cases use the same Rust integration suite:
 then moves it into the rectangle; 287 pins the lower and upper clamped
 keys; 291 pins all four density observations around two cross-cell moves.
 These comparisons qualify those isolated historical cases only.
+
+The separate archived spatial cases 283, 284 and 290 are verified against
+their original assertions: no tunnelling with an allowed departure, removal
+and reinsertion of the same blocker, and refusal precisely at the 513th
+neighbour check with a budget stop rather than a geometric collision.
+These tests operate on the native index without an historical World.

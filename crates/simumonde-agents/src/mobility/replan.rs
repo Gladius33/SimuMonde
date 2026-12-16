@@ -196,6 +196,18 @@ mod tests {
     }
 
     #[test]
+    fn archived_237_closing_the_direct_segment_invalidates_the_journey() {
+        let mut p = LegacyPopulation::new(1, 1).unwrap();
+        p.x[0] = 700.0;
+        p.y[0] = 690.0;
+        let mut world = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        world.set_goal(0, [900.0, 690.0]).unwrap();
+        assert_eq!(world.population().route_count[0], 0);
+        assert_eq!(world.set_road_closed(1, 2, true).unwrap().replanned, 1);
+        assert_eq!(world.population().route_count[0], 255);
+    }
+
+    #[test]
     fn invalid_edge_or_route_leaves_network_and_routes_unchanged() {
         let mut p = LegacyPopulation::new(2, 1).unwrap();
         p.x.fill(0.0);

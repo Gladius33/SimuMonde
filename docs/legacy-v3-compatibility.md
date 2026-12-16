@@ -1138,3 +1138,14 @@ n’avance pas l’horloge et ne réécrit pas le checkpoint.
 ```sh
 cargo test --locked -p simumonde-agents --features navigation --test reference_road archived_24
 ```
+
+### Destination bloquée puis réouverture de la route (cas 239)
+
+Sur le véritable fichier v3 créé par le test archivé, la destination
+à l'intérieur de la liaison fermée reste inatteignable après reprise.
+La réouverture du même segment dans un nouveau processus Rust rend
+exactement la route observée dans l’archive, sans déplacer le résident ni
+avancer le temps. Un horizon erroné refuse l'édition sans écrire.
+Rejouer la même clé relit l'accusé natif sans écrire une seconde fois.
+Ceci vérifie les assertions de route du cas 239, pas un pas de mouvement
+en reprise ni l'état complet du World.

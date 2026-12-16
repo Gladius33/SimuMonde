@@ -1734,10 +1734,18 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(native.read_bytes(), kept)
             tick = str(reference["before"]["tick"])
             edit = ("road-edit", "base", native, "archived-case239-open", "1", "2", "open", tick)
+            stale = invoke(binary, *edit[:-1], str(int(tick) + 1))
+            self.assertEqual((stale.returncode, stale.stdout), (1, b""))
+            self.assertTrue(stale.stderr)
+            self.assertEqual(native.read_bytes(), kept)
             reopened = json.loads(command(*edit))
             self.assertEqual((reopened["outcome"], reopened["changed"], reopened["replanned"]),
                              ("applied", True, 1))
             self.assertEqual(inspect(native), reference["after"])
+            opened = native.read_bytes()
+            replayed = json.loads(command(*edit))
+            self.assertEqual(replayed, {**reopened, "outcome": "replayed"})
+            self.assertEqual(native.read_bytes(), opened)
             self.assertEqual(source.read_bytes(), saved_source)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")

@@ -777,6 +777,9 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertEqual(proof["generation"], 2)
             self.assertEqual(proof["independent_step_receipts"]["navigation"]["to_tick"], 3)
 
+    def test_pair_readback_accepts_two_typed_members_or_no_receipt(self):
+        self.check_cut(json.dumps(fixture()).encode("ascii"))
+
     def check_cut(self,raw):
         navigation=Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
         admission=Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
@@ -807,6 +810,50 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             committed=invoke(*review,"--publish",cut,"--expect-review-sha256",digest)
             self.assertEqual(committed.returncode,0,committed.stderr)
             committed_bytes=cut.read_bytes()
+            pair = [sys.executable, SCRIPTS / "receive-neutral-world-cut.py", cut,
+                    "--bundle-sha256", pin(cut), "--expect-review-sha256", digest, "--verify-both",
+                    "--navigation-bin", navigation, "--navigation-sha256", pin(navigation),
+                    "--admission-bin", admission, "--admission-sha256", pin(admission)]
+            result = invoke(*pair)
+            self.assertEqual((result.returncode, result.stderr), (0, b""))
+            pair_receipt = json.loads(result.stdout)
+            self.assertEqual(pair_receipt["schema"], "simumonde-neutral-world-cut-pair-verification-v1")
+            self.assertEqual(pair_receipt["origin_seconds_f64_be"],
+                             struct.pack(">d", plan["admission"]["origin_seconds"]).hex())
+            self.assertEqual(pair_receipt["review_sha256"], digest)
+            self.assertEqual(pair_receipt["bundle_sha256"], pin(cut))
+            self.assertTrue(pair_receipt["typed_readback_verified"])
+            self.assertFalse(any(pair_receipt[key] for key in
+                                 ("published", "shared_live_state", "world_state_migrated")))
+            self.assertEqual(invoke(*pair).stdout, result.stdout)
+            denied = invoke(*pair, "--publish", output)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertFalse(output.exists())
+            # Re-pin a different bundle after refreshing the outer member digest.
+            # The second typed reader, not the bundle digest, must refuse it.
+            parts = runpy.run_path(str(SCRIPTS / "receive-neutral-world-cut.py"))
+            magic = parts["TOOLS"]["MAGIC"]
+            offset = len(magic) + 12
+            header_len, nav_len, adm_len = struct.unpack_from("<III", committed_bytes, len(magic))
+            header = json.loads(committed_bytes[offset:offset + header_len])
+            payload = committed_bytes[offset + header_len:]
+            self.assertEqual(len(payload), nav_len + adm_len)
+            damaged = payload[nav_len:-1] + bytes([payload[-1] ^ 1])
+            header["members"]["admission"]["sha256"] = hashlib.sha256(damaged).hexdigest()
+            new_header = parts["wire"](header)
+            invalid = folder / "rejected-both.cut"
+            invalid.write_bytes(magic + struct.pack("<III", len(new_header), nav_len, adm_len)
+                                + new_header + payload[:nav_len] + damaged)
+            wrong = pair.copy()
+            wrong[2] = invalid
+            wrong[wrong.index("--bundle-sha256")+1] = pin(invalid)
+            before_invalid = invalid.read_bytes()
+            denied = invoke(*wrong)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertEqual(invalid.read_bytes(), before_invalid)
+            self.assertEqual(cut.read_bytes(), committed_bytes)
+            invalid.unlink()
+            self.assertEqual(set(folder.iterdir()), {source, cut})
             for component,tool in (("navigation",navigation),("admission",admission)):
                 recv=[sys.executable,SCRIPTS/"receive-neutral-world-cut.py",cut,"--bundle-sha256",pin(cut),
                       "--expect-review-sha256",digest,"--component",component,"--native-bin",tool,

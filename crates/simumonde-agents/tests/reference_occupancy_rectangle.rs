@@ -62,3 +62,43 @@ fn archived_161_exact_rectangle_count_and_order_after_move() {
         );
     }
 }
+
+#[test]
+fn fixed_rectangle_candidates_refuse_capacity_and_bad_geometry_without_writes() {
+    use simumonde_agents::spatial::GridError;
+
+    let x = [2., 2., 8.];
+    let y = [2., 2., 8.];
+    let mut grid = SpatialGrid::new(10., 10., x.len(), 4.).unwrap();
+    grid.rebuild(&x, &y).unwrap();
+    let mut short = [73, 91];
+    assert_eq!(
+        grid.rectangle_candidates_slice(rect(0., 0., 10., 10.), &x, &y, &mut short),
+        Ok(RectangleCandidates::NeedCapacity { required: 3 })
+    );
+    for r in [
+        rect(0., 0., -1., 1.),
+        rect(0., 0., 1., f64::NAN),
+        rect(f64::MAX, 0., f64::MAX, 1.),
+    ] {
+        assert_eq!(
+            grid.rectangle_candidates_slice(r, &x, &y, &mut short),
+            Err(GridError::Geometry)
+        );
+    }
+    assert_eq!(
+        grid.rectangle_candidates_slice(rect(0., 0., 10., 10.), &x[..2], &y, &mut short),
+        Err(GridError::Capacity)
+    );
+    assert_eq!(short, [73, 91]);
+    assert_eq!(
+        grid.rectangle_candidates_slice(rect(5., 5., 0., 0.), &x, &y, &mut short),
+        Ok(RectangleCandidates::Written { written: 0 })
+    );
+    assert_eq!(short, [73, 91]);
+    assert_eq!(
+        grid.rectangle_candidates_slice(rect(2., 2., 0., 0.), &x, &y, &mut short),
+        Ok(RectangleCandidates::Written { written: 2 })
+    );
+    assert_eq!(short, [1, 0]);
+}

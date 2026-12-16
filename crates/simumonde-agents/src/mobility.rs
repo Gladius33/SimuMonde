@@ -191,8 +191,8 @@ impl Mobility {
         self.install_goal_and_measure(slot, goal).map(drop)
     }
 
-    /// Reproduce the archived destination contract: round and store the goal
-    /// inside the world before measuring the route. Non-finite values are
+    /// Reproduce the archived destination contract: measure the route to the
+    /// bounded, rounded goal before installing both. Non-finite values are
     /// rejected, and the normal native goal method remains strict.
     pub fn set_legacy_clamped_goal(
         &mut self,

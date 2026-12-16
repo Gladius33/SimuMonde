@@ -239,7 +239,7 @@ id	status	evidence	title
 238	verified	crates/simumonde-agents/tests/reference_road.rs#archived_238_closed_barrier_contact_and_evacuation_are_directional	barrière géométrique : traversée, contact, chevauchement et évacuation
 239	partial	crates/simumonde-agents/tests/road_closure_checkpoint.rs#restores_canonical_closures_and_invalidates_warm_detours_on_reopen;https://github.com/Gladius33/SimuMonde/pull/696	destination sur segment fermé : attente persistante puis reprise ; attente et réouverture comparées après reprise native sans pas ; reprise historique planifiée non établie
 240	partial	crates/simumonde-agents/tests/reference_road.rs#closed_segments_and_isolated_junction;https://github.com/Gladius33/SimuMonde/pull/696	fermeture sur le segment en cours : évacuation vers un carrefour ; itinéraire d’évacuation, positions et curseurs confrontés à Node ; orchestration historique non établie
-241	unassessed	-	accès alternatif hors carrefour isolé et déterminisme après restauration
+241	partial	crates/simumonde-agents/tests/reference_road.rs#archived_241_alternate_access_is_exact_after_native_reopen	accès alternatif hors carrefour isolé : position, destination, distance et nœuds actifs retrouvés après réouverture native ; autres tableaux World non vérifiés
 242	verified	crates/simumonde-agents/tests/reference_road.rs#archived_242_goal_is_bounded_before_measuring	distance calculée vers la destination bornée au monde
 243	unassessed	-	exclusive backend lock and release
 244	unassessed	-	byte threshold compacts before count threshold

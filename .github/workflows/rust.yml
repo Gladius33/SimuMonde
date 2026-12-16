@@ -26,6 +26,8 @@ jobs:
           for candidate in python3 python; do
             if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
               "$candidate" -B -m unittest discover -s scripts/tests -p test_windows_core_audit_policy.py -v
+              "$candidate" -B -m unittest scripts.tests.test_audit_reference_inventory -v
+              "$candidate" -B scripts/audit-reference-inventory.py --revision "$(git rev-parse HEAD)"
               exit
             fi
           done

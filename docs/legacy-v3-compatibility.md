@@ -1098,3 +1098,24 @@ command keys. It includes commands that emitted no events. It delivers
 nothing before verification succeeds and does not advance, acknowledge or
 write any saved state. A consumer saves its new command cursor separately
 after handling the returned results.
+
+### Parité géométrique des fermetures (cas 235, 237 et 238)
+
+Dans le ZIP historique v0.4.126 épinglé, lancer sous Node 24, depuis sa racine :
+
+```sh
+node --test --test-name-pattern='fermeture ciblée|trajet direct en cours|barrière géométrique' tests/road-closure.test.mjs
+```
+
+Dans la racine Rust, exécuter :
+
+```sh
+cargo test --locked -p simumonde-agents --features navigation --lib mobility::replan::
+cargo test --locked -p simumonde-agents --features navigation --test reference_road
+```
+
+Les preuves reprennent les deux trajets simultanés (un seul recalcul, y compris à
+la réouverture), la transition de trajet direct à inaccessible, et les six
+prédicats de barrière, y compris le contact et l’évacuation directionnelle.
+Elles n’établissent ni la parité HTTP des fermetures (234), ni la reprise
+planifiée complète (236, 239), ni la fermeture de M07-01.

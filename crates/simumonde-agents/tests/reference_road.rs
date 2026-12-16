@@ -105,3 +105,20 @@ fn archived_case_148_all_road_node_pairs_are_exact_and_independent() {
     assert_eq!(keys.len(), ROAD_NODES.len().pow(2));
     assert_eq!(road.path(100, 0), Err(RoadError::Node));
 }
+
+#[test]
+fn archived_238_closed_barrier_contact_and_evacuation_are_directional() {
+    // All six exact calls in archived road-closure.test.mjs case 238.
+    for (from, to, edge, expected) in [
+        ([900.0, 600.0], [900.0, 800.0], (1, 2), true),
+        ([700.0, 600.0], [700.0, 800.0], (1, 2), false),
+        ([700.0, 690.0], [900.0, 690.0], (1, 2), true),
+        ([900.0, 690.0], [700.0, 690.0], (1, 2), false),
+        ([900.0, 690.0], [900.0, 800.0], (1, 2), true),
+        ([600.0, 850.0], [800.0, 850.0], (1, 6), true),
+    ] {
+        let mut road = RoadNetwork::default();
+        assert!(road.set_closed(edge.0, edge.1, true).unwrap());
+        assert_eq!(road.blocked_leg(from, to), expected, "{from:?} → {to:?}");
+    }
+}

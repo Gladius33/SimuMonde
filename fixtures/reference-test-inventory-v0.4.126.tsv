@@ -236,7 +236,7 @@ id	status	evidence	title
 235	verified	crates/simumonde-agents/src/mobility/replan.rs#archived_235_only_the_affected_journey_is_replanned	fermeture ciblée : les routes indépendantes ne sont pas recalculées
 236	partial	crates/simumonde-agents/tests/reference_movement.rs#historical_primary_movement_trace;https://github.com/Gladius33/SimuMonde/pull/696	un agent atteint exactement un carrefour avant de tourner ; route, positions au carrefour et curseurs confrontés à Node ; orchestration historique non établie
 237	verified	crates/simumonde-agents/src/mobility/replan.rs#archived_237_closing_the_direct_segment_invalidates_the_journey	un trajet direct en cours est replanifié lors de la fermeture
-238	unassessed	-	barrière géométrique : traversée, contact, chevauchement et évacuation
+238	verified	crates/simumonde-agents/tests/reference_road.rs#archived_238_closed_barrier_contact_and_evacuation_are_directional	barrière géométrique : traversée, contact, chevauchement et évacuation
 239	partial	crates/simumonde-agents/tests/road_closure_checkpoint.rs#restores_canonical_closures_and_invalidates_warm_detours_on_reopen;https://github.com/Gladius33/SimuMonde/pull/696	destination sur segment fermé : attente persistante puis reprise ; attente et réouverture comparées après reprise native sans pas ; reprise historique planifiée non établie
 240	partial	crates/simumonde-agents/tests/reference_road.rs#closed_segments_and_isolated_junction;https://github.com/Gladius33/SimuMonde/pull/696	fermeture sur le segment en cours : évacuation vers un carrefour ; itinéraire d’évacuation, positions et curseurs confrontés à Node ; orchestration historique non établie
 241	unassessed	-	accès alternatif hors carrefour isolé et déterminisme après restauration

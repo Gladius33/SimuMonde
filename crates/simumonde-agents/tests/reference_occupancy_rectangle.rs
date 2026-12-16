@@ -136,3 +136,21 @@ fn archived_287_exact_far_edges_clamp_to_historical_cell_keys() {
     assert_eq!(grid.key(-1., -1.).unwrap(), 0);
     assert_eq!(grid.key(21., 21.).unwrap(), 35);
 }
+
+#[test]
+fn archived_291_exact_density_after_both_cross_cell_moves() {
+    use simumonde_agents::spatial::Density;
+    let mut grid = SpatialGrid::new(20., 20., 3, 4.).unwrap();
+    let density = |occupied, max, total| Density {
+        occupied,
+        max,
+        total,
+    };
+    assert_eq!(grid.density(), density(0, 0, 0));
+    grid.rebuild(&[1., 2., 9.], &[1., 2., 9.]).unwrap();
+    assert_eq!(grid.density(), density(2, 2, 3));
+    grid.update(1, 9., 9.).unwrap();
+    assert_eq!(grid.density(), density(2, 2, 3));
+    grid.update(0, 9., 9.).unwrap();
+    assert_eq!(grid.density(), density(1, 3, 3));
+}

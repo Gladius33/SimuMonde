@@ -42,3 +42,9 @@ over the same immutable query so it does not allocate or expose an incomplete
 result. The existing allocation-free count retains its interior-cell shortcut.
 As with other spatial queries, the caller owns coordinate/index synchronization.
 This is isolated occupancy evidence, not World migration or V1 qualification.
+
+Three additional archived cases use the same Rust integration suite:
+257 checks an outside point which shares an indexed cell with an inside point,
+then moves it into the rectangle; 287 pins the lower and upper clamped
+keys; 291 pins all four density observations around two cross-cell moves.
+These comparisons qualify those isolated historical cases only.

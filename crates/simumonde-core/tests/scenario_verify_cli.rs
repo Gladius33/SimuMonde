@@ -610,3 +610,55 @@ fn journal_resume_returns_only_verified_suffix_including_stationary_receipt() {
     fs::write(&journal, expected).unwrap();
     assert_eq!(inputs.map(|path| fs::read(path).unwrap()), saved);
 }
+
+#[test]
+fn verified_wakeup_equivalence_requires_both_exact_journals_and_the_same_frontier() {
+    let t = Scratch::new();
+    let origin = t.0.join("origin.bin");
+    init(&origin, "add 0 2\ndraw 1 97\nmul 0 3\nset 3 -8\n");
+    let left = t.0.join("left.bin");
+    let right = t.0.join("right.bin");
+    let shifted = t.0.join("shifted.bin");
+    let l = t.0.join("left.work");
+    let r = t.0.join("right.work");
+    let s = t.0.join("shifted.work");
+    fs::write(&l, b"wake-left-case-0001 125\nwake-left-case-0002 75\n").unwrap();
+    let right_bytes =
+        b"wake-right-case-0001 50\nwake-right-case-0002 50\nwake-right-case-0003 50\nwake-right-case-0004 50\n";
+    fs::write(&r, right_bytes).unwrap();
+    fs::write(
+        &s,
+        b"wake-shifted-case-0001 125\nwake-shifted-case-0002 76\n",
+    )
+    .unwrap();
+    for (checkpoint, journal) in [(&left, &l), (&right, &r), (&shifted, &s)] {
+        fork(&origin, checkpoint);
+        ok(batch(checkpoint, journal));
+    }
+    let inputs = [&origin, &left, &right, &shifted, &l, &r, &s];
+    let snapshots = inputs.map(|p| fs::read(p).unwrap());
+    assert_ne!(snapshots[1], snapshots[2]);
+    let compare = |journal: &Path, checkpoint: &Path| {
+        run(&[
+            word("verify-wakeup-equivalence"),
+            origin.as_os_str(),
+            l.as_os_str(),
+            left.as_os_str(),
+            journal.as_os_str(),
+            checkpoint.as_os_str(),
+        ])
+    };
+    let verdict = ok(compare(&r, &right));
+    assert!(
+        verdict.contains(r#""left_intervals":2,"right_intervals":4,"elapsed_ms":200,"tick":4"#)
+    );
+    assert!(
+        verdict.contains(r#""equivalent_execution_state":true,"same_receipts_required":false"#)
+    );
+    assert!(denied(compare(&s, &shifted)).contains("duration or execution state"));
+    assert!(denied(compare(&l, &right)).contains("cover every published receipt"));
+    assert!(denied(compare(&s, &left)).contains("ordered published receipts"));
+    for (path, expected) in inputs.into_iter().zip(snapshots) {
+        assert_eq!(fs::read(path).unwrap(), expected);
+    }
+}

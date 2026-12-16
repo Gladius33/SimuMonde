@@ -221,3 +221,16 @@ the same two unseen events from the exact consumed cursor. An incorrect cursor
 is refused. All evidence files are temporary and remain byte-identical across
 read-only checks. These are native neutral archive checks, not migration of a
 historical World, provenance of a submitted journal, or a power-loss proof.
+
+## Vérifier deux rythmes de réveil
+
+`verify-wakeup-equivalence ORIGINE JOURNAL_A SAUVEGARDE_A JOURNAL_B SAUVEGARDE_B`
+reconstruit séparément les deux publications depuis la même origine et
+compare chacun des reçus aux octets publiés. Le résultat établit l’égalité
+du temps fourni, du nombre de ticks, de la dette, des registres et de
+l’état du générateur pseudo-aléatoire sans imposer des reçus identiques
+entre les parcours. Tout temps écarté ou trou d’horloge est refusé.
+Une publication manquante ou un journal différent donne une erreur sans
+sortie partielle ni écriture. Le parcours du paquet utilise 125 + 75 ms
+contre quatre réveils de 50 ms et ne prouve ni l’authenticité des données
+d’entrée, ni la parité complète du World historique (cas 249).

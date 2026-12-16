@@ -142,6 +142,33 @@ def verify_detached_journal(root, run, refused, initial, published, final):
     return {"intervals": 2, "exact_state_and_receipts": True, "read_only": True}
 
 
+def verify_detached_wakeup_equivalence(root, run, refused, origin, left):
+    left_journal = root / "wakeup left.work"
+    alt_journal = root / "wakeup right.work"
+    alternate = root / "wakeup alternative.bin"
+    left_journal.write_bytes(b"core-bundle-first-01 125\ncore-bundle-second-01 75\n")
+    alternate_inputs = b"".join(f"wakeup-split-alt-{i:02} 50\n".encode() for i in range(4))
+    alt_journal.write_bytes(alternate_inputs)
+    run("fork", origin, alternate)
+    run("advance-workload", alternate, alt_journal)
+    inputs = (origin, left, alternate, left_journal, alt_journal)
+    pinned = {path: path.read_bytes() for path in inputs}
+    require(pinned[left] != pinned[alternate], "wakeup test requires distinct publications")
+    expected = {"scope": "neutral-verified-wakeup-equivalence-v1", "left_intervals": 2,
+                "right_intervals": 4, "elapsed_ms": 200, "tick": 4,
+                "equivalent_execution_state": True, "same_receipts_required": False}
+    args = ("verify-wakeup-equivalence", origin, left_journal, left, alt_journal, alternate)
+    require(run(*args) == expected, "packaged verifier did not prove distinct exact schedules")
+    wrong = alternate_inputs.replace(b"wakeup-split-alt-03", b"wakeup-split-alt-04")
+    alt_journal.write_bytes(wrong)
+    refused(*args, diagnostic=b"ordered published receipts")
+    require(alt_journal.read_bytes() == wrong, "rejected journal unexpectedly changed")
+    alt_journal.write_bytes(alternate_inputs)
+    require(all(path.read_bytes() == snapshot for path, snapshot in pinned.items()),
+            "detached wakeup verification changed an input")
+    return {"elapsed_ms": 200, "tick": 4, "exact_both_journals": True, "read_only": True}
+
+
 def verify_detached_journal_cursor(root, run, refused, initial, older, published, final):
     # The recipient keeps just the origin, two stopped checkpoints, a
     # separate command journal and its own consumed-command count.
@@ -435,6 +462,7 @@ def accept_archive(archive, sha, target, root):
     require(recipient.read_bytes() == live and trial.read_bytes() == live,
             "receipt inspection changed a checkpoint")
     journal = verify_detached_journal(root, run, refused, origin, recipient, final)
+    wakeup = verify_detached_wakeup_equivalence(root, run, refused, origin, recipient)
     journal_cursor = verify_detached_journal_cursor(root, run, refused, origin, older, recipient, final)
     resume = verify_detached_causal_resume(root, run, refused, older, recipient, first, second)
     transactions = verify_transactions(root, run, refused, trial, first, second)
@@ -461,6 +489,7 @@ def accept_archive(archive, sha, target, root):
             "detached_receipt_verified_without_write": True,
             "detached_journal": journal,
             "detached_journal_cursor": journal_cursor,
+            "detached_wakeup": wakeup,
             "detached_causal_resume": resume,
             "scope": "exact-native-core-scenario-archive"}
 

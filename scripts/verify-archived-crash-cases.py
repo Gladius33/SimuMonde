@@ -89,31 +89,38 @@ def verify(archive, *, save_lock=False):
 
 
 NATIVE_LOCK_CASE = "killed_lease_holder_preserves_exact_reviewed_backup_and_receipt"
+NATIVE_CLEAN_LOCK_CASE = "competing_native_writers_are_excluded_until_clean_owner_exit"
 
 
-def observed_native_lock(raw):
+def observed_native_lock(raw, expected=NATIVE_LOCK_CASE):
     """Require the single exact Rust witness and its complete success summary."""
+    if expected not in (NATIVE_LOCK_CASE, NATIVE_CLEAN_LOCK_CASE):
+        raise ValueError("unknown native lock witness")
     if not 0 < len(raw) <= BOUND:
         raise ValueError("native lock output outside its bound")
     lines = raw.decode("utf-8").splitlines()
     verdicts = [x for x in lines if x.startswith(("test ", "running "))]
-    if (verdicts[:2] != ["running 1 test", f"test {NATIVE_LOCK_CASE} ... ok"]
+    if (verdicts[:2] != ["running 1 test", f"test {expected} ... ok"]
             or len(verdicts) != 3
             or not re.fullmatch(r"test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; [0-9]+ filtered out; finished in [0-9.]+s", verdicts[-1])):
         raise ValueError("native lock witness was not run and passed exactly once")
 
 
 def add_native_lock_witness(result, cargo):
-    run = subprocess.run(
-        [str(cargo), "test", "--offline", "--locked", "-p", "simumonde-core",
-         "--test", "persistent_clock_writer_lease", NATIVE_LOCK_CASE, "--", "--exact"],
-        cwd=HERE.parent, timeout=100, capture_output=True, check=True,
-    )
-    observed_native_lock(run.stdout)
+    if result.get("passed_original_reference_cases") != SAVE_LOCK_CASES:
+        raise ValueError("the three original save-lock cases are required")
+    for case in (NATIVE_LOCK_CASE, NATIVE_CLEAN_LOCK_CASE):
+        run = subprocess.run(
+            [str(cargo), "test", "--offline", "--locked", "-p", "simumonde-core",
+             "--test", "persistent_clock_writer_lease", case, "--", "--exact"],
+            cwd=HERE.parent, timeout=100, capture_output=True, check=True,
+        )
+        observed_native_lock(run.stdout, case)
     return result | {
         "native_witness": NATIVE_LOCK_CASE,
+        "native_clean_exit_witness": NATIVE_CLEAN_LOCK_CASE,
         "native_overlaps": {
-            "243": "cooperating-writer exclusion",
+            "243": "cooperating-writer exclusion and clean release on a separate native clock process",
             "245": "forced process termination, lease release and exact Rust continuation",
         },
         "native_byte_threshold_compaction_tested": False,
@@ -124,7 +131,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--save-lock", action="store_true", help="run original save/lock cases 243–245 instead")
-    parser.add_argument("--native-cargo", type=Path, help="with --save-lock, run the exact Rust witness using this trusted Cargo executable")
+    parser.add_argument("--native-cargo", type=Path, help="with --save-lock, run the exact Rust witnesses using this trusted Cargo executable")
     args = parser.parse_args()
     if args.native_cargo and not args.save_lock:
         parser.error("--native-cargo requires --save-lock")

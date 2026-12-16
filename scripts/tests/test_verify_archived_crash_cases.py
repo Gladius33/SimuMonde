@@ -1,4 +1,5 @@
 from pathlib import Path
+from subprocess import CompletedProcess
 import runpy
 import tempfile
 import unittest
@@ -50,3 +51,29 @@ class ArchivedCrashCases(unittest.TestCase):
                     raw.replace(b"... ok", b"... ignored"), raw + b"test extra ... ok\n"):
             with self.assertRaises(ValueError):
                 PROOF["observed_native_lock"](bad)
+
+
+    def test_native_clean_release_is_required_separately_from_killed_writer(self):
+        def completed(name):
+            raw = (f"running 1 test\ntest {name} ... ok\n"
+                   "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; "
+                   "3 filtered out; finished in 0.02s\n").encode()
+            return CompletedProcess([], 0, stdout=raw, stderr=b"")
+
+        original = {"passed_original_reference_cases": PROOF["SAVE_LOCK_CASES"],
+                    "native_equivalence_tested": False, "world_state_migrated": False}
+        killed = PROOF["NATIVE_LOCK_CASE"]
+        clean = PROOF["NATIVE_CLEAN_LOCK_CASE"]
+        with patch("subprocess.run", side_effect=[completed(killed), completed(killed)]):
+            with self.assertRaises(ValueError):
+                PROOF["add_native_lock_witness"](original, Path("/usr/bin/cargo"))
+        with patch("subprocess.run", side_effect=[completed(killed), completed(clean)]) as run:
+            report = PROOF["add_native_lock_witness"](original, Path("/usr/bin/cargo"))
+            self.assertEqual([call.args[0][-3] for call in run.call_args_list], [killed, clean])
+            self.assertEqual(report["native_clean_exit_witness"], clean)
+            self.assertFalse(report["native_equivalence_tested"])
+            self.assertFalse(report["world_state_migrated"])
+        with patch("subprocess.run", side_effect=AssertionError("runtime launched early")) as run:
+            with self.assertRaises(ValueError):
+                PROOF["add_native_lock_witness"]({}, Path("/usr/bin/cargo"))
+            run.assert_not_called()

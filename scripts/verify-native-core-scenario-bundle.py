@@ -195,6 +195,21 @@ def verify_detached_journal_cursor(root, run, refused, initial, older, published
     require(resumed == expected | {"read_only": True, "results": [
         {"key": "core-bundle-second-01", "result": reached["result"]},
     ]}, "the packaged command-count resume did not return only the exact unseen result")
+    beginning = run("resume-journal-prefix", initial, journal, initial, end, "0")
+    complete = run("resume-journal-prefix", initial, journal, end, end, "3")
+    require(beginning == {
+        "verified": True, "prefix_intervals": 0, "prefix_tick": 0,
+        "remaining_intervals": 3, "state": final, "read_only": True,
+        "results": beginning.get("results"),
+    } and [row["key"] for row in beginning["results"]] == [
+        "core-bundle-first-01", "core-bundle-zero-001", "core-bundle-second-01",
+    ] and [row["result"] for row in beginning["results"]][1:] == [zero["result"], reached["result"]]
+        and complete == {
+            "verified": True, "prefix_intervals": 3, "prefix_tick": final["tick"],
+            "remaining_intervals": 0, "state": final, "read_only": True, "results": [],
+        }, "packaged command-count resume did not return the full or empty endpoint")
+    refused("resume-journal-prefix", initial, journal, older, end, "0",
+            diagnostic=b"consumed interval count does not match")
     refused("verify-journal-prefix", initial, journal, older, end, "2",
             diagnostic=b"consumed interval count does not match")
     refused("verify-journal-prefix", initial, journal, frontier, published, "2",
@@ -202,7 +217,8 @@ def verify_detached_journal_cursor(root, run, refused, initial, older, published
     require(all(path.read_bytes() == value for path, value in frozen.items()),
             "detached command-count cursor verification changed an input")
     return {"consumed_intervals": 2, "remaining_intervals": 1, "tick": prefix_tick,
-            "same_tick_stale_prefix_refused": True, "read_only": True, "exact_suffix_returned": True}
+            "same_tick_stale_prefix_refused": True, "read_only": True, "exact_suffix_returned": True,
+            "origin_yields_full_and_complete_yields_none": True}
 
 
 def verify_detached_causal_resume(root, run, refused, older, newer, first, second):

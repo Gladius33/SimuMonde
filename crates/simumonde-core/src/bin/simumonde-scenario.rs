@@ -1289,18 +1289,27 @@ fn verify_scenario_journal_prefix(
     let (prefix_bytes, before) = command_checkpoint::read_published_v2(prefix).map_err(fail)?;
     let (bytes, current) = command_checkpoint::read_published_v2(published).map_err(fail)?;
     let intervals = before.receipts.len();
-    if intervals == 0 || intervals >= rows.len() || current.receipts.len() != rows.len() {
+    if !include_results
+        && (intervals == 0 || intervals >= rows.len() || current.receipts.len() != rows.len())
+    {
         return Err("expected a nonempty proper journal prefix and full publication".into());
+    }
+    if current.receipts.len() != rows.len() || intervals > rows.len() {
+        return Err("journal must cover the full publication and its prefix".into());
     }
     if intervals != consumed {
         return Err("consumed interval count does not match the older checkpoint".into());
     }
     let (old, rest) = rows.split_at(consumed);
-    stage_workload(&mut reconstructed, old)?;
+    if !old.is_empty() {
+        stage_workload(&mut reconstructed, old)?;
+    }
     verify_journal_boundary(&reconstructed, &prefix_bytes, &before)
         .map_err(|error| format!("prefix: {error}"))?;
     let cutoff = Scenario::decode(&reconstructed.state)?.counters.ticks;
-    stage_workload(&mut reconstructed, rest)?;
+    if !rest.is_empty() {
+        stage_workload(&mut reconstructed, rest)?;
+    }
     verify_journal_boundary(&reconstructed, &bytes, &current)
         .map_err(|error| format!("full publication: {error}"))?;
     let state = Scenario::decode(&reconstructed.state)?.state_json();
@@ -1613,16 +1622,26 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         [op, initial, workload, prefix, published, consumed]
             if op == "verify-journal-prefix" || op == "resume-journal-prefix" =>
         {
+            let include_results = op == "resume-journal-prefix";
+            let valid = if include_results {
+                0..=MAX_WORKLOAD_ROWS
+            } else {
+                1..=MAX_WORKLOAD_ROWS - 1
+            };
             let consumed = unsigned::<usize>(consumed)
-                .filter(|value| (1..MAX_WORKLOAD_ROWS).contains(value))
-                .ok_or("consumed interval count must be an integer in 1..32")?;
+                .filter(|value| valid.contains(value))
+                .ok_or(if include_results {
+                    "consumed interval count lies outside the supported journal boundary"
+                } else {
+                    "consumed interval count must be an integer in 1..32"
+                })?;
             verify_scenario_journal_prefix(
                 Path::new(initial),
                 Path::new(workload),
                 Path::new(prefix),
                 Path::new(published),
                 consumed,
-                op == "resume-journal-prefix",
+                include_results,
             )
         }
         [op, initial, left_work, left, right_work, right] if op == "verify-wakeup-equivalence" => {

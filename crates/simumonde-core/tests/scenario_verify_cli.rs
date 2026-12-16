@@ -662,3 +662,52 @@ fn verified_wakeup_equivalence_requires_both_exact_journals_and_the_same_frontie
         assert_eq!(fs::read(path).unwrap(), expected);
     }
 }
+
+#[test]
+fn journal_resume_proves_origin_and_full_cursor_even_with_stationary_receipts() {
+    let tmp = Scratch::new();
+    let origin = tmp.0.join("origin.bin");
+    let full = tmp.0.join("complete.bin");
+    let altered = tmp.0.join("other-origin.bin");
+    let journal = tmp.0.join("journal");
+    init(&origin, "add 0 2\n");
+    init(&altered, "add 0 3\n");
+    fork(&origin, &full);
+    let inputs: String = (0..32)
+        .map(|i| format!("edge-receipt-{i:04} 0\n"))
+        .collect();
+    fs::write(&journal, &inputs).unwrap();
+    ok(batch(&full, &journal));
+    let before = [&origin, &full, &altered, &journal].map(|p| fs::read(p).unwrap());
+    let read = |prefix: &Path, cursor: &str| {
+        run(&[
+            word("resume-journal-prefix"),
+            origin.as_os_str(),
+            journal.as_os_str(),
+            prefix.as_os_str(),
+            full.as_os_str(),
+            word(cursor),
+        ])
+    };
+    let from_start = ok(read(&origin, "0"));
+    assert!(
+        from_start.contains(r#""prefix_intervals":0,"prefix_tick":0,"remaining_intervals":32"#)
+    );
+    let positions: Vec<_> = (0..32)
+        .map(|i| {
+            from_start
+                .find(&format!(r#""key":"edge-receipt-{i:04}""#))
+                .unwrap()
+        })
+        .collect();
+    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]));
+    let settled = ok(read(&full, "32"));
+    assert!(settled.contains(r#""prefix_intervals":32,"prefix_tick":0,"remaining_intervals":0"#));
+    assert!(settled.contains(r#""read_only":true,"results":[]"#));
+    assert!(denied(read(&altered, "0")).contains("prefix: journal does not reproduce"));
+    assert!(denied(read(&origin, "32")).contains("count does not match"));
+    assert!(denied(read(&full, "33")).contains("supported journal boundary"));
+    for (p, bytes) in [&origin, &full, &altered, &journal].into_iter().zip(before) {
+        assert_eq!(fs::read(p).unwrap(), bytes);
+    }
+}

@@ -234,3 +234,12 @@ Une publication manquante ou un journal différent donne une erreur sans
 sortie partielle ni écriture. Le parcours du paquet utilise 125 + 75 ms
 contre quatre réveils de 50 ms et ne prouve ni l’authenticité des données
 d’entrée, ni la parité complète du World historique (cas 249).
+
+Pour `resume-journal-prefix`, un destinataire neuf présente l’origine
+exacte comme frontière avec le compteur 0 : il reçoit toutes les réponses
+vérifiées. Un destinataire à jour présente la publication finale exacte
+comme frontière et le nombre total de commandes consommées : il reçoit
+une liste vide après reconstruction complète, même si les derniers reçus
+n’ont pas avancé le tick. Le compteur (0 à 32) reste indépendant des deux
+fichiers. Aucun de ces parcours ne consomme, n’acquitte ou ne crée un reçu.
+`verify-journal-prefix` conserve sa frontière strictement intermédiaire.

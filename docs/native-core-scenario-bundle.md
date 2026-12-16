@@ -209,3 +209,15 @@ n'a pas besoin de la source vivante : elle utilise la copie relue. Conserver
 la sortie originale en octets, sans réécriture de l'éditeur ni changement de
 fin de ligne. L'aperçu engage l'ordre et le résultat des commandes, pas les
 commentaires du fichier ni l'identité de la personne qui l'a relu.
+
+### Evidence for a detached restart
+
+The current recipient verifier reports `detached_journal` only after a fresh
+process proves that an independently retained initial checkpoint and ordered
+command journal reconstruct the exact saved state and all receipts. It rejects
+a truncated or reordered journal. It also reports `detached_causal_resume`:
+a stopped checkpoint pair and an older trace plus the newer checkpoint produce
+the same two unseen events from the exact consumed cursor. An incorrect cursor
+is refused. All evidence files are temporary and remain byte-identical across
+read-only checks. These are native neutral archive checks, not migration of a
+historical World, provenance of a submitted journal, or a power-loss proof.

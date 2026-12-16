@@ -514,6 +514,19 @@ du second moteur ne rend pas un rapport partiel. Aucune publication,
 simulation de domaine, migration complète ou horloge partagée n’est
 prouvée par cette option.
 
+Après une interruption pendant la remise séparée, ajouter
+`--verify-existing-navigation fichier-nav` et
+`--verify-existing-admission fichier-admission` à cette même commande.
+Cette option en lecture seule exige les deux fichiers distincts. Elle les
+compare aux octets épinglés avant et après les deux relectures typées,
+et refuse notamment un fichier remplacé pendant la vérification, même
+par le même contenu. Le reçu n’atteste les fichiers locaux que si
+`existing_members_verified` vaut `true`. Un membre absent ou altéré ne
+déclenche ni réécriture, ni rejeu, ni rapport partiel. Utiliser un dossier
+privé hors écriture concurrente : le reçu ne verrouille pas le dossier et
+n’atteste pas l’état des chemins après le contrôle. Ce contrôle ne qualifie
+pas la sauvegarde complète M06 ni une reprise d’un World intégré.
+
 Le destinataire utilise `scripts/receive-neutral-world-cut.py` avec
 les empreintes du conteneur et du plan, le binaire épinglé et
 `--component navigation` ou `--component admission`.

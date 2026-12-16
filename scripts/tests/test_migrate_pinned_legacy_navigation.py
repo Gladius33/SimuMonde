@@ -854,6 +854,7 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertEqual(cut.read_bytes(), committed_bytes)
             invalid.unlink()
             self.assertEqual(set(folder.iterdir()), {source, cut})
+            recovered = {}
             for component,tool in (("navigation",navigation),("admission",admission)):
                 recv=[sys.executable,SCRIPTS/"receive-neutral-world-cut.py",cut,"--bundle-sha256",pin(cut),
                       "--expect-review-sha256",digest,"--component",component,"--native-bin",tool,
@@ -869,7 +870,51 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 denied=invoke(*recv,"--publish",output)
                 self.assertEqual((denied.returncode,denied.stdout),(2,b""))
                 self.assertEqual(pin(output),inspected["component_sha256"])
-                output.unlink()
+                member = folder / f"{component}.bin"
+                output.rename(member)
+                recovered[component] = member
+            nav_path, adm_path = recovered["navigation"], recovered["admission"]
+            options = ["--verify-existing-navigation", nav_path, "--verify-existing-admission", adm_path]
+            nav_bytes, adm_bytes = nav_path.read_bytes(), adm_path.read_bytes()
+            identities = {path: path.stat().st_mtime_ns for path in (nav_path, adm_path, cut, source)}
+            checked = invoke(*pair, *options)
+            self.assertEqual((checked.returncode, checked.stderr), (0, b""))
+            self.assertEqual(json.loads(checked.stdout), {**pair_receipt, "existing_members_verified": True})
+            self.assertEqual(invoke(*pair, *options).stdout, checked.stdout)
+            self.assertEqual({path: path.stat().st_mtime_ns for path in identities}, identities)
+            for extra in (options[:2], options + ["--publish", output],
+                          [options[0], adm_path, options[2], nav_path],
+                          [options[0], nav_path, options[2], nav_path]):
+                denied = invoke(*pair, *extra)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            # Replace the second file with identical bytes during the typed readbacks.
+            # Equality of contents alone must not certify the old path set.
+            from unittest.mock import patch
+            from types import SimpleNamespace
+            replacement = folder / "replacement.bin"
+            replacement.write_bytes(adm_bytes)
+            def substitute_if_admission(review, body, name, binary, digest):
+                if name == "admission":
+                    replacement.replace(adm_path)
+            sample = SimpleNamespace(
+                bundle=cut, bundle_sha256=pin(cut), expect_review_sha256=digest,
+                navigation_bin=navigation, navigation_sha256=pin(navigation),
+                admission_bin=admission, admission_sha256=pin(admission),
+                verify_existing_navigation=nav_path, verify_existing_admission=adm_path,
+            )
+            fn = parts["verify_both"]
+            with patch.dict(fn.__globals__, {"verify_member": substitute_if_admission}):
+                with self.assertRaises(ValueError):
+                    fn(sample)
+            self.assertEqual((nav_path.read_bytes(), adm_path.read_bytes()), (nav_bytes, adm_bytes))
+            stale = adm_bytes[:-1] + bytes([adm_bytes[-1] ^ 1])
+            adm_path.write_bytes(stale)
+            denied = invoke(*pair, *options)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertEqual((nav_path.read_bytes(), adm_path.read_bytes()), (nav_bytes, stale))
+            self.assertFalse(output.exists())
+            nav_path.unlink()
+            adm_path.unlink()
             cut.write_bytes(committed_bytes[:-1]+bytes([committed_bytes[-1]^1]))
             recv[recv.index("--bundle-sha256")+1]=pin(cut)
             denied=invoke(*recv,"--publish",output)

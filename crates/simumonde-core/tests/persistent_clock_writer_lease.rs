@@ -1,6 +1,6 @@
 use simumonde_core::command_checkpoint::CheckpointWriter;
 use std::fs;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -125,8 +125,14 @@ fn child_holds_native_lease_after_committed_cli_advance() {
     let pending = dir.join("held.tmp");
     fs::write(&pending, b"held").unwrap();
     fs::rename(pending, dir.join("held")).unwrap();
-    loop {
-        std::thread::park_timeout(std::time::Duration::from_secs(60));
+    if std::env::var_os("SIMUMONDE_CLOCK_LEASE_CHILD_CLEAN").is_some() {
+        let mut signal = [0];
+        std::io::stdin().read_exact(&mut signal).unwrap();
+        assert_eq!(signal, [1]);
+    } else {
+        loop {
+            std::thread::park_timeout(std::time::Duration::from_secs(60));
+        }
     }
 }
 
@@ -136,6 +142,68 @@ impl Drop for ChildGuard {
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
+}
+
+#[test]
+fn competing_native_writers_are_excluded_until_clean_owner_exit() {
+    use std::time::{Duration, Instant};
+
+    let dir = Scratch::new();
+    let live = dir.0.join("live");
+    successful(invoke("init", &live, &[], None));
+    let mut child = ChildGuard(
+        Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--ignored",
+                "--exact",
+                "child_holds_native_lease_after_committed_cli_advance",
+            ])
+            .env(CHILD_CHECKPOINT, &live)
+            .env("SIMUMONDE_CLOCK_LEASE_CHILD_CLEAN", "1")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while fs::read(dir.0.join("held")).as_deref().ok() != Some(b"held") {
+        assert!(
+            child.0.try_wait().unwrap().is_none(),
+            "owner exited before ready"
+        );
+        assert!(Instant::now() < deadline, "owner did not reach ready");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let bytes = fs::read(&live).unwrap();
+    let command = ["native-clean-lease-next", "100"];
+    let busy = invoke("advance", &live, &command, None);
+    assert!(!busy.status.success() && busy.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&busy.stderr).contains("clock writer busy"));
+    assert!(successful(invoke("status", &live, &[], None)).contains(r#""ticks":3"#));
+    assert_eq!(fs::read(&live).unwrap(), bytes);
+
+    child.0.stdin.take().unwrap().write_all(&[1]).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        if let Some(status) = child.0.try_wait().unwrap() {
+            assert!(status.success(), "not a clean writer exit");
+            break;
+        }
+        assert!(Instant::now() < deadline, "writer did not exit cleanly");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(fs::read(&live).unwrap(), bytes);
+    assert!(
+        successful(invoke("advance", &live, &command, None))
+            .contains(r#""outcome":"applied","ticks":1"#)
+    );
+    let after = fs::read(&live).unwrap();
+    assert!(
+        successful(invoke("advance", &live, &command, None))
+            .contains(r#""outcome":"replayed","ticks":1"#)
+    );
+    assert!(successful(invoke("status", &live, &[], None)).contains(r#""ticks":4"#));
+    assert_eq!(fs::read(&live).unwrap(), after);
 }
 
 #[test]
@@ -155,6 +223,7 @@ fn killed_lease_holder_preserves_exact_reviewed_backup_and_receipt() {
                 "child_holds_native_lease_after_committed_cli_advance",
             ])
             .env(CHILD_CHECKPOINT, &live)
+            .env_remove("SIMUMONDE_CLOCK_LEASE_CHILD_CLEAN")
             .stdout(Stdio::null())
             .spawn()
             .unwrap(),

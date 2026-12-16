@@ -63,8 +63,15 @@ existing destination. In the native witness, source and backup replay
 the previous receipt without advancing, then continue to identical bytes
 on the next command. This is native clock authority, not a reconstruction
 of the old World. Case 244 tests the old writer's byte-triggered journal
-compaction only; the Rust clock does not implement that journal. These
-checks do not qualify power-loss behavior or close a migration criterion.
+compaction only; the Rust clock does not implement that journal. In the separate case 243 witness, a native owner commits three ticks,
+then holds its writer lease in one process. A second process can read
+the status but cannot write. After the owner exits normally, the same
+refused command succeeds once, and its retry only replays the receipt.
+The checkpoint bytes remain unchanged during contention and normal
+owner exit. This is overlap on cooperative lock exclusion and release,
+not equivalence of the native clock and the historical backend's
+lifetime lock. Case 243 remains partial.
+These checks do not qualify power-loss behavior or close a migration criterion.
 
 ### Exporter le point exact après la disparition du writer
 

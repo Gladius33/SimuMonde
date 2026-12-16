@@ -29,7 +29,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario init-rng-state <checkpoint> <tick-ms:1..1000> <persisted-nonzero-u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario verify-advance-receipt <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario preview-alternatives <checkpoint> <left-workload> <right-workload>\n       simumonde-scenario preview-paired-checkpoints <left-checkpoint> <right-checkpoint> <workload>\n       simumonde-scenario preview-reviewed-fork <source> <reviewed-source> <workload>\n       simumonde-scenario fork-reviewed-workload <source> <reviewed-source> <workload> <new-branch>\n       simumonde-scenario verify-reviewed-fork <reviewed-source> <workload> <branch>\n       simumonde-scenario check-reviewed-fork-plan <source> <reviewed-source> <workload> <reviewed-preview>\n       simumonde-scenario fork-reviewed-plan <source> <reviewed-source> <workload> <reviewed-preview> <new-branch>\n       simumonde-scenario verify-reviewed-plan <reviewed-source> <workload> <reviewed-preview> <branch>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario check-observation <checkpoint> <phase>\n       simumonde-scenario export-observation <checkpoint> <phase> <new-record>\n       simumonde-scenario verify-observation <checkpoint> <phase> <record>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario page-causal <pinned-trace> <current-trace> <after-ordinal> <horizon-ordinal> <raw-budget> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]\n       simumonde-scenario resume-causal-prefix-checkpoint <checkpoint> <previous-full-trace> <through-tick> [set|add|mul|draw|require]\n       simumonde-scenario resume-causal-paired-checkpoints <older-checkpoint> <current-checkpoint> <stream-id> <consumed-tick> [set|add|mul|draw|require]\n       simumonde-scenario resume-causal-checkpoint <checkpoint> <previous-trace> <through-tick> <from-tick> [set|add|mul|draw|require]";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario init-rng-state <checkpoint> <tick-ms:1..1000> <persisted-nonzero-u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario verify-advance-receipt <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario preview-alternatives <checkpoint> <left-workload> <right-workload>\n       simumonde-scenario preview-paired-checkpoints <left-checkpoint> <right-checkpoint> <workload>\n       simumonde-scenario preview-reviewed-fork <source> <reviewed-source> <workload>\n       simumonde-scenario fork-reviewed-workload <source> <reviewed-source> <workload> <new-branch>\n       simumonde-scenario verify-reviewed-fork <reviewed-source> <workload> <branch>\n       simumonde-scenario check-reviewed-fork-plan <source> <reviewed-source> <workload> <reviewed-preview>\n       simumonde-scenario fork-reviewed-plan <source> <reviewed-source> <workload> <reviewed-preview> <new-branch>\n       simumonde-scenario verify-reviewed-plan <reviewed-source> <workload> <reviewed-preview> <branch>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario verify-journal <initial-checkpoint> <workload-file> <published-checkpoint>\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario check-observation <checkpoint> <phase>\n       simumonde-scenario export-observation <checkpoint> <phase> <new-record>\n       simumonde-scenario verify-observation <checkpoint> <phase> <record>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario page-causal <pinned-trace> <current-trace> <after-ordinal> <horizon-ordinal> <raw-budget> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]\n       simumonde-scenario resume-causal-prefix-checkpoint <checkpoint> <previous-full-trace> <through-tick> [set|add|mul|draw|require]\n       simumonde-scenario resume-causal-paired-checkpoints <older-checkpoint> <current-checkpoint> <stream-id> <consumed-tick> [set|add|mul|draw|require]\n       simumonde-scenario resume-causal-checkpoint <checkpoint> <previous-trace> <through-tick> <from-tick> [set|add|mul|draw|require]";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -1175,6 +1175,37 @@ fn verify_scenario(path: &Path, reference: Option<&Path>) -> Result<String, Stri
     ))
 }
 
+/// Reconstruct a neutral checkpoint from an independent origin and journal.
+/// The staged reconstruction never writes to any of the input paths.
+fn verify_scenario_journal(
+    initial: &Path,
+    workload: &Path,
+    published: &Path,
+) -> Result<String, String> {
+    let (_, mut reconstructed) = command_checkpoint::read_published_v2(initial).map_err(fail)?;
+    validate_fork_source(&reconstructed)?;
+    if !reconstructed.receipts.is_empty() {
+        return Err("journal origin must be an initial checkpoint".into());
+    }
+    let (_, observed) = command_checkpoint::read_published_v2(published).map_err(fail)?;
+    let rows = read_workload(workload)?;
+    if observed.receipts.len() != rows.len() {
+        return Err("journal does not cover every published receipt".into());
+    }
+    stage_workload(&mut reconstructed, &rows)?;
+    if observed.receipts.snapshot() != reconstructed.receipts.snapshot() {
+        return Err("journal does not reproduce the ordered published receipts".into());
+    }
+    if observed.state != reconstructed.state {
+        return Err("journal does not reproduce the published state bytes".into());
+    }
+    let state = Scenario::decode(&observed.state)?.state_json();
+    Ok(format!(
+        r#"{{"verified":true,"journal_intervals":{},"state":{state}}}"#,
+        rows.len()
+    ))
+}
+
 // Compare stopped publications, not snapshot lineage or transport idempotency.
 fn compare_scenario(left: &Path, right: &Path) -> Result<String, String> {
     fn load_operand(
@@ -1454,6 +1485,11 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                 .ok_or("elapsed-ms must be an integer in 0..=1000")?;
             profile_advance(Path::new(path), elapsed)
         }
+        [op, initial, workload, published] if op == "verify-journal" => verify_scenario_journal(
+            Path::new(initial),
+            Path::new(workload),
+            Path::new(published),
+        ),
         [op, path] if op == "verify" => verify_scenario(Path::new(path), None),
         [op, path, reference] if op == "verify" => {
             verify_scenario(Path::new(path), Some(Path::new(reference)))

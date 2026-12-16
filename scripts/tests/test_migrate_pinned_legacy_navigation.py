@@ -1664,6 +1664,91 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(source.read_bytes(), raw)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_239_blocked_destination_routes_again_after_exact_native_reopen(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            original = invoke(
+                NODE, "--test", "--test-reporter=tap", "--test-name-pattern",
+                "^destination sur segment fermé : attente persistante puis reprise$",
+                "tests/road-closure.test.mjs", cwd=ref,
+            )
+            self.assertEqual((original.returncode, original.stderr), (0, b""))
+            self.assertIn(b"# pass 1\n", original.stdout)
+            self.assertIn(b"# skipped 0\n", original.stdout)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(1);
+                const image = w => ({p:[w.x[0],w.y[0]], goal:[w.goalX[0],w.goalY[0]],
+                    count:w.routeCount[0], cursor:w.routeCursor[0],
+                    active:Array.from(w.routeNodes.slice(0,w.routeCount[0]===255?0:w.routeCount[0])),
+                    tick:w.tickCount, time:w.time});
+                world.x[0]=700; world.y[0]=690; world._setDestination(0,900,690);
+                world.setRoadClosed(1,2,true);
+                const saved=world.serialize(), before=image(world);
+                assert.equal(saved.v,3);
+                assert.equal(before.count,255);
+                await writeFile('case239.json',JSON.stringify(saved),{flag:'wx'});
+                const copy=World.deserialize(saved);
+                assert.deepEqual(image(copy),before);
+                copy.setRoadClosed(1,2,false);
+                assert.notEqual(copy.routeCount[0],255);
+                process.stdout.write(JSON.stringify({before,after:image(copy)}));
+            """, cwd=ref)
+            self.assertEqual((made.returncode, made.stderr), (0, b""))
+            reference = json.loads(made.stdout)
+            self.assertNotEqual(reference["after"]["count"], 255)
+            source, native = ref / "case239.json", folder / "native-case239.bin"
+            saved_source = source.read_bytes()
+            binary = self.binary()
+            flags = ("--native-bin", binary, "--native-sha256", pin(binary))
+            plan = project(source, *flags, "--preflight-exact-source")
+            self.assertEqual((plan.returncode, plan.stderr), (0, b""), plan.stdout)
+            checked = project(source, *flags, "--expect-source-plan-sha256",
+                              hashlib.sha256(plan.stdout).hexdigest(), "--publish", native)
+            self.assertEqual((checked.returncode, checked.stderr), (0, b""))
+
+            def command(*args):
+                read = invoke(binary, *args)
+                self.assertEqual((read.returncode, read.stderr), (0, b""))
+                return read.stdout
+
+            def inspect(path):
+                lines = command("status", path).splitlines()
+                frame = next(row for row in lines if row.startswith(b"cut\tbase\t1\t")).split(b"\t")
+                resident = next(row for row in lines if row.startswith(b"resident\t1\t")).split(b"\t")
+                count, cursor = map(int, resident[-14:-12])
+                return {"p": list(map(float, resident[2:4])),
+                        "goal": list(map(float, resident[4:6])),
+                        "count": count, "cursor": cursor,
+                        "active": list(map(int, resident[-12:]))[:0 if count == 255 else count],
+                        "tick": int(frame[5]), "time": float(frame[4])}
+
+            self.assertEqual(inspect(native), reference["before"])
+            kept = native.read_bytes()
+            closed = json.loads(command("road-route", "base", native, "1", "2"))
+            self.assertEqual(closed["closed_edges"], [[1, 2]])
+            self.assertEqual(native.read_bytes(), kept)
+            tick = str(reference["before"]["tick"])
+            edit = ("road-edit", "base", native, "archived-case239-open", "1", "2", "open", tick)
+            stale = invoke(binary, *edit[:-1], str(int(tick) + 1))
+            self.assertEqual((stale.returncode, stale.stdout), (1, b""))
+            self.assertTrue(stale.stderr)
+            self.assertEqual(native.read_bytes(), kept)
+            reopened = json.loads(command(*edit))
+            self.assertEqual((reopened["outcome"], reopened["changed"], reopened["replanned"]),
+                             ("applied", True, 1))
+            self.assertEqual(inspect(native), reference["after"])
+            opened = native.read_bytes()
+            replayed = json.loads(command(*edit))
+            self.assertEqual(replayed, {**reopened, "outcome": "replayed"})
+            self.assertEqual(native.read_bytes(), opened)
+            self.assertEqual(source.read_bytes(), saved_source)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_v3_route_closure_and_wait_survive_one_native_cut(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

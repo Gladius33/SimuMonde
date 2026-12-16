@@ -210,3 +210,50 @@ fn archived_241_alternate_access_is_exact_after_native_reopen() {
     drop(copy);
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn archived_239_blocked_destination_routes_again_after_native_reopen() {
+    use simumonde_agents::mobility::MobilityWorld;
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    let mut world = restored_position([700.0, 690.0]);
+    world.set_goal(0, [900.0, 690.0]).unwrap();
+    let closed = world.set_road_closed(1, 2, true).unwrap();
+    assert!(closed.changed && closed.replanned == 1);
+    let waiting = world.navigation_checkpoint();
+    assert_eq!(waiting.agents[0].route_count, u8::MAX);
+    assert_eq!(waiting.agents[0].goal, [900.0, 690.0]);
+    assert_eq!(waiting.agents[0].position, [700.0, 690.0]);
+
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir =
+        std::env::temp_dir().join(format!("simumonde-road-239-{}-{stamp}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("navigation.bin");
+    world.save_navigation_file(&path).unwrap();
+    let saved = fs::read(&path).unwrap();
+
+    let mut copy = MobilityWorld::new(1, 1, RoadNetwork::default(), &[]).unwrap();
+    copy.recover_navigation_file(&path).unwrap();
+    assert_eq!(copy.navigation_checkpoint().agents, waiting.agents);
+    assert_eq!(copy.road_closure_checkpoint(), waiting.infrastructure.0);
+
+    let reopened = copy.set_road_closed(1, 2, false).unwrap();
+    assert!(reopened.changed && reopened.replanned == 1);
+    let route = copy.navigation_checkpoint();
+    assert_eq!(route.agents[0].route_count, 0);
+    assert_eq!(route.agents[0].route_cursor, 0);
+    assert_eq!(route.agents[0].goal, waiting.agents[0].goal);
+    assert_eq!(route.agents[0].position, waiting.agents[0].position);
+    assert_eq!((route.tick, route.time), (waiting.tick, waiting.time));
+    assert_ne!(route.infrastructure.0, waiting.infrastructure.0);
+    assert_eq!(fs::read(&path).unwrap(), saved);
+    drop(copy);
+    fs::remove_dir_all(dir).unwrap();
+}

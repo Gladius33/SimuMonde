@@ -498,6 +498,22 @@ historique ni ses données économiques ne sont inclus dans la remise.
 
 Après revue, passer `--expect-review-sha256` avec l'empreinte du
 rapport, et `--publish NOUVEAU` pour écrire un seul conteneur immuable.
+Pour contrôler **les deux** moteurs du destinataire sans rien publier,
+ajoutez `--verify-both` avec les deux binaires et leurs empreintes :
+
+```sh
+python3 scripts/receive-neutral-world-cut.py COUPE.cut \
+  --bundle-sha256 SHA_COUPE --expect-review-sha256 SHA_REVUE --verify-both \
+  --navigation-bin NAV --navigation-sha256 SHA_NAV \
+  --admission-bin ADMISSION --admission-sha256 SHA_ADMISSION
+```
+
+Le rapport est émis uniquement si les deux relectures typées retrouvent
+le même instant source exact, depuis les mêmes octets approuvés. Un refus
+du second moteur ne rend pas un rapport partiel. Aucune publication,
+simulation de domaine, migration complète ou horloge partagée n’est
+prouvée par cette option.
+
 Le destinataire utilise `scripts/receive-neutral-world-cut.py` avec
 les empreintes du conteneur et du plan, le binaire épinglé et
 `--component navigation` ou `--component admission`.

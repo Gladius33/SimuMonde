@@ -42,6 +42,27 @@ def decode(raw, expected_bundle, expected_review):
     return review, bodies
 
 
+def verify_member(review, body, component, native_bin, native_sha):
+    """Use a private working copy to validate the typed member without publication."""
+    _, places = TOOLS["require_cut_layout"](review)
+    require(review[component]["native_sha256"] == native_sha)
+    native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+    with native["verified_linux_runner"](native_bin,native_sha) as run, tempfile.TemporaryDirectory(
+            prefix="simumonde-neutral-cut-receiver-") as work:
+        stage = Path(work)/"component"
+        stage.write_bytes(body)
+        status = run("status" if component=="navigation" else "bundle-catalogue-json",stage)
+        require(not status.returncode and not status.stderr and 0 < len(status.stdout) <= 1024*1024
+                and stage.read_bytes()==body)
+        TOOLS["initial_component_clock"](run, stage, component, review, Path(work), status)
+        require(stage.read_bytes() == body)
+        if component == "admission":
+            catalogue=json.loads(status.stdout)
+            require(type(catalogue) is dict and catalogue.get("revision")==0 and catalogue.get("ticks")==0
+                    and catalogue["schema"]=="simumonde-neutral-clocked-place-catalogue-json-v1"
+                    and [row["id"] for row in catalogue["places"]] == sorted((*places, "park")))
+
+
 def receive(args):
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     for value in (args.bundle_sha256,args.expect_review_sha256,args.native_sha256):
@@ -52,23 +73,7 @@ def receive(args):
     verify_path = getattr(args, "verify_existing", None)
     if verify_path is not None:
         require(reader["regular_input"](verify_path, "received component", limit=TOOLS["MAX_PART"])[0] == body)
-    _, places = TOOLS["require_cut_layout"](review)
-    require(review[args.component]["native_sha256"] == args.native_sha256)
-    native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
-    with native["verified_linux_runner"](args.native_bin,args.native_sha256) as run, tempfile.TemporaryDirectory(
-            prefix="simumonde-neutral-cut-receiver-") as work:
-        stage = Path(work)/"component"
-        stage.write_bytes(body)
-        status = run("status" if args.component=="navigation" else "bundle-catalogue-json",stage)
-        require(not status.returncode and not status.stderr and 0 < len(status.stdout) <= 1024*1024
-                and stage.read_bytes()==body)
-        TOOLS["initial_component_clock"](run, stage, args.component, review, Path(work), status)
-        require(stage.read_bytes() == body)
-        if args.component == "admission":
-            catalogue=json.loads(status.stdout)
-            require(type(catalogue) is dict and catalogue.get("revision")==0 and catalogue.get("ticks")==0
-                    and catalogue["schema"]=="simumonde-neutral-clocked-place-catalogue-json-v1"
-                    and [row["id"] for row in catalogue["places"]] == sorted((*places, "park")))
+    verify_member(review, body, args.component, args.native_bin, args.native_sha256)
     if verify_path is not None:
         require(reader["regular_input"](verify_path, "received component", limit=TOOLS["MAX_PART"])[0] == body)
     if args.publish is not None:

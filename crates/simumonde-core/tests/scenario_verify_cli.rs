@@ -530,32 +530,35 @@ fn journal_prefix_refuses_different_command_history_at_the_same_tick_and_state()
     fs::write(&journal, exact).unwrap();
     let files = [&initial, &prefix, &rival, &final_path];
     let before = files.map(|path| fs::read(path).unwrap());
-    let verify = |older: &Path| {
+    let verify = |older: &Path, consumed: &str| {
         run(&[
             word("verify-journal-prefix"),
             initial.as_os_str(),
             journal.as_os_str(),
             older.as_os_str(),
             final_path.as_os_str(),
+            word(consumed),
         ])
     };
-    let value = ok(verify(&prefix));
+    assert!(denied(verify(&prefix, "1")).contains("consumed interval count does not match"));
+    assert!(denied(verify(&prefix, "0")).contains("consumed interval count must be an integer"));
+    let value = ok(verify(&prefix, "2"));
     assert!(value.starts_with(
         r#"{"verified":true,"prefix_intervals":2,"prefix_tick":1,"remaining_intervals":1,"state":"#
     ));
     assert!(
-        denied(verify(&rival))
+        denied(verify(&rival, "2"))
             .contains("prefix: journal does not reproduce the ordered published receipts")
     );
-    assert!(denied(verify(&final_path)).contains("nonempty proper journal prefix"));
+    assert!(denied(verify(&final_path, "2")).contains("nonempty proper journal prefix"));
     fs::write(&journal, exact.replace("03 50", "03 49")).unwrap();
     assert!(
-        denied(verify(&prefix)).contains(
+        denied(verify(&prefix, "2")).contains(
             "full publication: journal does not reproduce the ordered published receipts"
         )
     );
     fs::write(&journal, exact).unwrap();
-    assert_eq!(ok(verify(&prefix)), value);
+    assert_eq!(ok(verify(&prefix, "2")), value);
     assert_eq!(files.map(|path| fs::read(path).unwrap()), before);
     assert_eq!(fs::read_to_string(&journal).unwrap(), exact);
 }

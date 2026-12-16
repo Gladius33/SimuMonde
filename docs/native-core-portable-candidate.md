@@ -53,3 +53,25 @@ installer ensuite dans un préfixe neuf, utiliser l’installateur de
 `runtime_sha256` du résultat. L’option `--smoke` est une exécution
 distincte, explicitement demandée. La source SDK est vérifiée ici par
 empreinte, pas recompilée ni qualifiée sur cette machine.
+
+### Rejouer le SDK reçu hors ligne, sans le dépôt Git
+
+Après le contrôle statique de la paire, utiliser la valeur `sdk_sha256`
+du résultat **vérifié**. Ne jamais prendre le fichier `.sha256` reçu comme
+source de confiance. Depuis une copie de confiance de l’outil et avec
+Rust 1.100.1 déjà installé :
+
+```sh
+python3 package-native-core-sdk.py verify-received /chemin/simumonde-core-sdk-0.1.0.tar \
+  --expect-revision "$revision" --sdk-sha256 "$empreinte_sdk_verifiee"
+```
+
+La commande compile du code source authentifié par l’empreinte retenue.
+Elle ne doit pas servir à exécuter des archives d’origine inconnue. Elle
+fait le build dans un répertoire neuf et n'utilise que le SDK extrait
+comme dépendance locale. Trois processus distincts sauvegardent deux pas
+et 25 ms de dette, retrouvent le reçu exact sans réécriture, refusent un
+changement d’entrée sous la même clé, puis atteignent trois pas et une
+dette nulle. Le binaire de l’autre archive n’est pas exécuté. Le reçu
+décrit un essai du socle neutre sur la machine locale, pas une
+qualification du produit ni une autorisation de publication.

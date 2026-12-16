@@ -30,11 +30,47 @@ use simumonde_core::extension_checkpoint::{
     ExtensionCheckpoint, ExtensionProcessor, ExtensionSchema, ExtensionSection, ExtensionSpec,
 };
 use std::path::Path;
+use simumonde_core::{command_transaction::CommandOutcome, scheduler::Config, scheduler_checkpoint::PersistentClock};
+fn clock(action: &str, path: &Path) {
+    match action {
+        "prepare" => {
+            let cfg=Config { tick_ms: 100.0, ..Config::default() };
+            let mut c=PersistentClock::create(path,cfg).unwrap();
+            assert!(matches!(c.advance("recipient-first-interval-01",225.0),Ok(CommandOutcome::Applied(2))));
+            let s=c.counters().unwrap();
+            assert_eq!((s.ticks,s.debt_ms),(2,25.0));
+            println!("PREPARED 2 ticks, 25 ms retained");
+        }
+        "retry" => {
+            let before=std::fs::read(path).unwrap();
+            let mut c=PersistentClock::open(path).unwrap();
+            assert!(matches!(c.advance("recipient-first-interval-01",225.0),Ok(CommandOutcome::Replayed(2))));
+            assert!(c.advance("recipient-first-interval-01",226.0).is_err());
+            assert_eq!(std::fs::read(path).unwrap(),before);
+            let s=c.counters().unwrap();
+            assert_eq!((s.ticks,s.debt_ms),(2,25.0));
+            println!("RESUMED same receipt, altered request refused, bytes unchanged");
+        }
+        "advance" => {
+            let mut c=PersistentClock::open(path).unwrap();
+            assert!(matches!(c.advance("recipient-second-interval-02",75.0),Ok(CommandOutcome::Applied(1))));
+            let s=c.counters().unwrap();
+            assert_eq!((s.ticks,s.debt_ms),(3,0.0));
+            println!("CONTINUED 3 ticks, 0 ms retained");
+        }
+        _=>panic!("invalid fixture step"),
+    }
+}
 const KEY: ExtensionSchema = ExtensionSchema { namespace: "sdk.counter", version: 1 };
 fn main() {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let [action, file] = args.as_slice() else { panic!("expected action and path") };
     let path = Path::new(file);
+    let action_name = action.to_str().expect("expected an ASCII smoke action");
+    if let Some(step) = action_name.strip_prefix("clock-") {
+        clock(step, path);
+        return;
+    }
     let specs = [ExtensionSpec { schema: KEY, max_payload: 1,
         validate: |bytes| bytes.len() == 1 && (1..=4).contains(&bytes[0]) }];
     let mut store = if action == "init" {
@@ -309,8 +345,8 @@ def graph(directory, sdk, target, root):
                     == [("simumonde_core", ["lib"])], "SDK exposed a non-library Cargo target")
 
 
-def inspect_received(raw, name, revision):
-    """Validate a pinned archive's portable contract without Git or Cargo."""
+def received_files(raw, name, revision):
+    """Capture validated bytes; never follow archive paths onto the filesystem."""
     require(0 < len(raw) <= LIMIT, "received SDK exceeds its archive bound")
     required = {"Cargo.toml", "Cargo.lock", "SDK-SOURCE.json", "SHA256SUMS"}
     files = {}
@@ -347,7 +383,12 @@ def inspect_received(raw, name, revision):
               "package": PACKAGE, "version": version}
     metadata = (json.dumps(source, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
     require(files["SDK-SOURCE.json"] == metadata, "received SDK source identity differs")
-    return len(files)
+    return files
+
+
+def inspect_received(raw, name, revision):
+    """Validate the portable contract without Git or Cargo."""
+    return len(received_files(raw, name, revision))
 
 
 def build_extracted(sdk, work):
@@ -391,7 +432,27 @@ resolver = "3"
     persisted = state.read_bytes()
     require(run("status") == b"2" and state.read_bytes() == persisted
             and run("step") == b"3", "SDK consumer did not reopen its native checkpoint")
+    clock_state = work / "neutral-clock.bin"
+
+    def run_clock(step):
+        return subprocess.check_output(
+            [executable, "clock-" + step, clock_state], cwd=work, timeout=10,
+        ).strip()
+
+    def snapshot():
+        info = clock_state.stat()
+        return info.st_ino, info.st_size, info.st_mtime_ns, clock_state.read_bytes()
+
+    require(run_clock("prepare") == b"PREPARED 2 ticks, 25 ms retained",
+            "SDK consumer did not save fractional work")
+    before = snapshot()
+    require(run_clock("retry") == b"RESUMED same receipt, altered request refused, bytes unchanged"
+            and snapshot() == before, "SDK receiver changed the exact published prefix")
+    require(run_clock("advance") == b"CONTINUED 3 ticks, 0 ms retained",
+            "SDK receiver did not complete the retained interval")
     return {"values_after_init_step_reopen_step": [1, 2, 2, 3],
+            "clock_receiver": {"ticks": [2, 2, 3], "debt_ms": [25, 25, 0],
+                               "retry_read_only": True, "changed_input_refused": True},
             "sdk_packages": [PACKAGE], "consumer_packages": sorted([PACKAGE, SMOKE]),
             "host": host, "rustc": compiler.splitlines()[0]}
 
@@ -424,6 +485,30 @@ def verify(revision, archive):
             "bytes": len(raw), "members": sorted(expected), "offline": evidence}
 
 
+
+def verify_received(revision, archive, pin):
+    """Rehearse only explicitly trusted source bytes; the sidecar is not authority."""
+    require(re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", revision) is not None,
+            "supply an exact trusted lowercase Git commit ID")
+    require(re.fullmatch(r"[a-f0-9]{64}", pin) is not None,
+            "supply the independently trusted SDK SHA-256")
+    raw = regular(archive, LIMIT)
+    require(digest(raw) == pin, "SDK archive differs from the independent pin")
+    sidecar = regular(archive.with_suffix(".tar.sha256"), 192)
+    require(sidecar == f"{pin}  {archive.name}\n".encode("ascii"),
+            "SDK filename or outer checksum does not match")
+    files = received_files(raw, archive.name, revision)
+    with tempfile.TemporaryDirectory(prefix="simumonde-sdk-received-") as temp:
+        work = Path(temp)
+        sdk = work / "sdk"
+        write_staged(sdk, files)
+        evidence = build_extracted(sdk, work)
+    return {"status": "locally_rehearsed_trusted_source_sdk", "revision": revision,
+            "sha256": pin, "members_checked": len(files), "offline": evidence,
+            "compared_to_git": False, "runtime_archive_executed": False,
+            "publication_authorized": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="operation", required=True)
@@ -431,14 +516,19 @@ def main():
     pack.add_argument("--output-dir", required=True, type=Path)
     accept = modes.add_parser("verify")
     accept.add_argument("archive", type=Path)
-    for mode in (pack, accept):
+    received = modes.add_parser("verify-received")
+    received.add_argument("archive", type=Path)
+    received.add_argument("--sdk-sha256", required=True)
+    for mode in (pack, accept, received):
         mode.add_argument("--expect-revision", required=True)
     args = parser.parse_args()
     try:
         if args.operation == "export":
             report = export(args.expect_revision, args.output_dir)
-        else:
+        elif args.operation == "verify":
             report = verify(args.expect_revision, args.archive)
+        else:
+            report = verify_received(args.expect_revision, args.archive, args.sdk_sha256)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, tarfile.TarError) as error:
         parser.exit(1, f"core SDK {args.operation} failed: {error}\n")
     print(json.dumps(report, sort_keys=True))

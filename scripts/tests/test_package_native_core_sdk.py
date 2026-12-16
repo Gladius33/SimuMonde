@@ -81,6 +81,53 @@ class NativeSdk(unittest.TestCase):
             self.assertEqual(proof["offline"]["values_after_init_step_reopen_step"], [1, 2, 2, 3])
             self.assertEqual(first.read_bytes(), raw)
 
+    def test_received_sdk_reopens_in_fresh_processes_without_checkout(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            exported = self.export(root / "pair")
+            self.assertEqual(exported.returncode, 0, exported.stderr)
+            manifest = json.loads(exported.stdout)
+            archive = Path(manifest["archive"])
+            pin = manifest["sha256"]
+            sidecar = archive.with_suffix(".tar.sha256")
+            originals = (archive.read_bytes(), sidecar.read_bytes())
+            stats = [(p.stat().st_ino, p.stat().st_mtime_ns) for p in (archive, sidecar)]
+            detached = root / SCRIPT.name
+            shutil.copyfile(SCRIPT, detached)
+
+            def rehearse(revision, sha256):
+                return subprocess.run(
+                    [sys.executable, detached, "verify-received", archive,
+                     "--expect-revision", revision, "--sdk-sha256", sha256],
+                    cwd=root, capture_output=True, timeout=180,
+                )
+
+            self.assertFalse((root / ".git").exists())
+            for revision, sha256, reason in [
+                (self.revision, "0" * 64, b"SDK archive differs from the independent pin"),
+                ("0" * len(self.revision), pin, b"received SDK source identity differs"),
+            ]:
+                result = rehearse(revision, sha256)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(result.stdout)
+                self.assertIn(reason, result.stderr)
+                self.assertNotIn(b"Compiling", result.stderr)
+            result = rehearse(self.revision, pin)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            proof = json.loads(result.stdout)
+            self.assertFalse(proof["compared_to_git"])
+            self.assertFalse(proof["runtime_archive_executed"])
+            self.assertFalse(proof["publication_authorized"])
+            self.assertEqual(proof["sha256"], pin)
+            self.assertEqual(proof["offline"]["clock_receiver"], {
+                "ticks": [2, 2, 3], "debt_ms": [25, 25, 0],
+                "retry_read_only": True, "changed_input_refused": True,
+            })
+            self.assertEqual((archive.read_bytes(), sidecar.read_bytes()), originals)
+            self.assertEqual(
+                [(p.stat().st_ino, p.stat().st_mtime_ns) for p in (archive, sidecar)], stats,
+            )
+
     def test_disallows_overwrite_and_even_rehashed_unexpected_member(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

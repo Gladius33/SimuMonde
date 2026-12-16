@@ -34,14 +34,20 @@ class FinalizedLegacyCompaction(unittest.TestCase):
         self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
         extraction = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
         self.src = extraction["extract_reference"](Path(ARCHIVE).resolve(), self.work)
+        self.make_captures()
+
+    def make_captures(self, *, by_bytes=False, prefix=""):
+        """Create two archived captures, one retaining the exact journal."""
+        names = [f"{prefix}{stem}.json" for stem in ("prior", "final")]
         made = call(NODE, "--input-type=module", "-e", """
             import assert from 'node:assert/strict';
             import {World} from './src/core.mjs';
             import {openPersistence} from './outils/persistence.mjs';
             import {readFile} from 'node:fs/promises';
             import {lockSave} from './outils/save-lock.mjs';
+            const [prior, final, kind] = process.argv.slice(1);
             const world = new World(12, 405);
-            for (const [file, threshold] of [['prior.json', 50], ['final.json', 2]]) {
+            for (const [file, threshold] of [[prior, 50], [final, 2]]) {
                 world.setPlayer(1000,900);
                 const lease = await lockSave(file);
                 try {
@@ -53,14 +59,15 @@ class FinalizedLegacyCompaction(unittest.TestCase):
                     assert.equal((await disk.save(world.serialize())).mode,threshold===2?'compacted':'delta');
                 } finally { await lease.close(); }
             }
-            assert.equal(await readFile('final.json.journal','utf8'),'');
-        """, cwd=self.src, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
+            assert.equal(await readFile(final+'.journal','utf8'),'');
+        """, *names, "bytes" if by_bytes else "count", cwd=self.src,
+                    env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
         self.assertEqual((made.returncode, made.stderr), (0, b""))
         self.prior, self.journal, self.final, self.empty = (
-            self.src / n for n in ("prior.json", "prior.json.journal", "final.json", "final.json.journal")
+            self.src / n for base in names for n in (base, base + ".journal")
         )
         self.final_pin = digest(self.final.read_bytes())
-        self.prior_pins = self.work / "prior.pins"
+        self.prior_pins = self.work / f"{prefix}prior.pins"
         auditor = call(sys.executable, "-B", SCRIPTS / "audit-legacy-capture.py",
                        self.prior, "--legacy-journal", self.journal,
                        "--expect-materialized", self.final, "--emit-audit-pins")
@@ -338,6 +345,9 @@ class FinalizedLegacyCompaction(unittest.TestCase):
 
     @unittest.skipUnless(all(BINS), "requires exact native navigation and admission executables")
     def test_archived_predecessor_and_compacted_successor_reopen_the_same_native_members(self):
+        self.expect_equal_native_members()
+
+    def expect_equal_native_members(self):
         successor_pins = self.work / "successor.pins"
         auditor = call(sys.executable, "-B", SCRIPTS / "audit-legacy-capture.py",
                        self.final, "--legacy-journal", self.empty,

@@ -16,6 +16,12 @@ pub enum GridError {
     DuplicateSlot,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RectangleCandidates {
+    Written { written: usize },
+    NeedCapacity { required: usize },
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SpatialUpdate {
     pub slot: usize,
@@ -218,6 +224,44 @@ impl SpatialGrid {
         Ok(())
     }
 
+    fn rectangle_bounds(
+        &self,
+        r: Rectangle,
+        x: &[f32],
+        y: &[f32],
+    ) -> Result<[usize; 2], GridError> {
+        self.lengths(x, y)?;
+        if r.width < 0.0 || r.height < 0.0 {
+            return Err(GridError::Geometry);
+        }
+        Ok([
+            self.key(r.x, r.y)?,
+            self.key(r.x + r.width, r.y + r.height)?,
+        ])
+    }
+
+    fn visit_rectangle(
+        &self,
+        r: Rectangle,
+        x: &[f32],
+        y: &[f32],
+        [lo, hi]: [usize; 2],
+        mut visit: impl FnMut(usize),
+    ) {
+        for row in lo / self.cols..=hi / self.cols {
+            for col in lo % self.cols..=hi % self.cols {
+                let mut i = self.head[row * self.cols + col];
+                while i != NONE {
+                    let j = i as usize;
+                    if r.contains([f64::from(x[j]), f64::from(y[j])]) {
+                        visit(j);
+                    }
+                    i = self.next[j];
+                }
+            }
+        }
+    }
+
     /// Exact closed rectangle query in legacy cell and linked-list order.
     /// Reuse a caller-owned output buffer; rejected geometry leaves it unchanged.
     pub fn rectangle_candidates_into(
@@ -227,38 +271,41 @@ impl SpatialGrid {
         y: &[f32],
         out: &mut Vec<usize>,
     ) -> Result<(), GridError> {
-        self.lengths(x, y)?;
-        if r.width < 0.0 || r.height < 0.0 {
-            return Err(GridError::Geometry);
-        }
-        let lo = self.key(r.x, r.y)?;
-        let hi = self.key(r.x + r.width, r.y + r.height)?;
+        let bounds = self.rectangle_bounds(r, x, y)?;
         out.clear();
-        for row in lo / self.cols..=hi / self.cols {
-            for col in lo % self.cols..=hi % self.cols {
-                let mut i = self.head[row * self.cols + col];
-                while i != NONE {
-                    let j = i as usize;
-                    if r.contains([f64::from(x[j]), f64::from(y[j])]) {
-                        out.push(j);
-                    }
-                    i = self.next[j];
-                }
-            }
-        }
+        self.visit_rectangle(r, x, y, bounds, |slot| out.push(slot));
         Ok(())
+    }
+
+    /// Write legacy-ordered candidates into fixed caller storage, without allocation.
+    /// Invalid input and insufficient capacity leave the entire slice unchanged.
+    /// Success only replaces the first `written` elements.
+    pub fn rectangle_candidates_slice(
+        &self,
+        r: Rectangle,
+        x: &[f32],
+        y: &[f32],
+        out: &mut [usize],
+    ) -> Result<RectangleCandidates, GridError> {
+        let bounds = self.rectangle_bounds(r, x, y)?;
+        let mut required = 0;
+        self.visit_rectangle(r, x, y, bounds, |_| required += 1);
+        if required > out.len() {
+            return Ok(RectangleCandidates::NeedCapacity { required });
+        }
+        let mut written = 0;
+        self.visit_rectangle(r, x, y, bounds, |slot| {
+            out[written] = slot;
+            written += 1;
+        });
+        Ok(RectangleCandidates::Written { written })
     }
 
     /// Count fully covered interior cells without walking their linked lists.
     pub fn rectangle_count(&self, r: Rectangle, x: &[f32], y: &[f32]) -> Result<usize, GridError> {
-        self.lengths(x, y)?;
+        let [lo, hi] = self.rectangle_bounds(r, x, y)?;
         let right = r.x + r.width;
         let bottom = r.y + r.height;
-        if r.width < 0.0 || r.height < 0.0 {
-            return Err(GridError::Geometry);
-        }
-        let lo = self.key(r.x, r.y)?;
-        let hi = self.key(right, bottom)?;
         let mut total = 0;
         for row in lo / self.cols..=hi / self.cols {
             for col in lo % self.cols..=hi % self.cols {

@@ -104,9 +104,13 @@ def runnable_reference(tree, ref, number):
         require(len(found) == 1, failure)
         return True
     require(path.endswith(".rs"), failure)
-    definitions = re.findall(r"^\s*(?:pub(?:\([^)]*\))?\s+)?fn\s+" + re.escape(fragment)
-                             + r"\s*\(", source, re.MULTILINE)
-    require(len(definitions) == 1, failure)
+    definitions = re.findall(
+        r"^((?:[ \t]*#\[[^\n]+\][ \t]*\n)+)[ \t]*"
+        r"(?:pub(?:\([^)]*\))?\s+)?fn\s+" + re.escape(fragment) + r"\s*\(",
+        source, re.MULTILINE,
+    )
+    require(len(definitions) == 1 and any(line.strip() == "#[test]"
+                                         for line in definitions[0].splitlines()), failure)
     return True
 
 

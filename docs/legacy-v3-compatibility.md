@@ -1091,3 +1091,10 @@ The original corrupt route count (13) is refused without replacing a valid
 checkpoint. A v2 save with just one newer route column is explicitly outside
 the native migration profile. This is not a claim about full allocation,
 complete World recovery, or wage defaults in the neutral engine.
+
+`resume-journal-prefix` takes the same arguments and performs the same
+two exact checks, then returns only the later results with their original
+command keys. It includes commands that emitted no events. It delivers
+nothing before verification succeeds and does not advance, acknowledge or
+write any saved state. A consumer saves its new command cursor separately
+after handling the returned results.

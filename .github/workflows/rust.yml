@@ -213,7 +213,7 @@ jobs:
           SIMUMONDE_LINEAGE_CLOCK_BIN="$lineage_clock" "$py" -B -m unittest discover -s scripts/tests -p test_legacy_clock_rotation.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_legacy_cleared_clock.py -v
           core_recipient=$("$py" scripts/verify-native-core-scenario-bundle.py --build)
-          printf '%s\n' "$core_recipient" | "$py" -c 'import json, sys; p=json.load(sys.stdin); expected={"detached_journal":{"intervals":2,"exact_state_and_receipts":True,"read_only":True},"detached_journal_cursor":{"consumed_intervals":2,"remaining_intervals":1,"tick":2,"same_tick_stale_prefix_refused":True,"read_only":True},"detached_causal_resume":{"consumed_tick":2,"new_events":2,"checkpoint_and_trace_agree":True,"read_only":True}}; sys.exit(0 if all(p.get(k)==v for k,v in expected.items()) else "missing exact detached core recipient evidence")'
+          printf '%s\n' "$core_recipient" | "$py" -c 'import json, sys; p=json.load(sys.stdin); expected={"detached_journal":{"intervals":2,"exact_state_and_receipts":True,"read_only":True},"detached_journal_cursor":{"consumed_intervals":2,"remaining_intervals":1,"tick":2,"same_tick_stale_prefix_refused":True,"read_only":True,"exact_suffix_returned":True},"detached_causal_resume":{"consumed_tick":2,"new_events":2,"checkpoint_and_trace_agree":True,"read_only":True}}; sys.exit(0 if all(p.get(k)==v for k,v in expected.items()) else "missing exact detached core recipient evidence")'
           printf '%s\n' "$core_recipient"
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
           "$py" scripts/verify-external-core-consumer.py

@@ -15,21 +15,12 @@ TOOLS, NATIVE, READER = (STEP[key] for key in ("TOOLS", "NATIVE", "READER"))
 sha, wire, require, checked = (STEP[key] for key in ("sha", "wire", "require", "checked"))
 
 
-def receive(args):
-    operators = {k: getattr(args, k + "_sha256") for k in STEP["KINDS"]}
-    require(all(READER["digest"](pin) for pin in
-                (args.successor_sha256, args.original_review_sha256, *operators.values())))
-    raw = STEP["read_bounded"](args.successor)
-    require(hmac.compare_digest(sha(raw), args.successor_sha256))
-    plan, bodies, evidence = STEP["decode_successor"](raw, args.original_review_sha256, operators)
-    component = args.component
+def verify_typed_member(plan, component, body, last, native_bin):
+    """Check the retained receipt and frontier in a private, unmodified copy."""
     key = "cut-" + sha(wire(plan))[:32]
-    body, last = bodies[component], evidence[component]
     profile, _, places = TOOLS["PROFILES"][plan.get("regional_layout", TOOLS["LAYOUT"])]
-    if args.verify_existing is not None:
-        require(STEP["read_bounded"](args.verify_existing, TOOLS["MAX_PART"]) == body)
     with tempfile.TemporaryDirectory(prefix="simumonde-neutral-successor-receipt-") as work, \
-            NATIVE["verified_linux_runner"](args.native_bin, operators[component]) as run:
+            NATIVE["verified_linux_runner"](native_bin, plan["operators"][component]) as run:
         root = Path(work)
         stage = root / "member"
         stage.write_bytes(body)
@@ -62,6 +53,20 @@ def receive(args):
                         f"receipt\t0\tmatched\t{revision}\t{tick}\t{batch}\n").encode("ascii")
             require(checked(run("clock-receipts", clock, input_bytes=query)) == expected)
         require(STEP["read_bounded"](stage, TOOLS["MAX_PART"]) == body)
+
+
+def receive(args):
+    operators = {k: getattr(args, k + "_sha256") for k in STEP["KINDS"]}
+    require(all(READER["digest"](pin) for pin in
+                (args.successor_sha256, args.original_review_sha256, *operators.values())))
+    raw = STEP["read_bounded"](args.successor)
+    require(hmac.compare_digest(sha(raw), args.successor_sha256))
+    plan, bodies, evidence = STEP["decode_successor"](raw, args.original_review_sha256, operators)
+    component = args.component
+    body = bodies[component]
+    if args.verify_existing is not None:
+        require(STEP["read_bounded"](args.verify_existing, TOOLS["MAX_PART"]) == body)
+    verify_typed_member(plan, component, body, evidence[component], args.native_bin)
     if args.verify_existing is not None:
         require(STEP["read_bounded"](args.verify_existing, TOOLS["MAX_PART"]) == body)
     if args.publish is not None:

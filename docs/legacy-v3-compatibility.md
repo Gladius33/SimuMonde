@@ -1064,3 +1064,11 @@ zero-duration commands). The verifier reconstructs privately, checks every order
 receipt including event records, and compares the full serialized scenario state.
 This does not establish provenance or historical World recovery, resume a live
 writer, or replace preserving the independent journal.
+
+Case 151 is partial: the archived 40-resident case creates its original
+destination and performs the original delivery before the save. After
+migration the native route, cursor, destination and clock match the archived
+reader. A fresh source review for a different payroll value yields identical
+native bytes, whereas reusing the old review or supplying a route count of
+13 refuses. This demonstrates the neutral projection and its exclusions,
+not wage, delivery-ledger or complete World persistence.

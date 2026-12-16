@@ -1340,6 +1340,29 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(list(map(float,resident[4:6])), expected["goal"])
             self.assertEqual(list(map(int,resident[-14:-12])), [expected["count"],expected["cursor"]])
             self.assertEqual(list(map(int,resident[-12:])), expected["route"])
+            # The economic value belongs to the source witness only. A
+            # different pinned source is not interchangeable at review, but
+            # its identical neutral state must produce the same native bytes.
+            variant_doc = json.loads(raw)
+            self.assertEqual(variant_doc["arrays"]["workSeconds"][0], 999)
+            variant_doc["arrays"]["workSeconds"][0] = 1000
+            variant = folder / "case151-other-wages.json"
+            variant.write_text(json.dumps(variant_doc), encoding="utf-8")
+            variant_plan = project(variant, *flags, "--preflight-exact-source")
+            self.assertEqual((variant_plan.returncode, variant_plan.stderr), (0, b""))
+            self.assertNotEqual(variant_plan.stdout, plan.stdout)
+            second = folder / "same-route.bin"
+            wrong_review = project(variant, *flags, "--expect-source-plan-sha256", review,
+                                   "--publish", second)
+            self.assertEqual((wrong_review.returncode, wrong_review.stdout), (2, b""))
+            self.assertFalse(second.exists())
+            rechecked = project(variant, *flags, "--expect-source-plan-sha256",
+                                hashlib.sha256(variant_plan.stdout).hexdigest(),
+                                "--publish", second)
+            self.assertEqual((rechecked.returncode, rechecked.stderr, rechecked.stdout),
+                             (0, b"", observed.stdout))
+            self.assertEqual(second.read_bytes(), frozen)
+
             self.assertEqual(native.read_bytes(), frozen)
             self.assertEqual(source.read_bytes(), raw)
 

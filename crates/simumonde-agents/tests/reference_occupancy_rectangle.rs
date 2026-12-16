@@ -129,3 +129,10 @@ fn archived_257_exact_rectangle_excludes_same_cell_and_tracks_move() {
         }
     }
 }
+
+#[test]
+fn archived_287_exact_far_edges_clamp_to_historical_cell_keys() {
+    let grid = SpatialGrid::new(20., 20., 2, 4.).unwrap();
+    assert_eq!(grid.key(-1., -1.).unwrap(), 0);
+    assert_eq!(grid.key(21., 21.).unwrap(), 35);
+}

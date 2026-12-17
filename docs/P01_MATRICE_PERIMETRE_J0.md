@@ -76,3 +76,9 @@ Total actualisé : **486 entrées externes** contrôlées dans quatre chapitres,
 [Table des décisions du chapitre 11](P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv), [TA2 2.07 partie IV, pages PDF 2–3](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=2) : **40 entrées, 3851–3890**, début du chapitre cardiovasculaire à 3891. **40 décisions proposées** : 12 rattachements, 4 repères, 24 reports ; aucun approuvé. Le classement anatomique ne recense ni toutes les hormones, ni toutes les cellules endocrines, ni tous les organes à fonction sécrétoire. Le rapprochement des glomus aorticopulmonaires avec C0069 reste à confirmer au grain choisi.
 
 Total actualisé : **526 entrées externes contrôlées dans cinq chapitres**, 526 décisions proposées, 0 approuvée ; **249 fiches internes et 59 liens**. Les chapitres audités restent partiels.
+
+## Audit partiel du chapitre 12 : vaisseaux génériques
+
+[Table 3891–3931](P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv), [TA2 2.07 partie IV, pages PDF 4–5](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=4). **41 entrées vérifiées**, avant la section du cœur qui démarre à 3932. 41 décisions proposées (11 rattachements, 3 regroupements, 8 repères, 19 reports), 0 approuvée. Le chapitre cardiovasculaire entier n’est pas audité ; ces 41 entrées ont leur propre dénominateur de tranche.
+
+Total actualisé : **567 références externes** avec décisions proposées dans cinq chapitres bornés et une tranche du chapitre 12 ; 0 décision approuvée. Registre interne : **259 fiches et 63 liens**. Le cœur peut fournir la prochaine tranche : borner son début et sa fin avant tout décompte.

@@ -66,10 +66,8 @@ def source_options(args):
     return opts
 
 
-def require_cut_source(review):
-    proof = review["navigation"]["source"]
-    pin = review["source_sha256"]
-    require(type(proof) is dict and proof == review["admission"]["source"] and type(pin) is str
+def require_source_evidence(proof, pin):
+    require(type(proof) is dict and type(pin) is str
             and len(pin) == 64 and all(c in "0123456789abcdef" for c in pin))
     if proof.get("schema") == "simumonde-legacy-bare-source-v1":
         require(proof == {"schema": "simumonde-legacy-bare-source-v1", "evidence": "verified_bare",
@@ -77,6 +75,12 @@ def require_cut_source(review):
     else:
         pins = runpy.run_path(str(HERE / "legacy-journal-pins.py"))
         require(pins["valid_pin"](proof) and proof["sha256"]["materialized"] == pin)
+
+
+def require_cut_source(review):
+    proof = review["navigation"]["source"]
+    require(proof == review["admission"]["source"])
+    require_source_evidence(proof, review["source_sha256"])
 
 
 def require_cut_layout(review):
@@ -129,8 +133,7 @@ def project_exact_cut(args, work):
 def source_projection_review(layout, evidence, artifacts, frozen_limits):
     """Describe exact proposed inputs; never substitute for native approval."""
     pin = evidence["sha256"]["materialized"]
-    require(evidence == {"schema": "simumonde-legacy-bare-source-v1", "evidence": "verified_bare",
-                         "sha256": {"base": pin, "materialized": pin}})
+    require_source_evidence(evidence, pin)
     report = {
         "schema": "simumonde-neutral-source-projection-review-v1",
         "source_sha256": pin,
@@ -141,6 +144,12 @@ def source_projection_review(layout, evidence, artifacts, frozen_limits):
         "published": False,
         "world_state_migrated": False,
     }
+    if evidence["evidence"] != "verified_bare":
+        # The same terminal bytes may be available as a bare file or via
+        # several different captures. Never let a source-only digest silently
+        # authorize a different base, journal, intent or retained predecessor.
+        report["schema"] = "simumonde-neutral-source-projection-review-v2"
+        report["capture_evidence"] = evidence
     if frozen_limits is not None:
         report["frozen_effective_capacity"] = frozen_limits
     return report
@@ -294,9 +303,9 @@ def main():
         parser.add_argument(f"--{name}-sha256")
     parser.add_argument("--ttl-seconds", type=int)
     parser.add_argument("--verify-source-only", action="store_true",
-                        help="review pinned bare-source projections without any native engine")
+                        help="review pinned bare or captured projections without any native engine")
     parser.add_argument("--expect-source-review-sha256",
-                        help="refuse before invoking native tools if the bare-source review differs")
+                        help="refuse before invoking native tools if the exact source review differs")
     parser.add_argument("--publish", type=Path)
     parser.add_argument("--expect-review-sha256")
     args = parser.parse_args()
@@ -306,11 +315,10 @@ def main():
                           args.admission_sha256, args.ttl_seconds)
         if args.verify_source_only:
             require(all(value is None for value in native_options)
-                    and args.source_sha256 is not None and args.publish is None
+                    and args.publish is None
                     and args.expect_source_review_sha256 is None)
         else:
             require(all(value is not None for value in native_options))
-            require(args.expect_source_review_sha256 is None or args.source_sha256 is not None)
         if args.publish is not None:
             args.publish = args.publish.absolute()
             require(not os.path.lexists(args.publish)

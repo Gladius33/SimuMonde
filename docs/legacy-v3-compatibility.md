@@ -1027,26 +1027,46 @@ This successor can be fed to the existing paired continuation command;
 the preserved revision offset reflects the earlier same-clock edit.
 See the [capacity-kit quickstart](native-neutral-capacity-kit.md).
 
-### Review a pinned bare source before running the native tools
+### Review a pinned source before running the native tools
 
 If you have the exact SHA-256 from the original capture but not the native
-binaries, inspect the actual bounded navigation and admission projections:
+binaries, inspect the bounded navigation and admission projections:
 
 ```sh
 python3 scripts/review-neutral-world-cut.py world.json \
   --source-sha256 "$SOURCE_SHA" --verify-source-only > source-review.json
 ```
 
-This checks both projection inputs from one verified materialized buffer and
-reports only their sizes and hashes, the source hash, and the layout. Use the
-same explicit layout and frozen-capacity options in any subsequent native
-review. The report is deterministic; pin its exact bytes and pass that hash
-as `--expect-source-review-sha256` to the normal native review to refuse a
-different input **before** running either engine. This cannot replace the
-separate native review hash used for publication. The command creates no
-native checkpoint and does not establish trusted provenance, recreate the
-historical World, or inspect a live legacy backend. Journal and compaction
-captures still require their separate exact replay review.
+For a frozen base plus journal use the independently obtained capture pins,
+not a new hash of the materialized tip:
+
+```sh
+python3 scripts/review-neutral-world-cut.py world.json \
+  --capture-pins capture.pins.json --legacy-journal world.json.journal \
+  --verify-source-only > captured-source-review.json
+```
+
+Use the same explicit layout and frozen capacity options in both reviews.
+For pending compaction, also supply `--legacy-compaction-intent` and, when
+the new checkpoint is already published, `--legacy-compaction-predecessor`
+with the actual retained predecessor. A cleared journal or missing required
+predecessor still cannot stand in for the retained chain.
+
+The bare source report stays unchanged. The retained capture report
+commits to the exact replay phase, record count and independently pinned
+base, journal, materialized state and applicable compaction auxiliaries,
+in addition to the three projected input lengths and hashes. The tool does
+not report saved values or paths. It can use the existing bounded
+local journal replay checker for a pinned capture, but it does not run
+either receiving native engine, rewrite the capture, or publish a checkpoint.
+
+Pass the SHA-256 of the applicable report as
+`--expect-source-review-sha256` in the subsequent native review. A bare
+copy with identical materialized bytes and identical projections will
+not authorize that review for a different lineage. A mismatch fails
+before either native engine is invoked. This does not replace the separate
+native review hash required for publication, authenticate a source, or
+restore the full historical World.
 
 Historical case 52: the pinned archive produces the clean v3 sample.
 The archived reader and the neutral importer refuse a shortened health

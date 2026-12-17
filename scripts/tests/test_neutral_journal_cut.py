@@ -124,12 +124,46 @@ class NeutralJournalCut(unittest.TestCase):
                       "--admission-bin", adm, "--admission-sha256", digest(adm.read_bytes()),
                       "--ttl-seconds", 0)
             layout = ("--known-layout", "v0.4.126-east") if east else ()
-            raw, review = self.checked(cut_tool, *source, *native, *layout)
+            preflight, projected = self.checked(cut_tool, *source, *layout, "--verify-source-only")
+            self.assertEqual(preflight, self.checked(
+                cut_tool, *source, *layout, "--verify-source-only")[0])
+            self.assertEqual(projected["schema"], "simumonde-neutral-source-projection-review-v2")
+            self.assertEqual(projected["capture_evidence"], audit["pins"])
+            self.assertEqual(projected["source_sha256"], digest(tip.read_bytes()))
+            self.assertFalse(any(projected[key] for key in
+                                 ("native_verified", "published", "world_state_migrated")))
+            bare_raw, bare = self.checked(
+                cut_tool, tip, "--source-sha256", digest(tip.read_bytes()), *layout,
+                "--verify-source-only",
+            )
+            self.assertEqual(bare["schema"], "simumonde-neutral-source-projection-review-v1")
+            self.assertNotIn("capture_evidence", bare)
+            self.assertEqual(bare["projected_inputs"], projected["projected_inputs"])
+            self.assertNotEqual(digest(bare_raw), digest(preflight))
+
+            marker = folder / "must-not-run-native"
+            trap = folder / "marker-program"
+            trap.write_text("#!/bin/sh\nprintf ran > \"$0-ran\"\nexit 89\n", encoding="ascii")
+            trap.chmod(0o700)
+            trap_run = ("--navigation-bin", trap, "--navigation-sha256", digest(trap.read_bytes()),
+                        "--admission-bin", trap, "--admission-sha256", digest(trap.read_bytes()),
+                        "--ttl-seconds", 0)
+            for unauthorized in (digest(bare_raw), digest(preflight+b"\n")):
+                refused_review = call(
+                    sys.executable, "-B", cut_tool, *source, *trap_run, *layout,
+                    "--expect-source-review-sha256", unauthorized,
+                    "--publish", marker, "--expect-review-sha256", "0"*64,
+                )
+                self.assertEqual((refused_review.returncode, refused_review.stdout), (2, b""))
+                self.assertFalse(marker.exists())
+                self.assertFalse(trap.with_name(trap.name+"-ran").exists())
+            joined = (*source, "--expect-source-review-sha256", digest(preflight))
+            raw, review = self.checked(cut_tool, *joined, *native, *layout)
             self.assertEqual(review["navigation"]["source"], audit["pins"])
             self.assertEqual(review["admission"]["source"], audit["pins"])
             self.assertEqual(review["source_sha256"], digest(tip.read_bytes()))
             cut = folder / "native-cut"
-            self.checked(cut_tool, *source, *native, *layout, "--publish", cut,
+            self.checked(cut_tool, *joined, *native, *layout, "--publish", cut,
                          "--expect-review-sha256", digest(raw))
             if compaction_phase == "checkpoint-synced":
                 refused = folder / "must-not-publish"

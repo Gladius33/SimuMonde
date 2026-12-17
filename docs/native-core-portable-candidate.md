@@ -44,6 +44,16 @@ python3 scripts/verify-portable-core-candidate.py candidat-neutre \
   --receipt-sha256 "$empreinte_du_recu"
 ```
 
+Sans dépôt côté destinataire, prendre ces huit fichiers du même **dépôt de
+confiance**, et les garder côte à côte : `verify-portable-core-candidate.py`,
+`verify-native-core-scenario-bundle.py`, `install-native-core-scenario.py`,
+`build-portable-core-candidate.py`, `package-native-core-sdk.py`,
+`package-native-core-scenario.py`, `package-native-clock.py` et
+`export-native-headless.py`. Le vérificateur charge leurs définitions pour
+contrôler le reçu. Il ne lance aucune installation. Ne pas prendre de
+scripts dans le dossier reçu. Pour installer le runtime, suivre la recette
+distincte ci-dessous avec sa propre copie de confiance des outils.
+
 Le contrôle exige le reçu canonique, les deux archives exactes et leurs
 fichiers d’empreintes, la structure canonique du paquet natif ainsi que
 l’empreinte et l’en-tête du binaire. Il retourne les empreintes des octets

@@ -19,6 +19,19 @@ SDK_NAME = re.compile(r"simumonde-core-sdk-[0-9A-Za-z.+-]+\.tar")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 REVISION = re.compile(r"(?:[a-f0-9]{40}|[a-f0-9]{64})")
 
+# This is the complete closure for static receipt verification, not the
+# installation or exporter. Obtain the files from the trusted source.
+RECIPIENT_FILES = (
+    "verify-portable-core-candidate.py",
+    "verify-native-core-scenario-bundle.py",
+    "install-native-core-scenario.py",
+    "build-portable-core-candidate.py",
+    "package-native-core-sdk.py",
+    "package-native-core-scenario.py",
+    "package-native-clock.py",
+    "export-native-headless.py",
+)
+
 
 def require(ok, message):
     if not ok:
@@ -32,6 +45,8 @@ def digest(data):
 def verify(directory, revision, target, receipt_pin):
     require(REVISION.fullmatch(revision), "expected complete trusted Git revision")
     require(SHA256.fullmatch(receipt_pin), "expected independent lowercase receipt SHA-256")
+    require(all((HERE / name).is_file() for name in RECIPIENT_FILES),
+            "trusted static verifier is incomplete; see the recipient tool list")
     bundle = runpy.run_path(str(HERE / "verify-native-core-scenario-bundle.py"))
     bundle["native_target"](target)
     meta = directory.lstat()

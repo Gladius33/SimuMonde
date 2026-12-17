@@ -260,7 +260,7 @@ jobs:
           done
           if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
           "$py" - <<'PYTHON'
-          import hashlib, json, pathlib, subprocess, sys, tempfile
+          import hashlib, json, pathlib, runpy, shutil, subprocess, sys, tempfile
           def out(*cmd): return subprocess.check_output(cmd, text=True, timeout=600).strip()
           rev = out("git", "rev-parse", "HEAD")
           rustc = out("rustup", "which", "rustc")
@@ -284,14 +284,26 @@ jobs:
               assert digests == {proof["runtime_sha256"], proof["sdk_sha256"]}
               before = [(x.relative_to(dest), x.read_bytes()) for x in paths]
               receipt_pin = hashlib.sha256((dest / "candidate.json").read_bytes()).hexdigest()
-              checked = json.loads(out(sys.executable, "-B", "scripts/verify-portable-core-candidate.py",
-                                       dest, "--expect-revision", rev, "--expect-target", target,
-                                       "--receipt-sha256", receipt_pin))
+              tool = pathlib.Path("scripts/verify-portable-core-candidate.py").resolve()
+              tools = pathlib.Path(work, "trusted static recipient")
+              tools.mkdir()
+              for name in runpy.run_path(str(tool))["RECIPIENT_FILES"]:
+                  shutil.copyfile(tool.with_name(name), tools / name)
+              verifier = (sys.executable, "-I", "-B", str(tools / tool.name),
+                          str(dest), "--expect-revision", rev, "--expect-target", target,
+                          "--receipt-sha256", receipt_pin)
+              checked = json.loads(subprocess.check_output(
+                  verifier, cwd=tools, text=True, timeout=60))
               assert checked["status"] == "verified_core_candidate_bytes"
               assert checked["sdk_members_checked"] > 4
               assert not any(checked[k] for k in ("runtime_executed", "sdk_built",
                                                  "publication_authorized"))
               print(json.dumps(checked, sort_keys=True))
+              (tools / "package-native-clock.py").unlink()
+              incomplete = subprocess.run(verifier, cwd=tools, capture_output=True, timeout=60)
+              assert incomplete.returncode == 2 and not incomplete.stdout
+              assert b"trusted static verifier is incomplete" in incomplete.stderr
+              print("detached_static_recipient_rejects_missing_trusted_helper ... ok")
               refusal = subprocess.run(command, capture_output=True, timeout=30, check=False)
               assert refusal.returncode and not refusal.stdout
               assert before == [(x.relative_to(dest), x.read_bytes()) for x in paths]

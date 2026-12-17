@@ -94,6 +94,32 @@ class PortableCoreRecipient(unittest.TestCase):
             self.rejected(missing, b"trusted static verifier is incomplete")
             self.assertEqual(self.snapshot(), before)
 
+    def test_detached_recipient_rehearses_both_exact_members(self):
+        manifest = runpy.run_path(str(SCRIPTS / "verify-portable-core-candidate.py"))
+        with tempfile.TemporaryDirectory(dir=self.root) as tmp:
+            detached = Path(tmp)
+            for name in (*manifest["RECIPIENT_FILES"], "rehearse-portable-core-candidate.py"):
+                shutil.copyfile(SCRIPTS / name, detached / name)
+            argv = [
+                sys.executable, "-I", "-B", detached / "rehearse-portable-core-candidate.py",
+                self.candidate, "--expect-revision", self.revision,
+                "--expect-target", self.target, "--receipt-sha256",
+            ]
+            before = self.snapshot()
+            wrong = subprocess.run([*argv, "0" * 64], cwd=detached, capture_output=True, timeout=15)
+            self.rejected(wrong, b"receipt differs")
+            result = subprocess.run([*argv, self.pin], cwd=detached, capture_output=True, timeout=240)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["status"], "locally_rehearsed_trusted_core_pair")
+            self.assertEqual(report["runtime_sha256"], before[self.runtime][0])
+            self.assertEqual(report["runtime_smoke"], {
+                "tick": 2, "debt_ms": 25, "reopened": True, "replayed_without_write": True,
+            })
+            self.assertEqual(report["sdk_offline"]["clock_receiver"]["ticks"], [2, 2, 3])
+            self.assertFalse(report["interchangeability_tested"] or report["publication_authorized"])
+            self.assertEqual(self.snapshot(), before)
+
     def test_wrong_pins_revision_target_and_mixed_sdk_refuse_without_receipt(self):
         self.rejected(self.verify(pin="0" * 64), b"receipt differs")
         self.rejected(self.verify(revision="1" * 40), b"another contract, revision or system")

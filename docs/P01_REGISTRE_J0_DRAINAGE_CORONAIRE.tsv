@@ -1,0 +1,4 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0262	A04	-	compartment	Lit microvasculaire du myocarde, agrégat territorial	OS19.1;TA12:3901	G01;G08	initial	NON_EVALUE
+C0263	A04	-	vessel	Veines cardiaques antérieures, retour direct à droite	TA12:4168;OS19.1	G01	deferred	NON_EVALUE
+C0264	A04	-	vessel	Petites voies veineuses intramurales, repère générique	TA12:4169	G01	deferred	NON_EVALUE

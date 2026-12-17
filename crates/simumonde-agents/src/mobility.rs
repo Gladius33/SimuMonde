@@ -836,6 +836,19 @@ mod tests {
     }
 
     #[test]
+    fn closing_network_suppresses_detour_at_the_same_blocked_junction() {
+        let (step, m) = blocked_junction_leg(true, true);
+        assert_eq!(step.primary_refusal, Some(Refusal::Capacity));
+        assert!(!step.detoured && !step.steep_detour && !step.detour_deferred);
+        assert_eq!(step.outcome.route_cursor, 0);
+        assert_eq!(step.outcome.position, [690.0, 690.0]);
+        assert_eq!(
+            (m.move_attempts, m.move_blocked, m.detours, m.steep_detours),
+            (1, 1, 0, 0)
+        );
+    }
+
+    #[test]
     fn historical_mobility_transactions_and_metrics() {
         let fixture = include_str!("../../../fixtures/mobility-transaction-v0.4.126.tsv");
         let mut cases = 0;

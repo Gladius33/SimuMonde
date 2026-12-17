@@ -954,3 +954,14 @@ A fresh native navigation checkpoint restores the positions but not the
 diagnostic counters. Resetting the live counters does not change the
 checkpoint bytes. This does not claim that the full historical World or
 its activity state can be restored by a navigation checkpoint.
+
+### Attente spatiale distincte du temps à destination (cas 300)
+
+Sur la population archivée de 34 agents et les pas 83 et 84, le seul
+déplacement bloqué conserve exactement les coordonnées observées. Le
+diagnostic natif cumule 6 secondes-agent d’attente, aucune à destination,
+un détour différé et un mouvement bloqué. Le pas suivant, où l’agent
+n’est pas dû, ne recompte pas l’attente. La fixture numérique est
+reproductible avec `scripts/generate-legacy-wait-fixture.py`, Node 24 et
+l’archive d’origine fournie localement. Ce test n’étend ni la reprise
+complète de World ni les garanties des autres configurations de mobilité.

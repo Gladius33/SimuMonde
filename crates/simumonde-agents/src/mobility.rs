@@ -609,6 +609,47 @@ mod tests {
     }
 
     #[test]
+    fn archived_300_wait_accounting_is_separate_from_destination_time() {
+        let mut world = MobilityWorld::new(34, 1, RoadNetwork::default(), &[]).unwrap();
+        let mut checkpoint = world.navigation_checkpoint();
+        checkpoint.tick = 82;
+        for (i, row) in checkpoint.agents.iter_mut().enumerate() {
+            row.position = if i == 33 { [1.0, 5.0] } else { [9.0, 5.0] };
+            row.goal = if i == 33 { [100.0, 5.0] } else { row.position };
+            row.last_update = checkpoint.time;
+            row.moving = false;
+            row.route_count = 0;
+            row.route_cursor = 0;
+        }
+        world.restore_navigation_checkpoint(&checkpoint).unwrap();
+        let rows: Vec<[u64; 7]> = include_str!("../../../fixtures/wait-accounting-v0.4.126.tsv")
+            .lines()
+            .skip(1)
+            .map(|row| {
+                row.split('\t')
+                    .map(|field| field.parse::<u64>().unwrap())
+                    .collect::<Vec<_>>()
+                    .try_into()
+                    .unwrap()
+            })
+            .collect();
+        assert_eq!(rows.len(), 2);
+        for [tick, x, y, wait, destination, deferred, blocked] in rows {
+            assert_eq!(world.step(0.5, 1.0).unwrap().tick, tick);
+            let [actual_x, actual_y] = world.navigation_checkpoint().agents[33].position;
+            assert_eq!(
+                (u64::from(actual_x.to_bits()), u64::from(actual_y.to_bits())),
+                (x, y)
+            );
+            let metrics = world.mobility().metrics();
+            assert_eq!(metrics.wait_agent_seconds, wait as f64);
+            assert_eq!(metrics.destination_agent_seconds, destination as f64);
+            assert_eq!(metrics.detours_deferred, deferred);
+            assert_eq!(metrics.move_blocked, blocked);
+        }
+    }
+
+    #[test]
     fn historical_mobility_transactions_and_metrics() {
         let fixture = include_str!("../../../fixtures/mobility-transaction-v0.4.126.tsv");
         let mut cases = 0;

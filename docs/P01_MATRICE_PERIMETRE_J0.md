@@ -14,7 +14,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 8 | Appareil urinaire | A08 | G03, G04, G11, G16 | Partiel | Tranche rein et écoulement urinaire ; branches, voies et régions restantes à inventorier. L’identifiant d’un rein générique ne devient pas trois stocks. |
 | 9 | Appareils génitaux | A14 | G14, G15 | Sommaire | Déplier gonades, conduits, structures pelviennes et variantes ; relier séparément le tissu mammaire. |
 | 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Partiel | Huit frontières indexées et chapitre audité ; les subdivisions, attaches et variantes régionales restent à revoir. |
-| 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Signaux du rein et de la surrénale indexés ; distinguer inventaire des glandes, tissus sécrétoires distribués et signaux. |
+| 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Chapitre audité ; hypophyse, thyroïde, parathyroïdes et surrénale repérées. Tissus sécrétoires hors chapitre et axes détaillés restent à rapprocher. |
 | 12 | Appareil cardiovasculaire | A04, A05 | G01, G02, G03, G04, G06, G07, G08, G10, G15, G16 | Partiel | Tranche cœur, tronc circulatoire et vaisseaux rénaux ; à compléter par territoires et niveaux vasculaires. Le sang et son renouvellement demandent des références complémentaires. |
 | 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Ganglion générique, moelle rouge et rate repérés ; inventaire régional et cellulaire reste à détailler. |
 | 14 | Système nerveux | A10 | G02, G06, G07, G12, G13 | Partiel | Points de commande ventilatoire déjà repérés ; régions centrales et voies autonomes/périphériques à détailler avec TNA. |
@@ -70,3 +70,9 @@ Un libellé similaire dans deux trajets urétraux ne les rend pas interchangeabl
 [Table des décisions du chapitre 10](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv) : **152 entrées, 3699–3850**, [TA2 2.07 partie III, pages PDF 33–38](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=33). Les notes débutent après cette plage. Toutes les lignes de référence ont été repérées ; 8 rattachements, 11 repères et 133 reports sont proposés, aucun choix approuvé. Les 8 rattachements sont des frontières du plan, non des effets physiologiques établis.
 
 Total actualisé : **486 entrées externes** contrôlées dans quatre chapitres, **486 décisions proposées**, 0 approuvée. Le registre interne compte 237 fiches et 55 liens. Le périmètre global anatomique et histologique n’est pas encore borné.
+
+## Audit des glandes endocrines, chapitre 11
+
+[Table des décisions du chapitre 11](P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv), [TA2 2.07 partie IV, pages PDF 2–3](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=2) : **40 entrées, 3851–3890**, début du chapitre cardiovasculaire à 3891. **40 décisions proposées** : 12 rattachements, 4 repères, 24 reports ; aucun approuvé. Le classement anatomique ne recense ni toutes les hormones, ni toutes les cellules endocrines, ni tous les organes à fonction sécrétoire. Le rapprochement des glomus aorticopulmonaires avec C0069 reste à confirmer au grain choisi.
+
+Total actualisé : **526 entrées externes contrôlées dans cinq chapitres**, 526 décisions proposées, 0 approuvée ; **249 fiches internes et 59 liens**. Les chapitres audités restent partiels.

@@ -165,6 +165,40 @@ class NeutralJournalCut(unittest.TestCase):
             cut = folder / "native-cut"
             self.checked(cut_tool, *joined, *native, *layout, "--publish", cut,
                          "--expect-review-sha256", digest(raw))
+            receiver_tool = SCRIPTS / "receive-neutral-world-cut.py"
+            readonly_pair = (receiver_tool, cut, "--bundle-sha256", digest(cut.read_bytes()),
+                             "--expect-review-sha256", digest(raw), "--verify-both",
+                             *native[:-2])
+            _, pair = self.checked(*readonly_pair, "--expect-capture-pins", pins)
+            self.assertTrue(pair["capture_pins_matched"])
+            self.assertFalse(pair["published"])
+            self.assertEqual(pair["source_sha256"], digest(tip.read_bytes()))
+
+            unrelated = folder / "different-journal.pins"
+            altered_pins = audit["pins"] | {"sha256": audit["pins"]["sha256"] | {"journal": "0"*64}}
+            unrelated.write_text(json.dumps(altered_pins), encoding="ascii")
+            pins_before = pins.read_bytes(), unrelated.read_bytes(), cut.read_bytes()
+            r = call(sys.executable, "-B", *readonly_pair, "--expect-capture-pins", unrelated)
+            self.assertEqual((r.returncode, r.stdout), (2, b""))
+            _, unsigned_lineage = self.checked(*readonly_pair)
+            self.assertNotIn("capture_pins_matched", unsigned_lineage)
+
+            from types import SimpleNamespace
+            receiver = runpy.run_path(str(receiver_tool))["verify_both"]
+            arguments = SimpleNamespace(
+                bundle=cut, bundle_sha256=digest(cut.read_bytes()), expect_review_sha256=digest(raw),
+                expect_capture_pins=unrelated,
+                navigation_bin=nav, navigation_sha256=digest(nav.read_bytes()),
+                admission_bin=adm, admission_sha256=digest(adm.read_bytes()),
+                verify_existing_navigation=None, verify_existing_admission=None,
+            )
+            # Detect any native callback regardless of how its tool would fail.
+            def forbidden(*_unused):
+                self.fail("mismatched lineage reached a native runner")
+            receiver.__globals__["verify_member"] = forbidden
+            with self.assertRaisesRegex(ValueError, "capture pins did not verify"):
+                receiver(arguments)
+            self.assertEqual((pins.read_bytes(), unrelated.read_bytes(), cut.read_bytes()), pins_before)
             if compaction_phase == "checkpoint-synced":
                 refused = folder / "must-not-publish"
                 command = (cut_tool, base, "--capture-pins", pins,
@@ -184,8 +218,12 @@ class NeutralJournalCut(unittest.TestCase):
                             "--expect-review-sha256", digest(raw))
                 nav_cut, adm_cut = folder / "native-navigation", folder / "native-admission"
                 for component, program, output in (("navigation", nav, nav_cut), ("admission", adm, adm_cut)):
-                    self.checked(*receiver, "--component", component, "--native-bin", program,
-                                 "--native-sha256", digest(program.read_bytes()), "--publish", output)
+                    _, received = self.checked(
+                        *receiver, "--component", component, "--native-bin", program,
+                        "--native-sha256", digest(program.read_bytes()), "--publish", output,
+                        "--expect-capture-pins", pins,
+                    )
+                    self.assertTrue(received["capture_pins_matched"])
                 observed = call(nav, "status", nav_cut, check=True).stdout
                 self.assertIn(b"closed\t0\t1\n", observed)
                 self.assertIn(b"wait\tmarket-east\t1\t28800\t28800\n", observed)

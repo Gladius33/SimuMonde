@@ -227,3 +227,63 @@ mod tests {
 #[cfg(test)]
 #[path = "replan_batch_tests.rs"]
 mod batch_tests;
+
+#[cfg(test)]
+mod archived_evacuation {
+    use crate::LegacyPopulation;
+    use crate::mobility::{Mobility, MobilityFrame};
+    use crate::road::RoadNetwork;
+
+    #[test]
+    fn archived_240_evacuates_the_closed_segment_then_turns_north() {
+        let mut rows = include_str!("../../../../fixtures/road-evacuation-v0.4.126.tsv")
+            .lines()
+            .skip(1);
+        let mut p = LegacyPopulation::new(1, 1).unwrap();
+        p.x[0] = 850.0;
+        p.y[0] = 690.0;
+        let mut world = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        world.set_goal(0, [1600.0, 690.0]).unwrap();
+        assert_eq!(world.set_road_closed(1, 2, true).unwrap().replanned, 1);
+
+        let assert_row = |w: &Mobility, at: f64, row: &str| {
+            let f = row.split('\t').collect::<Vec<_>>();
+            assert_eq!(f.len(), 5);
+            let p = w.population();
+            assert_eq!(at, f[0].parse::<f64>().unwrap());
+            assert_eq!(p.x[0].to_bits(), f[1].parse::<f32>().unwrap().to_bits());
+            assert_eq!(p.y[0].to_bits(), f[2].parse::<f32>().unwrap().to_bits());
+            assert_eq!(p.route_cursor[0], f[3].parse::<u8>().unwrap());
+            let nodes = f[4]
+                .split(',')
+                .map(|s| s.parse::<u8>().unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(&p.route_nodes[..usize::from(p.route_count[0])], nodes);
+        };
+
+        let mut cursor_time = world.population().last_update[0];
+        assert_row(&world, cursor_time, rows.next().unwrap());
+        for (tick, now) in [(1, 28_900.0), (2, 28_901.0)] {
+            let p = world.population();
+            // The archival test calls _agentStep directly, before World.step
+            // has initialized the spatial grid and enabled physical caps.
+            let frame = MobilityFrame {
+                now,
+                elapsed: now - cursor_time,
+                tick,
+                lod_stride: 1,
+                physical: false,
+                was_moving: tick != 1,
+                previous_final_leg: p.route_cursor[0] >= p.route_count[0],
+                radius: 0.6,
+                cell_limit: 32,
+            };
+            assert!(world.advance(0, frame).unwrap().outcome.moving);
+            // Mobility::advance consumes the passed time but does not own it.
+            assert_eq!(world.population().last_update[0], 28_800.0);
+            cursor_time = now;
+            assert_row(&world, cursor_time, rows.next().unwrap());
+        }
+        assert!(rows.next().is_none());
+    }
+}

@@ -1180,3 +1180,11 @@ avancer le temps. Un horizon erroné refuse l'édition sans écrire.
 Rejouer la même clé relit l'accusé natif sans écrire une seconde fois.
 Ceci vérifie les assertions de route du cas 239, pas un pas de mouvement
 en reprise ni l'état complet du World.
+
+For a snapshot detached by the frozen checkpoint exporter, keep the capture
+pins independently of the export plan. Pass `--expect-capture-pins` to
+`review-frozen-neutral-cut.py` along with the approved export plan digest.
+The check compares the original base and journal commitments before native
+review, even when two export plans describe the same snapshot bytes. The
+detached reviewer does not replay the deleted journal; the resulting native
+bundle still describes a verified bare snapshot, not a replayed journal.

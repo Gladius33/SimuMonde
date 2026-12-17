@@ -159,3 +159,21 @@ Références : [TA2 partie IV, chap. 12–13 et notes 746–747](https://cdn.dal
 | K0037 | Retours C0157/C0179 → volume circulant ; C0120 est une sortie indépendante | G03 / G08 / L03 | Les transferts plasma–interstitium–lymphe s’annulent dans leur bilan commun ; ne pas confondre redistribution et perte externe rénale. |
 
 **Frontières :** C0158 est une partie du compartiment extracellulaire C0116, pas un ajout au même total. Aucun répertoire ganglionnaire territorial complet, atlas des microvaisseaux, règle de perméabilité commune aux organes ou paramètre par âge n’est validé ici. Les mécanismes des organes lymphoïdes, la circulation cellulaire et la réparation non infectieuse restent distincts du transport de liquide.
+
+## 9. Cinquième tranche : renouvellement des globules rouges et recyclage du fer
+
+[Registre numéroté C0182–C0204](P01_REGISTRE_J0_RENOUVELLEMENT_SANGUIN.tsv) : **23 nouvelles fiches** (9 candidates distinctes, 8 agrégées, 6 reportées), soit **204 fiches** sur cinq tranches (78 distinctes, 82 agrégées, 44 reportées). Les repères préexistants C0054–C0058 ne sont pas redéfinis.
+
+Sources : [TA2 partie IV, chapitre 13](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=48) et OpenStax 2e, [composition du sang (18.1)](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-1-an-overview-of-blood), [production (18.2)](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-2-production-of-the-formed-elements), [érythrocytes (18.3)](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-3-erythrocytes), [leucocytes et plaquettes (18.4)](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-4-leukocytes-and-platelets) et [absorption (23.7)](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look).
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0038 | C0183 → C0184/C0185 → sortie C0187 → C0186 → C0055 | G10 | Tenir le bilan de production et le délai de maturation ; rapporter clairement ce qui est compté comme réticulocyte, sans addition au total si celui-ci l’inclut. |
+| K0039 | Oxygénation rénale, apportée notamment par G01 → C0188 → C0189 → modulation de C0184 | G01 / G10 / L04 | Distinguer détection tissulaire, signal circulant et effet différé ; ne pas substituer une mesure périphérique unique à l’état local. |
+| K0040 | Sortie de globules rouges C0055 par retrait physiologique → filière C0191/C0194 et C0195 | G10 | Séparer retrait des cellules et devenir de leurs composants ; ne pas dupliquer une cellule retirée dans deux organes. |
+| K0041 | C0198 → fer recyclé vers C0196 ou C0197 → C0184 → C0198 | G10 | Garder masse de fer transportée et stockée ; ne pas traiter la transferrine comme un flux de fer à elle seule. |
+| K0042 | Apport intestinal C0199 → C0196 ; produits non ferreux de l’hème vers C0200 | G05 / G10 / G16 | Distinguer apport externe et recyclage interne ; ne pas assimiler les bilans du fer et des pigments biliaires. |
+| K0043 | C0055/C0056 et volume sanguin → C0201/C0202 et capacité de transport G01 | G01 / G03 / G10 / L04 | Un changement de volume peut modifier une concentration sans changer le nombre de cellules ; distinguer quantité d’hémoglobine et saturation. |
+| K0044 | C0182 → C0203 → C0058 ; C0204 indique une autre branche | G10 | Repères seulement : ne pas inclure plaquettes ou leucocytes dans la production érythrocytaire, ni annoncer une simulation de l’hémostase. |
+
+**Frontières :** modèle adulte sain seulement comme cible. Les sites de production prénataux et postnataux, l’évolution des proportions de moelle active avec l’âge, les stades cellulaires et les références quantitatives pour la maturation restent à inventorier. La boucle relie des échelles de temps différentes ; aucun coefficient ni délai universel n’est fixé à ce stade. Le registre ne représente encore ni les lignées complètes ni les maladies du sang.

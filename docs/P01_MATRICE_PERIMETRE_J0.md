@@ -19,9 +19,9 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Ganglion générique, moelle rouge et rate repérés ; inventaire régional et cellulaire reste à détailler. |
 | 14 | Système nerveux | A10 | G02, G06, G07, G12, G13 | Partiel | Points de commande ventilatoire déjà repérés ; régions centrales et voies autonomes/périphériques à détailler avec TNA. |
 | 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
-| 16 | Téguments | A13, A14 | G07, G09, G14 | Sommaire | Différencier peau et annexes par fonction/localisation ; séparément surfaces épithéliales internes avec TH. |
+| 16 | Téguments | A13, A14 | G07, G09, G14 | Partiel | Tranche peau, premières annexes et repères TA16 ; détail régional, annexes restantes, tissu mammaire et rapprochement TH restent ouverts. |
 
-**Lecture :** 10 chapitres reliés à une première tranche détaillée, 6 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
+**Lecture :** 11 chapitres reliés à une première tranche détaillée, 5 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
 
 ## Axes complémentaires non substituables
 
@@ -41,4 +41,4 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 5. **Essais futurs et preuves.** Conserver la séparation entre cartographié, implémenté et fonctionnel vérifié. Pour un âge ou une fonction, citer le périmètre des sources de référence ; ne pas présenter une tranche adulte comme couvrant tous les âges. Aucun exécutable ou validateur n’est requis pour cette version du document.
 6. **Remise avant reprise.** Présenter les dénominateurs figés, écarts résiduels et groupes couverts à Sébastien pour contrôle. Ne considérer ni une table complète de chapitres ni la seule addition de fiches comme un achèvement terme à terme.
 
-Prochain travail documentaire proposé : détailler G09 (barrières non infectieuses), y compris la différence entre les surfaces externes et internes, puis contrôler les identifiants externes et les frontières par chapitre. J0 reste ouvert.
+Prochain travail documentaire proposé : rendre les variations saines d’âge auditables, puis fixer les règles de dépouillement des références externes par chapitre. J0 reste ouvert.

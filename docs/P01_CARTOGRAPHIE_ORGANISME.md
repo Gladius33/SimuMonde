@@ -177,3 +177,21 @@ Sources : [TA2 partie IV, chapitre 13](https://cdn.dal.ca/content/dam/dalhousie/
 | K0044 | C0182 → C0203 → C0058 ; C0204 indique une autre branche | G10 | Repères seulement : ne pas inclure plaquettes ou leucocytes dans la production érythrocytaire, ni annoncer une simulation de l’hémostase. |
 
 **Frontières :** modèle adulte sain seulement comme cible. Les sites de production prénataux et postnataux, l’évolution des proportions de moelle active avec l’âge, les stades cellulaires et les références quantitatives pour la maturation restent à inventorier. La boucle relie des échelles de temps différentes ; aucun coefficient ni délai universel n’est fixé à ce stade. Le registre ne représente encore ni les lignées complètes ni les maladies du sang.
+
+## 10. Sixième tranche : barrières épithéliales, spécialisations locales
+
+[Registre numéroté C0205–C0229](P01_REGISTRE_J0_BARRIERES_EPITHELIALES.tsv) : **25 nouvelles fiches** (6 candidates distinctes, 13 agrégées, 6 reportées), soit **229 fiches** sur six tranches (84 distinctes, 95 agrégées, 50 reportées), toutes non évaluées dans le logiciel.
+
+Sources : [TA2 partie V, chapitre 16](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=58) pour l’inventaire tégumentaire. OpenStax 2e, [épithéliums (4.2)](https://openstax.org/books/anatomy-and-physiology-2e/pages/4-2-epithelial-tissue), [couches de la peau (5.1)](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin), [voies aériennes (22.1)](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system) et [absorption (23.7)](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look). Ces renvois pédagogiques ne remplacent pas le dépouillement de la Terminologia Histologica.
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0045 | C0211 → C0212 → C0214 → desquamation à C0222 | G09 | Séparer renouvellement, différenciation et sortie ; C0213 n’est pas obligatoire hors des régions de peau épaisse. |
+| K0046 | C0218 → interstitium local C0158 → échanges à C0217 vers C0206 | G08 / G09 | Le compartiment de perfusion reste dermique ; ne pas créer un lit capillaire épidermique. |
+| K0047 | Passage passif d’eau vers C0222, limité par C0214 | G03 / G09 | Tenir ce flux distinct de la sécrétion sudorale C0220 et du retrait de matière par desquamation. |
+| K0048 | C0130 → C0134/C0133 → C0224 vers compartiments sanguin ou lymphatique selon la matière | G05 / G09 | Raccord de K0023/K0024, pas un deuxième transport ; la polarité C0223 est commune, pas la perméabilité. |
+| K0049 | Sécrétion locale C0225 vers la lumière digestive, distincte de l’absorption par C0133 | G05 / G09 | Distinguer transits luminal et transépithélial ; pas de bilan supplémentaire sans stock ni source définie. |
+| K0050 | C0228 contribue au film C0229 ; déplacement luminal par C0227 | G02 / G09 | Distinguer production et transport mucociliaire ; C0050, l’épithélium alvéolaire, n’emploie pas ce même mécanisme. |
+| K0051 | Contrat d’interface C0223 appliqué séparément à C0206, C0133 et C0226 | G09 / L04 | Comparer les signatures fonctionnelles attendues sans transférer des paramètres d’un tissu à l’autre ni créer un stock commun. |
+
+**Frontières :** aucune hypothèse de perméabilité ou renouvellement identique entre peau, voies aériennes et intestin. Les subdivisions régionales, annexes tégumentaires, tissus mammaires, transitions néonatales, vieillissement sain et réparation non infectieuse restent ouverts. La prochaine revue doit contrôler les référentiels histologiques et la couverture par âge avant de proposer un pourcentage.

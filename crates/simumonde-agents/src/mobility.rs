@@ -767,6 +767,87 @@ mod tests {
         );
     }
 
+    fn blocked_junction_leg(
+        pending_node: bool,
+        closed_road: bool,
+    ) -> (MobilityStep, MobilityMetrics) {
+        let mut p = LegacyPopulation::new(1, 93).unwrap();
+        p.x[0] = 690.0;
+        p.y[0] = 690.0;
+        p.goal_x[0] = if pending_node { 800.0 } else { 700.0 };
+        p.goal_y[0] = 690.0;
+        if pending_node {
+            p.route_count[0] = 1;
+            p.route_nodes[0] = 1;
+        }
+        let mut road = RoadNetwork::default();
+        if closed_road {
+            road.set_closed(1, 2, true).unwrap();
+        }
+        let mut world = Mobility::new(
+            p,
+            road,
+            &[(
+                Rectangle {
+                    x: 695.0,
+                    y: 689.0,
+                    width: 4.0,
+                    height: 2.0,
+                },
+                0,
+            )],
+        )
+        .unwrap();
+        let step = world
+            .advance(
+                0,
+                MobilityFrame {
+                    now: 28_804.0,
+                    elapsed: 4.0,
+                    tick: 0,
+                    lod_stride: 1,
+                    physical: true,
+                    was_moving: true,
+                    previous_final_leg: !pending_node,
+                    radius: 0.6,
+                    cell_limit: 32,
+                },
+            )
+            .unwrap();
+        (step, world.metrics())
+    }
+
+    #[test]
+    fn short_junction_leg_can_detour_but_same_final_leg_cannot() {
+        let (step, m) = blocked_junction_leg(true, false);
+        assert_eq!(step.primary_refusal, Some(Refusal::Capacity));
+        assert!(step.detoured);
+        assert!(!step.steep_detour);
+        assert_eq!(step.outcome.route_cursor, 0);
+        let [x, y] = step.outcome.position;
+        assert!(x > 690.0 && y < 690.0);
+        assert!((x - 700.0).hypot(y - 690.0) < 10.0);
+        assert_eq!((m.detours, m.move_blocked), (1, 0));
+        let (step, m) = blocked_junction_leg(false, false);
+        assert_eq!(step.primary_refusal, Some(Refusal::Capacity));
+        assert!(!step.detoured);
+        assert_eq!(step.outcome.position, [690.0, 690.0]);
+        assert_eq!((m.detours, m.move_blocked), (0, 1));
+    }
+
+    #[test]
+    fn closing_network_suppresses_detour_at_the_same_blocked_junction() {
+        let (step, m) = blocked_junction_leg(true, true);
+        assert_eq!(step.primary_refusal, Some(Refusal::Capacity));
+        assert!(!step.detoured && !step.steep_detour && !step.detour_deferred);
+        assert_eq!(step.outcome.route_cursor, 0);
+        assert_eq!(step.outcome.position, [690.0, 690.0]);
+        assert_eq!(
+            (m.move_attempts, m.move_blocked, m.detours, m.steep_detours),
+            (1, 1, 0, 0)
+        );
+    }
+
     #[test]
     fn historical_mobility_transactions_and_metrics() {
         let fixture = include_str!("../../../fixtures/mobility-transaction-v0.4.126.tsv");

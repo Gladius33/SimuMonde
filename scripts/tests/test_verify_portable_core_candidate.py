@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -70,6 +71,28 @@ class PortableCoreRecipient(unittest.TestCase):
         self.assertFalse(report["publication_authorized"])
         self.assertEqual(self.snapshot(), before)
         self.assertEqual(set(self.root.iterdir()), {self.candidate})
+
+    def test_static_verification_works_with_only_the_detached_recipient_helpers(self):
+        manifest = runpy.run_path(str(SCRIPTS / "verify-portable-core-candidate.py"))
+        with tempfile.TemporaryDirectory(dir=self.root) as tmp:
+            detached = Path(tmp)
+            for name in manifest["RECIPIENT_FILES"]:
+                shutil.copyfile(SCRIPTS / name, detached / name)
+            argv = [
+                sys.executable, "-I", "-B", detached / "verify-portable-core-candidate.py",
+                self.candidate, "--expect-revision", self.revision,
+                "--expect-target", self.target, "--receipt-sha256", self.pin,
+            ]
+            before = self.snapshot()
+            result = subprocess.run(argv, cwd=detached, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["status"], "verified_core_candidate_bytes")
+            self.assertFalse(report["runtime_executed"] or report["sdk_built"])
+            (detached / "package-native-clock.py").unlink()
+            missing = subprocess.run(argv, cwd=detached, capture_output=True, timeout=15)
+            self.rejected(missing, b"trusted static verifier is incomplete")
+            self.assertEqual(self.snapshot(), before)
 
     def test_wrong_pins_revision_target_and_mixed_sdk_refuse_without_receipt(self):
         self.rejected(self.verify(pin="0" * 64), b"receipt differs")

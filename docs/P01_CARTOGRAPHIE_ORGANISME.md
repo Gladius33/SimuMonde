@@ -2,6 +2,8 @@
 
 Statut : **J0 en cours, carte de haut niveau à relire**. Les lignes ci-dessous sont une décomposition d’ingénierie, pas un inventaire terme à terme achevé, une liste de capacités implémentées ni un modèle clinique. Le P01 technique et ses compteurs restent distincts de ce programme de recherche.
 
+La [matrice de périmètre J0](P01_MATRICE_PERIMETRE_J0.md) relie les 16 chapitres TA2 et détaille les contrôles nécessaires avant de déclarer l’inventaire achevé.
+
 ## 1. Deux cartes, reliées par des identifiants
 
 - **Anatomie et histologie : de quoi l’organisme est-il fait ?** Une structure possède un identifiant stable, une référence externe, un niveau (système, organe, partie, compartiment, tissu ou état transitoire), une localisation et, le cas échéant, une latéralité. Les synonymes sont des alias ; les relations « partie de », « contient » et « tapissé par » ne se confondent pas.

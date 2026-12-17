@@ -212,3 +212,16 @@ Le [registre C0230–C0237](P01_REGISTRE_J0_COMPARTIMENTS_ABDOMINOPELVIENS.tsv) 
 | K0055 | C0085 se rattache à la frontière pelvienne C0232/C0237 ; C0120 reste le flux rénal | G03 / G14 | Ne pas assimiler contenu vésical, espace périvésical et effluent à des stocks identiques. |
 
 Ces quatre liens sont topologiques et non des preuves d’échange. Les sous-espaces locaux, attaches et profils pelviens restent à revoir ; aucun flux n’est déduit de leur seule proximité. Le compteur K atteint **55 liens documentés**.
+
+## 13. Repères endocriniens : organes, tissus et signaux
+
+[Registre C0238–C0249](P01_REGISTRE_J0_REPERES_ENDOCRINIENS.tsv) : **12 fiches** (1 distincte, 7 agrégées, 4 reportées). Total : **249 fiches** (86 distinctes, 109 agrégées, 54 reportées), toutes non évaluées dans le logiciel. Voir l’[audit TA2 endocrinien](P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv) pour les entrées externes. Le [chapitre OpenStax 17](https://openstax.org/books/anatomy-and-physiology-2e/pages/17-chapter-review) et [sa section hypothalamo-hypophysaire](https://openstax.org/books/anatomy-and-physiology-2e/pages/17-3-the-pituitary-gland-and-hypothalamus) motivent les distinctions fonctionnelles. Les signaux existants C0111–C0115, C0151–C0152 et C0189 ne sont pas redéfinis.
+
+| ID | Flux, signal ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0056 | C0242 → C0241 dans C0240 → libération circulante C0112 → C0098 | G03 / L03 | Distinguer synthèse hypothalamique et libération postérieure ; raccorder K0017 une seule fois au bilan d’eau. |
+| K0057 | C0246 → cortex C0110 et médullosurrénale C0247, deux régions | G03 / G07 | C0111 rejoint le bras cortical existant K0016 ; pas d’aldostérone attribuée à la médullosurrénale. |
+| K0058 | C0245 → signal C0248 → cible rénale C0071 et cibles osseuses à détailler | G03 / G11 | Relation fonctionnelle proposée : distinguer variation du signal et bilan du calcium ; pas une preuve de l’axe minéral. |
+| K0059 | Axe hypothalamus C0242 → adénohypophyse C0239 → thyroïde C0244 → signal C0249 ; retours à détailler | G07 | Répertorier les relais manquants avant tout essai ; ne pas assimiler concentration hormonale et dépense énergétique. |
+
+Les organes pouvant sécréter sans appartenir au chapitre TA2 des glandes endocrines gardent leurs propres fiches : îlots C0150 au chapitre digestif, rein C0071/EPO C0189 et cœur C0001/peptide C0115. Un paraganglion situé dans ce chapitre n’est pas assimilé à une nouvelle boucle endocrine ; voir les liens respiratoires existants pour C0068/C0069. Les localisations fines, les trajectoires saines d’âge et les valeurs quantitatives restent ouvertes. Total : **59 liens documentés**.

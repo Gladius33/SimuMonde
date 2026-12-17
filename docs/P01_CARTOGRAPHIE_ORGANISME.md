@@ -272,3 +272,13 @@ Total : **65 liens documentés**. Ni la transition complète ni son calendrier p
 | K0070 | C0269 → C0104 vers K0011 ; C0273 clôt la tranche anatomique, sans créer de flux rénal terminal | G01 / G03 | Un départ rénal est en amont de la microcirculation rénale ; ne pas assimiler branche accessoire et simple augmentation du débit nominal. |
 
 Total **70 liens documentés**. Les subdivisions distales, variantes et territoires ne sont pas validés ; l’[audit de la tranche aortique](P01_AUDIT_TA2_CH12_AORTE.tsv) s’arrête à la bifurcation.
+
+## 18. Organes lymphoïdes : distinguer structure, transit et maturation
+
+Le [registre C0274–C0278](P01_REGISTRE_J0_ORGANES_LYMPHOIDES.tsv) ajoute cinq fiches : deux agrégées et trois reportées. Total : **278 fiches** (89 distinctes, 122 agrégées, 67 reportées), toutes non évaluées dans le logiciel. L’[audit anatomique TA2](P01_AUDIT_TA2_CH13_LYMPHOIDE.tsv) rapproche aussi les fiches existantes de la moelle, de la rate et des ganglions sans les dupliquer.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0071 | Précurseurs issus de la moelle C0182 → thymus C0274 → apport de cellules T au compartiment circulant | G10 / G09 | Séparer apport de précurseurs, maturation et sortie. Pas de nouvelle série de débit ni de raccourci à partir du drainage K0033. Cortex C0275 et médulla C0276 sont des repères anatomiques, pas des cinétiques validées. |
+
+**71 liens documentés.** L’[étude histologique de Bertho et al.](https://pubmed.ncbi.nlm.nih.gov/9259769/) couvre des prélèvements de 26 donneurs sains, d’environ une semaine à 49 ans ; elle ne permet pas de renseigner la trajectoire après 49 ans. L’[analyse de Ye et Kirschner](https://pubmed.ncbi.nlm.nih.gov/11994448/) montre pourquoi la concentration de TREC n’est pas assimilable à un débit thymique : la division périphérique influe elle aussi sur cet indicateur. Ne pas renseigner les profils prénatal et âgé à partir de ces seules données.

@@ -30,6 +30,7 @@ use simumonde_core::extension_checkpoint::{
     ExtensionCheckpoint, ExtensionProcessor, ExtensionSchema, ExtensionSection, ExtensionSpec,
 };
 use std::path::Path;
+use simumonde_core::causal_trace::CausalTrace;
 use simumonde_core::{command_transaction::CommandOutcome, scheduler::Config, scheduler_checkpoint::PersistentClock};
 fn clock(action: &str, path: &Path) {
     match action {
@@ -64,6 +65,20 @@ fn clock(action: &str, path: &Path) {
 const KEY: ExtensionSchema = ExtensionSchema { namespace: "sdk.counter", version: 1 };
 fn main() {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if let [action, first, second] = args.as_slice() {
+        assert_eq!(action, "causal-prefix");
+        let first = CausalTrace::open_file(Path::new(first)).expect("pinned trace");
+        let second = CausalTrace::open_file(Path::new(second)).expect("current trace");
+        assert_eq!(first.tail().through, 2);
+        let suffix: Vec<_> = second
+            .replay_verified(&first, first.tail(), second.capabilities())
+            .expect("exact exported prefix")
+            .map(|event| (event.id, event.at.tick))
+            .collect();
+        assert_eq!(suffix, [(3, 3), (4, 4)]);
+        println!("EXACT CAUSAL PREFIX 2, SUFFIX 3 4");
+        return;
+    }
     let [action, file] = args.as_slice() else { panic!("expected action and path") };
     let path = Path::new(file);
     let action_name = action.to_str().expect("expected an ASCII smoke action");
@@ -391,7 +406,7 @@ def inspect_received(raw, name, revision):
     return len(received_files(raw, name, revision))
 
 
-def build_extracted(sdk, work):
+def build_extracted(sdk, work, *, causal_pair=None):
     compiler = subprocess.check_output(
         ["rustup", "run", TOOLCHAIN, "rustc", "-Vv"], cwd=work, text=True, timeout=15,
     )
@@ -450,11 +465,28 @@ resolver = "3"
             and snapshot() == before, "SDK receiver changed the exact published prefix")
     require(run_clock("advance") == b"CONTINUED 3 ticks, 0 ms retained",
             "SDK receiver did not complete the retained interval")
-    return {"values_after_init_step_reopen_step": [1, 2, 2, 3],
+    evidence = {"values_after_init_step_reopen_step": [1, 2, 2, 3],
             "clock_receiver": {"ticks": [2, 2, 3], "debt_ms": [25, 25, 0],
                                "retry_read_only": True, "changed_input_refused": True},
             "sdk_packages": [PACKAGE], "consumer_packages": sorted([PACKAGE, SMOKE]),
             "host": host, "rustc": compiler.splitlines()[0]}
+    if causal_pair is not None:
+        first, second, unrelated = causal_pair
+        def snapshot_trace(path):
+            return regular(path, LIMIT)
+        before = tuple(snapshot_trace(p) for p in causal_pair)
+        accepted = subprocess.run([executable, "causal-prefix", first, second],
+                                  cwd=work, capture_output=True, timeout=10)
+        denied = subprocess.run([executable, "causal-prefix", first, unrelated],
+                                cwd=work, capture_output=True, timeout=10)
+        require(accepted.returncode == 0
+                and accepted.stdout.strip() == b"EXACT CAUSAL PREFIX 2, SUFFIX 3 4"
+                and denied.returncode != 0 and not denied.stdout
+                and before == tuple(snapshot_trace(p) for p in causal_pair),
+                "SDK cannot replay the runtime trace prefix without mutating it")
+        evidence["causal_exchange"] = {"prefix_events": 2, "suffix_event_ids": [3, 4],
+                                       "unrelated_stream_refused": True, "read_only": True}
+    return evidence
 
 
 def verify(revision, archive):
@@ -486,7 +518,7 @@ def verify(revision, archive):
 
 
 
-def verify_received(revision, archive, pin):
+def verify_received(revision, archive, pin, *, causal_pair=None):
     """Rehearse only explicitly trusted source bytes; the sidecar is not authority."""
     require(re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", revision) is not None,
             "supply an exact trusted lowercase Git commit ID")
@@ -502,7 +534,7 @@ def verify_received(revision, archive, pin):
         work = Path(temp)
         sdk = work / "sdk"
         write_staged(sdk, files)
-        evidence = build_extracted(sdk, work)
+        evidence = build_extracted(sdk, work, causal_pair=causal_pair)
     return {"status": "locally_rehearsed_trusted_source_sdk", "revision": revision,
             "sha256": pin, "members_checked": len(files), "offline": evidence,
             "compared_to_git": False, "runtime_archive_executed": False,

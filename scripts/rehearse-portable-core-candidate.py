@@ -27,12 +27,37 @@ def rehearse(directory, revision, target, receipt_pin):
     sdk_names = [p for p in directory.iterdir() if recipient["SDK_NAME"].fullmatch(p.name)]
     require(len(sdk_names) == 1, "verified SDK location changed")
     # Each execution helper checks its own archive pin again before use.
-    source = sdk["verify_received"](revision, sdk_names[0], verified["sdk_sha256"])
-    require(source["offline"]["host"] == target, "SDK was not built for the candidate target")
     with tempfile.TemporaryDirectory(prefix="simumonde-neutral-pair-") as tmp:
+        scratch = Path(tmp)
+        image = scratch / "runtime"
         installed = installer["install"](
-            runtime, Path(tmp) / "runtime", target, verified["runtime_sha256"], True,
+            runtime, image, target, verified["runtime_sha256"], True,
         )
+        cli = image / installed["binary"]
+        plan = image / "plans/smoke.plan"
+
+        def run(*values):
+            return json.loads(subprocess.check_output([cli, *values], cwd=scratch, timeout=12))
+
+        live, altered = scratch / "live", scratch / "altered"
+        first, second, divergent = (scratch / name for name in ("first", "second", "divergent"))
+        run("init", live, "50", "1", plan)
+        run("advance", live, "exchange-prefix-01", "125")
+        require(run("export-causal", live, first, "873") == {"stream": 873, "events": 2},
+                "runtime did not export the expected prefix")
+        run("advance", live, "exchange-suffix-02", "75")
+        require(run("export-causal", live, second, "873") == {"stream": 873, "events": 4},
+                "runtime did not export the expected suffix")
+        run("init", altered, "50", "2", plan)
+        run("advance", altered, "exchange-prefix-01", "125")
+        run("advance", altered, "exchange-suffix-02", "75")
+        require(run("export-causal", altered, divergent, "873") == {"stream": 873, "events": 4},
+                "runtime did not produce the alternate prefix witness")
+        source = sdk["verify_received"](
+            revision, sdk_names[0], verified["sdk_sha256"],
+            causal_pair=(first, second, divergent),
+        )
+        require(source["offline"]["host"] == target, "SDK was not built for the candidate target")
     smoke = installed["smoke"]
     clock = source["offline"]["clock_receiver"]
     require(smoke["tick"] == clock["ticks"][0] and smoke["debt_ms"] == clock["debt_ms"][0]

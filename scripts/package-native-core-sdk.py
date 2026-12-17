@@ -471,13 +471,13 @@ resolver = "3"
             "sdk_packages": [PACKAGE], "consumer_packages": sorted([PACKAGE, SMOKE]),
             "host": host, "rustc": compiler.splitlines()[0]}
     if causal_pair is not None:
-        first, second, unrelated = causal_pair
+        first, second, divergent = causal_pair
         def snapshot_trace(path):
             return regular(path, LIMIT)
         before = tuple(snapshot_trace(p) for p in causal_pair)
         accepted = subprocess.run([executable, "causal-prefix", first, second],
                                   cwd=work, capture_output=True, timeout=10)
-        denied = subprocess.run([executable, "causal-prefix", first, unrelated],
+        denied = subprocess.run([executable, "causal-prefix", first, divergent],
                                 cwd=work, capture_output=True, timeout=10)
         require(accepted.returncode == 0
                 and accepted.stdout.strip() == b"EXACT CAUSAL PREFIX 2, SUFFIX 3 4"
@@ -485,7 +485,7 @@ resolver = "3"
                 and before == tuple(snapshot_trace(p) for p in causal_pair),
                 "SDK cannot replay the runtime trace prefix without mutating it")
         evidence["causal_exchange"] = {"prefix_events": 2, "suffix_event_ids": [3, 4],
-                                       "unrelated_stream_refused": True, "read_only": True}
+                                       "changed_prefix_refused": True, "read_only": True}
     return evidence
 
 

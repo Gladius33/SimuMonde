@@ -311,6 +311,10 @@ jobs:
               assert replayed["sdk_sha256"] == checked["sdk_sha256"]
               assert replayed["runtime_smoke"] == proof["installed_smoke"]
               assert not replayed["publication_authorized"]
+              assert replayed["sdk_offline"]["causal_exchange"] == {
+                  "prefix_events": 2, "suffix_event_ids": [3, 4],
+                  "changed_prefix_refused": True, "read_only": True,
+              }
               print(json.dumps(replayed, sort_keys=True))
               (tools / "package-native-clock.py").unlink()
               incomplete = subprocess.run(verifier, cwd=tools, capture_output=True, timeout=60)

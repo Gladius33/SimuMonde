@@ -481,7 +481,7 @@ resolver = "3"
                                 cwd=work, capture_output=True, timeout=10)
         require(accepted.returncode == 0
                 and accepted.stdout.strip() == b"EXACT CAUSAL PREFIX 2, SUFFIX 3 4"
-                and denied.returncode != 0 and not denied.stdout
+                and denied.returncode != 0 and not denied.stdout and b"exact exported prefix: PrefixChanged" in denied.stderr
                 and before == tuple(snapshot_trace(p) for p in causal_pair),
                 "SDK cannot replay the runtime trace prefix without mutating it")
         evidence["causal_exchange"] = {"prefix_events": 2, "suffix_event_ids": [3, 4],

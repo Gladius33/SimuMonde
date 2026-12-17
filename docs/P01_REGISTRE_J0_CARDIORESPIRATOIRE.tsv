@@ -18,12 +18,12 @@ C0016	A04	C0001	structure	Nœud sinoatrial	TA12:3953	G01	deferred	NON_EVALUE
 C0017	A04	C0001	structure	Nœud atrioventriculaire	TA12:3954	G01	deferred	NON_EVALUE
 C0018	A04	C0001	structure	Faisceau atrioventriculaire et branches	TA12:3955;TA12:3956;TA12:3957;TA12:3958;TA12:3959;TA12:3960	G01	deferred	NON_EVALUE
 C0019	A04	C0001	structure	Réseau de conduction ventriculaire distal	TA12	G01	deferred	NON_EVALUE
-C0020	A04	-	vessel	Tronc pulmonaire	TA12	G01	initial	NON_EVALUE
-C0021	A04	C0020	vessel	Artère pulmonaire droite	TA12	G01	aggregate	NON_EVALUE
-C0022	A04	C0020	vessel	Artère pulmonaire gauche	TA12	G01	aggregate	NON_EVALUE
+C0020	A04	-	vessel	Tronc pulmonaire	TA12:4075	G01	initial	NON_EVALUE
+C0021	A04	C0020	vessel	Artère pulmonaire droite	TA12:4077	G01	aggregate	NON_EVALUE
+C0022	A04	C0020	vessel	Artère pulmonaire gauche	TA12:4091	G01	aggregate	NON_EVALUE
 C0023	A04	-	compartment	Lit capillaire pulmonaire agrégé	OS22.4	G01	initial	NON_EVALUE
-C0024	A04	-	vessel	Veines pulmonaires droites	TA12	G01	aggregate	NON_EVALUE
-C0025	A04	-	vessel	Veines pulmonaires gauches	TA12	G01	aggregate	NON_EVALUE
+C0024	A04	-	vessel	Veines pulmonaires droites	TA12:4108;TA12:4115	G01	aggregate	NON_EVALUE
+C0025	A04	-	vessel	Veines pulmonaires gauches	TA12:4119;TA12:4125	G01	aggregate	NON_EVALUE
 C0026	A04	-	vessel	Aorte	TA12	G01	initial	NON_EVALUE
 C0027	A04	-	vessel	Veine cave supérieure	TA12	G01	aggregate	NON_EVALUE
 C0028	A04	-	vessel	Veine cave inférieure	TA12	G01	aggregate	NON_EVALUE

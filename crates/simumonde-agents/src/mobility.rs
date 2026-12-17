@@ -649,6 +649,83 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "behavior")]
+    #[test]
+    fn archived_304_real_refusals_partition_blocked_food_attempts() {
+        let cases = [
+            (
+                Refusal::Collision,
+                2,
+                [100.0, 100.0],
+                [100.3, 100.0],
+                [110.0, 100.0],
+                true,
+                32,
+            ),
+            (
+                Refusal::Budget,
+                515,
+                [1.0, 4.1],
+                [5.0, 5.0],
+                [9.0, 4.1],
+                true,
+                32,
+            ),
+            (
+                Refusal::Capacity,
+                33,
+                [100.0, 100.0],
+                [118.5, 100.0],
+                [200.0, 100.0],
+                false,
+                32,
+            ),
+        ];
+        let mut totals = [0; 5];
+        for (refusal, count, source, neighbours, goal, physical, limit) in cases {
+            let mut p = LegacyPopulation::new(count, 93).unwrap();
+            p.x.fill(neighbours[0]);
+            p.y.fill(neighbours[1]);
+            p.x[0] = source[0];
+            p.y[0] = source[1];
+            p.activity[0] = 4;
+            let mut world = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+            world.set_goal(0, goal).unwrap();
+            let step = world
+                .advance(
+                    0,
+                    MobilityFrame {
+                        now: 28_810.0,
+                        elapsed: 10.0,
+                        tick: if physical { 1 } else { 50 },
+                        lod_stride: if physical { 1 } else { 50 },
+                        physical,
+                        was_moving: false,
+                        previous_final_leg: true,
+                        radius: 0.6,
+                        cell_limit: limit,
+                    },
+                )
+                .unwrap();
+            assert_eq!(step.primary_refusal, Some(refusal));
+            assert_eq!(step.outcome.position, source);
+            let m = world.metrics();
+            assert_eq!(m.move_attempts, 1);
+            let row = [
+                m.blocked_primary_collision,
+                m.blocked_primary_budget,
+                m.blocked_primary_capacity,
+                m.move_blocked,
+                m.food_move_blocked,
+            ];
+            assert_eq!(row[0] + row[1] + row[2], 1, "{refusal:?}");
+            for (total, count) in totals.iter_mut().zip(row) {
+                *total += count;
+            }
+        }
+        assert_eq!(totals, [1, 1, 1, 3, 3]);
+    }
+
     #[test]
     fn historical_mobility_transactions_and_metrics() {
         let fixture = include_str!("../../../fixtures/mobility-transaction-v0.4.126.tsv");

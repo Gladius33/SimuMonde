@@ -23,7 +23,7 @@ def require(ok):
         raise ValueError("the approved frozen export did not verify")
 
 
-def approved_snapshot(snapshot_path, plan_path, expected, capture_pins=None):
+def approved_export_plan(plan_path, expected, capture_pins=None):
     sha, wire = CUT["sha"], CUT["wire"]
     require(READ["digest"](expected))
     manifest, _ = READ["regular_input"](plan_path, "approved export plan", limit=8192)
@@ -40,6 +40,12 @@ def approved_snapshot(snapshot_path, plan_path, expected, capture_pins=None):
             and type(plan["bytes"]) is int and 0 < plan["bytes"] <= READ["MAX_JSON"])
     if capture_pins is not None:
         READ["require_observed_pins"](capture_pins, plan["source"])
+    return plan
+
+
+def approved_snapshot(snapshot_path, plan_path, expected, capture_pins=None):
+    sha = CUT["sha"]
+    plan = approved_export_plan(plan_path, expected, capture_pins)
     snapshot, _ = READ["regular_input"](snapshot_path, "reviewed frozen export")
     require(len(snapshot) == plan["bytes"]
             and hmac.compare_digest(sha(snapshot), plan["snapshot_sha256"]))
@@ -124,25 +130,38 @@ def verify_existing():
     parser.add_argument("--bundle-sha256", required=True)
     parser.add_argument("--approved-review", type=Path, required=True)
     parser.add_argument("--expect-review-sha256", required=True)
+    parser.add_argument("--export-plan", type=Path,
+                        help="also verify the export plan named by the approved review")
+    parser.add_argument("--expect-capture-pins", type=Path,
+                        help="independent archived capture pins, used with --export-plan")
     args = parser.parse_args()
+    if (args.export_plan is None) != (args.expect_capture_pins is None):
+        parser.error("--export-plan and --expect-capture-pins must be supplied together")
     sha, wire = CUT["sha"], CUT["wire"]
     try:
         require(all(READ["digest"](pin) for pin in (args.bundle_sha256, args.expect_review_sha256)))
         report = load_approved_review(args.approved_review, args.expect_review_sha256)
+        if args.export_plan is not None:
+            plan = approved_export_plan(args.export_plan, report["approved_export_plan_sha256"],
+                                        args.expect_capture_pins)
+            require(hmac.compare_digest(plan["snapshot_sha256"], report["source_sha256"]))
         bundle, _ = READ["regular_input"](args.bundle, "existing detached bundle", limit=CUT["MAX_BUNDLE"])
         decode = runpy.run_path(str(HERE / "receive-neutral-world-cut.py"))["decode"]
         native, _ = decode(bundle, args.bundle_sha256, report["native_review_sha256"])
         bind_native_review(report, native)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
         parser.exit(2, "existing frozen neutral bundle did not verify\n")
-    sys.stdout.buffer.write(wire({"schema": "simumonde-frozen-neutral-cut-reconciliation-v1",
+    receipt = {"schema": "simumonde-frozen-neutral-cut-reconciliation-v1",
                                  "approved_review_sha256": args.expect_review_sha256,
                                  "approved_export_plan_sha256": report["approved_export_plan_sha256"],
                                  "native_review_sha256": report["native_review_sha256"],
                                  "bundle_sha256": args.bundle_sha256,
                                  "existing_bundle_verified": True, "native_executed": False,
                                  "journal_replayed": False, "world_state_migrated": False,
-                                 "published": False}))
+                                 "published": False}
+    if args.export_plan is not None:
+        receipt["capture_pins_matched"] = True
+    sys.stdout.buffer.write(wire(receipt))
 
 
 def main():

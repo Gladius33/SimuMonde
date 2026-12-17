@@ -1068,6 +1068,17 @@ before either native engine is invoked. This does not replace the separate
 native review hash required for publication, authenticate a source, or
 restore the full historical World.
 
+At receipt time, use `--expect-capture-pins capture.pins.json` with
+`receive-neutral-world-cut.py` for a bundle produced from a retained journal
+or compaction. Keep this reference separately from the received cut.
+The receiver compares the entire capture commitment before it runs a
+native reviewer or publishes a selected member. It does this for both
+`--verify-both` and `--component`. A successful receipt adds
+`capture_pins_matched: true`; without the option, existing receipt formats
+are unchanged. This check compares independently retained commitments;
+it does not replay the archived journal again or authenticate the source.
+It will not treat an imported bare checkpoint as verified journal lineage.
+
 Historical case 52: the pinned archive produces the clean v3 sample.
 The archived reader and the neutral importer refuse a shortened health
 column and a social number decoded as non-finite. The native neutral

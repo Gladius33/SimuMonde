@@ -1,22 +1,22 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0001	A04	-	organ	Cœur	TA12	G01	aggregate	NON_EVALUE
-C0002	A04	C0001	chamber	Oreillette droite	TA12	G01	initial	NON_EVALUE
-C0003	A04	C0001	chamber	Ventricule droit	TA12	G01	initial	NON_EVALUE
-C0004	A04	C0001	chamber	Oreillette gauche	TA12	G01	initial	NON_EVALUE
-C0005	A04	C0001	chamber	Ventricule gauche	TA12	G01	initial	NON_EVALUE
-C0006	A04	C0001	interface	Valve tricuspide	TA12	G01	initial	NON_EVALUE
-C0007	A04	C0001	interface	Valve pulmonaire	TA12	G01	initial	NON_EVALUE
-C0008	A04	C0001	interface	Valve mitrale	TA12	G01	initial	NON_EVALUE
-C0009	A04	C0001	interface	Valve aortique	TA12	G01	initial	NON_EVALUE
-C0010	A04	C0001	structure	Septum interventriculaire	TA12	G01	deferred	NON_EVALUE
-C0011	A04	C0001	structure	Septum interatrial	TA12	G01	deferred	NON_EVALUE
-C0012	A04	C0001	tissue	Myocarde	TA12	G01	aggregate	NON_EVALUE
-C0013	A04	C0001	tissue	Endocarde	TA12	G01	deferred	NON_EVALUE
-C0014	A04	C0001	tissue	Épicarde	TA07:3351	G01	deferred	NON_EVALUE
+C0001	A04	-	organ	Cœur	TA12:3932	G01	aggregate	NON_EVALUE
+C0002	A04	C0001	chamber	Oreillette droite	TA12:4022	G01	initial	NON_EVALUE
+C0003	A04	C0001	chamber	Ventricule droit	TA12:4038	G01	initial	NON_EVALUE
+C0004	A04	C0001	chamber	Oreillette gauche	TA12:4054	G01	initial	NON_EVALUE
+C0005	A04	C0001	chamber	Ventricule gauche	TA12:4062	G01	initial	NON_EVALUE
+C0006	A04	C0001	interface	Valve tricuspide	TA12:3982	G01	initial	NON_EVALUE
+C0007	A04	C0001	interface	Valve pulmonaire	TA12:4008	G01	initial	NON_EVALUE
+C0008	A04	C0001	interface	Valve mitrale	TA12:3987	G01	initial	NON_EVALUE
+C0009	A04	C0001	interface	Valve aortique	TA12:3993	G01	initial	NON_EVALUE
+C0010	A04	C0001	structure	Septum interventriculaire	TA12:3970	G01	deferred	NON_EVALUE
+C0011	A04	C0001	structure	Septum interatrial	TA12:3964	G01	deferred	NON_EVALUE
+C0012	A04	C0001	tissue	Myocarde	TA12:3950	G01	aggregate	NON_EVALUE
+C0013	A04	C0001	tissue	Endocarde	TA12:3962	G01	deferred	NON_EVALUE
+C0014	A04	C0001	tissue	Épicarde	TA07:3351;TA12:3947	G01	deferred	NON_EVALUE
 C0015	A04	-	structure	Péricarde	TA07:3341	G01	deferred	NON_EVALUE
-C0016	A04	C0001	structure	Nœud sinoatrial	TA12	G01	deferred	NON_EVALUE
-C0017	A04	C0001	structure	Nœud atrioventriculaire	TA12	G01	deferred	NON_EVALUE
-C0018	A04	C0001	structure	Faisceau atrioventriculaire et branches	TA12	G01	deferred	NON_EVALUE
+C0016	A04	C0001	structure	Nœud sinoatrial	TA12:3953	G01	deferred	NON_EVALUE
+C0017	A04	C0001	structure	Nœud atrioventriculaire	TA12:3954	G01	deferred	NON_EVALUE
+C0018	A04	C0001	structure	Faisceau atrioventriculaire et branches	TA12:3955;TA12:3956;TA12:3957;TA12:3958;TA12:3959;TA12:3960	G01	deferred	NON_EVALUE
 C0019	A04	C0001	structure	Réseau de conduction ventriculaire distal	TA12	G01	deferred	NON_EVALUE
 C0020	A04	-	vessel	Tronc pulmonaire	TA12	G01	initial	NON_EVALUE
 C0021	A04	C0020	vessel	Artère pulmonaire droite	TA12	G01	aggregate	NON_EVALUE

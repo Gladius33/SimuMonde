@@ -299,6 +299,19 @@ jobs:
               assert not any(checked[k] for k in ("runtime_executed", "sdk_built",
                                                  "publication_authorized"))
               print(json.dumps(checked, sort_keys=True))
+              rehearsal_tool = tool.with_name("rehearse-portable-core-candidate.py")
+              for name in runpy.run_path(str(rehearsal_tool))["REHEARSAL_FILES"]:
+                  shutil.copyfile(tool.with_name(name), tools / name)
+              rehearsal = (*verifier[:3], str(tools / rehearsal_tool.name), *verifier[4:])
+              replayed = json.loads(subprocess.check_output(
+                  rehearsal, cwd=tools, text=True, timeout=300))
+              assert replayed["status"] == "locally_rehearsed_trusted_core_pair"
+              assert replayed["receipt_sha256"] == receipt_pin
+              assert replayed["runtime_sha256"] == checked["runtime_sha256"]
+              assert replayed["sdk_sha256"] == checked["sdk_sha256"]
+              assert replayed["runtime_smoke"] == proof["installed_smoke"]
+              assert not replayed["publication_authorized"]
+              print(json.dumps(replayed, sort_keys=True))
               (tools / "package-native-clock.py").unlink()
               incomplete = subprocess.run(verifier, cwd=tools, capture_output=True, timeout=60)
               assert incomplete.returncode == 2 and not incomplete.stdout

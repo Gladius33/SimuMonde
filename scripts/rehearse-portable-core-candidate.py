@@ -10,11 +10,14 @@ import tarfile
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+REHEARSAL_FILES = ("rehearse-portable-core-candidate.py", "install-native-headless.py")
 
 
 def rehearse(directory, revision, target, receipt_pin):
     recipient = runpy.run_path(str(HERE / "verify-portable-core-candidate.py"))
     require = recipient["require"]
+    require(all((HERE / name).is_file() for name in REHEARSAL_FILES),
+            "trusted rehearsal helpers are incomplete")
     verified = recipient["verify"](directory, revision, target, receipt_pin)
     bundle = runpy.run_path(str(HERE / "verify-native-core-scenario-bundle.py"))
     bundle["native_target"](target)

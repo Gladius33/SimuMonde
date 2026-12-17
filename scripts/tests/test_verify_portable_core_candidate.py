@@ -98,7 +98,8 @@ class PortableCoreRecipient(unittest.TestCase):
         manifest = runpy.run_path(str(SCRIPTS / "verify-portable-core-candidate.py"))
         with tempfile.TemporaryDirectory(dir=self.root) as tmp:
             detached = Path(tmp)
-            for name in (*manifest["RECIPIENT_FILES"], "rehearse-portable-core-candidate.py"):
+            helpers = runpy.run_path(str(SCRIPTS / "rehearse-portable-core-candidate.py"))
+            for name in (*manifest["RECIPIENT_FILES"], *helpers["REHEARSAL_FILES"]):
                 shutil.copyfile(SCRIPTS / name, detached / name)
             argv = [
                 sys.executable, "-I", "-B", detached / "rehearse-portable-core-candidate.py",
@@ -118,6 +119,9 @@ class PortableCoreRecipient(unittest.TestCase):
             })
             self.assertEqual(report["sdk_offline"]["clock_receiver"]["ticks"], [2, 2, 3])
             self.assertFalse(report["interchangeability_tested"] or report["publication_authorized"])
+            (detached / "install-native-headless.py").unlink()
+            missing = subprocess.run([*argv, self.pin], cwd=detached, capture_output=True, timeout=15)
+            self.rejected(missing, b"trusted rehearsal helpers are incomplete")
             self.assertEqual(self.snapshot(), before)
 
     def test_wrong_pins_revision_target_and_mixed_sdk_refuse_without_receipt(self):

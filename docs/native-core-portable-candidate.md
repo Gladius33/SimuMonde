@@ -85,3 +85,26 @@ changement d’entrée sous la même clé, puis atteignent trois pas et une
 dette nulle. Le binaire de l’autre archive n’est pas exécuté. Le reçu
 décrit un essai du socle neutre sur la machine locale, pas une
 qualification du produit ni une autorisation de publication.
+
+### Rejouer les deux artefacts sur le même poste
+
+Pour un essai local des **deux** artefacts, ajouter
+`rehearse-portable-core-candidate.py` et `install-native-headless.py`
+aux huit scripts de confiance.
+Cette commande lance le binaire et compile/exécute un exemple SDK. Ne
+l'utiliser qu'avec des archives de confiance, identifiées par le reçu
+épinglé indépendamment. Rust 1.100.1 et Python 3.12 sont requis.
+
+```sh
+python3 -I -B rehearse-portable-core-candidate.py candidat-neutre \
+  --expect-revision "$revision" --expect-target "$target" \
+  --receipt-sha256 "$empreinte_du_recu"
+```
+
+Le contrôle statique précède toute exécution. Le runtime et le SDK sont
+essayés en répertoires temporaires distincts. Les deux doivent obtenir
+2 pas et 25 ms de dette pour leur scénario de 125 ms et retrouver leur
+reçu sans réécriture après réouverture. Le SDK poursuit jusqu'au troisième
+pas. Aucun échange de checkpoints entre les deux n'est testé. Le résultat
+n'atteste que ce poste et cette paire d'archives ; ce n'est ni une
+installation permanente, ni une qualification V1, ni une publication.

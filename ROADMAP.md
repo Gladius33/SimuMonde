@@ -46,6 +46,8 @@ P01 is the first planned domain after M01–M07, as detailed in [P01 medical eng
 
 **J0 : cartographier avant d’étendre le moteur.** L’[inventaire anatomique et plan des couplages](docs/P01_CARTOGRAPHIE_ORGANISME.md) sépare systèmes, organes et tissus des groupes physiologiques et de leurs alliances, et suit les variations saines selon l’âge avant les perturbations pathologiques.
 
+Voir aussi le [cap scientifique, le réemploi et les pistes de collaboration](docs/P01_CAP_SCIENTIFIQUE_ET_REUTILISATION.md).
+
 **Jalon de recherche : prédire d'abord, confronter ensuite.** Commencer par une interaction bornée (respiration et circulation). Avant de connaître le résultat de comparaison, consigner la révision du moteur, les conditions, les observables, la prédiction, les seuils et le protocole. Confronter la prédiction à une mesure indépendante non utilisée pour régler le modèle, sans ajustement après coup. Consigner aussi les échecs et les limites ; tout ajustement ouvre une nouvelle évaluation. Les essais fictifs et les oracles numériques vérifient le logiciel mais ne démontrent pas ce pouvoir prédictif.
 
 À terme, si les preuves le permettent dans un usage défini, utiliser la simulation pour proposer des hypothèses et aider à prioriser des candidats à étudier avant les essais chez l'humain. Le simulateur ne remplace pas une phase d'essai clinique, ne suffit pas à écarter un traitement et ne guide pas les soins. Ce cap de recherche ne change ni les critères ni le compteur de la V1 technique.

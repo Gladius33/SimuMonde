@@ -225,3 +225,16 @@ Ces quatre liens sont topologiques et non des preuves d’échange. Les sous-esp
 | K0059 | Axe hypothalamus C0242 → adénohypophyse C0239 → thyroïde C0244 → signal C0249 ; retours à détailler | G07 | Répertorier les relais manquants avant tout essai ; ne pas assimiler concentration hormonale et dépense énergétique. |
 
 Les organes pouvant sécréter sans appartenir au chapitre TA2 des glandes endocrines gardent leurs propres fiches : îlots C0150 au chapitre digestif, rein C0071/EPO C0189 et cœur C0001/peptide C0115. Un paraganglion situé dans ce chapitre n’est pas assimilé à une nouvelle boucle endocrine ; voir les liens respiratoires existants pour C0068/C0069. Les localisations fines, les trajectoires saines d’âge et les valeurs quantitatives restent ouvertes. Total : **59 liens documentés**.
+
+## 14. Vaisseaux génériques et fluides
+
+[Registre C0250–C0259](P01_REGISTRE_J0_VAISSEAUX_GENERIQUES.tsv) : **10 nouvelles fiches** (2 distinctes, 3 agrégées, 5 reportées), soit **259 fiches** (88 distinctes, 112 agrégées, 59 reportées). [TA2 partie IV](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=4) fournit les renvois et [OpenStax 20.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels) situe structure et fonction. Aucun statut logiciel n’a changé.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0060 | C0252 → réseau du type C0253 → C0254 ; C0259 est une connexion alternative | G01 / G08 | Comparer le débit total aux débits de branches ; un pont ne crée pas de deuxième volume de perfusion. |
+| K0061 | C0250 représente le mélange de C0054, C0055, C0057 et C0058 | G01 / G10 | Ne pas sommer des concentrations avec des volumes ; ne pas ajouter le repère du sang total à ses composants comme stock séparé. |
+| K0062 | C0251 est le fluide de la famille de compartiments C0180, rejoint le sang aux sorties déjà cartographiées | G05 / G08 | Vérifier le transfert à une frontière unique par sortie et éviter le double comptage avec K0035–K0037. |
+| K0063 | C0255–C0257 décrivent des couches possibles ; C0258 et C0165 modulent des trajets distincts | G08 | Ne pas imposer trois tuniques au capillaire, ni la même valvule au vaisseau sanguin et au collecteur lymphatique. |
+
+Total : **63 liens**. Cette tranche est générique : les branches par territoire et la géométrie des connexions restent à recenser, et ne sont pas déduites des classes. Voir [audit du début du chapitre 12](P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv).

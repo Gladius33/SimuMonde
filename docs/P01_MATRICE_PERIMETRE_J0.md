@@ -16,7 +16,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Partiel | Huit frontières indexées et chapitre audité ; les subdivisions, attaches et variantes régionales restent à revoir. |
 | 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Chapitre audité ; hypophyse, thyroïde, parathyroïdes et surrénale repérées. Tissus sécrétoires hors chapitre et axes détaillés restent à rapprocher. |
 | 12 | Appareil cardiovasculaire | A04, A05 | G01, G02, G03, G04, G06, G07, G08, G10, G15, G16 | Partiel | Tranche cœur, tronc circulatoire et vaisseaux rénaux ; à compléter par territoires et niveaux vasculaires. Le sang et son renouvellement demandent des références complémentaires. |
-| 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Ganglion générique, moelle rouge et rate repérés ; inventaire régional et cellulaire reste à détailler. |
+| 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Audit anatomique des 214 entrées terminé ; affectations proposées, drainage régional, histologie fine et couverture d’âge encore ouverts. |
 | 14 | Système nerveux | A10 | G02, G06, G07, G12, G13 | Partiel | Points de commande ventilatoire déjà repérés ; régions centrales et voies autonomes/périphériques à détailler avec TNA. |
 | 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
 | 16 | Téguments | A13, A14 | G07, G09, G14 | Partiel | Tranche peau, premières annexes et repères TA16 ; détail régional, annexes restantes, tissu mammaire et rapprochement TH restent ouverts. |
@@ -108,3 +108,9 @@ Total actualisé : **809 références externes** avec décisions proposées dans
 [Table 4174–4297](P01_AUDIT_TA2_CH12_AORTE.tsv), [TA2 2.07 partie IV, pages PDF 14–18](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=14). **124 entrées vérifiées**, de l’en-tête artères systémiques à la bifurcation, incluse. Les branches suivantes démarrent à 4298 ; elles n’ont pas été comptées. 11 rattachements, 3 agrégations, 1 repère, 109 reports ; aucune décision approuvée. Le rapprochement de l’artère hépatique propre avec la fiche C0140 garde son statut de proposition ; l’artère hépatique commune inclut aussi des départs non hépatiques.
 
 Total actualisé : **933 références externes** avec décisions proposées dans cinq chapitres bornés et cinq tranches cardiovasculaires, **0 approuvée**. Registre interne : **273 fiches et 70 liens**. J0 reste ouvert.
+
+## Audit borné du chapitre 13 : organes lymphoïdes
+
+[Table 5149–5362](P01_AUDIT_TA2_CH13_LYMPHOIDE.tsv), [TA2 2.07 partie IV, pages PDF 48–54](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=48) : **214 identifiants vérifiés**. Le dernier tronc lymphatique du chapitre 12 est 5148 ; le chapitre 13 s’arrête à 5362 avant les notes. Les 15 rattachements, 11 repères et 188 reports sont proposés, **0 approuvé**. Les groupes ganglionnaires géographiques ne changent pas le graphe orienté de drainage en l’absence de preuve indépendante.
+
+Total cumulé : **1 147 identifiants externes** avec décisions proposées dans six chapitres bornés et cinq tranches cardiovasculaires ; **278 fiches internes et 71 liens**. La clôture de la lecture TA2 de ce chapitre n’est ni la clôture histologique et fonctionnelle du chapitre ni celle de J0.

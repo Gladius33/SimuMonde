@@ -92,3 +92,30 @@ Une fiche de groupe renseigne : participants et propriétaire de chaque état ; 
 | K0010 | Fermeture de boucle : ventilation C0045 et perfusion C0023 → gaz sanguins → signal K0008 | G01/G02 | Deux contrôles : sans perturbation et sans rétroaction ; relever réponse et retour sans imposer la trajectoire |
 
 **Revue J0.1 :** les 70 identifiants sont uniques et consécutifs ; toutes les références métier du tableau ci-dessus sont internes à la tranche. Cela ne constitue pas une revue physiologique indépendante ni une qualification. Prochain ajout du registre : identifiants externes un à un, distinction anatomie/état/compartiment et effets de granularité ; élargir ensuite aux regroupements rein–circulation et poumon–rein–sang. Pour J0, aucun nouveau code, même pour la validation ou la consultation ; les contrôles présentés ici portent sur des documents.
+
+
+## 6. Deuxième tranche : rein, eau, sels et pH
+
+[Registre numéroté C0071–C0123](P01_REGISTRE_J0_REIN_VOLUME_PH.tsv) : **53 entrées supplémentaires**, dont 23 candidates à une représentation distincte, 19 à un regroupement, 11 reportées. Avec la première tranche : **123 entrées inventoriées** (48 distinctes, 45 agrégées, 30 reportées). Les 123 restent **non évaluées dans le logiciel**. Le dénominateur anatomique final reste indéterminé.
+
+`TA08:n` renvoie à un identifiant ponctuel de [TA2 2.07, partie III, chapitre 8](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=22). Les 16 lignes portant cette annotation pointent vers 14 identifiants externes : l’identifiant générique du rein est partagé par deux fiches latéralisées propres à SimuMonde. La fiche générique n’ajoute pas un troisième rein ni un stock. Ce sont des renvois, pas une reproduction d’une nomenclature. Les autres entrées se réfèrent à l’[anatomie microscopique rénale (25.4)](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-4-microscopic-anatomy-of-the-kidney), à la [régulation rénale (25.8)](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function) et à l’[équilibre acido-basique (26.4)](https://openstax.org/books/anatomy-and-physiology-2e/pages/26-4-acid-base-balance), ou aux sections correspondantes du même ouvrage. Le groupe G03 renvoie également aux frontières d’apport et de pertes extrarénales qu’il reste à détailler.
+
+### Liens fonctionnels supplémentaires
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0011 | C0026 → C0104 → C0105 → C0089 → C0106 → C0107/C0108 → C0109 → C0028 | G03 / L03 | Définir les bifurcations ; ne pas assimiler débit de perfusion et débit de filtration |
+| K0012 | Filtration de C0089 vers C0090 via C0092 | G03 | Tenir le bilan eau et solutés filtrés ; vérifier séparément que la cellule sanguine C0055 ne suit pas le filtrat dans le scénario de référence |
+| K0013 | Filtrat de C0090 → C0093 → C0094 → C0097 → C0098 → C0120 | G03 / G04 | Séparer flux tubulaire interne et sortie ; pas de double débit en comptant l’anse et ses branches |
+| K0014 | Eau et solutés : échanges entre C0093/C0094/C0097/C0098 et voisinage C0107/C0108 | G03 | Donner un signe par soluté et un bilan segmentaire ; distinguer réabsorption et sécrétion |
+| K0015 | Information tubulaire C0102 → C0101 → modulation locale de C0105 | G03 | Distinguer détection de charge tubulaire, retour vasculaire local et signal hormonal systémique ; comparer avec retour désactivé |
+| K0016 | C0113 → chaîne intermédiaire à détailler → C0114 → C0110 → C0111 → transport distal C0097/C0098 | G03 | Séparer signal hormonal et flux de sodium ; activation intermédiaire non traitée comme conversion directe de la rénine en angiotensine |
+| K0017 | C0112 → perméabilité à l’eau de C0098 → bilan C0120 et C0116 | G03 | Vérifier le sens sur une variation physiologique bornée ; ne pas attribuer automatiquement le même effet à la sortie de sel |
+| K0018 | C0054 ↔ C0116 ↔ C0117 via interfaces de compartiments | G03 / L03 | Déduire les concentrations des quantités et volumes au même instant ; pas d’addition du plasma à un total extracellulaire qui le contient déjà |
+| K0019 | C0119 ↔ système tampon de C0054/C0118 ; rejet ventilatoire via C0049 et C0045 | G04 / L01 | Séparer pression partielle, quantité dissoute et bicarbonate ; traiter le pH comme observable, pas comme stock |
+| K0020 | Conservation du bicarbonate filtré et bilan rénal C0121 + C0122 − C0123 | G04 / L01 | Distinguer conservation et production nette de base ; convention d’unités commune ; ne pas confondre pH urinaire et quantité totale d’acide excrétée |
+| K0021 | Couplage C0067–C0069, C0049, C0118 et C0120 | G02/G04 / L01 | Comparer référence, branche respiratoire seule, rénale seule et assemblée ; ne pas figer la durée relative des réponses à toutes les conditions ni compter deux fois une correction |
+
+**Frontières de représentation :** C0120 est un flux à la frontière rénale, pas le stock vésical C0085. Le transport des calices à l’urètre est cartographié, mais le mécanisme de miction et la segmentation anatomique complète restent ouverts. La signification fonctionnelle des horaires selon le profil d’âge et l’attribution des références terme à terme hors sous-ensemble TA08 restent à démontrer. Pas d’interprétation clinique ni de valeurs de réglage.
+
+**Revue textuelle J0.2 :** 123 identifiants C uniques sur les deux registres et 21 identifiants K uniques ; tous les renvois C des deux tables de liens existent. Ces contrôles suivent les documents ; aucun validateur ni code P01 ajouté.

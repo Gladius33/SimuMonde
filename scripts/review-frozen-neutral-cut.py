@@ -23,7 +23,7 @@ def require(ok):
         raise ValueError("the approved frozen export did not verify")
 
 
-def approved_snapshot(snapshot_path, plan_path, expected):
+def approved_snapshot(snapshot_path, plan_path, expected, capture_pins=None):
     sha, wire = CUT["sha"], CUT["wire"]
     require(READ["digest"](expected))
     manifest, _ = READ["regular_input"](plan_path, "approved export plan", limit=8192)
@@ -38,6 +38,8 @@ def approved_snapshot(snapshot_path, plan_path, expected):
             and READ["digest"](plan["snapshot_sha256"])
             and plan["source"]["sha256"]["materialized"] == plan["snapshot_sha256"]
             and type(plan["bytes"]) is int and 0 < plan["bytes"] <= READ["MAX_JSON"])
+    if capture_pins is not None:
+        READ["require_observed_pins"](capture_pins, plan["source"])
     snapshot, _ = READ["regular_input"](snapshot_path, "reviewed frozen export")
     require(len(snapshot) == plan["bytes"]
             and hmac.compare_digest(sha(snapshot), plan["snapshot_sha256"]))
@@ -49,7 +51,9 @@ def approved_snapshot(snapshot_path, plan_path, expected):
 def run(args, work):
     sha, wire = CUT["sha"], CUT["wire"]
     source_path = args.snapshot
-    snapshot, source_pin = approved_snapshot(source_path, args.export_plan, args.expect_export_plan_sha256)
+    capture_pins = args.expect_capture_pins
+    snapshot, source_pin = approved_snapshot(
+        source_path, args.export_plan, args.expect_export_plan_sha256, capture_pins)
     require((args.publish is None) == (args.expect_review_sha256 is None))
     if args.publish is not None:
         require(not os.path.lexists(args.publish) and READ["digest"](args.expect_review_sha256))
@@ -148,6 +152,8 @@ def main():
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("--export-plan", type=Path, required=True)
     parser.add_argument("--expect-export-plan-sha256", required=True)
+    parser.add_argument("--expect-capture-pins", type=Path,
+                        help="also verify independently retained capture pins before native review")
     parser.add_argument("--known-layout", choices=CUT["PROFILES"], default=CUT["LAYOUT"])
     parser.add_argument("--freeze-effective-capacity", action="store_true")
     for component in ("navigation", "admission"):

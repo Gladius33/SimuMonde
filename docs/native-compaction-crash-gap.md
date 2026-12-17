@@ -138,3 +138,12 @@ empreintes de réception à `receive-neutral-world-cut.py` pour navigation et
 admission. Il n’y a ni autorité de conservation des commandes historiques,
 ni restauration de tout le World, ni nouveau critère qualifié (M01-04 et
 M06-02 restent ouverts).
+
+Pour rapprocher aussi les empreintes conservées séparément après l'arrêt
+du producteur, ajouter ensemble `--export-plan PLAN.json` et
+`--expect-capture-pins CAPTURE_APPROUVEE.json` à la commande
+`--verify-existing`. Le plan doit correspondre à l'empreinte déjà fixée
+dans la revue et les empreintes indépendantes doivent correspondre au
+plan. Seul ce contrôle ajoute `capture_pins_matched: true` au reçu.
+Le fichier source, son journal et les binaires natifs ne sont pas requis.
+Ce rapprochement ne rejoue ni le journal ni le scénario.

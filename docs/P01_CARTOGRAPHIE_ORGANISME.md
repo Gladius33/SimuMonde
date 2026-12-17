@@ -121,3 +121,23 @@ Une fiche de groupe renseigne : participants et propriétaire de chaque état ; 
 **Frontières de représentation :** C0120 est un flux à la frontière rénale, pas le stock vésical C0085. Le transport des calices à l’urètre est cartographié, mais le mécanisme de miction et la segmentation anatomique complète restent ouverts. La signification fonctionnelle des horaires selon le profil d’âge et l’attribution des références terme à terme hors sous-ensemble TA08 restent à démontrer. Pas d’interprétation clinique ni de valeurs de réglage.
 
 **Revue textuelle J0.2 :** 123 identifiants C uniques sur les deux registres et 21 identifiants K uniques ; tous les renvois C des deux tables de liens existent. Ces contrôles suivent les documents ; aucun validateur ni code P01 ajouté.
+
+## 7. Troisième tranche : digestion, voies de distribution et réserves
+
+[Registre numéroté C0124–C0157](P01_REGISTRE_J0_DIGESTION_ENERGIE.tsv) : **34 nouvelles fiches** (16 candidates distinctes, 17 agrégées, 1 reportée). Total des trois tranches : **157 fiches** (64 distinctes, 62 agrégées, 31 reportées), toutes non évaluées dans le logiciel. Il ne s’agit pas d’un dénominateur anatomique ni d’un nouveau lot fonctionnel.
+
+TA05:n désigne un identifiant ponctuel de [TA2 2.07, chapitre 5](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf). Les repères OS20.5, OS23.6, OS23.7 et OS24.5 renvoient à [la circulation](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways), [aux organes annexes](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder), [à l’absorption](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look) et [aux états métaboliques](https://openstax.org/books/anatomy-and-physiology-2e/pages/24-5-metabolic-states-of-the-body). Les repères C0153–C0155 sont des stocks, pas des organes ni des nœuds de transport.
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0022 | Apport gastrique C0124 → lumière C0130, segments C0126–C0128 → résidu vers C0129 | G05 | Dissocier contenu et paroi ; ne pas compter C0125 en plus de ses segments. |
+| K0023 | C0130 → interface C0134 et entérocytes C0133 → C0135 → C0138 → C0141 | G05 | Contrôler le transfert des substrats hydrosolubles par le circuit porte, avant le retour systémique. |
+| K0024 | C0130 → C0133 → C0136 → C0137 → C0157 | G05 / G08 | Suivre le flux des lipides exportés en chylomicrons parallèlement à K0023 ; ne pas imposer cette route à tous les produits lipidiques. |
+| K0025 | C0026 → C0140 et C0138 → C0141 ; C0141 → C0142 → C0028 | G05 / G16 | Comptabiliser séparément les deux apports sanguins et l’unique retour hépatique agrégé. |
+| K0026 | C0143 → C0144 → C0145 puis C0145 → C0146 → C0130 au duodénum ; branche directe possible C0144 → C0146 | G05 | Distinguer production, stockage et émission ; ne pas rendre le passage vésiculaire obligatoire. |
+| K0027 | C0148 → C0149 → C0130 au duodénum | G05 | Séparer flux exocrine dans la lumière et sécrétion endocrine vers le sang. La contribution des cellules canalaires reste à détailler. |
+| K0028 | C0150 → C0151/C0152 via sang C0054 ; modulation des flux tissulaires et hépatiques liés à C0153–C0155 | G05 | Distinguer signaux et stocks ; ne pas imposer un effet identique sur chaque tissu. Comparer les tendances physiologiques après et entre apports. |
+| K0029 | Stock hépatique C0153 et retour C0142 vers la circulation ; stock musculaire C0154 vers l’usage local | G05 / G06 / L02 | Ne pas assimiler le glycogène musculaire à un stock libérant directement du glucose systémique. |
+| K0030 | Eau du contenu colique C0129 → frontière C0156 → compartiment extracellulaire C0116 | G05 / G03 / L03 | Créditer un unique flux au bilan d’eau ; distinguer transit digestif, absorption et sortie. |
+
+**Frontières :** cette tranche est adulte et saine, sans paramètres ni trajectoires fixées. Cavité orale, œsophage, sous-régions coliques, vascularisation détaillée, neurocontrôle entérique, types cellulaires, cycle des sels biliaires, transit plein et références par âge restent ouverts. Le rattachement L02 décrit une dépendance, pas une preuve du couplage exercice–énergie.

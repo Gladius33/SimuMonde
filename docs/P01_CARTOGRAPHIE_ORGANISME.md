@@ -199,3 +199,16 @@ Sources : [TA2 partie V, chapitre 16](https://cdn.dal.ca/content/dam/dalhousie/p
 ## 11. Variations saines d’âge : premières références
 
 La [matrice de preuves par âge](P01_VARIATIONS_SAINES_AGE_J0.md) distingue neuf profils, dont la période prénatale et la transition à la naissance. Sept fiches V décrivent les observables à contrôler sur G01–G05, avec quatre références repérées et trois fiches à sourcer. Rien n’est validé comme profil complet. Ces fiches ne s’ajoutent ni au compteur anatomique C ni à celui des liens K.
+
+## 12. Frontières abdomino-pelviennes
+
+Le [registre C0230–C0237](P01_REGISTRE_J0_COMPARTIMENTS_ABDOMINOPELVIENS.tsv) ajoute huit fiches, dont sept agrégées et une candidate distincte. Total : **237 fiches** (85 distinctes, 102 agrégées, 50 reportées), toutes non évaluées dans le logiciel. Voir l’[audit TA2 du chapitre 10](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv) pour les 152 entrées externes et la différence entre une décision et une fiche de développement.
+
+| ID | Relation orientée et grain | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0052 | C0230 → C0231/C0232 : subdivisions de repérage | G03 / G05 / G14 | Relation de contenance, pas transfert de matière ; les cadres ne deviennent pas des réservoirs superposés. |
+| K0053 | C0234 borde C0233 ; C0130 conserve une lumière propre | G05 | Distinguer enveloppe, cavité et lumière digestive ; pas de mélange par voisinage. |
+| K0054 | C0235 → C0236/C0237 ; C0072/C0073 se rattachent à C0236 | G03 / G16 | Les repères rétropéritonéaux ne rajoutent pas de reins ni de débit au trajet de filtration. |
+| K0055 | C0085 se rattache à la frontière pelvienne C0232/C0237 ; C0120 reste le flux rénal | G03 / G14 | Ne pas assimiler contenu vésical, espace périvésical et effluent à des stocks identiques. |
+
+Ces quatre liens sont topologiques et non des preuves d’échange. Les sous-espaces locaux, attaches et profils pelviens restent à revoir ; aucun flux n’est déduit de leur seule proximité. Le compteur K atteint **55 liens documentés**.

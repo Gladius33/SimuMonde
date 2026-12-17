@@ -302,7 +302,7 @@ id	status	evidence	title
 301	verified	crates/simumonde-agents/tests/reference_road.rs#archived_301_distributed_access_covers_every_junction	les 14 carrefours sur 1000 identifiants chacun restent bornés : 28 ou 49 voies distinctes et coordonnées archivées exactes pour l’identifiant 43
 302	verified	crates/simumonde-agents/tests/reference_road.rs#archived_302_junction_lane_and_closed_geometry_survive_native_reopen	voie ouverte [712,702] et géométrie fermée [700,690] pour l’identifiant 43, reprise Rust et octets de sauvegarde intacts
 303	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked intermediate junction allows a forward detour within 18 metres
-304	partial	crates/simumonde-agents/src/mobility.rs#historical_mobility_transactions_and_metrics	final blocked moves partition by primary refusal, including food activity
+304	partial	crates/simumonde-agents/src/mobility.rs#archived_304_real_refusals_partition_blocked_food_attempts	Trois causes natives exercées séparément : totaux 1 collision, 1 budget, 1 capacité, 3 blocages dont 3 alimentaires ; séquence historique dans un même monde non reproduite
 305	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidestep escapes a real overlapping neighbour while progressing
 306	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidesteps remain disabled on closed networks
 307	unassessed	-	unemployed recruitment is bounded by reserve and preserves money and claims

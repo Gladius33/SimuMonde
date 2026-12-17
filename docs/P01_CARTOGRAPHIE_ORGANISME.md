@@ -141,3 +141,21 @@ TA05:n désigne un identifiant ponctuel de [TA2 2.07, chapitre 5](https://cdn.da
 | K0030 | Eau du contenu colique C0129 → frontière C0156 → compartiment extracellulaire C0116 | G05 / G03 / L03 | Créditer un unique flux au bilan d’eau ; distinguer transit digestif, absorption et sortie. |
 
 **Frontières :** cette tranche est adulte et saine, sans paramètres ni trajectoires fixées. Cavité orale, œsophage, sous-régions coliques, vascularisation détaillée, neurocontrôle entérique, types cellulaires, cycle des sels biliaires, transit plein et références par âge restent ouverts. Le rattachement L02 décrit une dépendance, pas une preuve du couplage exercice–énergie.
+
+## 8. Quatrième tranche : capillaires, interstitium et drainage lymphatique
+
+[Registre numéroté C0158–C0181](P01_REGISTRE_J0_DRAINAGE_LYMPHATIQUE.tsv) : **24 nouvelles fiches** (5 candidates distinctes, 12 agrégées, 7 reportées). Sur quatre tranches : **181 fiches** (69 distinctes, 74 agrégées, 38 reportées). Aucun statut logiciel n’a changé.
+
+Références : [TA2 partie IV, chap. 12–13 et notes 746–747](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=47), [OpenStax 21.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems) et [20.3](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-3-capillary-exchange). REF_MICRO est l’[expérience d’Adamson et coll. sur des microvaisseaux non fenestrés de rat](https://pubmed.ncbi.nlm.nih.gov/15073281/), utilisée comme garde-fou conceptuel uniquement, non comme source de paramètres humains. C0137 et C0157 désignent déjà le canal thoracique et sa jonction de retour gauche ; réutiliser ces fiches, plutôt que leur donner de nouveaux IDs.
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0031 | Plasma C0054 ↔ C0158 par l’interface C0159, détail différé C0160 | G08 / L03 | Séparer flux net de liquide et solutés ; ne pas postuler de réabsorption veineuse permanente et universelle. |
+| K0032 | C0158 → C0162 → C0161 → C0163/C0164 | G08 | Suivre variation de stock et transfert ; compter une seule fois la capture par le lymphatique. |
+| K0033 | Collecteurs C0163/C0164 → C0171 → C0166 → C0172 | G08 / G09 | Identifier afférence et efférence ; pas d’activation immunitaire ni de pertes implicites dans un nœud agrégé. |
+| K0034 | C0181 et C0165 modulent l’acheminement du contenu C0180 | G08 | Distinguer propulsion de la paroi et compression extérieure ; les conditions de comparaison devront être spécifiées par territoire. |
+| K0035 | C0136 → C0173 → C0137 ; C0174/C0175 → C0137 ; C0176 si présente ; sortie C0157 | G05 / G08 | Raccord détaillé de K0024, pas un second flux digestif. Comparer graphe avec et sans citerne sans changer le bilan total par convention. |
+| K0036 | C0178 → C0177 → C0179, ou débouchés directs depuis C0178 selon la configuration | G08 | Ne pas forcer un conduit droit unique ; vérifier l’asymétrie droite/gauche et conserver des frontières de sortie distinctes. |
+| K0037 | Retours C0157/C0179 → volume circulant ; C0120 est une sortie indépendante | G03 / G08 / L03 | Les transferts plasma–interstitium–lymphe s’annulent dans leur bilan commun ; ne pas confondre redistribution et perte externe rénale. |
+
+**Frontières :** C0158 est une partie du compartiment extracellulaire C0116, pas un ajout au même total. Aucun répertoire ganglionnaire territorial complet, atlas des microvaisseaux, règle de perméabilité commune aux organes ou paramètre par âge n’est validé ici. Les mécanismes des organes lymphoïdes, la circulation cellulaire et la réparation non infectieuse restent distincts du transport de liquide.

@@ -144,3 +144,50 @@ fn malformed_disk_state_is_rejected_before_changing_the_receiver() {
         (before.time, before.tick)
     );
 }
+
+fn scheduled_evacuation() -> MobilityWorld {
+    let mut world = MobilityWorld::new(1, 1, RoadNetwork::default(), &[]).unwrap();
+    let mut state = world.navigation_checkpoint();
+    state.observer = [850.0, 690.0];
+    state.agents[0].position = [850.0, 690.0];
+    state.agents[0].goal = state.agents[0].position;
+    state.agents[0].route_count = 0;
+    state.agents[0].route_cursor = 0;
+    world.restore_navigation_checkpoint(&state).unwrap();
+    world.set_goal(0, [1600.0, 690.0]).unwrap();
+    assert_eq!(world.set_road_closed(1, 2, true).unwrap().replanned, 1);
+    world
+}
+
+#[test]
+fn scheduled_evacuation_resumes_with_native_owned_clock() {
+    let scratch = Scratch::new();
+    let path = scratch.0.join("evacuation.sm");
+    let mut live = scheduled_evacuation();
+    let before = live.navigation_checkpoint().agents[0].position;
+    live.step(0.25, 1.0).unwrap();
+    let first = live.navigation_checkpoint();
+    assert!(first.agents[0].position[0] < before[0]);
+    assert_eq!(first.agents[0].last_update, first.time);
+    assert_eq!(first.tick, 1);
+    live.save_navigation_file(&path).unwrap();
+    let saved = fs::read(&path).unwrap();
+    let mut restored = MobilityWorld::new(1, 1, RoadNetwork::default(), &[]).unwrap();
+    restored.recover_navigation_file(&path).unwrap();
+    assert_eq!(restored.navigation_checkpoint().agents, first.agents);
+    assert_eq!(
+        restored.infrastructure_checkpoint(),
+        live.infrastructure_checkpoint()
+    );
+    for elapsed in [0.125, 0.25, 0.5] {
+        assert_eq!(
+            restored.step(elapsed, 1.0).unwrap(),
+            live.step(elapsed, 1.0).unwrap()
+        );
+        let next = restored.navigation_checkpoint();
+        assert_eq!(next.agents, live.navigation_checkpoint().agents);
+        assert_eq!(next.agents[0].last_update, next.time);
+        assert_eq!((next.time, next.tick), (live.time(), live.tick()));
+    }
+    assert_eq!(fs::read(path).unwrap(), saved);
+}

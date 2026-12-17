@@ -102,3 +102,9 @@ Total : **764 références externes** avec décisions proposées dans cinq chapi
 [Table 4129–4173](P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv), [TA2 2.07 partie IV, pages PDF 12–14](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=12) : **45 entrées vérifiées**, avant les artères systémiques à 4174. 5 rattachements, 3 repères, 37 reports et 0 décision approuvée. Le lit microvasculaire C0262 est un agrégat fonctionnel du projet, pas une 46e entrée du segment TA2.
 
 Total actualisé : **809 références externes** avec décisions proposées dans cinq chapitres bornés et quatre tranches cardiovasculaires, **0 approuvée**. Registre interne : 264 fiches et 67 liens. Suite du chapitre 12 : borner les grands segments systémiques ; ne pas décrire le chapitre comme exhaustif à partir des quatre tranches.
+
+## Audit partiel du chapitre 12 : aorte et principaux départs
+
+[Table 4174–4297](P01_AUDIT_TA2_CH12_AORTE.tsv), [TA2 2.07 partie IV, pages PDF 14–18](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=14). **124 entrées vérifiées**, de l’en-tête artères systémiques à la bifurcation, incluse. Les branches suivantes démarrent à 4298 ; elles n’ont pas été comptées. 11 rattachements, 3 agrégations, 1 repère, 109 reports ; aucune décision approuvée. Le rapprochement de l’artère hépatique propre avec la fiche C0140 garde son statut de proposition ; l’artère hépatique commune inclut aussi des départs non hépatiques.
+
+Total actualisé : **933 références externes** avec décisions proposées dans cinq chapitres bornés et cinq tranches cardiovasculaires, **0 approuvée**. Registre interne : **273 fiches et 70 liens**. J0 reste ouvert.

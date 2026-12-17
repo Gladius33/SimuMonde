@@ -31,13 +31,13 @@ C0029	A04	-	compartment	Réseau vasculaire systémique agrégé	OS20	G01	initial
 C0030	A04	-	vessel	Artère coronaire droite	TA12	G01	deferred	NON_EVALUE
 C0031	A04	-	vessel	Artère coronaire gauche	TA12	G01	deferred	NON_EVALUE
 C0032	A04	-	vessel	Sinus coronaire	TA12	G01	deferred	NON_EVALUE
-C0033	A06	-	structure	Cavités nasales	TA06	G01	aggregate	NON_EVALUE
-C0034	A06	-	structure	Larynx	TA06	G01	aggregate	NON_EVALUE
-C0035	A06	-	structure	Trachée	TA06	G01	aggregate	NON_EVALUE
-C0036	A06	-	organ	Poumon droit	TA06	G01	aggregate	NON_EVALUE
-C0037	A06	-	organ	Poumon gauche	TA06	G01	aggregate	NON_EVALUE
-C0038	A06	C0036	structure	Bronche principale droite	TA06	G01	aggregate	NON_EVALUE
-C0039	A06	C0037	structure	Bronche principale gauche	TA06	G01	aggregate	NON_EVALUE
+C0033	A06	-	structure	Cavités nasales	TA06:3165	G01	aggregate	NON_EVALUE
+C0034	A06	-	structure	Larynx	TA06:3184	G01	aggregate	NON_EVALUE
+C0035	A06	-	structure	Trachée	TA06:3213	G01	aggregate	NON_EVALUE
+C0036	A06	-	organ	Poumon droit	TA06:3283	G01	aggregate	NON_EVALUE
+C0037	A06	-	organ	Poumon gauche	TA06:3299	G01	aggregate	NON_EVALUE
+C0038	A06	C0036	structure	Bronche principale droite	TA06:3237	G01	aggregate	NON_EVALUE
+C0039	A06	C0037	structure	Bronche principale gauche	TA06:3252	G01	aggregate	NON_EVALUE
 C0040	A06	C0036	structure	Lobes pulmonaires droits	TA06	G01	deferred	NON_EVALUE
 C0041	A06	C0037	structure	Lobes pulmonaires gauches	TA06	G01	deferred	NON_EVALUE
 C0042	A06	-	structure	Bronchioles terminales	OS22.1	G01	aggregate	NON_EVALUE

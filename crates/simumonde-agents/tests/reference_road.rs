@@ -299,3 +299,69 @@ fn archived_301_distributed_access_covers_every_junction() {
         assert_eq!(road.junction(node, 43).unwrap(), agent_43);
     }
 }
+
+#[test]
+fn archived_302_junction_lane_and_closed_geometry_survive_native_reopen() {
+    use simumonde_agents::ROUTE_CAP;
+    use simumonde_agents::mobility::MobilityWorld;
+    use simumonde_agents::movement::{MovementInput, MovementPlan};
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    let make = || MobilityWorld::new(100, 93, RoadNetwork::default(), &[]).unwrap();
+    let mut world = make();
+    let target = |world: &MobilityWorld| {
+        let mut road = RoadNetwork::default();
+        road.restore_closures(&world.road_closure_checkpoint())
+            .unwrap();
+        let mut nodes = [0; ROUTE_CAP];
+        nodes[0] = 1;
+        MovementPlan::new(
+            MovementInput {
+                position: [680.0, 690.0],
+                goal: [760.0, 690.0],
+                route_count: 1,
+                route_cursor: 0,
+                nodes,
+                elapsed: 60.0,
+                physical: false,
+                population: 100,
+                agent_id: 43,
+                previous_final_leg: false,
+            },
+            &road,
+        )
+        .unwrap()
+        .desired()
+    };
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir =
+        std::env::temp_dir().join(format!("simumonde-road-302-{}-{stamp}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    for (name, expected) in [("open", [712.0, 702.0]), ("closed", [700.0, 690.0])] {
+        if name == "closed" {
+            assert!(world.set_road_closed(1, 2, true).unwrap().changed);
+        }
+        let path = dir.join(name);
+        let actual = target(&world);
+        for (coordinate, reference) in actual.into_iter().zip(expected) {
+            assert!((coordinate - reference).abs() < 1e-9);
+        }
+        world.save_navigation_file(&path).unwrap();
+        let bytes = fs::read(&path).unwrap();
+        let mut resumed = make();
+        resumed.recover_navigation_file(&path).unwrap();
+        assert_eq!(
+            resumed.road_closure_checkpoint(),
+            world.road_closure_checkpoint()
+        );
+        assert_eq!(target(&resumed), actual);
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    }
+    fs::remove_dir_all(dir).unwrap();
+}

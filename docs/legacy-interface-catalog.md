@@ -937,3 +937,12 @@ original direct calls never initialize the spatial grid (only `World.step`
 does), so the physical step cap does not apply. This evidence
 covers the direct per-agent navigation transition, not the world scheduler,
 its business state, or migration of a historical save.
+
+A separate Rust-only scheduled evacuation starts from the same geometry,
+then saves mid-route and reopens into a fresh native navigation world. The
+scheduled owner updates the agent timestamp; subsequent steps match the
+uninterrupted Rust run. An agent timestamp later than the checkpoint's clock
+is rejected without changing the route, closure or clock. This is native
+recovery evidence, not equivalence to the two legacy direct calls: the
+scheduled path applies the physical movement cap and the historical World
+contract still has wider state.

@@ -299,8 +299,8 @@ id	status	evidence	title
 298	partial	crates/simumonde-agents/tests/reference_movement.rs#arrival_and_conservative_idle_time	arrival metric counts crossing into final activity radius, not repeated presence
 299	verified	crates/simumonde-agents/src/mobility.rs#archived_299_classifies_arrivals_and_does_not_restore_metrics	activité 3 et arrivées cumulées identiques ; secondes à destination exactes, métriques remises à zéro à la réouverture et exclues des octets sauvegardés
 300	verified	crates/simumonde-agents/src/mobility.rs#archived_300_wait_accounting_is_separate_from_destination_time	position bloquée exacte et 6 secondes-agent d’attente, sans temps à destination ni nouveau diagnostic au tick non dû
-301	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	distributed junction access is bounded, stable and spreads traffic
-302	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	junction distribution retains exact geometry on closed network and survives save
+301	verified	crates/simumonde-agents/tests/reference_road.rs#archived_301_distributed_access_covers_every_junction	les 14 carrefours sur 1000 identifiants chacun restent bornés : 28 ou 49 voies distinctes et coordonnées archivées exactes pour l’identifiant 43
+302	verified	crates/simumonde-agents/tests/reference_road.rs#archived_302_junction_lane_and_closed_geometry_survive_native_reopen	voie ouverte [712,702] et géométrie fermée [700,690] pour l’identifiant 43, reprise Rust et octets de sauvegarde intacts
 303	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked intermediate junction allows a forward detour within 18 metres
 304	partial	crates/simumonde-agents/src/mobility.rs#historical_mobility_transactions_and_metrics	final blocked moves partition by primary refusal, including food activity
 305	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidestep escapes a real overlapping neighbour while progressing

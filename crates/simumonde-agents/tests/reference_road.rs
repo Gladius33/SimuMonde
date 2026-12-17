@@ -257,3 +257,111 @@ fn archived_239_blocked_destination_routes_again_after_native_reopen() {
     drop(copy);
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn archived_301_distributed_access_covers_every_junction() {
+    use simumonde_agents::road::ROAD_NODES;
+    use std::collections::BTreeSet;
+
+    // Derived from the pinned spatial suite and its agent-43 probe.
+    let probe = [
+        ([12.0, 702.0], 28),
+        ([712.0, 702.0], 49),
+        ([1112.0, 702.0], 49),
+        ([1612.0, 702.0], 49),
+        ([2400.0, 702.0], 28),
+        ([12.0, 1042.0], 28),
+        ([712.0, 1042.0], 49),
+        ([1112.0, 1042.0], 49),
+        ([1612.0, 1042.0], 49),
+        ([2400.0, 1042.0], 28),
+        ([712.0, 12.0], 28),
+        ([712.0, 1600.0], 28),
+        ([1612.0, 12.0], 28),
+        ([1612.0, 1600.0], 28),
+    ];
+    assert_eq!(probe.len(), ROAD_NODES.len());
+    let road = RoadNetwork::default();
+    for (node, (agent_43, distinct)) in probe.into_iter().enumerate() {
+        let node = u8::try_from(node).unwrap();
+        let points: Vec<_> = (1..=1000)
+            .map(|id| road.junction(node, id).unwrap())
+            .collect();
+        let lanes: BTreeSet<_> = points
+            .iter()
+            .map(|&[x, y]| {
+                assert!((0.0..=2400.0).contains(&x) && (0.0..=1600.0).contains(&y));
+                [x.to_bits(), y.to_bits()]
+            })
+            .collect();
+        assert_eq!(lanes.len(), distinct, "junction {node}");
+        assert_eq!(points[42], agent_43, "junction {node}");
+        assert_eq!(road.junction(node, 43).unwrap(), agent_43);
+    }
+}
+
+#[test]
+fn archived_302_junction_lane_and_closed_geometry_survive_native_reopen() {
+    use simumonde_agents::ROUTE_CAP;
+    use simumonde_agents::mobility::MobilityWorld;
+    use simumonde_agents::movement::{MovementInput, MovementPlan};
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    let make = || MobilityWorld::new(100, 93, RoadNetwork::default(), &[]).unwrap();
+    let mut world = make();
+    let target = |world: &MobilityWorld| {
+        let mut road = RoadNetwork::default();
+        road.restore_closures(&world.road_closure_checkpoint())
+            .unwrap();
+        let mut nodes = [0; ROUTE_CAP];
+        nodes[0] = 1;
+        MovementPlan::new(
+            MovementInput {
+                position: [680.0, 690.0],
+                goal: [760.0, 690.0],
+                route_count: 1,
+                route_cursor: 0,
+                nodes,
+                elapsed: 60.0,
+                physical: false,
+                population: 100,
+                agent_id: 43,
+                previous_final_leg: false,
+            },
+            &road,
+        )
+        .unwrap()
+        .desired()
+    };
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir =
+        std::env::temp_dir().join(format!("simumonde-road-302-{}-{stamp}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    for (name, expected) in [("open", [712.0, 702.0]), ("closed", [700.0, 690.0])] {
+        if name == "closed" {
+            assert!(world.set_road_closed(1, 2, true).unwrap().changed);
+        }
+        let path = dir.join(name);
+        let actual = target(&world);
+        for (coordinate, reference) in actual.into_iter().zip(expected) {
+            assert!((coordinate - reference).abs() < 1e-9);
+        }
+        world.save_navigation_file(&path).unwrap();
+        let bytes = fs::read(&path).unwrap();
+        let mut resumed = make();
+        resumed.recover_navigation_file(&path).unwrap();
+        assert_eq!(
+            resumed.road_closure_checkpoint(),
+            world.road_closure_checkpoint()
+        );
+        assert_eq!(target(&resumed), actual);
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    }
+    fs::remove_dir_all(dir).unwrap();
+}

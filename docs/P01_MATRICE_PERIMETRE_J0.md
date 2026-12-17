@@ -82,3 +82,11 @@ Total actualisé : **526 entrées externes contrôlées dans cinq chapitres**, 5
 [Table 3891–3931](P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv), [TA2 2.07 partie IV, pages PDF 4–5](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=4). **41 entrées vérifiées**, avant la section du cœur qui démarre à 3932. 41 décisions proposées (11 rattachements, 3 regroupements, 8 repères, 19 reports), 0 approuvée. Le chapitre cardiovasculaire entier n’est pas audité ; ces 41 entrées ont leur propre dénominateur de tranche.
 
 Total actualisé : **567 références externes** avec décisions proposées dans cinq chapitres bornés et une tranche du chapitre 12 ; 0 décision approuvée. Registre interne : **259 fiches et 63 liens**. Le cœur peut fournir la prochaine tranche : borner son début et sa fin avant tout décompte.
+
+## Audit partiel du chapitre 12 : cœur
+
+[Table 3932–4072](P01_AUDIT_TA2_CH12_COEUR.tsv), [TA2 2.07 partie IV, pages PDF 5–10](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=5). **141 entrées vérifiées sans trou**, de l’organe aux dernières subdivisions du ventricule gauche ; les vaisseaux pulmonaires commencent à 4073. Les branches coronaires seront traitées avec leur section vasculaire, pas ajoutées à ce dénominateur.
+
+**141 décisions proposées** : 18 rattachements, 4 regroupements, 3 repères, 116 reports. Parmi les 18 rattachements, celui de 3961 au réseau distal C0019 reste un rapprochement de grain sans renvoi direct ajouté. Les autres sources des fiches correspondantes ont été précisées. C0014 garde deux renvois pour l’épicarde, pas deux fiches. Le foramen ovale n’impose aucune communication au modèle adulte, et les ouvertures et les valves ne sont pas confondues.
+
+Total actualisé : **708 références externes avec décisions proposées**, 0 approuvée. La section cardiovasculaire comprend maintenant deux tranches vérifiées (41 génériques + 141 cœur), pas le chapitre entier. Le registre interne reste à 259 fiches et 63 liens.

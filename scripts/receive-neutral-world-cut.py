@@ -63,12 +63,21 @@ def verify_member(review, body, component, native_bin, native_sha):
                     and [row["id"] for row in catalogue["places"]] == sorted((*places, "park")))
 
 
+def verify_retained_source(args, reader, review):
+    """Optional independent lineage commitment before touching any native runner."""
+    pins = getattr(args, "expect_capture_pins", None)
+    if pins is not None:
+        reader["require_observed_pins"](pins, review["navigation"]["source"])
+    return pins is not None
+
+
 def receive(args):
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     for value in (args.bundle_sha256,args.expect_review_sha256,args.native_sha256):
         require(reader["digest"](value))
     raw,_ = reader["regular_input"](args.bundle,"received neutral cut",limit=TOOLS["MAX_BUNDLE"])
     review,bodies = decode(raw,args.bundle_sha256,args.expect_review_sha256)
+    source_verified = verify_retained_source(args, reader, review)
     body = bodies[args.component]
     verify_path = getattr(args, "verify_existing", None)
     if verify_path is not None:
@@ -85,6 +94,8 @@ def receive(args):
             "component_sha256":sha(body),"typed_readback_verified":True,
             "published":args.publish is not None,"shared_live_state":False,
             "world_state_migrated":False}
+    if source_verified:
+        receipt["capture_pins_matched"] = True
     if verify_path is not None:
         receipt["existing_component_verified"] = True
     return receipt
@@ -100,6 +111,7 @@ def verify_both(args):
     raw, _ = reader["regular_input"](args.bundle, "received neutral cut",
                                     limit=TOOLS["MAX_BUNDLE"])
     review, bodies = decode(raw, args.bundle_sha256, args.expect_review_sha256)
+    source_verified = verify_retained_source(args, reader, review)
     members = {
         "navigation": (args.navigation_bin, args.navigation_sha256),
         "admission": (args.admission_bin, args.admission_sha256),
@@ -141,6 +153,8 @@ def verify_both(args):
         "shared_live_state": False,
         "world_state_migrated": False,
     }
+    if source_verified:
+        receipt["capture_pins_matched"] = True
     if existing:
         receipt["existing_members_verified"] = True
     return receipt
@@ -151,6 +165,8 @@ def main():
     parser.add_argument("bundle",type=Path)
     parser.add_argument("--bundle-sha256",required=True)
     parser.add_argument("--expect-review-sha256",required=True)
+    parser.add_argument("--expect-capture-pins", type=Path,
+                        help="also match independently retained base/journal/compaction pins before native readback")
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--component", choices=TOOLS["MEMBERS"])
     selection.add_argument("--verify-both", action="store_true",

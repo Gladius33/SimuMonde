@@ -301,10 +301,10 @@ id	status	evidence	title
 300	verified	crates/simumonde-agents/src/mobility.rs#archived_300_wait_accounting_is_separate_from_destination_time	position bloquée exacte et 6 secondes-agent d’attente, sans temps à destination ni nouveau diagnostic au tick non dû
 301	verified	crates/simumonde-agents/tests/reference_road.rs#archived_301_distributed_access_covers_every_junction	les 14 carrefours sur 1000 identifiants chacun restent bornés : 28 ou 49 voies distinctes et coordonnées archivées exactes pour l’identifiant 43
 302	verified	crates/simumonde-agents/tests/reference_road.rs#archived_302_junction_lane_and_closed_geometry_survive_native_reopen	voie ouverte [712,702] et géométrie fermée [700,690] pour l’identifiant 43, reprise Rust et octets de sauvegarde intacts
-303	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked intermediate junction allows a forward detour within 18 metres
+303	partial	crates/simumonde-agents/src/mobility.rs#short_junction_leg_can_detour_but_same_final_leg_cannot	Déviation vers un carrefour à 10 m devant une vraie admission fermée ; le scénario historique force le balayage, non reproduit ici
 304	partial	crates/simumonde-agents/src/mobility.rs#archived_304_real_refusals_partition_blocked_food_attempts	Trois causes natives exercées séparément : totaux 1 collision, 1 budget, 1 capacité, 3 blocages dont 3 alimentaires ; séquence historique dans un même monde non reproduite
 305	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidestep escapes a real overlapping neighbour while progressing
-306	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidesteps remain disabled on closed networks
+306	partial	crates/simumonde-agents/src/mobility.rs#closing_network_suppresses_detour_at_the_same_blocked_junction	Réseau fermé : aucune déviation sur le blocage d’admission natif ; ne compte pas les appels du balayage simulé historique
 307	unassessed	-	unemployed recruitment is bounded by reserve and preserves money and claims
 308	unassessed	-	recruitment respects closures, empty stocks and protected work
 309	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	partial wages accrue claims, survive reassignment and restore, then settle without minting

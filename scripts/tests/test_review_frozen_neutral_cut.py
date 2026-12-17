@@ -37,6 +37,16 @@ class FrozenNeutralManifest(unittest.TestCase):
             plan.write_bytes(wire(record))
             approved = frozen.sha(plan.read_bytes())
             self.assertEqual(tool["approved_snapshot"](snapshot, plan, approved), (raw, frozen.sha(raw)))
+            pins = Path(directory) / "independent.pins"
+            pins.write_bytes(wire(evidence))
+            self.assertEqual(tool["approved_snapshot"](snapshot, plan, approved, pins),
+                             (raw, frozen.sha(raw)))
+            substitute = evidence | {"sha256": evidence["sha256"] | {"journal": "3" * 64}}
+            forged = record | {"source": substitute}
+            plan.write_bytes(wire(forged))
+            with self.assertRaises(ValueError):
+                tool["approved_snapshot"](snapshot, plan, frozen.sha(plan.read_bytes()), pins)
+            plan.write_bytes(wire(record))
             snapshot.write_bytes(raw + b" ")
             with self.assertRaises(ValueError):
                 tool["approved_snapshot"](snapshot, plan, approved)

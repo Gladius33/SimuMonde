@@ -87,6 +87,80 @@ class FrozenCheckpointExport(unittest.TestCase):
             process.kill()
         return process.communicate(timeout=10)
 
+    def test_compaction_export_review_requires_exact_lineage_and_never_publishes(self):
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")}
+        work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        ref = ARCHIVED["extract_reference"](Path(ARCHIVE).resolve(), work)
+        source_helper = runpy.run_path(str(SCRIPTS / "legacy-source-reader.py"))
+        fixture = call(NODE, "--input-type=module", "-e", '''
+            import assert from 'node:assert/strict';
+            import {copyFile,writeFile} from 'node:fs/promises';
+            import {World} from './src/core.mjs';
+            import {openPersistence} from './outils/persistence.mjs';
+            import {lockSave} from './outils/save-lock.mjs';
+            for(const phase of ['intent-synced','checkpoint-synced']){
+                const name=phase+'.json', lease=await lockSave(name);
+                try {
+                    const disk=await openPersistence(name,{compactAfter:1,onPhase:observed=>{
+                        if(observed===phase) throw Error('intentional interruption');
+                    }});
+                    const world=new World(4,93);
+                    assert.equal((await disk.save(world.serialize())).mode,'checkpoint');
+                    await copyFile(name,phase+'.predecessor.json');
+                    world.setPlayer(714,905);
+                    const wanted=world.serialize();
+                    await assert.rejects(disk.save(wanted),/intentional interruption/);
+                    await writeFile(phase+'.expected.json',JSON.stringify(wanted));
+                } finally {await lease.close();}
+            }
+        ''', cwd=ref, env=env)
+        self.assertEqual((fixture.returncode, fixture.stderr), (0, b""))
+        for phase, mode in (("intent-synced", "verified_predecessor_materialization"),
+                            ("checkpoint-synced", "verified_published_successor")):
+            with self.subTest(phase=phase):
+                base = ref / (phase + ".json")
+                journal, intent = (Path(str(base) + suffix) for suffix in (".journal", ".compact"))
+                predecessor = ref / (phase + ".predecessor.json") if phase == "checkpoint-synced" else None
+                expected = (ref / (phase + ".expected.json")).read_bytes()
+                evidence = {}
+                observed, records = source_helper["historical_source"](
+                    base, journal, intent, predecessor, evidence=evidence)
+                self.assertEqual((observed, records, evidence["evidence"]), (expected, 1, mode))
+                pins = work / (phase + ".pins.json")
+                pins.write_text(json.dumps(evidence), encoding="utf-8")
+                cmd = (sys.executable, "-B", SCRIPTS / "export-frozen-legacy-checkpoint.py",
+                       base, "--journal", journal, "--capture-pins", pins)
+                flags = ("--compaction-intent", intent)
+                if predecessor is not None:
+                    flags += ("--predecessor", predecessor)
+                paths = [base, journal, intent, Path(str(base) + ".lock")]
+                if predecessor is not None:
+                    paths.append(predecessor)
+                original = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in paths}
+
+                checked = call(*cmd, *flags)
+                self.assertEqual((checked.returncode, checked.stderr), (0, b""))
+                plan = json.loads(checked.stdout)
+                self.assertEqual(plan["source"], evidence)
+                self.assertEqual(plan["snapshot_sha256"], sha(expected))
+                self.assertFalse(plan["published"])
+                self.assertFalse(plan["world_state_migrated"])
+
+                destination = work / "not-exported.json"
+                invalid = [(), (*flags, "--destination", destination,
+                                "--expect-plan-sha256", sha(checked.stdout))]
+                if predecessor is not None:
+                    invalid.append(("--compaction-intent", intent))
+                for extra in invalid:
+                    refused = call(*cmd, *extra)
+                    self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertFalse(destination.exists())
+                pins.write_text(json.dumps(evidence | {"sha256": evidence["sha256"] |
+                                                        {"materialized": "0" * 64}}), encoding="utf-8")
+                refused = call(*cmd, *flags)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertEqual({p: (p.read_bytes(), p.stat().st_mtime_ns) for p in paths}, original)
+
     def test_exact_frozen_export_after_sigkill_and_active_writer_refusal(self):
         self.env = {k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")}
         work = Path(self.enterContext(tempfile.TemporaryDirectory()))

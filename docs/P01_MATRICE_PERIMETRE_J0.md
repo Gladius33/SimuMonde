@@ -56,3 +56,11 @@ Le chapitre 6 occupe les [pages PDF 14–19](https://cdn.dal.ca/content/dam/dalh
 **182/182 décisions proposées** : 7 rattachements directs, 7 regroupements, 8 repères, 160 reports motivés. Aucun choix de modélisation approuvé. Les sept correspondances directes ont été actualisées dans le registre cardio-respiratoire. Un report avec renvoi nomme un parent ou une frontière, pas une équivalence. Les variantes segmentaires combinées 3261 et 3311 ne doivent pas s’ajouter au découpage dont elles peuvent remplacer des éléments. Les subdivisions microscopiques non individualisées dans ce chapitre, notamment celles des fiches de l’échange alvéolaire, gardent leurs références propres.
 
 **Bilan de l’audit externe :** 224 identifiants sur les deux chapitres bornés, 224 décisions proposées, 0 approuvée. Ce sont deux chapitres audités, mais toujours partiels au sens de J0. Aucun nouveau C ou K ; le dénominateur global de l’organisme reste ouvert.
+
+## Audit de l’appareil urinaire, chapitre 8
+
+[Table des décisions du chapitre 8](P01_AUDIT_TA2_CH08_URINAIRE.tsv). Référence : [TA2 2.07, partie III, pages PDF 22–25](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=22) ; séquence **3357–3466 sans trou**, chap. 9 à partir de 3467. **110/110 décisions proposées** : 14 rattachements directs, 6 regroupements, 3 repères, 87 reports motivés. Aucun choix n’est approuvé. Les 14 concordances directes existaient déjà dans le registre rénal ; le rein générique couvre trois fiches internes pour un seul terme externe (repère, droite, gauche), sans troisième volume.
+
+Un libellé similaire dans deux trajets urétraux ne les rend pas interchangeables : les identifiants de référence restent séparés. Les sous-régions agrégées chez l’adulte ne valent pas une validation des deux profils anatomiques ni de la commande de la miction. Les unités microscopiques rénales qui ne relèvent pas de ce chapitre conservent leurs références distinctes ; elles ne sont pas incluses dans le dénominateur 110.
+
+**Bilan cumulé des audits :** 334 entrées TA2 de trois chapitres bornés, 334 décisions proposées, 0 approuvée. Le registre interne reste à 229 fiches et 51 liens ; les trois chapitres audités restent partiels.

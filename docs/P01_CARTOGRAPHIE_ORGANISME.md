@@ -238,3 +238,14 @@ Les organes pouvant sécréter sans appartenir au chapitre TA2 des glandes endoc
 | K0063 | C0255–C0257 décrivent des couches possibles ; C0258 et C0165 modulent des trajets distincts | G08 | Ne pas imposer trois tuniques au capillaire, ni la même valvule au vaisseau sanguin et au collecteur lymphatique. |
 
 Total : **63 liens**. Cette tranche est générique : les branches par territoire et la géométrie des connexions restent à recenser, et ne sont pas déduites des classes. Voir [audit du début du chapitre 12](P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv).
+
+## 15. Vaisseaux pulmonaires et transition à la naissance
+
+[Registre C0260–C0261](P01_REGISTRE_J0_TRANSITION_ARTERIELLE.tsv) : deux fiches reportées, une pour le canal artériel et l’autre pour son repère ligamentaire. Total interne : **261 fiches** (88 distinctes, 112 agrégées, 61 reportées). Les vaisseaux principaux sont raccordés aux fiches C0020–C0025 existantes, sans créer de double entrée. Voir l’[audit des vaisseaux pulmonaires](P01_AUDIT_TA2_CH12_VAISSEAUX_PULMONAIRES.tsv) et la [preuve documentaire V0001](P01_VARIATIONS_SAINES_AGE_J0.md), limitée aux nouveau-nés à terme et à l’observable étudiée.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0064 | C0020 → C0021/C0022 → C0023 → C0024/C0025 → C0004 | G01 | Raffinement de K0006, pas un deuxième débit. Séparer divisions artérielles, échange capillaire et veines de retour ; ne pas imposer une topologie de branche universelle. |
+| K0065 | C0260 relie les territoires artériel pulmonaire et aortique dans les états prénatal et de transition ; C0261 est un repère postnatal distinct | G01 / G15 / L06 | Définir les frontières selon AGE-00/AGE-01, sans fixer par défaut un sens ou un débit constant. Le ligament ne devient jamais une voie de flux dans le modèle de référence. |
+
+Total : **65 liens documentés**. Ni la transition complète ni son calendrier par profil ne sont validés ; cette tranche n’ajoute pas de simulation.

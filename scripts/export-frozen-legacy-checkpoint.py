@@ -31,8 +31,12 @@ def require(ok):
 
 def export(args):
     source = args.base
-    require(not re.search(r"(?:\.journal|\.compact|\.lock|\.new-[0-9]+)$", source.name)
-            and not READER["sidecar_exists"](source.with_name(source.name + ".compact")))
+    require(not re.search(r"(?:\.journal|\.compact|\.lock|\.new-[0-9]+)$", source.name))
+    require(args.predecessor is None or args.compaction_intent is not None)
+    if args.compaction_intent is not None:
+        # A reviewed compaction lineage is evidence, not permission to repair,
+        # publish or hand its flattened state to the current native receiver.
+        require(args.destination is None and args.expect_plan_sha256 is None)
     require((args.destination is None) == (args.expect_plan_sha256 is None))
     if args.destination is not None:
         # Keep the exported historical copy outside the original save family.
@@ -42,7 +46,7 @@ def export(args):
     with READER["frozen_legacy_marker"](marker, require_lease=True) as verify_lock:
         evidence = {}
         raw, records = READER["capture_legacy_pair"](
-            source, args.journal, None, None, verify_lock, evidence=evidence)
+            source, args.journal, args.compaction_intent, args.predecessor, verify_lock, evidence=evidence)
         READER["require_observed_pins"](args.capture_pins, evidence)
         doc = READER["parse_save"](raw)
         require(type(doc.get("v")) is int and doc["v"] == 3 and type(records) is int)
@@ -92,6 +96,10 @@ def main():
     parser.add_argument("base", type=Path)
     parser.add_argument("--journal", type=Path, required=True)
     parser.add_argument("--capture-pins", type=Path, required=True)
+    parser.add_argument("--compaction-intent", type=Path,
+                        help="read-only review of the exact pending sibling intent")
+    parser.add_argument("--predecessor", type=Path,
+                        help="retained predecessor for an already-published successor (review only)")
     parser.add_argument("--destination", type=Path)
     parser.add_argument("--expect-plan-sha256")
     try:

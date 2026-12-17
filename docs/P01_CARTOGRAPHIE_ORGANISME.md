@@ -65,3 +65,30 @@ Une fiche de groupe renseigne : participants et propriétaire de chaque état ; 
 5. **J4 : perturbations pathologiques bornées après la référence saine pertinente.** Une perturbation agit sur un mécanisme identifié et documenté, pas sur une trajectoire préécrite ; paramètres, mécanismes absents et refus explicites. Les travaux de recherche prédictive suivent le jalon de la feuille de route : prédiction consignée avant une observation indépendante, sans recalage a posteriori.
 
 **Pilotage :** à chaque bilan donner les numérateurs et dénominateurs séparés du registre anatomique, des groupes, des alliances et des profils qualifiés, avec la révision exacte. Ne pas additionner ces compteurs entre eux ni les confondre avec les critères de la V1. Pour J0, publier le dénominateur seulement après verrouillage de l’édition et du périmètre des référentiels.
+
+
+## 5. Première tranche du registre : circulation et respiration
+
+[Registre numéroté C0001–C0070](P01_REGISTRE_J0_CARDIORESPIRATOIRE.tsv), version J0.1 : **70 entrées annotées**, dont 25 candidates à une représentation initiale distincte, 26 candidates à une représentation agrégée, 19 reportées pour cette tranche. Les 70 sont **non évaluées** pour leur implémentation et leur fonctionnement : les choix de représentation ne sont pas des preuves, et 70 n’est pas le dénominateur anatomique final.
+
+- `id` est indépendant de la ligne, de la version et du classement. Ne jamais le renuméroter ou le réutiliser ; subdivision, renommage ou retrait documentés avec un renvoi.
+- `repere_dans` donne un repère de lecture local et ne prétend pas formaliser une inclusion anatomique stricte. Un tiret signifie « pas de parent représenté dans cette tranche », pas « aucun parent dans l’organisme ».
+- `grain` et les libellés français sont des annotations originales du projet. `TA06` et `TA12` renvoient à [TA2, chapitres 6 et 12](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Front-Matter.pdf#page=4), identifiés au niveau chapitre ; les numéros FIPAT terme à terme ne sont pas encore associés. `OS18`, `OS20` et `OS22.x` renvoient aux chapitres 18, 20 et sections du [chapitre respiratoire d’Anatomy and Physiology 2e](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-introduction). Ni la nomenclature ni ses tableaux ne sont redistribués.
+- `initial` = candidat à un état ou une interface distincte ; `aggregate` = candidat à un état partagé ou simplifié ; `deferred` = présent sur la carte mais hors première représentation. L’état logiciel est indépendant du choix. Plus tard, une preuve pourra pointer vers une révision, un test, un scénario et un résultat : aucun mécanisme de consultation n’est implémenté ici.
+
+### Liens fonctionnels de la tranche
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0001 | Retour systémique C0027/C0028 → C0002 → C0006 → C0003 | G01 | Flux net dans le sens des valves ; définir les limites du volume agrégé, sans deux propriétaires |
+| K0002 | C0003 → C0007 → C0020 → C0021/C0022 → C0023 | G01 | Le flux sanguin pulmonaire est distinct du débit d’air |
+| K0003 | C0033/C0034/C0035 → voies distales C0042–C0044 → C0045 | G01 | Séparer air alvéolaire et espace mort C0065 ; sens alternatif du débit ventilatoire |
+| K0004 | O₂ C0045 → C0049 → C0023 ; CO₂ en sens inverse selon gradients | G01 | Consigner unités et signe ; comparer à un bilan de référence, sans imposer l’issue |
+| K0005 | Transport d’O₂ dans C0054 et C0055/C0056 | G01 | Ne pas confondre quantité dissoute, quantité liée et saturation |
+| K0006 | C0023 → C0024/C0025 → C0004 → C0008 → C0005 | G01 | Conserver le débit sur un cycle en régime stationnaire et comptabiliser le stockage transitoire |
+| K0007 | C0005 → C0009 → C0026 → C0029 ; échange C0029 ↔ C0066 | G01 | Séparer les apports circulants et l’utilisation tissulaire, comptabiliser le retour |
+| K0008 | Signaux C0067/C0068/C0069 → commande C0062/C0063 | G02 | Définir modalités et délais distincts ; comparer à une commande non ajustée |
+| K0009 | C0062/C0063 → C0064 → C0059 ; actuation mécanique vers C0046–C0048 et volume C0045 | G02 | Contrôler signe, unité et continuité de la pression et du volume ; le bras intercostal C0060 n’emprunte pas C0064 |
+| K0010 | Fermeture de boucle : ventilation C0045 et perfusion C0023 → gaz sanguins → signal K0008 | G01/G02 | Deux contrôles : sans perturbation et sans rétroaction ; relever réponse et retour sans imposer la trajectoire |
+
+**Revue J0.1 :** les 70 identifiants sont uniques et consécutifs ; toutes les références métier du tableau ci-dessus sont internes à la tranche. Cela ne constitue pas une revue physiologique indépendante ni une qualification. Prochain ajout du registre : identifiants externes un à un, distinction anatomie/état/compartiment et effets de granularité ; élargir ensuite aux regroupements rein–circulation et poumon–rein–sang. Pour J0, aucun nouveau code, même pour la validation ou la consultation ; les contrôles présentés ici portent sur des documents.

@@ -1,0 +1,33 @@
+# J0 — Variations physiologiques saines selon l’âge
+
+Première matrice documentaire sur G01–G05. Elle ne contient ni paramètres d’implémentation, ni normes cliniques, ni profils fonctionnels qualifiés. L’identifiant V désigne la question à vérifier ; il ne remplace ni une fiche C ni un lien K. Voir [cartographie et registres](P01_CARTOGRAPHIE_ORGANISME.md).
+
+## Index des profils
+
+| ID | Profil | Frontière à expliciter dans chaque preuve |
+|---|---|---|
+| AGE-00 | Prénatal | Âge gestationnel, circuit placentaire et séparation des compartiments maternel et fœtal. |
+| AGE-01 | Transition à la naissance | Temps écoulé depuis la naissance et âge gestationnel à la naissance ; l’état ne se résume pas à un âge civil. |
+| AGE-02 | Nouveau-né après transition | Jours ou semaines postnatales ; terme et contexte du protocole à conserver. |
+| AGE-03 | Nourrisson | Âge postnatal et, si la référence le fait, âge corrigé ; note sur alimentation ou sommeil selon la mesure. |
+| AGE-04 | Enfant | Âge, taille et maturité si documentées ; ne pas convertir un profil adulte. |
+| AGE-05 | Adolescent | Distinguer âge et stade de maturation si les données le permettent ; ne pas déduire le second du premier. |
+| AGE-06 | Adulte | Documenter la plage exacte et le protocole ; repère initial, non référence universelle. |
+| AGE-07 | Adulte âgé | Distinguer la variation observée au sein d’une population saine de la présence de pathologies. |
+| AGE-08 | Adulte très âgé | Vérifier les effectifs et la représentativité sur la plage effectivement mesurée ; éviter toute extrapolation implicite. |
+
+Cet index est éditorial. Les tranches n’imposent pas de seuil universel au moteur : chaque source fournit ses bornes et son propre contexte. AGE-01 et AGE-02 peuvent se chevaucher en âge civil mais décrivent des états distincts ; ce ne sont pas deux populations disjointes à compter ensemble.
+
+## Premières fiches de preuve
+
+| ID | Groupe | Variations à distinguer | Donnée repérée et limite |
+|---|---|---|---|
+| V0001 | G01 / G15 / L06 | Circulation placentaire, changement à la naissance, évolution des shunts | [Nagasawa et coll., mesures échocardiographiques chez des nouveau-nés à terme](https://pubmed.ncbi.nlm.nih.gov/27239325/) : repère sur la fermeture du canal artériel, pas un modèle de toute la transition ni des prématurés. |
+| V0002 | G01 / G02 | Fréquences cardiaque et respiratoire au repos selon la maturation | [Fleming et coll., synthèse avec courbes d’âge de la naissance à 18 ans](https://pubmed.ncbi.nlm.nih.gov/21411136/) : distributions de référence pour deux observables, pas mesures simultanées d’une boucle ni preuve de causalité. |
+| V0003 | G01 / G02 | Volumes et débits spirométriques selon âge et taille | [Quanjer et coll., étude GLI 2012, 3–95 ans](https://pubmed.ncbi.nlm.nih.gov/22743675/) : référence de spirométrie à effort imposé, pas débit ventilatoire au repos, échange d’oxygène ou courbe de réponse à une perturbation. Aucun usage des coefficients décidé. |
+| V0004 | G03 | Variation normale de la filtration rénale à l’âge adulte et avancé | [Données individuelles de trois cohortes, clairance à l’iohexol, 50–97 ans](https://pubmed.ncbi.nlm.nih.gov/32499396/) : repère transversal sur une filtration normalisée, pas trajectoire longitudinale individuelle, preuve de maturation pédiatrique, ni mesure de bilan d’eau ou de sel. |
+| V0005 | G03 | Maturation de la filtration et de la capacité de concentration après la naissance | À sourcer : âge gestationnel, âge postnatal, méthode et unités. V0004 ne comble pas ce manque. |
+| V0006 | G04 | Bilan acide/base au développement et avec le vieillissement sain | À sourcer séparément pour tampon, ventilation et contribution rénale. Une valeur de repos ne permet pas de déduire le délai de compensation. |
+| V0007 | G05 | Absorption, réserves et adaptation normale aux apports selon l’âge | À sourcer : données par substrat, contexte d’apport et groupe d’âge ; ne pas appliquer un modèle adulte à l’alimentation néonatale ou au vieillissement. |
+
+**Règle de contrôle :** une source est d’abord « repérée pour une observable » ; elle ne devient exploitable qu’après contrôle du protocole, de la population, des variables, des unités, des droits et de l’incertitude. Une calibration exige un jeu défini ; une vérification indépendante exige d’autres données ou conditions non utilisées pour le réglage. Toute case non documentée reste inconnue, pas constante. Pour V0001–V0007 : 4 sources repérées, 3 fiches à sourcer, **0 profil complet validé**. Les autres groupes restent à inventorier ; ces chiffres ne changent pas les comptes anatomiques C/K ni les critères V1.

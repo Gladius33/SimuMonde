@@ -191,3 +191,17 @@ fn scheduled_evacuation_resumes_with_native_owned_clock() {
     }
     assert_eq!(fs::read(path).unwrap(), saved);
 }
+
+#[test]
+fn scheduled_evacuation_refuses_a_checkpoint_from_the_agents_future() {
+    let mut live = scheduled_evacuation();
+    live.step(0.25, 1.0).unwrap();
+    let before = live.navigation_checkpoint();
+    let mut invalid = before.clone();
+    invalid.agents[0].last_update = invalid.time + 0.125;
+    assert!(live.restore_navigation_checkpoint(&invalid).is_err());
+    let after = live.navigation_checkpoint();
+    assert_eq!(after.agents, before.agents);
+    assert_eq!((after.time, after.tick), (before.time, before.tick));
+    assert_eq!(live.road_closure_checkpoint().closed_edges, [(1, 2)]);
+}

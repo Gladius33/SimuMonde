@@ -946,3 +946,11 @@ is rejected without changing the route, closure or clock. This is native
 recovery evidence, not equivalence to the two legacy direct calls: the
 scheduled path applies the physical movement cap and the historical World
 contract still has wider state.
+
+Case 299 covers arrival diagnostics only. The pinned archive trace and the
+native navigation run agree on the two positions, one cumulative arrival
+in activity class 3, and destination durations of 6 and 12 agent-seconds.
+A fresh native navigation checkpoint restores the positions but not the
+diagnostic counters. Resetting the live counters does not change the
+checkpoint bytes. This does not claim that the full historical World or
+its activity state can be restored by a navigation checkpoint.

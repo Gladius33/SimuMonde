@@ -297,7 +297,7 @@ id	status	evidence	title
 296	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	detour decisions survive save restoration without extra state
 297	partial	crates/simumonde-agents/src/mobility.rs#historical_mobility_transactions_and_metrics	blocked agents defer alternate searches on staggered LOD phases
 298	partial	crates/simumonde-agents/tests/reference_movement.rs#arrival_and_conservative_idle_time	arrival metric counts crossing into final activity radius, not repeated presence
-299	unassessed	-	arrival counters classify activity and remain outside saves
+299	verified	crates/simumonde-agents/src/mobility.rs#archived_299_classifies_arrivals_and_does_not_restore_metrics	activité 3 et arrivées cumulées identiques ; secondes à destination exactes, métriques remises à zéro à la réouverture et exclues des octets sauvegardés
 300	partial	crates/simumonde-agents/src/mobility.rs#historical_mobility_transactions_and_metrics	waiting time counts blocked agents without counting destination presence
 301	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	distributed junction access is bounded, stable and spreads traffic
 302	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	junction distribution retains exact geometry on closed network and survives save

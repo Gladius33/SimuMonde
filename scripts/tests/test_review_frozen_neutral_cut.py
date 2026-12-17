@@ -130,7 +130,7 @@ class FrozenNeutralCut(unittest.TestCase):
             """, exact, cwd=ref, env=env))
         shutil.rmtree(ref)
         exact.unlink()
-        pins.unlink()
+        retained_pins = pins
         nav, adm = map(Path, BINS)
         recipient_scripts = SCRIPTS
         invoke = self.python
@@ -202,7 +202,7 @@ class FrozenNeutralCut(unittest.TestCase):
             self.link_frozen_rng(invoke, work, recipient_scripts, scenario, plan, plan_sha,
                                  snapshot, bundle, published, reviewed, expected_draws, nav, adm)
         snapshot.unlink()
-        plan.unlink()
+        self.assertFalse(ref.exists() or exact.exists() or snapshot.exists())
         saved = bundle.read_bytes(), bundle.stat().st_mtime_ns
         verify = (recipient_scripts / "review-frozen-neutral-cut.py", "--verify-existing", bundle,
                   "--bundle-sha256", published["bundle_sha256"], "--approved-review", reviewed,
@@ -211,6 +211,24 @@ class FrozenNeutralCut(unittest.TestCase):
         self.assertTrue(exact["existing_bundle_verified"])
         self.assertFalse(exact["native_executed"] or exact["journal_replayed"] or exact["published"])
         self.assertEqual(exact["approved_export_plan_sha256"], plan_sha)
+        self.assertNotIn("capture_pins_matched", exact)
+        retained = (*verify, "--export-plan", plan, "--expect-capture-pins", retained_pins)
+        strict = json.loads(invoke(*retained))
+        self.assertEqual(strict, exact | {"capture_pins_matched": True})
+        wrong_pins = work / "wrong-capture-pins.json"
+        wrong_record = json.loads(retained_pins.read_bytes())
+        wrong_record["sha256"]["journal"] = "0" * 64
+        wrong_pins.write_text(json.dumps(wrong_record), encoding="ascii")
+        wrong_plan = work / "wrong-export-plan.json"
+        wrong_plan.write_bytes(plan.read_bytes() + b" ")
+        for bad in (retained[:-1] + (wrong_pins,),
+                    retained[:-3] + (wrong_plan,) + retained[-2:],
+                    retained[:-2], (*verify, *retained[-2:])):
+            refused = frozen.call(sys.executable, "-B", *bad)
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+        self.assertEqual((bundle.read_bytes(), bundle.stat().st_mtime_ns), saved)
+        plan.unlink()
+        retained_pins.unlink()
         for invalid in (verify[:-1] + ("0" * 64,), verify[:4] + ("0" * 64,) + verify[5:]):
             result = frozen.call(sys.executable, "-B", *invalid)
             self.assertEqual((result.returncode, result.stdout), (2, b""))

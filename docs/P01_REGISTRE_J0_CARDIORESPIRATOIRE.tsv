@@ -12,8 +12,8 @@ C0010	A04	C0001	structure	Septum interventriculaire	TA12	G01	deferred	NON_EVALUE
 C0011	A04	C0001	structure	Septum interatrial	TA12	G01	deferred	NON_EVALUE
 C0012	A04	C0001	tissue	Myocarde	TA12	G01	aggregate	NON_EVALUE
 C0013	A04	C0001	tissue	Endocarde	TA12	G01	deferred	NON_EVALUE
-C0014	A04	C0001	tissue	Épicarde	TA12	G01	deferred	NON_EVALUE
-C0015	A04	-	structure	Péricarde	TA12	G01	deferred	NON_EVALUE
+C0014	A04	C0001	tissue	Épicarde	TA07:3351	G01	deferred	NON_EVALUE
+C0015	A04	-	structure	Péricarde	TA07:3341	G01	deferred	NON_EVALUE
 C0016	A04	C0001	structure	Nœud sinoatrial	TA12	G01	deferred	NON_EVALUE
 C0017	A04	C0001	structure	Nœud atrioventriculaire	TA12	G01	deferred	NON_EVALUE
 C0018	A04	C0001	structure	Faisceau atrioventriculaire et branches	TA12	G01	deferred	NON_EVALUE
@@ -44,9 +44,9 @@ C0042	A06	-	structure	Bronchioles terminales	OS22.1	G01	aggregate	NON_EVALUE
 C0043	A06	-	structure	Bronchioles respiratoires	OS22.1	G01	aggregate	NON_EVALUE
 C0044	A06	-	structure	Canaux alvéolaires	OS22.1	G01	aggregate	NON_EVALUE
 C0045	A06	-	structure	Alvéoles pulmonaires	OS22.1	G01	initial	NON_EVALUE
-C0046	A06	-	tissue	Plèvre pariétale	TA06	G02	initial	NON_EVALUE
-C0047	A06	-	tissue	Plèvre viscérale	TA06	G02	initial	NON_EVALUE
-C0048	A06	-	compartment	Espace pleural	OS22.3	G02	initial	NON_EVALUE
+C0046	A06	-	tissue	Plèvre pariétale	TA07:3326	G02	initial	NON_EVALUE
+C0047	A06	-	tissue	Plèvre viscérale	TA07:3325	G02	initial	NON_EVALUE
+C0048	A06	-	compartment	Espace pleural	TA07:3316;OS22.3	G02	initial	NON_EVALUE
 C0049	A06	-	interface	Interface alvéolo-capillaire	OS22.4	G01	initial	NON_EVALUE
 C0050	A06	-	tissue	Épithélium alvéolaire	OS22.1	G01	aggregate	NON_EVALUE
 C0051	A06	C0050	cell	Pneumocytes de type I	OS22.1	G01	deferred	NON_EVALUE

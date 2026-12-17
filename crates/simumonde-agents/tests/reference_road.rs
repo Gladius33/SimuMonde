@@ -257,3 +257,45 @@ fn archived_239_blocked_destination_routes_again_after_native_reopen() {
     drop(copy);
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn archived_301_distributed_access_covers_every_junction() {
+    use simumonde_agents::road::ROAD_NODES;
+    use std::collections::BTreeSet;
+
+    // Derived from the pinned spatial suite and its agent-43 probe.
+    let probe = [
+        ([12.0, 702.0], 28),
+        ([712.0, 702.0], 49),
+        ([1112.0, 702.0], 49),
+        ([1612.0, 702.0], 49),
+        ([2400.0, 702.0], 28),
+        ([12.0, 1042.0], 28),
+        ([712.0, 1042.0], 49),
+        ([1112.0, 1042.0], 49),
+        ([1612.0, 1042.0], 49),
+        ([2400.0, 1042.0], 28),
+        ([712.0, 12.0], 28),
+        ([712.0, 1600.0], 28),
+        ([1612.0, 12.0], 28),
+        ([1612.0, 1600.0], 28),
+    ];
+    assert_eq!(probe.len(), ROAD_NODES.len());
+    let road = RoadNetwork::default();
+    for (node, (agent_43, distinct)) in probe.into_iter().enumerate() {
+        let node = u8::try_from(node).unwrap();
+        let points: Vec<_> = (1..=1000)
+            .map(|id| road.junction(node, id).unwrap())
+            .collect();
+        let lanes: BTreeSet<_> = points
+            .iter()
+            .map(|&[x, y]| {
+                assert!((0.0..=2400.0).contains(&x) && (0.0..=1600.0).contains(&y));
+                [x.to_bits(), y.to_bits()]
+            })
+            .collect();
+        assert_eq!(lanes.len(), distinct, "junction {node}");
+        assert_eq!(points[42], agent_43, "junction {node}");
+        assert_eq!(road.junction(node, 43).unwrap(), agent_43);
+    }
+}

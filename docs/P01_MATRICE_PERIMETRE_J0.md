@@ -13,7 +13,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 7 | Structures de la cavité thoracique | A06, A16 | G01, G02 | Partiel | Plèvres et espace pleural déjà référés dans la carte ; compléter médiastin et limites compartimentaires ; contrôler les références du péricarde selon leur grain. |
 | 8 | Appareil urinaire | A08 | G03, G04, G11, G16 | Partiel | Tranche rein et écoulement urinaire ; branches, voies et régions restantes à inventorier. L’identifiant d’un rein générique ne devient pas trois stocks. |
 | 9 | Appareils génitaux | A14 | G14, G15 | Sommaire | Déplier gonades, conduits, structures pelviennes et variantes ; relier séparément le tissu mammaire. |
-| 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Sommaire | Cartographier parois, espace péritonéal et espaces voisins ; ne pas dupliquer les organes rattachés. |
+| 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Partiel | Huit frontières indexées et chapitre audité ; les subdivisions, attaches et variantes régionales restent à revoir. |
 | 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Signaux du rein et de la surrénale indexés ; distinguer inventaire des glandes, tissus sécrétoires distribués et signaux. |
 | 12 | Appareil cardiovasculaire | A04, A05 | G01, G02, G03, G04, G06, G07, G08, G10, G15, G16 | Partiel | Tranche cœur, tronc circulatoire et vaisseaux rénaux ; à compléter par territoires et niveaux vasculaires. Le sang et son renouvellement demandent des références complémentaires. |
 | 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Ganglion générique, moelle rouge et rate repérés ; inventaire régional et cellulaire reste à détailler. |
@@ -21,7 +21,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
 | 16 | Téguments | A13, A14 | G07, G09, G14 | Partiel | Tranche peau, premières annexes et repères TA16 ; détail régional, annexes restantes, tissu mammaire et rapprochement TH restent ouverts. |
 
-**Lecture :** 11 chapitres reliés à une première tranche détaillée, 5 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
+**Lecture :** 12 chapitres reliés à une première tranche détaillée, 4 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
 
 ## Axes complémentaires non substituables
 
@@ -64,3 +64,9 @@ Le chapitre 6 occupe les [pages PDF 14–19](https://cdn.dal.ca/content/dam/dalh
 Un libellé similaire dans deux trajets urétraux ne les rend pas interchangeables : les identifiants de référence restent séparés. Les sous-régions agrégées chez l’adulte ne valent pas une validation des deux profils anatomiques ni de la commande de la miction. Les unités microscopiques rénales qui ne relèvent pas de ce chapitre conservent leurs références distinctes ; elles ne sont pas incluses dans le dénominateur 110.
 
 **Bilan cumulé des audits :** 334 entrées TA2 de trois chapitres bornés, 334 décisions proposées, 0 approuvée. Le registre interne reste à 229 fiches et 51 liens ; les trois chapitres audités restent partiels.
+
+## Audit de la cavité abdomino-pelvienne, chapitre 10
+
+[Table des décisions du chapitre 10](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv) : **152 entrées, 3699–3850**, [TA2 2.07 partie III, pages PDF 33–38](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=33). Les notes débutent après cette plage. Toutes les lignes de référence ont été repérées ; 8 rattachements, 11 repères et 133 reports sont proposés, aucun choix approuvé. Les 8 rattachements sont des frontières du plan, non des effets physiologiques établis.
+
+Total actualisé : **486 entrées externes** contrôlées dans quatre chapitres, **486 décisions proposées**, 0 approuvée. Le registre interne compte 237 fiches et 55 liens. Le périmètre global anatomique et histologique n’est pas encore borné.

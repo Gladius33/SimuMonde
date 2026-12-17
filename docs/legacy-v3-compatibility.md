@@ -1188,3 +1188,27 @@ The check compares the original base and journal commitments before native
 review, even when two export plans describe the same snapshot bytes. The
 detached reviewer does not replay the deleted journal; the resulting native
 bundle still describes a verified bare snapshot, not a replayed journal.
+
+### Review an interrupted export without publishing anything
+
+On Linux, an operator can use an independently retained pin document to
+review an interrupted historical compaction under its original lock:
+
+```sh
+python3 scripts/export-frozen-legacy-checkpoint.py base.json \
+  --journal base.json.journal --capture-pins trusted-pins.json \
+  --compaction-intent base.json.compact
+```
+
+If the successor checkpoint was already published, also supply
+`--predecessor retained-before-compaction.json`. The complete original
+journal is mandatory in both states. The latter path independently
+reconstructs the successor and requires byte equality with the published
+checkpoint. A cleared/truncated journal, missing predecessor, stale pin or
+active writer is not repaired or bypassed.
+
+The report confirms a historical materialization digest only and indicates
+`published: false`. These modes refuse a destination, even with a reviewed
+plan digest. The native neutral reviewer still accepts only its finalized-pair
+export contract. Do not copy the report into that workflow or strip companions
+to get around this boundary. The original source family is not modified.

@@ -1,43 +1,43 @@
-ta2_2_07_ch07_id	decision_proposee	fiches_c_existantes	motif_original	statut_relecture
-3315	repere	-	Cadre thoracique : relation contenant–contenu, pas de nouveau stock	A_REVOIR
-3316	rattache	C0048	Équivalent anatomique du compartiment pleural	A_REVOIR
-3317	repere	C0048	Regroupement des prolongements de la cavité pleurale	A_REVOIR
-3318	differe	C0048	Prolongement inférieur, géométrie régionale	A_REVOIR
-3319	differe	C0048	Prolongement près du médiastin à la paroi costale	A_REVOIR
-3320	differe	C0048	Prolongement au contact du diaphragme et du médiastin	A_REVOIR
-3321	differe	C0048	Prolongement postérieur près du médiastin	A_REVOIR
-3322	repere	C0046;C0047	Ensemble des feuillets, sans troisième feuillet	A_REVOIR
-3323	agrege	C0046;C0047	Couche séreuse groupée avec les feuillets au grain initial	A_REVOIR
-3324	differe	C0046;C0047	Couche sous-séreuse sans géométrie propre à ce stade	A_REVOIR
-3325	rattache	C0047	Feuillet lié à la surface pulmonaire	A_REVOIR
-3326	rattache	C0046	Feuillet lié à la paroi	A_REVOIR
-3327	differe	C0046	Limite pleurale au-dessus de l’ouverture thoracique	A_REVOIR
-3328	agrege	C0046	Portion pariétale costale	A_REVOIR
-3329	agrege	C0046	Portion pariétale au voisinage vertébral	A_REVOIR
-3330	agrege	C0046	Portion pariétale médiastinale	A_REVOIR
-3331	agrege	C0046	Portion pariétale diaphragmatique	A_REVOIR
-3332	differe	C0047	Repli inférieur à décrire avec l’attache médiastinale	A_REVOIR
-3333	repere	-	Cadre médiastinal, sans stock ajouté aux organes	A_REVOIR
-3334	repere	-	Catégorie régionale haute, pas de volume autonome	A_REVOIR
-3335	repere	-	Catégorie régionale basse, pas de volume autonome	A_REVOIR
-3336	differe	-	Sous-région antérieure à délimiter	A_REVOIR
-3337	repere	-	Famille des attaches sternum–péricarde	A_REVOIR
-3338	differe	-	Attache haute, mécanique non documentée dans J0	A_REVOIR
-3339	differe	-	Attache basse, mécanique non documentée dans J0	A_REVOIR
-3340	differe	-	Sous-région moyenne, ne remplace pas le péricarde	A_REVOIR
-3341	rattache	C0015	Péricarde générique ; état de réalisation de la fiche inchangé	A_REVOIR
-3342	differe	C0015	Ensemble séreux, ne pas fusionner avec la partie fibreuse	A_REVOIR
-3343	differe	C0015	Couche séreuse : grain à rapprocher du référentiel histologique	A_REVOIR
-3344	differe	C0015	Couche sous-séreuse : grain à rapprocher du référentiel histologique	A_REVOIR
-3345	differe	C0015	Sac : distinguer contenant et cavité	A_REVOIR
-3346	differe	C0015	Composant fibreux, pas la cavité	A_REVOIR
-3347	differe	C0015	Feuillet pariétal de la partie séreuse	A_REVOIR
-3348	differe	C0015	Espace péricardique, pas l’espace pleural	A_REVOIR
-3349	differe	C0015	Prolongement transversal de la cavité, pas un sinus sanguin	A_REVOIR
-3350	differe	C0015	Prolongement oblique de la cavité, pas un sinus sanguin	A_REVOIR
-3351	rattache	C0014	Le référentiel signale l’épicarde comme synonyme	A_REVOIR
-3352	differe	C0015	Repli distinct d’un vaisseau perméable à modéliser	A_REVOIR
-3353	differe	-	Sous-région postérieure à délimiter	A_REVOIR
-3354	differe	-	Membrane à rattacher après vérification régionale	A_REVOIR
-3355	differe	-	Structure musculaire à recouper avec le chapitre des muscles	A_REVOIR
-3356	differe	-	Structure musculaire à recouper avec le chapitre des muscles	A_REVOIR
+ta2_2_07_ch07_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3315	repere	-	Cadre thoracique : relation contenant–contenu, pas de nouveau stock	A_REVOIR	VERIFIE_SOURCE
+3316	rattache	C0048	Équivalent anatomique du compartiment pleural	A_REVOIR	VERIFIE_SOURCE
+3317	repere	C0048	Regroupement des prolongements de la cavité pleurale	A_REVOIR	VERIFIE_SOURCE
+3318	differe	C0048	Prolongement inférieur, géométrie régionale	A_REVOIR	VERIFIE_SOURCE
+3319	differe	C0048	Prolongement près du médiastin à la paroi costale	A_REVOIR	VERIFIE_SOURCE
+3320	differe	C0048	Prolongement au contact du diaphragme et du médiastin	A_REVOIR	VERIFIE_SOURCE
+3321	differe	C0048	Prolongement postérieur ; le titre de la note 485 nomme une autre entrée, ne pas s’y fier pour le rattachement	A_REVOIR	VERIFIE_SOURCE
+3322	repere	C0046;C0047	Ensemble des feuillets, sans troisième feuillet	A_REVOIR	VERIFIE_SOURCE
+3323	agrege	C0046;C0047	Couche séreuse groupée avec les feuillets au grain initial	A_REVOIR	VERIFIE_SOURCE
+3324	differe	C0046;C0047	Couche sous-séreuse sans géométrie propre à ce stade	A_REVOIR	VERIFIE_SOURCE
+3325	rattache	C0047	Feuillet lié à la surface pulmonaire ; variante de libellé dans la note 486, même entrée	A_REVOIR	VERIFIE_SOURCE
+3326	rattache	C0046	Feuillet lié à la paroi	A_REVOIR	VERIFIE_SOURCE
+3327	differe	C0046	Limite pleurale au-dessus de l’ouverture thoracique	A_REVOIR	VERIFIE_SOURCE
+3328	agrege	C0046	Portion pariétale costale	A_REVOIR	VERIFIE_SOURCE
+3329	agrege	C0046	Portion pariétale au voisinage vertébral	A_REVOIR	VERIFIE_SOURCE
+3330	agrege	C0046	Portion pariétale médiastinale	A_REVOIR	VERIFIE_SOURCE
+3331	agrege	C0046	Portion pariétale diaphragmatique	A_REVOIR	VERIFIE_SOURCE
+3332	differe	C0047	Repli inférieur à décrire avec l’attache médiastinale	A_REVOIR	VERIFIE_SOURCE
+3333	repere	-	Espace entre les régions pleurales, non simple cloison ; note 487	A_REVOIR	VERIFIE_SOURCE
+3334	repere	-	Catégorie régionale haute, pas de volume autonome	A_REVOIR	VERIFIE_SOURCE
+3335	repere	-	Catégorie régionale basse selon le découpage TA2 ; les schémas de subdivision divergent, note 488	A_REVOIR	VERIFIE_SOURCE
+3336	differe	-	Sous-région antérieure à délimiter	A_REVOIR	VERIFIE_SOURCE
+3337	repere	-	Famille des attaches sternum–péricarde	A_REVOIR	VERIFIE_SOURCE
+3338	differe	-	Attache haute, mécanique non documentée dans J0	A_REVOIR	VERIFIE_SOURCE
+3339	differe	-	Attache basse, mécanique non documentée dans J0	A_REVOIR	VERIFIE_SOURCE
+3340	differe	-	Sous-région moyenne, ne remplace pas le péricarde	A_REVOIR	VERIFIE_SOURCE
+3341	rattache	C0015	Péricarde générique ; distinguer ses composants, note 489 ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3342	differe	C0015	Ensemble séreux, ne pas fusionner avec la partie fibreuse	A_REVOIR	VERIFIE_SOURCE
+3343	differe	C0015	Couche séreuse : grain à rapprocher du référentiel histologique	A_REVOIR	VERIFIE_SOURCE
+3344	differe	C0015	Couche sous-séreuse : grain à rapprocher du référentiel histologique	A_REVOIR	VERIFIE_SOURCE
+3345	differe	C0015	Sac : distinguer contenant et cavité	A_REVOIR	VERIFIE_SOURCE
+3346	differe	C0015	Composant fibreux, pas la cavité	A_REVOIR	VERIFIE_SOURCE
+3347	differe	C0015	Feuillet pariétal de la partie séreuse	A_REVOIR	VERIFIE_SOURCE
+3348	differe	C0015	Espace péricardique, pas l’espace pleural	A_REVOIR	VERIFIE_SOURCE
+3349	differe	C0015	Prolongement transversal de la cavité, pas un sinus sanguin	A_REVOIR	VERIFIE_SOURCE
+3350	differe	C0015	Prolongement de la cavité derrière l’oreillette gauche ; note 490	A_REVOIR	VERIFIE_SOURCE
+3351	rattache	C0014	Le référentiel signale l’épicarde comme synonyme de ce feuillet seulement, pas du péricarde entier	A_REVOIR	VERIFIE_SOURCE
+3352	differe	C0015	Repli séreux lié à un vestige veineux ; ne pas créer un vaisseau perméable, note 491	A_REVOIR	VERIFIE_SOURCE
+3353	differe	-	Sous-région postérieure à délimiter	A_REVOIR	VERIFIE_SOURCE
+3354	differe	-	Interface conjonctive carène–péricarde à détailler ; note 492	A_REVOIR	VERIFIE_SOURCE
+3355	differe	-	Structure musculaire à recouper avec le chapitre des muscles	A_REVOIR	VERIFIE_SOURCE
+3356	differe	-	Structure musculaire à recouper avec le chapitre des muscles	A_REVOIR	VERIFIE_SOURCE

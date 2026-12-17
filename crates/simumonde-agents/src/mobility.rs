@@ -531,6 +531,83 @@ mod tests {
         assert_eq!(world.occupancy().counts().collect::<Vec<_>>(), vec![0]);
     }
 
+    #[cfg(feature = "behavior")]
+    #[test]
+    fn archived_299_classifies_arrivals_and_does_not_restore_metrics() {
+        let start = || {
+            let mut world = MobilityWorld::new(1, 1, RoadNetwork::default(), &[]).unwrap();
+            let mut initial = world.navigation_checkpoint();
+            initial.agents[0].position = [1100.0, 740.0];
+            initial.agents[0].goal = [1120.0, 740.0];
+            initial.agents[0].last_update = initial.time;
+            initial.agents[0].moving = false;
+            initial.agents[0].route_count = 0;
+            initial.agents[0].route_cursor = 0;
+            world.restore_navigation_checkpoint(&initial).unwrap();
+            world.mobility.population.activity[0] = 3;
+            world
+        };
+        let mut world = start();
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let scratch = loop {
+            let path = std::env::temp_dir().join(format!(
+                "simumonde-arrival-299-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed),
+            ));
+            match std::fs::create_dir(&path) {
+                Ok(()) => break path,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(error) => panic!("create test directory: {error}"),
+            }
+        };
+        struct Cleanup(std::path::PathBuf);
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        let scratch = Cleanup(scratch);
+        for row in include_str!("../../../fixtures/arrival-metrics-v0.4.126.tsv")
+            .lines()
+            .skip(1)
+        {
+            let fields: Vec<u64> = row
+                .split('\t')
+                .map(|value| value.parse().unwrap())
+                .collect();
+            let tick = world.step(0.5, 1.0).unwrap();
+            let m = world.mobility().metrics();
+            let position = world.navigation_checkpoint().agents[0].position;
+            assert_eq!(tick.tick, fields[0]);
+            assert_eq!(u64::from(position[0].to_bits()), fields[1]);
+            assert_eq!(u64::from(position[1].to_bits()), fields[2]);
+            assert_eq!((m.arrivals, m.arrivals_activity[3]), (fields[3], fields[4]));
+            assert_eq!(m.arrivals_activity.iter().sum::<u64>(), m.arrivals);
+            assert_eq!(m.destination_agent_seconds, fields[5] as f64);
+            let path = scratch.0.join(format!("tick-{}.sm", tick.tick));
+            world.save_navigation_file(&path).unwrap();
+            let mut loaded = start();
+            loaded.recover_navigation_file(&path).unwrap();
+            assert_eq!(
+                loaded.navigation_checkpoint().agents,
+                world.navigation_checkpoint().agents
+            );
+            assert_eq!(fields[6], 0);
+            assert_eq!(loaded.mobility().metrics(), MobilityMetrics::default());
+        }
+        // A live nonzero diagnostic and the same state after a metrics
+        // reset must serialize identically, not merely decode to defaults.
+        world.mobility.reset_metrics();
+        let cleared = scratch.0.join("cleared.sm");
+        world.save_navigation_file(&cleared).unwrap();
+        assert_eq!(
+            std::fs::read(cleared).unwrap(),
+            std::fs::read(scratch.0.join("tick-2.sm")).unwrap()
+        );
+    }
+
     #[test]
     fn historical_mobility_transactions_and_metrics() {
         let fixture = include_str!("../../../fixtures/mobility-transaction-v0.4.126.tsv");

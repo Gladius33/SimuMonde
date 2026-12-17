@@ -15,7 +15,7 @@ C0136	A05	C0131	vessel	Capillaires lymphatiques des villosités	OS23.7	G05;G08	i
 C0137	A05	-	vessel	Canal thoracique, sortie lymphatique	OS23.7	G05;G08	aggregate	NON_EVALUE
 C0138	A04	-	vessel	Veine porte hépatique	OS20.5	G05;G16	initial	NON_EVALUE
 C0139	A07	-	organ	Foie	TA05:3023	G05;G16	aggregate	NON_EVALUE
-C0140	A04	C0138	vessel	Apport artériel hépatique	OS23.6	G05;G16	aggregate	NON_EVALUE
+C0140	A04	C0139	vessel	Apport artériel hépatique	TA12:4227[rapprochement];OS23.6	G05;G16	aggregate	NON_EVALUE
 C0141	A04	C0139	compartment	Sinusoïdes hépatiques, compartiment agrégé	OS23.6	G05;G16	initial	NON_EVALUE
 C0142	A04	C0139	vessel	Retour des veines hépatiques	OS23.6	G05;G16	aggregate	NON_EVALUE
 C0143	A07	C0139	cell	Hépatocytes	OS23.6	G05;G16	initial	NON_EVALUE

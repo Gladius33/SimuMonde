@@ -118,6 +118,10 @@ class PortableCoreRecipient(unittest.TestCase):
                 "tick": 2, "debt_ms": 25, "reopened": True, "replayed_without_write": True,
             })
             self.assertEqual(report["sdk_offline"]["clock_receiver"]["ticks"], [2, 2, 3])
+            self.assertEqual(report["sdk_offline"]["causal_exchange"], {
+                "prefix_events": 2, "suffix_event_ids": [3, 4],
+                "changed_prefix_refused": True, "read_only": True,
+            })
             self.assertFalse(report["interchangeability_tested"] or report["publication_authorized"])
             (detached / "install-native-headless.py").unlink()
             missing = subprocess.run([*argv, self.pin], cwd=detached, capture_output=True, timeout=15)

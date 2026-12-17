@@ -105,6 +105,10 @@ Le contrôle statique précède toute exécution. Le runtime et le SDK sont
 essayés en répertoires temporaires distincts. Les deux doivent obtenir
 2 pas et 25 ms de dette pour leur scénario de 125 ms et retrouver leur
 reçu sans réécriture après réouverture. Le SDK poursuit jusqu'au troisième
-pas. Aucun échange de checkpoints entre les deux n'est testé. Le résultat
+pas. Le runtime exporte aussi une trace causale de deux événements, puis
+la trace prolongée à quatre événements. Le SDK relit uniquement les
+événements 3 et 4 après comparaison du préfixe et refuse une trace du
+même flux dont le préfixe a changé. Il ne réécrit aucune trace. Cet
+échange porte sur la trace causale, pas sur les formats de checkpoint. Le résultat
 n'atteste que ce poste et cette paire d'archives ; ce n'est ni une
 installation permanente, ni une qualification V1, ni une publication.

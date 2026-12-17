@@ -726,6 +726,47 @@ mod tests {
         assert_eq!(totals, [1, 1, 1, 3, 3]);
     }
 
+    #[cfg(feature = "behavior")]
+    #[test]
+    fn successful_detour_does_not_count_as_blocked_food_movement() {
+        let mut p = LegacyPopulation::new(33, 93).unwrap();
+        p.x.fill(118.5);
+        p.y.fill(100.0);
+        p.x[0] = 100.0;
+        p.activity[0] = 4;
+        let mut world = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        world.set_goal(0, [200.0, 100.0]).unwrap();
+        let step = world
+            .advance(
+                0,
+                MobilityFrame {
+                    now: 28_810.0,
+                    elapsed: 10.0,
+                    tick: 1,
+                    lod_stride: 50,
+                    physical: false,
+                    was_moving: false,
+                    previous_final_leg: true,
+                    radius: 0.6,
+                    cell_limit: 32,
+                },
+            )
+            .unwrap();
+        assert_eq!(step.primary_refusal, Some(Refusal::Capacity));
+        assert!(step.detoured);
+        assert!(step.outcome.position[0] > 100.0);
+        let m = world.metrics();
+        assert_eq!((m.move_attempts, m.detours), (1, 1));
+        assert_eq!(
+            (
+                m.move_blocked,
+                m.blocked_primary_capacity,
+                m.food_move_blocked
+            ),
+            (0, 0, 0)
+        );
+    }
+
     #[test]
     fn historical_mobility_transactions_and_metrics() {
         let fixture = include_str!("../../../fixtures/mobility-transaction-v0.4.126.tsv");

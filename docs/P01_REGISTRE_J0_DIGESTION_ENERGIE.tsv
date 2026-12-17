@@ -1,0 +1,35 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0124	A07	-	organ	Estomac	TA05:2901	G05	aggregate	NON_EVALUE
+C0125	A07	-	organ	Intestin grêle, repère anatomique	TA05:2933	G05	aggregate	NON_EVALUE
+C0126	A07	C0125	region	Duodénum	TA05:2944	G05	initial	NON_EVALUE
+C0127	A07	C0125	region	Jéjunum	TA05:2958	G05	initial	NON_EVALUE
+C0128	A07	C0125	region	Iléon	TA05:2959	G05	initial	NON_EVALUE
+C0129	A07	-	organ	Gros intestin, repère anatomique	TA05:2963	G05;G03	aggregate	NON_EVALUE
+C0130	A07	C0125	compartment	Lumière digestive du grêle, segmentée	OS23.7	G05	initial	NON_EVALUE
+C0131	A07	C0125	structure	Villosités intestinales	TA05:2941	G05	aggregate	NON_EVALUE
+C0132	A07	C0125	structure	Cryptes intestinales	TA05:2942	G05;G09	deferred	NON_EVALUE
+C0133	A07	C0131	cell	Entérocytes absorbants du grêle	OS23.7	G05	initial	NON_EVALUE
+C0134	A07	C0133	interface	Bordure en brosse, interface côté lumière	OS23.7	G05	aggregate	NON_EVALUE
+C0135	A04	C0131	compartment	Lit capillaire des villosités	OS23.7	G05	initial	NON_EVALUE
+C0136	A05	C0131	vessel	Capillaires lymphatiques des villosités	OS23.7	G05;G08	initial	NON_EVALUE
+C0137	A05	-	vessel	Canal thoracique, sortie lymphatique	OS23.7	G05;G08	aggregate	NON_EVALUE
+C0138	A04	-	vessel	Veine porte hépatique	OS20.5	G05;G16	initial	NON_EVALUE
+C0139	A07	-	organ	Foie	TA05:3023	G05;G16	aggregate	NON_EVALUE
+C0140	A04	C0138	vessel	Apport artériel hépatique	OS23.6	G05;G16	aggregate	NON_EVALUE
+C0141	A04	C0139	compartment	Sinusoïdes hépatiques, compartiment agrégé	OS23.6	G05;G16	initial	NON_EVALUE
+C0142	A04	C0139	vessel	Retour des veines hépatiques	OS23.6	G05;G16	aggregate	NON_EVALUE
+C0143	A07	C0139	cell	Hépatocytes	OS23.6	G05;G16	initial	NON_EVALUE
+C0144	A07	C0139	structure	Canalicules biliaires et conduits proximaux	OS23.6	G05	aggregate	NON_EVALUE
+C0145	A07	-	organ	Vésicule biliaire	OS23.6	G05	initial	NON_EVALUE
+C0146	A07	-	vessel	Conduit biliaire terminal	OS23.6	G05	aggregate	NON_EVALUE
+C0147	A07	-	organ	Pancréas, repère commun	OS23.6	G05	aggregate	NON_EVALUE
+C0148	A07	C0147	tissue	Acini pancréatiques exocrines	OS23.6	G05	aggregate	NON_EVALUE
+C0149	A07	C0147	structure	Canaux exocrines pancréatiques	OS23.6	G05	aggregate	NON_EVALUE
+C0150	A09	C0147	tissue	Îlots endocrines du pancréas	OS24.5	G05	aggregate	NON_EVALUE
+C0151	A09	C0150	signal	Insuline circulante	OS24.5	G05	initial	NON_EVALUE
+C0152	A09	C0150	signal	Glucagon circulant	OS24.5	G05	initial	NON_EVALUE
+C0153	A07	C0143	state	Réserve de glycogène hépatique	OS24.5	G05	initial	NON_EVALUE
+C0154	A03	-	state	Réserve de glycogène musculaire	OS24.5	G05;G06	initial	NON_EVALUE
+C0155	T02	-	state	Réserve de triglycérides du tissu adipeux	OS24.5	G05	initial	NON_EVALUE
+C0156	A07	C0130	interface	Récupération colique d’eau, frontière G03	OS23.7	G03;G05	aggregate	NON_EVALUE
+C0157	A04	-	vessel	Retour veineux gauche au débouché du canal thoracique	OS20.5;OS23.7	G05;G08	aggregate	NON_EVALUE

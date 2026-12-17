@@ -260,3 +260,15 @@ Total : **65 liens documentés**. Ni la transition complète ni son calendrier p
 | K0067 | C0262 → réseau veineux du sinus C0032 → C0002 ; voie C0263 → C0002 sans passer par C0032 | G01 | Ne pas forcer tout le retour dans le sinus ; C0264 reste une voie intramurale à détailler. Conserver un seul bilan du débit de perfusion et de ses retours. |
 
 **67 liens documentés**. Les sinus de la racine aortique appartiennent aux structures de distribution, tandis que le sinus coronaire est un collecteur veineux de retour. L’[audit des vaisseaux cardiaques](P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv) ne valide ni une mesure de perfusion ni un modèle local de la paroi.
+
+## 17. Segments de l’aorte et départs viscéraux
+
+[Registre C0265–C0273](P01_REGISTRE_J0_SEGMENTS_AORTIQUES.tsv) : **9 fiches** (8 agrégées, 1 reportée), soit **273 fiches** (89 distinctes, 120 agrégées, 64 reportées). Source : [TA2 partie IV](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=14). Le registre digestif rattache désormais l’apport artériel C0140 au foie C0139, et non à la veine porte C0138 : ces deux apports ne sont ni sur le même trajet ni la même quantité. Aucun changement de code ou de qualification.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0068 | C0026 est le cadre de C0265 → C0266 → C0267 ; C0268 puis C0269 sont des portions descendantes | G01 | Ne comptabiliser les stocks qu’au grain choisi ; l’aorte entière n’est pas un segment supplémentaire en série. |
+| K0069 | C0269 → C0270/C0271/C0272 → territoires digestifs ; vers C0140 par le bras hépatique documenté | G05 / G16 | Ne pas joindre tous ces départs à un seul organe ; distinguer branche artérielle hépatique, retour porte C0138 et bifurcations locales. |
+| K0070 | C0269 → C0104 vers K0011 ; C0273 clôt la tranche anatomique, sans créer de flux rénal terminal | G01 / G03 | Un départ rénal est en amont de la microcirculation rénale ; ne pas assimiler branche accessoire et simple augmentation du débit nominal. |
+
+Total **70 liens documentés**. Les subdivisions distales, variantes et territoires ne sont pas validés ; l’[audit de la tranche aortique](P01_AUDIT_TA2_CH12_AORTE.tsv) s’arrête à la bifurcation.

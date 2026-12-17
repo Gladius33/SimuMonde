@@ -5,7 +5,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | TA2 ch. | Repère | Familles P01 | Groupes liés, non exclusifs | Inventaire actuel | Travail restant |
 |---|---|---|---|---|---|
 | 1 | Repères généraux et compartiments | A16 | G03, G04, G08 | Partiel | Cadres anatomiques communs ; typer les cavités et distinguer entités anatomiques et compartiments numériques. |
-| 2 | Squelette | A01 | G06, G10, G11 | Sommaire | Recenser os par région, variantes et moelle ; séparer support, hématopoïèse et bilan minéral. |
+| 2 | Squelette | A01 | G06, G10, G11 | Sommaire | Moelle rouge reliée à G10 par TA13:5151 : les termes osseux TA2 ch. 2 eux-mêmes restent au sommaire (os par région, variantes, cavités). |
 | 3 | Articulations | A02 | G06, G13 | Sommaire | Recenser régions articulaires, enveloppes, ligaments et règles d’agrégation. |
 | 4 | Muscles squelettiques | A03 | G02, G06, G07, G13 | Partiel | Diaphragme/intercostaux indexés ; branches et tissus locomoteurs à inventorier par région. |
 | 5 | Appareil digestif | A07 | G05, G09, G16 | Partiel | Tranche tube et annexes ; voies porte et lymphatique distinguées. Compléter cavité orale, œsophage, régions coliques et nomenclature terme par terme. |
@@ -16,7 +16,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Sommaire | Cartographier parois, espace péritonéal et espaces voisins ; ne pas dupliquer les organes rattachés. |
 | 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Signaux du rein et de la surrénale indexés ; distinguer inventaire des glandes, tissus sécrétoires distribués et signaux. |
 | 12 | Appareil cardiovasculaire | A04, A05 | G01, G02, G03, G04, G06, G07, G08, G10, G15, G16 | Partiel | Tranche cœur, tronc circulatoire et vaisseaux rénaux ; à compléter par territoires et niveaux vasculaires. Le sang et son renouvellement demandent des références complémentaires. |
-| 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Ganglion générique et subdivisions repérés avec le drainage ; organes lymphoïdes distincts, régions et cellules restent à détailler. |
+| 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Ganglion générique, moelle rouge et rate repérés ; inventaire régional et cellulaire reste à détailler. |
 | 14 | Système nerveux | A10 | G02, G06, G07, G12, G13 | Partiel | Points de commande ventilatoire déjà repérés ; régions centrales et voies autonomes/périphériques à détailler avec TNA. |
 | 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
 | 16 | Téguments | A13, A14 | G07, G09, G14 | Sommaire | Différencier peau et annexes par fonction/localisation ; séparément surfaces épithéliales internes avec TH. |
@@ -41,4 +41,4 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 5. **Essais futurs et preuves.** Conserver la séparation entre cartographié, implémenté et fonctionnel vérifié. Pour un âge ou une fonction, citer le périmètre des sources de référence ; ne pas présenter une tranche adulte comme couvrant tous les âges. Aucun exécutable ou validateur n’est requis pour cette version du document.
 6. **Remise avant reprise.** Présenter les dénominateurs figés, écarts résiduels et groupes couverts à Sébastien pour contrôle. Ne considérer ni une table complète de chapitres ni la seule addition de fiches comme un achèvement terme à terme.
 
-Prochain travail documentaire proposé : détailler G09 (barrières non infectieuses) ou G10 (renouvellement sanguin), puis contrôler les identifiants externes et les frontières par chapitre. J0 reste ouvert.
+Prochain travail documentaire proposé : détailler G09 (barrières non infectieuses), y compris la différence entre les surfaces externes et internes, puis contrôler les identifiants externes et les frontières par chapitre. J0 reste ouvert.

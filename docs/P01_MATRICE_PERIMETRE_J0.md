@@ -96,3 +96,9 @@ Total actualisé : **708 références externes avec décisions proposées**, 0 a
 [Table 4073–4128](P01_AUDIT_TA2_CH12_VAISSEAUX_PULMONAIRES.tsv), [TA2 2.07 partie IV, pages PDF 10–12](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=10). **56 entrées vérifiées**, avant les vaisseaux cardiaques qui commencent à 4129 : 5 rattachements, 4 regroupements, 3 repères, 44 reports, aucun choix approuvé. Les deux artères principales gardent des fiches latéralisées ; les subdivisions du retour ne sont pas assimilées à un nombre universel d’orifices. TA12:4092 et TA12:4093 restent deux objets distincts ; leur succession ne suffit pas à déterminer la physiologie de transition.
 
 Total : **764 références externes** avec décisions proposées dans cinq chapitres bornés et trois tranches du chapitre 12 (41 + 141 + 56), **0 approuvée**. Le registre interne compte 261 fiches et 65 liens ; le chapitre cardiovasculaire et J0 restent ouverts.
+
+## Audit partiel du chapitre 12 : vaisseaux cardiaques
+
+[Table 4129–4173](P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv), [TA2 2.07 partie IV, pages PDF 12–14](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=12) : **45 entrées vérifiées**, avant les artères systémiques à 4174. 5 rattachements, 3 repères, 37 reports et 0 décision approuvée. Le lit microvasculaire C0262 est un agrégat fonctionnel du projet, pas une 46e entrée du segment TA2.
+
+Total actualisé : **809 références externes** avec décisions proposées dans cinq chapitres bornés et quatre tranches cardiovasculaires, **0 approuvée**. Registre interne : 264 fiches et 67 liens. Suite du chapitre 12 : borner les grands segments systémiques ; ne pas décrire le chapitre comme exhaustif à partir des quatre tranches.

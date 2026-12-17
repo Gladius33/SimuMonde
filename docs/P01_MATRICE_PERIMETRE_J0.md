@@ -1,0 +1,44 @@
+# J0 — Délimiter et contrôler l’inventaire de l’organisme
+
+Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatomica 2.07](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Front-Matter.pdf#page=4) à la [carte SimuMonde](P01_CARTOGRAPHIE_ORGANISME.md). Cette couverture concerne les **chapitres**, pas les termes, ni les fonctions, ni le logiciel. TA2 est la référence choisie pour cette matrice ; toute édition différente exige une concordance documentée. Les libellés sont des repères éditoriaux du projet, pas une traduction de la nomenclature.
+
+| TA2 ch. | Repère | Familles P01 | Groupes liés, non exclusifs | Inventaire actuel | Travail restant |
+|---|---|---|---|---|---|
+| 1 | Repères généraux et compartiments | A16 | G03, G04, G08 | Partiel | Cadres anatomiques communs ; typer les cavités et distinguer entités anatomiques et compartiments numériques. |
+| 2 | Squelette | A01 | G06, G10, G11 | Sommaire | Recenser os par région, variantes et moelle ; séparer support, hématopoïèse et bilan minéral. |
+| 3 | Articulations | A02 | G06, G13 | Sommaire | Recenser régions articulaires, enveloppes, ligaments et règles d’agrégation. |
+| 4 | Muscles squelettiques | A03 | G02, G06, G07, G13 | Partiel | Diaphragme/intercostaux indexés ; branches et tissus locomoteurs à inventorier par région. |
+| 5 | Appareil digestif | A07 | G05, G09, G16 | Sommaire | Séparer le tube, les annexes, le flux portal, la paroi et la lumière ; distinguer exocrine et endocrine. |
+| 6 | Appareil respiratoire | A06 | G01, G02, G04 | Partiel | Tranche voies aériennes et échangeurs ; cartographier subdivisions et grain des représentations gauche/droite. |
+| 7 | Structures de la cavité thoracique | A06, A16 | G01, G02 | Partiel | Plèvres et espace pleural déjà référés dans la carte ; compléter médiastin et limites compartimentaires ; contrôler les références du péricarde selon leur grain. |
+| 8 | Appareil urinaire | A08 | G03, G04, G11, G16 | Partiel | Tranche rein et écoulement urinaire ; branches, voies et régions restantes à inventorier. L’identifiant d’un rein générique ne devient pas trois stocks. |
+| 9 | Appareils génitaux | A14 | G14, G15 | Sommaire | Déplier gonades, conduits, structures pelviennes et variantes ; relier séparément le tissu mammaire. |
+| 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Sommaire | Cartographier parois, espace péritonéal et espaces voisins ; ne pas dupliquer les organes rattachés. |
+| 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Signaux du rein et de la surrénale indexés ; distinguer inventaire des glandes, tissus sécrétoires distribués et signaux. |
+| 12 | Appareil cardiovasculaire | A04, A05 | G01, G02, G03, G04, G06, G07, G08, G10, G15, G16 | Partiel | Tranche cœur, tronc circulatoire et vaisseaux rénaux ; à compléter par territoires et niveaux vasculaires. Le sang et son renouvellement demandent des références complémentaires. |
+| 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Sommaire | Ne pas confondre organes lymphoïdes, lymphe, drainage dans les territoires vasculaires et cellules résidentes. |
+| 14 | Système nerveux | A10 | G02, G06, G07, G12, G13 | Partiel | Points de commande ventilatoire déjà repérés ; régions centrales et voies autonomes/périphériques à détailler avec TNA. |
+| 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
+| 16 | Téguments | A13, A14 | G07, G09, G14 | Sommaire | Différencier peau et annexes par fonction/localisation ; séparément surfaces épithéliales internes avec TH. |
+
+**Lecture :** 8 chapitres reliés à une première tranche détaillée, 8 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
+
+## Axes complémentaires non substituables
+
+| Référence et statut | Familles / axes | Sortie attendue |
+|---|---|---|
+| [Terminologia Histologica, édition 2008 référencée par l’IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/) ; version et droits d’un éventuel jeu réutilisable non arrêtés | T01–T04, sang A05, cellules spécialisées et matrices | Registre histologique propre ; une barrière ou un tissu garde sa spécialisation locale. Les quatre familles ne comptent pas comme inventaire microscopique. |
+| [Terminologia Neuroanatomica, édition en ligne 2017, IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) ; références détaillées ouvertes | A10–A11 ; G02, G06, G07, G12 et G13 | Distinguer une structure, ses voies et son rôle fonctionnel ; aligner doublons potentiels TA2/TNA, sans compteur cumulé arbitraire. |
+| [Terminologia Embryologica, deuxième édition en ligne 2017, IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) ; version de fichier à relever avant import | A15 ; G15 et L06 | Annexes et états transitoires, frontières mère–placenta–fœtus, continuités et ruptures néonatales. Aucun de ces profils n’est couvert par les fiches adultes actuelles. |
+| [MeSH – groupes d’âge](https://www.ncbi.nlm.nih.gov/mesh/68009273) ; vocabulaire d’indexation seulement | Âge dans chaque groupe | Indexer les données saines et leur périmètre, pas déduire une physiologie ou un seuil clinique de la catégorie MeSH. |
+
+## Règles d’audit avant de fermer J0
+
+1. **Clôturer le périmètre de référence.** Pour chaque édition, conserver l’URL, la version de fichier, la date de consultation, les droits et un relevé de couverture. Séparer références absentes, non consultables ou incompatibles de ce qui a réellement été inspecté. Ne pas redistribuer de copie dérivée du référentiel sans droits établis ; le [préambule TA2](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=1) distingue les termes individuels du document publié.
+2. **Dénombrer sans doublon.** Dénominateur de couverture = termes de référence dans le périmètre figé, avec traitement explicite des alias, des variantes et des structures ambiguës. Dénominateur des fiches de développement = identifiants internes uniques. Une fiche peut agréger plusieurs termes ; un terme générique peut référencer plusieurs instances sans augmenter le nombre de termes couverts. Toujours publier les deux compteurs séparément.
+3. **Attribuer une décision.** Chaque objet dans le périmètre reçoit une fiche ou une décision traçable : distinct, agrégé avec propriétaire et membres, reporté avec motif, hors profil avec frontière explicite, ou non vérifié. Les termes sans décision et les références absentes restent des lacunes, pas des exemptions tacites.
+4. **Rattacher la physiologie.** Raccorder aux groupes Gxx et aux alliances Lxx avec liens Kxxxx orientés. Un lien doit identifier les participants, l’état partagé ou l’échange, ce qui le mesure et la preuve attendue. Une fiche purement structurelle peut ne pas avoir d’effet distinct au grain choisi : le noter plutôt qu’inventer un lien.
+5. **Essais futurs et preuves.** Conserver la séparation entre cartographié, implémenté et fonctionnel vérifié. Pour un âge ou une fonction, citer le périmètre des sources de référence ; ne pas présenter une tranche adulte comme couvrant tous les âges. Aucun exécutable ou validateur n’est requis pour cette version du document.
+6. **Remise avant reprise.** Présenter les dénominateurs figés, écarts résiduels et groupes couverts à Sébastien pour contrôle. Ne considérer ni une table complète de chapitres ni la seule addition de fiches comme un achèvement terme à terme.
+
+Prochain travail documentaire proposé : sous-ensembles digestifs et métaboliques (G05), puis contrôle des identifiants externes et des frontières par chapitre. J0 reste ouvert.

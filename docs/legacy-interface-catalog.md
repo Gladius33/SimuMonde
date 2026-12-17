@@ -925,3 +925,15 @@ queues form; after one Central departure, only Central admits its waiting
 resident, while the East waiting count stays at one. This demonstrates
 one neutral mobility/admission scenario (M01-04, M06-02), not the legacy
 World contract, clinic treatment, market activity, or general parity.
+
+### Evacuation from a closed segment (historical case 240)
+
+The three rows of `fixtures/road-evacuation-v0.4.126.tsv` come from
+the unmodified v0.4.126 `tests/road-closure.test.mjs` scenario: close 1–2
+while the agent is at (850,690) and travelling to (1600,690). Observe after
+closure and after the original two direct agent calls at 28900 s and
+28901 s. The first point is within 260 units of the observer, but the
+original direct calls never initialize the spatial grid (only `World.step`
+does), so the physical step cap does not apply. This evidence
+covers the direct per-agent navigation transition, not the world scheduler,
+its business state, or migration of a historical save.

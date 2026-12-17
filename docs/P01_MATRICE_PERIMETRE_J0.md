@@ -42,3 +42,9 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 6. **Remise avant reprise.** Présenter les dénominateurs figés, écarts résiduels et groupes couverts à Sébastien pour contrôle. Ne considérer ni une table complète de chapitres ni la seule addition de fiches comme un achèvement terme à terme.
 
 Prochain travail documentaire proposé : rendre les variations saines d’âge auditables, puis fixer les règles de dépouillement des références externes par chapitre. J0 reste ouvert.
+
+## Audit pilote : chapitre 7, cavité thoracique
+
+[Table des décisions TA2:3315–3356](P01_AUDIT_TA2_CH07_THORAX.tsv), vérifiable avec les [deux pages du chapitre 7 de TA2 2.07](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=20). Périmètre borné par les chapitres 6 et 8 : **42 identifiants externes uniques**. Une ligne numérotée, y compris d’en-tête anatomique, compte comme une entrée ; synonymes, césures, colonnes répétées et notes ne comptent pas séparément. La table publie des décisions et des renvois propres à SimuMonde, pas un extrait traduit de la nomenclature.
+
+**42/42 décisions proposées**, dont 5 rattachements directs, 5 regroupements, 7 repères structurels et 25 reports motivés. Toutes restent à relire : **0/42 décisions approuvées**. Les reports sans fiche identifient un manque explicite. Une entrée peut viser plusieurs fiches ou partager une fiche existante ; le total du registre interne reste 229. Le chapitre reste partiel tant que les décisions ne sont pas revues et les frontières documentées ; aucun nouveau couplage ni statut logiciel n’est créé par cet audit.

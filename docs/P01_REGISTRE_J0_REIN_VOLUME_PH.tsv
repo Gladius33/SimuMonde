@@ -32,7 +32,7 @@ C0100	A08	C0098	cell	Cellule intercalaire du collecteur	OS25.4;OS26.4	G04	deferr
 C0101	A08	C0087	structure	Appareil juxtaglomérulaire	OS25.4	G03	aggregate	NON_EVALUE
 C0102	A08	C0101	structure	Macula densa	OS25.4	G03	aggregate	NON_EVALUE
 C0103	A08	C0101	cell	Cellules granulaires juxtaglomérulaires	OS25.4	G03	deferred	NON_EVALUE
-C0104	A04	C0071	vessel	Artère rénale	OS25.3	G03	initial	NON_EVALUE
+C0104	A04	C0071	vessel	Artère rénale	TA12:4269;OS25.3	G03	initial	NON_EVALUE
 C0105	A04	C0089	vessel	Artériole afférente	OS25.4	G03	initial	NON_EVALUE
 C0106	A04	C0089	vessel	Artériole efférente	OS25.4	G03	initial	NON_EVALUE
 C0107	A04	C0071	vessel	Capillaires péritubulaires	OS25.3	G03	initial	NON_EVALUE

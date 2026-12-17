@@ -195,3 +195,7 @@ Sources : [TA2 partie V, chapitre 16](https://cdn.dal.ca/content/dam/dalhousie/p
 | K0051 | Contrat d’interface C0223 appliqué séparément à C0206, C0133 et C0226 | G09 / L04 | Comparer les signatures fonctionnelles attendues sans transférer des paramètres d’un tissu à l’autre ni créer un stock commun. |
 
 **Frontières :** aucune hypothèse de perméabilité ou renouvellement identique entre peau, voies aériennes et intestin. Les subdivisions régionales, annexes tégumentaires, tissus mammaires, transitions néonatales, vieillissement sain et réparation non infectieuse restent ouverts. La prochaine revue doit contrôler les référentiels histologiques et la couverture par âge avant de proposer un pourcentage.
+
+## 11. Variations saines d’âge : premières références
+
+La [matrice de preuves par âge](P01_VARIATIONS_SAINES_AGE_J0.md) distingue neuf profils, dont la période prénatale et la transition à la naissance. Sept fiches V décrivent les observables à contrôler sur G01–G05, avec quatre références repérées et trois fiches à sourcer. Rien n’est validé comme profil complet. Ces fiches ne s’ajoutent ni au compteur anatomique C ni à celui des liens K.

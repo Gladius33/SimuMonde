@@ -8,7 +8,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 2 | Squelette | A01 | G06, G10, G11 | Sommaire | Recenser os par région, variantes et moelle ; séparer support, hématopoïèse et bilan minéral. |
 | 3 | Articulations | A02 | G06, G13 | Sommaire | Recenser régions articulaires, enveloppes, ligaments et règles d’agrégation. |
 | 4 | Muscles squelettiques | A03 | G02, G06, G07, G13 | Partiel | Diaphragme/intercostaux indexés ; branches et tissus locomoteurs à inventorier par région. |
-| 5 | Appareil digestif | A07 | G05, G09, G16 | Sommaire | Séparer le tube, les annexes, le flux portal, la paroi et la lumière ; distinguer exocrine et endocrine. |
+| 5 | Appareil digestif | A07 | G05, G09, G16 | Partiel | Tranche tube et annexes ; voies porte et lymphatique distinguées. Compléter cavité orale, œsophage, régions coliques et nomenclature terme par terme. |
 | 6 | Appareil respiratoire | A06 | G01, G02, G04 | Partiel | Tranche voies aériennes et échangeurs ; cartographier subdivisions et grain des représentations gauche/droite. |
 | 7 | Structures de la cavité thoracique | A06, A16 | G01, G02 | Partiel | Plèvres et espace pleural déjà référés dans la carte ; compléter médiastin et limites compartimentaires ; contrôler les références du péricarde selon leur grain. |
 | 8 | Appareil urinaire | A08 | G03, G04, G11, G16 | Partiel | Tranche rein et écoulement urinaire ; branches, voies et régions restantes à inventorier. L’identifiant d’un rein générique ne devient pas trois stocks. |
@@ -21,7 +21,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
 | 16 | Téguments | A13, A14 | G07, G09, G14 | Sommaire | Différencier peau et annexes par fonction/localisation ; séparément surfaces épithéliales internes avec TH. |
 
-**Lecture :** 8 chapitres reliés à une première tranche détaillée, 8 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
+**Lecture :** 9 chapitres reliés à une première tranche détaillée, 7 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
 
 ## Axes complémentaires non substituables
 
@@ -41,4 +41,4 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 5. **Essais futurs et preuves.** Conserver la séparation entre cartographié, implémenté et fonctionnel vérifié. Pour un âge ou une fonction, citer le périmètre des sources de référence ; ne pas présenter une tranche adulte comme couvrant tous les âges. Aucun exécutable ou validateur n’est requis pour cette version du document.
 6. **Remise avant reprise.** Présenter les dénominateurs figés, écarts résiduels et groupes couverts à Sébastien pour contrôle. Ne considérer ni une table complète de chapitres ni la seule addition de fiches comme un achèvement terme à terme.
 
-Prochain travail documentaire proposé : sous-ensembles digestifs et métaboliques (G05), puis contrôle des identifiants externes et des frontières par chapitre. J0 reste ouvert.
+Prochain travail documentaire proposé : détailler le drainage lymphatique G08 et ses liens avec les tranches rénale et digestive, puis contrôler les identifiants externes et les frontières par chapitre. J0 reste ouvert.

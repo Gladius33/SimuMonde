@@ -249,3 +249,14 @@ Total : **63 liens**. Cette tranche est générique : les branches par territoir
 | K0065 | C0260 relie les territoires artériel pulmonaire et aortique dans les états prénatal et de transition ; C0261 est un repère postnatal distinct | G01 / G15 / L06 | Définir les frontières selon AGE-00/AGE-01, sans fixer par défaut un sens ou un débit constant. Le ligament ne devient jamais une voie de flux dans le modèle de référence. |
 
 Total : **65 liens documentés**. Ni la transition complète ni son calendrier par profil ne sont validés ; cette tranche n’ajoute pas de simulation.
+
+## 16. Circulation coronaire et retour veineux cardiaque
+
+[Registre C0262–C0264](P01_REGISTRE_J0_DRAINAGE_CORONAIRE.tsv), trois fiches (une candidate distincte et deux reportées). Total : **264 fiches** (89 distinctes, 112 agrégées, 63 reportées). [TA2 partie IV](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=12) nomme les vaisseaux ; [OpenStax 19.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy#) distingue le drainage par le sinus et le retour direct dans l’oreillette droite.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0066 | Racine aortique, frontière de C0026 → C0030/C0031 → C0262 | G01 / G08 | Séparer apport du myocarde et flux systémique déjà inclus ; territoires de branche et variations anatomiques encore ouverts. |
+| K0067 | C0262 → réseau veineux du sinus C0032 → C0002 ; voie C0263 → C0002 sans passer par C0032 | G01 | Ne pas forcer tout le retour dans le sinus ; C0264 reste une voie intramurale à détailler. Conserver un seul bilan du débit de perfusion et de ses retours. |
+
+**67 liens documentés**. Les sinus de la racine aortique appartiennent aux structures de distribution, tandis que le sinus coronaire est un collecteur veineux de retour. L’[audit des vaisseaux cardiaques](P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv) ne valide ni une mesure de perfusion ni un modèle local de la paroi.

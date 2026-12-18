@@ -176,3 +176,9 @@ Total **1 649 identifiants TA2**, six chapitres bornés et douze tranches cardio
 [Table 4800–4941](P01_AUDIT_TA2_CH12_RETOUR_CERVICOCRANIEN.tsv), [TA2 2.07 partie IV, pages PDF 37–41](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=37) : **142 identifiants vérifiés**, de la jugulaire interne à la dernière veine cérébelleuse avant le réseau vertébral (4942). **11 rattachements, 8 repères, 123 reports**, aucun choix approuvé. Le système porte hypophysaire, les sinus et les veines périphériques sont distingués ; leur voisinage dans la nomenclature n’est pas un graphe de continuité.
 
 Total **1 791 identifiants TA2**, six chapitres bornés et treize tranches cardiovasculaires ; **344 fiches et 90 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : retour vertébral et du membre supérieur
+
+[Table 4942–4990](P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 41–42](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=41) : **49 identifiants vérifiés**, depuis les veines vertébrales jusqu’avant la cave inférieure (4991). **8 rattachements, 6 repères, 35 reports**, aucun choix approuvé. Les trajets cervicaux superficiels et les collecteurs profonds du bras conservent leurs propres références.
+
+Total **1 840 identifiants TA2**, six chapitres bornés et quatorze tranches cardiovasculaires ; **352 fiches et 92 liens**. TH08 inchangé.

@@ -206,3 +206,5 @@ Total **2 230 identifiants TA2 audités**, **385 fiches internes et 101 liens**.
 ### Suite du contrôle des groupes et alliances
 
 La tranche vestibulaire ajoute **K0102–K0103** pour traiter l’absence de lien direct en G13 et L05, avec les preuves candidates V0008 et V0009. Le [contrôle ponctuel de cohérence](P01_CONTROLE_COHERENCE_J0.md) reste épinglé à l’état précédent. Décompte courant : **393 fiches et 103 liens**. Les **2 230 identifiants** du compteur TA2 restent ceux des tranches auditées intégralement, sans ajout pour les renvois ponctuels de la partie V. J0 reste ouvert.
+
+[Preuves candidates d’âge : filtration et acidité néonatales](P01_VARIATIONS_SAINES_AGE_J0.md#audit-de-preuve--filtration-concentration-urinaire-et-acidité-à-la-naissance). V0005 et V0006 sont maintenant sourcées sur des fenêtres définies, V0010 isole l’osmolalité urinaire. Aucun profil complet n’est validé ; **393 fiches**, **103 liens** et **2 230 sources TA2** inchangés.

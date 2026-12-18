@@ -202,3 +202,7 @@ La lecture des **1 258 identifiants consécutifs du chapitre 12 (3891–5148)** 
 Total **2 230 identifiants TA2 audités**, **385 fiches internes et 101 liens**. Décisions toujours proposées seulement. TH08 inchangé.
 
 [Contrôle de cohérence J0](P01_CONTROLE_COHERENCE_J0.md) : identifiants, rattachements et liens directs par groupe, vérifiés sur une version épinglée. Les cases vides de preuve fonctionnelle ne sont pas assimilées à des échecs de cohérence.
+
+### Suite du contrôle des groupes et alliances
+
+La tranche vestibulaire ajoute **K0102–K0103** pour traiter l’absence de lien direct en G13 et L05, avec les preuves candidates V0008 et V0009. Le [contrôle ponctuel de cohérence](P01_CONTROLE_COHERENCE_J0.md) reste épinglé à l’état précédent. Décompte courant : **393 fiches et 103 liens**. Les **2 230 identifiants** du compteur TA2 restent ceux des tranches auditées intégralement, sans ajout pour les renvois ponctuels de la partie V. J0 reste ouvert.

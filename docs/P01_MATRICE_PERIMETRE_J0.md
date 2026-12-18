@@ -272,3 +272,11 @@ Total **2 588 identifiants TA2 audités**, **415 fiches internes et 110 liens**.
 Différencier jonction crâne–atlas, complexe atlas–axis, structures du disque et contacts articulaires postérieurs par niveau. Un modèle à disque agrégé ne doit pas compter en plus l’anneau et le noyau comme des unités indépendantes de même rôle. La nomenclature ne fournit ni raideur, ni géométrie d’âge, ni réponse à une charge.
 
 Total **2 626 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions du thorax
+
+[Table 1708–1736](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv), [TA2 2.07 partie II, pages PDF 42–43](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=42) : **29 identifiants vérifiés**, 6 repères collectifs et 23 reports proposés. La plage suit la colonne (fin 1707), avant la ceinture du membre supérieur (1737). Elle ne duplique pas le chapitre 7 : l’un inventorie les jonctions, l’autre les régions et cavités thoraciques.
+
+Faire figurer distinctement contraintes postérieures, jonctions cartilagineuses antérieures et membranes intercostales. La prochaine carte G02 devra distinguer mouvement des côtes, changement de volume thoracique et ventilation mesurée ; ces trois observables ne sont pas interchangeables. La nomenclature ne fournit ni loi de mobilité, ni efficacité ventilatoire par niveau.
+
+Total **2 655 identifiants TA2 audités**, **415 fiches internes et 110 liens**. Il manque la plage 1737–1844 pour achever la lecture des entrées du chapitre 3. TH08 inchangé, aucune décision approuvée, J0 ouvert.

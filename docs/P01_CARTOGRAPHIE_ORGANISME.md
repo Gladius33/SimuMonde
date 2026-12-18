@@ -316,3 +316,14 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0078 | Subclavières C0299 → vertébrales C0300 → confluence C0302 → basilaire C0301 → C0303, avec raccord à C0295 selon la configuration | G01 | Ne pas imposer des apports égaux, un seul chemin vers le tissu ou un cercle complet. Les branches locales en amont et le débit terminal doivent rester séparés. |
 
 **78 liens documentés**, pas d’état logiciel vérifié.
+
+## 22. Branches subclavières du thorax et du cou
+
+[Registre C0304–C0309](P01_REGISTRE_J0_BRANCHES_SUBCLAVIERES.tsv) : **6 fiches**, trois agrégées et trois reportées, soit **309 fiches** (89 distinctes, 138 agrégées, 82 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0079 | C0299 → C0304 → C0305 vers C0274 ; C0306 est une branche vers la paroi, pas un trajet vers le thymus | G01 / G09 | L’apport sanguin est distinct de la maturation et de la sortie cellulaire K0071 ; ne pas assimiler un trajet artériel documenté à la totalité de la perfusion. |
+| K0080 | C0299 → C0307/C0309 ; C0307 → C0308 vers C0244 | G01 / G07 | Garder indépendants apport sanguin, production hormonale et transport du signal ; ne pas assimiler un départ cervical local à une afférence médullaire effective de K0077. |
+
+**80 liens documentés** ; aucune variante ni perfusion validée.

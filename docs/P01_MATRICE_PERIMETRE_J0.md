@@ -152,3 +152,9 @@ Total : **1 425 identifiants TA2**, six chapitres bornés et huit tranches cardi
 [Table 4576–4615](P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv), [TA2 2.07 partie IV, pages PDF 29–30](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=29) : **40 identifiants vérifiés**, de la thoracique interne jusqu’avant l’axillaire (4616). **6 rattachements, 34 reports**, aucune décision approuvée. Les éventuels rapprochements entre branches issues d’axes différents exigent une preuve de continuité ; la proximité des libellés n’en est pas une.
 
 Total **1 465 identifiants TA2**, six chapitres bornés et neuf tranches cardiovasculaires ; **309 fiches et 80 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : artères du membre supérieur
+
+[Table 4616–4673](P01_AUDIT_TA2_CH12_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 30–32](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=30) : **58 identifiants vérifiés**, de l’axillaire jusqu’avant la fémorale (4674). **7 rattachements, 3 repères, 48 reports**, aucune décision approuvée. Distinguer troncs, réseaux d’anastomoses et variantes ; l’arcade prise comme ensemble n’est pas un troisième trajet d’arrivée.
+
+Total **1 523 identifiants anatomiques TA2**, six chapitres bornés et dix tranches cardiovasculaires ; **316 fiches et 82 liens**. TH08 inchangé.

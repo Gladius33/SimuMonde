@@ -431,3 +431,14 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0103 | Signal vestibulaire avec composantes otolithiques C0388/C0389 → C0390/C0391 → voie autonome à préciser, distincte du chemin moteur | G12 / G13 / L05 | Comparer activité sympathique et pression séparément. Ne pas assimiler une mesure nerveuse à un changement de pression ni l’attribuer à un organe otolithique précis sans preuve. C0393 est un repère, pas la localisation du signal enregistré. Voir V0009. |
 
 **103 liens documentés.** G13 et L05 ont désormais des liens directs proposés, sans couverture complète ni état logiciel vérifié.
+
+### Appareil extenseur du genou : transmission et retour proprioceptif
+
+[Registre numéroté C0394–C0401](P01_REGISTRE_J0_APPAREIL_EXTENSEUR_GENOU.tsv) : **8 fiches candidates** (6 agrégées, 2 reportées) et deux liens proposés. Références anatomiques ponctuelles : [TA2 partie II, os, articulations et muscles](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf) et [TA2 partie V, nerf fémoral et branches](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=41). Ce sont des repères ciblés, pas un audit intégral de ces chapitres.
+
+| Lien | Trajet à vérifier | Groupe | Critère observable et frontière |
+|---|---|---|---|
+| K0104 | C0400/C0401 → activation C0394 → transmission C0395 → C0396 → C0397 → C0398 ; mouvement C0399 | G06 / G13 | Comparer activation, couple et angle en conservant posture et charge : un signal de surface EMG ne mesure pas directement la force. Garder la patella et les éléments proximal/distal distincts, sans compter la même transmission deux fois. |
+| K0105 | Perturbation de C0397 → étirement de C0394 → afférence et relais spinal à détailler → retour moteur par C0400/C0401 → réaction de C0394 | G06 / G13 | [Étude chez 12 adultes sains, PMID 10391590](https://pubmed.ncbi.nlm.nih.gov/10391590/) : mesure du stimulus, de l’EMG et du couple. [Étude chez 24 participants, PMID 22449943](https://pubmed.ncbi.nlm.nih.gov/22449943/) : EMG et mouvement. Distinguer latence électrique et mouvement ; les deux études n’observent pas directement chaque voie afférente ou le relais spinal. |
+
+La chaîne réflexe ne représente pas encore la commande volontaire ou l’effort prolongé de V0016. Elle ne localise pas exactement les fuseaux ou les relais médullaires et ne qualifie aucun profil d’âge. Décompte courant : **401 fiches, 105 liens**, tous les nouveaux repères restant non évalués dans le logiciel. L’audit exhaustif des plages TA2 précédentes reste à **2 304 identifiants**.

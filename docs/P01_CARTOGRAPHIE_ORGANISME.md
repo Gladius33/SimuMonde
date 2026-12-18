@@ -396,3 +396,15 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0095 | C0360 → C0359 → C0358 → C0028, par côté jusqu’à la confluence | G01 | Ne pas compter la confluence comme une troisième veine iliaque. Les branches non démontrées ne reçoivent pas de débit par défaut. |
 
 **95 liens documentés** ; aucun débit ou variante déclaré fonctionnel.
+
+## 29. Retour du membre inférieur, système porte et débouchés lymphatiques
+
+[Registre C0361–C0370](P01_REGISTRE_J0_RETOUR_DISTAL_PORTE.tsv) : **10 fiches**, cinq agrégées et cinq reportées, soit **370 fiches** (89 distinctes, 168 agrégées, 113 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_DISTAL_PORTE_LYMPHE.tsv). Les troncs lymphatiques déjà décrits C0137 et C0173–C0178 sont réutilisés.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0096 | C0363 → C0362 → C0361 → C0359 ; C0364 et C0365 rejoignent le réseau selon la configuration | G01 | Séparer retour superficiel et profond ; n’ajouter aucun flux au retour cave déjà comptabilisé. |
+| K0097 | C0366, C0367 et contribution C0368 → C0138 → C0141 | G05 / G10 / G16 | Ne pas forcer une confluence directe identique pour C0368. Ne pas additionner ces affluents au même flux agrégé de K0025. |
+| K0098 | C0369 participe au trajet prénatal ; C0370 est le repère du reliquat, pas un conduit postnatal par défaut | G15 | Distinguer ligament rond hépatique, ligament veineux et reste du trajet ombilical ; pas de calendrier de transition déduit des seuls repères. |
+
+**98 liens documentés** ; les relations lymphatiques K0035–K0037 ne sont pas recréées, et aucun état logiciel n’est qualifié.

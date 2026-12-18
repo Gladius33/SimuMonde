@@ -200,3 +200,5 @@ La lecture des **1 258 identifiants consécutifs du chapitre 12 (3891–5148)** 
 [Table 3467–3698](P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv), [TA2 2.07 partie III, pages PDF 26–32](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=26) : **232 identifiants vérifiés**, 15 rattachements, 7 repères, 1 regroupement et 209 reports. Bornes vérifiées entre l’urètre de la section urinaire (fin 3466) et la cavité abdominopelvienne (début 3699). Le renvoi 3658 vers l’urètre du chapitre 8 ne crée pas un deuxième organe. Les états sains de développement et leur variabilité nécessitent des données indépendantes.
 
 Total **2 230 identifiants TA2 audités**, **385 fiches internes et 101 liens**. Décisions toujours proposées seulement. TH08 inchangé.
+
+[Contrôle de cohérence J0](P01_CONTROLE_COHERENCE_J0.md) : identifiants, rattachements et liens directs par groupe, vérifiés sur une version épinglée. Les cases vides de preuve fonctionnelle ne sont pas assimilées à des échecs de cohérence.

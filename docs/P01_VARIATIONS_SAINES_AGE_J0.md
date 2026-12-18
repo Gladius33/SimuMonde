@@ -31,3 +31,12 @@ Cet index est éditorial. Les tranches n’imposent pas de seuil universel au mo
 | V0007 | G05 | Absorption, réserves et adaptation normale aux apports selon l’âge | À sourcer : données par substrat, contexte d’apport et groupe d’âge ; ne pas appliquer un modèle adulte à l’alimentation néonatale ou au vieillissement. |
 
 **Règle de contrôle :** une source est d’abord « repérée pour une observable » ; elle ne devient exploitable qu’après contrôle du protocole, de la population, des variables, des unités, des droits et de l’incertitude. Une calibration exige un jeu défini ; une vérification indépendante exige d’autres données ou conditions non utilisées pour le réglage. Toute case non documentée reste inconnue, pas constante. Pour V0001–V0007 : 4 sources repérées, 3 fiches à sourcer, **0 profil complet validé**. Les autres groupes restent à inventorier ; ces chiffres ne changent pas les comptes anatomiques C/K ni les critères V1.
+
+## Preuves candidates pour les boucles vestibulaires
+
+| ID | Périmètre | Références et limites |
+|---|---|---|
+| V0008 | G13 / K0102 : réponse oculaire compensatrice à un mouvement de tête | [Pogson et coll.](https://pubmed.ncbi.nlm.nih.gov/31042447/), 80 participants de 16 à 84 ans, mesure monoculaire : ne pas poser un gain identique pour tous les plans. [Étude pédiatrique, PMID 28936193](https://pubmed.ncbi.nlm.nih.gov/28936193/) : référence distincte pour l’enfant, avec un autre dispositif. Ne pas fusionner les courbes sans comparer méthodes et populations ; rien de conclu pour la période prénatale ou la transition néonatale. |
+| V0009 | G12 / G13 / L05 / K0103 : activité sympathique séparée de la pression et du mouvement oculaire | [Étude humaine, PMID 14715492](https://pubmed.ncbi.nlm.nih.gov/14715492/) : huit sujets, hausse de l’activité sympathique musculaire dans les conditions étudiées, sans hausse détectée de pression moyenne. [Étude combinant deux stimulations, PMID 11133916](https://pubmed.ncbi.nlm.nih.gov/11133916/) : ne pas généraliser l’effet à tous les stimuli ni l’extrapoler à tous les âges. |
+ 
+Ces preuves candidates ne qualifient aucun profil d’âge en entier et ne constituent pas une indication clinique.

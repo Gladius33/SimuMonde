@@ -1,0 +1,11 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0361	A04	C0359	vessel	Collecteur iliaque externe	TA12:5050	G01	aggregate	NON_EVALUE
+C0362	A04	C0361	vessel	Retour fémoral profond agrégé	TA12:5055	G01	aggregate	NON_EVALUE
+C0363	A04	C0362	vessel	Collecteur poplité veineux	TA12:5072	G01	aggregate	NON_EVALUE
+C0364	A04	-	vessel	Grande saphène, trajet superficiel	TA12:5058	G01	deferred	NON_EVALUE
+C0365	A04	-	vessel	Petite saphène, trajet superficiel	TA12:5085	G01	deferred	NON_EVALUE
+C0366	A04	C0138	vessel	Affluent mésentérique supérieur du circuit porte	TA12:5113	G05;G16	aggregate	NON_EVALUE
+C0367	A04	C0138	vessel	Affluent splénique du circuit porte	TA12:5123	G05;G10	aggregate	NON_EVALUE
+C0368	A04	C0138	vessel	Affluent mésentérique inférieur, confluence à vérifier	TA12:5127	G05;G16	deferred	NON_EVALUE
+C0369	A04	-	vessel	Veine ombilicale, trajet prénatal à distinguer du reliquat	TA12:5103	G15	deferred	NON_EVALUE
+C0370	A04	C0369	structure	Ligament rond hépatique, repère distinct de la veine ombilicale	TA12:5104	G15	deferred	NON_EVALUE

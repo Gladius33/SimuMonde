@@ -349,3 +349,15 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0084 | C0319 vers C0320/C0322 ; C0320 → C0321 ; raccords plantaires de C0324 selon l’anatomie documentée | G01 | Représenter la distribution fibulaire C0323 sans en déduire une origine identique dans tous les cas. Garder les voies dorsale et plantaire distinctes avant de tester leurs connexions. |
 
 **84 liens documentés** ; aucune continuité locale ou variante déclarée fonctionnelle.
+
+## 25. Retour cave supérieur : réseau azygos et confluence brachiocéphalique
+
+[Registre C0325–C0333](P01_REGISTRE_J0_RETOUR_CAVE_SUPERIEUR.tsv) : **9 fiches**, quatre agrégées et cinq reportées, soit **333 fiches** (89 distinctes, 151 agrégées, 93 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0085 | C0330/C0331 → C0325 → C0027 → C0002, raccord de K0001 | G01 | C0325 décrit une confluence, pas un volume ajouté. Le sang qui rejoint l’oreillette n’est compté qu’une fois ; les retours lymphatiques K0037 restent des flux distincts à leur frontière d’entrée. |
+| K0086 | C0328/C0329 → réseau de C0326 → repère terminal C0327 → C0027 dans la configuration à vérifier | G01 | Préserver les voies côté et niveau séparées ; ne pas imposer une chaîne unique de communication ni ajouter les affluents au retour total déjà comptabilisé. |
+| K0087 | C0274 → C0332 et C0244 → C0333, vers leurs collecteurs de la tranche selon la configuration | G01 / G09 / G07 | Ne pas confondre drainage veineux avec émission de cellules T ou sécrétion hormonale ; les apports K0079/K0080 ne fixent pas une symétrie du retour. |
+
+**87 liens documentés** ; aucune configuration ou valeur de débit validée.

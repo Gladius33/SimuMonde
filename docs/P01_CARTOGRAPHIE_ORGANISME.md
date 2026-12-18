@@ -338,3 +338,14 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0082 | C0312/C0313 → connexions avec C0314 et C0315 selon l’anatomie documentée ; C0316 n’est pas implicite | G01 | Décrire séparément les deux arcades et leur continuité avant de permettre un passage entre axes ; ne pas supposer que deux trajets visibles assurent une compensation. |
 
 **82 liens documentés**, aucune continuité distale physiologiquement vérifiée par ce registre.
+
+## 24. Distribution artérielle du membre inférieur
+
+[Registre C0317–C0324](P01_REGISTRE_J0_ARTERES_MEMBRE_INFERIEUR.tsv) : **8 fiches**, cinq agrégées et trois reportées, soit **324 fiches** (89 distinctes, 147 agrégées, 88 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0083 | C0282 → C0317, puis trajet vers C0319 distinct de la branche C0318 | G01 | Ne pas mettre la branche profonde en série avec l’axe principal ; distinguer les branches locales de cuisse et les connexions périarticulaires. |
+| K0084 | C0319 vers C0320/C0322 ; C0320 → C0321 ; raccords plantaires de C0324 selon l’anatomie documentée | G01 | Représenter la distribution fibulaire C0323 sans en déduire une origine identique dans tous les cas. Garder les voies dorsale et plantaire distinctes avant de tester leurs connexions. |
+
+**84 liens documentés** ; aucune continuité locale ou variante déclarée fonctionnelle.

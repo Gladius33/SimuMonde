@@ -12,7 +12,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 6 | Appareil respiratoire | A06 | G01, G02, G04 | Partiel | Tranche voies aériennes et échangeurs ; cartographier subdivisions et grain des représentations gauche/droite. |
 | 7 | Structures de la cavité thoracique | A06, A16 | G01, G02 | Partiel | Plèvres et espace pleural déjà référés dans la carte ; compléter médiastin et limites compartimentaires ; contrôler les références du péricarde selon leur grain. |
 | 8 | Appareil urinaire | A08 | G03, G04, G11, G16 | Partiel | Tranche rein et écoulement urinaire ; branches, voies et régions restantes à inventorier. L’identifiant d’un rein générique ne devient pas trois stocks. |
-| 9 | Appareils génitaux | A14 | G14, G15 | Sommaire | Déplier gonades, conduits, structures pelviennes et variantes ; relier séparément le tissu mammaire. |
+| 9 | Appareils génitaux | A14 | G14, G15 | Partiel | Les 232 entrées TA2 sont vérifiées ; histologie, profils de développement, variantes et couplages restent ouverts. |
 | 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Partiel | Huit frontières indexées et chapitre audité ; les subdivisions, attaches et variantes régionales restent à revoir. |
 | 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Chapitre audité ; hypophyse, thyroïde, parathyroïdes et surrénale repérées. Tissus sécrétoires hors chapitre et axes détaillés restent à rapprocher. |
 | 12 | Appareil cardiovasculaire | A04, A05 | G01, G02, G03, G04, G06, G07, G08, G10, G15, G16 | Partiel | Tranche cœur, tronc circulatoire et vaisseaux rénaux ; à compléter par territoires et niveaux vasculaires. Le sang et son renouvellement demandent des références complémentaires. |
@@ -21,7 +21,7 @@ Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatom
 | 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
 | 16 | Téguments | A13, A14 | G07, G09, G14 | Partiel | Tranche peau, premières annexes et repères TA16 ; détail régional, annexes restantes, tissu mammaire et rapprochement TH restent ouverts. |
 
-**Lecture :** 12 chapitres reliés à une première tranche détaillée, 4 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
+**Lecture :** 13 chapitres reliés à une première tranche détaillée, 3 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
 
 ## Axes complémentaires non substituables
 
@@ -194,3 +194,9 @@ Total **1 899 identifiants TA2**, six chapitres bornés et quinze tranches cardi
 [Table 5050–5148](P01_AUDIT_TA2_CH12_RETOUR_DISTAL_PORTE_LYMPHE.tsv), [TA2 2.07 partie IV, pages PDF 44–47](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=44) : **99 identifiants vérifiés**, 42 du membre inférieur, 39 du retour porte et 18 des grands vaisseaux lymphatiques. **17 rattachements, 7 repères, 3 regroupements et 72 reports**, 0 approuvé. Le repère 5149 appartient au chapitre 13.
 
 La lecture des **1 258 identifiants consécutifs du chapitre 12 (3891–5148)** est achevée ; les choix de grain, l’histologie, les variations d’âge et les relations fonctionnelles ne sont pas clos. Total **1 998 identifiants TA2 audités**, **370 fiches et 98 liens**. TH08 inchangé.
+
+## Audit borné du chapitre 9 : appareils génitaux
+
+[Table 3467–3698](P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv), [TA2 2.07 partie III, pages PDF 26–32](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=26) : **232 identifiants vérifiés**, 15 rattachements, 7 repères, 1 regroupement et 209 reports. Bornes vérifiées entre l’urètre de la section urinaire (fin 3466) et la cavité abdominopelvienne (début 3699). Le renvoi 3658 vers l’urètre du chapitre 8 ne crée pas un deuxième organe. Les états sains de développement et leur variabilité nécessitent des données indépendantes.
+
+Total **2 230 identifiants TA2 audités**, **385 fiches internes et 101 liens**. Décisions toujours proposées seulement. TH08 inchangé.

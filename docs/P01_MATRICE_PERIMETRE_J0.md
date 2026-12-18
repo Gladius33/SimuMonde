@@ -146,3 +146,9 @@ Total : **1 373 identifiants TA2**, six chapitres bornés et sept tranches cardi
 [Table 4524–4575](P01_AUDIT_TA2_CH12_AXES_MEDULLAIRES_VERTEBROBASILAIRES.tsv), [TA2 2.07 partie IV, pages PDF 27–29](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=27) : **52 identifiants vérifiés**, 13 dans la section médullaire et 39 du départ subclavier à la fin de la distribution cérébrale postérieure. La section thoracique interne commence à 4576. **8 rattachements, 4 repères et 40 reports**, 0 décision approuvée. Le rapprochement avec la nomenclature neuroanatomique devra conserver les deux références sans doubler une fiche.
 
 Total : **1 425 identifiants TA2**, six chapitres bornés et huit tranches cardiovasculaires ; **303 fiches et 78 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : branches subclavières thoraciques et cervicales
+
+[Table 4576–4615](P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv), [TA2 2.07 partie IV, pages PDF 29–30](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=29) : **40 identifiants vérifiés**, de la thoracique interne jusqu’avant l’axillaire (4616). **6 rattachements, 34 reports**, aucune décision approuvée. Les éventuels rapprochements entre branches issues d’axes différents exigent une preuve de continuité ; la proximité des libellés n’en est pas une.
+
+Total **1 465 identifiants TA2**, six chapitres bornés et neuf tranches cardiovasculaires ; **309 fiches et 80 liens**. TH08 inchangé.

@@ -288,3 +288,20 @@ Total **2 655 identifiants TA2 audités**, **415 fiches internes et 110 liens**.
 Les tables du chapitre 3 couvrent maintenant **les 459 identifiants de 1515 à 1973**, sans trou ni doublon, des jonctions génériques aux articulations des orteils. Leur lecture est achevée à ce périmètre ; décisions de représentation, tissus, variations saines d’âge et liaisons fonctionnelles restent ouverts. Vérification du total par relecture des 33 tables TA2 liées, pas par addition des références ponctuelles citées dans les fiches.
 
 Total **2 763 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Chapitre 2 : os des membres et bassin osseux (périmètre borné)
+
+[TA2 2.07, partie II, pages PDF 25–35](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=25). Les six tables ont été relues au même instantané `55d61647` : **374 identifiants uniques consécutifs**, 1141–1514, sans écart. La borne suivante, 1515, ouvre le chapitre 3. La partie antérieure du chapitre 2 n’est pas comprise dans cette clôture de plage.
+
+| Région | Références | Entrées |
+|---|---|---:|
+| Ceinture pectorale | [1141–1178](P01_AUDIT_TA2_CH02_CEINTURE_PECTORALE.tsv) | 38 |
+| Bras et avant-bras | [1179–1247](P01_AUDIT_TA2_CH02_BRAS_AVANT_BRAS.tsv) | 69 |
+| Main et bassin osseux | [1248–1304](P01_AUDIT_TA2_CH02_MAIN_BASSIN_OSSEUX.tsv) | 57 |
+| Ceinture pelvienne | [1305–1358](P01_AUDIT_TA2_CH02_CEINTURE_PELVIENNE.tsv) | 54 |
+| Cuisse, genou et jambe | [1359–1445](P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv) | 87 |
+| Pied | [1446–1514](P01_AUDIT_TA2_CH02_PIED.tsv) | 69 |
+
+Instruction de revue : faire correspondre les faces osseuses du chapitre 2 aux articulations du chapitre 3 sans créer deux contacts mécaniques pour la même interface. Distinguer variante anatomique, état de maturation, surface de contact, attache des tissus mous et os entier. Les tables tracent des propositions `A_REVOIR` ; aucun nouveau C ou K n’a été créé.
+
+Total **3 137 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert. La [référence V0019](P01_V0019_PREUVE_CARDIORESPIRATOIRE_DEBUT_EFFORT.md) porte le registre à 19 références candidates ; elle ne qualifie aucun profil ni aucun moteur.

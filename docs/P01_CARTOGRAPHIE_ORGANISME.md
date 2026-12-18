@@ -384,3 +384,15 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0092 | C0352 → C0349 → C0347 → C0330/C0331 par côté ; C0348 et les voies C0350/C0351 sont des arrivées à expliciter | G01 / G08 | Séparer trajets superficiels et profonds et vérifier leurs jonctions. La convergence vers le collecteur cave ne constitue pas un nouveau flux indépendant de K0085. |
 
 **92 liens documentés** ; aucun débit ou variante déclaré fonctionnel.
+
+## 28. Retour cave inférieur : reins, foie et pelvis
+
+[Registre C0353–C0360](P01_REGISTRE_J0_RETOUR_CAVE_INFERIEUR.tsv) : **8 fiches**, quatre agrégées et quatre reportées, soit **360 fiches** (89 distinctes, 163 agrégées, 108 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0093 | C0141 → C0353/C0354/C0355 selon configuration → C0028, détail de C0142 dans K0025 | G05 / G16 | Distinguer sortie veineuse, arrivée porte C0138 et apport artériel ; ne pas additionner le détail à l’agrégat. |
+| K0094 | Lit rénal → C0356/C0357 → C0028 ; C0109 est la représentation agrégée | G03 / G16 | Conserver latéralité et conditions de drainage ; les sorties veineuses ne sont pas la sortie urinaire C0120. |
+| K0095 | C0360 → C0359 → C0358 → C0028, par côté jusqu’à la confluence | G01 | Ne pas compter la confluence comme une troisième veine iliaque. Les branches non démontrées ne reçoivent pas de débit par défaut. |
+
+**95 liens documentés** ; aucun débit ou variante déclaré fonctionnel.

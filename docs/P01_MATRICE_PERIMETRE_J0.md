@@ -216,3 +216,11 @@ La tranche vestibulaire ajoute **K0102–K0103** pour traiter l’absence de lie
 Points de contrôle : ne pas confondre l’unité unguéale avec une subdivision de l’épiderme générique, ni les annexes apocrines avec les glandes eccrines. Le sous-cutané varie selon la région ; le sein exige sa propre carte de structures et un contexte physiologique pour la lactation. Il reste à relier le référentiel histologique et les échanges mesurables à G07 et G09. L’audit n’ajoute ni fiche logicielle ni lien ni validation.
 
 Total **2 304 identifiants TA2 audités**, **393 fiches internes et 103 liens**. Périmètre TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : articulation du genou
+
+[Table 1883–1908](P01_AUDIT_TA2_CH03_GENOU.tsv), [TA2 2.07 partie II, pages PDF 48–49](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=48) : **26 identifiants vérifiés**, 1 rattachement direct, 1 repère et 24 reports proposés, aucun choix approuvé. Bornes : après la fin des entrées de hanche (1882), avant l’articulation tibiofibulaire proximale (1909). Cette dernière n’est pas oubliée : elle appartient à une autre section, encore non auditée.
+
+L’appareil extenseur déjà décrit et les contraintes passives du genou ne sont pas interchangeables. Les croisés, collatéraux, ménisques et tissus synoviaux ne reçoivent pas de loi de force ou de contact à partir de leur seule présence dans TA2. L’audit n’ajoute aucun lien ni fiche interne et ne valide pas G06/G13.
+
+Total **2 330 identifiants TA2 audités**, **406 fiches internes et 108 liens**. TH08 inchangé, J0 ouvert.

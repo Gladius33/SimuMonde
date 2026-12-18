@@ -282,3 +282,14 @@ Le [registre C0274–C0278](P01_REGISTRE_J0_ORGANES_LYMPHOIDES.tsv) ajoute cinq 
 | K0071 | Précurseurs issus de la moelle C0182 → thymus C0274 → apport de cellules T au compartiment circulant | G10 / G09 | Séparer apport de précurseurs, maturation et sortie. Pas de nouvelle série de débit ni de raccourci à partir du drainage K0033. Cortex C0275 et médulla C0276 sont des repères anatomiques, pas des cinétiques validées. |
 
 **71 liens documentés.** L’[étude histologique de Bertho et al.](https://pubmed.ncbi.nlm.nih.gov/9259769/) couvre des prélèvements de 26 donneurs sains, d’environ une semaine à 49 ans ; elle ne permet pas de renseigner la trajectoire après 49 ans. L’[analyse de Ye et Kirschner](https://pubmed.ncbi.nlm.nih.gov/11994448/) montre pourquoi la concentration de TREC n’est pas assimilable à un débit thymique : la division périphérique influe elle aussi sur cet indicateur. Ne pas renseigner les profils prénatal et âgé à partir de ces seules données.
+
+## 19. Distribution iliaque et repères ombilicaux
+
+[Registre C0279–C0286](P01_REGISTRE_J0_AXES_ILIAQUES.tsv) : **8 nouvelles fiches** (4 agrégées et 4 reportées), soit **286 fiches** (89 distinctes, 126 agrégées, 71 reportées). [Audit des axes iliaques](P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv). Aucun état logiciel n’est qualifié.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0072 | C0269 → sortie de bifurcation C0273 → C0280 → C0281 ou C0282, par côté | G01 | C0273 est un repère, pas un volume supplémentaire ; ne pas forcer la branche médiane C0279 à passer par un axe iliaque. Les branches distales et variantes restent à établir. |
+| K0073 | C0281 → C0283 ; distinguer les repères C0284, C0285 et C0286 dans le modèle de transition | G15 | Ce lien n’autorise ni un flux placentaire postnatal ni l’oblitération de toute l’artère : vérifier les chemins perméables par profil avant toute paramétrisation. |
+
+**73 liens documentés.** L’artère ombilicale, ses portions et le reliquat ligamentaire ne sont pas quatre vaisseaux en série.

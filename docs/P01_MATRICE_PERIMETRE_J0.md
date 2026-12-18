@@ -164,3 +164,9 @@ Total **1 523 identifiants anatomiques TA2**, six chapitres bornés et dix tranc
 [Table 4674–4743](P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 32–35](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=32) : **70 identifiants vérifiés**, depuis la fémorale jusqu’avant l’en-tête du retour veineux systémique (4744). **8 rattachements, 6 repères, 56 reports**. Cette tranche termine la lecture séquentielle des **570 codes d’artères systémiques** (4174–4743), pas la qualification anatomique ou physiologique. Chapitre 12 : **853 codes consécutifs vérifiés** depuis 3891 ; retour veineux et vaisseaux lymphatiques restent à auditer.
 
 Total **1 593 identifiants TA2**, six chapitres bornés et onze tranches cardiovasculaires ; **324 fiches et 84 liens**. Aucune décision approuvée ; TH08 inchangé.
+
+## Audit partiel du chapitre 12 : premiers collecteurs du retour cave supérieur
+
+[Table 4744–4799](P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 35–37](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=35) : **56 identifiants vérifiés**, de l’en-tête du retour veineux systémique à l’entrée précédant la jugulaire interne (4800). **10 rattachements, 4 repères, 42 reports**, aucun choix approuvé. Le repère de la cave supérieure existait déjà : C0027 n’est pas dupliqué. Traiter les affiliations exactes des veines thoraciques comme un problème de topologie, non comme une liste de flux supposés.
+
+Total **1 649 identifiants TA2**, six chapitres bornés et douze tranches cardiovasculaires ; **333 fiches et 87 liens**. TH08 inchangé.

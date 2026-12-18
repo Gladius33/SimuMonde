@@ -208,3 +208,11 @@ Total **2 230 identifiants TA2 audités**, **385 fiches internes et 101 liens**.
 La tranche vestibulaire ajoute **K0102–K0103** pour traiter l’absence de lien direct en G13 et L05, avec les preuves candidates V0008 et V0009. Le [contrôle ponctuel de cohérence](P01_CONTROLE_COHERENCE_J0.md) reste épinglé à l’état précédent. Décompte courant : **393 fiches et 103 liens**. Les **2 230 identifiants** du compteur TA2 restent ceux des tranches auditées intégralement, sans ajout pour les renvois ponctuels de la partie V. J0 reste ouvert.
 
 [Preuves candidates d’âge : filtration et acidité néonatales](P01_VARIATIONS_SAINES_AGE_J0.md#audit-de-preuve--filtration-concentration-urinaire-et-acidité-à-la-naissance). V0005 et V0006 sont maintenant sourcées sur des fenêtres définies, V0010 isole l’osmolalité urinaire. Aucun profil complet n’est validé ; **393 fiches**, **103 liens** et **2 230 sources TA2** inchangés.
+
+## Audit anatomique borné du chapitre 16 : téguments
+
+[Table 7040–7113](P01_AUDIT_TA2_CH16_TEGUMENTS.tsv), [TA2 2.07 partie V, pages PDF 58–60](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=58) : **74 identifiants vérifiés**, 9 rattachements directs, 5 repères et 60 reports proposés, aucun choix approuvé. Le chapitre débute après 7039 (gustation) et finit à 7113 avant les notes. Les deux variantes accessoires 7111–7112 sont comptées comme entrées, pas comme anatomie obligatoire.
+
+Points de contrôle : ne pas confondre l’unité unguéale avec une subdivision de l’épiderme générique, ni les annexes apocrines avec les glandes eccrines. Le sous-cutané varie selon la région ; le sein exige sa propre carte de structures et un contexte physiologique pour la lactation. Il reste à relier le référentiel histologique et les échanges mesurables à G07 et G09. L’audit n’ajoute ni fiche logicielle ni lien ni validation.
+
+Total **2 304 identifiants TA2 audités**, **393 fiches internes et 103 liens**. Périmètre TH08 inchangé, J0 ouvert.

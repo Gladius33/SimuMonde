@@ -188,3 +188,9 @@ Total **1 840 identifiants TA2**, six chapitres bornés et quatorze tranches car
 [Table 4991–5049](P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 42–44](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=42) : **59 identifiants vérifiés**, de la cave inférieure jusqu’avant l’iliaque externe (5050). **10 rattachements, 6 repères, 43 reports**, aucun choix approuvé. Les fiches existantes C0028, C0109 et C0142 restent le niveau agrégé ; les nouveaux repères ne créent pas un deuxième retour.
 
 Total **1 899 identifiants TA2**, six chapitres bornés et quinze tranches cardiovasculaires ; **360 fiches et 95 liens**. TH08 inchangé.
+
+## Audit TA2 chapitre 12 : retour distal, porte et grands vaisseaux lymphatiques
+
+[Table 5050–5148](P01_AUDIT_TA2_CH12_RETOUR_DISTAL_PORTE_LYMPHE.tsv), [TA2 2.07 partie IV, pages PDF 44–47](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=44) : **99 identifiants vérifiés**, 42 du membre inférieur, 39 du retour porte et 18 des grands vaisseaux lymphatiques. **17 rattachements, 7 repères, 3 regroupements et 72 reports**, 0 approuvé. Le repère 5149 appartient au chapitre 13.
+
+La lecture des **1 258 identifiants consécutifs du chapitre 12 (3891–5148)** est achevée ; les choix de grain, l’histologie, les variations d’âge et les relations fonctionnelles ne sont pas clos. Total **1 998 identifiants TA2 audités**, **370 fiches et 98 liens**. TH08 inchangé.

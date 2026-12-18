@@ -442,3 +442,15 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0105 | Perturbation de C0397 → étirement de C0394 → afférence et relais spinal à détailler → retour moteur par C0400/C0401 → réaction de C0394 | G06 / G13 | [Étude chez 12 adultes sains, PMID 10391590](https://pubmed.ncbi.nlm.nih.gov/10391590/) : mesure du stimulus, de l’EMG et du couple. [Étude chez 24 participants, PMID 22449943](https://pubmed.ncbi.nlm.nih.gov/22449943/) : EMG et mouvement. Distinguer latence électrique et mouvement ; les deux études n’observent pas directement chaque voie afférente ou le relais spinal. |
 
 La chaîne réflexe ne représente pas encore la commande volontaire ou l’effort prolongé de V0016. Elle ne localise pas exactement les fuseaux ou les relais médullaires et ne qualifie aucun profil d’âge. Décompte courant : **401 fiches, 105 liens**, tous les nouveaux repères restant non évalués dans le logiciel. L’audit exhaustif des plages TA2 précédentes reste à **2 304 identifiants**.
+
+### Bilan minéral : premier trajet calcique, sans extrapolation au phosphate
+
+[Registre numéroté C0402–C0406](P01_REGISTRE_J0_BILAN_CALCIUM.tsv) : **5 fiches candidates** (4 agrégées, 1 reportée). Références fonctionnelles ciblées ; aucun nouveau chapitre anatomique audité.
+
+| Lien | Trajet à vérifier | Groupe | Critère observable et frontière |
+|---|---|---|---|
+| K0106 | Apport luminal C0402 → interface intestinale C0125 → plasma C0054 ; résidu et sécrétions endogènes à distinguer du flux absorbé | G05 / G11 | [PMID 7962306](https://pubmed.ncbi.nlm.nih.gov/7962306/) compare bilan et traceurs chez des femmes adultes. Une sortie fécale inclut une part endogène : apport moins selles ne suffit pas à isoler l’absorption réelle. |
+| K0107 | Plasma C0054 ↔ stock osseux C0405 ; plasma → rein C0071 → calcium urinaire C0406 | G03 / G11 / L04 | Vérifier les quantités et la durée du recueil. [PMID 1585830](https://pubmed.ncbi.nlm.nih.gov/1585830/) distingue pool échangeable estimé et accrétions osseuses ; aucun des deux n’est le stock total. Ne pas additionner la filtration à l’excrétion ni la concentration plasmatique à un stock. |
+| K0108 | Calcium ionisé C0403 → signal parathyroïdien C0248 ; branche de retour vers les cibles de K0058 à vérifier | G03 / G11 | [PMID 1861632](https://pubmed.ncbi.nlm.nih.gov/1861632/) sépare expérimentalement variations de calcium ionisé, lié aux protéines et de magnésium ionisé. Une courbe de parathormone ne prouve ni le bilan calcique global ni la part de chaque organe. |
+
+**Reste ouvert :** compartiments du phosphate, dynamique de la vitamine D, autres régulateurs et variations saines d’âge. Les références ne couvrent pas ensemble la boucle complète. Ne pas imposer un gain unique ni une relation fixe entre calcium ionisé et total. Le registre comporte maintenant **406 fiches et 108 liens**, dont les cinq nouveaux repères non évalués. Audit borné TA2 inchangé à **2 304 identifiants**.

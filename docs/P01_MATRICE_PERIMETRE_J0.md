@@ -240,3 +240,11 @@ Total **2 395 identifiants TA2 audités**, **406 fiches internes et 108 liens**,
 Les trois tables contiguës couvrent désormais **129 identifiants du membre inférieur (1845–1973)**, de la ceinture pelvienne jusqu’aux orteils. Ce n’est ni le chapitre 3 entier, ni la totalité du membre inférieur : os, muscles, tissus et mouvement restent à relier à leurs références. La syndesmose distale (1868) n’est pas l’articulation tibiofibulaire proximale (1909) ni le contact talocrural (1912). Les structures de développement ne sont pas projetées sur tous les âges.
 
 Total **2 433 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : vocabulaire générique des jonctions
+
+[Table 1515–1562](P01_AUDIT_TA2_CH03_JONCTIONS_GENERIQUES.tsv), [TA2 2.07 partie II, pages PDF 36–37](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=36) : **48 identifiants vérifiés**, 23 repères et 25 reports proposés. La plage débute après la fin des os (1514) et se termine avant les jonctions du crâne (1563). Sans recouvrement avec les 129 identifiants des jonctions du membre inférieur.
+
+Règles pour relier ces repères : garder distincts cavité, liquide et capsule ; rattacher un sous-type de contact à son contexte plutôt que d’imposer sa présence partout ; ne pas déduire une mobilité exacte du seul nom anatomique. Une structure de croissance exige une donnée d’âge, pas seulement une catégorie. Aucune nouvelle fiche logicielle n’est créée par le classement générique.
+
+Total **2 481 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.

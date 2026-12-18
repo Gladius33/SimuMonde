@@ -408,3 +408,15 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0098 | C0369 participe au trajet prénatal ; C0370 est le repère du reliquat, pas un conduit postnatal par défaut | G15 | Distinguer ligament rond hépatique, ligament veineux et reste du trajet ombilical ; pas de calendrier de transition déduit des seuls repères. |
 
 **98 liens documentés** ; les relations lymphatiques K0035–K0037 ne sont pas recréées, et aucun état logiciel n’est qualifié.
+
+## 30. Appareils reproducteurs : organes, tissus et interfaces
+
+[Registre C0371–C0385](P01_REGISTRE_J0_APPAREILS_REPRODUCTEURS.tsv) : **15 fiches**, neuf agrégées et six reportées, soit **385 fiches** (89 distinctes, 177 agrégées, 119 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0099 | C0371 → interface tubaire C0372 → C0373, selon l’état considéré | G14 | Ne pas joindre physiquement la gonade et la trompe par un conduit fermé. Séparer états de cycle et anatomie ; les fiches C0375 et C0376 ne sont pas un tissu uniforme. |
+| K0100 | C0379 → C0380 → C0381, puis jonctions distinctes avec les apports glandulaires C0382/C0383 | G14 | Séparer transport, apports et interface urétrale C0086 ; ne pas déduire une fonction du simple rattachement topologique. |
+| K0101 | C0242 → C0239 → voies gonadiques C0371/C0379, retours à documenter | G07 / G14 | L’âge guide le périmètre des données, pas un simple redimensionnement de l’adulte. Ne rien qualifier pour un profil sans preuve indépendante. |
+
+**101 liens documentés** ; pas de dynamique de cycle, de développement ni de fonction reproductive validée.

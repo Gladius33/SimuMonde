@@ -280,3 +280,11 @@ Total **2 626 identifiants TA2 audités**, **415 fiches internes et 110 liens**.
 Faire figurer distinctement contraintes postérieures, jonctions cartilagineuses antérieures et membranes intercostales. La prochaine carte G02 devra distinguer mouvement des côtes, changement de volume thoracique et ventilation mesurée ; ces trois observables ne sont pas interchangeables. La nomenclature ne fournit ni loi de mobilité, ni efficacité ventilatoire par niveau.
 
 Total **2 655 identifiants TA2 audités**, **415 fiches internes et 110 liens**. Il manque la plage 1737–1844 pour achever la lecture des entrées du chapitre 3. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit anatomique borné du chapitre 3 : membre supérieur et contrôle du chapitre
+
+[Table 1737–1844](P01_AUDIT_TA2_CH03_JONCTIONS_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie II, pages PDF 43–47](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=43) : **108 identifiants vérifiés**, 18 repères collectifs et 90 reports proposés. La plage suit le thorax (fin 1736) et s’arrête avant la ceinture pelvienne (1845). À la revue fonctionnelle, séparer mouvement de l’épaule et ceinture scapulaire, rotations de l’avant-bras et du poignet, puis contacts régionaux et mouvement des doigts. L’inventaire ne prouve ni géométrie cinématique ni partage de charge.
+
+Les tables du chapitre 3 couvrent maintenant **les 459 identifiants de 1515 à 1973**, sans trou ni doublon, des jonctions génériques aux articulations des orteils. Leur lecture est achevée à ce périmètre ; décisions de représentation, tissus, variations saines d’âge et liaisons fonctionnelles restent ouverts. Vérification du total par relecture des 33 tables TA2 liées, pas par addition des références ponctuelles citées dans les fiches.
+
+Total **2 763 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.

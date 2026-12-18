@@ -224,3 +224,11 @@ Total **2 304 identifiants TA2 audités**, **393 fiches internes et 103 liens**.
 L’appareil extenseur déjà décrit et les contraintes passives du genou ne sont pas interchangeables. Les croisés, collatéraux, ménisques et tissus synoviaux ne reçoivent pas de loi de force ou de contact à partir de leur seule présence dans TA2. L’audit n’ajoute aucun lien ni fiche interne et ne valide pas G06/G13.
 
 Total **2 330 identifiants TA2 audités**, **406 fiches internes et 108 liens**. TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : tibiofibulaire proximale, cheville et pied
+
+[Table 1909–1973](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [TA2 2.07 partie II, pages PDF 49–52](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=49) : **65 identifiants vérifiés**, 3 repères et 62 reports proposés. La plage suit le genou sans recouvrement et se termine avant le début du chapitre musculaire (1974). La hanche et les autres plages du chapitre 3 ne sont pas déclarées auditées.
+
+La prochaine carte fonctionnelle doit distinguer l’articulation tibiofibulaire proximale, le mouvement talocrural, les interfaces du pied et la charge au sol. Une entrée de regroupement n’est pas un contact supplémentaire, et la rigidité effective des segments du pied ne se déduit pas de TA2. Pas de nouvelle fiche C ni de nouveau K sans rattachement fonctionnel justifié.
+
+Total **2 395 identifiants TA2 audités**, **406 fiches internes et 108 liens**, aucune décision approuvée. TH08 inchangé, J0 ouvert.

@@ -420,3 +420,14 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0101 | C0242 → C0239 → voies gonadiques C0371/C0379, retours à documenter | G07 / G14 | L’âge guide le périmètre des données, pas un simple redimensionnement de l’adulte. Ne rien qualifier pour un profil sans preuve indépendante. |
 
 **101 liens documentés** ; pas de dynamique de cycle, de développement ni de fonction reproductive validée.
+
+## 31. Équilibre, commande du regard et modulation autonome
+
+[Registre C0386–C0393](P01_REGISTRE_J0_BOUCLES_VESTIBULAIRES.tsv) : **8 nouvelles fiches**, quatre agrégées et quatre reportées ; total **393 fiches** (89 distinctes, 181 agrégées, 123 reportées). Les renvois [TA2 partie V](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf) sont ponctuels, pas un audit intégral des chapitres 14 ou 15.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0102 | Mouvement de tête → C0387 → C0390/C0391 → commande C0392 → mouvement oculaire mesuré | G13 | Comparer mouvement de tête et mouvement oculaire dans le même repère. Ne pas traiter le gain du regard comme une mesure de la posture entière. Voir V0008. |
+| K0103 | Signal vestibulaire avec composantes otolithiques C0388/C0389 → C0390/C0391 → voie autonome à préciser, distincte du chemin moteur | G12 / G13 / L05 | Comparer activité sympathique et pression séparément. Ne pas assimiler une mesure nerveuse à un changement de pression ni l’attribuer à un organe otolithique précis sans preuve. C0393 est un repère, pas la localisation du signal enregistré. Voir V0009. |
+
+**103 liens documentés.** G13 et L05 ont désormais des liens directs proposés, sans couverture complète ni état logiciel vérifié.

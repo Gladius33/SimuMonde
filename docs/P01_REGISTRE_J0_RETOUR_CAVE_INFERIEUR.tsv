@@ -1,0 +1,9 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0353	A04	C0142	vessel	Voie de retour hépatique droite	TA12:4995	G05;G16	deferred	NON_EVALUE
+C0354	A04	C0142	vessel	Voie de retour hépatique intermédiaire	TA12:4996	G05;G16	deferred	NON_EVALUE
+C0355	A04	C0142	vessel	Voie de retour hépatique gauche	TA12:4997	G05;G16	deferred	NON_EVALUE
+C0356	A04	C0109	vessel	Collecteur veineux rénal droit	TA12:5000	G03;G16	aggregate	NON_EVALUE
+C0357	A04	C0109	vessel	Collecteur veineux rénal gauche	TA12:5006	G03;G16	aggregate	NON_EVALUE
+C0358	A04	C0028	structure	Confluence iliaque, raccord vers la cave sans volume autonome	TA12:5020	G01	deferred	NON_EVALUE
+C0359	A04	C0358	vessel	Collecteur iliaque commun, instanciable par côté	TA12:5021	G01	aggregate	NON_EVALUE
+C0360	A04	C0359	vessel	Collecteur iliaque interne, repère de retour pelvien	TA12:5024	G01	aggregate	NON_EVALUE

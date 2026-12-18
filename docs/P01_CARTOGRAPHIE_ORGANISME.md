@@ -327,3 +327,14 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0080 | C0299 → C0307/C0309 ; C0307 → C0308 vers C0244 | G01 / G07 | Garder indépendants apport sanguin, production hormonale et transport du signal ; ne pas assimiler un départ cervical local à une afférence médullaire effective de K0077. |
 
 **80 liens documentés** ; aucune variante ni perfusion validée.
+
+## 23. Distribution artérielle du membre supérieur
+
+[Registre C0310–C0316](P01_REGISTRE_J0_ARTERES_MEMBRE_SUPERIEUR.tsv) : **7 fiches**, quatre agrégées et trois reportées, soit **316 fiches** (89 distinctes, 142 agrégées, 85 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_MEMBRE_SUPERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0081 | C0299 → C0310 → C0311 → C0312 ou C0313, par côté | G01 | Garder les branches locales intermédiaires distinctes ; la division distale ne suffit pas à imposer la position de chaque bifurcation ou le partage du débit. |
+| K0082 | C0312/C0313 → connexions avec C0314 et C0315 selon l’anatomie documentée ; C0316 n’est pas implicite | G01 | Décrire séparément les deux arcades et leur continuité avant de permettre un passage entre axes ; ne pas supposer que deux trajets visibles assurent une compensation. |
+
+**82 liens documentés**, aucune continuité distale physiologiquement vérifiée par ce registre.

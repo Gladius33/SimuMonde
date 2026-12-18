@@ -293,3 +293,15 @@ Le [registre C0274–C0278](P01_REGISTRE_J0_ORGANES_LYMPHOIDES.tsv) ajoute cinq 
 | K0073 | C0281 → C0283 ; distinguer les repères C0284, C0285 et C0286 dans le modèle de transition | G15 | Ce lien n’autorise ni un flux placentaire postnatal ni l’oblitération de toute l’artère : vérifier les chemins perméables par profil avant toute paramétrisation. |
 
 **73 liens documentés.** L’artère ombilicale, ses portions et le reliquat ligamentaire ne sont pas quatre vaisseaux en série.
+
+## 20. Axes carotidiens : distribution, signaux et connexions
+
+[Registre C0287–C0295](P01_REGISTRE_J0_AXES_CAROTIDIENS.tsv) : **9 fiches**, quatre agrégées et cinq reportées. Total : **295 fiches** (89 distinctes, 130 agrégées, 76 reportées). [Audit des carotides](P01_AUDIT_TA2_CH12_CAROTIDES.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0074 | C0287 → repère C0289 → C0290 et C0291, par côté | G01 | Ne pas compter la bifurcation comme un volume ; distinguer départs intracrâniens et extracrâniens sans imposer des fractions fixes. |
+| K0075 | Pression locale dans la paroi au repère C0288 → information baroréceptrice distincte du trajet C0068 → K0008 | G12 / G02 | Deux signaux distincts : l’un lié à la pression de paroi, l’autre aux gaz sanguins. Ne pas remplacer l’un par l’autre ni comptabiliser un débit dans le signal. |
+| K0076 | C0291 → départs C0292/C0293/C0294 ; interfaces de communication C0295 à établir séparément | G01 | Le cercle relie des segments, pas des territoires entiers. Tester la connectivité et les sens de débit selon la configuration avant de supposer une compensation. |
+
+Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fonctionnel n’est validé par le seul inventaire.

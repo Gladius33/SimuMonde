@@ -373,3 +373,14 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0090 | C0242 → signal transporté dans C0342 → C0239 | G07 | Distinguer transport porte local, signal endocrine produit et drainage général ; ne pas appliquer à la neurohypophyse C0240 la même relation par défaut. |
 
 **90 liens documentés** ; pas de configuration de drainage qualifiée.
+
+## 27. Retour vertébral, cervical superficiel et du membre supérieur
+
+[Registre C0345–C0352](P01_REGISTRE_J0_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv) : **8 fiches**, cinq agrégées et trois reportées, soit **352 fiches** (89 distinctes, 159 agrégées, 104 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0091 | Retours régionaux → réseau C0345/C0346 → connexions segmentaires à établir | G01 | Ne pas construire le drainage en renversant K0077 ; vérifier les niveaux, affluents et communications avant toute attribution de flux. |
+| K0092 | C0352 → C0349 → C0347 → C0330/C0331 par côté ; C0348 et les voies C0350/C0351 sont des arrivées à expliciter | G01 / G08 | Séparer trajets superficiels et profonds et vérifier leurs jonctions. La convergence vers le collecteur cave ne constitue pas un nouveau flux indépendant de K0085. |
+
+**92 liens documentés** ; aucun débit ou variante déclaré fonctionnel.

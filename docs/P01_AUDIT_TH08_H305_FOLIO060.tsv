@@ -7,7 +7,7 @@ H3.05.02.0.00037	1	rattache	C0049	Même frontière air–sang au grain de la car
 H3.05.02.0.00038	1	regroupe	C0049;C0050	Couche de la frontière et tissu correspondant à distinguer du stock de gaz	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.02.0.00039	1	differe	C0049	Composante de la frontière, pas de volume indépendant proposé	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.02.0.00040	1	regroupe	C0049;C0023	Côté vasculaire de la frontière, pas le contenu du capillaire	A_REVOIR	VERIFIE_VISUELLEMENT
-H2.00.3.0.03008	1	renvoi_externe	C0045	Repère matriciel partagé ; à décompter dans H2.00 plutôt que H3.05	A_REVOIR	VERIFIE_VISUELLEMENT
+H2.00.03.0.03008	1	renvoi_externe	C0045	Repère matriciel partagé ; à décompter dans H2.00 plutôt que H3.05	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.03.0.00001	1	repere	C0046;C0047	Parent commun des deux feuillets, sans troisième feuillet	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.03.0.00002	1	regroupe	C0046;C0047	Repère de revêtement, vérifier le grain par feuillet	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.03.0.00003	1	differe	C0046;C0047	Couche de surface, à distinguer de la cellule	A_REVOIR	VERIFIE_VISUELLEMENT

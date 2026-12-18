@@ -140,3 +140,9 @@ Total : **1 215 identifiants anatomiques TA2**, dans six chapitres bornés et si
 [Table 4366–4523](P01_AUDIT_TA2_CH12_CAROTIDES.tsv), [TA2 2.07 partie IV, pages PDF 21–27](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=21) : **158 identifiants vérifiés**, depuis la carotide commune jusqu’avant l’en-tête des artères médullaires (4524). **9 rattachements et 149 reports**, aucune décision approuvée. Le rapprochement avec la nomenclature neuroanatomique et les variantes de continuité du cercle restent ouverts ; celui-ci n’est pas assimilé à un tuyau unique.
 
 Total : **1 373 identifiants TA2**, six chapitres bornés et sept tranches cardiovasculaires ; **295 fiches et 76 liens**. Compteur histologique indépendant inchangé.
+
+## Audit partiel du chapitre 12 : axes médullaires et vertébrobasilaires
+
+[Table 4524–4575](P01_AUDIT_TA2_CH12_AXES_MEDULLAIRES_VERTEBROBASILAIRES.tsv), [TA2 2.07 partie IV, pages PDF 27–29](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=27) : **52 identifiants vérifiés**, 13 dans la section médullaire et 39 du départ subclavier à la fin de la distribution cérébrale postérieure. La section thoracique interne commence à 4576. **8 rattachements, 4 repères et 40 reports**, 0 décision approuvée. Le rapprochement avec la nomenclature neuroanatomique devra conserver les deux références sans doubler une fiche.
+
+Total : **1 425 identifiants TA2**, six chapitres bornés et huit tranches cardiovasculaires ; **303 fiches et 78 liens**. TH08 inchangé.

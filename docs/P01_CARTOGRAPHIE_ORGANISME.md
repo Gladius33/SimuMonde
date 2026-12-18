@@ -305,3 +305,14 @@ Le [registre C0274–C0278](P01_REGISTRE_J0_ORGANES_LYMPHOIDES.tsv) ajoute cinq 
 | K0076 | C0291 → départs C0292/C0293/C0294 ; interfaces de communication C0295 à établir séparément | G01 | Le cercle relie des segments, pas des territoires entiers. Tester la connectivité et les sens de débit selon la configuration avant de supposer une compensation. |
 
 Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fonctionnel n’est validé par le seul inventaire.
+
+## 21. Distribution médullaire et vertébrobasilaire
+
+[Registre C0296–C0303](P01_REGISTRE_J0_AXES_MEDULLAIRES_VERTEBROBASILAIRES.tsv) : **8 fiches**, cinq agrégées et trois reportées. Total : **303 fiches** (89 distinctes, 135 agrégées et 79 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_AXES_MEDULLAIRES_VERTEBROBASILAIRES.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0077 | Apports par niveau C0298 → axes longitudinaux C0296/C0297, selon la connexion documentée | G01 | Ne pas relier d’office chaque branche radiculaire aux axes ni attribuer le même apport à chaque niveau. Tenir distinctes la perfusion du tissu médullaire et la distribution radiculaire. |
+| K0078 | Subclavières C0299 → vertébrales C0300 → confluence C0302 → basilaire C0301 → C0303, avec raccord à C0295 selon la configuration | G01 | Ne pas imposer des apports égaux, un seul chemin vers le tissu ou un cercle complet. Les branches locales en amont et le débit terminal doivent rester séparés. |
+
+**78 liens documentés**, pas d’état logiciel vérifié.

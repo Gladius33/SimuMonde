@@ -1,0 +1,9 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0296	A04	-	vessel	Axe spinal antérieur, repère longitudinal	TA12:4525	G01	aggregate	NON_EVALUE
+C0297	A04	-	vessel	Axes spinaux postérieurs, repères longitudinaux	TA12:4527	G01	aggregate	NON_EVALUE
+C0298	A04	-	vessel	Afférences artérielles médullaires segmentaires, à distinguer des branches radiculaires	TA12:4535	G01	deferred	NON_EVALUE
+C0299	A04	C0029	vessel	Artère subclavière, repère instanciable par côté	TA12:4537	G01	aggregate	NON_EVALUE
+C0300	A04	C0299	vessel	Axe vertébral, repère instanciable par côté	TA12:4538	G01	aggregate	NON_EVALUE
+C0301	A04	-	vessel	Axe basilaire en aval de la confluence vertébrale	TA12:4548	G01	aggregate	NON_EVALUE
+C0302	A04	C0301	structure	Confluence vertébrale, sans compartiment supplémentaire	TA12:4549	G01	deferred	NON_EVALUE
+C0303	A04	C0301	vessel	Départ cérébral postérieur, raccord à vérifier avec le cercle artériel	TA12:4565	G01	deferred	NON_EVALUE

@@ -170,3 +170,9 @@ Total **1 593 identifiants TA2**, six chapitres bornés et onze tranches cardiov
 [Table 4744–4799](P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 35–37](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=35) : **56 identifiants vérifiés**, de l’en-tête du retour veineux systémique à l’entrée précédant la jugulaire interne (4800). **10 rattachements, 4 repères, 42 reports**, aucun choix approuvé. Le repère de la cave supérieure existait déjà : C0027 n’est pas dupliqué. Traiter les affiliations exactes des veines thoraciques comme un problème de topologie, non comme une liste de flux supposés.
 
 Total **1 649 identifiants TA2**, six chapitres bornés et douze tranches cardiovasculaires ; **333 fiches et 87 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : retour cervicocrânien
+
+[Table 4800–4941](P01_AUDIT_TA2_CH12_RETOUR_CERVICOCRANIEN.tsv), [TA2 2.07 partie IV, pages PDF 37–41](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=37) : **142 identifiants vérifiés**, de la jugulaire interne à la dernière veine cérébelleuse avant le réseau vertébral (4942). **11 rattachements, 8 repères, 123 reports**, aucun choix approuvé. Le système porte hypophysaire, les sinus et les veines périphériques sont distingués ; leur voisinage dans la nomenclature n’est pas un graphe de continuité.
+
+Total **1 791 identifiants TA2**, six chapitres bornés et treize tranches cardiovasculaires ; **344 fiches et 90 liens**. TH08 inchangé.

@@ -158,3 +158,9 @@ Total **1 465 identifiants TA2**, six chapitres bornés et neuf tranches cardiov
 [Table 4616–4673](P01_AUDIT_TA2_CH12_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 30–32](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=30) : **58 identifiants vérifiés**, de l’axillaire jusqu’avant la fémorale (4674). **7 rattachements, 3 repères, 48 reports**, aucune décision approuvée. Distinguer troncs, réseaux d’anastomoses et variantes ; l’arcade prise comme ensemble n’est pas un troisième trajet d’arrivée.
 
 Total **1 523 identifiants anatomiques TA2**, six chapitres bornés et dix tranches cardiovasculaires ; **316 fiches et 82 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : artères du membre inférieur
+
+[Table 4674–4743](P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 32–35](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=32) : **70 identifiants vérifiés**, depuis la fémorale jusqu’avant l’en-tête du retour veineux systémique (4744). **8 rattachements, 6 repères, 56 reports**. Cette tranche termine la lecture séquentielle des **570 codes d’artères systémiques** (4174–4743), pas la qualification anatomique ou physiologique. Chapitre 12 : **853 codes consécutifs vérifiés** depuis 3891 ; retour veineux et vaisseaux lymphatiques restent à auditer.
+
+Total **1 593 identifiants TA2**, six chapitres bornés et onze tranches cardiovasculaires ; **324 fiches et 84 liens**. Aucune décision approuvée ; TH08 inchangé.

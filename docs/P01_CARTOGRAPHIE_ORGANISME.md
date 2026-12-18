@@ -454,3 +454,14 @@ La chaîne réflexe ne représente pas encore la commande volontaire ou l’effo
 | K0108 | Calcium ionisé C0403 → signal parathyroïdien C0248 ; branche de retour vers les cibles de K0058 à vérifier | G03 / G11 | [PMID 1861632](https://pubmed.ncbi.nlm.nih.gov/1861632/) sépare expérimentalement variations de calcium ionisé, lié aux protéines et de magnésium ionisé. Une courbe de parathormone ne prouve ni le bilan calcique global ni la part de chaque organe. |
 
 **Reste ouvert :** compartiments du phosphate, dynamique de la vitamine D, autres régulateurs et variations saines d’âge. Les références ne couvrent pas ensemble la boucle complète. Ne pas imposer un gain unique ni une relation fixe entre calcium ionisé et total. Le registre comporte maintenant **406 fiches et 108 liens**, dont les cinq nouveaux repères non évalués. Audit borné TA2 inchangé à **2 304 identifiants**.
+
+### Chaîne surale, cheville et réponse à l’appui
+
+[Registre numéroté C0407–C0415](P01_REGISTRE_J0_TRICEPS_SURAL_CHEVILLE.tsv) : **9 fiches candidates** (7 agrégées, 2 reportées). Sources anatomiques : [TA2 partie II, articulation talocrurale et muscles de la jambe](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf), [TA2 partie V, nerf tibial](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=43). Le repère 1912, précédemment reporté lors de l’audit de la plage articulaire, est relié ici à C0413 ; le relevé d’audit reste un instantané.
+
+| Lien | Trajet à vérifier | Groupe | Critère observable et frontière |
+|---|---|---|---|
+| K0109 | C0408/C0409 → C0410 → C0411/C0412 → couple à C0413, selon posture et appui | G06 | Confronter par phase de marche couple, mouvement et déformation ; [PMID 15845776](https://pubmed.ncbi.nlm.nih.gov/15845776/) distingue les trajectoires des fascicules chez huit hommes. [PMID 27460018](https://pubmed.ncbi.nlm.nih.gov/27460018/) examine le bras de levier pendant la marche. Ne pas additionner une force de C0407 et celles des composants, ni copier la loi du genou. |
+| K0110 | Modification de l’appui → changements de charge et de longueur à C0408–C0410 → retour sensoriel à préciser → modulation motrice, C0414/C0415 comme repères | G06 / G13 | [PMID 20032239](https://pubmed.ncbi.nlm.nih.gov/20032239/) observe signaux EMG et mouvements des fascicules chez 19 volontaires. Longueur, charge et réponse électrique n’arrivent pas nécessairement ensemble ; l’étude n’enregistre pas directement un nerf, et ne suffit pas à séparer tous les trajets sensoriels. |
+
+Il reste à distinguer le mouvement sous-talien, les contacts de l’avant-pied et les transferts de charge avant de proposer un segment « pied ». **415 fiches et 110 liens** au registre, dont les neuf nouveaux repères non évalués. **2 395 identifiants** au décompte des plages TA2 auditées ; aucun âge ni couplage qualifié.

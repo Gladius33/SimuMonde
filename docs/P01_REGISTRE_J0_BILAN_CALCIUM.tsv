@@ -1,0 +1,6 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0402	A07	C0130	component	Calcium dans la lumière intestinale, provenance alimentaire ou endogène à distinguer	PMID:7962306	G05;G11	aggregate	NON_EVALUE
+C0403	A05	C0054	component	Calcium ionisé plasmatique, distinct de la mesure de calcium total	PMID:1861632	G11	aggregate	NON_EVALUE
+C0404	A05	C0054	component	Fraction plasmatique non ionisée : formes complexées et liées à distinguer au besoin	PMID:1861632	G11	deferred	NON_EVALUE
+C0405	A01	-	compartment	Stock minéral osseux, distinct d’un pool échangeable total dérivé d’un modèle	PMID:1585830	G11	aggregate	NON_EVALUE
+C0406	A08	C0120	component	Calcium du recueil urinaire, sortie à exprimer en quantité sur une fenêtre	PMID:7962306	G03;G11	aggregate	NON_EVALUE

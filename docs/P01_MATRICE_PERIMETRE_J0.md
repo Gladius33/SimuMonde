@@ -248,3 +248,11 @@ Total **2 433 identifiants TA2 audités**, **415 fiches internes et 110 liens**.
 Règles pour relier ces repères : garder distincts cavité, liquide et capsule ; rattacher un sous-type de contact à son contexte plutôt que d’imposer sa présence partout ; ne pas déduire une mobilité exacte du seul nom anatomique. Une structure de croissance exige une donnée d’âge, pas seulement une catégorie. Aucune nouvelle fiche logicielle n’est créée par le classement générique.
 
 Total **2 481 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : crâne et oreille moyenne
+
+[Table 1563–1648](P01_AUDIT_TA2_CH03_JONCTIONS_CRANIENNES.tsv), [TA2 2.07 partie II, pages PDF 37–39](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=37) : **86 identifiants vérifiés**, 12 repères collectifs et 74 reports proposés. La plage suit les jonctions génériques (fin 1562) et s’arrête avant celles du larynx (1649). La continuité depuis le début du chapitre est maintenant documentée jusqu’à 1648, sans recouvrement avec le membre inférieur (1845–1973).
+
+Ne pas déduire une date de fermeture des sutures du seul libellé. Séparer fixation dentaire, articulation mandibulaire, jonction crâne–colonne et transmission par la chaîne ossiculaire. Les structures mécaniques de l’oreille moyenne ne représentent pas la conversion sensorielle cochléaire. Aucun lien physiologique ou profil d’âge n’est qualifié par cette lecture.
+
+Total **2 567 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.

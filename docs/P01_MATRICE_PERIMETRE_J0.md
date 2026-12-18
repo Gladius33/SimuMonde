@@ -134,3 +134,9 @@ Les pneumocytes, l’épithélium, le surfactant et la barrière sont reliés au
 [Table 4298–4365](P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv), [TA2 2.07 partie IV, pages PDF 19–21](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=19). **68 identifiants vérifiés**, de l’artère sacrale médiane avant les axes iliaques à la dernière branche de l’axe externe ; le segment se termine avant la carotide commune à 4366. **8 rattachements, 2 repères, 58 reports**, aucune décision approuvée. La branche ombilicale n’a pas une topologie identique en prénatal et en postnatal ; l’inventaire TA2 ne suffit pas à valider cette transition.
 
 Total : **1 215 identifiants anatomiques TA2**, dans six chapitres bornés et six tranches cardiovasculaires ; **286 fiches et 73 liens**. Le décompte TH08 reste indépendant : 138 codes propres à H3.05 et deux renvois.
+
+## Audit partiel du chapitre 12 : axes carotidiens et cercle artériel cérébral
+
+[Table 4366–4523](P01_AUDIT_TA2_CH12_CAROTIDES.tsv), [TA2 2.07 partie IV, pages PDF 21–27](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=21) : **158 identifiants vérifiés**, depuis la carotide commune jusqu’avant l’en-tête des artères médullaires (4524). **9 rattachements et 149 reports**, aucune décision approuvée. Le rapprochement avec la nomenclature neuroanatomique et les variantes de continuité du cercle restent ouverts ; celui-ci n’est pas assimilé à un tuyau unique.
+
+Total : **1 373 identifiants TA2**, six chapitres bornés et sept tranches cardiovasculaires ; **295 fiches et 76 liens**. Compteur histologique indépendant inchangé.

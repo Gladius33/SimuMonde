@@ -1,0 +1,75 @@
+ta2_2_07_ch16_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+7040	58	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
+7041	58	rattache	C0205	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7042	58	report	C0205	Relief ou orientation locale : vérifier si le grain régional exige une fiche distincte	A_REVOIR	VERIFIE_SOURCE
+7043	58	report	C0205	Relief ou orientation locale : vérifier si le grain régional exige une fiche distincte	A_REVOIR	VERIFIE_SOURCE
+7044	58	report	C0205	Relief ou orientation locale : vérifier si le grain régional exige une fiche distincte	A_REVOIR	VERIFIE_SOURCE
+7045	58	report	C0205	Relief ou orientation locale : vérifier si le grain régional exige une fiche distincte	A_REVOIR	VERIFIE_SOURCE
+7046	58	rattache	C0206	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7047	58	rattache	C0207	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7048	58	rattache	C0208	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7049	58	report	C0208	Relief à l’interface dermo-épidermique ; préserver la distinction avec la couche entière	A_REVOIR	VERIFIE_SOURCE
+7050	58	rattache	C0209	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7051	58	report	C0219	Couplage follicule-muscle à étudier, sans assimiler le muscle au follicule	A_REVOIR	VERIFIE_SOURCE
+7052	58	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
+7053	58	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
+7054	58	report	-	Repère du développement à vérifier selon l’âge gestationnel ; ne pas assimiler à un poil adulte	A_REVOIR	VERIFIE_SOURCE
+7055	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7056	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7057	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7058	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7059	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7060	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7061	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7062	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7063	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
+7064	58	rattache	C0219	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7065	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7066	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7067	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7068	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7069	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7070	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7071	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7072	59	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7073	59	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7074	59	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7075	59	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7076	59	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7077	59	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
+7078	59	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
+7079	59	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
+7080	59	rattache	C0220	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7081	59	report	C0220	Annexe apocrine distincte ; ne pas lui attribuer la fonction du modèle eccrine	A_REVOIR	VERIFIE_SOURCE
+7082	59	rattache	C0221	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7083	59	rattache	C0210	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7084	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7085	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7086	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7087	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7088	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7089	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7090	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7091	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7092	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7093	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7094	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7095	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7096	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7097	59	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7098	59	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7099	59	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7100	59	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7101	59	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7102	59	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7103	59	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7104	59	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7105	60	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7106	60	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7107	60	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7108	60	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7109	60	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7110	60	report	-	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation	A_REVOIR	VERIFIE_SOURCE
+7111	60	report	-	Variation anatomique accessoire ; ne pas ajouter par défaut au profil de référence	A_REVOIR	VERIFIE_SOURCE
+7112	60	report	-	Variation anatomique accessoire ; ne pas ajouter par défaut au profil de référence	A_REVOIR	VERIFIE_SOURCE
+7113	60	report	C0205	Localisation du cuir chevelu : instancier une région sans dupliquer l’organe Peau	A_REVOIR	VERIFIE_SOURCE

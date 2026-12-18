@@ -232,3 +232,11 @@ Total **2 330 identifiants TA2 audités**, **406 fiches internes et 108 liens**.
 La prochaine carte fonctionnelle doit distinguer l’articulation tibiofibulaire proximale, le mouvement talocrural, les interfaces du pied et la charge au sol. Une entrée de regroupement n’est pas un contact supplémentaire, et la rigidité effective des segments du pied ne se déduit pas de TA2. Pas de nouvelle fiche C ni de nouveau K sans rattachement fonctionnel justifié.
 
 Total **2 395 identifiants TA2 audités**, **406 fiches internes et 108 liens**, aucune décision approuvée. TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : ceinture pelvienne, hanche et syndesmose distale
+
+[Table 1845–1882](P01_AUDIT_TA2_CH03_CEINTURE_PELVIENNE_HANCHE.tsv), [TA2 2.07 partie II, pages PDF 47–48](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=47) : **38 identifiants vérifiés**, 8 entrées de classement et 30 reports proposés. La plage débute après les dernières entrées de la main (1844) et s’arrête juste avant le genou (1883).
+
+Les trois tables contiguës couvrent désormais **129 identifiants du membre inférieur (1845–1973)**, de la ceinture pelvienne jusqu’aux orteils. Ce n’est ni le chapitre 3 entier, ni la totalité du membre inférieur : os, muscles, tissus et mouvement restent à relier à leurs références. La syndesmose distale (1868) n’est pas l’articulation tibiofibulaire proximale (1909) ni le contact talocrural (1912). Les structures de développement ne sont pas projetées sur tous les âges.
+
+Total **2 433 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.

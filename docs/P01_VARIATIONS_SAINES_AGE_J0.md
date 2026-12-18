@@ -88,3 +88,15 @@ Ce relevé nouveau ne change aucun seuil clinique, registre d’implémentation 
 | Comparaison partielle du volet ventilatoire | [PMID 1615227](https://pubmed.ncbi.nlm.nih.gov/1615227/) : relation entre niveaux d’oxygène de fin d’expiration et ventilation sous contrôle du CO₂. | Une relation ventilatoire isolée ne donne ni débit cardiaque ni trajectoire conjointe. Ne pas traiter la pression de fin d’expiration comme la quantité d’oxygène transportée par le sang. |
 
 **Conditions avant de retenir un jeu de vérification :** obtenir les séries et leurs droits d’usage, marquer les fenêtres et unités, distinguer la consigne externe de l’oxygénation mesurée, identifier les paramètres déjà utilisés par les modèles candidats, et conserver une source ou condition non utilisée pour leur réglage. Documenter séparément les observables sans preuve (dont débit cardiaque simultané), sans reconstituer des séries individuelles à partir de moyennes d’article. Rien ne qualifie encore G01/G02 ni AGE-06.
+
+### Accès aux séries V0014
+
+La [déclaration de disponibilité de Keough et coll.](https://physoc.onlinelibrary.wiley.com/doi/abs/10.1113/EP089443) prévoit un accès sur demande raisonnable d’un chercheur qualifié. Aucun dépôt ouvert ni droit de redistribution vérifié ; aucune demande envoyée. Ne pas traiter une figure de synthèse comme un fichier de séries individuelles.
+
+## V0015 — Contrôle temporel complémentaire : ECG et respiration
+
+[Cardiorespiratory DB, version 1](https://data.mendeley.com/datasets/y7vs4yby9y/1), DOI `10.17632/y7vs4yby9y.1`, déclare **CC BY 4.0 pour les données**. [L’article descriptif](https://pmc.ncbi.nlm.nih.gov/articles/PMC11039937/) possède sa propre licence CC BY-NC 4.0 ; ne pas confondre les deux. La fiche du jeu est vérifiée ; aucun fichier individuel téléchargé, intégré ou redistribué.
+
+- **Candidat AGE-06 / G01–G02** : signaux de respiration et d’ECG chez 50 adultes jeunes en bonne santé, au repos et pendant des changements respiratoires volontaires. Les auteurs décrivent un alignement des deux appareils par corrélation et des événements annotés. Un futur contrôle pourrait vérifier la cohérence temporelle entre signal respiratoire et intervalles cardiaques, pas une causalité déduite d’un décalage entre capteurs.
+- **Limite d’usage :** le signal de ceinture ne vaut pas une ventilation minute calibrée ; l’ECG ne mesure ni pression, ni débit sanguin, ni échanges gazeux. Ce jeu ne valide pas un modèle d’hypoxie, de thermorégulation ou de vieillissement, et ne remplace pas V0014.
+- **Avant qualification :** vérifier horodatages, unités, fenêtres, précision de synchronisation et versions effectivement distribuées. Réserver des participants non utilisés pour le réglage si cette épreuve est retenue. Attribution et règles de traitement des données à documenter avant réemploi.

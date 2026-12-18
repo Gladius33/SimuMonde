@@ -361,3 +361,15 @@ Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fon
 | K0087 | C0274 → C0332 et C0244 → C0333, vers leurs collecteurs de la tranche selon la configuration | G01 / G09 / G07 | Ne pas confondre drainage veineux avec émission de cellules T ou sécrétion hormonale ; les apports K0079/K0080 ne fixent pas une symétrie du retour. |
 
 **87 liens documentés** ; aucune configuration ou valeur de débit validée.
+
+## 26. Retour cervicocrânien et circuit porte local
+
+[Registre C0334–C0344](P01_REGISTRE_J0_RETOUR_CERVICOCRANIEN.tsv) : **11 fiches**, trois agrégées et huit reportées, soit **344 fiches** (89 distinctes, 154 agrégées, 101 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_CERVICOCRANIEN.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0088 | C0344 → C0340 → réseau C0336, via confluence C0339 et trajets C0338/C0337 selon la configuration, puis C0334 | G01 | Ne pas forcer une répartition égale ni une confluence perméable à toute branche ; séparer drainage profond et autres affluents. |
+| K0089 | C0334 → C0330/C0331 par côté ; C0335 et les voies C0343/C0341 sont des rattachements locaux conditionnels | G01 / G08 | Ne pas assimiler veine et artère ophtalmiques, ni inventer une route orbitofaciale unique. Ne pas dupliquer le retour lymphatique K0037 si sa frontière est détaillée. |
+| K0090 | C0242 → signal transporté dans C0342 → C0239 | G07 | Distinguer transport porte local, signal endocrine produit et drainage général ; ne pas appliquer à la neurohypophyse C0240 la même relation par défaut. |
+
+**90 liens documentés** ; pas de configuration de drainage qualifiée.

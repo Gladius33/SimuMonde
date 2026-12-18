@@ -256,3 +256,11 @@ Total **2 481 identifiants TA2 audités**, **415 fiches internes et 110 liens**.
 Ne pas déduire une date de fermeture des sutures du seul libellé. Séparer fixation dentaire, articulation mandibulaire, jonction crâne–colonne et transmission par la chaîne ossiculaire. Les structures mécaniques de l’oreille moyenne ne représentent pas la conversion sensorielle cochléaire. Aucun lien physiologique ou profil d’âge n’est qualifié par cette lecture.
 
 Total **2 567 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions du larynx
+
+[Table 1649–1669](P01_AUDIT_TA2_CH03_JONCTIONS_LARYNX.tsv), [TA2 2.07 partie II, page PDF 40](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=40) : **21 identifiants vérifiés**, 4 repères collectifs et 17 reports proposés. La plage suit les jonctions ossiculaires (fin 1648), avant les jonctions de la colonne (1670). Le larynx garde la fiche agrégée C0034, sans doublon avec l’inventaire respiratoire TA2 chapitre 6.
+
+Prochaine liaison à documenter : distinguer mobilité des cartilages et modification de l’ouverture, puis séparer passage respiratoire et protection pendant la déglutition. [PMID 24781959](https://pubmed.ncbi.nlm.nih.gov/24781959/) observe l’ouverture chez cinq participants humains pendant des tâches de reniflement et de toux ; le volet animal et ces tâches ne fournissent pas une loi de ventilation calme. [DOI 10.1044/2023_JSLHR-23-00246](https://pubs.asha.org/doi/10.1044/2023_JSLHR-23-00246) fournit des mesures du temps de fermeture du vestibule selon la consistance du bolus ; ce n’est ni une mesure de fermeture glottique isolée ni une validation du couplage respiratoire. Références candidates, non qualifiées.
+
+Total **2 588 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.

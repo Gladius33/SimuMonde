@@ -182,3 +182,9 @@ Total **1 791 identifiants TA2**, six chapitres bornés et treize tranches cardi
 [Table 4942–4990](P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 41–42](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=41) : **49 identifiants vérifiés**, depuis les veines vertébrales jusqu’avant la cave inférieure (4991). **8 rattachements, 6 repères, 35 reports**, aucun choix approuvé. Les trajets cervicaux superficiels et les collecteurs profonds du bras conservent leurs propres références.
 
 Total **1 840 identifiants TA2**, six chapitres bornés et quatorze tranches cardiovasculaires ; **352 fiches et 92 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : premiers affluents de la cave inférieure
+
+[Table 4991–5049](P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 42–44](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=42) : **59 identifiants vérifiés**, de la cave inférieure jusqu’avant l’iliaque externe (5050). **10 rattachements, 6 repères, 43 reports**, aucun choix approuvé. Les fiches existantes C0028, C0109 et C0142 restent le niveau agrégé ; les nouveaux repères ne créent pas un deuxième retour.
+
+Total **1 899 identifiants TA2**, six chapitres bornés et quinze tranches cardiovasculaires ; **360 fiches et 95 liens**. TH08 inchangé.

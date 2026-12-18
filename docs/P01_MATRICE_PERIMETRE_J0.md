@@ -264,3 +264,11 @@ Total **2 567 identifiants TA2 audités**, **415 fiches internes et 110 liens**.
 Prochaine liaison à documenter : distinguer mobilité des cartilages et modification de l’ouverture, puis séparer passage respiratoire et protection pendant la déglutition. [PMID 24781959](https://pubmed.ncbi.nlm.nih.gov/24781959/) observe l’ouverture chez cinq participants humains pendant des tâches de reniflement et de toux ; le volet animal et ces tâches ne fournissent pas une loi de ventilation calme. [DOI 10.1044/2023_JSLHR-23-00246](https://pubs.asha.org/doi/10.1044/2023_JSLHR-23-00246) fournit des mesures du temps de fermeture du vestibule selon la consistance du bolus ; ce n’est ni une mesure de fermeture glottique isolée ni une validation du couplage respiratoire. Références candidates, non qualifiées.
 
 Total **2 588 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions de la colonne
+
+[Table 1670–1707](P01_AUDIT_TA2_CH03_JONCTIONS_COLONNE.tsv), [TA2 2.07 partie II, pages PDF 40–42](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=40) : **38 identifiants vérifiés**, 4 repères collectifs et 34 reports proposés. La plage suit le larynx (fin 1669) et se termine avant les jonctions du thorax (1708). Restent à auditer dans ce chapitre les plages thorax et membre supérieur (1708–1844).
+
+Différencier jonction crâne–atlas, complexe atlas–axis, structures du disque et contacts articulaires postérieurs par niveau. Un modèle à disque agrégé ne doit pas compter en plus l’anneau et le noyau comme des unités indépendantes de même rôle. La nomenclature ne fournit ni raideur, ni géométrie d’âge, ni réponse à une charge.
+
+Total **2 626 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.

@@ -1,0 +1,43 @@
+code_th08	folio_imprime	decision_proposee	motif_original	statut_decision
+H3.09.02.0.03001	88	repere	Entrées veineuses génériques : ne pas ajouter un segment en plus de ses instances.	A_REVOIR
+H3.09.02.0.03002	88	repere	Entrées veineuses génériques : ne pas ajouter un segment en plus de ses instances.	A_REVOIR
+H3.09.02.0.03003	88	paroi	Séparer les couches et le revêtement de la voie de circulation.	A_REVOIR
+H3.09.02.0.03004	88	paroi	Séparer les couches et le revêtement de la voie de circulation.	A_REVOIR
+H3.09.02.0.03005	88	paroi	Séparer les couches et le revêtement de la voie de circulation.	A_REVOIR
+H3.09.02.0.03006	88	paroi	Séparer les couches et le revêtement de la voie de circulation.	A_REVOIR
+H3.09.02.0.03007	88	type	Distinguer types de veinules et particularités locales ; ne pas supposer une organisation universelle.	A_REVOIR
+H3.09.02.0.03008	88	type	Distinguer types de veinules et particularités locales ; ne pas supposer une organisation universelle.	A_REVOIR
+H3.09.02.0.03009	88	type	Distinguer types de veinules et particularités locales ; ne pas supposer une organisation universelle.	A_REVOIR
+H3.09.02.0.03010	88	type	Distinguer types de veinules et particularités locales ; ne pas supposer une organisation universelle.	A_REVOIR
+H3.09.02.0.03011	88	repere	Distinguer réseau et vaisseau individuel sans les compter deux fois.	A_REVOIR
+H3.09.02.0.03012	88	repere	Distinguer réseau et vaisseau individuel sans les compter deux fois.	A_REVOIR
+H3.09.02.0.03013	88	paroi	Distinguer couche interne de la lumière du vaisseau.	A_REVOIR
+H3.09.02.0.03014	88	valve	Relier valve, cuspide et sinus sans ajouter un contact ou un débit autonome pour chacun.	A_REVOIR
+H3.09.02.0.03015	88	valve	Relier valve, cuspide et sinus sans ajouter un contact ou un débit autonome pour chacun.	A_REVOIR
+H3.09.02.0.03016	88	valve	Relier valve, cuspide et sinus sans ajouter un contact ou un débit autonome pour chacun.	A_REVOIR
+H3.09.02.0.03017	88	paroi	Rattacher au site et à la couche correspondants ; pas de loi de compliance déduite.	A_REVOIR
+H3.09.02.0.03018	88	paroi	Rattacher au site et à la couche correspondants ; pas de loi de compliance déduite.	A_REVOIR
+H3.09.02.0.03019	88	paroi	Rattacher au site et à la couche correspondants ; pas de loi de compliance déduite.	A_REVOIR
+H3.09.02.0.03020	88	paroi	Rattacher au site et à la couche correspondants ; pas de loi de compliance déduite.	A_REVOIR
+H3.09.02.0.03021	88	type	Distinguer organisation tissulaire, segment et réseau ; le nom ne fixe pas un débit.	A_REVOIR
+H3.09.02.0.03022	88	type	Distinguer organisation tissulaire, segment et réseau ; le nom ne fixe pas un débit.	A_REVOIR
+H3.09.02.0.03023	88	type	Distinguer organisation tissulaire, segment et réseau ; le nom ne fixe pas un débit.	A_REVOIR
+H3.09.02.0.03024	88	type	Distinguer organisation tissulaire, segment et réseau ; le nom ne fixe pas un débit.	A_REVOIR
+H3.09.02.0.03025	88	type	Distinguer organisation tissulaire, segment et réseau ; le nom ne fixe pas un débit.	A_REVOIR
+H3.09.02.0.03026	88	type	Distinguer organisation tissulaire, segment et réseau ; le nom ne fixe pas un débit.	A_REVOIR
+H3.09.02.0.04001	88	interface_a_relier	Distinguer liaison artério-veinulaire et ses segments du lit capillaire ; ne pas généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.04002	88	interface_a_relier	Distinguer liaison artério-veinulaire et ses segments du lit capillaire ; ne pas généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.04003	88	interface_a_relier	Distinguer liaison artério-veinulaire et ses segments du lit capillaire ; ne pas généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.04004	88	interface_a_relier	Distinguer liaison artério-veinulaire et ses segments du lit capillaire ; ne pas généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.04005	88	interface_a_relier	Distinguer liaison artério-veinulaire et ses segments du lit capillaire ; ne pas généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.05001	88	repere	Entrée de système : différencier espace interstitiel et lumière lymphatique.	A_REVOIR
+H3.09.02.0.05002	88	interface_a_relier	Distinguer compartiment amont, passage endothélial, capillaire et ancrage ; demande une preuve d’échange.	A_REVOIR
+H3.09.02.0.05003	88	interface_a_relier	Distinguer compartiment amont, passage endothélial, capillaire et ancrage ; demande une preuve d’échange.	A_REVOIR
+H3.09.02.0.05004	88	interface_a_relier	Distinguer compartiment amont, passage endothélial, capillaire et ancrage ; demande une preuve d’échange.	A_REVOIR
+H3.09.02.0.05005	88	interface_a_relier	Distinguer compartiment amont, passage endothélial, capillaire et ancrage ; demande une preuve d’échange.	A_REVOIR
+H3.09.02.0.05006	88	interface_a_relier	Distinguer compartiment amont, passage endothélial, capillaire et ancrage ; demande une preuve d’échange.	A_REVOIR
+H3.09.02.0.05007	88	type	Séparer réseau capillaire et collecteur, puis vérifier leur continuité.	A_REVOIR
+H3.09.02.0.05008	88	type	Séparer réseau capillaire et collecteur, puis vérifier leur continuité.	A_REVOIR
+H3.09.02.0.05009	88	paroi	Distinguer revêtement, couche fibreuse et type musculaire sans déduire une force de pompage.	A_REVOIR
+H3.09.02.0.05010	88	paroi	Distinguer revêtement, couche fibreuse et type musculaire sans déduire une force de pompage.	A_REVOIR
+H3.09.02.0.05011	88	paroi	Distinguer revêtement, couche fibreuse et type musculaire sans déduire une force de pompage.	A_REVOIR

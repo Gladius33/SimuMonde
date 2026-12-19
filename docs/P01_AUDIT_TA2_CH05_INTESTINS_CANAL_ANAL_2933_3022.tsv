@@ -1,0 +1,91 @@
+ta2_2_07_ch05_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+2933	6	rattache	C0125	Repère du grêle ; ne pas sommer l’organe et ses segments dans K0022.	A_REVOIR	VERIFIE_SOURCE
+2934	6	report	C0125	Couche ou motif de surface du grêle ; distinguer géométrie, motricité et échange, sans lui créer une lumière indépendante.	A_REVOIR	VERIFIE_SOURCE
+2935	6	report	C0125	Couche ou motif de surface du grêle ; distinguer géométrie, motricité et échange, sans lui créer une lumière indépendante.	A_REVOIR	VERIFIE_SOURCE
+2936	6	report	C0125	Couche ou motif de surface du grêle ; distinguer géométrie, motricité et échange, sans lui créer une lumière indépendante.	A_REVOIR	VERIFIE_SOURCE
+2937	7	report	C0125	Couche ou motif de surface du grêle ; distinguer géométrie, motricité et échange, sans lui créer une lumière indépendante.	A_REVOIR	VERIFIE_SOURCE
+2938	7	report	C0125	Couche ou motif de surface du grêle ; distinguer géométrie, motricité et échange, sans lui créer une lumière indépendante.	A_REVOIR	VERIFIE_SOURCE
+2939	7	report	C0125	Couche ou motif de surface du grêle ; distinguer géométrie, motricité et échange, sans lui créer une lumière indépendante.	A_REVOIR	VERIFIE_SOURCE
+2940	7	report	C0125	Couche ou motif de surface du grêle ; distinguer géométrie, motricité et échange, sans lui créer une lumière indépendante.	A_REVOIR	VERIFIE_SOURCE
+2941	7	rattache	C0131	Villosité : distinguer forme, lumière, épithélium, débit sanguin et drainage lymphatique.	A_REVOIR	VERIFIE_SOURCE
+2942	7	rattache	C0132	Crypte de la muqueuse distincte de la villosité ; pas de loi de renouvellement déduite.	A_REVOIR	VERIFIE_SOURCE
+2943	7	report	C0125	Couche ou motif de surface du grêle ; distinguer géométrie, motricité et échange, sans lui créer une lumière indépendante.	A_REVOIR	VERIFIE_SOURCE
+2944	7	rattache	C0126	Duodénum dans K0022 ; les canaux entrants ne sont pas de nouveaux segments du transit.	A_REVOIR	VERIFIE_SOURCE
+2945	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2946	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2947	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2948	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2949	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2950	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2951	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2952	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2953	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2954	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2955	7	report	C0126	Interface d’arrivée d’un canal : distinguer les deux papilles et les trajets réellement présents ; ne pas compter un second débit pour le même apport.	A_REVOIR	VERIFIE_SOURCE
+2956	7	report	C0126	Interface d’arrivée d’un canal : distinguer les deux papilles et les trajets réellement présents ; ne pas compter un second débit pour le même apport.	A_REVOIR	VERIFIE_SOURCE
+2957	7	report	C0126	Partie, relief ou glande du duodénum : ne pas ajouter un stock à chaque changement de forme et ne pas fixer une sécrétion depuis l’index.	A_REVOIR	VERIFIE_SOURCE
+2958	7	rattache	C0127	Jéjunum dans K0022 ; ne pas imposer les mêmes caractéristiques d’échange à tous les segments.	A_REVOIR	VERIFIE_SOURCE
+2959	7	rattache	C0128	Iléon dans K0022 ; conserver sa frontière de sortie et la distinguer d’un nouveau stock.	A_REVOIR	VERIFIE_SOURCE
+2960	7	report	C0128	Tissu lymphoïde en paroi iléale ; ne pas le traiter comme un segment de transit.	A_REVOIR	VERIFIE_SOURCE
+2961	7	report	C0128	Repère terminal de l’iléon ; examiner sa frontière avec le cæcum sans doubler l’apport.	A_REVOIR	VERIFIE_SOURCE
+2962	7	report	-	Entrée entre parenthèses dans la source : occurrence et état de développement à préciser avant affectation à un profil.	A_REVOIR	VERIFIE_SOURCE
+2963	7	rattache	C0129	Repère du gros intestin ; garder distincts le périmètre anatomique et le contenu du transit.	A_REVOIR	VERIFIE_SOURCE
+2964	7	report	C0129	Couche ou relief histologique du gros intestin ; pas de compartiment, de vitesse du transit ni de capacité d’absorption déduits.	A_REVOIR	VERIFIE_SOURCE
+2965	7	report	C0129	Couche ou relief histologique du gros intestin ; pas de compartiment, de vitesse du transit ni de capacité d’absorption déduits.	A_REVOIR	VERIFIE_SOURCE
+2966	8	report	C0129	Couche ou relief histologique du gros intestin ; pas de compartiment, de vitesse du transit ni de capacité d’absorption déduits.	A_REVOIR	VERIFIE_SOURCE
+2967	8	report	C0129	Couche ou relief histologique du gros intestin ; pas de compartiment, de vitesse du transit ni de capacité d’absorption déduits.	A_REVOIR	VERIFIE_SOURCE
+2968	8	report	C0129	Couche ou relief histologique du gros intestin ; pas de compartiment, de vitesse du transit ni de capacité d’absorption déduits.	A_REVOIR	VERIFIE_SOURCE
+2969	8	report	C0129	Couche ou relief histologique du gros intestin ; pas de compartiment, de vitesse du transit ni de capacité d’absorption déduits.	A_REVOIR	VERIFIE_SOURCE
+2970	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2971	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2972	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2973	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2974	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2975	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2976	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2977	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2978	8	report	C0129	Repère lymphoïde appendiculaire ; distinguer activité tissulaire, lumière et passage cæcal.	A_REVOIR	VERIFIE_SOURCE
+2979	8	report	C0129	Interface ou région iléo-cæcale et appendiculaire ; distinguer entrée principale et branche appendiculaire, sans imposer un deuxième passage.	A_REVOIR	VERIFIE_SOURCE
+2980	8	report	-	Entrée entre parenthèses dans la source : occurrence et état de développement à préciser avant affectation à un profil.	A_REVOIR	VERIFIE_SOURCE
+2981	8	report	C0129	Segment colique ou angle : vérifier la continuité et ne pas compter le groupe en série avec ses propres subdivisions.	A_REVOIR	VERIFIE_SOURCE
+2982	8	report	C0129	Segment colique ou angle : vérifier la continuité et ne pas compter le groupe en série avec ses propres subdivisions.	A_REVOIR	VERIFIE_SOURCE
+2983	8	report	C0129	Segment colique ou angle : vérifier la continuité et ne pas compter le groupe en série avec ses propres subdivisions.	A_REVOIR	VERIFIE_SOURCE
+2984	8	report	C0129	Segment colique ou angle : vérifier la continuité et ne pas compter le groupe en série avec ses propres subdivisions.	A_REVOIR	VERIFIE_SOURCE
+2985	8	report	C0129	Segment colique ou angle : vérifier la continuité et ne pas compter le groupe en série avec ses propres subdivisions.	A_REVOIR	VERIFIE_SOURCE
+2986	8	report	C0129	Segment colique ou angle : vérifier la continuité et ne pas compter le groupe en série avec ses propres subdivisions.	A_REVOIR	VERIFIE_SOURCE
+2987	8	report	C0129	Segment colique ou angle : vérifier la continuité et ne pas compter le groupe en série avec ses propres subdivisions.	A_REVOIR	VERIFIE_SOURCE
+2988	8	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2989	8	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2990	8	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2991	8	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2992	8	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2993	9	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2994	9	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2995	9	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2996	9	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2997	9	report	C0129	Relief, appendice externe ou couche musculaire ; distinguer contenu de la lumière et déformation de la paroi, sans transformer un relief en commande.	A_REVOIR	VERIFIE_SOURCE
+2998	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+2999	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3000	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3001	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3002	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3003	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3004	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3005	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3006	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3007	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3008	9	report	C0129	Région, repère ou couche rectale : distinguer géométrie et capacité de stockage. Ne pas attribuer une pression à partir d’une subdivision.	A_REVOIR	VERIFIE_SOURCE
+3009	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3010	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3011	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3012	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3013	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3014	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3015	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3016	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3017	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3018	9	report	-	Effecteur sphinctérien à distinguer de l’autre sphincter et de la lumière. Pour l’externe, le renvoi musculaire TA04:2426 ne crée pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+3019	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3020	9	report	-	Effecteur sphinctérien à distinguer de l’autre sphincter et de la lumière. Pour l’externe, le renvoi musculaire TA04:2426 ne crée pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+3021	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE
+3022	9	report	-	Jonction, canal ou limite anorectale : ne pas assimiler un changement de tissu, une ligne ou un repli à une valve motrice ; conserver une seule frontière de sortie.	A_REVOIR	VERIFIE_SOURCE

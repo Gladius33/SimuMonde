@@ -422,3 +422,18 @@ L’index regroupe **21 preuves candidates**. Les compteurs de fiches et liens r
 **Contrôle au 19 décembre, instantané `b88011e` :** relecture de **61 tables**, **4 710 numéros distincts** sur les plages 366–2771 (2 406), 3133–5362 (2 230) et 7040–7113 (74). Le chapitre musculaire couvre **798 numéros (1974–2771)**, dont le nº 2259 sans libellé en 2.07. Le numéro vide est tracé et n’est pas assimilé à une structure ; ni les regroupements ni les variantes n’augmentent automatiquement le nombre de structures fonctionnelles. Les entrées 351–365 et les plages entre les blocs ne sont pas vérifiées par ce contrôle. Prochain audit : ouvrir la tranche digestive non encore vérifiée, en distinguant lumière, paroi et voies d’apport déjà liées à G05.
 
 Les **415 fiches, 110 liens et 21 preuves candidates** restent distincts des numéros TA2 et de l’histologie. La fiche de marche [V0017](P01_VARIATIONS_SAINES_AGE_J0.md#v0017--marche-saine--distinguer-variation-dâge-vitesse-et-environnement) inclut désormais un contrôle de chronométrie PhysioNet et une référence 9–10 ans sur tapis, à utiliser séparément ; aucune qualification d’âge. La lecture de la source ne clôt pas les choix de représentation. J0 reste ouvert.
+
+## Fin de la lecture du chapitre digestif TA2 2.07 et raccord aux frontières G05
+
+[TA2 2.07, partie III, pages PDF 2 à 13](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=2) : le chapitre 5 couvre **361 numéros de 2772 à 3132** dans les quatre tables suivantes.
+
+| Table | Plage | Numéros | Raccord fonctionnel proposé |
+|---|---|---:|---|
+| [Bouche, salive et langue](P01_AUDIT_TA2_CH05_BOUCHE_SALIVE_LANGUE_2772_2854.tsv) | 2772–2854 | 83 | Séparer paroi et lumière buccales, glandes et sorties. Le trajet existe en amont de K0022 mais son raccord dynamique n’est pas encore spécifié. |
+| [Pharynx, œsophage et estomac](P01_AUDIT_TA2_CH05_PHARYNX_OESOPHAGE_ESTOMAC_2855_2932.tsv) | 2855–2932 | 78 | Distinguer transit du bol et voie aérienne au pharynx ; C0124/K0022 débute au repère gastrique, pas à l’ouverture buccale. |
+| [Intestins et canal anal](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv) | 2933–3022 | 90 | K0022 distingue contenu et segments ; K0023/K0024 séparent flux portal et lymphatique ; K0030 compte une fois la récupération d’eau. |
+| [Foie, bile et pancréas](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv) | 3023–3132 | 110 | K0025 : deux entrées sanguines, un retour agrégé. K0026 : voie biliaire directe ou via la vésicule. K0027/K0028 : séparer conduit exocrine et signal endocrine circulant. |
+
+**Contrôle au 19 décembre, instantané `d70e57d` :** relecture de **65 tables**, **5 071 numéros distincts** sur les plages 366–5362 (4 997) et 7040–7113 (74). La nouvelle tranche digestive ferme le trou entre le chapitre musculaire et le respiratoire. Le nº 2259, documenté sans libellé, ne représente pas une structure. Les entrées 351–365 et 5363–7039 ne sont pas couvertes par ce contrôle. Continuer par la première plage non vérifiée à partir de 5363, en préservant les références ponctuelles des fiches existantes.
+
+**Ce qui manque pour G05 :** délimiter le passage bucco-pharyngo-œsophagien et le raccord au repère gastrique avec des observations de phase ; distinguer apports portal et artériel, sécrétions et stockage biliaire, puis apport exocrine et signal endocrine. L’index anatomique ne fixe ni débits, ni transfert de nutriments, ni valeurs liées à l’âge. Les compteurs restent **415 fiches, 110 liens et 21 preuves candidates**, sans profil qualifié ni nouvelle décision approuvée. J0 reste ouvert.

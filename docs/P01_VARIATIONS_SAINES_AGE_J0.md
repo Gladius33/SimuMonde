@@ -124,6 +124,10 @@ Périmètre G06 et K0104/K0109 : le mouvement articulaire et la réaction du sol
 
 **Comparaison à concevoir avant tout code :** distinguer vitesse absolue et vitesse rapportée à la morphologie ; séparer phase d’appui et d’oscillation, mesures en temps réel et courbes normalisées sur un cycle. Préserver une comparaison indépendante par participant et par étude si le protocole le permet. Les données brutes n’ont pas été téléchargées ni importées. Aucun profil et aucun couplage ne sont qualifiés.
 
+**Contrôles pédiatriques complémentaires.** [PhysioNet Gait Maturation v1.0.0](https://physionet.org/content/gait-maturation-db/1.0.0/) (ODC Attribution 1.0) fournit la durée de foulée, de contact du talon au contact suivant du même pied, en secondes. L’[inventaire des fichiers](https://physionet.org/content/gait-maturation-db/1.0.0/data/) donne 50 enfants, mais **trois seulement entre 120 et 131 mois**. Contrôle candidat de chronométrie et de variabilité, avec l’enfant comme unité indépendante, pas chaque foulée ; ce n’est ni une norme à 10 ans, ni un jeu d’angles, de forces ou de commande. Choisir à l’avance une bande d’âge et de vitesse, sans redimensionner une courbe d’adulte.
+
+[Senden et coll., Data in Brief 109142](https://doi.org/10.1016/j.dib.2023.109142) publient des courbes et tableaux séparés pour les 9–10 ans, avec trois vitesses sur tapis instrumenté en réalité virtuelle. Comparer les angles ou le temps de foulée par vitesse et dans ce protocole, pas comme une marche au sol. Le [dépôt OSF](https://doi.org/10.17605/OSF.IO/3XQEW) est référencé sans importer ses fichiers, dont les droits de réutilisation individuels restent à vérifier. Garder les séries PhysioNet, Senden et Schwartz distinctes ; aucune validation d’âge nouvelle.
+
 ## V0018 — Marche et respiration simultanées : référence ouverte et contrôle du débit séparé
 
 **Périmètre candidat :** G01/G02/G06 et L02. La preuve recherchée porte sur des variables réellement observées ensemble, non sur la juxtaposition de courbes issues de personnes ou de protocoles différents.

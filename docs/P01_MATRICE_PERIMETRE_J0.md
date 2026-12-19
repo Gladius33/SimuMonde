@@ -328,3 +328,17 @@ Total **3 137 identifiants TA2 audités**, **415 fiches internes et 110 liens**.
 Ces 775 entrées complètent les 374 indexées ci-dessus. Ce contrôle clôt une plage de lecture anatomique, pas les rapprochements de physiologie : les références d’âge, les tissus, la dynamique des interfaces et les décisions de représentation restent à revoir. Les 18 tables ont toutes gardé des décisions proposées ; ne pas créer ou compter de fiche C, de lien K ou de preuve à partir d’une ligne TA2 seule.
 
 Total **3 912 identifiants TA2 audités**, **415 fiches internes et 110 liens**, **19 références de validation candidates**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Histologie TH08 : lecture du chapitre cardiovasculaire
+
+[TH08 H3.09, folios imprimés 85–89](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch309.html). Contrôle sur `e300cab8` : **155 codes du chapitre et 6 renvois vers l’histologie générale**, soit 161 codes distincts ; les mentions répétées d’un même code dans une note ou sous une autre structure ne sont pas ajoutées au décompte.
+
+| Folio | Codes H3.09 | Renvois H2 |
+|---|---:|---:|
+| [85](P01_AUDIT_TH08_H309_FOLIO085.tsv) | 27 | 4 |
+| [86](P01_AUDIT_TH08_H309_FOLIO086.tsv) | 30 | 1 |
+| [87](P01_AUDIT_TH08_H309_FOLIO087.tsv) | 42 | 1 |
+| [88](P01_AUDIT_TH08_H309_FOLIO088.tsv) | 42 | 0 |
+| [89](P01_AUDIT_TH08_H309_FOLIO089.tsv) | 14 | 0 |
+
+La lecture distingue paroi et valves cardiaques, cellules et tissu de conduction, enveloppe et cavité péricardiques, puis couches, cellules et interfaces des réseaux artériel, capillaire, veineux et lymphatique. Prochaine revue : rattacher les structures aux fiches G01/G08 sans confondre une partie et son ensemble. La nomenclature n’établit ni délai de conduction, ni perméabilité, ni variation d’âge. Aucune décision approuvée ; J0 reste ouvert. Le décompte anatomique TA2 reste distinct et inchangé.

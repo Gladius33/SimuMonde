@@ -1,0 +1,52 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+950	19	repere	-	Entrée collective : ne pas ajouter un composant au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+951	19	candidat	-	Composant cartilagineux : distinguer pavillon, conduit externe et trompe auditive ; relier au système auditif sans les confondre.	A_REVOIR	VERIFIE_SOURCE
+952	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+953	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+954	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+955	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+956	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+957	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+958	19	candidat	-	Composant cartilagineux : distinguer pavillon, conduit externe et trompe auditive ; relier au système auditif sans les confondre.	A_REVOIR	VERIFIE_SOURCE
+959	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+960	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+961	19	candidat	-	Composant cartilagineux : distinguer pavillon, conduit externe et trompe auditive ; relier au système auditif sans les confondre.	A_REVOIR	VERIFIE_SOURCE
+962	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+963	19	report	-	Sous-partie du support cartilagineux ; conserver le repère sans déduire une fonction acoustique autonome.	A_REVOIR	VERIFIE_SOURCE
+964	19	repere	C0034	Entrée collective : ne pas ajouter un composant au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+965	19	candidat	C0034	Composant du larynx agrégé C0034 : distinguer support, mobilité ou protection ; aucun volume d’air ajouté.	A_REVOIR	VERIFIE_SOURCE
+966	19	interface_a_relier	C0034	Relier attache ou levier à l’organe mobile ; distinguer ouverture respiratoire et fermeture de protection.	A_REVOIR	VERIFIE_SOURCE
+967	20	candidat	C0034	Composant du larynx agrégé C0034 : distinguer support, mobilité ou protection ; aucun volume d’air ajouté.	A_REVOIR	VERIFIE_SOURCE
+968	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+969	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+970	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+971	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+972	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+973	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+974	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+975	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+976	20	interface_a_relier	C0034	Relier aux jonctions laryngées du ch03 sans compter deux fois la même interface.	A_REVOIR	VERIFIE_SOURCE
+977	20	report	C0034	Variante signalée par la nomenclature : ne pas ajouter d’instance par défaut.	A_REVOIR	VERIFIE_SOURCE
+978	20	candidat	C0034	Composant du larynx agrégé C0034 : distinguer support, mobilité ou protection ; aucun volume d’air ajouté.	A_REVOIR	VERIFIE_SOURCE
+979	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+980	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+981	20	interface_a_relier	C0034	Relier aux jonctions laryngées du ch03 sans compter deux fois la même interface.	A_REVOIR	VERIFIE_SOURCE
+982	20	interface_a_relier	C0034	Relier aux jonctions laryngées du ch03 sans compter deux fois la même interface.	A_REVOIR	VERIFIE_SOURCE
+983	20	candidat	C0034	Composant du larynx agrégé C0034 : distinguer support, mobilité ou protection ; aucun volume d’air ajouté.	A_REVOIR	VERIFIE_SOURCE
+984	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+985	20	interface_a_relier	C0034	Relier aux jonctions laryngées du ch03 sans compter deux fois la même interface.	A_REVOIR	VERIFIE_SOURCE
+986	20	interface_a_relier	C0034	Relier attache ou levier à l’organe mobile ; distinguer ouverture respiratoire et fermeture de protection.	A_REVOIR	VERIFIE_SOURCE
+987	20	interface_a_relier	C0034	Relier attache ou levier à l’organe mobile ; distinguer ouverture respiratoire et fermeture de protection.	A_REVOIR	VERIFIE_SOURCE
+988	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+989	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+990	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+991	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+992	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+993	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+994	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+995	20	report	C0034	Repère de forme du larynx : conserver la trace sans déduire une mobilité indépendante.	A_REVOIR	VERIFIE_SOURCE
+996	20	repere	C0034	Entrée collective : ne pas ajouter un composant au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+997	20	candidat	C0034	Composant du larynx agrégé C0034 : distinguer support, mobilité ou protection ; aucun volume d’air ajouté.	A_REVOIR	VERIFIE_SOURCE
+998	20	candidat	C0034	Composant du larynx agrégé C0034 : distinguer support, mobilité ou protection ; aucun volume d’air ajouté.	A_REVOIR	VERIFIE_SOURCE
+999	20	report	C0034	Variante signalée par la nomenclature : ne pas ajouter d’instance par défaut.	A_REVOIR	VERIFIE_SOURCE
+1000	21	report	C0034	Variante signalée par la nomenclature : ne pas ajouter d’instance par défaut.	A_REVOIR	VERIFIE_SOURCE

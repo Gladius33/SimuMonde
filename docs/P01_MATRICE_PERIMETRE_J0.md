@@ -437,3 +437,17 @@ Les **415 fiches, 110 liens et 21 preuves candidates** restent distincts des num
 **Contrôle au 19 décembre, instantané `d70e57d` :** relecture de **65 tables**, **5 071 numéros distincts** sur les plages 366–5362 (4 997) et 7040–7113 (74). La nouvelle tranche digestive ferme le trou entre le chapitre musculaire et le respiratoire. Le nº 2259, documenté sans libellé, ne représente pas une structure. Les entrées 351–365 et 5363–7039 ne sont pas couvertes par ce contrôle. Continuer par la première plage non vérifiée à partir de 5363, en préservant les références ponctuelles des fiches existantes.
 
 **Ce qui manque pour G05 :** délimiter le passage bucco-pharyngo-œsophagien et le raccord au repère gastrique avec des observations de phase ; distinguer apports portal et artériel, sécrétions et stockage biliaire, puis apport exocrine et signal endocrine. L’index anatomique ne fixe ni débits, ni transfert de nutriments, ni valeurs liées à l’âge. Les compteurs restent **415 fiches, 110 liens et 21 preuves candidates**, sans profil qualifié ni nouvelle décision approuvée. J0 reste ouvert.
+
+### Contrôle des premières tranches du chapitre nerveux (20 décembre)
+
+[TA2 2.07, partie V](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf). Les cinq tables ajoutent **493 numéros consécutifs**, de 5363 jusqu’au dernier repère du cervelet. Le nº 5856 ouvre le tronc cérébral ; il est hors de ce contrôle.
+
+| Tranche | Numéros | Périmètre |
+| --- | ---: | --- |
+| [5363–5414](P01_AUDIT_TA2_CH14_MENINGES_LCR_5363_5414.tsv) | 52 | Méninges et espaces du liquide cérébrospinal |
+| [5415–5534](P01_AUDIT_TA2_CH14_SURFACES_LOBES_ET_CORTEX_5415_5534.tsv) | 120 | Surfaces, lobes et cortex |
+| [5535–5638](P01_AUDIT_TA2_CH14_NOYAUX_ET_TRAJETS_TELENCEPHALE_5535_5638.tsv) | 104 | Noyaux et trajets du télencéphale |
+| [5639–5787](P01_AUDIT_TA2_CH14_VENTRICULES_ET_DIENCEPHALE_5639_5787.tsv) | 149 | Ventricules et diencéphale |
+| [5788–5855](P01_AUDIT_TA2_CH14_CERVELET_5788_5855.tsv) | 68 | Cervelet |
+
+**Contrôle de cohérence à l’instantané `3b8fe6b` : 70 tables, 5 564 numéros distincts** sur les plages 366–5855 (5 490) et 7040–7113 (74), sans trou interne ni doublon. Le nº 2259 demeure signalé sans libellé et ne désigne pas de structure. Les entrées 351–365 et la plage 5856–7039 restent hors de ce relevé. La relecture ne valide ni les choix de représentation ni les circuits fonctionnels, et ne modifie aucun statut logiciel. Les comptes du registre (415 fiches, 110 liens, 21 références candidates) restent distincts de ce relevé ; J0 reste ouvert.

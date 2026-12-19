@@ -1,0 +1,71 @@
+ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+2449	69	repere	-	Intitulé ou regroupement ; aucun effecteur actif ajouté à ses parties.	A_REVOIR	VERIFIE_SOURCE
+2450	69	repere	-	Intitulé ou regroupement ; aucun effecteur actif ajouté à ses parties.	A_REVOIR	VERIFIE_SOURCE
+2451	69	repere	-	Intitulé ou regroupement ; aucun effecteur actif ajouté à ses parties.	A_REVOIR	VERIFIE_SOURCE
+2452	69	report	-	Deltoïde ou portion : associer direction de traction, insertion et posture ; ne pas sommer l’activation du muscle et de ses portions.	A_REVOIR	VERIFIE_SOURCE
+2453	69	report	-	Deltoïde ou portion : associer direction de traction, insertion et posture ; ne pas sommer l’activation du muscle et de ses portions.	A_REVOIR	VERIFIE_SOURCE
+2454	69	report	-	Deltoïde ou portion : associer direction de traction, insertion et posture ; ne pas sommer l’activation du muscle et de ses portions.	A_REVOIR	VERIFIE_SOURCE
+2455	69	report	-	Deltoïde ou portion : associer direction de traction, insertion et posture ; ne pas sommer l’activation du muscle et de ses portions.	A_REVOIR	VERIFIE_SOURCE
+2456	69	repere	-	Intitulé ou regroupement ; aucun effecteur actif ajouté à ses parties.	A_REVOIR	VERIFIE_SOURCE
+2457	69	report	-	Effecteur de la coiffe : distinguer rôle dans la stabilité de l’articulation et mouvement mesuré ; pas de loi de recrutement issue de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+2458	69	report	-	Effecteur de la coiffe : distinguer rôle dans la stabilité de l’articulation et mouvement mesuré ; pas de loi de recrutement issue de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+2459	69	report	-	Effecteur de la coiffe : distinguer rôle dans la stabilité de l’articulation et mouvement mesuré ; pas de loi de recrutement issue de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+2460	69	report	-	Effecteur de la coiffe : distinguer rôle dans la stabilité de l’articulation et mouvement mesuré ; pas de loi de recrutement issue de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+2461	69	report	-	Continuité musculotendineuse de la coiffe ; ne pas la compter comme un cinquième effecteur ni confondre tendon et muscle.	A_REVOIR	VERIFIE_SOURCE
+2462	69	report	-	Effecteur scapulohuméral à conserver distinct de la coiffe ; rattachement par son trajet et ses attaches.	A_REVOIR	VERIFIE_SOURCE
+2463	69	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
+2464	69	report	-	Biceps ou partie : dissocier flexion du coude et rotation de l’avant-bras ; les deux fonctions ne deviennent pas deux muscles.	A_REVOIR	VERIFIE_SOURCE
+2465	69	report	-	Biceps ou partie : dissocier flexion du coude et rotation de l’avant-bras ; les deux fonctions ne deviennent pas deux muscles.	A_REVOIR	VERIFIE_SOURCE
+2466	69	report	-	Biceps ou partie : dissocier flexion du coude et rotation de l’avant-bras ; les deux fonctions ne deviennent pas deux muscles.	A_REVOIR	VERIFIE_SOURCE
+2467	69	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
+2468	69	report	-	Effecteur du bras ; vérifier les articulations traversées et les conditions du mouvement avant de lui attribuer une commande commune.	A_REVOIR	VERIFIE_SOURCE
+2469	69	report	-	Effecteur du bras ; vérifier les articulations traversées et les conditions du mouvement avant de lui attribuer une commande commune.	A_REVOIR	VERIFIE_SOURCE
+2470	69	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
+2471	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
+2472	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
+2473	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
+2474	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
+2475	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
+2476	69	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
+2477	69	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
+2478	69	report	-	Effecteur ou partie de rotation de l’avant-bras ; mesurer l’axe radio-ulnaire et la position du coude indépendamment de la flexion.	A_REVOIR	VERIFIE_SOURCE
+2479	70	report	-	Effecteur ou partie de rotation de l’avant-bras ; mesurer l’axe radio-ulnaire et la position du coude indépendamment de la flexion.	A_REVOIR	VERIFIE_SOURCE
+2480	70	report	-	Effecteur ou partie de rotation de l’avant-bras ; mesurer l’axe radio-ulnaire et la position du coude indépendamment de la flexion.	A_REVOIR	VERIFIE_SOURCE
+2481	70	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2482	70	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2483	70	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2484	70	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2485	70	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2486	70	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2487	70	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2488	70	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2489	70	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
+2490	70	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
+2491	70	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2492	70	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2493	70	report	-	Effecteur ou partie de rotation de l’avant-bras ; mesurer l’axe radio-ulnaire et la position du coude indépendamment de la flexion.	A_REVOIR	VERIFIE_SOURCE
+2494	70	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
+2495	70	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
+2496	70	report	-	Effecteur voisin du coude ; ne pas l’affecter automatiquement au mouvement du poignet parce qu’il figure dans le même compartiment.	A_REVOIR	VERIFIE_SOURCE
+2497	70	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2498	70	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
+2499	70	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2500	70	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2501	70	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
+2502	70	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
+2503	70	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
+2504	70	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
+2505	70	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
+2506	70	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2507	70	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2508	71	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2509	71	report	-	Effecteur ou partie du poignet : séparations radiale et ulnaire, bras de levier et mouvements à vérifier. Pas d’activation attribuée à toute une loge.	A_REVOIR	VERIFIE_SOURCE
+2510	71	report	-	Effecteur voisin du coude ; ne pas l’affecter automatiquement au mouvement du poignet parce qu’il figure dans le même compartiment.	A_REVOIR	VERIFIE_SOURCE
+2511	71	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
+2512	71	report	-	Effecteur ou partie de rotation de l’avant-bras ; mesurer l’axe radio-ulnaire et la position du coude indépendamment de la flexion.	A_REVOIR	VERIFIE_SOURCE
+2513	71	report	-	Effecteur ou partie de rotation de l’avant-bras ; mesurer l’axe radio-ulnaire et la position du coude indépendamment de la flexion.	A_REVOIR	VERIFIE_SOURCE
+2514	71	report	-	Effecteur ou partie de rotation de l’avant-bras ; mesurer l’axe radio-ulnaire et la position du coude indépendamment de la flexion.	A_REVOIR	VERIFIE_SOURCE
+2515	71	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2516	71	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2517	71	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE
+2518	71	report	-	Effecteur de doigt ou de pouce, ou portion associée : distinguer trajet par rayon et mouvement du poignet ; une action multiarticulaire n’ajoute pas un deuxième muscle.	A_REVOIR	VERIFIE_SOURCE

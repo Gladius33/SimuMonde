@@ -465,3 +465,14 @@ La chaîne réflexe ne représente pas encore la commande volontaire ou l’effo
 | K0110 | Modification de l’appui → changements de charge et de longueur à C0408–C0410 → retour sensoriel à préciser → modulation motrice, C0414/C0415 comme repères | G06 / G13 | [PMID 20032239](https://pubmed.ncbi.nlm.nih.gov/20032239/) observe signaux EMG et mouvements des fascicules chez 19 volontaires. Longueur, charge et réponse électrique n’arrivent pas nécessairement ensemble ; l’étude n’enregistre pas directement un nerf, et ne suffit pas à séparer tous les trajets sensoriels. |
 
 Il reste à distinguer le mouvement sous-talien, les contacts de l’avant-pied et les transferts de charge avant de proposer un segment « pied ». **415 fiches et 110 liens** au registre, dont les neuf nouveaux repères non évalués. **2 395 identifiants** au décompte des plages TA2 auditées ; aucun âge ni couplage qualifié.
+
+## 32. Contrôle croisé de G01/G02 : paroi, air et circulation
+
+L’[audit de la cage thoracique](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) décrit les pièces ; celui des [jonctions thoraciques](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv) décrit leurs interfaces. Les deux inventaires ne sont ni deux modèles de la même articulation ni des mesures de ventilation.
+
+| Question de contrôle | Ancrage existant | Référence candidate | Limite avant qualification |
+|---|---|---|---|
+| Le changement de posture est-il visible dans la répartition des mouvements de la paroi en respiration calme ? | G02, K0009 : actuation et volume, paroi et débit à lire séparément | [V0020 — posture et respiration calme](P01_V0020_PREUVE_PAROI_THORACIQUE_POSTURE.md) | Vérifier les séries appariées, les compartiments et la variabilité. Une mesure de surface ne valide pas les forces internes. |
+| Le modèle distingue-t-il une hausse de ventilation d’une hausse de débit cardiaque au début d’un effort ? | G01/G02, G06 et L02 ; K0003 pour le trajet d’air, K0006 pour le retour pulmonaire, K0010 pour la boucle | [V0019 — mesures conjointes au début de l’effort](P01_V0019_PREUVE_CARDIORESPIRATOIRE_DEBUT_EFFORT.md) | Contrôler fenêtres et observables de la publication ; trois sujets au vélo, aucun profil d’âge qualifié. Corrélation n’est pas preuve de causalité. |
+
+Ces références ont des protocoles et des sujets distincts. **Ne pas composer une trajectoire synthétique en joignant leurs séries**, ni utiliser une fréquence cardiaque comme mesure du débit. Le scénario de respiration calme servirait d’abord à contrôler la composante mécanique de G02 ; le début d’effort est un contrôle distinct de couplage, pas un remplacement. Garder les mêmes C et K : ce rapprochement documentaire ne crée ni fiche d’implémentation, ni décision approuvée, ni critère V1 validé. J0 reste ouvert.

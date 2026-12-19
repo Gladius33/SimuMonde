@@ -305,3 +305,26 @@ Total **2 763 identifiants TA2 audités**, **415 fiches internes et 110 liens**.
 Instruction de revue : faire correspondre les faces osseuses du chapitre 2 aux articulations du chapitre 3 sans créer deux contacts mécaniques pour la même interface. Distinguer variante anatomique, état de maturation, surface de contact, attache des tissus mous et os entier. Les tables tracent des propositions `A_REVOIR` ; aucun nouveau C ou K n’a été créé.
 
 Total **3 137 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert. La [référence V0019](P01_V0019_PREUVE_CARDIORESPIRATOIRE_DEBUT_EFFORT.md) porte le registre à 19 références candidates ; elle ne qualifie aucun profil ni aucun moteur.
+
+## Chapitre 2 : inventaire des os, contrôle de continuité
+
+[TA2 2.07, partie II](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=2). Les 18 tables ont été relues au même instantané `151878ed`. Elles couvrent **1 149 identifiants uniques consécutifs**, 366–1514, de l’entrée « os » à la dernière entrée du pied. Les entrées introductives 351–365 ne sont pas incluses dans ce décompte. Après cette plage, le chapitre des jonctions commence à 1515.
+
+| Région | Références | Entrées |
+|---|---|---:|
+| Os génériques et voûte crânienne | [366–446](P01_AUDIT_TA2_CH02_OS_GENERIQUES_VOUTE_CRANIENNE.tsv) | 81 |
+| Base crânienne, orbite et nez | [447–502](P01_AUDIT_TA2_CH02_BASE_CRANE_ORBITE_NEZ.tsv) | 56 |
+| Pariétal et frontal | [503–551](P01_AUDIT_TA2_CH02_PARIETAL_FRONTAL.tsv) | 49 |
+| Occipital et sphénoïde | [552–640](P01_AUDIT_TA2_CH02_OCCIPITAL_SPHENOIDE.tsv) | 89 |
+| Temporal pétreux et mastoïdien | [641–687](P01_AUDIT_TA2_CH02_TEMPORAL_PETREUX.tsv) | 47 |
+| Temporal distal et ethmoïde | [688–739](P01_AUDIT_TA2_CH02_TEMPORAL_DISTAL_ETHMOIDE.tsv) | 52 |
+| Nez, os lacrymal et maxillaire | [740–797](P01_AUDIT_TA2_CH02_NEZ_OS_LACRYMAL_MAXILLAIRE.tsv) | 58 |
+| Palatin, zygomatique et mandibule | [798–875](P01_AUDIT_TA2_CH02_PALATIN_ZYGOMATIQUE_MANDIBULE.tsv) | 78 |
+| Hyoïde, osselets, dents et nez | [876–949](P01_AUDIT_TA2_CH02_HYOIDE_OSSELETS_DENTS_NEZ.tsv) | 74 |
+| Cartilages de l’oreille et du larynx | [950–1000](P01_AUDIT_TA2_CH02_CARTILAGES_OREILLE_LARYNX.tsv) | 51 |
+| Colonne vertébrale | [1001–1095](P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv) | 95 |
+| Squelette thoracique | [1096–1140](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) | 45 |
+
+Ces 775 entrées complètent les 374 indexées ci-dessus. Ce contrôle clôt une plage de lecture anatomique, pas les rapprochements de physiologie : les références d’âge, les tissus, la dynamique des interfaces et les décisions de représentation restent à revoir. Les 18 tables ont toutes gardé des décisions proposées ; ne pas créer ou compter de fiche C, de lien K ou de preuve à partir d’une ligne TA2 seule.
+
+Total **3 912 identifiants TA2 audités**, **415 fiches internes et 110 liens**, **19 références de validation candidates**. TH08 inchangé, aucune décision approuvée, J0 ouvert.

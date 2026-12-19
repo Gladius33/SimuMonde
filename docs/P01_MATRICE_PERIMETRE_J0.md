@@ -364,3 +364,16 @@ Les plages sont des clés du chapitre H3.09, avec la notation `SS/NNNNN` pour `H
 | 02/06001–06003 | 3 | Périmètre G08 : rattachement ouvert | Conserver les repères sans les forcer dans un circuit sanguin ou lymphatique déjà compté. Vérifier leur équivalent anatomique et leur rôle avant toute affectation. |
 
 **À vérifier avant qualification :** au grain G01, mesurer séparément l’activation et la réponse mécanique, et documenter les flux sur les interfaces existantes ; au grain G08, distinguer la filtration microvasculaire de la capture et du retour lymphatiques, avec des preuves par territoire et par profil d’âge. Aucune valeur ni équation n’est fixée par TH08. Aucun identifiant C/K/V n’est créé, aucun statut logiciel ou d’âge ne change. Les rattachements restent proposés et J0 reste ouvert.
+
+## Rapprochement TH08 respiratoire → ventilation, échanges et protection de la voie aérienne
+
+Les [folios 57–59](P01_AUDIT_TH08_H305_FOLIOS057_059.tsv) et [le folio 60](P01_AUDIT_TH08_H305_FOLIO060.tsv) donnent **138 codes H3.05 distincts** et **2 renvois H2 distincts**. Le renvoi matriciel présent dans les deux tables n’est pas compté deux fois ; ni l’un ni l’autre n’est une nouvelle structure respiratoire. Les références sont regroupées par famille ci-dessous ; la décision individuelle reste dans les tables sources.
+
+| Clés TH08 | Nombre | Fiches et liens existants à contrôler | Distinctions à préserver et mesures manquantes |
+|---|---:|---|---|
+| H3.05.00 | 8 | C0226–C0228 ; K0050–K0051 (G02/G09) | Repères génériques et transport mucociliaire. Ne pas dupliquer ces entrées par territoire ni les appliquer aux alvéoles. Distinguer quantité sécrétée et déplacement du film. |
+| H3.05.01 | 77 | C0033–C0035, C0038–C0039 ; K0003 (G01), interface avec G02 | 28 repères nasaux, 21 laryngés, 15 trachéaux, 12 bronchiques et 1 parent générique. Rattacher la muqueuse à son territoire sans lui attribuer un calibre. Pour K0003, la pression, le débit et la frontière de l’espace mort restent à vérifier séparément. |
+| H3.05.02 | 40 | C0036–C0037, C0042–C0045, C0049–C0053 ; C0023 et C0158 selon l’interface ; K0003–K0004 (G01) | Séparer ventilation des unités, paroi alvéolaire, film de surface et lit sanguin. Une cloison n’ajoute pas un volume d’air ; les mentions du surfactant ne fixent ni quantité ni relation tension–surface. Pour K0004, mesurer le transfert avec les gradients et la perfusion, pas à partir du type cellulaire seul. |
+| H3.05.03 | 13 | C0046–C0048 et K0009 (G02) | Deux feuillets et une cavité ; le parent générique ne crée pas un troisième feuillet. Distinguer la pression pleurale du gradient qui distend le poumon, et confronter la transmission à des mesures mécaniques ; une coupe ne donne pas une courbe pression–volume. |
+
+**Contrôle de la boucle K0010 :** mesurer ou vérifier avec des références compatibles la ventilation, la perfusion et les gaz sanguins. Une série respiration–ECG (V0015) ne démontre ni les pressions pleurales ni les transferts gazeux. L’âge reste une dimension séparée : aucun comportement néonatal, pédiatrique ou âgé n’est extrapolé de ce rapprochement. Aucun C/K/V créé, aucun statut logiciel ou profil qualifié. J0 reste ouvert.

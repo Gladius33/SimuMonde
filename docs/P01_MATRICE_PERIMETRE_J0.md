@@ -406,3 +406,19 @@ Les [folios 57–59](P01_AUDIT_TH08_H305_FOLIOS057_059.tsv) et [le folio 60](P01
 | Transmission et réponse d’ensemble | C0046–C0048 : plèvre et espace ; C0045 : unité alvéolaire | L’échographie du diaphragme, la cinématique de surface et la spirométrie sont des observables distinctes. Ne pas additionner leurs volumes ni assembler en un même essai des sujets et manœuvres différents. La contribution par bras reste ouverte. |
 
 L’index regroupe **21 preuves candidates**. Les compteurs de fiches et liens restent à 415 et 110 ; pas de décision approuvée ni de profil d’âge qualifié. J0 reste ouvert.
+
+## Fin de la lecture du chapitre musculaire TA2 2.07
+
+[TA2, partie II, pages PDF 65–80](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=65). Les cinq tables suivantes complètent les plages déjà indexées ci-dessus.
+
+| Table | Plage | Numéros | Frontière de représentation |
+|---|---|---:|---|
+| [Abdomen et pelvis](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv) | 2355–2448 | 94 | Paroi abdominale, soutien pelvien et contrôle sphinctérien ne sont pas un même effecteur. |
+| [Épaule, bras et avant-bras](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv) | 2449–2518 | 70 | Commande du bras, rotation radio-ulnaire et transmission tendineuse à vérifier séparément. |
+| [Main et glissement](P01_AUDIT_TA2_CH04_MUSCLES_MAIN_ET_GLISSEMENT_2519_2590.tsv) | 2519–2590 | 72 | Distinguer muscles intrinsèques, rétinaculums, conduits, bourses et gaines. |
+| [Hanche, cuisse et jambe](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv) | 2591–2668 | 78 | Rattachements proposés vers C0394/C0395/C0397 (K0104) et C0407–C0410 (K0109), sans dupliquer les forces du muscle et de ses parties. |
+| [Pied, fascias et glissement](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv) | 2669–2771 | 103 | Ne pas confondre action locale du pied, couple de cheville et transmission passive. |
+
+**Contrôle au 19 décembre, instantané `b88011e` :** relecture de **61 tables**, **4 710 numéros distincts** sur les plages 366–2771 (2 406), 3133–5362 (2 230) et 7040–7113 (74). Le chapitre musculaire couvre **798 numéros (1974–2771)**, dont le nº 2259 sans libellé en 2.07. Le numéro vide est tracé et n’est pas assimilé à une structure ; ni les regroupements ni les variantes n’augmentent automatiquement le nombre de structures fonctionnelles. Les entrées 351–365 et les plages entre les blocs ne sont pas vérifiées par ce contrôle. Prochain audit : ouvrir la tranche digestive non encore vérifiée, en distinguant lumière, paroi et voies d’apport déjà liées à G05.
+
+Les **415 fiches, 110 liens et 21 preuves candidates** restent distincts des numéros TA2 et de l’histologie. La fiche de marche [V0017](P01_VARIATIONS_SAINES_AGE_J0.md#v0017--marche-saine--distinguer-variation-dâge-vitesse-et-environnement) inclut désormais un contrôle de chronométrie PhysioNet et une référence 9–10 ans sur tapis, à utiliser séparément ; aucune qualification d’âge. La lecture de la source ne clôt pas les choix de représentation. J0 reste ouvert.

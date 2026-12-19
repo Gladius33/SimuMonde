@@ -389,3 +389,20 @@ Les [folios 57–59](P01_AUDIT_TH08_H305_FOLIOS057_059.tsv) et [le folio 60](P01
 | [Tranche cervicale et laryngée](P01_AUDIT_TA2_CH04_MUSCLES_CERVICAUX_2145_2223.tsv) | 2145–2223 | 79 | Séparer respiration, fermeture du vestibule et propulsion pharyngée. Le larynx reste rattaché à C0034 sans nouveau C ni K. |
 
 **Contrôle au 19 décembre, instantané `9f68777` :** relecture des 54 tables TA2 : **4 162 identifiants distincts**. Les trois plages bornées sont 366–2223 (1 858), 3133–5362 (2 230) et 7040–7113 (74), sans trou interne ni doublon. Les plages entre elles, les entrées 351–365 et la suite du chapitre 4 ne sont pas déclarées vérifiées. Les références histologiques ne sont pas ajoutées à ce total. Vérifier ensuite les muscles dorsaux puis thoraciques en reliant, lorsque les sources le permettent, leurs interfaces au bloc G02. L’inventaire contient toujours 415 fiches, 110 liens et 20 preuves candidates, sans nouveau profil d’âge qualifié ni décision de représentation approuvée. J0 reste ouvert.
+
+## Dorsaux, thorax et diaphragme : index et frontière de K0009
+
+| Table | Plage | Numéros examinés | Rattachement de travail |
+|---|---|---:|---|
+| [Tranche dorsale](P01_AUDIT_TA2_CH04_MUSCLES_DORSAUX_2224_2297.tsv) | 2224–2297 | 74 | Attaches costales secondaires, mouvement axial et transmission passive ne sont pas un même mécanisme. |
+| [Thorax et diaphragme](P01_AUDIT_TA2_CH04_MUSCLES_THORAX_DIAPHRAGME_2298_2354.tsv) | 2298–2354 | 57 | Rattacher la commande diaphragmatique au branchement K0009 et maintenir le bras costal distinct ; le chapitre ne fixe ni forces ni volumes. |
+
+**Total contrôlé : 4 293 numéros**, dont 131 ajoutés aux 54 tables déjà relues (désormais 56 tables). Le nº 2259 figure sans libellé dans [TA2 2.07, PDF p. 62](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=62) : il est tracé comme numéro, pas comme structure ni comme décision de représentation. La tranche musculaire 1974–2354 a été parcourue ; à partir de 2355, la tranche abdominale reste à vérifier.
+
+| Bras de G02/K0009 | Rapprochement | Preuve recherchée, non acquise |
+|---|---|---|
+| Diaphragme | 2327 → C0059 ; 2328–2329 repères droit/gauche ; 2340 centre tendineux passif ; commande C0064 | [V0021](P01_V0021_PREUVE_DIAPHRAGME_PRESSION_VOLUME.md) borne trois contrastes : déplacement/volume, posture et activation distincte du volume maintenu. La pression transdiaphragmatique n’est pas assimilée à la pression pleurale en tout point. |
+| Bras costal | 2311–2312 → C0060–C0061 ; 2313–2315 et 2308–2310 à détailler ; [contacts, membranes et espaces](P01_RAPPROCHEMENT_THORAX_G02.md) | [V0020](P01_V0020_PREUVE_PAROI_THORACIQUE_POSTURE.md) compare la surface de la paroi et le volume par posture, sans valider le recrutement des muscles ni le rôle de chaque articulation. |
+| Transmission et réponse d’ensemble | C0046–C0048 : plèvre et espace ; C0045 : unité alvéolaire | L’échographie du diaphragme, la cinématique de surface et la spirométrie sont des observables distinctes. Ne pas additionner leurs volumes ni assembler en un même essai des sujets et manœuvres différents. La contribution par bras reste ouverte. |
+
+L’index regroupe **21 preuves candidates**. Les compteurs de fiches et liens restent à 415 et 110 ; pas de décision approuvée ni de profil d’âge qualifié. J0 reste ouvert.

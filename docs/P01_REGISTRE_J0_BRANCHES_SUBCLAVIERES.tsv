@@ -1,0 +1,7 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0304	A04	C0299	vessel	Artère thoracique interne, repère dont l’origine et les variantes restent à vérifier	TA12:4576	G01	aggregate	NON_EVALUE
+C0305	A04	C0304	vessel	Apport thymique issu de la thoracique interne, un trajet parmi les apports à préciser	TA12:4578	G01;G09	deferred	NON_EVALUE
+C0306	A04	C0304	vessel	Artère épigastrique supérieure, trajet vers la paroi abdominale	TA12:4588	G01	deferred	NON_EVALUE
+C0307	A04	C0299	vessel	Tronc thyrocervical, repère de distribution	TA12:4590	G01	aggregate	NON_EVALUE
+C0308	A04	C0307	vessel	Artère thyroïdienne inférieure, apport à distinguer du signal endocrine	TA12:4591	G01;G07	deferred	NON_EVALUE
+C0309	A04	C0299	vessel	Tronc costocervical, repère de distribution	TA12:4607	G01	aggregate	NON_EVALUE

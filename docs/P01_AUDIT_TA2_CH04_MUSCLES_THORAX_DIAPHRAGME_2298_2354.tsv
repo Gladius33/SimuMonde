@@ -1,0 +1,58 @@
+ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+2298	63	repere	-	Intitulé ou regroupement ; aucun effecteur, stock ou volume ajouté.	A_REVOIR	VERIFIE_SOURCE
+2299	63	repere	-	Intitulé ou regroupement ; aucun effecteur, stock ou volume ajouté.	A_REVOIR	VERIFIE_SOURCE
+2300	63	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas attribuer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
+2301	63	report	-	Muscle ou partie liée à la ceinture ou à la paroi ; ne pas supposer sa contribution ventilatoire indépendamment de la tâche et des appuis.	A_REVOIR	VERIFIE_SOURCE
+2302	63	report	-	Muscle ou partie liée à la ceinture ou à la paroi ; ne pas supposer sa contribution ventilatoire indépendamment de la tâche et des appuis.	A_REVOIR	VERIFIE_SOURCE
+2303	63	report	-	Muscle ou partie liée à la ceinture ou à la paroi ; ne pas supposer sa contribution ventilatoire indépendamment de la tâche et des appuis.	A_REVOIR	VERIFIE_SOURCE
+2304	63	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas attribuer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
+2305	63	report	-	Muscle ou partie liée à la ceinture ou à la paroi ; ne pas supposer sa contribution ventilatoire indépendamment de la tâche et des appuis.	A_REVOIR	VERIFIE_SOURCE
+2306	63	report	-	Muscle ou partie liée à la ceinture ou à la paroi ; ne pas supposer sa contribution ventilatoire indépendamment de la tâche et des appuis.	A_REVOIR	VERIFIE_SOURCE
+2307	63	report	-	Muscle ou partie liée à la ceinture ou à la paroi ; ne pas supposer sa contribution ventilatoire indépendamment de la tâche et des appuis.	A_REVOIR	VERIFIE_SOURCE
+2308	63	report	-	Effecteur costal : conserver la distinction entre longueurs de trajet et niveaux d’attache ; déplacement et commande à mesurer.	A_REVOIR	VERIFIE_SOURCE
+2309	63	report	-	Effecteur costal : conserver la distinction entre longueurs de trajet et niveaux d’attache ; déplacement et commande à mesurer.	A_REVOIR	VERIFIE_SOURCE
+2310	63	report	-	Effecteur costal : conserver la distinction entre longueurs de trajet et niveaux d’attache ; déplacement et commande à mesurer.	A_REVOIR	VERIFIE_SOURCE
+2311	64	rattache	C0060	Rattachement au bras costal de K0009. Contrôler le niveau et la phase d’activation ; ne pas lui attribuer le trajet de commande phrénique.	A_REVOIR	VERIFIE_SOURCE
+2312	64	rattache	C0061	Rattachement au bras costal de K0009. Contrôler le niveau et la phase d’activation ; ne pas lui attribuer le trajet de commande phrénique.	A_REVOIR	VERIFIE_SOURCE
+2313	64	report	-	Effecteur de paroi distinct des intercostaux externes et internes ; ne pas fixer un effet ventilatoire universel d’après le nom.	A_REVOIR	VERIFIE_SOURCE
+2314	64	report	-	Effecteur de paroi distinct des intercostaux externes et internes ; ne pas fixer un effet ventilatoire universel d’après le nom.	A_REVOIR	VERIFIE_SOURCE
+2315	64	report	-	Effecteur de paroi distinct des intercostaux externes et internes ; ne pas fixer un effet ventilatoire universel d’après le nom.	A_REVOIR	VERIFIE_SOURCE
+2316	64	repere	-	Intitulé ou regroupement ; aucun effecteur, stock ou volume ajouté.	A_REVOIR	VERIFIE_SOURCE
+2317	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2318	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2319	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2320	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2321	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2322	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2323	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2324	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2325	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2326	64	report	-	Plan fascial, membrane ou attache passive, à situer selon la couche ; ne pas la confondre avec la plèvre ou un muscle actif.	A_REVOIR	VERIFIE_SOURCE
+2327	64	rattache	C0059	Organe de référence pour K0009 ; ne pas sommer l’organe entier et ses parties comme des moteurs indépendants.	A_REVOIR	VERIFIE_SOURCE
+2328	64	regroupe	C0059	Repère latéralisé : conserver droit et gauche pour les observations sans supposer la symétrie ni dupliquer le volume pleural.	A_REVOIR	VERIFIE_SOURCE
+2329	64	regroupe	C0059	Repère latéralisé : conserver droit et gauche pour les observations sans supposer la symétrie ni dupliquer le volume pleural.	A_REVOIR	VERIFIE_SOURCE
+2330	64	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2331	64	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2332	64	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2333	64	report	C0059	Passage anatomique ; décrire séparément le contenu, le trajet et la frontière. Ne pas en faire une voie de flux d’air ni un compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2334	64	report	C0059	Attache fibreuse ou centre tendineux passif ; la transmission mécanique doit être vérifiée séparément de la contraction locale.	A_REVOIR	VERIFIE_SOURCE
+2335	64	report	C0059	Attache fibreuse ou centre tendineux passif ; la transmission mécanique doit être vérifiée séparément de la contraction locale.	A_REVOIR	VERIFIE_SOURCE
+2336	64	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2337	64	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2338	64	report	C0059	Repère régional entre des parties ; ne pas interpréter le triangle comme un conduit physiologique ou un actionneur.	A_REVOIR	VERIFIE_SOURCE
+2339	64	report	C0059	Repère régional entre des parties ; ne pas interpréter le triangle comme un conduit physiologique ou un actionneur.	A_REVOIR	VERIFIE_SOURCE
+2340	64	report	C0059	Attache fibreuse ou centre tendineux passif ; la transmission mécanique doit être vérifiée séparément de la contraction locale.	A_REVOIR	VERIFIE_SOURCE
+2341	64	report	C0059	Passage anatomique ; décrire séparément le contenu, le trajet et la frontière. Ne pas en faire une voie de flux d’air ni un compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2342	65	report	C0059	Passage anatomique ; décrire séparément le contenu, le trajet et la frontière. Ne pas en faire une voie de flux d’air ni un compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2343	65	report	C0059	Attache fibreuse ou centre tendineux passif ; la transmission mécanique doit être vérifiée séparément de la contraction locale.	A_REVOIR	VERIFIE_SOURCE
+2344	65	report	C0059	Passage anatomique ; décrire séparément le contenu, le trajet et la frontière. Ne pas en faire une voie de flux d’air ni un compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2345	65	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2346	65	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2347	65	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2348	65	report	C0059	Passage anatomique ; décrire séparément le contenu, le trajet et la frontière. Ne pas en faire une voie de flux d’air ni un compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2349	65	report	C0059	Attache fibreuse ou centre tendineux passif ; la transmission mécanique doit être vérifiée séparément de la contraction locale.	A_REVOIR	VERIFIE_SOURCE
+2350	65	report	C0059	Attache fibreuse ou centre tendineux passif ; la transmission mécanique doit être vérifiée séparément de la contraction locale.	A_REVOIR	VERIFIE_SOURCE
+2351	65	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2352	65	report	C0059	Partie musculaire ou pilier ; rattacher au bon côté et à la bonne insertion. Ne pas lui déduire une force, un recrutement ou un déplacement chiffré.	A_REVOIR	VERIFIE_SOURCE
+2353	65	report	C0059	Repère régional entre des parties ; ne pas interpréter le triangle comme un conduit physiologique ou un actionneur.	A_REVOIR	VERIFIE_SOURCE
+2354	65	report	C0059	Repère régional entre des parties ; ne pas interpréter le triangle comme un conduit physiologique ou un actionneur.	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,111 @@
+ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3357	repere	-	Ensemble urinaire, sans réservoir supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3358	rattache	C0071;C0072;C0073	Un terme générique, deux instances latérales ; la fiche générique ne porte aucun troisième stock	A_REVOIR	VERIFIE_SOURCE
+3359	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3360	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3361	rattache	C0076	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3362	rattache	C0077	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3363	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3364	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3365	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3366	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3367	rattache	C0078	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3368	rattache	C0074	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3369	rattache	C0075	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3370	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3371	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3372	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3373	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3374	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3375	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3376	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3377	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3378	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
+3379	rattache	C0079	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3380	differe	C0079;C0080	Interface de drainage papillaire à détailler ; pas de deuxième volume de collecte	A_REVOIR	VERIFIE_SOURCE
+3381	rattache	C0080	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3382	differe	C0079;C0080	Interface de drainage papillaire à détailler ; pas de deuxième volume de collecte	A_REVOIR	VERIFIE_SOURCE
+3383	differe	C0079;C0080	Interface de drainage papillaire à détailler ; pas de deuxième volume de collecte	A_REVOIR	VERIFIE_SOURCE
+3384	rattache	C0083	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3385	rattache	C0082	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3386	agrege	C0082	Subdivision régionale au sein du repère des grands calices ; pas de doublon de débit	A_REVOIR	VERIFIE_SOURCE
+3387	agrege	C0082	Subdivision régionale au sein du repère des grands calices ; pas de doublon de débit	A_REVOIR	VERIFIE_SOURCE
+3388	agrege	C0082	Subdivision régionale au sein du repère des grands calices ; pas de doublon de débit	A_REVOIR	VERIFIE_SOURCE
+3389	rattache	C0081	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3390	differe	C0083	Configuration du bassinet entre parenthèses ; à traiter comme variante potentielle	A_REVOIR	VERIFIE_SOURCE
+3391	differe	C0083	Couche de paroi, à distinguer du contenu du bassinet	A_REVOIR	VERIFIE_SOURCE
+3392	differe	C0083	Couche de paroi, à distinguer du contenu du bassinet	A_REVOIR	VERIFIE_SOURCE
+3393	differe	C0083	Couche de paroi, à distinguer du contenu du bassinet	A_REVOIR	VERIFIE_SOURCE
+3394	rattache	C0084	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3395	agrege	C0084	Trajet régional agrégé ; garder l’ordre anatomique avant toute segmentation	A_REVOIR	VERIFIE_SOURCE
+3396	agrege	C0084	Trajet régional agrégé ; garder l’ordre anatomique avant toute segmentation	A_REVOIR	VERIFIE_SOURCE
+3397	agrege	C0084	Trajet régional agrégé ; garder l’ordre anatomique avant toute segmentation	A_REVOIR	VERIFIE_SOURCE
+3398	differe	C0084	Couche de paroi ; le mécanisme de propulsion n’est pas évalué	A_REVOIR	VERIFIE_SOURCE
+3399	differe	C0084	Couche de paroi ; le mécanisme de propulsion n’est pas évalué	A_REVOIR	VERIFIE_SOURCE
+3400	differe	C0084	Couche de paroi ; le mécanisme de propulsion n’est pas évalué	A_REVOIR	VERIFIE_SOURCE
+3401	rattache	C0085	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3402	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3403	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3404	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3405	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3406	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
+3407	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3408	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3409	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3410	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3411	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3412	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3413	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3414	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3415	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3416	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3417	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3418	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3419	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3420	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3421	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3422	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3423	differe	C0084;C0085	Jonction uretère–vessie, sans mécanisme anti-reflux qualifié	A_REVOIR	VERIFIE_SOURCE
+3424	differe	C0085;C0086	Jonction vessie–urètre, sans commande de miction	A_REVOIR	VERIFIE_SOURCE
+3425	rattache	C0086	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3426	repere	C0086	Profil anatomique féminin distinct, non représenté par un modèle spécifique	A_REVOIR	VERIFIE_SOURCE
+3427	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3428	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3429	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3430	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3431	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3432	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3433	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3434	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3435	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3436	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3437	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3438	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3439	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3440	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3441	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3442	repere	C0086	Profil anatomique masculin distinct, non représenté par un modèle spécifique	A_REVOIR	VERIFIE_SOURCE
+3443	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3444	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3445	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3446	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3447	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3448	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3449	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3450	differe	C0086	Frontière avec les voies génitales, pas un second exutoire urinaire	A_REVOIR	VERIFIE_SOURCE
+3451	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3452	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3453	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3454	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3455	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3456	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3457	differe	C0086	Entrée entre parenthèses ; documenter sa variabilité avant d’instancier	A_REVOIR	VERIFIE_SOURCE
+3458	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3459	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3460	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3461	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3462	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3463	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3464	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3465	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3466	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,8 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0310	A04	C0299	vessel	Axe axillaire, repère instanciable par côté	TA12:4616	G01	aggregate	NON_EVALUE
+C0311	A04	C0310	vessel	Axe brachial, repère de distribution du bras	TA12:4632	G01	aggregate	NON_EVALUE
+C0312	A04	C0311	vessel	Axe radial de l’avant-bras	TA12:4641	G01	aggregate	NON_EVALUE
+C0313	A04	C0311	vessel	Axe ulnaire de l’avant-bras	TA12:4655	G01	aggregate	NON_EVALUE
+C0314	A04	-	structure	Arcade palmaire profonde, connexion distale à vérifier	TA12:4652	G01	deferred	NON_EVALUE
+C0315	A04	-	structure	Arcade palmaire superficielle, distincte de l’arcade profonde	TA12:4671	G01	deferred	NON_EVALUE
+C0316	A04	C0313	vessel	Persistance de l’axe médian, configuration non implicite	TA12:4664	G01	deferred	NON_EVALUE

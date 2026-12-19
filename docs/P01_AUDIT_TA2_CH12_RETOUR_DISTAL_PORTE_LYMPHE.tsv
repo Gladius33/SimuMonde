@@ -1,0 +1,100 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+5050	rattache	C0361	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5051	differe	C0361	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5052	differe	C0361	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5053	differe	C0361	Drainage distal ou superficiel ; ne pas déduire une confluence constante ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5054	differe	C0361	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5055	rattache	C0362	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5056	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5057	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5058	rattache	C0364	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5059	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5060	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5061	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5062	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5063	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5064	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5065	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5066	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5067	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5068	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5069	differe	C0362;C0364	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5070	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5071	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5072	rattache	C0363	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5073	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5074	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5075	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5076	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5077	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5078	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5079	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5080	repere	C0363	Catégorie ou réseau ; garder les voies détaillées sans stock additionnel	A_REVOIR	VERIFIE_SOURCE
+5081	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5082	repere	C0363	Catégorie ou réseau ; garder les voies détaillées sans stock additionnel	A_REVOIR	VERIFIE_SOURCE
+5083	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5084	differe	C0363	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5085	rattache	C0365	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5086	differe	C0365	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5087	repere	C0365	Catégorie ou réseau ; garder les voies détaillées sans stock additionnel	A_REVOIR	VERIFIE_SOURCE
+5088	repere	C0365	Catégorie ou réseau ; garder les voies détaillées sans stock additionnel	A_REVOIR	VERIFIE_SOURCE
+5089	differe	C0365	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5090	differe	C0365	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5091	differe	C0365	Drainage distal ou superficiel ; ne pas déduire une confluence constante	A_REVOIR	VERIFIE_SOURCE
+5092	rattache	C0138	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5093	repere	C0138	Catégorie ou réseau ; garder les voies détaillées sans stock additionnel	A_REVOIR	VERIFIE_SOURCE
+5094	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5095	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5096	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5097	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5098	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5099	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5100	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5101	differe	C0138	Reliquat du conduit veineux, distinct du ligament rond hépatique C0370	A_REVOIR	VERIFIE_SOURCE
+5102	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5103	rattache	C0369	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5104	rattache	C0370	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5105	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5106	repere	C0138	Catégorie ou réseau ; garder les voies détaillées sans stock additionnel	A_REVOIR	VERIFIE_SOURCE
+5107	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5108	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5109	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5110	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5111	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5112	differe	C0138	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5113	rattache	C0366	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5114	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5115	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5116	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5117	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5118	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5119	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5120	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5121	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5122	differe	C0366	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5123	rattache	C0367	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5124	differe	C0367	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5125	differe	C0367	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5126	differe	C0367	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5127	rattache	C0368	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5128	differe	C0368	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5129	differe	C0368	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5130	differe	C0368	Branche du circuit porte ; préciser la confluence sans dupliquer l’apport hépatique	A_REVOIR	VERIFIE_SOURCE
+5131	repere	C0178	Catégorie ou réseau ; garder les voies détaillées sans stock additionnel	A_REVOIR	VERIFIE_SOURCE
+5132	rattache	C0177	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5133	regroupe	C0178	Tronc déjà dans le regroupement droit ; conserver sa provenance et sa variabilité	A_REVOIR	VERIFIE_SOURCE
+5134	regroupe	C0178	Tronc déjà dans le regroupement droit ; conserver sa provenance et sa variabilité	A_REVOIR	VERIFIE_SOURCE
+5135	regroupe	C0178	Tronc déjà dans le regroupement droit ; conserver sa provenance et sa variabilité	A_REVOIR	VERIFIE_SOURCE
+5136	differe	C0137	Repère lymphatique local, ne pas déduire de trajet unique ni de débit	A_REVOIR	VERIFIE_SOURCE
+5137	rattache	C0137	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5138	differe	C0137	Repère lymphatique local, ne pas déduire de trajet unique ni de débit	A_REVOIR	VERIFIE_SOURCE
+5139	differe	C0137	Repère lymphatique local, ne pas déduire de trajet unique ni de débit	A_REVOIR	VERIFIE_SOURCE
+5140	differe	C0137	Repère lymphatique local, ne pas déduire de trajet unique ni de débit	A_REVOIR	VERIFIE_SOURCE
+5141	differe	C0137	Repère lymphatique local, ne pas déduire de trajet unique ni de débit	A_REVOIR	VERIFIE_SOURCE
+5142	differe	C0137	Repère lymphatique local, ne pas déduire de trajet unique ni de débit	A_REVOIR	VERIFIE_SOURCE
+5143	differe	C0137	Repère lymphatique local, ne pas déduire de trajet unique ni de débit	A_REVOIR	VERIFIE_SOURCE
+5144	differe	C0137	Repère lymphatique local, ne pas déduire de trajet unique ni de débit	A_REVOIR	VERIFIE_SOURCE
+5145	rattache	C0176	Repère de même grain ; ni débit ni continuité universelle attribués ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5146	rattache	C0174	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5147	rattache	C0175	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5148	rattache	C0173	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE

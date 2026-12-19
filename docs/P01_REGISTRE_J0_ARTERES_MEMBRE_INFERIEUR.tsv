@@ -1,0 +1,9 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0317	A04	C0282	vessel	Axe fémoral depuis l’iliaque externe	TA12:4674	G01	aggregate	NON_EVALUE
+C0318	A04	C0317	vessel	Branche fémorale profonde, distincte du trajet principal	TA12:4685	G01	aggregate	NON_EVALUE
+C0319	A04	C0317	vessel	Axe poplité, repère instanciable par côté	TA12:4699	G01	aggregate	NON_EVALUE
+C0320	A04	C0319	vessel	Axe tibial antérieur	TA12:4708	G01	aggregate	NON_EVALUE
+C0321	A04	C0320	vessel	Axe dorsal du pied, distinct du réseau plantaire	TA12:4714	G01	deferred	NON_EVALUE
+C0322	A04	C0319	vessel	Axe tibial postérieur	TA12:4721	G01	aggregate	NON_EVALUE
+C0323	A04	C0322	vessel	Axe fibulaire, origine précise à paramétrer séparément	TA12:4727	G01	deferred	NON_EVALUE
+C0324	A04	-	structure	Arcade plantaire profonde, repère d’interconnexion	TA12:4738	G01	deferred	NON_EVALUE

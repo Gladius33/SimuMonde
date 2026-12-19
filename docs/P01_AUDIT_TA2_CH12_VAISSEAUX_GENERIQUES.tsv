@@ -1,0 +1,42 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3891	repere	-	Niveau de système, pas un volume ou un flux	A_REVOIR	VERIFIE_SOURCE
+3892	rattache	C0250	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3893	rattache	C0251	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3894	repere	-	Classe de vaisseaux, pas un trajet	A_REVOIR	VERIFIE_SOURCE
+3895	repere	C0029	Classe sanguine, sans addition au volume du réseau	A_REVOIR	VERIFIE_SOURCE
+3896	repere	C0026	Famille artérielle ; l’aorte n’en est qu’une instance	A_REVOIR	VERIFIE_SOURCE
+3897	differe	C0029	Branche artérielle à établir par territoire, pas de débit attribué par défaut	A_REVOIR	VERIFIE_SOURCE
+3898	differe	C0029	Branche artérielle à établir par territoire, pas de débit attribué par défaut	A_REVOIR	VERIFIE_SOURCE
+3899	differe	C0029	Branche artérielle à établir par territoire, pas de débit attribué par défaut	A_REVOIR	VERIFIE_SOURCE
+3900	rattache	C0252	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3901	rattache	C0253	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3902	differe	C0141	Le sinus hépatique est une instance, pas le type universel	A_REVOIR	VERIFIE_SOURCE
+3903	rattache	C0254	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3904	repere	C0027;C0028	Famille veineuse ; les veines caves ne la résument pas	A_REVOIR	VERIFIE_SOURCE
+3905	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
+3906	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
+3907	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
+3908	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
+3909	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
+3910	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
+3911	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
+3912	differe	C0029	Connexion alternative, ne pas dupliquer le débit dans le réseau agrégé	A_REVOIR	VERIFIE_SOURCE
+3913	rattache	C0259	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3914	differe	C0029	Connexion alternative, ne pas dupliquer le débit dans le réseau agrégé	A_REVOIR	VERIFIE_SOURCE
+3915	repere	C0161;C0163;C0164	Famille lymphatique, ne crée pas d’itinéraire supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3916	agrege	C0163	Repère superficiel ; le collecteur est un grain de trajet	A_REVOIR	VERIFIE_SOURCE
+3917	agrege	C0164	Repère profond ; le collecteur est un grain de trajet	A_REVOIR	VERIFIE_SOURCE
+3918	agrege	C0161;C0136	Type capillaire générique et exemple intestinal spécialisé, pas de troisième stock	A_REVOIR	VERIFIE_SOURCE
+3919	repere	-	Vaisseau générique, ne compte pas avec ses classes comme structure en plus	A_REVOIR	VERIFIE_SOURCE
+3920	rattache	C0255	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3921	rattache	C0256	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3922	rattache	C0257	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3923	rattache	C0258	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3924	rattache	C0165	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3925	repere	-	Famille de réseaux ; vérifier un territoire avant de fixer un graphe	A_REVOIR	VERIFIE_SOURCE
+3926	differe	C0029	Géométrie de réseau à spécifier avant modélisation distincte	A_REVOIR	VERIFIE_SOURCE
+3927	differe	C0029	Géométrie de réseau à spécifier avant modélisation distincte	A_REVOIR	VERIFIE_SOURCE
+3928	differe	C0029	Géométrie de réseau à spécifier avant modélisation distincte	A_REVOIR	VERIFIE_SOURCE
+3929	differe	C0029	Géométrie de réseau à spécifier avant modélisation distincte	A_REVOIR	VERIFIE_SOURCE
+3930	differe	C0163;C0164	Maillage lymphatique, ne pas assimiler à un seul collecteur	A_REVOIR	VERIFIE_SOURCE
+3931	differe	C0161;C0136	Maillage capillaire non représenté par un seul nœud	A_REVOIR	VERIFIE_SOURCE

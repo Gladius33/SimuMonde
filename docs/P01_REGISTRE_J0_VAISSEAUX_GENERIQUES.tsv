@@ -1,0 +1,11 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0250	A05	-	tissue	Sang total, repère de composition sans second stock	TA12:3892	G01;G08;G10	aggregate	NON_EVALUE
+C0251	A12	-	fluid	Lymphe, repère de nature du contenu des voies lymphatiques	TA12:3893	G05;G08	aggregate	NON_EVALUE
+C0252	A04	-	vessel	Artériole générique, avant le lit capillaire	TA12:3900	G01;G08	initial	NON_EVALUE
+C0253	A04	-	vessel	Capillaire sanguin générique, grain anatomique	TA12:3901	G01;G08	aggregate	NON_EVALUE
+C0254	A04	-	vessel	Veinule générique, sortie du lit microvasculaire	TA12:3903	G01;G08	initial	NON_EVALUE
+C0255	A04	-	tissue	Tunique externe vasculaire, là où présente	TA12:3920	G08	deferred	NON_EVALUE
+C0256	A04	-	tissue	Tunique moyenne vasculaire, là où présente	TA12:3921	G08	deferred	NON_EVALUE
+C0257	A04	-	tissue	Tunique interne vasculaire, là où présente	TA12:3922	G08	deferred	NON_EVALUE
+C0258	A04	-	interface	Valvule veineuse, distincte de la valvule lymphatique	TA12:3923	G08	deferred	NON_EVALUE
+C0259	A04	-	vessel	Anastomose artériolo-veinulaire, repère générique	TA12:3913	G07;G08	deferred	NON_EVALUE

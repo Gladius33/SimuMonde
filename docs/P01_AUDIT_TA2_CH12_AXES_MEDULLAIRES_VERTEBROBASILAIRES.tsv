@@ -1,0 +1,53 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4524	repere	C0296;C0297	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
+4525	rattache	C0296	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4526	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4527	rattache	C0297	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4528	repere	C0296;C0297	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
+4529	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4530	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4531	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4532	repere	C0296;C0297	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
+4533	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4534	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4535	rattache	C0298	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4536	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4537	rattache	C0299	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4538	rattache	C0300	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4539	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4540	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4541	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4542	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4543	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4544	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4545	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4546	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4547	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4548	rattache	C0301	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4549	rattache	C0302	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4550	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4551	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4552	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4553	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4554	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4555	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4556	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4557	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4558	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4559	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4560	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4561	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4562	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4563	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4564	repere	C0301	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
+4565	rattache	C0303	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4566	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4567	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4568	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4569	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4570	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4571	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4572	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4573	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4574	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4575	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE

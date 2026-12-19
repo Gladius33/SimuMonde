@@ -1,0 +1,120 @@
+th08_id	folio	occurrences	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.05.00.0.00001	57	1	repere	-	Classe du chapitre, aucun état physiologique propre	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.00.0.00002	57	1	differe	C0226	Repère générique ; ne pas le compter une seconde fois dans chaque territoire	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.00.0.00003	57	1	regroupe	C0226	Ne pas assimiler le générique à l’alvéolaire	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.00.0.00004	57	1	differe	C0226	Repère générique ; ne pas le compter une seconde fois dans chaque territoire	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.00.0.00005	57	1	regroupe	C0227	Ne pas attribuer automatiquement cette cellule à toute surface respiratoire	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.00.0.00006	57	1	regroupe	C0228	Rapprochement de phénotype sécrétoire, non universel	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.00.0.00007	57	1	differe	C0226	Repère générique ; ne pas le compter une seconde fois dans chaque territoire	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.00.0.00008	57	1	differe	C0226	Repère générique ; ne pas le compter une seconde fois dans chaque territoire	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00001	57	1	rattache	C0033	Repère macroscopique existant, à lire au grain régional	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00002	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00003	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00004	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00005	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00006	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00007	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00008	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00009	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00010	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00011	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00012	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00013	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00014	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00015	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00016	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00017	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00018	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00019	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00020	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00021	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00022	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00023	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00024	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00025	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00026	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00027	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.00028	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.01001	57	1	differe	-	Renvoi pharyngé ; identité et grain à rapprocher du chapitre digestif	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02001	58	1	rattache	C0034	Repère de l’organe, pas un épithélium uniforme	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02002	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02003	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02004	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02005	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02006	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02007	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02008	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02009	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02010	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02011	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02012	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02013	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02014	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02015	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02016	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02017	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02018	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02019	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02020	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.02021	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03001	58	1	rattache	C0035	Repère de l’organe déjà numéroté	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03002	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03003	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03004	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03005	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03006	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03007	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03008	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03009	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03010	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03011	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03012	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03013	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03014	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.03015	58	1	differe	C0035	Repère de région trachéale ; épithélium, glandes et soutien ne sont pas un même état	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04001	58	1	repere	C0038;C0039	Racine de classement, sans liaison anatomique nouvelle	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04002	58	1	regroupe	C0038;C0039	Neutre à la latéralité, aucun débit nouveau	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04003	58	1	differe	C0038;C0039	Repère bronchique non latéralisé ; pas de dédoublement du code TH08	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04004	58	1	differe	C0038;C0039	Repère bronchique non latéralisé ; pas de dédoublement du code TH08	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04005	58	1	differe	C0038;C0039	Repère bronchique non latéralisé ; pas de dédoublement du code TH08	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04006	58	1	differe	C0038;C0039	Repère bronchique non latéralisé ; pas de dédoublement du code TH08	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04007	59	1	differe	C0038;C0039	Détail de paroi bronchique ; pas de flux ou stock autonome déduit	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04008	59	1	differe	C0038;C0039	Détail de paroi bronchique ; pas de flux ou stock autonome déduit	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04009	59	1	differe	C0038;C0039	Détail de paroi bronchique ; pas de flux ou stock autonome déduit	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04010	59	1	differe	C0038;C0039	Détail de paroi bronchique ; pas de flux ou stock autonome déduit	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04011	59	1	differe	C0038;C0039	Détail de paroi bronchique ; pas de flux ou stock autonome déduit	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.04012	59	1	differe	C0038;C0039	Détail de paroi bronchique ; pas de flux ou stock autonome déduit	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00001	59	1	regroupe	C0036;C0037	Terme générique, ne pas sommer avec le stock des deux poumons	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00002	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00003	59	1	regroupe	C0158	L’interstitium local garde son territoire ; ne pas partager le même stock	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00004	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00005	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00006	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00007	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00008	59	3	differe	C0042;C0043	Même code à trois emplacements ; documenter les contextes sans supposer la même densité	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00009	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00010	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00011	59	2	differe	C0036;C0037	Même code à deux emplacements ; ne pas imposer une loi mécanique	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00012	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00013	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00014	59	1	rattache	C0042	Voie distale avant le compartiment d’échange	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00015	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00016	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00017	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00018	59	1	rattache	C0043	Ne pas fusionner avec la bronchiole terminale	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00019	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00020	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00021	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00022	59	1	rattache	C0044	Ne pas fusionner avec le volume alvéolaire	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00023	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00024	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00025	59	1	differe	C0036;C0037	Terme pulmonaire au grain du chapitre ; fonction et variabilité à confirmer séparément	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00026	59	1	rattache	C0045	Repère anatomique ; l’air luminal et la paroi restent distincts	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00027	59	1	rattache	C0050	Tissu distinct des cellules qui le composent	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00028	59	1	rattache	C0051	Ne pas généraliser à toutes les cellules de la barrière	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00029	59	1	rattache	C0052	Ne pas assimiler la cellule et le surfactant	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00030	59	1	rattache	C0053	Composant et non population cellulaire	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00031	59	1	differe	C0052;C0053	Repère intracellulaire à séparer du film de surface	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.02.0.00032	59	1	differe	C0045	Population locale à distinguer du revêtement et du stock gazeux	A_REVOIR	VERIFIE_VISUELLEMENT
+H2.00.03.0.03008	59	1	renvoi_externe	C0036;C0037	Code externe également vu au folio 60 ; ne l’imputer qu’à H2.00	A_REVOIR	VERIFIE_VISUELLEMENT
+H2.00.05.1.00002	59	1	renvoi_externe	C0036;C0037	Type cellulaire générique, pas de territoire pulmonaire supplémentaire	A_REVOIR	VERIFIE_VISUELLEMENT

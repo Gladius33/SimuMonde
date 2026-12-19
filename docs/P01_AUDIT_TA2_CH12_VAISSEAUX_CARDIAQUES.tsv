@@ -1,0 +1,46 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4129	repere	C0030;C0031;C0032;C0263;C0264	Classe des trajets cardiaques ; aucune voie supplémentaire créée	A_REVOIR	VERIFIE_SOURCE
+4130	repere	C0030;C0031	Famille artérielle, branchements variables à détailler	A_REVOIR	VERIFIE_SOURCE
+4131	rattache	C0030	Concordance au grain nommé, état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4132	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4133	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4134	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4135	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4136	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4137	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4138	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4139	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4140	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4141	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit ; variante signalée	A_REVOIR	VERIFIE_SOURCE
+4142	rattache	C0031	Concordance au grain nommé, état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4143	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4144	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4145	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4146	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4147	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4148	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4149	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4150	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4151	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4152	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4153	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
+4154	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit ; variante signalée	A_REVOIR	VERIFIE_SOURCE
+4155	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit ; variante signalée	A_REVOIR	VERIFIE_SOURCE
+4156	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit ; variante signalée	A_REVOIR	VERIFIE_SOURCE
+4157	repere	C0032;C0263;C0264	Famille veineuse ; le trajet par le sinus n’est pas obligatoire	A_REVOIR	VERIFIE_SOURCE
+4158	rattache	C0032	Collecteur de retour veineux, pas un sinus de la racine aortique	A_REVOIR	VERIFIE_SOURCE
+4159	differe	C0032	Entrée du réseau veineux à recouper avant de fixer un trajet	A_REVOIR	VERIFIE_SOURCE
+4160	differe	C0032	Entrée du réseau veineux à recouper avant de fixer un trajet	A_REVOIR	VERIFIE_SOURCE
+4161	differe	C0032	Entrée du réseau veineux à recouper avant de fixer un trajet	A_REVOIR	VERIFIE_SOURCE
+4162	differe	C0032	Entrée du réseau veineux à recouper avant de fixer un trajet	A_REVOIR	VERIFIE_SOURCE
+4163	differe	C0032	Entrée du réseau veineux à recouper avant de fixer un trajet	A_REVOIR	VERIFIE_SOURCE
+4164	differe	C0032	Repère ligamentaire ; ne pas en déduire une voie veineuse perméable	A_REVOIR	VERIFIE_SOURCE
+4165	differe	C0032	Entrée du réseau veineux à recouper avant de fixer un trajet	A_REVOIR	VERIFIE_SOURCE
+4166	differe	C0032	Entrée du réseau veineux à recouper avant de fixer un trajet	A_REVOIR	VERIFIE_SOURCE
+4167	differe	C0032	Entrée du réseau veineux à recouper avant de fixer un trajet	A_REVOIR	VERIFIE_SOURCE
+4168	rattache	C0263	Concordance au grain nommé, état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4169	rattache	C0264	Concordance au grain nommé, état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4170	differe	C0264	Sous-région de retour intramural ; ne pas déduire qu’elle rejoint le sinus coronaire	A_REVOIR	VERIFIE_SOURCE
+4171	differe	C0264	Sous-région de retour intramural ; ne pas déduire qu’elle rejoint le sinus coronaire	A_REVOIR	VERIFIE_SOURCE
+4172	differe	C0264	Sous-région de retour intramural ; ne pas déduire qu’elle rejoint le sinus coronaire ; variante signalée	A_REVOIR	VERIFIE_SOURCE
+4173	differe	C0264	Sous-région de retour intramural ; ne pas déduire qu’elle rejoint le sinus coronaire ; variante signalée	A_REVOIR	VERIFIE_SOURCE

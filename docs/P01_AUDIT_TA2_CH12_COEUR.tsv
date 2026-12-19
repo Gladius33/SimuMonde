@@ -1,0 +1,142 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3932	rattache	C0001	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3933	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3934	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3935	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3936	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3937	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3938	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3939	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3940	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3941	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3942	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3943	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3944	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3945	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3946	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3947	rattache	C0014	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3948	differe	C0014	Couche de l’épicarde ; pas le péricarde intégral	A_REVOIR	VERIFIE_SOURCE
+3949	differe	C0014	Couche de l’épicarde ; pas le péricarde intégral	A_REVOIR	VERIFIE_SOURCE
+3950	rattache	C0012	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3951	differe	C0012	Organisation du myocarde ; pas une seconde paroi	A_REVOIR	VERIFIE_SOURCE
+3952	repere	C0016;C0017;C0018;C0019	Organise la conduction ; pas une structure indépendante des sous-composants	A_REVOIR	VERIFIE_SOURCE
+3953	rattache	C0016	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3954	rattache	C0017	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3955	rattache	C0018	Faisceau principal, la fiche interne inclut aussi ses branches	A_REVOIR	VERIFIE_SOURCE
+3956	agrege	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
+3957	agrege	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
+3958	differe	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
+3959	differe	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
+3960	differe	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
+3961	rattache	C0019	Rapprochement de grain pour les branches subendocardiques, à confirmer	A_REVOIR	VERIFIE_SOURCE
+3962	rattache	C0013	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3963	repere	C0010;C0011	Cadre de classement ; le septum atrioventriculaire reste distinct	A_REVOIR	VERIFIE_SOURCE
+3964	rattache	C0011	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3965	differe	C0011	Relief ou communication interatriale ; preuve et configuration selon phase de développement	A_REVOIR	VERIFIE_SOURCE
+3966	differe	C0011	Relief ou communication interatriale ; preuve et configuration selon phase de développement	A_REVOIR	VERIFIE_SOURCE
+3967	differe	C0011	Communication à distinguer du relief adulte ; raccorder AGE-00/AGE-01, pas d’ouverture systématique adulte	A_REVOIR	VERIFIE_SOURCE
+3968	differe	C0011	Structure de la communication interatriale ; pas une valve de chambre dans G01	A_REVOIR	VERIFIE_SOURCE
+3969	differe	C0001	Frontière atrioventriculaire, distincte des deux autres cloisons	A_REVOIR	VERIFIE_SOURCE
+3970	rattache	C0010	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3971	agrege	C0010	Subdivision du septum interventriculaire	A_REVOIR	VERIFIE_SOURCE
+3972	agrege	C0010	Subdivision du septum interventriculaire	A_REVOIR	VERIFIE_SOURCE
+3973	repere	C0006;C0007;C0008;C0009	Cadre des complexes valvulaires, pas de cinquième valve	A_REVOIR	VERIFIE_SOURCE
+3974	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3975	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3976	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3977	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3978	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3979	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3980	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3981	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3982	rattache	C0006	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3983	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
+3984	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
+3985	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
+3986	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
+3987	rattache	C0008	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3988	differe	C0008	Orifice ou feuillet de la valve gauche à individualiser	A_REVOIR	VERIFIE_SOURCE
+3989	differe	C0008	Orifice ou feuillet de la valve gauche à individualiser	A_REVOIR	VERIFIE_SOURCE
+3990	differe	C0008	Orifice ou feuillet de la valve gauche à individualiser	A_REVOIR	VERIFIE_SOURCE
+3991	differe	C0008	Orifice ou feuillet de la valve gauche à individualiser	A_REVOIR	VERIFIE_SOURCE
+3992	differe	C0026;C0009	Racine en amont de l’aorte, distincte de la seule valve	A_REVOIR	VERIFIE_SOURCE
+3993	rattache	C0009	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3994	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3995	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3996	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3997	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3998	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3999	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4000	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4001	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4002	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4003	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4004	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4005	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4006	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4007	differe	C0020;C0007	Racine du tronc pulmonaire, distincte de la seule valve	A_REVOIR	VERIFIE_SOURCE
+4008	rattache	C0007	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4009	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4010	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4011	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4012	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4013	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4014	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4015	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4016	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4017	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4018	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4019	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4020	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4021	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4022	rattache	C0002	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4023	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4024	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4025	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4026	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4027	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4028	differe	C0002;C0027	Jonction de la cave supérieure et de l’oreillette	A_REVOIR	VERIFIE_SOURCE
+4029	differe	C0002;C0032	Jonction du sinus coronaire et de l’oreillette ; ne pas la compter comme deuxième sinus	A_REVOIR	VERIFIE_SOURCE
+4030	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4031	differe	C0002;C0028	Jonction de la cave inférieure et de l’oreillette	A_REVOIR	VERIFIE_SOURCE
+4032	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4033	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4034	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4035	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4036	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4037	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4038	rattache	C0003	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4039	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4040	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4041	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4042	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4043	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4044	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4045	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4046	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4047	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4048	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4049	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4050	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4051	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4052	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4053	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4054	rattache	C0004	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4055	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4056	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4057	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4058	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4059	differe	C0004;C0024;C0025	Jonctions des veines pulmonaires et de l’oreillette gauche, sans imposer un nombre fixe d’orifices	A_REVOIR	VERIFIE_SOURCE
+4060	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4061	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4062	rattache	C0005	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4063	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4064	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4065	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4066	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4067	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4068	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4069	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4070	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4071	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4072	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE

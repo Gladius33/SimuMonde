@@ -1,0 +1,10 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0287	A04	C0029	vessel	Carotide commune, repère instanciable par côté	TA12:4366	G01	aggregate	NON_EVALUE
+C0288	A04	C0287	interface	Sinus carotidien, repère de la paroi sensible à la pression	TA12:4367	G12	deferred	NON_EVALUE
+C0289	A04	C0287	structure	Bifurcation carotidienne, repère sans volume indépendant	TA12:4368	G01;G12	deferred	NON_EVALUE
+C0290	A04	C0289	vessel	Carotide externe, axe et territoires à préciser	TA12:4369	G01	aggregate	NON_EVALUE
+C0291	A04	C0289	vessel	Carotide interne, axe et territoires à préciser	TA12:4463	G01	aggregate	NON_EVALUE
+C0292	A04	C0291	vessel	Axe ophtalmique, accès vasculaire à distinguer du signal visuel	TA12:4469	G01;G13	deferred	NON_EVALUE
+C0293	A04	C0291	vessel	Départ cérébral antérieur, repère de distribution	TA12:4502	G01	deferred	NON_EVALUE
+C0294	A04	C0291	vessel	Départ cérébral moyen, repère de distribution	TA12:4509	G01	deferred	NON_EVALUE
+C0295	A04	-	structure	Cercle artériel cérébral, ensemble d’interconnexions	TA12:4516	G01	aggregate	NON_EVALUE

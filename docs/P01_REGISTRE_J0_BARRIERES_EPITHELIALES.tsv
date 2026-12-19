@@ -1,0 +1,26 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0205	A13	-	organ	Peau, repère régional à instancier	TA16:7041	G09	aggregate	NON_EVALUE
+C0206	T01	C0205	tissue	Épiderme	TA16:7046	G09	initial	NON_EVALUE
+C0207	T02	C0205	tissue	Derme	TA16:7047	G09	aggregate	NON_EVALUE
+C0208	T02	C0207	region	Derme papillaire	TA16:7048	G09	aggregate	NON_EVALUE
+C0209	T02	C0207	region	Derme réticulaire	TA16:7050	G09	deferred	NON_EVALUE
+C0210	A13	-	tissue	Hypoderme, sous la peau	TA16:7083	G09;G07	aggregate	NON_EVALUE
+C0211	T01	C0206	region	Couche basale de l’épiderme	OS5.1	G09	initial	NON_EVALUE
+C0212	T01	C0206	region	Couches épineuse et granuleuse, stades de différenciation	OS5.1	G09	aggregate	NON_EVALUE
+C0213	T01	C0206	region	Couche claire des régions à peau épaisse	OS5.1	G09	deferred	NON_EVALUE
+C0214	T01	C0206	region	Couche cornée	OS5.1	G09	initial	NON_EVALUE
+C0215	T01	C0206	cell	Kératinocytes épidermiques, lignée de renouvellement	OS5.1	G09	aggregate	NON_EVALUE
+C0216	T01	C0206	cell	Mélanocytes épidermiques, repère	OS5.1	G09	deferred	NON_EVALUE
+C0217	T02	C0207	interface	Jonction dermo-épidermique, membrane basale	OS4.2;OS5.1	G09	initial	NON_EVALUE
+C0218	A04	C0208	compartment	Perfusion dermique locale	OS5.1	G09;G08	aggregate	NON_EVALUE
+C0219	A13	C0205	structure	Follicule pileux	TA16:7064	G09	deferred	NON_EVALUE
+C0220	A13	C0205	structure	Glande sudoripare eccrine	TA16:7080	G09;G07	deferred	NON_EVALUE
+C0221	A13	C0205	structure	Glande sébacée	TA16:7082	G09	deferred	NON_EVALUE
+C0222	A13	-	boundary	Surface extérieure de la peau, frontière de perte passive	OS5.1	G09;G03	initial	NON_EVALUE
+C0223	T01	-	interface	Polarité apicale et basolatérale, contrat commun non anatomique	OS4.2	G09	aggregate	NON_EVALUE
+C0224	T01	C0125	interface	Frontière basolatérale de l’interface absorbante intestinale	OS4.2;OS23.7	G09;G05	aggregate	NON_EVALUE
+C0225	T01	C0125	cell	Cellules caliciformes intestinales	OS4.2	G09;G05	aggregate	NON_EVALUE
+C0226	A06	-	tissue	Épithélium des voies aériennes conductrices, hors alvéoles	OS22.1	G09;G02	aggregate	NON_EVALUE
+C0227	A06	C0226	cell	Cellules ciliées des voies conductrices	OS22.1	G09;G02	aggregate	NON_EVALUE
+C0228	A06	C0226	cell	Cellules caliciformes des voies conductrices	OS22.1	G09;G02	aggregate	NON_EVALUE
+C0229	A06	C0226	compartment	Film luminal des voies conductrices	OS22.1	G09;G02	initial	NON_EVALUE

@@ -1,0 +1,391 @@
+# J0 — Délimiter et contrôler l’inventaire de l’organisme
+
+Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatomica 2.07](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Front-Matter.pdf#page=4) à la [carte SimuMonde](P01_CARTOGRAPHIE_ORGANISME.md). Cette couverture concerne les **chapitres**, pas les termes, ni les fonctions, ni le logiciel. TA2 est la référence choisie pour cette matrice ; toute édition différente exige une concordance documentée. Les libellés sont des repères éditoriaux du projet, pas une traduction de la nomenclature.
+
+| TA2 ch. | Repère | Familles P01 | Groupes liés, non exclusifs | Inventaire actuel | Travail restant |
+|---|---|---|---|---|---|
+| 1 | Repères généraux et compartiments | A16 | G03, G04, G08 | Partiel | Cadres anatomiques communs ; typer les cavités et distinguer entités anatomiques et compartiments numériques. |
+| 2 | Squelette | A01 | G06, G10, G11 | Sommaire | Moelle rouge reliée à G10 par TA13:5151 : les termes osseux TA2 ch. 2 eux-mêmes restent au sommaire (os par région, variantes, cavités). |
+| 3 | Articulations | A02 | G06, G13 | Sommaire | Recenser régions articulaires, enveloppes, ligaments et règles d’agrégation. |
+| 4 | Muscles squelettiques | A03 | G02, G06, G07, G13 | Partiel | Diaphragme/intercostaux indexés ; branches et tissus locomoteurs à inventorier par région. |
+| 5 | Appareil digestif | A07 | G05, G09, G16 | Partiel | Tranche tube et annexes ; voies porte et lymphatique distinguées. Compléter cavité orale, œsophage, régions coliques et nomenclature terme par terme. |
+| 6 | Appareil respiratoire | A06 | G01, G02, G04 | Partiel | Tranche voies aériennes et échangeurs ; cartographier subdivisions et grain des représentations gauche/droite. |
+| 7 | Structures de la cavité thoracique | A06, A16 | G01, G02 | Partiel | Plèvres et espace pleural déjà référés dans la carte ; compléter médiastin et limites compartimentaires ; contrôler les références du péricarde selon leur grain. |
+| 8 | Appareil urinaire | A08 | G03, G04, G11, G16 | Partiel | Tranche rein et écoulement urinaire ; branches, voies et régions restantes à inventorier. L’identifiant d’un rein générique ne devient pas trois stocks. |
+| 9 | Appareils génitaux | A14 | G14, G15 | Partiel | Les 232 entrées TA2 sont vérifiées ; histologie, profils de développement, variantes et couplages restent ouverts. |
+| 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Partiel | Huit frontières indexées et chapitre audité ; les subdivisions, attaches et variantes régionales restent à revoir. |
+| 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Chapitre audité ; hypophyse, thyroïde, parathyroïdes et surrénale repérées. Tissus sécrétoires hors chapitre et axes détaillés restent à rapprocher. |
+| 12 | Appareil cardiovasculaire | A04, A05 | G01, G02, G03, G04, G06, G07, G08, G10, G15, G16 | Partiel | Tranche cœur, tronc circulatoire et vaisseaux rénaux ; à compléter par territoires et niveaux vasculaires. Le sang et son renouvellement demandent des références complémentaires. |
+| 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Audit anatomique des 214 entrées terminé ; affectations proposées, drainage régional, histologie fine et couverture d’âge encore ouverts. |
+| 14 | Système nerveux | A10 | G02, G06, G07, G12, G13 | Partiel | Points de commande ventilatoire déjà repérés ; régions centrales et voies autonomes/périphériques à détailler avec TNA. |
+| 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
+| 16 | Téguments | A13, A14 | G07, G09, G14 | Partiel | Tranche peau, premières annexes et repères TA16 ; détail régional, annexes restantes, tissu mammaire et rapprochement TH restent ouverts. |
+
+**Lecture :** 13 chapitres reliés à une première tranche détaillée, 3 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
+
+## Axes complémentaires non substituables
+
+| Référence et statut | Familles / axes | Sortie attendue |
+|---|---|---|
+| [Terminologia Histologica, édition 2008 référencée par l’IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/) ; version et droits d’un éventuel jeu réutilisable non arrêtés | T01–T04, sang A05, cellules spécialisées et matrices | Registre histologique propre ; une barrière ou un tissu garde sa spécialisation locale. Les quatre familles ne comptent pas comme inventaire microscopique. |
+| [Terminologia Neuroanatomica, édition en ligne 2017, IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) ; références détaillées ouvertes | A10–A11 ; G02, G06, G07, G12 et G13 | Distinguer une structure, ses voies et son rôle fonctionnel ; aligner doublons potentiels TA2/TNA, sans compteur cumulé arbitraire. |
+| [Terminologia Embryologica, deuxième édition en ligne 2017, IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) ; version de fichier à relever avant import | A15 ; G15 et L06 | Annexes et états transitoires, frontières mère–placenta–fœtus, continuités et ruptures néonatales. Aucun de ces profils n’est couvert par les fiches adultes actuelles. |
+| [MeSH – groupes d’âge](https://www.ncbi.nlm.nih.gov/mesh/68009273) ; vocabulaire d’indexation seulement | Âge dans chaque groupe | Indexer les données saines et leur périmètre, pas déduire une physiologie ou un seuil clinique de la catégorie MeSH. |
+
+## Règles d’audit avant de fermer J0
+
+1. **Clôturer le périmètre de référence.** Pour chaque édition, conserver l’URL, la version de fichier, la date de consultation, les droits et un relevé de couverture. Séparer références absentes, non consultables ou incompatibles de ce qui a réellement été inspecté. Ne pas redistribuer de copie dérivée du référentiel sans droits établis ; le [préambule TA2](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=1) distingue les termes individuels du document publié.
+2. **Dénombrer sans doublon.** Dénominateur de couverture = termes de référence dans le périmètre figé, avec traitement explicite des alias, des variantes et des structures ambiguës. Dénominateur des fiches de développement = identifiants internes uniques. Une fiche peut agréger plusieurs termes ; un terme générique peut référencer plusieurs instances sans augmenter le nombre de termes couverts. Toujours publier les deux compteurs séparément.
+3. **Attribuer une décision.** Chaque objet dans le périmètre reçoit une fiche ou une décision traçable : distinct, agrégé avec propriétaire et membres, reporté avec motif, hors profil avec frontière explicite, ou non vérifié. Les termes sans décision et les références absentes restent des lacunes, pas des exemptions tacites.
+4. **Rattacher la physiologie.** Raccorder aux groupes Gxx et aux alliances Lxx avec liens Kxxxx orientés. Un lien doit identifier les participants, l’état partagé ou l’échange, ce qui le mesure et la preuve attendue. Une fiche purement structurelle peut ne pas avoir d’effet distinct au grain choisi : le noter plutôt qu’inventer un lien.
+5. **Essais futurs et preuves.** Conserver la séparation entre cartographié, implémenté et fonctionnel vérifié. Pour un âge ou une fonction, citer le périmètre des sources de référence ; ne pas présenter une tranche adulte comme couvrant tous les âges. Aucun exécutable ou validateur n’est requis pour cette version du document.
+6. **Remise avant reprise.** Présenter les dénominateurs figés, écarts résiduels et groupes couverts à Sébastien pour contrôle. Ne considérer ni une table complète de chapitres ni la seule addition de fiches comme un achèvement terme à terme.
+
+Prochain travail documentaire proposé : rendre les variations saines d’âge auditables, puis fixer les règles de dépouillement des références externes par chapitre. J0 reste ouvert.
+
+## Audit pilote : chapitre 7, cavité thoracique
+
+[Table des décisions TA2:3315–3356](P01_AUDIT_TA2_CH07_THORAX.tsv), vérifiable avec les [deux pages du chapitre 7 de TA2 2.07](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=20). Périmètre borné par les chapitres 6 et 8 : **42 identifiants externes uniques**. Une ligne numérotée, y compris d’en-tête anatomique, compte comme une entrée ; synonymes, césures, colonnes répétées et notes ne comptent pas séparément. La table publie des décisions et des renvois propres à SimuMonde, pas un extrait traduit de la nomenclature.
+
+**42/42 décisions proposées**, dont 5 rattachements directs, 5 regroupements, 7 repères structurels et 25 reports motivés. **42/42 références relues dans la source**, **0/42 décisions de modélisation approuvées**. La relecture vérifie l’entrée et la cohérence du renvoi, pas le choix de représentation. Les notes 485–492 ont été examinées séparément : l’intitulé de la note 485 ne concorde pas avec son appel de note ; le libellé de la ligne reste la référence. Les cinq rattachements directs ont désormais un renvoi explicite dans le registre cardio-respiratoire. Les reports sans fiche identifient un manque explicite. Une entrée peut viser plusieurs fiches ou partager une fiche existante ; le total du registre interne reste 229. Le chapitre reste partiel tant que les décisions ne sont pas revues et les frontières documentées ; aucun nouveau couplage ni statut logiciel n’est créé par cet audit.
+
+## Audit de l’appareil respiratoire, chapitre 6
+
+Le chapitre 6 occupe les [pages PDF 14–19](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=14). Séquence **3133–3314 vérifiée sans trou : 182 entrées**. Le chapitre 7 commence à 3315 ; les feuillets pleuraux ne sont pas recomptés ici. Voir la [table des décisions du chapitre 6](P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv).
+
+**182/182 décisions proposées** : 7 rattachements directs, 7 regroupements, 8 repères, 160 reports motivés. Aucun choix de modélisation approuvé. Les sept correspondances directes ont été actualisées dans le registre cardio-respiratoire. Un report avec renvoi nomme un parent ou une frontière, pas une équivalence. Les variantes segmentaires combinées 3261 et 3311 ne doivent pas s’ajouter au découpage dont elles peuvent remplacer des éléments. Les subdivisions microscopiques non individualisées dans ce chapitre, notamment celles des fiches de l’échange alvéolaire, gardent leurs références propres.
+
+**Bilan de l’audit externe :** 224 identifiants sur les deux chapitres bornés, 224 décisions proposées, 0 approuvée. Ce sont deux chapitres audités, mais toujours partiels au sens de J0. Aucun nouveau C ou K ; le dénominateur global de l’organisme reste ouvert.
+
+## Audit de l’appareil urinaire, chapitre 8
+
+[Table des décisions du chapitre 8](P01_AUDIT_TA2_CH08_URINAIRE.tsv). Référence : [TA2 2.07, partie III, pages PDF 22–25](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=22) ; séquence **3357–3466 sans trou**, chap. 9 à partir de 3467. **110/110 décisions proposées** : 14 rattachements directs, 6 regroupements, 3 repères, 87 reports motivés. Aucun choix n’est approuvé. Les 14 concordances directes existaient déjà dans le registre rénal ; le rein générique couvre trois fiches internes pour un seul terme externe (repère, droite, gauche), sans troisième volume.
+
+Un libellé similaire dans deux trajets urétraux ne les rend pas interchangeables : les identifiants de référence restent séparés. Les sous-régions agrégées chez l’adulte ne valent pas une validation des deux profils anatomiques ni de la commande de la miction. Les unités microscopiques rénales qui ne relèvent pas de ce chapitre conservent leurs références distinctes ; elles ne sont pas incluses dans le dénominateur 110.
+
+**Bilan cumulé des audits :** 334 entrées TA2 de trois chapitres bornés, 334 décisions proposées, 0 approuvée. Le registre interne reste à 229 fiches et 51 liens ; les trois chapitres audités restent partiels.
+
+## Audit de la cavité abdomino-pelvienne, chapitre 10
+
+[Table des décisions du chapitre 10](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv) : **152 entrées, 3699–3850**, [TA2 2.07 partie III, pages PDF 33–38](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=33). Les notes débutent après cette plage. Toutes les lignes de référence ont été repérées ; 8 rattachements, 11 repères et 133 reports sont proposés, aucun choix approuvé. Les 8 rattachements sont des frontières du plan, non des effets physiologiques établis.
+
+Total actualisé : **486 entrées externes** contrôlées dans quatre chapitres, **486 décisions proposées**, 0 approuvée. Le registre interne compte 237 fiches et 55 liens. Le périmètre global anatomique et histologique n’est pas encore borné.
+
+## Audit des glandes endocrines, chapitre 11
+
+[Table des décisions du chapitre 11](P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv), [TA2 2.07 partie IV, pages PDF 2–3](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=2) : **40 entrées, 3851–3890**, début du chapitre cardiovasculaire à 3891. **40 décisions proposées** : 12 rattachements, 4 repères, 24 reports ; aucun approuvé. Le classement anatomique ne recense ni toutes les hormones, ni toutes les cellules endocrines, ni tous les organes à fonction sécrétoire. Le rapprochement des glomus aorticopulmonaires avec C0069 reste à confirmer au grain choisi.
+
+Total actualisé : **526 entrées externes contrôlées dans cinq chapitres**, 526 décisions proposées, 0 approuvée ; **249 fiches internes et 59 liens**. Les chapitres audités restent partiels.
+
+## Audit partiel du chapitre 12 : vaisseaux génériques
+
+[Table 3891–3931](P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv), [TA2 2.07 partie IV, pages PDF 4–5](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=4). **41 entrées vérifiées**, avant la section du cœur qui démarre à 3932. 41 décisions proposées (11 rattachements, 3 regroupements, 8 repères, 19 reports), 0 approuvée. Le chapitre cardiovasculaire entier n’est pas audité ; ces 41 entrées ont leur propre dénominateur de tranche.
+
+Total actualisé : **567 références externes** avec décisions proposées dans cinq chapitres bornés et une tranche du chapitre 12 ; 0 décision approuvée. Registre interne : **259 fiches et 63 liens**. Le cœur peut fournir la prochaine tranche : borner son début et sa fin avant tout décompte.
+
+## Audit partiel du chapitre 12 : cœur
+
+[Table 3932–4072](P01_AUDIT_TA2_CH12_COEUR.tsv), [TA2 2.07 partie IV, pages PDF 5–10](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=5). **141 entrées vérifiées sans trou**, de l’organe aux dernières subdivisions du ventricule gauche ; les vaisseaux pulmonaires commencent à 4073. Les branches coronaires seront traitées avec leur section vasculaire, pas ajoutées à ce dénominateur.
+
+**141 décisions proposées** : 18 rattachements, 4 regroupements, 3 repères, 116 reports. Parmi les 18 rattachements, celui de 3961 au réseau distal C0019 reste un rapprochement de grain sans renvoi direct ajouté. Les autres sources des fiches correspondantes ont été précisées. C0014 garde deux renvois pour l’épicarde, pas deux fiches. Le foramen ovale n’impose aucune communication au modèle adulte, et les ouvertures et les valves ne sont pas confondues.
+
+Total actualisé : **708 références externes avec décisions proposées**, 0 approuvée. La section cardiovasculaire comprend maintenant deux tranches vérifiées (41 génériques + 141 cœur), pas le chapitre entier. Le registre interne reste à 259 fiches et 63 liens.
+
+## Audit partiel du chapitre 12 : vaisseaux pulmonaires
+
+[Table 4073–4128](P01_AUDIT_TA2_CH12_VAISSEAUX_PULMONAIRES.tsv), [TA2 2.07 partie IV, pages PDF 10–12](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=10). **56 entrées vérifiées**, avant les vaisseaux cardiaques qui commencent à 4129 : 5 rattachements, 4 regroupements, 3 repères, 44 reports, aucun choix approuvé. Les deux artères principales gardent des fiches latéralisées ; les subdivisions du retour ne sont pas assimilées à un nombre universel d’orifices. TA12:4092 et TA12:4093 restent deux objets distincts ; leur succession ne suffit pas à déterminer la physiologie de transition.
+
+Total : **764 références externes** avec décisions proposées dans cinq chapitres bornés et trois tranches du chapitre 12 (41 + 141 + 56), **0 approuvée**. Le registre interne compte 261 fiches et 65 liens ; le chapitre cardiovasculaire et J0 restent ouverts.
+
+## Audit partiel du chapitre 12 : vaisseaux cardiaques
+
+[Table 4129–4173](P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv), [TA2 2.07 partie IV, pages PDF 12–14](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=12) : **45 entrées vérifiées**, avant les artères systémiques à 4174. 5 rattachements, 3 repères, 37 reports et 0 décision approuvée. Le lit microvasculaire C0262 est un agrégat fonctionnel du projet, pas une 46e entrée du segment TA2.
+
+Total actualisé : **809 références externes** avec décisions proposées dans cinq chapitres bornés et quatre tranches cardiovasculaires, **0 approuvée**. Registre interne : 264 fiches et 67 liens. Suite du chapitre 12 : borner les grands segments systémiques ; ne pas décrire le chapitre comme exhaustif à partir des quatre tranches.
+
+## Audit partiel du chapitre 12 : aorte et principaux départs
+
+[Table 4174–4297](P01_AUDIT_TA2_CH12_AORTE.tsv), [TA2 2.07 partie IV, pages PDF 14–18](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=14). **124 entrées vérifiées**, de l’en-tête artères systémiques à la bifurcation, incluse. Les branches suivantes démarrent à 4298 ; elles n’ont pas été comptées. 11 rattachements, 3 agrégations, 1 repère, 109 reports ; aucune décision approuvée. Le rapprochement de l’artère hépatique propre avec la fiche C0140 garde son statut de proposition ; l’artère hépatique commune inclut aussi des départs non hépatiques.
+
+Total actualisé : **933 références externes** avec décisions proposées dans cinq chapitres bornés et cinq tranches cardiovasculaires, **0 approuvée**. Registre interne : **273 fiches et 70 liens**. J0 reste ouvert.
+
+## Audit borné du chapitre 13 : organes lymphoïdes
+
+[Table 5149–5362](P01_AUDIT_TA2_CH13_LYMPHOIDE.tsv), [TA2 2.07 partie IV, pages PDF 48–54](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=48) : **214 identifiants vérifiés**. Le dernier tronc lymphatique du chapitre 12 est 5148 ; le chapitre 13 s’arrête à 5362 avant les notes. Les 15 rattachements, 11 repères et 188 reports sont proposés, **0 approuvé**. Les groupes ganglionnaires géographiques ne changent pas le graphe orienté de drainage en l’absence de preuve indépendante.
+
+Total cumulé : **1 147 identifiants externes** avec décisions proposées dans six chapitres bornés et cinq tranches cardiovasculaires ; **278 fiches internes et 71 liens**. La clôture de la lecture TA2 de ce chapitre n’est ni la clôture histologique et fonctionnelle du chapitre ni celle de J0.
+
+## Audit histologique pilote : édition TH08, folio respiratoire 60
+
+La [page de statut de l’IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) identifie TH 2008 comme l’édition publiée et présente TH2 comme une révision en cours. L’[index TH08](https://ifaa.unifr.ch/Public/EntryPage/TH08Book.html) fournit un premier dénominateur de **14 chapitres listés**, dont deux généraux et douze spécialisés ; il ne fournit pas le nombre de termes. La mention CC BY-ND des éditions web postérieures ne suffit pas à établir les droits de redistribution du livre TH 2008 ou de ses scans : référence, codes et décisions originales seulement, sans tables ni fac-similés.
+
+Contrôle visuel du [folio imprimé 60, page PDF 5 du chapitre H3.05](https://ifaa.unifr.ch/Public/EntryPage/PDF/TH%20Chapter%20H3.05.pdf#page=5) : [relevé de traçabilité](P01_AUDIT_TH08_H305_FOLIO060.tsv). **23 occurrences, 22 codes uniques vus**, dont **21 codes propres au chapitre** et **1 emprunt à H2.00**, réservé au décompte de son chapitre d’origine. Un code de tissu sous-séreux apparaît dans deux contextes, pariétal et viscéral : deux occurrences, un seul code. Ne pas compter les colonnes d’équivalents, ni fusionner deux codes distincts sur la seule ressemblance de leurs libellés. Les rapprochements C0045–C0050 ne modifient pas les statuts logiciels ni les liens existants.
+
+**1 folio sur les 4 annoncés pour H3.05**, aucune décision approuvée. Le PDF utilise des images pour ses tableaux ; l’absence d’un code dans le texte extrait n’est pas une preuve d’absence. Garder les compteurs TH08 séparés des **1 147 identifiants TA2**, des **278 fiches internes** et des **71 liens**. Pour le prochain lot : compléter visuellement les folios 57–59, vérifier la déduplication sur l’ensemble du chapitre et vérifier les liens de sources chapitre par chapitre ; le lien PDF H3.07 dans l’index réutilise celui de H1.00, mais la vue par folios H3.07 est distincte.
+
+### Clôture de la lecture du chapitre H3.05
+
+Les [folios 57 à 59](P01_AUDIT_TH08_H305_FOLIOS057_059.tsv) ont été contrôlés sur les [images de l’index source](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch305.html), et réconciliés avec le [folio 60](P01_AUDIT_TH08_H305_FOLIO060.tsv). **4/4 folios vus** : 37, 42, 43 et 23 occurrences respectivement, soit **145 occurrences, 140 codes distincts, dont 138 propres à H3.05 et deux renvois à H2.00**. Les trois codes répétés dans H3.05 sont conservés sans duplication : H3.05.02.0.00008 apparaît trois fois, H3.05.02.0.00011 et H3.05.03.0.00007 deux fois. Le renvoi H2.00.03.0.03008 apparaît sur les folios 59 et 60, et son segment 03 a été corrigé dans le relevé du folio 60.
+
+Les pneumocytes, l’épithélium, le surfactant et la barrière sont reliés aux fiches existantes ; ce ne sont ni des états interchangeables, ni des flux supplémentaires. Les décisions sont toujours à revoir ; le périmètre histologique global reste ouvert. Au décompte TH08 : **1 chapitre lu sur 14 listés**, aucun chapitre qualifié dans SimuMonde. Séparément : **278 fiches internes, 71 liens, 1 147 identifiants TA2 audités**. Aucun code ni statut logiciel modifié.
+
+## Audit partiel du chapitre 12 : repères sacrés et axes iliaques
+
+[Table 4298–4365](P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv), [TA2 2.07 partie IV, pages PDF 19–21](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=19). **68 identifiants vérifiés**, de l’artère sacrale médiane avant les axes iliaques à la dernière branche de l’axe externe ; le segment se termine avant la carotide commune à 4366. **8 rattachements, 2 repères, 58 reports**, aucune décision approuvée. La branche ombilicale n’a pas une topologie identique en prénatal et en postnatal ; l’inventaire TA2 ne suffit pas à valider cette transition.
+
+Total : **1 215 identifiants anatomiques TA2**, dans six chapitres bornés et six tranches cardiovasculaires ; **286 fiches et 73 liens**. Le décompte TH08 reste indépendant : 138 codes propres à H3.05 et deux renvois.
+
+## Audit partiel du chapitre 12 : axes carotidiens et cercle artériel cérébral
+
+[Table 4366–4523](P01_AUDIT_TA2_CH12_CAROTIDES.tsv), [TA2 2.07 partie IV, pages PDF 21–27](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=21) : **158 identifiants vérifiés**, depuis la carotide commune jusqu’avant l’en-tête des artères médullaires (4524). **9 rattachements et 149 reports**, aucune décision approuvée. Le rapprochement avec la nomenclature neuroanatomique et les variantes de continuité du cercle restent ouverts ; celui-ci n’est pas assimilé à un tuyau unique.
+
+Total : **1 373 identifiants TA2**, six chapitres bornés et sept tranches cardiovasculaires ; **295 fiches et 76 liens**. Compteur histologique indépendant inchangé.
+
+## Audit partiel du chapitre 12 : axes médullaires et vertébrobasilaires
+
+[Table 4524–4575](P01_AUDIT_TA2_CH12_AXES_MEDULLAIRES_VERTEBROBASILAIRES.tsv), [TA2 2.07 partie IV, pages PDF 27–29](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=27) : **52 identifiants vérifiés**, 13 dans la section médullaire et 39 du départ subclavier à la fin de la distribution cérébrale postérieure. La section thoracique interne commence à 4576. **8 rattachements, 4 repères et 40 reports**, 0 décision approuvée. Le rapprochement avec la nomenclature neuroanatomique devra conserver les deux références sans doubler une fiche.
+
+Total : **1 425 identifiants TA2**, six chapitres bornés et huit tranches cardiovasculaires ; **303 fiches et 78 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : branches subclavières thoraciques et cervicales
+
+[Table 4576–4615](P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv), [TA2 2.07 partie IV, pages PDF 29–30](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=29) : **40 identifiants vérifiés**, de la thoracique interne jusqu’avant l’axillaire (4616). **6 rattachements, 34 reports**, aucune décision approuvée. Les éventuels rapprochements entre branches issues d’axes différents exigent une preuve de continuité ; la proximité des libellés n’en est pas une.
+
+Total **1 465 identifiants TA2**, six chapitres bornés et neuf tranches cardiovasculaires ; **309 fiches et 80 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : artères du membre supérieur
+
+[Table 4616–4673](P01_AUDIT_TA2_CH12_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 30–32](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=30) : **58 identifiants vérifiés**, de l’axillaire jusqu’avant la fémorale (4674). **7 rattachements, 3 repères, 48 reports**, aucune décision approuvée. Distinguer troncs, réseaux d’anastomoses et variantes ; l’arcade prise comme ensemble n’est pas un troisième trajet d’arrivée.
+
+Total **1 523 identifiants anatomiques TA2**, six chapitres bornés et dix tranches cardiovasculaires ; **316 fiches et 82 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : artères du membre inférieur
+
+[Table 4674–4743](P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 32–35](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=32) : **70 identifiants vérifiés**, depuis la fémorale jusqu’avant l’en-tête du retour veineux systémique (4744). **8 rattachements, 6 repères, 56 reports**. Cette tranche termine la lecture séquentielle des **570 codes d’artères systémiques** (4174–4743), pas la qualification anatomique ou physiologique. Chapitre 12 : **853 codes consécutifs vérifiés** depuis 3891 ; retour veineux et vaisseaux lymphatiques restent à auditer.
+
+Total **1 593 identifiants TA2**, six chapitres bornés et onze tranches cardiovasculaires ; **324 fiches et 84 liens**. Aucune décision approuvée ; TH08 inchangé.
+
+## Audit partiel du chapitre 12 : premiers collecteurs du retour cave supérieur
+
+[Table 4744–4799](P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 35–37](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=35) : **56 identifiants vérifiés**, de l’en-tête du retour veineux systémique à l’entrée précédant la jugulaire interne (4800). **10 rattachements, 4 repères, 42 reports**, aucun choix approuvé. Le repère de la cave supérieure existait déjà : C0027 n’est pas dupliqué. Traiter les affiliations exactes des veines thoraciques comme un problème de topologie, non comme une liste de flux supposés.
+
+Total **1 649 identifiants TA2**, six chapitres bornés et douze tranches cardiovasculaires ; **333 fiches et 87 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : retour cervicocrânien
+
+[Table 4800–4941](P01_AUDIT_TA2_CH12_RETOUR_CERVICOCRANIEN.tsv), [TA2 2.07 partie IV, pages PDF 37–41](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=37) : **142 identifiants vérifiés**, de la jugulaire interne à la dernière veine cérébelleuse avant le réseau vertébral (4942). **11 rattachements, 8 repères, 123 reports**, aucun choix approuvé. Le système porte hypophysaire, les sinus et les veines périphériques sont distingués ; leur voisinage dans la nomenclature n’est pas un graphe de continuité.
+
+Total **1 791 identifiants TA2**, six chapitres bornés et treize tranches cardiovasculaires ; **344 fiches et 90 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : retour vertébral et du membre supérieur
+
+[Table 4942–4990](P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 41–42](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=41) : **49 identifiants vérifiés**, depuis les veines vertébrales jusqu’avant la cave inférieure (4991). **8 rattachements, 6 repères, 35 reports**, aucun choix approuvé. Les trajets cervicaux superficiels et les collecteurs profonds du bras conservent leurs propres références.
+
+Total **1 840 identifiants TA2**, six chapitres bornés et quatorze tranches cardiovasculaires ; **352 fiches et 92 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : premiers affluents de la cave inférieure
+
+[Table 4991–5049](P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 42–44](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=42) : **59 identifiants vérifiés**, de la cave inférieure jusqu’avant l’iliaque externe (5050). **10 rattachements, 6 repères, 43 reports**, aucun choix approuvé. Les fiches existantes C0028, C0109 et C0142 restent le niveau agrégé ; les nouveaux repères ne créent pas un deuxième retour.
+
+Total **1 899 identifiants TA2**, six chapitres bornés et quinze tranches cardiovasculaires ; **360 fiches et 95 liens**. TH08 inchangé.
+
+## Audit TA2 chapitre 12 : retour distal, porte et grands vaisseaux lymphatiques
+
+[Table 5050–5148](P01_AUDIT_TA2_CH12_RETOUR_DISTAL_PORTE_LYMPHE.tsv), [TA2 2.07 partie IV, pages PDF 44–47](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=44) : **99 identifiants vérifiés**, 42 du membre inférieur, 39 du retour porte et 18 des grands vaisseaux lymphatiques. **17 rattachements, 7 repères, 3 regroupements et 72 reports**, 0 approuvé. Le repère 5149 appartient au chapitre 13.
+
+La lecture des **1 258 identifiants consécutifs du chapitre 12 (3891–5148)** est achevée ; les choix de grain, l’histologie, les variations d’âge et les relations fonctionnelles ne sont pas clos. Total **1 998 identifiants TA2 audités**, **370 fiches et 98 liens**. TH08 inchangé.
+
+## Audit borné du chapitre 9 : appareils génitaux
+
+[Table 3467–3698](P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv), [TA2 2.07 partie III, pages PDF 26–32](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=26) : **232 identifiants vérifiés**, 15 rattachements, 7 repères, 1 regroupement et 209 reports. Bornes vérifiées entre l’urètre de la section urinaire (fin 3466) et la cavité abdominopelvienne (début 3699). Le renvoi 3658 vers l’urètre du chapitre 8 ne crée pas un deuxième organe. Les états sains de développement et leur variabilité nécessitent des données indépendantes.
+
+Total **2 230 identifiants TA2 audités**, **385 fiches internes et 101 liens**. Décisions toujours proposées seulement. TH08 inchangé.
+
+[Contrôle de cohérence J0](P01_CONTROLE_COHERENCE_J0.md) : identifiants, rattachements et liens directs par groupe, vérifiés sur une version épinglée. Les cases vides de preuve fonctionnelle ne sont pas assimilées à des échecs de cohérence.
+
+### Suite du contrôle des groupes et alliances
+
+La tranche vestibulaire ajoute **K0102–K0103** pour traiter l’absence de lien direct en G13 et L05, avec les preuves candidates V0008 et V0009. Le [contrôle ponctuel de cohérence](P01_CONTROLE_COHERENCE_J0.md) reste épinglé à l’état précédent. Décompte courant : **393 fiches et 103 liens**. Les **2 230 identifiants** du compteur TA2 restent ceux des tranches auditées intégralement, sans ajout pour les renvois ponctuels de la partie V. J0 reste ouvert.
+
+[Preuves candidates d’âge : filtration et acidité néonatales](P01_VARIATIONS_SAINES_AGE_J0.md#audit-de-preuve--filtration-concentration-urinaire-et-acidité-à-la-naissance). V0005 et V0006 sont maintenant sourcées sur des fenêtres définies, V0010 isole l’osmolalité urinaire. Aucun profil complet n’est validé ; **393 fiches**, **103 liens** et **2 230 sources TA2** inchangés.
+
+## Audit anatomique borné du chapitre 16 : téguments
+
+[Table 7040–7113](P01_AUDIT_TA2_CH16_TEGUMENTS.tsv), [TA2 2.07 partie V, pages PDF 58–60](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=58) : **74 identifiants vérifiés**, 9 rattachements directs, 5 repères et 60 reports proposés, aucun choix approuvé. Le chapitre débute après 7039 (gustation) et finit à 7113 avant les notes. Les deux variantes accessoires 7111–7112 sont comptées comme entrées, pas comme anatomie obligatoire.
+
+Points de contrôle : ne pas confondre l’unité unguéale avec une subdivision de l’épiderme générique, ni les annexes apocrines avec les glandes eccrines. Le sous-cutané varie selon la région ; le sein exige sa propre carte de structures et un contexte physiologique pour la lactation. Il reste à relier le référentiel histologique et les échanges mesurables à G07 et G09. L’audit n’ajoute ni fiche logicielle ni lien ni validation.
+
+Total **2 304 identifiants TA2 audités**, **393 fiches internes et 103 liens**. Périmètre TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : articulation du genou
+
+[Table 1883–1908](P01_AUDIT_TA2_CH03_GENOU.tsv), [TA2 2.07 partie II, pages PDF 48–49](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=48) : **26 identifiants vérifiés**, 1 rattachement direct, 1 repère et 24 reports proposés, aucun choix approuvé. Bornes : après la fin des entrées de hanche (1882), avant l’articulation tibiofibulaire proximale (1909). Cette dernière n’est pas oubliée : elle appartient à une autre section, encore non auditée.
+
+L’appareil extenseur déjà décrit et les contraintes passives du genou ne sont pas interchangeables. Les croisés, collatéraux, ménisques et tissus synoviaux ne reçoivent pas de loi de force ou de contact à partir de leur seule présence dans TA2. L’audit n’ajoute aucun lien ni fiche interne et ne valide pas G06/G13.
+
+Total **2 330 identifiants TA2 audités**, **406 fiches internes et 108 liens**. TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : tibiofibulaire proximale, cheville et pied
+
+[Table 1909–1973](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [TA2 2.07 partie II, pages PDF 49–52](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=49) : **65 identifiants vérifiés**, 3 repères et 62 reports proposés. La plage suit le genou sans recouvrement et se termine avant le début du chapitre musculaire (1974). La hanche et les autres plages du chapitre 3 ne sont pas déclarées auditées.
+
+La prochaine carte fonctionnelle doit distinguer l’articulation tibiofibulaire proximale, le mouvement talocrural, les interfaces du pied et la charge au sol. Une entrée de regroupement n’est pas un contact supplémentaire, et la rigidité effective des segments du pied ne se déduit pas de TA2. Pas de nouvelle fiche C ni de nouveau K sans rattachement fonctionnel justifié.
+
+Total **2 395 identifiants TA2 audités**, **406 fiches internes et 108 liens**, aucune décision approuvée. TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : ceinture pelvienne, hanche et syndesmose distale
+
+[Table 1845–1882](P01_AUDIT_TA2_CH03_CEINTURE_PELVIENNE_HANCHE.tsv), [TA2 2.07 partie II, pages PDF 47–48](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=47) : **38 identifiants vérifiés**, 8 entrées de classement et 30 reports proposés. La plage débute après les dernières entrées de la main (1844) et s’arrête juste avant le genou (1883).
+
+Les trois tables contiguës couvrent désormais **129 identifiants du membre inférieur (1845–1973)**, de la ceinture pelvienne jusqu’aux orteils. Ce n’est ni le chapitre 3 entier, ni la totalité du membre inférieur : os, muscles, tissus et mouvement restent à relier à leurs références. La syndesmose distale (1868) n’est pas l’articulation tibiofibulaire proximale (1909) ni le contact talocrural (1912). Les structures de développement ne sont pas projetées sur tous les âges.
+
+Total **2 433 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : vocabulaire générique des jonctions
+
+[Table 1515–1562](P01_AUDIT_TA2_CH03_JONCTIONS_GENERIQUES.tsv), [TA2 2.07 partie II, pages PDF 36–37](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=36) : **48 identifiants vérifiés**, 23 repères et 25 reports proposés. La plage débute après la fin des os (1514) et se termine avant les jonctions du crâne (1563). Sans recouvrement avec les 129 identifiants des jonctions du membre inférieur.
+
+Règles pour relier ces repères : garder distincts cavité, liquide et capsule ; rattacher un sous-type de contact à son contexte plutôt que d’imposer sa présence partout ; ne pas déduire une mobilité exacte du seul nom anatomique. Une structure de croissance exige une donnée d’âge, pas seulement une catégorie. Aucune nouvelle fiche logicielle n’est créée par le classement générique.
+
+Total **2 481 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : crâne et oreille moyenne
+
+[Table 1563–1648](P01_AUDIT_TA2_CH03_JONCTIONS_CRANIENNES.tsv), [TA2 2.07 partie II, pages PDF 37–39](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=37) : **86 identifiants vérifiés**, 12 repères collectifs et 74 reports proposés. La plage suit les jonctions génériques (fin 1562) et s’arrête avant celles du larynx (1649). La continuité depuis le début du chapitre est maintenant documentée jusqu’à 1648, sans recouvrement avec le membre inférieur (1845–1973).
+
+Ne pas déduire une date de fermeture des sutures du seul libellé. Séparer fixation dentaire, articulation mandibulaire, jonction crâne–colonne et transmission par la chaîne ossiculaire. Les structures mécaniques de l’oreille moyenne ne représentent pas la conversion sensorielle cochléaire. Aucun lien physiologique ou profil d’âge n’est qualifié par cette lecture.
+
+Total **2 567 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions du larynx
+
+[Table 1649–1669](P01_AUDIT_TA2_CH03_JONCTIONS_LARYNX.tsv), [TA2 2.07 partie II, page PDF 40](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=40) : **21 identifiants vérifiés**, 4 repères collectifs et 17 reports proposés. La plage suit les jonctions ossiculaires (fin 1648), avant les jonctions de la colonne (1670). Le larynx garde la fiche agrégée C0034, sans doublon avec l’inventaire respiratoire TA2 chapitre 6.
+
+Prochaine liaison à documenter : distinguer mobilité des cartilages et modification de l’ouverture, puis séparer passage respiratoire et protection pendant la déglutition. [PMID 24781959](https://pubmed.ncbi.nlm.nih.gov/24781959/) observe l’ouverture chez cinq participants humains pendant des tâches de reniflement et de toux ; le volet animal et ces tâches ne fournissent pas une loi de ventilation calme. [DOI 10.1044/2023_JSLHR-23-00246](https://pubs.asha.org/doi/10.1044/2023_JSLHR-23-00246) fournit des mesures du temps de fermeture du vestibule selon la consistance du bolus ; ce n’est ni une mesure de fermeture glottique isolée ni une validation du couplage respiratoire. Références candidates, non qualifiées.
+
+Total **2 588 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions de la colonne
+
+[Table 1670–1707](P01_AUDIT_TA2_CH03_JONCTIONS_COLONNE.tsv), [TA2 2.07 partie II, pages PDF 40–42](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=40) : **38 identifiants vérifiés**, 4 repères collectifs et 34 reports proposés. La plage suit le larynx (fin 1669) et se termine avant les jonctions du thorax (1708). Restent à auditer dans ce chapitre les plages thorax et membre supérieur (1708–1844).
+
+Différencier jonction crâne–atlas, complexe atlas–axis, structures du disque et contacts articulaires postérieurs par niveau. Un modèle à disque agrégé ne doit pas compter en plus l’anneau et le noyau comme des unités indépendantes de même rôle. La nomenclature ne fournit ni raideur, ni géométrie d’âge, ni réponse à une charge.
+
+Total **2 626 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions du thorax
+
+[Table 1708–1736](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv), [TA2 2.07 partie II, pages PDF 42–43](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=42) : **29 identifiants vérifiés**, 6 repères collectifs et 23 reports proposés. La plage suit la colonne (fin 1707), avant la ceinture du membre supérieur (1737). Elle ne duplique pas le chapitre 7 : l’un inventorie les jonctions, l’autre les régions et cavités thoraciques.
+
+Faire figurer distinctement contraintes postérieures, jonctions cartilagineuses antérieures et membranes intercostales. La prochaine carte G02 devra distinguer mouvement des côtes, changement de volume thoracique et ventilation mesurée ; ces trois observables ne sont pas interchangeables. La nomenclature ne fournit ni loi de mobilité, ni efficacité ventilatoire par niveau.
+
+Total **2 655 identifiants TA2 audités**, **415 fiches internes et 110 liens**. Il manque la plage 1737–1844 pour achever la lecture des entrées du chapitre 3. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit anatomique borné du chapitre 3 : membre supérieur et contrôle du chapitre
+
+[Table 1737–1844](P01_AUDIT_TA2_CH03_JONCTIONS_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie II, pages PDF 43–47](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=43) : **108 identifiants vérifiés**, 18 repères collectifs et 90 reports proposés. La plage suit le thorax (fin 1736) et s’arrête avant la ceinture pelvienne (1845). À la revue fonctionnelle, séparer mouvement de l’épaule et ceinture scapulaire, rotations de l’avant-bras et du poignet, puis contacts régionaux et mouvement des doigts. L’inventaire ne prouve ni géométrie cinématique ni partage de charge.
+
+Les tables du chapitre 3 couvrent maintenant **les 459 identifiants de 1515 à 1973**, sans trou ni doublon, des jonctions génériques aux articulations des orteils. Leur lecture est achevée à ce périmètre ; décisions de représentation, tissus, variations saines d’âge et liaisons fonctionnelles restent ouverts. Vérification du total par relecture des 33 tables TA2 liées, pas par addition des références ponctuelles citées dans les fiches.
+
+Total **2 763 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Chapitre 2 : os des membres et bassin osseux (périmètre borné)
+
+[TA2 2.07, partie II, pages PDF 25–35](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=25). Les six tables ont été relues au même instantané `55d61647` : **374 identifiants uniques consécutifs**, 1141–1514, sans écart. La borne suivante, 1515, ouvre le chapitre 3. La partie antérieure du chapitre 2 n’est pas comprise dans cette clôture de plage.
+
+| Région | Références | Entrées |
+|---|---|---:|
+| Ceinture pectorale | [1141–1178](P01_AUDIT_TA2_CH02_CEINTURE_PECTORALE.tsv) | 38 |
+| Bras et avant-bras | [1179–1247](P01_AUDIT_TA2_CH02_BRAS_AVANT_BRAS.tsv) | 69 |
+| Main et bassin osseux | [1248–1304](P01_AUDIT_TA2_CH02_MAIN_BASSIN_OSSEUX.tsv) | 57 |
+| Ceinture pelvienne | [1305–1358](P01_AUDIT_TA2_CH02_CEINTURE_PELVIENNE.tsv) | 54 |
+| Cuisse, genou et jambe | [1359–1445](P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv) | 87 |
+| Pied | [1446–1514](P01_AUDIT_TA2_CH02_PIED.tsv) | 69 |
+
+Instruction de revue : faire correspondre les faces osseuses du chapitre 2 aux articulations du chapitre 3 sans créer deux contacts mécaniques pour la même interface. Distinguer variante anatomique, état de maturation, surface de contact, attache des tissus mous et os entier. Les tables tracent des propositions `A_REVOIR` ; aucun nouveau C ou K n’a été créé.
+
+Total **3 137 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert. La [référence V0019](P01_V0019_PREUVE_CARDIORESPIRATOIRE_DEBUT_EFFORT.md) porte le registre à 19 références candidates ; elle ne qualifie aucun profil ni aucun moteur.
+
+## Chapitre 2 : inventaire des os, contrôle de continuité
+
+[TA2 2.07, partie II](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=2). Les 18 tables ont été relues au même instantané `151878ed`. Elles couvrent **1 149 identifiants uniques consécutifs**, 366–1514, de l’entrée « os » à la dernière entrée du pied. Les entrées introductives 351–365 ne sont pas incluses dans ce décompte. Après cette plage, le chapitre des jonctions commence à 1515.
+
+| Région | Références | Entrées |
+|---|---|---:|
+| Os génériques et voûte crânienne | [366–446](P01_AUDIT_TA2_CH02_OS_GENERIQUES_VOUTE_CRANIENNE.tsv) | 81 |
+| Base crânienne, orbite et nez | [447–502](P01_AUDIT_TA2_CH02_BASE_CRANE_ORBITE_NEZ.tsv) | 56 |
+| Pariétal et frontal | [503–551](P01_AUDIT_TA2_CH02_PARIETAL_FRONTAL.tsv) | 49 |
+| Occipital et sphénoïde | [552–640](P01_AUDIT_TA2_CH02_OCCIPITAL_SPHENOIDE.tsv) | 89 |
+| Temporal pétreux et mastoïdien | [641–687](P01_AUDIT_TA2_CH02_TEMPORAL_PETREUX.tsv) | 47 |
+| Temporal distal et ethmoïde | [688–739](P01_AUDIT_TA2_CH02_TEMPORAL_DISTAL_ETHMOIDE.tsv) | 52 |
+| Nez, os lacrymal et maxillaire | [740–797](P01_AUDIT_TA2_CH02_NEZ_OS_LACRYMAL_MAXILLAIRE.tsv) | 58 |
+| Palatin, zygomatique et mandibule | [798–875](P01_AUDIT_TA2_CH02_PALATIN_ZYGOMATIQUE_MANDIBULE.tsv) | 78 |
+| Hyoïde, osselets, dents et nez | [876–949](P01_AUDIT_TA2_CH02_HYOIDE_OSSELETS_DENTS_NEZ.tsv) | 74 |
+| Cartilages de l’oreille et du larynx | [950–1000](P01_AUDIT_TA2_CH02_CARTILAGES_OREILLE_LARYNX.tsv) | 51 |
+| Colonne vertébrale | [1001–1095](P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv) | 95 |
+| Squelette thoracique | [1096–1140](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) | 45 |
+
+Ces 775 entrées complètent les 374 indexées ci-dessus. Ce contrôle clôt une plage de lecture anatomique, pas les rapprochements de physiologie : les références d’âge, les tissus, la dynamique des interfaces et les décisions de représentation restent à revoir. Les 18 tables ont toutes gardé des décisions proposées ; ne pas créer ou compter de fiche C, de lien K ou de preuve à partir d’une ligne TA2 seule.
+
+Total **3 912 identifiants TA2 audités**, **415 fiches internes et 110 liens**, **19 références de validation candidates**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Histologie TH08 : lecture du chapitre cardiovasculaire
+
+[TH08 H3.09, folios imprimés 85–89](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch309.html). Contrôle sur `e300cab8` : **155 codes du chapitre et 6 renvois vers l’histologie générale**, soit 161 codes distincts ; les mentions répétées d’un même code dans une note ou sous une autre structure ne sont pas ajoutées au décompte.
+
+| Folio | Codes H3.09 | Renvois H2 |
+|---|---:|---:|
+| [85](P01_AUDIT_TH08_H309_FOLIO085.tsv) | 27 | 4 |
+| [86](P01_AUDIT_TH08_H309_FOLIO086.tsv) | 30 | 1 |
+| [87](P01_AUDIT_TH08_H309_FOLIO087.tsv) | 42 | 1 |
+| [88](P01_AUDIT_TH08_H309_FOLIO088.tsv) | 42 | 0 |
+| [89](P01_AUDIT_TH08_H309_FOLIO089.tsv) | 14 | 0 |
+
+La lecture distingue paroi et valves cardiaques, cellules et tissu de conduction, enveloppe et cavité péricardiques, puis couches, cellules et interfaces des réseaux artériel, capillaire, veineux et lymphatique. Prochaine revue : rattacher les structures aux fiches G01/G08 sans confondre une partie et son ensemble. La nomenclature n’établit ni délai de conduction, ni perméabilité, ni variation d’âge. Aucune décision approuvée ; J0 reste ouvert. Le décompte anatomique TA2 reste distinct et inchangé.
+
+## Rapprochement TH08 cardiovasculaire → G01 et G08
+
+Les plages sont des clés du chapitre H3.09, avec la notation `SS/NNNNN` pour `H3.09.SS.0.NNNNN`. Les treize lignes couvrent les **155 codes du chapitre, une fois chacun**. Les **6 renvois H2** restent dans les folios sources 85–87 et ne sont pas de nouvelles structures. La correspondance est faite entre un groupe de références et des fiches existantes ; ce n’est pas une équivalence terme à terme ni une décision d’implémentation.
+
+| Clés TH08 | Nombre | Rattachement de travail | Ce que le rapprochement ne prouve pas |
+|---|---:|---|---|
+| 00/00001 et 01/00001 | 2 | C0001 (G01), périmètre A04 | Repères d’ensemble. Ni volume ajouté au cœur, ni deuxième réseau. |
+| 01/01001–01004 et 01/02001 | 5 | C0013 (G01) | Revêtement et voisinage sous-endocardique. Pas de flux distinct par couche, ni de mesure d’échange. |
+| 01/03001–03003 | 3 | C0001 (G01), repère de support seulement | La charpente fibreuse n’est ni un feuillet valvulaire ni un muscle. Pas de fiche spécifique décidée. |
+| 01/04001–04008 | 8 | C0006–C0009 ; K0001, K0002, K0006, K0007 (G01) | Distinguer tissu du feuillet et orifice hydraulique. Vérifier ouverture, fermeture et débit sur des mesures indépendantes, pas sur la présence des couches. |
+| 01/05001–05010 | 10 | C0012 (G01) | Structure du myocarde ; pas de loi de contraction, de force ni de synchronisation déduite des couches. |
+| 01/05011–05022 | 12 | C0016–C0019 (G01) | Du départ au réseau terminal, séparer le trajet électrique des contractions. Il manque la preuve temporelle de conduction et son raccord mécanique ; ne pas transformer chaque type cellulaire en trajet. |
+| 01/06001–06010 | 10 | C0014 et C0015 (G01), selon la couche | Distinguer enveloppe et espace péricardique ; la cavité n’est pas une cavité sanguine. Relation pression–volume et variations d’âge non démontrées. |
+| 02/00001–00009 et 02/01001–01024 | 33 | C0252, C0255–C0257 ; K0060, K0063 (G01/G08) | Réseau et paroi, types locaux et innervation périphérique sont des objets différents. Les branches ne sont pas les couches ; pas de résistance, tonus ni compliance attribués d’office. |
+| 02/02001–02016 | 16 | C0253 et C0159 ; K0060 et K0031 (G01/G08) | Distinguer type capillaire, endothélium, cellules associées et interface d’échange. C0023 et K0004 restent propres au poumon ; aucune perméabilité commune entre territoires. C0160 reste un raffinement distinct, pas un synonyme de la paroi. |
+| 02/03001–03026 | 26 | C0254–C0258 ; K0060, K0063 (G01/G08) | Ne pas assimiler une veinule à une veine valvulée. Ne pas appliquer les valvules C0258 aux collecteurs lymphatiques C0165. |
+| 02/04001–04005 | 5 | C0259 ; K0060 (G08), selon le trajet | Vérifier la topologie avant d’assimiler chaque connexion à un court-circuit artériolo-veinulaire ; ne pas créer un deuxième débit pour la même liaison. |
+| 02/05001–05022 | 22 | C0161–C0165 ; K0032–K0037 (G08) | Séparer entrée initiale, trajet collecteur, valvule et sortie ; pas de rayon, sens effectif, débit ni pression déduit d’un nom. L’architecture régionale reste à préciser. |
+| 02/06001–06003 | 3 | Périmètre G08 : rattachement ouvert | Conserver les repères sans les forcer dans un circuit sanguin ou lymphatique déjà compté. Vérifier leur équivalent anatomique et leur rôle avant toute affectation. |
+
+**À vérifier avant qualification :** au grain G01, mesurer séparément l’activation et la réponse mécanique, et documenter les flux sur les interfaces existantes ; au grain G08, distinguer la filtration microvasculaire de la capture et du retour lymphatiques, avec des preuves par territoire et par profil d’âge. Aucune valeur ni équation n’est fixée par TH08. Aucun identifiant C/K/V n’est créé, aucun statut logiciel ou d’âge ne change. Les rattachements restent proposés et J0 reste ouvert.
+
+## Rapprochement TH08 respiratoire → ventilation, échanges et protection de la voie aérienne
+
+Les [folios 57–59](P01_AUDIT_TH08_H305_FOLIOS057_059.tsv) et [le folio 60](P01_AUDIT_TH08_H305_FOLIO060.tsv) donnent **138 codes H3.05 distincts** et **2 renvois H2 distincts**. Le renvoi matriciel présent dans les deux tables n’est pas compté deux fois ; ni l’un ni l’autre n’est une nouvelle structure respiratoire. Les références sont regroupées par famille ci-dessous ; la décision individuelle reste dans les tables sources.
+
+| Clés TH08 | Nombre | Fiches et liens existants à contrôler | Distinctions à préserver et mesures manquantes |
+|---|---:|---|---|
+| H3.05.00 | 8 | C0226–C0228 ; K0050–K0051 (G02/G09) | Repères génériques et transport mucociliaire. Ne pas dupliquer ces entrées par territoire ni les appliquer aux alvéoles. Distinguer quantité sécrétée et déplacement du film. |
+| H3.05.01 | 77 | C0033–C0035, C0038–C0039 ; K0003 (G01), interface avec G02 | 28 repères nasaux, 21 laryngés, 15 trachéaux, 12 bronchiques et 1 parent générique. Rattacher la muqueuse à son territoire sans lui attribuer un calibre. Pour K0003, la pression, le débit et la frontière de l’espace mort restent à vérifier séparément. |
+| H3.05.02 | 40 | C0036–C0037, C0042–C0045, C0049–C0053 ; C0023 et C0158 selon l’interface ; K0003–K0004 (G01) | Séparer ventilation des unités, paroi alvéolaire, film de surface et lit sanguin. Une cloison n’ajoute pas un volume d’air ; les mentions du surfactant ne fixent ni quantité ni relation tension–surface. Pour K0004, mesurer le transfert avec les gradients et la perfusion, pas à partir du type cellulaire seul. |
+| H3.05.03 | 13 | C0046–C0048 et K0009 (G02) | Deux feuillets et une cavité ; le parent générique ne crée pas un troisième feuillet. Distinguer la pression pleurale du gradient qui distend le poumon, et confronter la transmission à des mesures mécaniques ; une coupe ne donne pas une courbe pression–volume. |
+
+**Contrôle de la boucle K0010 :** mesurer ou vérifier avec des références compatibles la ventilation, la perfusion et les gaz sanguins. Une série respiration–ECG (V0015) ne démontre ni les pressions pleurales ni les transferts gazeux. L’âge reste une dimension séparée : aucun comportement néonatal, pédiatrique ou âgé n’est extrapolé de ce rapprochement. Aucun C/K/V créé, aucun statut logiciel ou profil qualifié. J0 reste ouvert.
+
+## Anatomie TA2 : début du chapitre musculaire et contrôle des plages
+
+[TA2 2.07, partie II, pages PDF 53 à 61](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=53). Les trois tables couvrent **250 identifiants contigus, 1974–2223**, sans prétendre couvrir tout le chapitre 4.
+
+| Table | Plage | Identifiants | Frontière utile |
+|---|---|---:|---|
+| [Repères génériques et orbitaires](P01_AUDIT_TA2_CH04_MUSCLES_GENERIQUES_OCULAIRES.tsv) | 1974–2052 | 79 | Une gaine ou un point de déviation n’est pas un actionneur. La commande du globe et celle de la paupière sont distinctes. |
+| [Tranche crânienne suivante](P01_AUDIT_TA2_CH04_MUSCLES_CRANIENS_2053_2144.tsv) | 2053–2144 | 92 | Séparer visage, oreille moyenne, mastication, langue et voile ; pas de déglutition déduite des noms. |
+| [Tranche cervicale et laryngée](P01_AUDIT_TA2_CH04_MUSCLES_CERVICAUX_2145_2223.tsv) | 2145–2223 | 79 | Séparer respiration, fermeture du vestibule et propulsion pharyngée. Le larynx reste rattaché à C0034 sans nouveau C ni K. |
+
+**Contrôle au 19 décembre, instantané `9f68777` :** relecture des 54 tables TA2 : **4 162 identifiants distincts**. Les trois plages bornées sont 366–2223 (1 858), 3133–5362 (2 230) et 7040–7113 (74), sans trou interne ni doublon. Les plages entre elles, les entrées 351–365 et la suite du chapitre 4 ne sont pas déclarées vérifiées. Les références histologiques ne sont pas ajoutées à ce total. Vérifier ensuite les muscles dorsaux puis thoraciques en reliant, lorsque les sources le permettent, leurs interfaces au bloc G02. L’inventaire contient toujours 415 fiches, 110 liens et 20 preuves candidates, sans nouveau profil d’âge qualifié ni décision de représentation approuvée. J0 reste ouvert.

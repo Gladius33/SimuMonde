@@ -1,0 +1,478 @@
+# P01 — Cartographie de l’organisme et ordre de développement
+
+Statut : **J0 en cours, carte de haut niveau à relire**. Les lignes ci-dessous sont une décomposition d’ingénierie, pas un inventaire terme à terme achevé, une liste de capacités implémentées ni un modèle clinique. Le P01 technique et ses compteurs restent distincts de ce programme de recherche.
+
+La [matrice de périmètre J0](P01_MATRICE_PERIMETRE_J0.md) relie les 16 chapitres TA2 et détaille les contrôles nécessaires avant de déclarer l’inventaire achevé.
+
+## 1. Deux cartes, reliées par des identifiants
+
+- **Anatomie et histologie : de quoi l’organisme est-il fait ?** Une structure possède un identifiant stable, une référence externe, un niveau (système, organe, partie, compartiment, tissu ou état transitoire), une localisation et, le cas échéant, une latéralité. Les synonymes sont des alias ; les relations « partie de », « contient » et « tapissé par » ne se confondent pas.
+- **Physiologie : qu’est-ce qui agit sur quoi ?** Un groupement fonctionnel relie deux, trois ou davantage de participants. Un participant peut être partagé par plusieurs groupes. Une alliance désigne le couplage explicite de groupements, sans dupliquer l’état d’un organe. Chaque boucle indique le sens des signaux et ce qu’elle échange ; une co-occurrence n’est pas une causalité.
+- **Références :** utiliser les [terminologies FIPAT](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) pour l’anatomie, l’histologie, la neuroanatomie et l’embryologie ; noter l’édition exacte, la provenance et les droits avant toute intégration de données. Les [groupes d’âge MeSH](https://www.ncbi.nlm.nih.gov/mesh/68009273) servent à indexer les sources, pas à définir des seuils physiologiques universels. [OpenStax](https://openstax.org/books/anatomy-and-physiology-2e/pages/4-chapter-review) sert de contrôle pédagogique des grandes familles tissulaires, pas de jeu de paramètres ou de données redistribuables.
+
+## 2. Inventaire de premier niveau
+
+| ID | Famille | Entités à déplier dans le registre |
+|---|---|---|
+| A01 | Squelettique | Crâne, colonne, cage thoracique, ceintures et membres ; os, périoste, moelle, cartilage |
+| A02 | Articulaire et fascial | Articulations, capsules, synoviale, ligaments, bourses, fascias |
+| A03 | Musculaire | Muscles squelettiques par région, diaphragme, tendons ; tissus cardiaque et lisse référencés dans leurs organes |
+| A04 | Cardiovasculaire | Cœur et valves, conduction, circulation coronaire et pulmonaire, artères, veines, microcirculation |
+| A05 | Sang et hématopoïèse | Plasma, érythrocytes, leucocytes, plaquettes, moelle hématopoïétique, hémostase |
+| A06 | Respiratoire | Fosses nasales, voies aériennes, larynx, trachée, bronches, poumons, alvéoles, plèvres |
+| A07 | Digestif | Bouche, dents, langue, glandes salivaires, pharynx, œsophage, estomac, intestins et rectum ; foie, voies biliaires, vésicule, pancréas exocrine, péritoine |
+| A08 | Urinaire | Reins et néphrons, uretères, vessie, urètre |
+| A09 | Endocrinien | Hypothalamus, hypophyse, pinéale, thyroïde, parathyroïdes, surrénales, pancréas endocrine, gonades et tissus endocrines distribués |
+| A10 | Nerveux | Encéphale, moelle, méninges, liquide cérébrospinal, système périphérique et autonome, système entérique |
+| A11 | Sensoriel | Vision, audition, équilibre, olfaction, goût, somesthésie et proprioception ; organes, récepteurs et voies |
+| A12 | Lymphatique et immunitaire | Lymphe, vaisseaux et ganglions, thymus, rate, tissus lymphoïdes, cellules résidentes et circulantes |
+| A13 | Tégumentaire | Épiderme, derme, tissu sous-cutané, poils, ongles, glandes et barrières |
+| A14 | Reproducteur | Gonades, conduits, voies génitales, glandes annexes, utérus, appareil mammaire et cycles reproductifs |
+| A15 | Développement et compartiments transitoires | Annexes fœtales, placenta et interface materno-fœtale, changements à la naissance ; frontières explicites entre organismes |
+| A16 | Compartiments transversaux | Liquides intra- et extracellulaires, plasma et interstitium, matrices, cavités et membranes ; chaque stock a un propriétaire |
+
+**Tissus :** T01 épithélial (revêtement, glandulaire, endothélium, mésothélium ; spécialisation locale) ; T02 conjonctif (lâche/dense, adipeux, cartilage, os, sang, matrice) ; T03 musculaire (squelettique, cardiaque, lisse) ; T04 nerveux (neurones, glies et organisation locale). Les barrières, vaisseaux et interfaces composites croisent ces familles. Le niveau cellulaire, les microbiotes en interface et les variations anatomiques sont inventoriés à part, avec leur niveau de détail et leurs limites.
+
+## 3. Groupements fonctionnels à développer
+
+| ID | Couplage (IDs d’anatomie) | Variables échangées et première preuve attendue |
+|---|---|---|
+| G01 | Cœur + poumons + sang (A04–A06) | Débit, pressions, échanges gazeux ; comparer la réponse à une perturbation d’entrée à une référence indépendante, sans imposer la sortie |
+| G02 | Commande ventilatoire + muscles + G01 (A03, A06, A10) | Signal respiratoire, mécanique ventilatoire et gaz ; vérifier la réponse et la récupération après perturbation, avec contrôle sans boucle |
+| G03 | Rein + circulation + hormones (A04, A08, A09, A16) | Débits, eau, sels et signaux ; vérifier bilans, temps de réponse et compensation après variation d’apport |
+| G04 | Poumon + rein + sang (G01, G03, A05) | CO₂, acidité, tampon et compensation ; vérifier les contributions distinctes et l’absence de double comptage |
+| G05 | Intestin + foie + pancréas + tissus de stockage (A07, A09, A03, T02) | Absorption, flux de substrats, stocks et signaux ; vérifier le passage entre deux états d’apport physiologiques |
+| G06 | Muscles + squelette + nerfs + G01 (A01–A03, A10–A11) | Charge, commande, retour sensoriel et demande métabolique ; vérifier effort puis récupération sans trajectoire prescrite |
+| G07 | Peau + circulation + muscles + commande centrale (A13, A04, A03, A10) | Chaleur, pertes hydriques et commande ; vérifier le bilan thermique et la réponse à une variation ambiante bornée |
+| G08 | Capillaires + interstitium + lymphatiques + rein (A04, A12, A16, A08) | Pressions, flux et volumes ; confronter la redistribution et le retour à l’équilibre |
+| G09 | Barrières épithéliales + interstitium + réparation tissulaire (A07, A12–A13, A16) | Échanges locaux, intégrité et renouvellement ; vérifier une réparation ou un renouvellement non infectieux borné sans uniformiser les tissus |
+| G10 | Moelle + sang + paroi vasculaire (A01, A04–A05) | Production, transport et renouvellement ; séparer les stocks et vérifier le bilan de renouvellement |
+| G11 | Os + rein + intestin + endocrinien (A01, A07–A09) | Flux minéraux, stocks et signaux ; vérifier bilan et régulation lors d’une variation d’apport bornée |
+| G12 | Cerveau + autonome + endocrinien + organes cibles (A10, A09, A04, A06–A08) | Signaux, délais et rétroactions ; vérifier une modulation mesurable en maintenant les stocks cohérents |
+| G13 | Sens + cerveau + appareil moteur (A11, A10, A01–A03) | Information sensorielle, commande et retour ; vérifier une boucle motrice avec retour absent puis présent |
+| G14 | Reproduction + endocrinien + appareil vasculaire (A14, A09, A04) | États et transitions, flux et signaux ; confronter un protocole physiologique défini à une référence indépendante |
+| G15 | Mère + placenta + fœtus + transition néonatale (A15, G01, G03, G14) | Transferts entre compartiments distincts et changement de topologie ; séparer les modèles et vérifier les transitions avant toute extrapolation |
+| G16 | Foie + rein + transport sanguin (A07–A08, A04–A05) | Distribution et élimination d’un traceur inerte ; vérifier conservation, bilans et temps caractéristiques |
+
+**Alliances à suivre dans le graphe :** L01 équilibre des gaz et du pH (G01–G04) ; L02 effort, énergie et chaleur (G01–G02, G05–G07) ; L03 volume, circulation et drainage (G01, G03, G08) ; L04 transport et échanges tissus-organes (G01, G08–G11, G16) ; L05 perception et régulation (G02, G07, G12–G13) ; L06 développement et transition à la naissance (G01–G04, G14–G15). Pas d’énumération de toutes les combinaisons mathématiques : accepter une alliance seulement si elle décrit un échange réel vérifiable au niveau retenu.
+
+## 4. Fiches obligatoires et ordre d’exécution
+
+Une fiche de groupe renseigne : participants et propriétaire de chaque état ; entrées, sorties, unités et conventions ; ports, sens, délais, pas et résolution ; conditions initiales et enveloppes d’usage ; invariants, observables et référence indépendante ; profils valides et refusés ; tests isolés, intégrés et tests de sensibilité ; statut et lien vers la preuve exacte. Documentation, implémentation et qualification restent trois états distincts.
+
+1. **J0 : clôturer le registre de référence.** Construire un registre versionné des termes dans le périmètre et une matrice de concordance. Chaque entrée est reliée, représentée à une résolution annoncée, explicitement reportée, hors profil ou non documentée. Vérifier par outil les références pendantes, les alias dupliqués, la couverture par famille, les états propriétaires et les entrées sans décision. Soumettre la liste d’écarts et le graphe à revue. Cette première carte ne clôt pas J0.
+2. **J1 : organisme sain adulte borné.** Démarrer par G01, puis G02. L’API accepte un état d’entrée, calcule contrôle et perturbations sans imposer les courbes et refuse un profil ou mécanisme non couvert. Mesures et tolérances sont fixées avant comparaison ; vérifier la conservation et le retour vers l’équilibre lorsque le modèle le prévoit.
+3. **J2 : variabilité physiologique, groupe par groupe.** Construire des profils distincts et documentés : nouveau-né, nourrisson, enfant, adolescent, adulte, adulte âgé, très âgé ; conserver l’âge numérique et les variables pertinentes pour le groupe, pas un simple multiplicateur. Distinguer différences d’âge entre sujets et évolution d’un sujet au fil du temps. Pas d’interpolation ou d’extrapolation sans preuve. Les branches prénatales et périnatales sont explicites, pas assimilées à un adulte.
+4. **J3 : extension par alliances.** Après G01/G02, G03 puis G04 pour l’équilibre des gaz, du volume et du pH ; puis G08/G10/G16 et les autres groupes selon leurs dépendances vérifiées. Avant d’ajouter une alliance, démontrer qu’elle améliore une preuve intégrée sans casser les invariants des groupes.
+5. **J4 : perturbations pathologiques bornées après la référence saine pertinente.** Une perturbation agit sur un mécanisme identifié et documenté, pas sur une trajectoire préécrite ; paramètres, mécanismes absents et refus explicites. Les travaux de recherche prédictive suivent le jalon de la feuille de route : prédiction consignée avant une observation indépendante, sans recalage a posteriori.
+
+**Pilotage :** à chaque bilan donner les numérateurs et dénominateurs séparés du registre anatomique, des groupes, des alliances et des profils qualifiés, avec la révision exacte. Ne pas additionner ces compteurs entre eux ni les confondre avec les critères de la V1. Pour J0, publier le dénominateur seulement après verrouillage de l’édition et du périmètre des référentiels.
+
+
+## 5. Première tranche du registre : circulation et respiration
+
+[Registre numéroté C0001–C0070](P01_REGISTRE_J0_CARDIORESPIRATOIRE.tsv), version J0.1 : **70 entrées annotées**, dont 25 candidates à une représentation initiale distincte, 26 candidates à une représentation agrégée, 19 reportées pour cette tranche. Les 70 sont **non évaluées** pour leur implémentation et leur fonctionnement : les choix de représentation ne sont pas des preuves, et 70 n’est pas le dénominateur anatomique final.
+
+- `id` est indépendant de la ligne, de la version et du classement. Ne jamais le renuméroter ou le réutiliser ; subdivision, renommage ou retrait documentés avec un renvoi.
+- `repere_dans` donne un repère de lecture local et ne prétend pas formaliser une inclusion anatomique stricte. Un tiret signifie « pas de parent représenté dans cette tranche », pas « aucun parent dans l’organisme ».
+- `grain` et les libellés français sont des annotations originales du projet. `TA06` et `TA12` renvoient à [TA2, chapitres 6 et 12](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Front-Matter.pdf#page=4), identifiés au niveau chapitre ; les numéros FIPAT terme à terme ne sont pas encore associés. `OS18`, `OS20` et `OS22.x` renvoient aux chapitres 18, 20 et sections du [chapitre respiratoire d’Anatomy and Physiology 2e](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-introduction). Ni la nomenclature ni ses tableaux ne sont redistribués.
+- `initial` = candidat à un état ou une interface distincte ; `aggregate` = candidat à un état partagé ou simplifié ; `deferred` = présent sur la carte mais hors première représentation. L’état logiciel est indépendant du choix. Plus tard, une preuve pourra pointer vers une révision, un test, un scénario et un résultat : aucun mécanisme de consultation n’est implémenté ici.
+
+### Liens fonctionnels de la tranche
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0001 | Retour systémique C0027/C0028 → C0002 → C0006 → C0003 | G01 | Flux net dans le sens des valves ; définir les limites du volume agrégé, sans deux propriétaires |
+| K0002 | C0003 → C0007 → C0020 → C0021/C0022 → C0023 | G01 | Le flux sanguin pulmonaire est distinct du débit d’air |
+| K0003 | C0033/C0034/C0035 → voies distales C0042–C0044 → C0045 | G01 | Séparer air alvéolaire et espace mort C0065 ; sens alternatif du débit ventilatoire |
+| K0004 | O₂ C0045 → C0049 → C0023 ; CO₂ en sens inverse selon gradients | G01 | Consigner unités et signe ; comparer à un bilan de référence, sans imposer l’issue |
+| K0005 | Transport d’O₂ dans C0054 et C0055/C0056 | G01 | Ne pas confondre quantité dissoute, quantité liée et saturation |
+| K0006 | C0023 → C0024/C0025 → C0004 → C0008 → C0005 | G01 | Conserver le débit sur un cycle en régime stationnaire et comptabiliser le stockage transitoire |
+| K0007 | C0005 → C0009 → C0026 → C0029 ; échange C0029 ↔ C0066 | G01 | Séparer les apports circulants et l’utilisation tissulaire, comptabiliser le retour |
+| K0008 | Signaux C0067/C0068/C0069 → commande C0062/C0063 | G02 | Définir modalités et délais distincts ; comparer à une commande non ajustée |
+| K0009 | C0062/C0063 → C0064 → C0059 ; actuation mécanique vers C0046–C0048 et volume C0045 | G02 | Contrôler signe, unité et continuité de la pression et du volume ; le bras intercostal C0060 n’emprunte pas C0064 |
+| K0010 | Fermeture de boucle : ventilation C0045 et perfusion C0023 → gaz sanguins → signal K0008 | G01/G02 | Deux contrôles : sans perturbation et sans rétroaction ; relever réponse et retour sans imposer la trajectoire |
+
+**Revue J0.1 :** les 70 identifiants sont uniques et consécutifs ; toutes les références métier du tableau ci-dessus sont internes à la tranche. Cela ne constitue pas une revue physiologique indépendante ni une qualification. Prochain ajout du registre : identifiants externes un à un, distinction anatomie/état/compartiment et effets de granularité ; élargir ensuite aux regroupements rein–circulation et poumon–rein–sang. Pour J0, aucun nouveau code, même pour la validation ou la consultation ; les contrôles présentés ici portent sur des documents.
+
+
+## 6. Deuxième tranche : rein, eau, sels et pH
+
+[Registre numéroté C0071–C0123](P01_REGISTRE_J0_REIN_VOLUME_PH.tsv) : **53 entrées supplémentaires**, dont 23 candidates à une représentation distincte, 19 à un regroupement, 11 reportées. Avec la première tranche : **123 entrées inventoriées** (48 distinctes, 45 agrégées, 30 reportées). Les 123 restent **non évaluées dans le logiciel**. Le dénominateur anatomique final reste indéterminé.
+
+`TA08:n` renvoie à un identifiant ponctuel de [TA2 2.07, partie III, chapitre 8](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=22). Les 16 lignes portant cette annotation pointent vers 14 identifiants externes : l’identifiant générique du rein est partagé par deux fiches latéralisées propres à SimuMonde. La fiche générique n’ajoute pas un troisième rein ni un stock. Ce sont des renvois, pas une reproduction d’une nomenclature. Les autres entrées se réfèrent à l’[anatomie microscopique rénale (25.4)](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-4-microscopic-anatomy-of-the-kidney), à la [régulation rénale (25.8)](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function) et à l’[équilibre acido-basique (26.4)](https://openstax.org/books/anatomy-and-physiology-2e/pages/26-4-acid-base-balance), ou aux sections correspondantes du même ouvrage. Le groupe G03 renvoie également aux frontières d’apport et de pertes extrarénales qu’il reste à détailler.
+
+### Liens fonctionnels supplémentaires
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0011 | C0026 → C0104 → C0105 → C0089 → C0106 → C0107/C0108 → C0109 → C0028 | G03 / L03 | Définir les bifurcations ; ne pas assimiler débit de perfusion et débit de filtration |
+| K0012 | Filtration de C0089 vers C0090 via C0092 | G03 | Tenir le bilan eau et solutés filtrés ; vérifier séparément que la cellule sanguine C0055 ne suit pas le filtrat dans le scénario de référence |
+| K0013 | Filtrat de C0090 → C0093 → C0094 → C0097 → C0098 → C0120 | G03 / G04 | Séparer flux tubulaire interne et sortie ; pas de double débit en comptant l’anse et ses branches |
+| K0014 | Eau et solutés : échanges entre C0093/C0094/C0097/C0098 et voisinage C0107/C0108 | G03 | Donner un signe par soluté et un bilan segmentaire ; distinguer réabsorption et sécrétion |
+| K0015 | Information tubulaire C0102 → C0101 → modulation locale de C0105 | G03 | Distinguer détection de charge tubulaire, retour vasculaire local et signal hormonal systémique ; comparer avec retour désactivé |
+| K0016 | C0113 → chaîne intermédiaire à détailler → C0114 → C0110 → C0111 → transport distal C0097/C0098 | G03 | Séparer signal hormonal et flux de sodium ; activation intermédiaire non traitée comme conversion directe de la rénine en angiotensine |
+| K0017 | C0112 → perméabilité à l’eau de C0098 → bilan C0120 et C0116 | G03 | Vérifier le sens sur une variation physiologique bornée ; ne pas attribuer automatiquement le même effet à la sortie de sel |
+| K0018 | C0054 ↔ C0116 ↔ C0117 via interfaces de compartiments | G03 / L03 | Déduire les concentrations des quantités et volumes au même instant ; pas d’addition du plasma à un total extracellulaire qui le contient déjà |
+| K0019 | C0119 ↔ système tampon de C0054/C0118 ; rejet ventilatoire via C0049 et C0045 | G04 / L01 | Séparer pression partielle, quantité dissoute et bicarbonate ; traiter le pH comme observable, pas comme stock |
+| K0020 | Conservation du bicarbonate filtré et bilan rénal C0121 + C0122 − C0123 | G04 / L01 | Distinguer conservation et production nette de base ; convention d’unités commune ; ne pas confondre pH urinaire et quantité totale d’acide excrétée |
+| K0021 | Couplage C0067–C0069, C0049, C0118 et C0120 | G02/G04 / L01 | Comparer référence, branche respiratoire seule, rénale seule et assemblée ; ne pas figer la durée relative des réponses à toutes les conditions ni compter deux fois une correction |
+
+**Frontières de représentation :** C0120 est un flux à la frontière rénale, pas le stock vésical C0085. Le transport des calices à l’urètre est cartographié, mais le mécanisme de miction et la segmentation anatomique complète restent ouverts. La signification fonctionnelle des horaires selon le profil d’âge et l’attribution des références terme à terme hors sous-ensemble TA08 restent à démontrer. Pas d’interprétation clinique ni de valeurs de réglage.
+
+**Revue textuelle J0.2 :** 123 identifiants C uniques sur les deux registres et 21 identifiants K uniques ; tous les renvois C des deux tables de liens existent. Ces contrôles suivent les documents ; aucun validateur ni code P01 ajouté.
+
+## 7. Troisième tranche : digestion, voies de distribution et réserves
+
+[Registre numéroté C0124–C0157](P01_REGISTRE_J0_DIGESTION_ENERGIE.tsv) : **34 nouvelles fiches** (16 candidates distinctes, 17 agrégées, 1 reportée). Total des trois tranches : **157 fiches** (64 distinctes, 62 agrégées, 31 reportées), toutes non évaluées dans le logiciel. Il ne s’agit pas d’un dénominateur anatomique ni d’un nouveau lot fonctionnel.
+
+TA05:n désigne un identifiant ponctuel de [TA2 2.07, chapitre 5](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf). Les repères OS20.5, OS23.6, OS23.7 et OS24.5 renvoient à [la circulation](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways), [aux organes annexes](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder), [à l’absorption](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look) et [aux états métaboliques](https://openstax.org/books/anatomy-and-physiology-2e/pages/24-5-metabolic-states-of-the-body). Les repères C0153–C0155 sont des stocks, pas des organes ni des nœuds de transport.
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0022 | Apport gastrique C0124 → lumière C0130, segments C0126–C0128 → résidu vers C0129 | G05 | Dissocier contenu et paroi ; ne pas compter C0125 en plus de ses segments. |
+| K0023 | C0130 → interface C0134 et entérocytes C0133 → C0135 → C0138 → C0141 | G05 | Contrôler le transfert des substrats hydrosolubles par le circuit porte, avant le retour systémique. |
+| K0024 | C0130 → C0133 → C0136 → C0137 → C0157 | G05 / G08 | Suivre le flux des lipides exportés en chylomicrons parallèlement à K0023 ; ne pas imposer cette route à tous les produits lipidiques. |
+| K0025 | C0026 → C0140 et C0138 → C0141 ; C0141 → C0142 → C0028 | G05 / G16 | Comptabiliser séparément les deux apports sanguins et l’unique retour hépatique agrégé. |
+| K0026 | C0143 → C0144 → C0145 puis C0145 → C0146 → C0130 au duodénum ; branche directe possible C0144 → C0146 | G05 | Distinguer production, stockage et émission ; ne pas rendre le passage vésiculaire obligatoire. |
+| K0027 | C0148 → C0149 → C0130 au duodénum | G05 | Séparer flux exocrine dans la lumière et sécrétion endocrine vers le sang. La contribution des cellules canalaires reste à détailler. |
+| K0028 | C0150 → C0151/C0152 via sang C0054 ; modulation des flux tissulaires et hépatiques liés à C0153–C0155 | G05 | Distinguer signaux et stocks ; ne pas imposer un effet identique sur chaque tissu. Comparer les tendances physiologiques après et entre apports. |
+| K0029 | Stock hépatique C0153 et retour C0142 vers la circulation ; stock musculaire C0154 vers l’usage local | G05 / G06 / L02 | Ne pas assimiler le glycogène musculaire à un stock libérant directement du glucose systémique. |
+| K0030 | Eau du contenu colique C0129 → frontière C0156 → compartiment extracellulaire C0116 | G05 / G03 / L03 | Créditer un unique flux au bilan d’eau ; distinguer transit digestif, absorption et sortie. |
+
+**Frontières :** cette tranche est adulte et saine, sans paramètres ni trajectoires fixées. Cavité orale, œsophage, sous-régions coliques, vascularisation détaillée, neurocontrôle entérique, types cellulaires, cycle des sels biliaires, transit plein et références par âge restent ouverts. Le rattachement L02 décrit une dépendance, pas une preuve du couplage exercice–énergie.
+
+## 8. Quatrième tranche : capillaires, interstitium et drainage lymphatique
+
+[Registre numéroté C0158–C0181](P01_REGISTRE_J0_DRAINAGE_LYMPHATIQUE.tsv) : **24 nouvelles fiches** (5 candidates distinctes, 12 agrégées, 7 reportées). Sur quatre tranches : **181 fiches** (69 distinctes, 74 agrégées, 38 reportées). Aucun statut logiciel n’a changé.
+
+Références : [TA2 partie IV, chap. 12–13 et notes 746–747](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=47), [OpenStax 21.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems) et [20.3](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-3-capillary-exchange). REF_MICRO est l’[expérience d’Adamson et coll. sur des microvaisseaux non fenestrés de rat](https://pubmed.ncbi.nlm.nih.gov/15073281/), utilisée comme garde-fou conceptuel uniquement, non comme source de paramètres humains. C0137 et C0157 désignent déjà le canal thoracique et sa jonction de retour gauche ; réutiliser ces fiches, plutôt que leur donner de nouveaux IDs.
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0031 | Plasma C0054 ↔ C0158 par l’interface C0159, détail différé C0160 | G08 / L03 | Séparer flux net de liquide et solutés ; ne pas postuler de réabsorption veineuse permanente et universelle. |
+| K0032 | C0158 → C0162 → C0161 → C0163/C0164 | G08 | Suivre variation de stock et transfert ; compter une seule fois la capture par le lymphatique. |
+| K0033 | Collecteurs C0163/C0164 → C0171 → C0166 → C0172 | G08 / G09 | Identifier afférence et efférence ; pas d’activation immunitaire ni de pertes implicites dans un nœud agrégé. |
+| K0034 | C0181 et C0165 modulent l’acheminement du contenu C0180 | G08 | Distinguer propulsion de la paroi et compression extérieure ; les conditions de comparaison devront être spécifiées par territoire. |
+| K0035 | C0136 → C0173 → C0137 ; C0174/C0175 → C0137 ; C0176 si présente ; sortie C0157 | G05 / G08 | Raccord détaillé de K0024, pas un second flux digestif. Comparer graphe avec et sans citerne sans changer le bilan total par convention. |
+| K0036 | C0178 → C0177 → C0179, ou débouchés directs depuis C0178 selon la configuration | G08 | Ne pas forcer un conduit droit unique ; vérifier l’asymétrie droite/gauche et conserver des frontières de sortie distinctes. |
+| K0037 | Retours C0157/C0179 → volume circulant ; C0120 est une sortie indépendante | G03 / G08 / L03 | Les transferts plasma–interstitium–lymphe s’annulent dans leur bilan commun ; ne pas confondre redistribution et perte externe rénale. |
+
+**Frontières :** C0158 est une partie du compartiment extracellulaire C0116, pas un ajout au même total. Aucun répertoire ganglionnaire territorial complet, atlas des microvaisseaux, règle de perméabilité commune aux organes ou paramètre par âge n’est validé ici. Les mécanismes des organes lymphoïdes, la circulation cellulaire et la réparation non infectieuse restent distincts du transport de liquide.
+
+## 9. Cinquième tranche : renouvellement des globules rouges et recyclage du fer
+
+[Registre numéroté C0182–C0204](P01_REGISTRE_J0_RENOUVELLEMENT_SANGUIN.tsv) : **23 nouvelles fiches** (9 candidates distinctes, 8 agrégées, 6 reportées), soit **204 fiches** sur cinq tranches (78 distinctes, 82 agrégées, 44 reportées). Les repères préexistants C0054–C0058 ne sont pas redéfinis.
+
+Sources : [TA2 partie IV, chapitre 13](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=48) et OpenStax 2e, [composition du sang (18.1)](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-1-an-overview-of-blood), [production (18.2)](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-2-production-of-the-formed-elements), [érythrocytes (18.3)](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-3-erythrocytes), [leucocytes et plaquettes (18.4)](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-4-leukocytes-and-platelets) et [absorption (23.7)](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look).
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0038 | C0183 → C0184/C0185 → sortie C0187 → C0186 → C0055 | G10 | Tenir le bilan de production et le délai de maturation ; rapporter clairement ce qui est compté comme réticulocyte, sans addition au total si celui-ci l’inclut. |
+| K0039 | Oxygénation rénale, apportée notamment par G01 → C0188 → C0189 → modulation de C0184 | G01 / G10 / L04 | Distinguer détection tissulaire, signal circulant et effet différé ; ne pas substituer une mesure périphérique unique à l’état local. |
+| K0040 | Sortie de globules rouges C0055 par retrait physiologique → filière C0191/C0194 et C0195 | G10 | Séparer retrait des cellules et devenir de leurs composants ; ne pas dupliquer une cellule retirée dans deux organes. |
+| K0041 | C0198 → fer recyclé vers C0196 ou C0197 → C0184 → C0198 | G10 | Garder masse de fer transportée et stockée ; ne pas traiter la transferrine comme un flux de fer à elle seule. |
+| K0042 | Apport intestinal C0199 → C0196 ; produits non ferreux de l’hème vers C0200 | G05 / G10 / G16 | Distinguer apport externe et recyclage interne ; ne pas assimiler les bilans du fer et des pigments biliaires. |
+| K0043 | C0055/C0056 et volume sanguin → C0201/C0202 et capacité de transport G01 | G01 / G03 / G10 / L04 | Un changement de volume peut modifier une concentration sans changer le nombre de cellules ; distinguer quantité d’hémoglobine et saturation. |
+| K0044 | C0182 → C0203 → C0058 ; C0204 indique une autre branche | G10 | Repères seulement : ne pas inclure plaquettes ou leucocytes dans la production érythrocytaire, ni annoncer une simulation de l’hémostase. |
+
+**Frontières :** modèle adulte sain seulement comme cible. Les sites de production prénataux et postnataux, l’évolution des proportions de moelle active avec l’âge, les stades cellulaires et les références quantitatives pour la maturation restent à inventorier. La boucle relie des échelles de temps différentes ; aucun coefficient ni délai universel n’est fixé à ce stade. Le registre ne représente encore ni les lignées complètes ni les maladies du sang.
+
+## 10. Sixième tranche : barrières épithéliales, spécialisations locales
+
+[Registre numéroté C0205–C0229](P01_REGISTRE_J0_BARRIERES_EPITHELIALES.tsv) : **25 nouvelles fiches** (6 candidates distinctes, 13 agrégées, 6 reportées), soit **229 fiches** sur six tranches (84 distinctes, 95 agrégées, 50 reportées), toutes non évaluées dans le logiciel.
+
+Sources : [TA2 partie V, chapitre 16](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=58) pour l’inventaire tégumentaire. OpenStax 2e, [épithéliums (4.2)](https://openstax.org/books/anatomy-and-physiology-2e/pages/4-2-epithelial-tissue), [couches de la peau (5.1)](https://openstax.org/books/anatomy-and-physiology-2e/pages/5-1-layers-of-the-skin), [voies aériennes (22.1)](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system) et [absorption (23.7)](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look). Ces renvois pédagogiques ne remplacent pas le dépouillement de la Terminologia Histologica.
+
+| ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0045 | C0211 → C0212 → C0214 → desquamation à C0222 | G09 | Séparer renouvellement, différenciation et sortie ; C0213 n’est pas obligatoire hors des régions de peau épaisse. |
+| K0046 | C0218 → interstitium local C0158 → échanges à C0217 vers C0206 | G08 / G09 | Le compartiment de perfusion reste dermique ; ne pas créer un lit capillaire épidermique. |
+| K0047 | Passage passif d’eau vers C0222, limité par C0214 | G03 / G09 | Tenir ce flux distinct de la sécrétion sudorale C0220 et du retrait de matière par desquamation. |
+| K0048 | C0130 → C0134/C0133 → C0224 vers compartiments sanguin ou lymphatique selon la matière | G05 / G09 | Raccord de K0023/K0024, pas un deuxième transport ; la polarité C0223 est commune, pas la perméabilité. |
+| K0049 | Sécrétion locale C0225 vers la lumière digestive, distincte de l’absorption par C0133 | G05 / G09 | Distinguer transits luminal et transépithélial ; pas de bilan supplémentaire sans stock ni source définie. |
+| K0050 | C0228 contribue au film C0229 ; déplacement luminal par C0227 | G02 / G09 | Distinguer production et transport mucociliaire ; C0050, l’épithélium alvéolaire, n’emploie pas ce même mécanisme. |
+| K0051 | Contrat d’interface C0223 appliqué séparément à C0206, C0133 et C0226 | G09 / L04 | Comparer les signatures fonctionnelles attendues sans transférer des paramètres d’un tissu à l’autre ni créer un stock commun. |
+
+**Frontières :** aucune hypothèse de perméabilité ou renouvellement identique entre peau, voies aériennes et intestin. Les subdivisions régionales, annexes tégumentaires, tissus mammaires, transitions néonatales, vieillissement sain et réparation non infectieuse restent ouverts. La prochaine revue doit contrôler les référentiels histologiques et la couverture par âge avant de proposer un pourcentage.
+
+## 11. Variations saines d’âge : premières références
+
+La [matrice de preuves par âge](P01_VARIATIONS_SAINES_AGE_J0.md) distingue neuf profils, dont la période prénatale et la transition à la naissance. Sept fiches V décrivent les observables à contrôler sur G01–G05, avec quatre références repérées et trois fiches à sourcer. Rien n’est validé comme profil complet. Ces fiches ne s’ajoutent ni au compteur anatomique C ni à celui des liens K.
+
+## 12. Frontières abdomino-pelviennes
+
+Le [registre C0230–C0237](P01_REGISTRE_J0_COMPARTIMENTS_ABDOMINOPELVIENS.tsv) ajoute huit fiches, dont sept agrégées et une candidate distincte. Total : **237 fiches** (85 distinctes, 102 agrégées, 50 reportées), toutes non évaluées dans le logiciel. Voir l’[audit TA2 du chapitre 10](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv) pour les 152 entrées externes et la différence entre une décision et une fiche de développement.
+
+| ID | Relation orientée et grain | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0052 | C0230 → C0231/C0232 : subdivisions de repérage | G03 / G05 / G14 | Relation de contenance, pas transfert de matière ; les cadres ne deviennent pas des réservoirs superposés. |
+| K0053 | C0234 borde C0233 ; C0130 conserve une lumière propre | G05 | Distinguer enveloppe, cavité et lumière digestive ; pas de mélange par voisinage. |
+| K0054 | C0235 → C0236/C0237 ; C0072/C0073 se rattachent à C0236 | G03 / G16 | Les repères rétropéritonéaux ne rajoutent pas de reins ni de débit au trajet de filtration. |
+| K0055 | C0085 se rattache à la frontière pelvienne C0232/C0237 ; C0120 reste le flux rénal | G03 / G14 | Ne pas assimiler contenu vésical, espace périvésical et effluent à des stocks identiques. |
+
+Ces quatre liens sont topologiques et non des preuves d’échange. Les sous-espaces locaux, attaches et profils pelviens restent à revoir ; aucun flux n’est déduit de leur seule proximité. Le compteur K atteint **55 liens documentés**.
+
+## 13. Repères endocriniens : organes, tissus et signaux
+
+[Registre C0238–C0249](P01_REGISTRE_J0_REPERES_ENDOCRINIENS.tsv) : **12 fiches** (1 distincte, 7 agrégées, 4 reportées). Total : **249 fiches** (86 distinctes, 109 agrégées, 54 reportées), toutes non évaluées dans le logiciel. Voir l’[audit TA2 endocrinien](P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv) pour les entrées externes. Le [chapitre OpenStax 17](https://openstax.org/books/anatomy-and-physiology-2e/pages/17-chapter-review) et [sa section hypothalamo-hypophysaire](https://openstax.org/books/anatomy-and-physiology-2e/pages/17-3-the-pituitary-gland-and-hypothalamus) motivent les distinctions fonctionnelles. Les signaux existants C0111–C0115, C0151–C0152 et C0189 ne sont pas redéfinis.
+
+| ID | Flux, signal ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0056 | C0242 → C0241 dans C0240 → libération circulante C0112 → C0098 | G03 / L03 | Distinguer synthèse hypothalamique et libération postérieure ; raccorder K0017 une seule fois au bilan d’eau. |
+| K0057 | C0246 → cortex C0110 et médullosurrénale C0247, deux régions | G03 / G07 | C0111 rejoint le bras cortical existant K0016 ; pas d’aldostérone attribuée à la médullosurrénale. |
+| K0058 | C0245 → signal C0248 → cible rénale C0071 et cibles osseuses à détailler | G03 / G11 | Relation fonctionnelle proposée : distinguer variation du signal et bilan du calcium ; pas une preuve de l’axe minéral. |
+| K0059 | Axe hypothalamus C0242 → adénohypophyse C0239 → thyroïde C0244 → signal C0249 ; retours à détailler | G07 | Répertorier les relais manquants avant tout essai ; ne pas assimiler concentration hormonale et dépense énergétique. |
+
+Les organes pouvant sécréter sans appartenir au chapitre TA2 des glandes endocrines gardent leurs propres fiches : îlots C0150 au chapitre digestif, rein C0071/EPO C0189 et cœur C0001/peptide C0115. Un paraganglion situé dans ce chapitre n’est pas assimilé à une nouvelle boucle endocrine ; voir les liens respiratoires existants pour C0068/C0069. Les localisations fines, les trajectoires saines d’âge et les valeurs quantitatives restent ouvertes. Total : **59 liens documentés**.
+
+## 14. Vaisseaux génériques et fluides
+
+[Registre C0250–C0259](P01_REGISTRE_J0_VAISSEAUX_GENERIQUES.tsv) : **10 nouvelles fiches** (2 distinctes, 3 agrégées, 5 reportées), soit **259 fiches** (88 distinctes, 112 agrégées, 59 reportées). [TA2 partie IV](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=4) fournit les renvois et [OpenStax 20.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels) situe structure et fonction. Aucun statut logiciel n’a changé.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0060 | C0252 → réseau du type C0253 → C0254 ; C0259 est une connexion alternative | G01 / G08 | Comparer le débit total aux débits de branches ; un pont ne crée pas de deuxième volume de perfusion. |
+| K0061 | C0250 représente le mélange de C0054, C0055, C0057 et C0058 | G01 / G10 | Ne pas sommer des concentrations avec des volumes ; ne pas ajouter le repère du sang total à ses composants comme stock séparé. |
+| K0062 | C0251 est le fluide de la famille de compartiments C0180, rejoint le sang aux sorties déjà cartographiées | G05 / G08 | Vérifier le transfert à une frontière unique par sortie et éviter le double comptage avec K0035–K0037. |
+| K0063 | C0255–C0257 décrivent des couches possibles ; C0258 et C0165 modulent des trajets distincts | G08 | Ne pas imposer trois tuniques au capillaire, ni la même valvule au vaisseau sanguin et au collecteur lymphatique. |
+
+Total : **63 liens**. Cette tranche est générique : les branches par territoire et la géométrie des connexions restent à recenser, et ne sont pas déduites des classes. Voir [audit du début du chapitre 12](P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv).
+
+## 15. Vaisseaux pulmonaires et transition à la naissance
+
+[Registre C0260–C0261](P01_REGISTRE_J0_TRANSITION_ARTERIELLE.tsv) : deux fiches reportées, une pour le canal artériel et l’autre pour son repère ligamentaire. Total interne : **261 fiches** (88 distinctes, 112 agrégées, 61 reportées). Les vaisseaux principaux sont raccordés aux fiches C0020–C0025 existantes, sans créer de double entrée. Voir l’[audit des vaisseaux pulmonaires](P01_AUDIT_TA2_CH12_VAISSEAUX_PULMONAIRES.tsv) et la [preuve documentaire V0001](P01_VARIATIONS_SAINES_AGE_J0.md), limitée aux nouveau-nés à terme et à l’observable étudiée.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0064 | C0020 → C0021/C0022 → C0023 → C0024/C0025 → C0004 | G01 | Raffinement de K0006, pas un deuxième débit. Séparer divisions artérielles, échange capillaire et veines de retour ; ne pas imposer une topologie de branche universelle. |
+| K0065 | C0260 relie les territoires artériel pulmonaire et aortique dans les états prénatal et de transition ; C0261 est un repère postnatal distinct | G01 / G15 / L06 | Définir les frontières selon AGE-00/AGE-01, sans fixer par défaut un sens ou un débit constant. Le ligament ne devient jamais une voie de flux dans le modèle de référence. |
+
+Total : **65 liens documentés**. Ni la transition complète ni son calendrier par profil ne sont validés ; cette tranche n’ajoute pas de simulation.
+
+## 16. Circulation coronaire et retour veineux cardiaque
+
+[Registre C0262–C0264](P01_REGISTRE_J0_DRAINAGE_CORONAIRE.tsv), trois fiches (une candidate distincte et deux reportées). Total : **264 fiches** (89 distinctes, 112 agrégées, 63 reportées). [TA2 partie IV](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=12) nomme les vaisseaux ; [OpenStax 19.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy#) distingue le drainage par le sinus et le retour direct dans l’oreillette droite.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0066 | Racine aortique, frontière de C0026 → C0030/C0031 → C0262 | G01 / G08 | Séparer apport du myocarde et flux systémique déjà inclus ; territoires de branche et variations anatomiques encore ouverts. |
+| K0067 | C0262 → réseau veineux du sinus C0032 → C0002 ; voie C0263 → C0002 sans passer par C0032 | G01 | Ne pas forcer tout le retour dans le sinus ; C0264 reste une voie intramurale à détailler. Conserver un seul bilan du débit de perfusion et de ses retours. |
+
+**67 liens documentés**. Les sinus de la racine aortique appartiennent aux structures de distribution, tandis que le sinus coronaire est un collecteur veineux de retour. L’[audit des vaisseaux cardiaques](P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv) ne valide ni une mesure de perfusion ni un modèle local de la paroi.
+
+## 17. Segments de l’aorte et départs viscéraux
+
+[Registre C0265–C0273](P01_REGISTRE_J0_SEGMENTS_AORTIQUES.tsv) : **9 fiches** (8 agrégées, 1 reportée), soit **273 fiches** (89 distinctes, 120 agrégées, 64 reportées). Source : [TA2 partie IV](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=14). Le registre digestif rattache désormais l’apport artériel C0140 au foie C0139, et non à la veine porte C0138 : ces deux apports ne sont ni sur le même trajet ni la même quantité. Aucun changement de code ou de qualification.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0068 | C0026 est le cadre de C0265 → C0266 → C0267 ; C0268 puis C0269 sont des portions descendantes | G01 | Ne comptabiliser les stocks qu’au grain choisi ; l’aorte entière n’est pas un segment supplémentaire en série. |
+| K0069 | C0269 → C0270/C0271/C0272 → territoires digestifs ; vers C0140 par le bras hépatique documenté | G05 / G16 | Ne pas joindre tous ces départs à un seul organe ; distinguer branche artérielle hépatique, retour porte C0138 et bifurcations locales. |
+| K0070 | C0269 → C0104 vers K0011 ; C0273 clôt la tranche anatomique, sans créer de flux rénal terminal | G01 / G03 | Un départ rénal est en amont de la microcirculation rénale ; ne pas assimiler branche accessoire et simple augmentation du débit nominal. |
+
+Total **70 liens documentés**. Les subdivisions distales, variantes et territoires ne sont pas validés ; l’[audit de la tranche aortique](P01_AUDIT_TA2_CH12_AORTE.tsv) s’arrête à la bifurcation.
+
+## 18. Organes lymphoïdes : distinguer structure, transit et maturation
+
+Le [registre C0274–C0278](P01_REGISTRE_J0_ORGANES_LYMPHOIDES.tsv) ajoute cinq fiches : deux agrégées et trois reportées. Total : **278 fiches** (89 distinctes, 122 agrégées, 67 reportées), toutes non évaluées dans le logiciel. L’[audit anatomique TA2](P01_AUDIT_TA2_CH13_LYMPHOIDE.tsv) rapproche aussi les fiches existantes de la moelle, de la rate et des ganglions sans les dupliquer.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0071 | Précurseurs issus de la moelle C0182 → thymus C0274 → apport de cellules T au compartiment circulant | G10 / G09 | Séparer apport de précurseurs, maturation et sortie. Pas de nouvelle série de débit ni de raccourci à partir du drainage K0033. Cortex C0275 et médulla C0276 sont des repères anatomiques, pas des cinétiques validées. |
+
+**71 liens documentés.** L’[étude histologique de Bertho et al.](https://pubmed.ncbi.nlm.nih.gov/9259769/) couvre des prélèvements de 26 donneurs sains, d’environ une semaine à 49 ans ; elle ne permet pas de renseigner la trajectoire après 49 ans. L’[analyse de Ye et Kirschner](https://pubmed.ncbi.nlm.nih.gov/11994448/) montre pourquoi la concentration de TREC n’est pas assimilable à un débit thymique : la division périphérique influe elle aussi sur cet indicateur. Ne pas renseigner les profils prénatal et âgé à partir de ces seules données.
+
+## 19. Distribution iliaque et repères ombilicaux
+
+[Registre C0279–C0286](P01_REGISTRE_J0_AXES_ILIAQUES.tsv) : **8 nouvelles fiches** (4 agrégées et 4 reportées), soit **286 fiches** (89 distinctes, 126 agrégées, 71 reportées). [Audit des axes iliaques](P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv). Aucun état logiciel n’est qualifié.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0072 | C0269 → sortie de bifurcation C0273 → C0280 → C0281 ou C0282, par côté | G01 | C0273 est un repère, pas un volume supplémentaire ; ne pas forcer la branche médiane C0279 à passer par un axe iliaque. Les branches distales et variantes restent à établir. |
+| K0073 | C0281 → C0283 ; distinguer les repères C0284, C0285 et C0286 dans le modèle de transition | G15 | Ce lien n’autorise ni un flux placentaire postnatal ni l’oblitération de toute l’artère : vérifier les chemins perméables par profil avant toute paramétrisation. |
+
+**73 liens documentés.** L’artère ombilicale, ses portions et le reliquat ligamentaire ne sont pas quatre vaisseaux en série.
+
+## 20. Axes carotidiens : distribution, signaux et connexions
+
+[Registre C0287–C0295](P01_REGISTRE_J0_AXES_CAROTIDIENS.tsv) : **9 fiches**, quatre agrégées et cinq reportées. Total : **295 fiches** (89 distinctes, 130 agrégées, 76 reportées). [Audit des carotides](P01_AUDIT_TA2_CH12_CAROTIDES.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0074 | C0287 → repère C0289 → C0290 et C0291, par côté | G01 | Ne pas compter la bifurcation comme un volume ; distinguer départs intracrâniens et extracrâniens sans imposer des fractions fixes. |
+| K0075 | Pression locale dans la paroi au repère C0288 → information baroréceptrice distincte du trajet C0068 → K0008 | G12 / G02 | Deux signaux distincts : l’un lié à la pression de paroi, l’autre aux gaz sanguins. Ne pas remplacer l’un par l’autre ni comptabiliser un débit dans le signal. |
+| K0076 | C0291 → départs C0292/C0293/C0294 ; interfaces de communication C0295 à établir séparément | G01 | Le cercle relie des segments, pas des territoires entiers. Tester la connectivité et les sens de débit selon la configuration avant de supposer une compensation. |
+
+Total **76 liens**. Aucun paramètre de débit, variante anatomique ou effet fonctionnel n’est validé par le seul inventaire.
+
+## 21. Distribution médullaire et vertébrobasilaire
+
+[Registre C0296–C0303](P01_REGISTRE_J0_AXES_MEDULLAIRES_VERTEBROBASILAIRES.tsv) : **8 fiches**, cinq agrégées et trois reportées. Total : **303 fiches** (89 distinctes, 135 agrégées et 79 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_AXES_MEDULLAIRES_VERTEBROBASILAIRES.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0077 | Apports par niveau C0298 → axes longitudinaux C0296/C0297, selon la connexion documentée | G01 | Ne pas relier d’office chaque branche radiculaire aux axes ni attribuer le même apport à chaque niveau. Tenir distinctes la perfusion du tissu médullaire et la distribution radiculaire. |
+| K0078 | Subclavières C0299 → vertébrales C0300 → confluence C0302 → basilaire C0301 → C0303, avec raccord à C0295 selon la configuration | G01 | Ne pas imposer des apports égaux, un seul chemin vers le tissu ou un cercle complet. Les branches locales en amont et le débit terminal doivent rester séparés. |
+
+**78 liens documentés**, pas d’état logiciel vérifié.
+
+## 22. Branches subclavières du thorax et du cou
+
+[Registre C0304–C0309](P01_REGISTRE_J0_BRANCHES_SUBCLAVIERES.tsv) : **6 fiches**, trois agrégées et trois reportées, soit **309 fiches** (89 distinctes, 138 agrégées, 82 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0079 | C0299 → C0304 → C0305 vers C0274 ; C0306 est une branche vers la paroi, pas un trajet vers le thymus | G01 / G09 | L’apport sanguin est distinct de la maturation et de la sortie cellulaire K0071 ; ne pas assimiler un trajet artériel documenté à la totalité de la perfusion. |
+| K0080 | C0299 → C0307/C0309 ; C0307 → C0308 vers C0244 | G01 / G07 | Garder indépendants apport sanguin, production hormonale et transport du signal ; ne pas assimiler un départ cervical local à une afférence médullaire effective de K0077. |
+
+**80 liens documentés** ; aucune variante ni perfusion validée.
+
+## 23. Distribution artérielle du membre supérieur
+
+[Registre C0310–C0316](P01_REGISTRE_J0_ARTERES_MEMBRE_SUPERIEUR.tsv) : **7 fiches**, quatre agrégées et trois reportées, soit **316 fiches** (89 distinctes, 142 agrégées, 85 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_MEMBRE_SUPERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0081 | C0299 → C0310 → C0311 → C0312 ou C0313, par côté | G01 | Garder les branches locales intermédiaires distinctes ; la division distale ne suffit pas à imposer la position de chaque bifurcation ou le partage du débit. |
+| K0082 | C0312/C0313 → connexions avec C0314 et C0315 selon l’anatomie documentée ; C0316 n’est pas implicite | G01 | Décrire séparément les deux arcades et leur continuité avant de permettre un passage entre axes ; ne pas supposer que deux trajets visibles assurent une compensation. |
+
+**82 liens documentés**, aucune continuité distale physiologiquement vérifiée par ce registre.
+
+## 24. Distribution artérielle du membre inférieur
+
+[Registre C0317–C0324](P01_REGISTRE_J0_ARTERES_MEMBRE_INFERIEUR.tsv) : **8 fiches**, cinq agrégées et trois reportées, soit **324 fiches** (89 distinctes, 147 agrégées, 88 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|---|
+| K0083 | C0282 → C0317, puis trajet vers C0319 distinct de la branche C0318 | G01 | Ne pas mettre la branche profonde en série avec l’axe principal ; distinguer les branches locales de cuisse et les connexions périarticulaires. |
+| K0084 | C0319 vers C0320/C0322 ; C0320 → C0321 ; raccords plantaires de C0324 selon l’anatomie documentée | G01 | Représenter la distribution fibulaire C0323 sans en déduire une origine identique dans tous les cas. Garder les voies dorsale et plantaire distinctes avant de tester leurs connexions. |
+
+**84 liens documentés** ; aucune continuité locale ou variante déclarée fonctionnelle.
+
+## 25. Retour cave supérieur : réseau azygos et confluence brachiocéphalique
+
+[Registre C0325–C0333](P01_REGISTRE_J0_RETOUR_CAVE_SUPERIEUR.tsv) : **9 fiches**, quatre agrégées et cinq reportées, soit **333 fiches** (89 distinctes, 151 agrégées, 93 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0085 | C0330/C0331 → C0325 → C0027 → C0002, raccord de K0001 | G01 | C0325 décrit une confluence, pas un volume ajouté. Le sang qui rejoint l’oreillette n’est compté qu’une fois ; les retours lymphatiques K0037 restent des flux distincts à leur frontière d’entrée. |
+| K0086 | C0328/C0329 → réseau de C0326 → repère terminal C0327 → C0027 dans la configuration à vérifier | G01 | Préserver les voies côté et niveau séparées ; ne pas imposer une chaîne unique de communication ni ajouter les affluents au retour total déjà comptabilisé. |
+| K0087 | C0274 → C0332 et C0244 → C0333, vers leurs collecteurs de la tranche selon la configuration | G01 / G09 / G07 | Ne pas confondre drainage veineux avec émission de cellules T ou sécrétion hormonale ; les apports K0079/K0080 ne fixent pas une symétrie du retour. |
+
+**87 liens documentés** ; aucune configuration ou valeur de débit validée.
+
+## 26. Retour cervicocrânien et circuit porte local
+
+[Registre C0334–C0344](P01_REGISTRE_J0_RETOUR_CERVICOCRANIEN.tsv) : **11 fiches**, trois agrégées et huit reportées, soit **344 fiches** (89 distinctes, 154 agrégées, 101 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_CERVICOCRANIEN.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0088 | C0344 → C0340 → réseau C0336, via confluence C0339 et trajets C0338/C0337 selon la configuration, puis C0334 | G01 | Ne pas forcer une répartition égale ni une confluence perméable à toute branche ; séparer drainage profond et autres affluents. |
+| K0089 | C0334 → C0330/C0331 par côté ; C0335 et les voies C0343/C0341 sont des rattachements locaux conditionnels | G01 / G08 | Ne pas assimiler veine et artère ophtalmiques, ni inventer une route orbitofaciale unique. Ne pas dupliquer le retour lymphatique K0037 si sa frontière est détaillée. |
+| K0090 | C0242 → signal transporté dans C0342 → C0239 | G07 | Distinguer transport porte local, signal endocrine produit et drainage général ; ne pas appliquer à la neurohypophyse C0240 la même relation par défaut. |
+
+**90 liens documentés** ; pas de configuration de drainage qualifiée.
+
+## 27. Retour vertébral, cervical superficiel et du membre supérieur
+
+[Registre C0345–C0352](P01_REGISTRE_J0_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv) : **8 fiches**, cinq agrégées et trois reportées, soit **352 fiches** (89 distinctes, 159 agrégées, 104 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0091 | Retours régionaux → réseau C0345/C0346 → connexions segmentaires à établir | G01 | Ne pas construire le drainage en renversant K0077 ; vérifier les niveaux, affluents et communications avant toute attribution de flux. |
+| K0092 | C0352 → C0349 → C0347 → C0330/C0331 par côté ; C0348 et les voies C0350/C0351 sont des arrivées à expliciter | G01 / G08 | Séparer trajets superficiels et profonds et vérifier leurs jonctions. La convergence vers le collecteur cave ne constitue pas un nouveau flux indépendant de K0085. |
+
+**92 liens documentés** ; aucun débit ou variante déclaré fonctionnel.
+
+## 28. Retour cave inférieur : reins, foie et pelvis
+
+[Registre C0353–C0360](P01_REGISTRE_J0_RETOUR_CAVE_INFERIEUR.tsv) : **8 fiches**, quatre agrégées et quatre reportées, soit **360 fiches** (89 distinctes, 163 agrégées, 108 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0093 | C0141 → C0353/C0354/C0355 selon configuration → C0028, détail de C0142 dans K0025 | G05 / G16 | Distinguer sortie veineuse, arrivée porte C0138 et apport artériel ; ne pas additionner le détail à l’agrégat. |
+| K0094 | Lit rénal → C0356/C0357 → C0028 ; C0109 est la représentation agrégée | G03 / G16 | Conserver latéralité et conditions de drainage ; les sorties veineuses ne sont pas la sortie urinaire C0120. |
+| K0095 | C0360 → C0359 → C0358 → C0028, par côté jusqu’à la confluence | G01 | Ne pas compter la confluence comme une troisième veine iliaque. Les branches non démontrées ne reçoivent pas de débit par défaut. |
+
+**95 liens documentés** ; aucun débit ou variante déclaré fonctionnel.
+
+## 29. Retour du membre inférieur, système porte et débouchés lymphatiques
+
+[Registre C0361–C0370](P01_REGISTRE_J0_RETOUR_DISTAL_PORTE.tsv) : **10 fiches**, cinq agrégées et cinq reportées, soit **370 fiches** (89 distinctes, 168 agrégées, 113 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH12_RETOUR_DISTAL_PORTE_LYMPHE.tsv). Les troncs lymphatiques déjà décrits C0137 et C0173–C0178 sont réutilisés.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0096 | C0363 → C0362 → C0361 → C0359 ; C0364 et C0365 rejoignent le réseau selon la configuration | G01 | Séparer retour superficiel et profond ; n’ajouter aucun flux au retour cave déjà comptabilisé. |
+| K0097 | C0366, C0367 et contribution C0368 → C0138 → C0141 | G05 / G10 / G16 | Ne pas forcer une confluence directe identique pour C0368. Ne pas additionner ces affluents au même flux agrégé de K0025. |
+| K0098 | C0369 participe au trajet prénatal ; C0370 est le repère du reliquat, pas un conduit postnatal par défaut | G15 | Distinguer ligament rond hépatique, ligament veineux et reste du trajet ombilical ; pas de calendrier de transition déduit des seuls repères. |
+
+**98 liens documentés** ; les relations lymphatiques K0035–K0037 ne sont pas recréées, et aucun état logiciel n’est qualifié.
+
+## 30. Appareils reproducteurs : organes, tissus et interfaces
+
+[Registre C0371–C0385](P01_REGISTRE_J0_APPAREILS_REPRODUCTEURS.tsv) : **15 fiches**, neuf agrégées et six reportées, soit **385 fiches** (89 distinctes, 177 agrégées, 119 reportées). [Audit TA2 de la tranche](P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv).
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0099 | C0371 → interface tubaire C0372 → C0373, selon l’état considéré | G14 | Ne pas joindre physiquement la gonade et la trompe par un conduit fermé. Séparer états de cycle et anatomie ; les fiches C0375 et C0376 ne sont pas un tissu uniforme. |
+| K0100 | C0379 → C0380 → C0381, puis jonctions distinctes avec les apports glandulaires C0382/C0383 | G14 | Séparer transport, apports et interface urétrale C0086 ; ne pas déduire une fonction du simple rattachement topologique. |
+| K0101 | C0242 → C0239 → voies gonadiques C0371/C0379, retours à documenter | G07 / G14 | L’âge guide le périmètre des données, pas un simple redimensionnement de l’adulte. Ne rien qualifier pour un profil sans preuve indépendante. |
+
+**101 liens documentés** ; pas de dynamique de cycle, de développement ni de fonction reproductive validée.
+
+## 31. Équilibre, commande du regard et modulation autonome
+
+[Registre C0386–C0393](P01_REGISTRE_J0_BOUCLES_VESTIBULAIRES.tsv) : **8 nouvelles fiches**, quatre agrégées et quatre reportées ; total **393 fiches** (89 distinctes, 181 agrégées, 123 reportées). Les renvois [TA2 partie V](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf) sont ponctuels, pas un audit intégral des chapitres 14 ou 15.
+
+| ID | Flux ou relation orientée | Groupe | Contrôle de conception |
+|---|---|---|
+| K0102 | Mouvement de tête → C0387 → C0390/C0391 → commande C0392 → mouvement oculaire mesuré | G13 | Comparer mouvement de tête et mouvement oculaire dans le même repère. Ne pas traiter le gain du regard comme une mesure de la posture entière. Voir V0008. |
+| K0103 | Signal vestibulaire avec composantes otolithiques C0388/C0389 → C0390/C0391 → voie autonome à préciser, distincte du chemin moteur | G12 / G13 / L05 | Comparer activité sympathique et pression séparément. Ne pas assimiler une mesure nerveuse à un changement de pression ni l’attribuer à un organe otolithique précis sans preuve. C0393 est un repère, pas la localisation du signal enregistré. Voir V0009. |
+
+**103 liens documentés.** G13 et L05 ont désormais des liens directs proposés, sans couverture complète ni état logiciel vérifié.
+
+### Appareil extenseur du genou : transmission et retour proprioceptif
+
+[Registre numéroté C0394–C0401](P01_REGISTRE_J0_APPAREIL_EXTENSEUR_GENOU.tsv) : **8 fiches candidates** (6 agrégées, 2 reportées) et deux liens proposés. Références anatomiques ponctuelles : [TA2 partie II, os, articulations et muscles](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf) et [TA2 partie V, nerf fémoral et branches](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=41). Ce sont des repères ciblés, pas un audit intégral de ces chapitres.
+
+| Lien | Trajet à vérifier | Groupe | Critère observable et frontière |
+|---|---|---|---|
+| K0104 | C0400/C0401 → activation C0394 → transmission C0395 → C0396 → C0397 → C0398 ; mouvement C0399 | G06 / G13 | Comparer activation, couple et angle en conservant posture et charge : un signal de surface EMG ne mesure pas directement la force. Garder la patella et les éléments proximal/distal distincts, sans compter la même transmission deux fois. |
+| K0105 | Perturbation de C0397 → étirement de C0394 → afférence et relais spinal à détailler → retour moteur par C0400/C0401 → réaction de C0394 | G06 / G13 | [Étude chez 12 adultes sains, PMID 10391590](https://pubmed.ncbi.nlm.nih.gov/10391590/) : mesure du stimulus, de l’EMG et du couple. [Étude chez 24 participants, PMID 22449943](https://pubmed.ncbi.nlm.nih.gov/22449943/) : EMG et mouvement. Distinguer latence électrique et mouvement ; les deux études n’observent pas directement chaque voie afférente ou le relais spinal. |
+
+La chaîne réflexe ne représente pas encore la commande volontaire ou l’effort prolongé de V0016. Elle ne localise pas exactement les fuseaux ou les relais médullaires et ne qualifie aucun profil d’âge. Décompte courant : **401 fiches, 105 liens**, tous les nouveaux repères restant non évalués dans le logiciel. L’audit exhaustif des plages TA2 précédentes reste à **2 304 identifiants**.
+
+### Bilan minéral : premier trajet calcique, sans extrapolation au phosphate
+
+[Registre numéroté C0402–C0406](P01_REGISTRE_J0_BILAN_CALCIUM.tsv) : **5 fiches candidates** (4 agrégées, 1 reportée). Références fonctionnelles ciblées ; aucun nouveau chapitre anatomique audité.
+
+| Lien | Trajet à vérifier | Groupe | Critère observable et frontière |
+|---|---|---|---|
+| K0106 | Apport luminal C0402 → interface intestinale C0125 → plasma C0054 ; résidu et sécrétions endogènes à distinguer du flux absorbé | G05 / G11 | [PMID 7962306](https://pubmed.ncbi.nlm.nih.gov/7962306/) compare bilan et traceurs chez des femmes adultes. Une sortie fécale inclut une part endogène : apport moins selles ne suffit pas à isoler l’absorption réelle. |
+| K0107 | Plasma C0054 ↔ stock osseux C0405 ; plasma → rein C0071 → calcium urinaire C0406 | G03 / G11 / L04 | Vérifier les quantités et la durée du recueil. [PMID 1585830](https://pubmed.ncbi.nlm.nih.gov/1585830/) distingue pool échangeable estimé et accrétions osseuses ; aucun des deux n’est le stock total. Ne pas additionner la filtration à l’excrétion ni la concentration plasmatique à un stock. |
+| K0108 | Calcium ionisé C0403 → signal parathyroïdien C0248 ; branche de retour vers les cibles de K0058 à vérifier | G03 / G11 | [PMID 1861632](https://pubmed.ncbi.nlm.nih.gov/1861632/) sépare expérimentalement variations de calcium ionisé, lié aux protéines et de magnésium ionisé. Une courbe de parathormone ne prouve ni le bilan calcique global ni la part de chaque organe. |
+
+**Reste ouvert :** compartiments du phosphate, dynamique de la vitamine D, autres régulateurs et variations saines d’âge. Les références ne couvrent pas ensemble la boucle complète. Ne pas imposer un gain unique ni une relation fixe entre calcium ionisé et total. Le registre comporte maintenant **406 fiches et 108 liens**, dont les cinq nouveaux repères non évalués. Audit borné TA2 inchangé à **2 304 identifiants**.
+
+### Chaîne surale, cheville et réponse à l’appui
+
+[Registre numéroté C0407–C0415](P01_REGISTRE_J0_TRICEPS_SURAL_CHEVILLE.tsv) : **9 fiches candidates** (7 agrégées, 2 reportées). Sources anatomiques : [TA2 partie II, articulation talocrurale et muscles de la jambe](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf), [TA2 partie V, nerf tibial](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=43). Le repère 1912, précédemment reporté lors de l’audit de la plage articulaire, est relié ici à C0413 ; le relevé d’audit reste un instantané.
+
+| Lien | Trajet à vérifier | Groupe | Critère observable et frontière |
+|---|---|---|---|
+| K0109 | C0408/C0409 → C0410 → C0411/C0412 → couple à C0413, selon posture et appui | G06 | Confronter par phase de marche couple, mouvement et déformation ; [PMID 15845776](https://pubmed.ncbi.nlm.nih.gov/15845776/) distingue les trajectoires des fascicules chez huit hommes. [PMID 27460018](https://pubmed.ncbi.nlm.nih.gov/27460018/) examine le bras de levier pendant la marche. Ne pas additionner une force de C0407 et celles des composants, ni copier la loi du genou. |
+| K0110 | Modification de l’appui → changements de charge et de longueur à C0408–C0410 → retour sensoriel à préciser → modulation motrice, C0414/C0415 comme repères | G06 / G13 | [PMID 20032239](https://pubmed.ncbi.nlm.nih.gov/20032239/) observe signaux EMG et mouvements des fascicules chez 19 volontaires. Longueur, charge et réponse électrique n’arrivent pas nécessairement ensemble ; l’étude n’enregistre pas directement un nerf, et ne suffit pas à séparer tous les trajets sensoriels. |
+
+Il reste à distinguer le mouvement sous-talien, les contacts de l’avant-pied et les transferts de charge avant de proposer un segment « pied ». **415 fiches et 110 liens** au registre, dont les neuf nouveaux repères non évalués. **2 395 identifiants** au décompte des plages TA2 auditées ; aucun âge ni couplage qualifié.
+
+## 32. Contrôle croisé de G01/G02 : paroi, air et circulation
+
+L’[audit de la cage thoracique](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) décrit les pièces ; celui des [jonctions thoraciques](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv) décrit leurs interfaces. Les deux inventaires ne sont ni deux modèles de la même articulation ni des mesures de ventilation.
+
+| Question de contrôle | Ancrage existant | Référence candidate | Limite avant qualification |
+|---|---|---|---|
+| Le changement de posture est-il visible dans la répartition des mouvements de la paroi en respiration calme ? | G02, K0009 : actuation et volume, paroi et débit à lire séparément | [V0020 — posture et respiration calme](P01_V0020_PREUVE_PAROI_THORACIQUE_POSTURE.md) | Vérifier les séries appariées, les compartiments et la variabilité. Une mesure de surface ne valide pas les forces internes. |
+| Le modèle distingue-t-il une hausse de ventilation d’une hausse de débit cardiaque au début d’un effort ? | G01/G02, G06 et L02 ; K0003 pour le trajet d’air, K0006 pour le retour pulmonaire, K0010 pour la boucle | [V0019 — mesures conjointes au début de l’effort](P01_V0019_PREUVE_CARDIORESPIRATOIRE_DEBUT_EFFORT.md) | Contrôler fenêtres et observables de la publication ; trois sujets au vélo, aucun profil d’âge qualifié. Corrélation n’est pas preuve de causalité. |
+
+Ces références ont des protocoles et des sujets distincts. **Ne pas composer une trajectoire synthétique en joignant leurs séries**, ni utiliser une fréquence cardiaque comme mesure du débit. Le scénario de respiration calme servirait d’abord à contrôler la composante mécanique de G02 ; le début d’effort est un contrôle distinct de couplage, pas un remplacement. Garder les mêmes C et K : ce rapprochement documentaire ne crée ni fiche d’implémentation, ni décision approuvée, ni critère V1 validé. J0 reste ouvert.

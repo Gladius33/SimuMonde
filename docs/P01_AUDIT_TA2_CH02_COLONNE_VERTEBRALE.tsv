@@ -1,0 +1,96 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1001	21	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+1002	21	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+1003	21	report	-	Courbure régionale à décrire avec l’âge, la posture et des références indépendantes ; pas une articulation.	A_REVOIR	VERIFIE_SOURCE
+1004	21	report	-	Courbure régionale à décrire avec l’âge, la posture et des références indépendantes ; pas une articulation.	A_REVOIR	VERIFIE_SOURCE
+1005	21	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+1006	21	report	-	Courbure régionale à décrire avec l’âge, la posture et des références indépendantes ; pas une articulation.	A_REVOIR	VERIFIE_SOURCE
+1007	21	report	-	Courbure régionale à décrire avec l’âge, la posture et des références indépendantes ; pas une articulation.	A_REVOIR	VERIFIE_SOURCE
+1008	21	report	-	Entrée conditionnelle ; ne pas intégrer une variante ou un état pathologique au profil sain de référence.	A_REVOIR	VERIFIE_SOURCE
+1009	21	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1010	21	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+1011	21	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1012	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1013	21	interface_a_relier	-	Relier au disque du ch03 sans assimiler la surface d’une vertèbre à la jonction entière.	A_REVOIR	VERIFIE_SOURCE
+1014	21	interface_a_relier	-	Relier au disque du ch03 sans assimiler la surface d’une vertèbre à la jonction entière.	A_REVOIR	VERIFIE_SOURCE
+1015	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1016	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1017	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1018	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1019	21	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1020	21	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1021	21	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1022	21	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1023	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1024	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1025	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1026	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1027	21	interface_a_relier	-	Relier les surfaces postérieures ou craniovertébrales au niveau réel de la jonction, sans compter deux contacts.	A_REVOIR	VERIFIE_SOURCE
+1028	21	interface_a_relier	-	Relier les surfaces postérieures ou craniovertébrales au niveau réel de la jonction, sans compter deux contacts.	A_REVOIR	VERIFIE_SOURCE
+1029	21	interface_a_relier	-	Relier les surfaces postérieures ou craniovertébrales au niveau réel de la jonction, sans compter deux contacts.	A_REVOIR	VERIFIE_SOURCE
+1030	21	interface_a_relier	-	Relier les surfaces postérieures ou craniovertébrales au niveau réel de la jonction, sans compter deux contacts.	A_REVOIR	VERIFIE_SOURCE
+1031	21	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+1032	21	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1033	21	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1034	22	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1035	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1036	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1037	22	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1038	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1039	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1040	22	interface_a_relier	-	Relier les surfaces postérieures ou craniovertébrales au niveau réel de la jonction, sans compter deux contacts.	A_REVOIR	VERIFIE_SOURCE
+1041	22	interface_a_relier	-	Relier les surfaces postérieures ou craniovertébrales au niveau réel de la jonction, sans compter deux contacts.	A_REVOIR	VERIFIE_SOURCE
+1042	22	interface_a_relier	-	Pour atlas–axis, distinguer la surface osseuse et la contention ligamentaire ; ne pas ajouter de mobilité à l’attache.	A_REVOIR	VERIFIE_SOURCE
+1043	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1044	22	interface_a_relier	-	Pour atlas–axis, distinguer la surface osseuse et la contention ligamentaire ; ne pas ajouter de mobilité à l’attache.	A_REVOIR	VERIFIE_SOURCE
+1045	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1046	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1047	22	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1048	22	report	-	Entrée conditionnelle ; ne pas intégrer une variante ou un état pathologique au profil sain de référence.	A_REVOIR	VERIFIE_SOURCE
+1049	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1050	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1051	22	interface_a_relier	-	Pour atlas–axis, distinguer la surface osseuse et la contention ligamentaire ; ne pas ajouter de mobilité à l’attache.	A_REVOIR	VERIFIE_SOURCE
+1052	22	interface_a_relier	-	Pour atlas–axis, distinguer la surface osseuse et la contention ligamentaire ; ne pas ajouter de mobilité à l’attache.	A_REVOIR	VERIFIE_SOURCE
+1053	22	interface_a_relier	-	Pour atlas–axis, distinguer la surface osseuse et la contention ligamentaire ; ne pas ajouter de mobilité à l’attache.	A_REVOIR	VERIFIE_SOURCE
+1054	22	interface_a_relier	-	Pour atlas–axis, distinguer la surface osseuse et la contention ligamentaire ; ne pas ajouter de mobilité à l’attache.	A_REVOIR	VERIFIE_SOURCE
+1055	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1056	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1057	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1058	22	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+1059	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1060	22	interface_a_relier	-	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule.	A_REVOIR	VERIFIE_SOURCE
+1061	22	interface_a_relier	-	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule.	A_REVOIR	VERIFIE_SOURCE
+1062	22	interface_a_relier	-	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule.	A_REVOIR	VERIFIE_SOURCE
+1063	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1064	22	report	-	Entrée conditionnelle ; ne pas intégrer une variante ou un état pathologique au profil sain de référence.	A_REVOIR	VERIFIE_SOURCE
+1065	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1066	23	interface_a_relier	-	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule.	A_REVOIR	VERIFIE_SOURCE
+1067	23	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
+1068	23	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1069	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1070	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1071	23	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1072	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1073	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1074	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1075	23	interface_a_relier	-	Relier les surfaces postérieures ou craniovertébrales au niveau réel de la jonction, sans compter deux contacts.	A_REVOIR	VERIFIE_SOURCE
+1076	23	interface_a_relier	-	Relier à la jonction sacro-iliaque en séparant contact et attache.	A_REVOIR	VERIFIE_SOURCE
+1077	23	interface_a_relier	-	Relier à la jonction sacro-iliaque en séparant contact et attache.	A_REVOIR	VERIFIE_SOURCE
+1078	23	interface_a_relier	-	Relier à la jonction sacro-iliaque en séparant contact et attache.	A_REVOIR	VERIFIE_SOURCE
+1079	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1080	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1081	23	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1082	23	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1083	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1084	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1085	23	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1086	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1087	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
+1088	23	interface_a_relier	-	Préciser le repère du contact ou de l’attache sacrococcygienne sans supposer de mobilité.	A_REVOIR	VERIFIE_SOURCE
+1089	23	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1090	23	report	-	Passage anatomique : distinguer frontière osseuse, contenu et continuité entre étages.	A_REVOIR	VERIFIE_SOURCE
+1091	23	interface_a_relier	-	Préciser le repère du contact ou de l’attache sacrococcygienne sans supposer de mobilité.	A_REVOIR	VERIFIE_SOURCE
+1092	23	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1093	23	interface_a_relier	-	Préciser le repère du contact ou de l’attache sacrococcygienne sans supposer de mobilité.	A_REVOIR	VERIFIE_SOURCE
+1094	23	interface_a_relier	-	Préciser le repère du contact ou de l’attache sacrococcygienne sans supposer de mobilité.	A_REVOIR	VERIFIE_SOURCE
+1095	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE

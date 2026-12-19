@@ -1,0 +1,9 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0279	A04	C0273	vessel	Artère sacrale médiane, repère médian distinct des axes iliaques	TA12:4298	G01	deferred	NON_EVALUE
+C0280	A04	C0273	vessel	Origine iliaque commune, instanciable par côté	TA12:4301	G01	aggregate	NON_EVALUE
+C0281	A04	C0280	vessel	Axe iliaque interne, repère de perfusion pelvienne	TA12:4302	G01;G14	aggregate	NON_EVALUE
+C0282	A04	C0280	vessel	Axe iliaque externe, repère vers le membre inférieur	TA12:4357	G01	aggregate	NON_EVALUE
+C0283	A04	C0281	vessel	Artère ombilicale, repère du trajet à qualifier selon le profil	TA12:4316	G15	aggregate	NON_EVALUE
+C0284	A04	C0283	region	Portion perméable de l’artère ombilicale, repère anatomique	TA12:4317	G15	deferred	NON_EVALUE
+C0285	A04	C0283	region	Portion oblitérée de l’artère ombilicale, distincte de la portion perméable	TA12:4321	G15	deferred	NON_EVALUE
+C0286	A04	C0285	structure	Ligament ombilical médial, repère du reliquat sans conduit par défaut	TA12:4322	G15	deferred	NON_EVALUE

@@ -1,0 +1,16 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0371	A14	-	organ	Ovaire, repère gonadique	TA09:3470	G14	aggregate	NON_EVALUE
+C0372	A14	-	structure	Trompe utérine, trajet et interface distale	TA09:3486	G14	aggregate	NON_EVALUE
+C0373	A14	-	organ	Utérus, cadre des compartiments distincts	TA09:3500	G14	aggregate	NON_EVALUE
+C0374	A14	C0373	region	Col utérin, distinct du corps utérin	TA09:3508	G14	aggregate	NON_EVALUE
+C0375	A14	C0373	tissue	Myomètre, paroi musculaire	TA09:3520	G14	deferred	NON_EVALUE
+C0376	A14	C0373	tissue	Endomètre, muqueuse distincte du myomètre	TA09:3521	G14	deferred	NON_EVALUE
+C0377	A14	-	organ	Vagin, cadre anatomique	TA09:3523	G14	aggregate	NON_EVALUE
+C0378	A14	-	region	Vulve, ensemble de repères externes	TA09:3547	G14	deferred	NON_EVALUE
+C0379	A14	-	organ	Testicule, repère gonadique	TA09:3576	G14	aggregate	NON_EVALUE
+C0380	A14	-	organ	Épididyme, repère distinct de la gonade	TA09:3603	G14	aggregate	NON_EVALUE
+C0381	A14	-	structure	Conduit déférent	TA09:3621	G14	aggregate	NON_EVALUE
+C0382	A14	-	organ	Glande séminale, repère de sécrétion distinct du conduit	TA09:3631	G14	deferred	NON_EVALUE
+C0383	A14	-	organ	Prostate, repère glandulaire distinct du conduit urinaire	TA09:3637	G14	aggregate	NON_EVALUE
+C0384	A14	-	organ	Pénis, repère d’organisation tissulaire	TA09:3662	G14	deferred	NON_EVALUE
+C0385	A14	-	region	Scrotum, repère distinct de la gonade	TA09:3693	G14	deferred	NON_EVALUE

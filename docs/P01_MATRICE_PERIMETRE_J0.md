@@ -342,3 +342,25 @@ Total **3 912 identifiants TA2 audités**, **415 fiches internes et 110 liens**,
 | [89](P01_AUDIT_TH08_H309_FOLIO089.tsv) | 14 | 0 |
 
 La lecture distingue paroi et valves cardiaques, cellules et tissu de conduction, enveloppe et cavité péricardiques, puis couches, cellules et interfaces des réseaux artériel, capillaire, veineux et lymphatique. Prochaine revue : rattacher les structures aux fiches G01/G08 sans confondre une partie et son ensemble. La nomenclature n’établit ni délai de conduction, ni perméabilité, ni variation d’âge. Aucune décision approuvée ; J0 reste ouvert. Le décompte anatomique TA2 reste distinct et inchangé.
+
+## Rapprochement TH08 cardiovasculaire → G01 et G08
+
+Les plages sont des clés du chapitre H3.09, avec la notation `SS/NNNNN` pour `H3.09.SS.0.NNNNN`. Les treize lignes couvrent les **155 codes du chapitre, une fois chacun**. Les **6 renvois H2** restent dans les folios sources 85–87 et ne sont pas de nouvelles structures. La correspondance est faite entre un groupe de références et des fiches existantes ; ce n’est pas une équivalence terme à terme ni une décision d’implémentation.
+
+| Clés TH08 | Nombre | Rattachement de travail | Ce que le rapprochement ne prouve pas |
+|---|---:|---|---|
+| 00/00001 et 01/00001 | 2 | C0001 (G01), périmètre A04 | Repères d’ensemble. Ni volume ajouté au cœur, ni deuxième réseau. |
+| 01/01001–01004 et 01/02001 | 5 | C0013 (G01) | Revêtement et voisinage sous-endocardique. Pas de flux distinct par couche, ni de mesure d’échange. |
+| 01/03001–03003 | 3 | C0001 (G01), repère de support seulement | La charpente fibreuse n’est ni un feuillet valvulaire ni un muscle. Pas de fiche spécifique décidée. |
+| 01/04001–04008 | 8 | C0006–C0009 ; K0001, K0002, K0006, K0007 (G01) | Distinguer tissu du feuillet et orifice hydraulique. Vérifier ouverture, fermeture et débit sur des mesures indépendantes, pas sur la présence des couches. |
+| 01/05001–05010 | 10 | C0012 (G01) | Structure du myocarde ; pas de loi de contraction, de force ni de synchronisation déduite des couches. |
+| 01/05011–05022 | 12 | C0016–C0019 (G01) | Du départ au réseau terminal, séparer le trajet électrique des contractions. Il manque la preuve temporelle de conduction et son raccord mécanique ; ne pas transformer chaque type cellulaire en trajet. |
+| 01/06001–06010 | 10 | C0014 et C0015 (G01), selon la couche | Distinguer enveloppe et espace péricardique ; la cavité n’est pas une cavité sanguine. Relation pression–volume et variations d’âge non démontrées. |
+| 02/00001–00009 et 02/01001–01024 | 33 | C0252, C0255–C0257 ; K0060, K0063 (G01/G08) | Réseau et paroi, types locaux et innervation périphérique sont des objets différents. Les branches ne sont pas les couches ; pas de résistance, tonus ni compliance attribués d’office. |
+| 02/02001–02016 | 16 | C0253 et C0159 ; K0060 et K0031 (G01/G08) | Distinguer type capillaire, endothélium, cellules associées et interface d’échange. C0023 et K0004 restent propres au poumon ; aucune perméabilité commune entre territoires. C0160 reste un raffinement distinct, pas un synonyme de la paroi. |
+| 02/03001–03026 | 26 | C0254–C0258 ; K0060, K0063 (G01/G08) | Ne pas assimiler une veinule à une veine valvulée. Ne pas appliquer les valvules C0258 aux collecteurs lymphatiques C0165. |
+| 02/04001–04005 | 5 | C0259 ; K0060 (G08), selon le trajet | Vérifier la topologie avant d’assimiler chaque connexion à un court-circuit artériolo-veinulaire ; ne pas créer un deuxième débit pour la même liaison. |
+| 02/05001–05022 | 22 | C0161–C0165 ; K0032–K0037 (G08) | Séparer entrée initiale, trajet collecteur, valvule et sortie ; pas de rayon, sens effectif, débit ni pression déduit d’un nom. L’architecture régionale reste à préciser. |
+| 02/06001–06003 | 3 | Périmètre G08 : rattachement ouvert | Conserver les repères sans les forcer dans un circuit sanguin ou lymphatique déjà compté. Vérifier leur équivalent anatomique et leur rôle avant toute affectation. |
+
+**À vérifier avant qualification :** au grain G01, mesurer séparément l’activation et la réponse mécanique, et documenter les flux sur les interfaces existantes ; au grain G08, distinguer la filtration microvasculaire de la capture et du retour lymphatiques, avec des preuves par territoire et par profil d’âge. Aucune valeur ni équation n’est fixée par TH08. Aucun identifiant C/K/V n’est créé, aucun statut logiciel ou d’âge ne change. Les rattachements restent proposés et J0 reste ouvert.

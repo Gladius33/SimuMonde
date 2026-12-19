@@ -377,3 +377,15 @@ Les [folios 57–59](P01_AUDIT_TH08_H305_FOLIOS057_059.tsv) et [le folio 60](P01
 | H3.05.03 | 13 | C0046–C0048 et K0009 (G02) | Deux feuillets et une cavité ; le parent générique ne crée pas un troisième feuillet. Distinguer la pression pleurale du gradient qui distend le poumon, et confronter la transmission à des mesures mécaniques ; une coupe ne donne pas une courbe pression–volume. |
 
 **Contrôle de la boucle K0010 :** mesurer ou vérifier avec des références compatibles la ventilation, la perfusion et les gaz sanguins. Une série respiration–ECG (V0015) ne démontre ni les pressions pleurales ni les transferts gazeux. L’âge reste une dimension séparée : aucun comportement néonatal, pédiatrique ou âgé n’est extrapolé de ce rapprochement. Aucun C/K/V créé, aucun statut logiciel ou profil qualifié. J0 reste ouvert.
+
+## Anatomie TA2 : début du chapitre musculaire et contrôle des plages
+
+[TA2 2.07, partie II, pages PDF 53 à 61](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=53). Les trois tables couvrent **250 identifiants contigus, 1974–2223**, sans prétendre couvrir tout le chapitre 4.
+
+| Table | Plage | Identifiants | Frontière utile |
+|---|---|---:|---|
+| [Repères génériques et orbitaires](P01_AUDIT_TA2_CH04_MUSCLES_GENERIQUES_OCULAIRES.tsv) | 1974–2052 | 79 | Une gaine ou un point de déviation n’est pas un actionneur. La commande du globe et celle de la paupière sont distinctes. |
+| [Tranche crânienne suivante](P01_AUDIT_TA2_CH04_MUSCLES_CRANIENS_2053_2144.tsv) | 2053–2144 | 92 | Séparer visage, oreille moyenne, mastication, langue et voile ; pas de déglutition déduite des noms. |
+| [Tranche cervicale et laryngée](P01_AUDIT_TA2_CH04_MUSCLES_CERVICAUX_2145_2223.tsv) | 2145–2223 | 79 | Séparer respiration, fermeture du vestibule et propulsion pharyngée. Le larynx reste rattaché à C0034 sans nouveau C ni K. |
+
+**Contrôle au 19 décembre, instantané `9f68777` :** relecture des 54 tables TA2 : **4 162 identifiants distincts**. Les trois plages bornées sont 366–2223 (1 858), 3133–5362 (2 230) et 7040–7113 (74), sans trou interne ni doublon. Les plages entre elles, les entrées 351–365 et la suite du chapitre 4 ne sont pas déclarées vérifiées. Les références histologiques ne sont pas ajoutées à ce total. Vérifier ensuite les muscles dorsaux puis thoraciques en reliant, lorsque les sources le permettent, leurs interfaces au bloc G02. L’inventaire contient toujours 415 fiches, 110 liens et 20 preuves candidates, sans nouveau profil d’âge qualifié ni décision de représentation approuvée. J0 reste ouvert.

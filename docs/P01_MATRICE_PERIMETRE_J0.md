@@ -536,3 +536,13 @@ Ce contrôle clôt la **lecture** de H2.00, pas sa représentation dans la carte
 | H3.04 Appareil digestif | 42–56 | 535 | [42](P01_AUDIT_TH08_H303_H304_FOLIOS041_042.tsv), [43–44](P01_AUDIT_TH08_H304_FOLIOS043_044.tsv), [45–46](P01_AUDIT_TH08_H304_FOLIOS045_046.tsv), [47–48](P01_AUDIT_TH08_H304_FOLIOS047_048.tsv), [49–50](P01_AUDIT_TH08_H304_FOLIOS049_050.tsv), [51–52](P01_AUDIT_TH08_H304_FOLIOS051_052.tsv), [53–54](P01_AUDIT_TH08_H304_FOLIOS053_054.tsv), [55–56](P01_AUDIT_TH08_H304_FOLIOS055_056.tsv) |
 
 Rapprochements à instruire, pas des décisions de représentation : des couches osseuses aux interfaces mécaniques (G06), et du carrefour aérodigestif aux couches du tube et aux voies hépatobiliaires. Conserver séparés la branche vasculaire, le trajet biliaire et les repères géométriques du tissu hépatique. Le renvoi pancréatique au folio 83 ne vaut pas lecture de H3.08. Le chapitre respiratoire H3.05 est déjà relevé séparément ; la prochaine lecture spécialisée non couverte dans cet ordre est **H3.06, appareil urinaire**. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.06 : appareil urinaire
+
+**Contrôle à l’instantané `da815f7` : 5 des 5 folios de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch306.html) lus**, avec **175 codes propres distincts** et deux renvois déjà relevés en H1.00/H2.00. [Folios 61–62](P01_AUDIT_TH08_H306_FOLIOS061_062.tsv) : 82 codes propres ; [folios 63–65](P01_AUDIT_TH08_H306_FOLIOS063_065.tsv) : 93 codes nouveaux et trois renvois glomérulaires internes. La macula densa apparaît dans deux contextes sous le même code ; ses cellules épithéliales ont deux codes à rapprocher. Le renvoi de l’urètre masculin au folio 78 ne vaut pas lecture de celui-ci.
+
+- **G03 / K0011–K0014** : distinguer perfusion, filtration et écoulement dans les segments du néphron. Les couches glomérulaires sont des repères anatomiques, pas de nouvelles branches de débit.
+- **G04 / K0020** : la nomenclature distingue segments et cellules ; aucune entrée ne permet à elle seule de mesurer une compensation acide-base ou de qualifier une variation d’âge.
+- Distinguer transport urétéral et stockage vésical de la production de filtrat rénal. Suite de la lecture dans l’ordre imprimé : H3.07.
+
+Rapprochements proposés, non qualifiés. J0 reste ouvert ; aucun code logiciel modifié.

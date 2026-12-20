@@ -505,3 +505,21 @@ Les interfaces respiratoires de H3.05 et vasculaires de H3.09 restent des relev�
 - **Stock minéral (G11)** : les cellules de formation et de résorption, la matrice, les cavités et les stades histologiques ne sont pas des flux parallèles de calcium. Garder les observables du lien K0107 et la qualification des variations d’âge séparées des repères morphologiques.
 
 Ces rapprochements sont des choix documentaires à revoir ; aucun état logiciel n’a été modifié. Reprendre au folio 25, suite des cellules sanguines. J0 reste ouvert.
+
+### Histologie générale H2.00 : lecture complète des folios 15–37
+
+**Contrôle à l’instantané `60dfd94` : 23 folios sur les 23 de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch200.html), 743 codes propres H2.00 et 4 renvois H1.00 distincts.** Le total compte les identifiants imprimés, pas les concepts : un même code peut être associé à plusieurs concepts, et un même libellé à plusieurs codes. Les notes ne sont pas comptées comme des lignes des tableaux.
+
+| Folios ajoutés après 24 | Lignes distinctes de la table d’audit | Nouveaux codes propres | Nouveaux renvois H1.00 |
+| --- | ---: | ---: | ---: |
+| [25–26](P01_AUDIT_TH08_H200_FOLIOS025_026.tsv) | 63 | 62 | 0 |
+| [27–28](P01_AUDIT_TH08_H200_FOLIOS027_028.tsv) | 70 | 52 | 0 |
+| [29–30](P01_AUDIT_TH08_H200_FOLIOS029_030.tsv) | 61 | 57 | 2 |
+| [31–32](P01_AUDIT_TH08_H200_FOLIOS031_032.tsv) | 79 | 75 | 1 |
+| [33–34](P01_AUDIT_TH08_H200_FOLIOS033_034.tsv) | 63 | 62 | 0 |
+| [35–37](P01_AUDIT_TH08_H200_FOLIOS035_037.tsv) | 80 | 68 | 0 |
+
+- **Collisions à résoudre avant rapprochement** : H2.00.06.1.01001–01008 est réemployé entre terminaisons et catégories synaptiques ; H2.00.06.2.00001–00008 entre synapses et glie. Conserver édition, folio et contexte ; ne jamais dédupliquer les concepts par code seul. Les doubles libellés de membrane axonale et de ruban synaptique ne suffisent pas non plus à créer deux entités.
+- **Rapprochements fonctionnels à instruire** : distinguer muscle lisse, strié non cardiaque et cardiaque ; dans les tissus nerveux, distinguer la jonction motrice, la gaine gliale et la transmission du signal. Le chapitre donne des repères histologiques, pas des vitesses, des couplages qualifiés ou des valeurs par âge.
+
+Ce contrôle clôt la **lecture** de H2.00, pas sa représentation dans la carte, le contrôle des autres chapitres ni J0. Aucun état logiciel n’a été modifié.

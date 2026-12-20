@@ -1,0 +1,78 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.01.00.0.00001	38	rattachement_a_instruire		Catégorie osseuse ; ne pas assimiler organe, matrice et stock minéral.	A_REVOIR	VERIFIE_SOURCE
+H3.01.00.0.00002	38	renvoi_folio_a_rapprocher		Le texte renvoie au folio 22 ; distinguer la mention propre au chapitre et le rapprochement avec le tissu lamellaire général.	A_REVOIR	VERIFIE_SOURCE
+H3.01.00.0.00003	38	rattachement_a_instruire		Cavité : distinguer espace, cellules et tissu qui l'occupe.	A_REVOIR	VERIFIE_SOURCE
+H3.01.00.0.00004	38	rattachement_a_instruire		Formes de moelle ; aucune proportion ni évolution par âge déduite des noms.	A_REVOIR	VERIFIE_SOURCE
+H3.01.00.0.00005	38	rattachement_a_instruire		Formes de moelle ; aucune proportion ni évolution par âge déduite des noms.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.7.00023	38	renvoi_h200		Repère déjà imprimé dans H2.00 ; ici utilisé dans le chapitre osseux.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.7.00042	38	renvoi_h200		Repère déjà imprimé dans H2.00 ; ici utilisé dans le chapitre osseux.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.7.00043	38;39	renvoi_h200		Repère déjà imprimé dans H2.00 ; ici utilisé dans le chapitre osseux.	A_REVOIR	VERIFIE_SOURCE
+H2.00.04.4.00002	38	renvoi_h200		Repère déjà imprimé dans H2.00 ; ici utilisé dans le chapitre osseux.	A_REVOIR	VERIFIE_SOURCE
+H2.00.04.4.00004	38	renvoi_h200		Repère déjà imprimé dans H2.00 ; ici utilisé dans le chapitre osseux.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.7.00018	38	renvoi_h200		Repère déjà imprimé dans H2.00 ; ici utilisé dans le chapitre osseux.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.7.00022	38	renvoi_h200		Repère déjà imprimé dans H2.00 ; ici utilisé dans le chapitre osseux.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.00001	39	rattachement_a_instruire		Catégorie des jonctions : renvoyer aux structures TA2 et aux liens de mobilité sans dupliquer l'inventaire.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.01001	39	rattachement_a_instruire		Jonctions fibreuses : ne pas confondre type d'union, tissu et composant.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.01002	39	rattachement_a_instruire		Jonctions fibreuses : ne pas confondre type d'union, tissu et composant.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.01003	39	rattachement_a_instruire		Jonctions fibreuses : ne pas confondre type d'union, tissu et composant.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.01004	39	rattachement_a_instruire		Jonctions fibreuses : ne pas confondre type d'union, tissu et composant.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.01005	39	rattachement_a_instruire		Jonctions fibreuses : ne pas confondre type d'union, tissu et composant.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.01006	39	rattachement_a_instruire		Jonctions fibreuses : ne pas confondre type d'union, tissu et composant.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02001	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02002	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02003	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02004	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02005	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02006	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02007	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02008	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02009	39	rattachement_a_instruire		Jonctions cartilagineuses : distinguer structure de croissance, interface et tissu, sans inférer de stade d'âge.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02010	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02011	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02012	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02013	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02014	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02015	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02016	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02017	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02018	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02019	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02020	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02021	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02022	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.02023	39	rattachement_a_instruire		Symphyse intervertébrale : distinguer surfaces, anneau et noyau ; pas de loi de charge déduite de la liste.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03001	39	rattachement_a_instruire		Jonction synoviale et début des repères cartilagineux.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03002	39	rattachement_a_instruire		Jonction synoviale et début des repères cartilagineux.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03003	39	rattachement_a_instruire		Jonction synoviale et début des repères cartilagineux.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.5.00015	39	renvoi_h200		Repère générique réutilisé dans les jonctions ; ne pas en faire une deuxième structure.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.7.03009	39	renvoi_h200		Repère générique réutilisé dans les jonctions ; ne pas en faire une deuxième structure.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.5.00016	39;40	renvoi_h200		Repère générique réutilisé dans les jonctions ; ne pas en faire une deuxième structure.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.0.03008	39	renvoi_h200		Repère générique réutilisé dans les jonctions ; ne pas en faire une deuxième structure.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03004	40	rattachement_a_instruire		Zones du cartilage et interface sous-chondrale : séparer organisation et propriétés mécaniques mesurées.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03005	40	rattachement_a_instruire		Zones du cartilage et interface sous-chondrale : séparer organisation et propriétés mécaniques mesurées.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03006	40	rattachement_a_instruire		Zones du cartilage et interface sous-chondrale : séparer organisation et propriétés mécaniques mesurées.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03007	40	rattachement_a_instruire		Zones du cartilage et interface sous-chondrale : séparer organisation et propriétés mécaniques mesurées.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03008	40	rattachement_a_instruire		Zones du cartilage et interface sous-chondrale : séparer organisation et propriétés mécaniques mesurées.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03009	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03010	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03011	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03012	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03013	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03014	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03015	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03016	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03017	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03018	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03019	40	rattachement_a_instruire		Repères de capsule, de membrane et de couches ; garder les territoires distincts.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03020	40	rattachement_a_instruire		Distinguer cellule synoviale, tissu sous-jacent et fluide, sans attribuer de taux par défaut.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03021	40	rattachement_a_instruire		Distinguer cellule synoviale, tissu sous-jacent et fluide, sans attribuer de taux par défaut.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03022	40	rattachement_a_instruire		Distinguer cellule synoviale, tissu sous-jacent et fluide, sans attribuer de taux par défaut.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03023	40	rattachement_a_instruire		Distinguer cellule synoviale, tissu sous-jacent et fluide, sans attribuer de taux par défaut.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03024	40	rattachement_a_instruire		Distinguer cellule synoviale, tissu sous-jacent et fluide, sans attribuer de taux par défaut.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03025	40	rattachement_a_instruire		Repères méniscaux et canal cartilagineux : garder géométrie et observables mécaniques séparés.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03026	40	rattachement_a_instruire		Repères méniscaux et canal cartilagineux : garder géométrie et observables mécaniques séparés.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03027	40	rattachement_a_instruire		Repères méniscaux et canal cartilagineux : garder géométrie et observables mécaniques séparés.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03028	40	rattachement_a_instruire		Repères méniscaux et canal cartilagineux : garder géométrie et observables mécaniques séparés.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03029	40	rattachement_a_instruire		Repères méniscaux et canal cartilagineux : garder géométrie et observables mécaniques séparés.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03030	40	rattachement_a_instruire		Repères méniscaux et canal cartilagineux : garder géométrie et observables mécaniques séparés.	A_REVOIR	VERIFIE_SOURCE
+H3.02.00.0.03031	40	renvoi_folio_a_rapprocher		Le texte renvoie au folio 21 ; rapprocher du registre des tissus de soutien sans créer deux ligaments.	A_REVOIR	VERIFIE_SOURCE

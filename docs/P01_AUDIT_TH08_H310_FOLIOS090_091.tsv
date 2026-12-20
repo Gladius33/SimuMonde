@@ -1,0 +1,63 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.10.00.0.00001	90	rattachement_a_instruire		Entrée de périmètre, pas une structure de plus.	A_REVOIR	VERIFIE_SOURCE
+H3.10.01.0.00001	90	rattachement_a_instruire		Distinguer le tissu et les types cellulaires associés ; aucun état fonctionnel déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.01.0.00002	90	rattachement_a_instruire		Distinguer le tissu et les types cellulaires associés ; aucun état fonctionnel déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.01.0.00003	90	rattachement_a_instruire		Distinguer le tissu et les types cellulaires associés ; aucun état fonctionnel déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.00001	90	rattachement_a_instruire		Classement des organes primaires, distinct des organes et tissus individuels.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.01001	90	rattachement_a_instruire		Conserver la cellule stromale distincte du territoire médullaire cité en renvoi.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02001	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02002	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02003	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02004	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02005	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02006	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02007	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02008	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02009	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02010	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02011	90	rattachement_a_instruire		Distinguer enveloppe, cortex, interface vasculaire et soutien tissulaire ; la nomenclature n’établit pas de perméabilité.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02012	90	rattachement_a_instruire		Distinguer soutien, types cellulaires et territoire cortical ou médullaire ; aucun taux ni variation d’âge déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02013	90	rattachement_a_instruire		Distinguer soutien, types cellulaires et territoire cortical ou médullaire ; aucun taux ni variation d’âge déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02014	90;91	rattachement_a_instruire		Distinguer soutien, types cellulaires et territoire cortical ou médullaire ; aucun taux ni variation d’âge déduit. Même identifiant également imprimé dans un deuxième contexte ; compter une seule fois.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02015	90	rattachement_a_instruire		Distinguer soutien, types cellulaires et territoire cortical ou médullaire ; aucun taux ni variation d’âge déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02016	90	rattachement_a_instruire		Distinguer soutien, types cellulaires et territoire cortical ou médullaire ; aucun taux ni variation d’âge déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02017	90	rattachement_a_instruire		Distinguer soutien, types cellulaires et territoire cortical ou médullaire ; aucun taux ni variation d’âge déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02018	90	rattachement_a_instruire		Distinguer soutien, types cellulaires et territoire cortical ou médullaire ; aucun taux ni variation d’âge déduit.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02019	90;91	rattachement_a_instruire		Distinguer soutien, types cellulaires et territoire cortical ou médullaire ; aucun taux ni variation d’âge déduit. Même identifiant également imprimé dans un deuxième contexte ; compter une seule fois.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02020	91	rattachement_a_instruire		Distinguer repères structuraux médullaires et stroma ; ne pas assimiler nodule et organe.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02021	91	rattachement_a_instruire		Distinguer repères structuraux médullaires et stroma ; ne pas assimiler nodule et organe.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02022	91	rattachement_a_instruire		Distinguer repères structuraux médullaires et stroma ; ne pas assimiler nodule et organe.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02023	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02024	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02025	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02026	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02027	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02028	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02029	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02030	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02031	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02032	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02033	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02034	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02035	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02036	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02037	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé. Même identifiant également imprimé dans un deuxième contexte ; compter une seule fois.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02038	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02039	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.02.0.02040	91	rattachement_a_instruire		Garder les catégories cellulaires imprimées sans leur attribuer une équivalence moderne ou un comportement simulé.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.00001	91	rattachement_a_instruire		Classement des organes secondaires, pas une structure supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01001	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01002	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01003	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01004	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01005	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01006	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01007	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01008	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H3.10.03.0.01009	91	rattachement_a_instruire		Séparer architecture des follicules, territoires et contenu cellulaire ; ne pas inférer une activité de la seule présence.	A_REVOIR	VERIFIE_SOURCE
+H2.00.04.4.00004	90	renvoi_h200		Code générique déjà relevé en H2.00 (folio(s) 28), distinct du territoire H3.10.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00006	90;91	renvoi_h200		Code générique déjà relevé en H2.00 (folio(s) 15;26), distinct du territoire H3.10.	A_REVOIR	VERIFIE_SOURCE
+H2.00.04.3.05003	90;91	renvoi_h200		Code générique déjà relevé en H2.00 (folio(s) 27), distinct du territoire H3.10.	A_REVOIR	VERIFIE_SOURCE
+H2.00.04.3.05004	90;91	renvoi_h200		Code générique déjà relevé en H2.00 (folio(s) 27), distinct du territoire H3.10.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.0.01007	90	renvoi_h200		Code générique déjà relevé en H2.00 (folio(s) 19;27), distinct du territoire H3.10.	A_REVOIR	VERIFIE_SOURCE
+H2.00.04.1.02006	91	renvoi_h200		Code générique déjà relevé en H2.00 (folio(s) 25), distinct du territoire H3.10.	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,81 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H2.00.06.1.01005	35	collision_source_a_instruire		Même code imprimé que terminaison en calice au folio 33, mais synapse dendro-dendritique ici. Repère non univoque : utiliser le folio et le contexte.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.01006	35	collision_source_a_instruire		Même code imprimé que varicosité préterminale au folio 33, mais synapse somato-dendritique ici. Repère non univoque : utiliser le folio et le contexte.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.01007	35	collision_source_a_instruire		Même code imprimé que récepteur au folio 33, mais synapse somato-somatique ici. Repère non univoque : utiliser le folio et le contexte.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.01008	35	collision_source_a_instruire		Même code imprimé que effecteur au folio 33, mais synapse excitatrice ici. Repère non univoque : utiliser le folio et le contexte.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.01009	35	rattachement_a_instruire		Distinguer le rôle inhibiteur et le sens des échanges ; ne pas assimiler sens du lien et effet.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.01010	35	rattachement_a_instruire		Distinguer le rôle inhibiteur et le sens des échanges ; ne pas assimiler sens du lien et effet.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.01011	35	rattachement_a_instruire		Distinguer le rôle inhibiteur et le sens des échanges ; ne pas assimiler sens du lien et effet.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.02001	35	rattachement_a_instruire		Interface motrice neurone-muscle distincte du muscle et du contrôle central ; aucune latence déduite.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.03001	35	rattachement_a_instruire		Interface neurone-glie : ne pas assimiler par défaut à une communication entre deux neurones.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.04001	35	rattachement_a_instruire		Interface neurone-glande : garder les contextes intra- et extraparenchymateux séparés.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.04002	35	rattachement_a_instruire		Interface neurone-glande : garder les contextes intra- et extraparenchymateux séparés.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.04003	35	rattachement_a_instruire		Interface neurone-glande : garder les contextes intra- et extraparenchymateux séparés.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.05001	35	rattachement_a_instruire		Interface neurone-vaisseau ; distingue topologie du contact et paramètres de réponse.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.06001	35	rattachement_a_instruire		Interface neurohémale : ne pas déduire une dynamique endocrine du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.00001	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.00002	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.00003	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.00004	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.00005	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.00006	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.00007	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.00008	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01001	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01002	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01003	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01004	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01005	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01006	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01007	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01008	35	rattachement_a_instruire		Astrocytes et contacts de surface : séparer cellule, prolongement et limite tissulaire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01009	35	rattachement_a_instruire		Astrocytes et contacts de surface : séparer cellule, prolongement et limite tissulaire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01010	35	rattachement_a_instruire		Astrocytes et contacts de surface : séparer cellule, prolongement et limite tissulaire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01011	35	rattachement_a_instruire		Astrocytes et contacts de surface : séparer cellule, prolongement et limite tissulaire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01012	35	rattachement_a_instruire		Astrocytes et contacts de surface : séparer cellule, prolongement et limite tissulaire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01013	35	rattachement_a_instruire		Astrocytes et contacts de surface : séparer cellule, prolongement et limite tissulaire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01014	35	rattachement_a_instruire		Astrocytes et contacts de surface : séparer cellule, prolongement et limite tissulaire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01015	36	rattachement_a_instruire		Limites gliales périvasculaire et périventriculaire ; ne pas confondre les interfaces.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01016	36	rattachement_a_instruire		Limites gliales périvasculaire et périventriculaire ; ne pas confondre les interfaces.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01017	36	rattachement_a_instruire		Oligodendroglie et prolongements ; séparer précurseur, cellule et structure de myélinisation.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01018	36	rattachement_a_instruire		Oligodendroglie et prolongements ; séparer précurseur, cellule et structure de myélinisation. La cellule est renvoyée à la sous-section de la gaine au même folio ; ce n'est pas une nouvelle entrée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01019	36	rattachement_a_instruire		Oligodendroglie et prolongements ; séparer précurseur, cellule et structure de myélinisation.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01020	36	rattachement_a_instruire		Oligodendroglie et prolongements ; séparer précurseur, cellule et structure de myélinisation.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01021	36	rattachement_a_instruire		Oligodendroglie et prolongements ; séparer précurseur, cellule et structure de myélinisation.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01022	36	rattachement_a_instruire		Oligodendroglie et prolongements ; séparer précurseur, cellule et structure de myélinisation.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01023	36	rattachement_a_instruire		Oligodendroglie et prolongements ; séparer précurseur, cellule et structure de myélinisation.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01024	36	rattachement_a_instruire		Oligodendroglie et prolongements ; séparer précurseur, cellule et structure de myélinisation.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01025	36	rattachement_a_instruire		Cellule microgliale : distinguer l'entrée cellulaire et la catégorie gliale sans extrapoler des changements d'état.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.02001	36	rattachement_a_instruire		Repères périphériques et de voisinage cellulaire : garder distinctes cellule, localisation et territoire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.02002	36	rattachement_a_instruire		Repères périphériques et de voisinage cellulaire : garder distinctes cellule, localisation et territoire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.02003	36	rattachement_a_instruire		Repères périphériques et de voisinage cellulaire : garder distinctes cellule, localisation et territoire. Le même repère cellulaire est cité de nouveau à la sous-section de la gaine.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.02004	36	rattachement_a_instruire		Repères périphériques et de voisinage cellulaire : garder distinctes cellule, localisation et territoire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.02005	36	rattachement_a_instruire		Repères périphériques et de voisinage cellulaire : garder distinctes cellule, localisation et territoire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03001	36	rattachement_a_instruire		Distinguer gaine, cellule et organisation centrale ou périphérique.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03002	36	rattachement_a_instruire		Distinguer gaine, cellule et organisation centrale ou périphérique.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03003	36	rattachement_a_instruire		Distinguer gaine, cellule et organisation centrale ou périphérique.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03004	36	rattachement_a_instruire		Distinguer gaine, cellule et organisation centrale ou périphérique.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03005	36	rattachement_a_instruire		Distinguer gaine, cellule et organisation centrale ou périphérique.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03006	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03007	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03008	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03009	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03010	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03011	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03012	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03013	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03014	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03015	36	rattachement_a_instruire		Repères de l'enveloppe axonale : séparer espaces et subdivisions, sans déduire de conductance.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03016	36	rattachement_a_instruire		Début des repères nodaux ; ne pas dériver les propriétés de conduction de la morphologie seule.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03017	36	rattachement_a_instruire		Début des repères nodaux ; ne pas dériver les propriétés de conduction de la morphologie seule.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03018	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03019	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03020	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03021	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03022	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03023	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03024	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03025	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03026	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03027	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.03028	37	rattachement_a_instruire		Distinguer compartiments nodal, paranodal et internodal ; garder les mesures de conduction indépendantes du classement.	A_REVOIR	VERIFIE_SOURCE

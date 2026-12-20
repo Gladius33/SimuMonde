@@ -1,0 +1,75 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.08.00.0.00001	80	rattachement_a_instruire		Entrée de périmètre, pas une glande supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+H3.08.01.0.00001	80	rattachement_a_instruire		Distinguer système diffus et types cellulaires ; ne pas assimiler chaque cellule endocrine à une glande distincte.	A_REVOIR	VERIFIE_SOURCE
+H3.08.01.0.00002	80	rattachement_a_instruire		Distinguer système diffus et types cellulaires ; ne pas assimiler chaque cellule endocrine à une glande distincte.	A_REVOIR	VERIFIE_SOURCE
+H3.08.01.0.00003	80	rattachement_a_instruire		Distinguer système diffus et types cellulaires ; ne pas assimiler chaque cellule endocrine à une glande distincte.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.0.00001	80	rattachement_a_instruire		Regroupement éditorial des glandes, distinct des organes et interfaces.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00001	80	rattachement_a_instruire		Regroupement de l’interface hypothalamo-hypophysaire, pas une relation fonctionnelle calculée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00002	80	rattachement_a_instruire		Distinguer noyaux et trajets ; chaque type d’interface garde son territoire anatomique.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00003	80	rattachement_a_instruire		Distinguer noyaux et trajets ; chaque type d’interface garde son territoire anatomique.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00004	80	rattachement_a_instruire		Distinguer noyaux et trajets ; chaque type d’interface garde son territoire anatomique.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00005	80;81	rattachement_a_instruire		Distinguer noyaux et trajets ; chaque type d’interface garde son territoire anatomique. Même identifiant également imprimé au folio 81 ; compter une seule fois.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00006	80	rattachement_a_instruire		Distinguer noyaux et trajets ; chaque type d’interface garde son territoire anatomique.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00007	80	rattachement_a_instruire		Distinguer noyaux et trajets ; chaque type d’interface garde son territoire anatomique.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00008	80	rattachement_a_instruire		Distinguer noyaux et trajets ; chaque type d’interface garde son territoire anatomique.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00009	80	rattachement_a_instruire		Distinguer noyaux et trajets ; chaque type d’interface garde son territoire anatomique.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00010	80	rattachement_a_instruire		Distinguer cellule neuroendocrine et trajet de ses prolongements.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.1.00011	80;81	rattachement_a_instruire		Distinguer cellule neuroendocrine et trajet de ses prolongements. Même identifiant également imprimé au folio 81 ; compter une seule fois.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00001	80	rattachement_a_instruire		Séparer organe, subdivisions et types cellulaires ; ne pas inférer de niveau hormonal de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00002	80	rattachement_a_instruire		Séparer organe, subdivisions et types cellulaires ; ne pas inférer de niveau hormonal de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00003	80	rattachement_a_instruire		Séparer organe, subdivisions et types cellulaires ; ne pas inférer de niveau hormonal de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00004	80;81	rattachement_a_instruire		Séparer organe, subdivisions et types cellulaires ; ne pas inférer de niveau hormonal de la nomenclature. Même identifiant également imprimé au folio 81 ; compter une seule fois.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00005	80;81	rattachement_a_instruire		Séparer organe, subdivisions et types cellulaires ; ne pas inférer de niveau hormonal de la nomenclature. Même identifiant également imprimé au folio 81 ; compter une seule fois.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00006	80	rattachement_a_instruire		Séparer organe, subdivisions et types cellulaires ; ne pas inférer de niveau hormonal de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00007	80	rattachement_a_instruire		Séparer organe, subdivisions et types cellulaires ; ne pas inférer de niveau hormonal de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00008	80	rattachement_a_instruire		Distinguer repère de coloration, type cellulaire et compartiment folliculaire.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00009	80;81	rattachement_a_instruire		Distinguer repère de coloration, type cellulaire et compartiment folliculaire. Même identifiant également imprimé au folio 81 ; compter une seule fois.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00010	80	rattachement_a_instruire		Distinguer repère de coloration, type cellulaire et compartiment folliculaire.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00011	80	rattachement_a_instruire		Distinguer repère de coloration, type cellulaire et compartiment folliculaire.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00012	80	rattachement_a_instruire		Distinguer repère de coloration, type cellulaire et compartiment folliculaire.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00013	80	rattachement_a_instruire		Séparer territoire antérieur, organisation des cellules et classifications histologiques ; pas de correspondance automatique avec une sécrétion mesurée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00014	80	rattachement_a_instruire		Séparer territoire antérieur, organisation des cellules et classifications histologiques ; pas de correspondance automatique avec une sécrétion mesurée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00015	80	rattachement_a_instruire		Séparer territoire antérieur, organisation des cellules et classifications histologiques ; pas de correspondance automatique avec une sécrétion mesurée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00016	80	rattachement_a_instruire		Séparer territoire antérieur, organisation des cellules et classifications histologiques ; pas de correspondance automatique avec une sécrétion mesurée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00017	80	rattachement_a_instruire		Séparer territoire antérieur, organisation des cellules et classifications histologiques ; pas de correspondance automatique avec une sécrétion mesurée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00018	80	rattachement_a_instruire		Séparer territoire antérieur, organisation des cellules et classifications histologiques ; pas de correspondance automatique avec une sécrétion mesurée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00019	80	rattachement_a_instruire		Séparer territoire antérieur, organisation des cellules et classifications histologiques ; pas de correspondance automatique avec une sécrétion mesurée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00020	80	rattachement_a_instruire		Séparer territoire antérieur, organisation des cellules et classifications histologiques ; pas de correspondance automatique avec une sécrétion mesurée.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00021	81	rattachement_a_instruire		Distinguer appellations cellulaires et architecture de l’adénohypophyse.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00022	81	rattachement_a_instruire		Distinguer appellations cellulaires et architecture de l’adénohypophyse.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00023	81	rattachement_a_instruire		Distinguer appellations cellulaires et architecture de l’adénohypophyse.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00024	81	rattachement_a_instruire		Distinguer appellations cellulaires et architecture de l’adénohypophyse.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00025	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00026	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00027	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00028	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00029	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00030	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00031	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00032	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00033	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00034	81	rattachement_a_instruire		Distinguer régions de la neurohypophyse, organisation de l’éminence médiane et compartiments neurosecrétoires.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00035	81	rattachement_a_instruire		Distinguer territoire postérieur, éléments nerveux et soutien cellulaire ; ne pas déduire une dynamique de libération des repères anatomiques.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00036	81	rattachement_a_instruire		Distinguer territoire postérieur, éléments nerveux et soutien cellulaire ; ne pas déduire une dynamique de libération des repères anatomiques.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00037	81	rattachement_a_instruire		Distinguer territoire postérieur, éléments nerveux et soutien cellulaire ; ne pas déduire une dynamique de libération des repères anatomiques.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00038	81	rattachement_a_instruire		Distinguer territoire postérieur, éléments nerveux et soutien cellulaire ; ne pas déduire une dynamique de libération des repères anatomiques.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00039	81	rattachement_a_instruire		Distinguer territoire postérieur, éléments nerveux et soutien cellulaire ; ne pas déduire une dynamique de libération des repères anatomiques.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00040	81	rattachement_a_instruire		Distinguer territoire postérieur, éléments nerveux et soutien cellulaire ; ne pas déduire une dynamique de libération des repères anatomiques.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00041	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00042	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00043	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00044	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00045	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00046	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00047	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00048	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00049	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00050	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00051	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00052	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00053	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00054	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H3.08.02.2.00055	81	rattachement_a_instruire		Séparer apports artériels, réseaux capillaires, vaisseaux portes et drainage veineux ; ne pas attribuer de débits à ces repères.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01007	81	renvoi_h200		Renvoi au repère générique déjà relevé au folio 35 ; pas un code propre H3.08.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.00060	81	renvoi_h200		Renvoi au repère générique déjà relevé au folio 33 ; pas un code propre H3.08.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.06001	81	renvoi_h200		Renvoi au repère générique déjà relevé au folio 35 ; pas un code propre H3.08.	A_REVOIR	VERIFIE_SOURCE

@@ -523,3 +523,16 @@ Ces rapprochements sont des choix documentaires à revoir ; aucun état logiciel
 - **Rapprochements fonctionnels à instruire** : distinguer muscle lisse, strié non cardiaque et cardiaque ; dans les tissus nerveux, distinguer la jonction motrice, la gaine gliale et la transmission du signal. Le chapitre donne des repères histologiques, pas des vitesses, des couplages qualifiés ou des valeurs par âge.
 
 Ce contrôle clôt la **lecture** de H2.00, pas sa représentation dans la carte, le contrôle des autres chapitres ni J0. Aucun état logiciel n’a été modifié.
+
+### Histologie spécialisée H3.01 à H3.04 : os, jonctions, muscles et appareil digestif
+
+**Contrôle à l’instantané `d096cba` : les 19 folios 38–56 des [chapitres TH08](https://ifaa.unifr.ch/Public/EntryPage/TH08Book.html) ont été lus**, avec 642 codes propres distincts. Les 17 renvois explicites vers H1.00/H2.00 sont comptés séparément ; les mentions de folios sans autre code imprimé ne sont pas ajoutées au total.
+
+| Chapitre | Folios | Codes propres distincts | Relevé |
+| --- | --- | ---: | --- |
+| H3.01 Os | 38 | 5 | [38–40](P01_AUDIT_TH08_H301_H302_FOLIOS038_040.tsv) |
+| H3.02 Jonctions | 39–40 | 61 | [38–40](P01_AUDIT_TH08_H301_H302_FOLIOS038_040.tsv) |
+| H3.03 Muscles | 41 | 41 | [41–42](P01_AUDIT_TH08_H303_H304_FOLIOS041_042.tsv) |
+| H3.04 Appareil digestif | 42–56 | 535 | [42](P01_AUDIT_TH08_H303_H304_FOLIOS041_042.tsv), [43–44](P01_AUDIT_TH08_H304_FOLIOS043_044.tsv), [45–46](P01_AUDIT_TH08_H304_FOLIOS045_046.tsv), [47–48](P01_AUDIT_TH08_H304_FOLIOS047_048.tsv), [49–50](P01_AUDIT_TH08_H304_FOLIOS049_050.tsv), [51–52](P01_AUDIT_TH08_H304_FOLIOS051_052.tsv), [53–54](P01_AUDIT_TH08_H304_FOLIOS053_054.tsv), [55–56](P01_AUDIT_TH08_H304_FOLIOS055_056.tsv) |
+
+Rapprochements à instruire, pas des décisions de représentation : des couches osseuses aux interfaces mécaniques (G06), et du carrefour aérodigestif aux couches du tube et aux voies hépatobiliaires. Conserver séparés la branche vasculaire, le trajet biliaire et les repères géométriques du tissu hépatique. Le renvoi pancréatique au folio 83 ne vaut pas lecture de H3.08. Le chapitre respiratoire H3.05 est déjà relevé séparément ; la prochaine lecture spécialisée non couverte dans cet ordre est **H3.06, appareil urinaire**. J0 reste ouvert ; aucun code logiciel modifié.

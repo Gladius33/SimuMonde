@@ -474,3 +474,16 @@ Les **415 fiches, 110 liens et 21 preuves candidates** restent distincts des num
 Avec les cinq tables nerveuses précédentes, les numéros 5363–6728 du chapitre 14 sont couverts (1 366) et les numéros 6729–7039 du chapitre 15 le sont aussi (311). Les régions introductives proviennent de la [partie I](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-1.pdf) ; les catégories 351–365 proviennent de la [partie II](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=2), pas des notes de la partie I portant des numéros similaires.
 
 **Ce contrôle clôt uniquement le relevé des numéros de la TA2.** Il ne clôt ni l’histologie, ni les relations entre systèmes, ni les variations normales d’âge, ni les décisions de représentation. Les 415 fiches, 110 liens et 21 références candidates restent des compteurs séparés, sans nouveau profil d’âge qualifié. Prochain contrôle utile : confronter les relations fonctionnelles du premier bloc aux preuves qui observent les variables ensemble, et reprendre les folios histologiques non lus ; aucun code tant que J0 reste ouvert.
+
+### Histologie générale H2.00 : premiers folios vérifiés (20 décembre)
+
+L’[index officiel TH08 H2.00](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch200.html) liste **23 folios (15–37)**. Lecture visuelle limitée ici à **4/23**, arrêtée au folio 18 à la première entrée des cellules acineuses. La suite commence au folio 19.
+
+| Folios | Occurrences dans les tableaux | Distinction utile |
+| --- | ---: | --- |
+| [15–16](P01_AUDIT_TH08_H200_FOLIOS015_016.tsv) | 32 + 42 | Tissu de soutien, précurseurs, polarité et faces de l’épithélium. Distinguer une cellule, l’espace qu’elle borde et sa membrane basale. |
+| [17–18](P01_AUDIT_TH08_H200_FOLIOS017_018.tsv) | 42 + 43 | Couches et épithéliums spécialisés, modes de sécrétion et organisation des glandes. Ne pas généraliser l’échange d’un tissu à un autre. |
+
+**Contrôle à l’instantané `43c69d4` : 159 occurrences, 158 codes distincts, soit 157 entrées H2.00 et un renvoi cytologique H1.00.01.1.01012.** Le précurseur endothélial H2.00.01.0.00003 apparaît aux folios 15 et 16 mais ne compte qu’une fois. Le comptage concerne les tableaux, pas les identifiants cités seulement dans leurs notes. Un renvoi lu ici ne vaut pas lecture de son folio source.
+
+Les interfaces respiratoires de H3.05 et vasculaires de H3.09 restent des relevés séparés : leurs renvois à H2.00 ne doivent pas être ajoutés au total de H2.00 sans déduplication. Les décisions de grain restent à revoir ; le chapitre H2.00, J0 et la qualification des fonctions restent ouverts. Aucun état logiciel modifié.

@@ -1,0 +1,74 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H2.00.00.0.00002	15	repere	-	Distinguer tissu fonctionnel, soutien et enveloppe ; la séparation varie selon l’organe.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00003	15	repere	-	Distinguer tissu fonctionnel, soutien et enveloppe ; la séparation varie selon l’organe.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00004	15	repere	-	Distinguer tissu fonctionnel, soutien et enveloppe ; la séparation varie selon l’organe.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00005	15	rapprochement	-	Réunir les couches de la membrane basale comme repères d’interface, sans doubler une même barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00006	15	rapprochement	-	Réunir les couches de la membrane basale comme repères d’interface, sans doubler une même barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00007	15	rapprochement	-	Réunir les couches de la membrane basale comme repères d’interface, sans doubler une même barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00008	15	rapprochement	-	Réunir les couches de la membrane basale comme repères d’interface, sans doubler une même barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00009	15	rapprochement	-	Réunir les couches de la membrane basale comme repères d’interface, sans doubler une même barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00010	15	repere	-	La polarité est une propriété spatiale et non une population cellulaire.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00011	15	report	-	Classe de changement tissulaire, pas un profil physiologique par âge ni une pathologie implémentée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00012	15	report	-	Classe de changement tissulaire, pas un profil physiologique par âge ni une pathologie implémentée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00013	15	report	-	Classe de changement tissulaire, pas un profil physiologique par âge ni une pathologie implémentée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00014	15	report	-	Classe de changement tissulaire, pas un profil physiologique par âge ni une pathologie implémentée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00015	15	report	-	Classe de changement tissulaire, pas un profil physiologique par âge ni une pathologie implémentée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00016	15	report	-	Classe de changement tissulaire, pas un profil physiologique par âge ni une pathologie implémentée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00017	15	report	-	Classe de changement tissulaire, pas un profil physiologique par âge ni une pathologie implémentée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.00.0.00018	15	report	-	Classe de changement tissulaire, pas un profil physiologique par âge ni une pathologie implémentée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00001	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00002	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00003	15;16	report	-	Précurseur endothélial, vu deux fois dans les tableaux ; garder un seul identifiant et ne pas le convertir en cellule différenciée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00004	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00005	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00006	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00007	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00008	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00009	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00010	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00011	15	report	-	Conserver les types de précurseurs distincts par tissu ; aucun devenir ni délai de renouvellement déduit du terme.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.00001	15	rapprochement	-	Séparer le tissu, la polarité et l’interface ; la membrane basale citée ici renvoie au concept général sans seconde barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.00002	15	rapprochement	-	Séparer le tissu, la polarité et l’interface ; la membrane basale citée ici renvoie au concept général sans seconde barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.00003	15	rapprochement	-	Séparer le tissu, la polarité et l’interface ; la membrane basale citée ici renvoie au concept général sans seconde barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.00004	15	rapprochement	-	Séparer le tissu, la polarité et l’interface ; la membrane basale citée ici renvoie au concept général sans seconde barrière.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01001	16	repere	-	Entrée de classe cellulaire, pas un type de cellule unique utilisable dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01002	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01003	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01004	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01005	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01006	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01007	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01008	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01009	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01010	16	repere	-	Garder les côtés, l’axe et les espaces séparés ; la lumière n’est pas une cellule ni un volume ajouté au tissu.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01011	16	report	-	Distinguer formes, spécialisations de surface et fonctions possibles ; un cil et une microvillosité ne sont pas interchangeables.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01012	16	report	-	Distinguer formes, spécialisations de surface et fonctions possibles ; un cil et une microvillosité ne sont pas interchangeables.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01013	16	report	-	Distinguer formes, spécialisations de surface et fonctions possibles ; un cil et une microvillosité ne sont pas interchangeables.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01014	16	report	-	Distinguer formes, spécialisations de surface et fonctions possibles ; un cil et une microvillosité ne sont pas interchangeables.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01015	16	report	-	Distinguer formes, spécialisations de surface et fonctions possibles ; un cil et une microvillosité ne sont pas interchangeables.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01016	16	report	-	Distinguer formes, spécialisations de surface et fonctions possibles ; un cil et une microvillosité ne sont pas interchangeables.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01017	16	report	-	Distinguer formes, spécialisations de surface et fonctions possibles ; un cil et une microvillosité ne sont pas interchangeables.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01018	16	report	-	Distinguer formes, spécialisations de surface et fonctions possibles ; un cil et une microvillosité ne sont pas interchangeables.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01019	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01020	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01021	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01022	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01023	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01024	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01025	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01026	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01027	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01028	16	report	-	Séparer profils sécrétoires, sensoriels et autres spécialisations ; ne pas leur donner la même activité dans tous les tissus.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02001	16	rapprochement	-	Ne pas assimiler l’endothélium vasculaire aux autres épithéliums de surface ; rapprocher ces repères des couches vasculaires H3.09 séparément.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02002	16	rapprochement	-	Ne pas assimiler l’endothélium vasculaire aux autres épithéliums de surface ; rapprocher ces repères des couches vasculaires H3.09 séparément.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02003	16	rapprochement	-	Ne pas assimiler l’endothélium vasculaire aux autres épithéliums de surface ; rapprocher ces repères des couches vasculaires H3.09 séparément.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02004	16	rapprochement	-	Ne pas assimiler l’endothélium vasculaire aux autres épithéliums de surface ; rapprocher ces repères des couches vasculaires H3.09 séparément.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02005	16	rapprochement	-	Ne pas assimiler l’endothélium vasculaire aux autres épithéliums de surface ; rapprocher ces repères des couches vasculaires H3.09 séparément.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02006	16	report	-	Séparer cellule, fenestration et composants de barrière ; aucun coefficient de perméabilité ni flux validé.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02007	16	report	-	Séparer cellule, fenestration et composants de barrière ; aucun coefficient de perméabilité ni flux validé.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02008	16	report	-	Séparer cellule, fenestration et composants de barrière ; aucun coefficient de perméabilité ni flux validé.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02009	16	report	-	Séparer cellule, fenestration et composants de barrière ; aucun coefficient de perméabilité ni flux validé.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02010	16	report	-	Séparer cellule, fenestration et composants de barrière ; aucun coefficient de perméabilité ni flux validé.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02011	16	report	-	Séparer cellule, fenestration et composants de barrière ; aucun coefficient de perméabilité ni flux validé.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02012	16	report	-	Séparer cellule, fenestration et composants de barrière ; aucun coefficient de perméabilité ni flux validé.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.02013	16	report	-	Séparer cellule, fenestration et composants de barrière ; aucun coefficient de perméabilité ni flux validé.	A_REVOIR	VERIFIE_SOURCE

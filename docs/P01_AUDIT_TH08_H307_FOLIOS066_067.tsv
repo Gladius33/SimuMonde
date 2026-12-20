@@ -1,0 +1,67 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.07.00.0.00001	66	rattachement_a_instruire		Catégorie des appareils et repère de lignée cellulaire ; ne pas assimiler le précurseur à la cellule mature.	A_REVOIR	VERIFIE_SOURCE
+H3.07.00.0.00002	66	rattachement_a_instruire		Catégorie des appareils et repère de lignée cellulaire ; ne pas assimiler le précurseur à la cellule mature.	A_REVOIR	VERIFIE_SOURCE
+H3.07.00.0.00003	66	renvoi_nomenclature_a_rapprocher		Renvoi à la Terminologia Embryologica ; l'entrée TH08 est distincte d'un audit de cette source.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.0.00001	66	rattachement_a_instruire		Catégorie de l'appareil génital féminin ; ne pas confondre avec l'organe qui suit.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00001	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00002	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00003	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00004	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00005	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00006	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00007	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00008	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00009	66	rattachement_a_instruire		Repères ovariens : distinguer territoire, enveloppe et population locale sans supposer un état de développement.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00010	66	rattachement_a_instruire		Distinguer catégories de follicules, cellule germinale et cellules adjacentes ; aucune durée inférée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00011	66	rattachement_a_instruire		Distinguer catégories de follicules, cellule germinale et cellules adjacentes ; aucune durée inférée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00012	66;67	renvoi_interne		Distinguer catégories de follicules, cellule germinale et cellules adjacentes ; aucune durée inférée. Répété dans le contexte du follicule primaire et du follicule tertiaire. L'entrée est également citée dans le contexte ovocytaire du folio 67.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00013	66	rattachement_a_instruire		Distinguer catégories de follicules, cellule germinale et cellules adjacentes ; aucune durée inférée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00014	66	rattachement_a_instruire		Distinguer catégories de follicules, cellule germinale et cellules adjacentes ; aucune durée inférée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00015	66	rattachement_a_instruire		Distinguer catégories de follicules, cellule germinale et cellules adjacentes ; aucune durée inférée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00016	66	renvoi_interne		Distinguer couches, enveloppes et termes de stade folliculaire ; ne pas projeter une chronologie quantitative. Répété dans plusieurs classes de follicules, sans création d'une structure supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00017	66	rattachement_a_instruire		Distinguer couches, enveloppes et termes de stade folliculaire ; ne pas projeter une chronologie quantitative.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00018	66	rattachement_a_instruire		Distinguer couches, enveloppes et termes de stade folliculaire ; ne pas projeter une chronologie quantitative.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00019	66	rattachement_a_instruire		Distinguer couches, enveloppes et termes de stade folliculaire ; ne pas projeter une chronologie quantitative.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00020	66	renvoi_interne		Distinguer couches, enveloppes et termes de stade folliculaire ; ne pas projeter une chronologie quantitative. La membrane basale est mentionnée deux fois dans des contextes folliculaires différents.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00021	66	rattachement_a_instruire		Distinguer couches, enveloppes et termes de stade folliculaire ; ne pas projeter une chronologie quantitative.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00022	66	rattachement_a_instruire		Distinguer couches, enveloppes et termes de stade folliculaire ; ne pas projeter une chronologie quantitative.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00023	66;67	renvoi_interne		Compartiments folliculaires : distinguer granulosa, thèques, espace et fluide. Le même repère granulosa figure également dans le follicule mature.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00024	66	rattachement_a_instruire		Compartiments folliculaires : distinguer granulosa, thèques, espace et fluide.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00025	66	rattachement_a_instruire		Compartiments folliculaires : distinguer granulosa, thèques, espace et fluide.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00026	66	rattachement_a_instruire		Compartiments folliculaires : distinguer granulosa, thèques, espace et fluide.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00027	66	rattachement_a_instruire		Compartiments folliculaires : distinguer granulosa, thèques, espace et fluide.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00028	66;67	renvoi_interne		Compartiments folliculaires : distinguer granulosa, thèques, espace et fluide. Même repère de thèque interne repris dans le follicule mature.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00029	66	rattachement_a_instruire		Compartiments folliculaires : distinguer granulosa, thèques, espace et fluide.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00030	66	rattachement_a_instruire		Compartiments folliculaires : distinguer granulosa, thèques, espace et fluide.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00031	67	renvoi_interne		Repères du follicule mature et de son voisinage ; ne pas déduire une dynamique endocrine d'une description morphologique. Fibroblaste cité également dans le contexte lutéal au même folio.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00032	67	rattachement_a_instruire		Repères du follicule mature et de son voisinage ; ne pas déduire une dynamique endocrine d'une description morphologique.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00033	67	rattachement_a_instruire		Repères du follicule mature et de son voisinage ; ne pas déduire une dynamique endocrine d'une description morphologique.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00034	67	rattachement_a_instruire		Repères du follicule mature et de son voisinage ; ne pas déduire une dynamique endocrine d'une description morphologique.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00035	67	rattachement_a_instruire		Repères du follicule mature et de son voisinage ; ne pas déduire une dynamique endocrine d'une description morphologique.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00036	67	rattachement_a_instruire		Repères du follicule mature et de son voisinage ; ne pas déduire une dynamique endocrine d'une description morphologique.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00037	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00038	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00039	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00040	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00041	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00042	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00043	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00044	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00045	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00046	67	rattachement_a_instruire		Termes du corps lutéal et de son évolution : distinguer périodes et populations cellulaires, aucune durée fixée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00047	67	rattachement_a_instruire		Repères d'atrésie folliculaire : séparer catégories de stade et variantes morphologiques.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00048	67	rattachement_a_instruire		Repères d'atrésie folliculaire : séparer catégories de stade et variantes morphologiques.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00049	67	rattachement_a_instruire		Repères d'atrésie folliculaire : séparer catégories de stade et variantes morphologiques.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00050	67	rattachement_a_instruire		Repères d'atrésie folliculaire : séparer catégories de stade et variantes morphologiques.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00051	67	rattachement_a_instruire		Repères d'atrésie folliculaire : séparer catégories de stade et variantes morphologiques.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00052	67	rattachement_a_instruire		Repères d'atrésie folliculaire : séparer catégories de stade et variantes morphologiques.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00053	67	rattachement_a_instruire		Repères d'atrésie folliculaire : séparer catégories de stade et variantes morphologiques.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00054	67	rattachement_a_instruire		Repères de lignée ovocytaire et de polarité ; ne pas confondre catégorie et paramètre de maturation.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00055	67	rattachement_a_instruire		Repères de lignée ovocytaire et de polarité ; ne pas confondre catégorie et paramètre de maturation.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00056	67	rattachement_a_instruire		Repères de lignée ovocytaire et de polarité ; ne pas confondre catégorie et paramètre de maturation.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00057	67	rattachement_a_instruire		Repères de lignée ovocytaire et de polarité ; ne pas confondre catégorie et paramètre de maturation.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00058	67	renvoi_folio_a_rapprocher		Renvoi explicite vers la méiose du folio 14 ; rattachement terminologique à traiter séparément.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00059	67	rattachement_a_instruire		Repères des cellules à ce stade ; garder séparées les deux occurrences de l'ovocyte secondaire en 00035 et 00060.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00060	67	rattachement_a_instruire		Repères des cellules à ce stade ; garder séparées les deux occurrences de l'ovocyte secondaire en 00035 et 00060.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00061	67	rattachement_a_instruire		Repères des cellules à ce stade ; garder séparées les deux occurrences de l'ovocyte secondaire en 00035 et 00060.	A_REVOIR	VERIFIE_SOURCE
+H3.07.01.1.00062	67	renvoi_nomenclature_a_rapprocher		Renvoi à la Terminologia Embryologica ; le libellé et sa note ne fixent pas un état logiciel.	A_REVOIR	VERIFIE_SOURCE

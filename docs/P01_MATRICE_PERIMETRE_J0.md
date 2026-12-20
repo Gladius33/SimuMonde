@@ -451,3 +451,26 @@ Les **415 fiches, 110 liens et 21 preuves candidates** restent distincts des num
 | [5788–5855](P01_AUDIT_TA2_CH14_CERVELET_5788_5855.tsv) | 68 | Cervelet |
 
 **Contrôle de cohérence à l’instantané `3b8fe6b` : 70 tables, 5 564 numéros distincts** sur les plages 366–5855 (5 490) et 7040–7113 (74), sans trou interne ni doublon. Le nº 2259 demeure signalé sans libellé et ne désigne pas de structure. Les entrées 351–365 et la plage 5856–7039 restent hors de ce relevé. La relecture ne valide ni les choix de représentation ni les circuits fonctionnels, et ne modifie aucun statut logiciel. Les comptes du registre (415 fiches, 110 liens, 21 références candidates) restent distincts de ce relevé ; J0 reste ouvert.
+
+### Relecture intégrale des plages numérotées TA2 (20 décembre)
+
+**Contrôle à l’instantané `eb6fe47` : 82 tables, 7 113 numéros distincts et consécutifs (1–7113), sans trou ni doublon.** Le nº 2259, sans libellé dans l’édition de référence 2.07, reste la seule case vide explicitement tracée. Les 7 112 autres numéros ne représentent pas 7 112 structures autonomes : ils comprennent notamment vocabulaire, en-têtes, catégories, repères et variantes. Dans la [partie V](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=60), le nº 7113 termine les entrées numérotées avant les notes.
+
+| Tranche ajoutée depuis la relecture des 70 tables | Numéros | Périmètre |
+| --- | ---: | --- |
+| [1–95](P01_AUDIT_TA2_CH01_ORIENTATIONS_PLANS_ET_MOUVEMENTS_0001_0095.tsv) | 95 | Orientations, plans et mouvements |
+| [96–244](P01_AUDIT_TA2_CH01_PARTIES_DU_CORPS_ET_REGIONS_0096_0244.tsv) | 149 | Parties et régions du corps |
+| [245–365](P01_AUDIT_TA2_REGIONS_ET_INTRODUCTION_SQUELETTE_0245_0365.tsv) | 121 | Régions de surface et introduction du squelette |
+| [5856–5982](P01_AUDIT_TA2_CH14_MESENCEPHALE_PONT_ET_V4_5856_5982.tsv) | 127 | Mésencéphale, pont et quatrième ventricule |
+| [5983–6128](P01_AUDIT_TA2_CH14_BULBE_ET_MOELLE_5983_6128.tsv) | 146 | Bulbe et moelle épinière |
+| [6129–6282](P01_AUDIT_TA2_CH14_NERFS_GENERALITES_ET_I_A_V_6129_6282.tsv) | 154 | Nerfs génériques et crâniens I à V |
+| [6283–6394](P01_AUDIT_TA2_CH14_NERFS_VI_A_XII_ET_CERVICAUX_6283_6394.tsv) | 112 | Nerfs crâniens VI à XII et nerfs cervicaux |
+| [6395–6515](P01_AUDIT_TA2_CH14_PLEXUS_BRACHIAL_NERFS_TRONC_6395_6515.tsv) | 121 | Plexus brachial et nerfs du tronc |
+| [6516–6599](P01_AUDIT_TA2_CH14_PLEXUS_LOMBOSACRAL_ET_COCCYGIEN_6516_6599.tsv) | 84 | Plexus lombo-sacral et coccygien |
+| [6600–6728](P01_AUDIT_TA2_CH14_DIVISION_AUTONOME_6600_6728.tsv) | 129 | Division autonome |
+| [6729–6860](P01_AUDIT_TA2_CH15_OLFACTION_ET_OEIL_6729_6860.tsv) | 132 | Olfaction et œil |
+| [6861–7039](P01_AUDIT_TA2_CH15_OREILLE_ET_GOUT_6861_7039.tsv) | 179 | Oreille et goût |
+
+Avec les cinq tables nerveuses précédentes, les numéros 5363–6728 du chapitre 14 sont couverts (1 366) et les numéros 6729–7039 du chapitre 15 le sont aussi (311). Les régions introductives proviennent de la [partie I](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-1.pdf) ; les catégories 351–365 proviennent de la [partie II](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=2), pas des notes de la partie I portant des numéros similaires.
+
+**Ce contrôle clôt uniquement le relevé des numéros de la TA2.** Il ne clôt ni l’histologie, ni les relations entre systèmes, ni les variations normales d’âge, ni les décisions de représentation. Les 415 fiches, 110 liens et 21 références candidates restent des compteurs séparés, sans nouveau profil d’âge qualifié. Prochain contrôle utile : confronter les relations fonctionnelles du premier bloc aux preuves qui observent les variables ensemble, et reprendre les folios histologiques non lus ; aucun code tant que J0 reste ouvert.

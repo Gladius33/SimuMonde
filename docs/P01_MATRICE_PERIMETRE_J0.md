@@ -487,3 +487,21 @@ L’[index officiel TH08 H2.00](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch200
 **Contrôle à l’instantané `43c69d4` : 159 occurrences, 158 codes distincts, soit 157 entrées H2.00 et un renvoi cytologique H1.00.01.1.01012.** Le précurseur endothélial H2.00.01.0.00003 apparaît aux folios 15 et 16 mais ne compte qu’une fois. Le comptage concerne les tableaux, pas les identifiants cités seulement dans leurs notes. Un renvoi lu ici ne vaut pas lecture de son folio source.
 
 Les interfaces respiratoires de H3.05 et vasculaires de H3.09 restent des relevés séparés : leurs renvois à H2.00 ne doivent pas être ajoutés au total de H2.00 sans déduplication. Les décisions de grain restent à revoir ; le chapitre H2.00, J0 et la qualification des fonctions restent ouverts. Aucun état logiciel modifié.
+
+### Histologie générale H2.00 : glandes, tissus de soutien et début des cellules sanguines
+
+**Contrôle à l’instantané `fa5499f` : 10 des 23 folios de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch200.html), soit 367 codes propres et un renvoi cytologique.** Les cinq tables relues donnent 376 lignes, dont huit réemplois entre tables. Une ligne peut regrouper plusieurs occurrences imprimées ; le nombre de lignes ne remplace donc pas un total d’occurrences de l’édition.
+
+| Folios ajoutés | Codes distincts dans la table | Codes propres nouveaux après rapprochement |
+| --- | ---: | ---: |
+| [19–20](P01_AUDIT_TH08_H200_FOLIOS019_020.tsv) | 76 | 76 |
+| [21–22](P01_AUDIT_TH08_H200_FOLIOS021_022.tsv) | 68 | 67 |
+| [23–24](P01_AUDIT_TH08_H200_FOLIOS023_024.tsv) | 74 | 67 |
+
+À conserver séparément dans la carte :
+
+- **Interface respiratoire (G01/G02)** : les catégories ciliée et à microvillosités du folio 17 ne sont pas interchangeables. Relier seulement les catégories pertinentes aux repères respiratoires H3.05 ; ni type de surface ni couche ne donne par lui-même une vitesse de transport ou un échange gazeux.
+- **Parois cardiovasculaires (G01/G08)** : les constituants généraux de la matrice, les fibres et leurs organisations du folio 20 ne sont pas des couches d’organe supplémentaires. H3.09 détermine où l’on retrouve ces repères, sans imposer l’élasticité ou la perméabilité.
+- **Stock minéral (G11)** : les cellules de formation et de résorption, la matrice, les cavités et les stades histologiques ne sont pas des flux parallèles de calcium. Garder les observables du lien K0107 et la qualification des variations d’âge séparées des repères morphologiques.
+
+Ces rapprochements sont des choix documentaires à revoir ; aucun état logiciel n’a été modifié. Reprendre au folio 25, suite des cellules sanguines. J0 reste ouvert.

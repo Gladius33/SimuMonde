@@ -546,3 +546,21 @@ Rapprochements à instruire, pas des décisions de représentation : des couches
 - Distinguer transport urétéral et stockage vésical de la production de filtrat rénal. Suite de la lecture dans l’ordre imprimé : H3.07.
 
 Rapprochements proposés, non qualifiés. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.07 : appareils génitaux
+
+**Contrôle à l’instantané `c18e991` : 14/14 folios (66–79) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch307.html) lus ; 442 codes propres distincts.** Le total exclut quatre renvois externes vérifiés (trois H2.00, un H3.06) et un identifiant H3.04 imprimé devant le sustentocyte au folio 71, absent du relevé digestif, conservé sans correction. Les répétitions internes n’ajoutent aucun code distinct.
+
+| Folios | Nouveaux codes propres distincts | Relevé |
+| --- | ---: | --- |
+| 66–67 | 66 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS066_067.tsv) |
+| 68–69 | 76 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS068_069.tsv) |
+| 70–71 | 62 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS070_071.tsv) |
+| 72–73 | 71 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS072_073.tsv) |
+| 74–75 | 65 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS074_075.tsv) |
+| 76–77 | 64 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS076_077.tsv) |
+| 78–79 | 38 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS078_079.tsv) |
+
+Le renvoi du chapitre urinaire vers le folio 78 est maintenant vérifié. Le folio 78 renvoie à son tour au sphincter externe du folio 65 : conserver le territoire de chaque mention sans déduire une physiologie identique. Pour `H3.07.02.8.00021`, conserver le voisinage imprimé sous le compartiment spongieux et le libellé caverneux dans la source ; ne pas le fusionner avec `H3.07.02.8.00013` sans arbitrage. Séparer territoire, tissu de soutien, contenu et lien fonctionnel. Cette lecture ne qualifie ni variation saine d’âge, ni couplage, ni modèle ; les rattachements restent à instruire.
+
+Suite de l’audit dans l’ordre imprimé : H3.08. J0 reste ouvert ; aucun code logiciel modifié.

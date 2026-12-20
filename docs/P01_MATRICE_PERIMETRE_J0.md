@@ -564,3 +564,11 @@ Rapprochements proposés, non qualifiés. J0 reste ouvert ; aucun code logiciel 
 Le renvoi du chapitre urinaire vers le folio 78 est maintenant vérifié. Le folio 78 renvoie à son tour au sphincter externe du folio 65 : conserver le territoire de chaque mention sans déduire une physiologie identique. Pour `H3.07.02.8.00021`, conserver le voisinage imprimé sous le compartiment spongieux et le libellé caverneux dans la source ; ne pas le fusionner avec `H3.07.02.8.00013` sans arbitrage. Séparer territoire, tissu de soutien, contenu et lien fonctionnel. Cette lecture ne qualifie ni variation saine d’âge, ni couplage, ni modèle ; les rattachements restent à instruire.
 
 Suite de l’audit dans l’ordre imprimé : H3.08. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.08 : système endocrine
+
+**Contrôle à l’instantané `91967cc` : 5/5 folios (80–84) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch308.html) lus ; 147 codes propres distincts.** [80–81](P01_AUDIT_TH08_H308_FOLIOS080_081.tsv) : 71 codes propres, cinq occurrences internes répétées non recomptées et trois renvois H2.00. [82–84](P01_AUDIT_TH08_H308_FOLIOS082_084.tsv) : 76 codes propres, huit renvois H3.04 recoupés au folio 50 et un identifiant externe imprimé `H3.04.00.0.02123`, absent du relevé digestif, conservé tel quel. Ce dernier diffère du code imprimé en H3.07 au folio 71.
+
+Le renvoi pancréatique de H3.04 au folio 83 est désormais vérifié : les huit références partagées restent distinctes des entrées propres de l’îlot. L’architecture hypothalamo-hypophysaire distingue trajets nerveux, réseaux capillaires et vaisseaux portes ; ces repères n’établissent pas les flux. Pour G11, préserver la distinction entre territoire parathyroïdien et territoire thyroïdien ; la nomenclature ne qualifie ni signal, ni variation d’âge. Aucune décision de représentation approuvée.
+
+H3.09 est déjà audité aux folios 85–89. Prochaine lecture spécialisée non couverte : H3.10. J0 reste ouvert ; aucun code logiciel modifié.

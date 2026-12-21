@@ -1,0 +1,5 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0427	A04	C0281	vessel	Artère utérine maternelle	TA12:4330	G15;L06	deferred	NON_EVALUE
+C0428	A15	C0427	vessel	Arrivée artérielle spiralée vers le placenta	TA12:4331;TE2:7807	G15;L06	deferred	NON_EVALUE
+C0429	A04	C0360	vessel	Veines utérines maternelles	TA12:5046	G15;L06	deferred	NON_EVALUE
+C0430	A04	-	structure	Plexus veineux utérin, repère de drainage	TA12:5047	G15;L06	deferred	NON_EVALUE

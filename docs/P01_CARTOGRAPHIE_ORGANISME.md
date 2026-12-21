@@ -509,3 +509,18 @@ L’[audit de la cage thoracique](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) d
 | Le canal artériel distingue-t-il les deux sens de passage de la fermeture fonctionnelle ? | AGE-01 / G01–G15 / L06 ; C0260, K0065 | [V0027 — flux et fermeture du canal](P01_VARIATIONS_SAINES_AGE_J0.md#v0027--canal-artériel--flux-bidirectionnel-et-fermeture-fonctionnelle-age-01--g01g15--l06) | Deux fenêtres et cohortes distinctes ; bilan net, signal détectable et fermeture anatomique non interchangeables. |
 
 Ces références ont des protocoles et des sujets distincts. **Ne pas composer une trajectoire synthétique en joignant leurs séries**, ni utiliser une fréquence cardiaque comme mesure du débit. Le scénario de respiration calme servirait d’abord à contrôler la composante mécanique de G02 ; le début d’effort est un contrôle distinct de couplage, pas un remplacement. Garder les mêmes C et K : ce rapprochement documentaire ne crée ni fiche d’implémentation, ni décision approuvée, ni critère V1 validé. J0 reste ouvert.
+
+## 33. Transition interatriale : une liaison distincte du canal artériel
+
+[Registre C0416–C0418](P01_REGISTRE_J0_TRANSITION_INTERATRIALE.tsv). Les positions [TA2 3964–3968, p. 180](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=6) séparent le septum existant C0011, la fosse droite et son rebord regroupés en C0417, le foramen C0416 (entrée parenthésée dans TA2) et sa valvule C0418. Ce sont des repères anatomiques, pas trois conduits ni une assertion de perméabilité. Les trois fiches sont reportées pour le moteur ; total 418 fiches (89 distinctes, 198 agrégées, 131 reportées).
+
+| Liaison | Participants et groupes | Contrôle attendu |
+|---|---|---|
+| K0111 | C0002 ↔ C0004 via C0416 ; C0418 décrit la limite mobile et C0417 le repère anatomique ; G01/G15/L06 | Distinguer phase du cycle, sens observé et signal détectable. Ce transfert est interne aux deux oreillettes : ce qui sort d’un côté entre de l’autre, sans nouveau réservoir. L’état interatrial ne se déduit jamais de l’état artériel K0065. |
+
+### V0028 · Flux interatrial à terme après la naissance
+
+- [Hiraishi et al., 1991](https://pubmed.ncbi.nlm.nih.gov/1993129/) : Doppler couleur et pulsé en série, 36 nouveau-nés à terme dans le groupe sain, du premier examen dans l’heure au quatrième ou cinquième jour. Le flux est surtout orienté de gauche à droite, avec des épisodes en sens inverse selon la phase. À la dernière fenêtre, 17 ont encore un signal interatrial, alors que le canal artériel est fermé dans ce groupe. Le groupe pathologique de l’étude ne sert pas au contrôle.
+- [PMID 7588971](https://pubmed.ncbi.nlm.nih.gov/7588971/) : pilote distinct, 20 nouveau-nés à terme sans pathologie cardiaque, pulmonaire ou rénale selon ses critères ; flux interatrial majoritairement gauche vers droite au premier jour chez 11 participants. Les fenêtres et méthodes ne sont pas interchangeables et cette comparaison ne fournit pas un débit volumique ni des temps de fermeture anatomique.
+
+**Preuve candidate** : comparer le côté d’origine, la phase et la détection selon la fenêtre observée, avant de chercher un modèle quantitatif. Ne pas utiliser ces observations postnatales comme mesures prénatales, ni comme tolérances universelles. Aucune série individuelle ni licence de données vérifiée. Aucune modification du moteur, aucun profil qualifié. Total : 111 liaisons et 28 preuves candidates.

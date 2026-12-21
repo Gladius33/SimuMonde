@@ -16,3 +16,14 @@
 - Prochaine vérification : établir, pour chaque référence sur l’adulte sain, quelles grandeurs sont mesurées ensemble, à quel endroit et à quel rythme ; indiquer celles qui sont estimées ou absentes. Une référence insuffisante ne clôt pas le contrôle.
 
 Ce rapprochement couvre une frontière et ses raccordements, pas tout G01, ni la boucle G01/G02, ni J0.
+
+## Audit comparatif des mesures à l’effort chez l’adulte
+
+Les résumés primaires ci-dessous renseignent ce qui a été recueilli **chez les mêmes participants**. Ils ne donnent pas accès aux séries individuelles ni aux paramètres d’alignement nécessaires à une qualification numérique.
+
+| Source | Provenance et cadence déclarées | Usage documentaire | Refus explicite |
+|---|---|---|---|
+| [Miyamoto et al., 1982](https://pubmed.ncbi.nlm.nih.gov/7096144/) | Signaux respiratoires par respiration et grandeurs circulatoires une fois par 20 cycles cardiaques, par deux systèmes distincts. Le débit cardiaque est estimé par cardiographie d’impédance. Les gaz télé-expiratoires, la ventilation minute, la consommation d’O₂ et la production de CO₂ sont des observables rapportées du même protocole. | Candidat principal pour comparer séparément les réponses ventilatoire et circulatoire au début et à la fin de la charge, à l’échelle des fenêtres de la publication. | Rééchantillonner le débit à chaque respiration ne crée pas une observation à cette cadence. Les gaz télé-expiratoires ne deviennent ni mesure artérielle ni mesure locale au capillaire. |
+| [Perrey et al., 2003](https://pubmed.ncbi.nlm.nih.gov/12825336/) | CO estimé en continu par cardiographie d’impédance ; VO₂ par respiration. Les deux exercices sont séparés par une récupération active. | Comparateur distinct pour le couple débit cardiaque–consommation d’O₂ lorsqu’il existe un effort préalable. La valeur de départ du second effort ne doit pas être ramenée au repos initial. | Ne pas joindre sa série à celle de Miyamoto : pas de série de ventilation minute exploitable attestée par le résumé, et pas de confirmation d’une mesure locale à la frontière C0049. |
+
+**Décision proposée pour le premier contrôle** : commencer par comparer des observables globales, en conservant fenêtre, unité et méthode de chaque série. Tant qu’un horodatage commun, une mesure indépendante et les données de référence ne sont pas établis, ne pas qualifier le retard entre signaux ni déclarer K0004 vérifié. Cette section ne crée aucune nouvelle fiche V, aucun seuil d’acceptation, et ne classe aucun profil d’âge comme qualifié.

@@ -485,6 +485,17 @@ Raffinement du rapprochement [TH08 H3.09](P01_MATRICE_PERIMETRE_J0.md), pas de n
 
 Le bilan de volume à préparer compare, sur une même fenêtre et avec la même convention de signe, entrées nettes moins sorties nettes à la variation du stock. Une égalité entre entrées et sorties pendant un transitoire ne peut pas être exigée sans tenir compte de ce stock. Ce contrôle n’établit ni les propriétés des feuillets, ni une tolérance chiffrée, ni la transférabilité à un autre âge. Aucune source indépendante avec les trois mesures synchronisées n’est qualifiée ici.
 
+### V0026 · Cœur sain : distinguer repère électrique, mouvement et passage du sang
+
+**Preuve candidate**, G01, C0012 et C0016–C0019 pour l’activation et le mouvement ; C0008/K0006 pour le passage mitral. Aucun profil d’âge qualifié.
+
+| Source primaire | Observables et synchronisation | Limite pour le contrôle |
+|---|---|---|
+| [Grondin et al., 2024](https://doi.org/10.1371/journal.pone.0313410) | 16 jeunes volontaires analysés sur 20 recrutés ; échographie volumique rapide avec ECG simultané. Pour un battement, début du raccourcissement local obtenu à partir de la déformation et repéré par rapport au début de P (oreillettes) ou de QRS (ventricules). | Le raccourcissement n’est pas une cartographie électrique locale mesurée directement ; la déformation du tissu n’est pas la variation de volume sanguin. Pas de débit valvulaire mesuré pour fermer le bilan. L’article est sous licence ouverte ; les données individuelles ne sont pas publiques. |
+| [Lee et al., 1990](https://pubmed.ncbi.nlm.nih.gov/2144990/) | Groupe sain de 44, distinct des groupes cliniques de l’étude. Le mode M repère la séparation des feuillets mitraux ; le Doppler repère le début du passage. ECG et phonocardiogramme servent de repères simultanés aux enregistrements ; ne pas supposer que toutes les modalités proviennent d’un unique battement. | Dans ce groupe, le début du passage repéré au Doppler survenait en moyenne 25 ms après la séparation lue en mode M. Cet écart dépend de la définition et de la méthode ; ne pas en faire une tolérance universelle, une mesure de débit volumique ou un résultat applicable aux autres valves. Séries individuelles et droits non vérifiés. |
+
+**Contrôle proposé** : retenir deux comparaisons séparées, ECG–mouvement et ouverture visible–début du passage. Conserver pour chacune le repère, la méthode et la fenêtre de mesure. Ne pas reconstituer une trajectoire d’un même cœur en joignant les deux populations ; pour vérifier sur un même cycle les trois observables et le bilan de volume, il faut une autre série qui les rassemble. Aucune donnée individuelle demandée ou importée ; aucun changement logiciel.
+
 L’[audit de la cage thoracique](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) décrit les pièces ; celui des [jonctions thoraciques](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv) décrit leurs interfaces. Les deux inventaires ne sont ni deux modèles de la même articulation ni des mesures de ventilation.
 
 | Question de contrôle | Ancrage existant | Référence candidate | Limite avant qualification |

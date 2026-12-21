@@ -40,3 +40,11 @@
 4. **Chapitre TA2 3 : terminer la couverture de la colonne, du thorax et du membre supérieur.** La plage 1670–1844 n’est pas auditée ici. TH08 et les décisions de grain restent à traiter même quand une plage anatomique est intégralement vérifiée.
 
 J0 reste ouvert. Pas de pourcentage de complétude sans dénominateur défini. Pas de reprise du développement avant la cartographie achevée ; ne pas assimiler décrit, implémenté et vérifié.
+
+## Actualisation du 21 décembre — instantané `4fe28e2`
+
+- Les **31 registres liés** contiennent **423 fiches uniques** C0001–C0423, sans trou : 89 candidates distinctes, 198 agrégées et 136 reportées. Les 423 statuts sont `NON_EVALUE`.
+- Les **113 lignes K** sont uniques et continues, sans référence C orpheline dans la colonne des participants. Aucun cycle dans les rattachements directs C → C. Ces contrôles ne couvrent pas les correspondances externes de chaque table anatomique ou histologique.
+- Les **29 preuves V0001–V0029** sont repérables dans la carte et ses documents liés. V0021 existait mais n’était plus accessible par l’index principal ; son lien a été rétabli. Aucun profil qualifié.
+- Rattachements directs en colonne Groupe : **G01 39**, **G15 6**, **L06 4**. Pour ces trois groupes, l’écart avec l’instantané du 18 décembre provient de K0111–K0113. Les rattachements apparaissent maintenant dans la colonne dédiée ; une liaison n’est comptée qu’une fois au total, même si elle alimente plusieurs groupes.
+- L’ancien point sur les numéros TA2 manquants de la colonne et du thorax est historique : le [contrôle de périmètre](P01_MATRICE_PERIMETRE_J0.md) couvre désormais les positions TA2 1–7113, avec la position 2259 sans libellé. Cela ne ferme ni le raccord fonctionnel ni la couverture TE2. Aucun test du moteur ni nouveau critère V1 ne découle de cet audit.

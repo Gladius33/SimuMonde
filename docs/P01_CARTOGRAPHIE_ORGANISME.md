@@ -468,6 +468,8 @@ Il reste à distinguer le mouvement sous-talien, les contacts de l’avant-pied 
 
 ## 32. Contrôle croisé de G01/G02 : paroi, air et circulation
 
+[Rapprochement de l’interface air–sang G01](P01_RAPPROCHEMENT_INTERFACE_ALVEOLO_CAPILLAIRE_G01.md) : quatre objets à distinguer, de l’alvéole au transport dans le sang. Les correspondances TH08 et les limites des mesures candidates sont documentées, sans changement de statut.
+
 L’[audit de la cage thoracique](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) décrit les pièces ; celui des [jonctions thoraciques](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv) décrit leurs interfaces. Les deux inventaires ne sont ni deux modèles de la même articulation ni des mesures de ventilation.
 
 | Question de contrôle | Ancrage existant | Référence candidate | Limite avant qualification |

@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0435	A07	-	region	Oropharynx, repère de transit partagé	TA05:2875	G05;G15	deferred	NON_EVALUE
+C0436	A07	-	organ	Œsophage, repère de transit avant le repère gastrique	TA05:2887	G05;G15	deferred	NON_EVALUE

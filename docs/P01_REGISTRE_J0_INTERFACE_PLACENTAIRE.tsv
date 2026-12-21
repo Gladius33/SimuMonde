@@ -1,0 +1,6 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0419	A15	-	organ	Placenta	TE2:7742	G15;L06	deferred	NON_EVALUE
+C0420	A15	C0419	compartment	Espace sanguin maternel intervilleux	TE2:7793	G15;L06	deferred	NON_EVALUE
+C0421	A15	C0419	structure	Villosités placentaires terminales	TE2:7775	G15;L06	deferred	NON_EVALUE
+C0422	A15	C0421	compartment	Réseau vasculaire fœtal intravillositaire	TE2:7782	G15;L06	deferred	NON_EVALUE
+C0423	A15	C0421	interface	Frontière d'échange placentaire	TE2:7794;TE2:7795	G15;L06	deferred	NON_EVALUE

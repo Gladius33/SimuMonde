@@ -524,3 +524,14 @@ Ces références ont des protocoles et des sujets distincts. **Ne pas composer u
 - [PMID 7588971](https://pubmed.ncbi.nlm.nih.gov/7588971/) : pilote distinct, 20 nouveau-nés à terme sans pathologie cardiaque, pulmonaire ou rénale selon ses critères ; flux interatrial majoritairement gauche vers droite au premier jour chez 11 participants. Les fenêtres et méthodes ne sont pas interchangeables et cette comparaison ne fournit pas un débit volumique ni des temps de fermeture anatomique.
 
 **Preuve candidate** : comparer le côté d’origine, la phase et la détection selon la fenêtre observée, avant de chercher un modèle quantitatif. Ne pas utiliser ces observations postnatales comme mesures prénatales, ni comme tolérances universelles. Aucune série individuelle ni licence de données vérifiée. Aucune modification du moteur, aucun profil qualifié. Total : 111 liaisons et 28 preuves candidates.
+
+## 34. Placenta : deux circulations, une frontière d’échange (AGE-00)
+
+[Registre C0419–C0423](P01_REGISTRE_J0_INTERFACE_PLACENTAIRE.tsv), contrôlé dans la Terminologia Embryologica, deuxième édition : [partie IV, pp. 249–251](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=60). Les références 7742, 7775, 7782 et 7793–7795 ancrent l’organe, les villosités terminales, le réseau fœtal, l’espace intervilleux et la frontière. Les deux repères de la frontière sont groupés pour le suivi, sans en déclarer l’équivalence terminologique. Les références aux composants tissulaires ne sont pas des réservoirs sanguins. Aucun de ces cinq objets n’est implémenté ou qualifié par cette lecture.
+
+| Liaison | Participants et groupes | Contrôle attendu |
+|---|---|---|
+| K0112 | C0283 → C0422 → C0369 ; G15/L06. La plaque chorionique et ses branches TE2:7753–7756 sont des repères topologiques, pas de nouveaux volumes décidés. | Le trajet sanguin fœtal reste dans son circuit ; C0283 et C0369 sont les repères ombilicaux déjà présents, sans créer de seconde entrée. Ne pas transformer le reliquat de K0098 en voie de retour postnatale. |
+| K0113 | Compartiment maternel C0420 ↔ frontière C0423 ↔ compartiment fœtal C0422 ; G15/L06. | Pour une substance donnée, séparer quantité transférée, stock et consommation éventuelle du tissu, sans fusionner les deux débits sanguins. Ne pas déduire un coefficient de transfert ni un sens universel de la nomenclature. |
+
+La frontière n’est pas assimilable à C0049 (air–sang), dont le compartiment et les mécanismes diffèrent. Aucune source in vivo n’est qualifiée ici pour vérifier les flux ou leur évolution avec l’âge gestationnel. La preuve attendue devra séparer mesures de perfusion, mesures de transfert et limites du protocole. Inventaire TE2 limité à ces repères : ni la placentation complète ni les trajectoires maternelles ne sont closes. Total : **423 fiches** (89 distinctes, 198 agrégées, 136 reportées), **113 liaisons** et **28 preuves candidates**. Aucun code modifié.

@@ -501,6 +501,7 @@ L’[audit de la cage thoracique](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) d
 | Question de contrôle | Ancrage existant | Référence candidate | Limite avant qualification |
 |---|---|---|---|
 | Le changement de posture est-il visible dans la répartition des mouvements de la paroi en respiration calme ? | G02, K0009 : actuation et volume, paroi et débit à lire séparément | [V0020 — posture et respiration calme](P01_V0020_PREUVE_PAROI_THORACIQUE_POSTURE.md) | Vérifier les séries appariées, les compartiments et la variabilité. Une mesure de surface ne valide pas les forces internes. |
+| Le mouvement du diaphragme est-il distingué de son activation et du volume inspiré ? | G02 / K0009 | [V0021 — diaphragme, pression et volume](P01_V0021_PREUVE_DIAPHRAGME_PRESSION_VOLUME.md) | Comparer chaque côté et posture séparément ; l’épaisseur locale ne mesure ni excursion, ni force. |
 | Le modèle distingue-t-il une hausse de ventilation d’une hausse de débit cardiaque au début d’un effort ? | G01/G02, G06 et L02 ; K0003 pour le trajet d’air, K0006 pour le retour pulmonaire, K0010 pour la boucle | [V0019 — mesures conjointes au début de l’effort](P01_V0019_PREUVE_CARDIORESPIRATOIRE_DEBUT_EFFORT.md) | Contrôler fenêtres et observables de la publication ; trois sujets au vélo, aucun profil d’âge qualifié. Corrélation n’est pas preuve de causalité. |
 | Le changement de charge conserve-t-il des dynamiques distinctes pour le débit cardiaque, la ventilation minute et la consommation d’oxygène ? | G01/G02 et G06/L02 ; K0003, K0004 et K0010 | [V0022 — physiologie à deux charges d’effort](P01_V0022_EFFORT_GRADUE_VENTILATION_DEBIT_ECHANGES.md) | Même protocole pour les trois mesures dans l’étude principale, mais résolutions différentes. Accès et droits des séries non établis ; aucune qualification. |
 | Le modèle sépare-t-il les variations normales d’âge des écarts de charge à l’effort ? | G01/G02 et G06/L02, décomposition de la charge et des variables respiratoires et circulatoires | [V0023 — variations d’âge à l’effort](P01_V0023_EFFORT_GRADUE_VARIATIONS_AGE.md) | Comparer chaque cohorte dans son protocole ; données à 80 ans non couvertes, aucun profil qualifié. |
@@ -514,9 +515,9 @@ Ces références ont des protocoles et des sujets distincts. **Ne pas composer u
 
 [Registre C0416–C0418](P01_REGISTRE_J0_TRANSITION_INTERATRIALE.tsv). Les positions [TA2 3964–3968, p. 180](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=6) séparent le septum existant C0011, la fosse droite et son rebord regroupés en C0417, le foramen C0416 (entrée parenthésée dans TA2) et sa valvule C0418. Ce sont des repères anatomiques, pas trois conduits ni une assertion de perméabilité. Les trois fiches sont reportées pour le moteur ; total 418 fiches (89 distinctes, 198 agrégées, 131 reportées).
 
-| Liaison | Participants et groupes | Contrôle attendu |
-|---|---|---|
-| K0111 | C0002 ↔ C0004 via C0416 ; C0418 décrit la limite mobile et C0417 le repère anatomique ; G01/G15/L06 | Distinguer phase du cycle, sens observé et signal détectable. Ce transfert est interne aux deux oreillettes : ce qui sort d’un côté entre de l’autre, sans nouveau réservoir. L’état interatrial ne se déduit jamais de l’état artériel K0065. |
+| Liaison | Participants | Groupe | Contrôle attendu |
+|---|---|---|---|
+| K0111 | C0002 ↔ C0004 via C0416 ; C0418 décrit la limite mobile et C0417 le repère anatomique  | G01 / G15 / L06 | Distinguer phase du cycle, sens observé et signal détectable. Ce transfert est interne aux deux oreillettes : ce qui sort d’un côté entre de l’autre, sans nouveau réservoir. L’état interatrial ne se déduit jamais de l’état artériel K0065. |
 
 ### V0028 · Flux interatrial à terme après la naissance
 
@@ -529,10 +530,10 @@ Ces références ont des protocoles et des sujets distincts. **Ne pas composer u
 
 [Registre C0419–C0423](P01_REGISTRE_J0_INTERFACE_PLACENTAIRE.tsv), contrôlé dans la Terminologia Embryologica, deuxième édition : [partie IV, pp. 249–251](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=60). Les références 7742, 7775, 7782 et 7793–7795 ancrent l’organe, les villosités terminales, le réseau fœtal, l’espace intervilleux et la frontière. Les deux repères de la frontière sont groupés pour le suivi, sans en déclarer l’équivalence terminologique. Les références aux composants tissulaires ne sont pas des réservoirs sanguins. Aucun de ces cinq objets n’est implémenté ou qualifié par cette lecture.
 
-| Liaison | Participants et groupes | Contrôle attendu |
-|---|---|---|
-| K0112 | C0283 → C0422 → C0369 ; G15/L06. La plaque chorionique et ses branches TE2:7753–7756 sont des repères topologiques, pas de nouveaux volumes décidés. | Le trajet sanguin fœtal reste dans son circuit ; C0283 et C0369 sont les repères ombilicaux déjà présents, sans créer de seconde entrée. Ne pas transformer le reliquat de K0098 en voie de retour postnatale. |
-| K0113 | Compartiment maternel C0420 ↔ frontière C0423 ↔ compartiment fœtal C0422 ; G15/L06. | Pour une substance donnée, séparer quantité transférée, stock et consommation éventuelle du tissu, sans fusionner les deux débits sanguins. Ne pas déduire un coefficient de transfert ni un sens universel de la nomenclature. |
+| Liaison | Participants | Groupe | Contrôle attendu |
+|---|---|---|---|
+| K0112 | C0283 → C0422 → C0369  ; la plaque chorionique et ses branches TE2:7753–7756 sont des repères topologiques, pas de nouveaux volumes décidés. | G15 / L06 | Le trajet sanguin fœtal reste dans son circuit ; C0283 et C0369 sont les repères ombilicaux déjà présents, sans créer de seconde entrée. Ne pas transformer le reliquat de K0098 en voie de retour postnatale. |
+| K0113 | Compartiment maternel C0420 ↔ frontière C0423 ↔ compartiment fœtal C0422  | G15 / L06 | Pour une substance donnée, séparer quantité transférée, stock et consommation éventuelle du tissu, sans fusionner les deux débits sanguins. Ne pas déduire un coefficient de transfert ni un sens universel de la nomenclature. |
 
 La frontière n’est pas assimilable à C0049 (air–sang), dont le compartiment et les mécanismes diffèrent. Aucune source in vivo n’est qualifiée ici pour vérifier les flux ou leur évolution avec l’âge gestationnel. La preuve attendue devra séparer mesures de perfusion, mesures de transfert et limites du protocole. Inventaire TE2 limité à ces repères : ni la placentation complète ni les trajectoires maternelles ne sont closes. Total : **423 fiches** (89 distinctes, 198 agrégées, 136 reportées), **113 liaisons** et **28 preuves candidates**. Aucun code modifié.
 

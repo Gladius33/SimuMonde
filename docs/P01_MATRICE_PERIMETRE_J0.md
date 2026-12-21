@@ -572,3 +572,11 @@ Suite de l’audit dans l’ordre imprimé : H3.08. J0 reste ouvert ; aucun code
 Le renvoi pancréatique de H3.04 au folio 83 est désormais vérifié : les huit références partagées restent distinctes des entrées propres de l’îlot. L’architecture hypothalamo-hypophysaire distingue trajets nerveux, réseaux capillaires et vaisseaux portes ; ces repères n’établissent pas les flux. Pour G11, préserver la distinction entre territoire parathyroïdien et territoire thyroïdien ; la nomenclature ne qualifie ni signal, ni variation d’âge. Aucune décision de représentation approuvée.
 
 H3.09 est déjà audité aux folios 85–89. Prochaine lecture spécialisée non couverte : H3.10. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.10 : système lymphoïde
+
+**Contrôle à l’instantané `cafcc5a` : 4/4 folios (90–93) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch310.html) lus ; 122 codes propres distincts.** [90–91](P01_AUDIT_TH08_H310_FOLIOS090_091.tsv) : 56 codes propres et six renvois H2.00. [92–93](P01_AUDIT_TH08_H310_FOLIOS092_093.tsv) : 66 nouveaux codes propres et quatre renvois externes, dont la veinule à endothélium haut recoupée en H3.09 au folio 88. Au total, dix renvois externes distincts, exclus du nombre de codes propres.
+
+Séparer tissu, organe, cellules et interfaces anatomiques. Le même identifiant de valve ganglionnaire apparaît dans les contextes afférent et efférent : un code, deux contextes. Ne pas fusionner le repère ganglionnaire de veinule et le code cardiovasculaire sur le seul libellé. Le renvoi tonsillaire mène aux régions aérodigestives déjà relevées aux folios 48–49 ; il ne fait pas de la tonsille un nouveau territoire digestif. Ces rapprochements de structure ne qualifient ni circulation lymphatique, ni mécanisme, ni variation d’âge. Aucune décision de représentation approuvée.
+
+Prochaine lecture spécialisée non couverte : H3.11. J0 reste ouvert ; aucun code logiciel modifié.

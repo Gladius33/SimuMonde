@@ -470,6 +470,21 @@ Il reste à distinguer le mouvement sous-talien, les contacts de l’avant-pied 
 
 [Rapprochement de l’interface air–sang G01](P01_RAPPROCHEMENT_INTERFACE_ALVEOLO_CAPILLAIRE_G01.md) : quatre objets à distinguer, de l’alvéole au transport dans le sang. Les correspondances TH08 et les limites des mesures candidates sont documentées, sans changement de statut.
 
+### Carte de contrôle : de l’activation cardiaque au débit
+
+Raffinement du rapprochement [TH08 H3.09](P01_MATRICE_PERIMETRE_J0.md), pas de nouveaux objets ni de changement de statut. Les [repères valvulaires du folio 85](P01_AUDIT_TH08_H309_FOLIO085.tsv), `H3.09.01.0.04001–04008`, décrivent la valve et ses constituants ; ils ne sont pas quatre identifiants spécifiques ni huit chemins d’écoulement.
+
+| Liaison existante | Frontière proposée pour la mesure | Contrôle indépendant à préparer |
+|---|---|---|
+| K0001 / C0006, oreillette droite C0002 → ventricule droit C0003 | Tricuspide, entrée du ventricule droit ; le retour veineux en amont et le passage valvulaire ne sont pas un même observable instantané. | Repérer la phase de passage ; vérifier l’entrée nette par cycle sans réattribuer au passage le volume stocké dans l’oreillette. |
+| K0002 / C0007, ventricule droit C0003 → tronc pulmonaire C0020 | Valve pulmonaire à la sortie du ventricule, avant la division artérielle et distincte de l’échange C0049. | Distinguer détection de l’éjection, débit sanguin au point de mesure et variation du volume ventriculaire ; le débit ventilatoire n’est pas un substitut. |
+| K0006 / C0008, oreillette gauche C0004 → ventricule gauche C0005 | Mitrale, en aval des veines pulmonaires C0024/C0025 ; K0064 décrit un trajet d’amont, pas une deuxième entrée. | Distinguer retour veineux et remplissage du ventricule lorsque le stockage transitoire varie. |
+| K0007 / C0009, ventricule gauche C0005 → aorte C0026 | Valve aortique à la sortie du ventricule ; ne pas lui attribuer directement les échanges périphériques de K0007. | Comparer chronologie de l’éjection et variation de volume au même cycle ; distinguer débit instantané et débit moyenné. |
+
+**Chaîne à vérifier, pas à présumer** : les [repères de conduction du folio 86](P01_AUDIT_TH08_H309_FOLIO086.tsv), `H3.09.01.0.05011–05022`, s’attachent à C0016–C0019 ; les repères musculaires `05001–05010` à C0012. Une preuve temporelle devra distinguer (1) un repère d’activation électrique, (2) le mouvement ou la variation de volume de la cavité, (3) le passage valvulaire. Si deux signaux ne sont pas synchronisés, aucune latence n’est calculable ; un ECG seul ne mesure ni l’instant d’ouverture d’une valve ni un débit. Si l’observable est une vitesse et non un débit volumique, documenter la conversion avant de comparer des volumes.
+
+Le bilan de volume à préparer compare, sur une même fenêtre et avec la même convention de signe, entrées nettes moins sorties nettes à la variation du stock. Une égalité entre entrées et sorties pendant un transitoire ne peut pas être exigée sans tenir compte de ce stock. Ce contrôle n’établit ni les propriétés des feuillets, ni une tolérance chiffrée, ni la transférabilité à un autre âge. Aucune source indépendante avec les trois mesures synchronisées n’est qualifiée ici.
+
 L’[audit de la cage thoracique](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) décrit les pièces ; celui des [jonctions thoraciques](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv) décrit leurs interfaces. Les deux inventaires ne sont ni deux modèles de la même articulation ni des mesures de ventilation.
 
 | Question de contrôle | Ancrage existant | Référence candidate | Limite avant qualification |

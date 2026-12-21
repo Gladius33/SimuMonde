@@ -577,3 +577,18 @@ La frontière n’est pas assimilable à C0049 (air–sang), dont le compartimen
 | K0116 | Espace C0420 → retour utérin C0429 → iliaque interne veineuse C0360 ; C0430 repère le drainage sans en imposer le trajet unique | G15 / L06 | Garder distincts drainage maternel et retour ombilical C0369. Le plexus ne crée pas un volume ou un débit ajouté au collecteur en l’absence de preuve. |
 
 [Les observations in vivo de Dellschaft et al.](https://doi.org/10.1371/journal.pbio.3000676), déjà classées en V0029, suggèrent des différences régionales entre mouvements d’entrée et drainage ; elles ne donnent pas ici le débit de chaque branche ni un calendrier de maturation normal. Pour un bilan de l’espace C0420, traiter séparément entrée, sortie, variation de stock et transfert de substance K0113. Ne pas soustraire la perfusion fœtale K0112 du débit maternel. Aucun couplage implémenté ou qualifié. Total : **430 fiches** (89 distinctes, 198 agrégées, 143 reportées), **116 liaisons** et **30 preuves candidates**.
+
+## 37. Retour ombilical : bifurcation hépatique et canal veineux
+
+[Registre C0431–C0432](P01_REGISTRE_J0_TRANSITION_VEINEUSE.tsv), fondé sur les positions 5143 et 5144 de la [TE2 partie III](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part3.pdf#page=47). Le canal fœtal C0431 se distingue du ligament veineux C0432. Ce dernier ne remplace ni la veine ombilicale C0369 ni son repère ligamentaire rond C0370. Le raccord précise K0098 sans modifier les trajets porte et hépatique de référence chez l’adulte.
+
+| Liaison | Participants | Groupe | Contrôle attendu |
+|---|---|---|---|
+| K0117 | C0369 → soit dérivation C0431 vers le retour cave C0028, soit branche hépatique prénatale rattachée à C0141 ; G05 ne reçoit pas pour autant une nouvelle branche de K0025 | G01 / G15 / L06 | Comparer les parts avec le même débit ombilical dénominateur, sans compter la dérivation comme une deuxième arrivée du placenta. Ne pas assimiler la part ombilicale qui passe par le foie à tout son débit. C0432 reste un repère, pas un trajet perfusé. |
+
+### V0031 · Répartition du débit ombilical selon le stade de gestation (AGE-00)
+
+- [Kiserud et al., PMID 10649170](https://pubmed.ncbi.nlm.nih.gov/10649170/) : étude transversale de 197 grossesses à faible risque, de 18 à 41 semaines, avec mesures échographiques du débit ombilical et du canal veineux. La part dérivée est plus faible aux stades tardifs dans les agrégats. Les percentiles séparent les observations et ne constituent pas le suivi d’un fœtus.
+- [Bellotti et al., PMID 10993792](https://pubmed.ncbi.nlm.nih.gov/10993792/) : autre étude, 137 fœtus de 20 à 38 semaines, débits étudiés au Doppler couleur, avec évaluation hépatique. Le débit absolu du canal peut croître alors que sa part dans le débit ombilical et son débit rapporté au poids diminuent. Ne pas comparer ces trois mesures comme un seul observable.
+
+**Preuve candidate** : comparer aux stades effectivement observés, dans chaque étude, le débit absolu, la normalisation par masse et la fraction du débit ombilical. Ne pas transformer les deux cohortes en une courbe normative commune ; elles ne vérifient ni le premier trimestre, ni le délai de fermeture postnatale, ni le transport d’oxygène jusqu’à l’oreillette. Aucune série individuelle ni licence de données vérifiée. Total : **432 fiches** (89 distinctes, 198 agrégées, 145 reportées), **117 liaisons** et **31 preuves candidates**. Aucun profil qualifié ni code modifié.

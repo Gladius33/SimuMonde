@@ -548,3 +548,18 @@ La frontière n’est pas assimilable à C0049 (air–sang), dont le compartimen
 | [Soydemir et al., 2011, perfusion d’un lobule isolé](https://pubmed.ncbi.nlm.nih.gov/20921952/) | Deux circuits expérimentaux séparés ; pour la condition dite normoxique, cinq lobules et plusieurs lectures d’O₂ dissous dans la sortie veineuse fœtale en régime quasi stationnaire. | Comparateur de banc à conditions contrôlées seulement. Les lectures ne sont pas autant de sujets ; une tension d’oxygène dissous n’est pas un contenu total du sang. La condition expérimentale comparée à la prééclampsie ne sert pas au profil sain. |
 
 **Contrôle proposé** : vérifier d’abord le bilan à partir des entrées/sorties vasculaires, en conservant côté maternel/fœtal, unité, méthode d’estimation et périmètre du stock. Traiter séparément la perfusion régionale et l’oxygénation apparente. Ne pas transformer les trois protocoles en une mesure directe du transfert à la membrane, ni leur emprunter des seuils. Données individuelles et droits de réutilisation non vérifiés ; aucune demande ni importation. Total : **29 preuves candidates**, aucun profil qualifié.
+
+## 35. Phosphate : sang, rein et signal régulateur, séparément du calcium
+
+[Registre C0424–C0426](P01_REGISTRE_J0_BILAN_PHOSPHATE.tsv). Le phosphate circulant et la quantité recueillie dans l’urine ne sont pas un même observable. C0426 désigne le signal circulant FGF23 intact ; le résultat d’un dosage C-terminal reste distinct. On réutilise le rein C0071 et le plasma C0054, sans importer une loi de K0106–K0108 propre au calcium.
+
+| Liaison | Participants | Groupe | Contrôle attendu |
+|---|---|---|---|
+| K0114 | Phosphate circulant C0424 → rein C0071 → phosphate urinaire C0425 ; signal C0426 à examiner séparément | G03 / G11 | Distinguer concentration sérique/plasmatique, quantité excrétée sur une fenêtre et indices de réabsorption. Enregistrer l’intact et le C-terminal séparément ; aucune relation causale chiffrée n’est attribuée par ce rapprochement. |
+
+### V0030 · Références de phosphate : différence d’âge ou réponse à un apport
+
+- [HARP, PMID 37850343](https://pubmed.ncbi.nlm.nih.gov/37850343/) : étude transversale monocentrique, 455 enfants d’environ 0,1 à 18 ans. Percentiles par âge pour la concentration, des indices rénaux et le FGF23 intact. Le rapport phosphate/créatinine dans l’urine n’est pas une excrétion en quantité sur 24 h. Ces données ne suivent pas un même enfant et ne couvrent pas les premières heures de vie.
+- [Scotti Gerber et al., PMID 39601886](https://pubmed.ncbi.nlm.nih.gov/39601886/) : dix jeunes hommes en bonne santé, deux périodes de cinq jours en essai croisé randomisé ; régime standardisé complété par un chélateur ou des capsules selon le protocole. Les concentrations plasmatiques, l’excrétion de 24 h et le FGF23 intact changent au contraste étudié, pas nécessairement les autres dosages. Le protocole ne constitue ni une plage d’âge ni une preuve que le FGF23 explique à lui seul l’écart d’excrétion.
+
+**Preuve candidate** : comparer le profil basal par âge et la réponse adulte à un apport dans deux contrôles différents. Maintenir distincts matrices sanguines, fenêtres et unités urinaires. Ni l’absorption intestinale nette, ni le stock osseux de phosphate, ni l’intégralité de la boucle vitamine D–PTH–FGF23 ne sont vérifiés ici. Données individuelles et droits non vérifiés ; aucune demande ni importation. Total : **426 fiches** (89 distinctes, 198 agrégées, 139 reportées), **114 liaisons** et **30 preuves candidates**. Aucun profil qualifié ni code modifié.

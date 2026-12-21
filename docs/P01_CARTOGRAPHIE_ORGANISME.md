@@ -603,3 +603,18 @@ La frontière n’est pas assimilable à C0049 (air–sang), dont le compartimen
 | [Loberant et al., PMID 1414780](https://pubmed.ncbi.nlm.nih.gov/1414780/) | 73 nouveau-nés à terme examinés à J1–J2, avec échographie et Doppler. La publication décrit le trajet depuis le côté gauche du réseau porte vers la veine cave inférieure ; à J6–J7, 41 des 60 réexaminés présentent encore un signal de passage. | Préserver le dénominateur par visite, distinguer non réexaminé et absence de signal, et comparer par fenêtres plutôt qu’à une heure exacte. Le Doppler ne date pas la transformation en ligament. |
 
 Ne pas fusionner les deux proportions ni transformer le dernier examen positif en instant de fermeture. Les protocoles ne vérifient ni les premières minutes, ni les prématurés, ni le débit volumique de passage portocave. Aucun accès aux enregistrements individuels ou droit de réutilisation vérifié ; aucune donnée importée. Total : **432 fiches**, **117 liaisons** et **32 preuves candidates**. Aucun profil qualifié ni code modifié.
+
+## 38. Bilan amniotique : une contribution rénale, pas le bilan complet
+
+[Registre C0433–C0434](P01_REGISTRE_J0_BILAN_AMNIOTIQUE.tsv) : [TE2 partie IV](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf), positions 7640 et 7641. La cavité et son contenu ont deux repères, mais le volume de liquide n’est compté qu’une fois. L’amnios TE2:7738 désigne une membrane et non ce volume. La fiche du rein reste générique : ce chemin ne lui attribue pas une loi de filtration adulte.
+
+| Liaison | Participants | Groupe | Contrôle attendu |
+|---|---|---|---|
+| K0118 | Rein fœtal C0071, contribution de C0120, stockage vésical C0085 → urètre C0086 → liquide C0434 dans C0433 | G03 / G15 / L06 | Distinguer accumulation dans la vessie, vidange par épisodes et variation du stock amniotique. Un débit estimé durant le remplissage n’est ni le débit de chaque vidange, ni la variation du stock total. |
+
+### V0033 · Remplissage vésical fœtal et âge gestationnel
+
+- [Touboul et al., PMID 18295175](https://pubmed.ncbi.nlm.nih.gov/18295175/) : 167 grossesses uniques sans anomalie du volume amniotique recensée dans le protocole, 20–41 semaines. L’échographie 3D fournit au moins trois estimations de volume pendant le remplissage, puis une régression estime la production horaire.
+- [Lee et al., PMID 17628483](https://pubmed.ncbi.nlm.nih.gov/17628483/) : 154 grossesses uniques non compliquées, 24–40 semaines, mesures 3D vésicales répétées à courte échéance ; protocole transversal. La mesure est une estimation à partir de la vessie, pas du liquide amniotique. Les estimations près du terme divergent entre études ; ne pas assimiler points résumés, méthodes d’ajustement ou populations.
+
+**Contrôle proposé** : comparer le remplissage sur des fenêtres analogues, conserver les unités et les stades, puis documenter séparément les volumes de vidange et le bilan amniotique global. La déglutition, les contributions pulmonaires et les échanges membranaires ne sont pas quantifiés dans ces contrôles ; éviter de déduire le volume global en intégrant seulement K0118. Aucun accès aux séries individuelles ni droit de réutilisation vérifié, aucune donnée importée. Total : **434 fiches** (89 distinctes, 198 agrégées, 147 reportées), **118 liaisons** et **33 preuves candidates**. Aucun profil qualifié ni code modifié.

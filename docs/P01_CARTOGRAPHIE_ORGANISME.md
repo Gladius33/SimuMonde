@@ -687,3 +687,13 @@ Aucun des deux protocoles ne mesure directement un débit cardiaque ou le transf
 | [Zieliński et al., PMID 30010180](https://pubmed.ncbi.nlm.nih.gov/30010180/) | 46 grossesses uniques sans anomalie fœtale décrite. Doppler des vitesses maximales nasales ; événements de déglutition identifiés vers l’œsophage et régurgitations vers l’extérieur consignées séparément. | Contraste indépendant pour le sens du trajet. Une vitesse maximale nasale ne donne pas un débit œsophagien ; la séparation des cohortes à 27 semaines n’est pas une transition universelle. |
 
 **Règle de contrôle** : distinguer succion, entrée orale, passage œsophagien et retour oral. Ne pas multiplier une fréquence observée par un volume supposé, transformer une vitesse locale en débit total, ni soustraire les données de V0033 et V0034 pour estimer ce qui manque. Le débit net ingéré, la contribution pulmonaire et les échanges membranaires restent ouverts ; aucune série individuelle importée, aucun profil qualifié. Total : **434 fiches**, **118 liaisons** et **39 preuves candidates**. Aucun code modifié.
+
+### Raccord K0119 · Passage fœtal vers l’œsophage
+
+[Registre C0435–C0436](P01_REGISTRE_J0_TRANSIT_PHARYNGO_OESOPHAGIEN.tsv), [TA2 partie III, chapitre 5](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=5), positions 2875 et 2887. Ces fiches reportées remplacent le report non rattaché de ces deux positions pour ce contrôle uniquement ; l’audit d’origine reste un instantané. Le repère buccal TA2 2774 reste documentaire, sans déduire une capacité buccale ni confondre l’entrée, les parois et le contenu. L’oropharynx n’est ni le larynx C0034 ni tout le pharynx. L’œsophage est en amont de l’estomac C0124 : le trajet post-gastrique K0022 n’est pas modifié.
+
+| ID | Chaîne ou interaction | Groupe / alliance | Limite de représentation |
+|---|---|---|---|
+| K0119 | Contenu C0434 dans C0433 → entrée buccale (TA2 2774) → région C0435 → passage vers C0436 | G05 / G15 / L06 | AGE-00 uniquement pour ce trajet. Ne pas compter la succion, la régurgitation ni une direction nasale ou trachéale comme ingestion nette. V0039 documente des événements et des directions, sans quantifier le flux net ; destination gastrique et absorption ne sont pas démontrées par ce raccord. |
+
+Le lien est **proposé**. Le contrôle ultérieur doit identifier la destination et le sens sur la même séquence avant d’envisager une mesure de volume. Total : **436 fiches** (89 distinctes, 198 agrégées, 149 reportées), **119 liaisons** et **39 preuves candidates**. Aucun statut logiciel modifié, aucun code ajouté.

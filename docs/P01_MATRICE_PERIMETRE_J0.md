@@ -588,3 +588,11 @@ Prochaine lecture spécialisée non couverte : H3.11. J0 reste ouvert ; aucun co
 Les folios 116–117 ajoutent 44 codes propres. Les repères cochléaires, le ganglion vestibulaire et le territoire gustatif restent séparés. En particulier, un même ID de cellule satellite peut être un renvoi à H2 sans être interchangeable avec le code vestibulaire. Le code H3.04.01.0.02123 apparaît dans trois contextes (71, 106, 117) ; les libellés ne sont ni normalisés ni fusionnés. Les deux références rétiniennes atypiques du folio 111 restent distinctes et à recouper. Les renvois externes ne comptent pas comme structures propres au chapitre.
 
 Cette clôture porte sur la lecture de la nomenclature : elle ne qualifie ni audition, ni équilibre, ni vision, ni goût, ni variation d’âge. Aucune décision de représentation approuvée. Prochaine lecture spécialisée : H3.12. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.12 : tégument
+
+**Contrôle à l’instantané `8a596b3` : 5/5 folios (118–122) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch312.html) lus.** L’[inventaire](P01_AUDIT_TH08_H312_FOLIOS118_122.tsv) recense 185 codes propres (37, 45, 43, 34 et 26 par folio) et cinq identifiants externes imprimés distincts. Le même ID sébacé externe figure aux folios 121 et 122, conservés tous les deux.
+
+Distinguer barrière épidermique, interface derme–épiderme, réseaux dermiques et sous-cutanés, annexes et territoires mammaires. Dans les contrôles V0011–V0013, ne pas confondre perte d’eau passive, sudation eccrine et bilan thermique. Les conduits et glandes décrits ici ne donnent ni débits ni courbes par âge. Deux renvois imprimés en H3.16 (matrice unguéale et glande associée au poil) ressemblent à des codes propres du chapitre : ne pas les normaliser. Le renvoi rétinien imprimé `H3.12.02.6.01023` au folio 111 n’a pas de cible exacte dans les cinq folios ; ne pas lui substituer `H3.12.00.1.01023` qui appartient au territoire cutané.
+
+H3.01 à H3.12 ont désormais été lus. Cette lecture ne clôt pas J0 : il reste notamment H1.00, le rapprochement fonctionnel des entrées et les preuves de variations saines. Aucune décision de représentation approuvée ; aucun code logiciel modifié.

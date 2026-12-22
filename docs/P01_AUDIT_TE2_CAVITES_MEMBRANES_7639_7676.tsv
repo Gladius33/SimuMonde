@@ -1,0 +1,39 @@
+te2_id	page_imprimee	disposition	fiches_c	motif_original	statut_source	statut_decision
+7639	247	RAPPROCHEMENT	C0437	Repère amniotique à ce stade ; ne pas lui attribuer les propriétés du tissu à terme.	VERIFIE_SOURCE	A_REVOIR
+7640	247	ANCRE	C0433	Espace contenant le liquide, distinct de la cavité chorionique.	VERIFIE_SOURCE	A_REVOIR
+7641	247	ANCRE	C0434	Contenu de C0433 ; un seul stock liquide pour cet espace.	VERIFIE_SOURCE	A_REVOIR
+7642	247	REPORTE	-	Repère embryonnaire ; pas de volume annexiel supplémentaire.	VERIFIE_SOURCE	A_REVOIR
+7643	247	REPORTE	-	Attache précoce ; pas le cordon mature par défaut.	VERIFIE_SOURCE	A_REVOIR
+7644	247	REPORTE	-	Ébauche précoce, distincte du conduit mature.	VERIFIE_SOURCE	A_REVOIR
+7645	247	REPORTE	-	Conduit embryonnaire dans ce contexte ; pas un débit urinaire mesuré.	VERIFIE_SOURCE	A_REVOIR
+7646	247	REPORTE	-	Réseau primordial ; ne pas substituer aux vaisseaux ombilicaux matures.	VERIFIE_SOURCE	A_REVOIR
+7647	248	REPORTE	-	Connexion de la vésicule ; ne pas joindre automatiquement au pédicule 7643.	VERIFIE_SOURCE	A_REVOIR
+7648	248	REPORTE	-	Vésicule secondaire ; garder séparée du compartiment amniotique.	VERIFIE_SOURCE	A_REVOIR
+7649	248	REPORTE	-	Cavité de la vésicule ; ne pas compter un deuxième stock amniotique.	VERIFIE_SOURCE	A_REVOIR
+7650	248	REPORTE	-	Couche de la vésicule, pas l’ensemble de la membrane.	VERIFIE_SOURCE	A_REVOIR
+7651	248	REPORTE	-	Repère mésoblastique dans le contexte vésiculaire.	VERIFIE_SOURCE	A_REVOIR
+7652	248	REPORTE	-	Repère hématopoïétique précoce ; sans transfert réglé ici.	VERIFIE_SOURCE	A_REVOIR
+7653	248	REPORTE	-	Type cellulaire ; ne pas traiter comme un trajet liquidien.	VERIFIE_SOURCE	A_REVOIR
+7654	248	REPORTE	-	Repère de connexion dans ce contexte, distinct de la seule identité de libellé.	VERIFIE_SOURCE	A_REVOIR
+7655	248	REPORTE	-	Vaisseau vitellin ; ne pas lui substituer un vaisseau ombilical.	VERIFIE_SOURCE	A_REVOIR
+7656	248	REPORTE	-	Conduit vitellin, distinct des conduits allantoïques.	VERIFIE_SOURCE	A_REVOIR
+7657	248	ENTETE	-	Rubrique ; aucun acteur ajouté.	VERIFIE_SOURCE	A_REVOIR
+7658	248	REPORTE	-	Annexe allantoïdienne ; ne pas déduire une continuité fonctionnelle mature.	VERIFIE_SOURCE	A_REVOIR
+7659	248	REPORTE	-	Ébauche dans la rubrique allantoïdienne ; pas de double occurrence modélisée.	VERIFIE_SOURCE	A_REVOIR
+7660	248	REPORTE	-	Processus de développement, pas une lumière distincte.	VERIFIE_SOURCE	A_REVOIR
+7661	248	REPORTE	-	Subdivision proximale ; ne pas la compter en supplément de l’ensemble.	VERIFIE_SOURCE	A_REVOIR
+7662	248	REPORTE	-	Paroi embryonnaire ; distincte du contenu du conduit.	VERIFIE_SOURCE	A_REVOIR
+7663	248	REPORTE	-	Subdivision distale, sans volume ou débit propre ici.	VERIFIE_SOURCE	A_REVOIR
+7664	248	REPORTE	-	Conduit distinct du processus de canalisation et des vaisseaux adjacents.	VERIFIE_SOURCE	A_REVOIR
+7665	248	REPORTE	-	Partie du pédicule, pas tout le pédicule.	VERIFIE_SOURCE	A_REVOIR
+7666	248	REPORTE	-	Tissu allantoïdien, non lumière ni vaisseau.	VERIFIE_SOURCE	A_REVOIR
+7667	248	REPORTE	-	Repère vasculaire, à distinguer du conduit allantoïdien.	VERIFIE_SOURCE	A_REVOIR
+7668	248	RAPPROCHEMENT	C0437	Repère de membrane, sans assimiler ses couches à des compartiments.	VERIFIE_SOURCE	A_REVOIR
+7669	248	REPORTE	-	Couche extraembryonnaire dans le contexte amniotique.	VERIFIE_SOURCE	A_REVOIR
+7670	248	REPORTE	-	Tissu de soutien amniotique ; pas de stock amniotique propre.	VERIFIE_SOURCE	A_REVOIR
+7671	248	REPORTE	-	Couche amniotique, distincte du repère chorionique 7676.	VERIFIE_SOURCE	A_REVOIR
+7672	248	RAPPROCHEMENT	C0438	Repère chorionique, sans assimilation à l’amnios ou à la cavité qu’il borde.	VERIFIE_SOURCE	A_REVOIR
+7673	248	REPORTE	-	Vésicule chorionique ; ne pas la joindre à C0433 sur la seule notion de cavité.	VERIFIE_SOURCE	A_REVOIR
+7674	248	REPORTE	-	Repère trophoblastique à ce stade ; pas une interface de transfert mature par défaut.	VERIFIE_SOURCE	A_REVOIR
+7675	248	REPORTE	-	Tissu chorionique à isoler des repères amniotiques.	VERIFIE_SOURCE	A_REVOIR
+7676	248	REPORTE	-	Couche chorionique distincte de 7671, pas un deuxième chorion.	VERIFIE_SOURCE	A_REVOIR

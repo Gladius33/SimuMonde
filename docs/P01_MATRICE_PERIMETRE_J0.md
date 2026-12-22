@@ -630,3 +630,9 @@ Repères à ne pas dupliquer : 7712 et 7746 pour l’artère ombilicale C0283 ; 
 - Les contextes des bronchioles respiratoires (3621/3628), conduits alvéolaires (3634/3642) et types cellulaires (par exemple 3624/3630/3646) restent distincts dans la source, même si les fiches internes sont communes. Un sac terminal ou une alvéole primitive ne prend pas d’office les capacités d’une alvéole mature.
 - Le repère de surfactant 3645 est distinct du pneumocyte II 3644 ; l’existence du nom ne fixe aucun instant fonctionnel, stock ni effet mécanique. Les deux feuillets pleuraux sont séparés du volume qu’ils bornent.
 - Les stades anatomiques ne donnent ni l’âge d’aération effective ni le niveau des échanges. Dans la [cartographie](P01_CARTOGRAPHIE_ORGANISME.md), V0035–V0036 portent sur les premières respirations observées, non sur la chronologie histologique de ces stades. Ne pas utiliser ces preuves pour valider la prématurité, le transport gazeux ou la maturation de C0053.
+
+### TE2 — Cavités et membranes 7639–7676
+
+[Relevé de 38 positions](P01_AUDIT_TE2_CAVITES_MEMBRANES_7639_7676.tsv), [TE2 partie IV, pages imprimées 247–248](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=57), instantané `00a2853`. Deux ancres C0433–C0434, trois rapprochements vers C0437–C0438, 32 reports et une rubrique. Les deux mentions de l’amnios n’ajoutent pas deux membranes à compter ; les rapprochements ne supposent pas les mêmes propriétés aux différentes phases.
+
+Cette tranche rejoint directement les 205 positions 7677–7881 : **243 positions consécutives** pour 7639–7881 dans ce périmètre, plus **47 positions** 3600–3646, soit **290 positions TE2** auditées sur ces deux plages disjointes. Aucun nouveau repère C, liaison K ou preuve V. Ni l’exhaustivité TE2 ni l’achèvement de J0 n’en découlent.

@@ -76,3 +76,12 @@ Les nouveaux repères ne ferment pas le bilan de C0434. Garder les observables s
 | Passage membranaire | Non quantifié dans ces preuves | Ne pas construire une valeur résiduelle en soustrayant des observations de cohortes ou de fenêtres différentes. |
 
 Les nouveaux rapprochements restent des propositions ; aucun statut de fonctionnement ne change.
+
+## Audit de cohérence du 22 décembre — instantané `bcb5814`
+
+- Les **37 registres liés** contiennent exactement **440 fiches C0001–C0440**, sans trou ni doublon : 89 candidates distinctes, 198 agrégées et 153 reportées. Les rattachements internes renvoient à une fiche existante et ne forment pas de cycle. Les 440 statuts restent `NON_EVALUE`.
+- Les **121 lignes K0001–K0121** sont continues et uniques. Aucun identifiant C orphelin dans la colonne des participants. Comptes directs, non additifs, dans la colonne Groupe : **G01 40**, **G02 7**, **G05 21**, **G15 13**, **L06 11**.
+- Les **41 identifiants V0001–V0041** sont repérables dans la carte et les documents de preuve qu’elle lie. Ce contrôle vérifie leur présence, pas la qualité de chacune des données ni leur indépendance.
+- Dans le contrôle amniotique, le passage membranaire précédemment indiqué « non quantifié » est désormais raccordé par **K0121/V0041** : mesure expérimentale sur tissu, sans qualification du débit in vivo. K0118, K0119 et K0120 restent distincts et ne peuvent pas être additionnés comme trois flux mesurés.
+
+La continuité des identifiants ne ferme pas la cartographie : les rapprochements terme par terme, profils sains et preuves de fonctionnement restent à traiter. Aucun code ni critère V1 modifié.

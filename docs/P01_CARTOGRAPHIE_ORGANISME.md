@@ -741,3 +741,15 @@ Lien **proposé**. Aucun compartiment supplémentaire ni décision approuvée. T
 | K0121 | Liquide C0434 dans C0433 ↔ amnios C0437 ; annoter région recouvrant le placenta C0419 versus région réfléchie et, si échantillonné, ensemble membranaire C0439 comprenant les repères C0437 et C0438 | G15 / L06 | AGE-00. V0041 documente seulement le passage sur prélèvement ou la localisation cellulaire. Ni le sens net in vivo, ni le destinataire sanguin, ni un trajet obligatoire passant par C0440 ne sont établis. |
 
 Ne pas assimiler K0121 au transfert à l’interface placentaire C0423/K0113. Si une mesure concerne l’ensemble C0439, ne pas la comptabiliser à la fois sur l’amnios et sur le chorion. Les quatre fiches sont reportées pour le moteur ; le lien reste proposé. Total : **440 fiches** (89 distinctes, 198 agrégées, 153 reportées), **121 liaisons** et **41 preuves candidates**. Aucun code modifié.
+
+## 44. V0042 · Arrivée artérielle rénale après la naissance
+
+**Preuve candidate**, AGE-01/02, G03 / L03, C0104 et K0011. Complète V0005 sans en reprendre l’observable : un signal dans l’artère rénale ne mesure pas ce que filtre le glomérule (K0012), ni le volume qui atteint la vessie. Ne pas prolonger les résultats prénataux de V0033 après la naissance.
+
+| Source primaire | Observables | Contrôle proposé et limites |
+|---|---|---|
+| [PMID 2036563](https://pubmed.ncbi.nlm.nih.gov/2036563/) | Doppler duplex des artères rénales chez 89 nouveau-nés sains à terme pendant les trois premiers jours. L’étude distingue les vitesses de l’indice de Pourcelot et signale une dispersion des vitesses dès les premières 24 h. | Comparer des fenêtres postnatales et des indices homologues. Ne pas interpréter un indice sans unité comme une résistance hydraulique mesurée. |
+| [PMID 15156298](https://pubmed.ncbi.nlm.nih.gov/15156298/) | Doppler au quatrième jour chez 100 nouveau-nés à terme, 200 reins ; comparaison entre artères centrales et intraparenchymateuses. | Garder le site de mesure ; deux reins ne sont pas deux participants. La fenêtre du quatrième jour n’est pas un suivi individuel de la première étude. |
+| [PMID 1561347](https://pubmed.ncbi.nlm.nih.gov/1561347/) | Comparaison des estimations Doppler de débit de l’artère rénale au débit cardiaque pendant la première semaine, avec groupes distincts : 19 nouveau-nés sains à terme et 22 prématurés. | Retenir le groupe à terme pour ce rapprochement ; ne pas agréger les groupes. Une estimation volumique n’est pas la vitesse ponctuelle des deux autres séries ; ne pas la convertir à partir d’un calibre supposé. |
+
+**Règle de contrôle** : distinguer vitesse (site, phase du cycle), indice construit sur la forme d’onde, débit volumique estimé et filtration mesurée séparément. N’ajuster ni une trajectoire de filtration ni un débit urinaire à partir de la seule évolution du signal artériel. Aucun profil qualifié ou donnée individuelle importée. Total : **440 fiches**, **121 liaisons** et **42 preuves candidates**. Aucun code modifié.

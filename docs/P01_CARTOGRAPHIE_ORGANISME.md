@@ -731,3 +731,13 @@ Lien **proposé**. Aucun compartiment supplémentaire ni décision approuvée. T
 | [PMID 12388974](https://pubmed.ncbi.nlm.nih.gov/12388974/) | Prélèvements à 37–40 semaines après césarienne programmée avant travail : comparaison du site recouvrant le placenta et des membranes réfléchies, par mesures d’expression et de localisation des aquaporines. | Le site de prélèvement est nécessaire au rapprochement anatomique. Une expression cellulaire ne mesure ni débit ni sens du passage in vivo. Ne pas supposer que les deux sites sont interchangeables. |
 
 **Règle de contrôle** : marquer séparément région, couches traversées, gradient et observable. L’existence d’un mouvement d’eau à travers un prélèvement ne suffit pas à fixer le gradient, la surface fonctionnelle ou le devenir de l’eau dans l’organisme. Le bilan in vivo reste non quantifié ; ne pas le déduire par différence avec V0033–V0034 et ne pas importer de coefficient animal. Aucune nouvelle liaison K, aucun code modifié. Total : **436 fiches**, **120 liaisons** et **41 preuves candidates**.
+
+### Raccord K0121 · Frontière amniotique selon la région
+
+[Registre C0437–C0440](P01_REGISTRE_J0_MEMBRANES_FOETALES.tsv), [TE2 partie IV, page imprimée 249](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=60), positions 7738–7741. Ce raccord précise les reports de l’[audit 7677–7741](P01_AUDIT_TE2_ANNEXES_PRECOCES_7677_7741.tsv) sans changer son instantané ni compter ces positions une seconde fois. L’amnios sous rubrique du cordon (7744) ne fournit pas un trajet membranaire supplémentaire dans ce contrôle. C0439 désigne l’ensemble des membranes associées, pas une couche ou un volume supplémentaire à ajouter aux composants. C0440 repère un tissu maternel ; ce n’est ni une lumière vasculaire ni un prolongement obligatoire du trajet testé dans V0041.
+
+| ID | Chaîne ou interaction | Groupe / alliance | Limite de représentation |
+|---|---|---|---|
+| K0121 | Liquide C0434 dans C0433 ↔ amnios C0437 ; annoter région recouvrant le placenta C0419 versus région réfléchie et, si échantillonné, ensemble membranaire C0439 comprenant les repères C0437 et C0438 | G15 / L06 | AGE-00. V0041 documente seulement le passage sur prélèvement ou la localisation cellulaire. Ni le sens net in vivo, ni le destinataire sanguin, ni un trajet obligatoire passant par C0440 ne sont établis. |
+
+Ne pas assimiler K0121 au transfert à l’interface placentaire C0423/K0113. Si une mesure concerne l’ensemble C0439, ne pas la comptabiliser à la fois sur l’amnios et sur le chorion. Les quatre fiches sont reportées pour le moteur ; le lien reste proposé. Total : **440 fiches** (89 distinctes, 198 agrégées, 153 reportées), **121 liaisons** et **41 preuves candidates**. Aucun code modifié.

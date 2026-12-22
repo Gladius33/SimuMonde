@@ -719,3 +719,15 @@ Le lien est **proposé**. Le contrôle ultérieur doit identifier la destination
 K0120 ne remplace ni K0009 pour la mécanique ventilatoire de référence, ni K0119 pour le passage vers l’œsophage. Déclarer séparément les phases et le sens des vitesses au site observé. Un mouvement aller-retour ne prouve pas une sortie nette vers C0434 ; aucune source ou perte n’est ajoutée au bilan amniotique. Ne pas identifier la phase fœtale à une inspiration d’air et ne pas projeter ces séries sur les premières respirations de V0035–V0036.
 
 Lien **proposé**. Aucun compartiment supplémentaire ni décision approuvée. Total : **436 fiches**, **120 liaisons** et **40 preuves candidates**. Aucun code modifié.
+
+## 43. V0041 · Passage d’eau à travers l’amnios : preuve sur tissu et limite in vivo
+
+**Preuve candidate**, AGE-00 / G15 / L06 pour le bilan de C0434 dans C0433. L’amnios (TE2 7738) est une membrane, pas le stock amniotique. Ne pas le confondre avec l’interface d’échange entre circulations maternelle et fœtale C0423/K0113.
+
+| Source primaire | Observables | Contrôle proposé et limites |
+|---|---|---|
+| [Porta et al., PMID 2930789](https://pubmed.ncbi.nlm.nih.gov/2930789/) | Amnios humain monté entre deux chambres après l’accouchement ; mouvement net d’eau relevé sous gradients hydrostatique et osmotique appliqués séparément. | Le passage est mesuré **sur tissu**, sous conditions expérimentales connues. Comparer les modalités séparément ; les coefficients ne sont pas un volume quotidien transféré pendant la grossesse. |
+| [PMID 2804455](https://pubmed.ncbi.nlm.nih.gov/2804455/) | Membranes fœtales humaines à terme étudiées en chambres : mesures électriques et diffusion de l’eau et de l’urée ; amnios et chorion comparés. | Distinguer amnios, chorion, diffusion d’un soluté et mouvement net d’eau. L’amniochorion étudié n’est pas à lui seul un trajet complet jusqu’aux circulations. |
+| [PMID 12388974](https://pubmed.ncbi.nlm.nih.gov/12388974/) | Prélèvements à 37–40 semaines après césarienne programmée avant travail : comparaison du site recouvrant le placenta et des membranes réfléchies, par mesures d’expression et de localisation des aquaporines. | Le site de prélèvement est nécessaire au rapprochement anatomique. Une expression cellulaire ne mesure ni débit ni sens du passage in vivo. Ne pas supposer que les deux sites sont interchangeables. |
+
+**Règle de contrôle** : marquer séparément région, couches traversées, gradient et observable. L’existence d’un mouvement d’eau à travers un prélèvement ne suffit pas à fixer le gradient, la surface fonctionnelle ou le devenir de l’eau dans l’organisme. Le bilan in vivo reste non quantifié ; ne pas le déduire par différence avec V0033–V0034 et ne pas importer de coefficient animal. Aucune nouvelle liaison K, aucun code modifié. Total : **436 fiches**, **120 liaisons** et **41 preuves candidates**.

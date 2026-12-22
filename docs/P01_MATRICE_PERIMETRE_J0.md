@@ -636,3 +636,9 @@ Repères à ne pas dupliquer : 7712 et 7746 pour l’artère ombilicale C0283 ; 
 [Relevé de 38 positions](P01_AUDIT_TE2_CAVITES_MEMBRANES_7639_7676.tsv), [TE2 partie IV, pages imprimées 247–248](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=57), instantané `00a2853`. Deux ancres C0433–C0434, trois rapprochements vers C0437–C0438, 32 reports et une rubrique. Les deux mentions de l’amnios n’ajoutent pas deux membranes à compter ; les rapprochements ne supposent pas les mêmes propriétés aux différentes phases.
 
 Cette tranche rejoint directement les 205 positions 7677–7881 : **243 positions consécutives** pour 7639–7881 dans ce périmètre, plus **47 positions** 3600–3646, soit **290 positions TE2** auditées sur ces deux plages disjointes. Aucun nouveau repère C, liaison K ou preuve V. Ni l’exhaustivité TE2 ni l’achèvement de J0 n’en découlent.
+
+### TE2 — Cavités précoces 7600–7638
+
+[Relevé de 39 positions](P01_AUDIT_TE2_CAVITES_PRECOCES_7600_7638.tsv), [TE2 partie IV, pages imprimées 246–247](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=56), instantané `fb5c0d9`. Deux rapprochements de structure : 7617 vers C0433 et 7634 vers C0438 ; 37 reports. L’espace blastocystique, la cavité de la vésicule, la cavité choriale et les cavités amniotiques ne sont pas un stock unique. Un rapprochement terminologique ne fixe pas une succession numérique de volumes, ni la présence du même trajet circulatoire au fil des stades.
+
+La plage contiguë couvre désormais **282 positions 7600–7881**, auxquelles s’ajoutent les **47 positions 3600–3646**, soit **329 positions TE2** auditées sur deux plages. Aucun nouvel identifiant C, K ou V ; aucun profil ou code qualifié.

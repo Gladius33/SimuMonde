@@ -62,3 +62,17 @@ Sur l’instantané `8a46775`, la colonne Groupe donne **10 liaisons pour G15**,
 | AGE-01 : trois passages à observer séparément | K0065 artériel, K0111 interatrial, K0117 veineux. V0001/V0027, V0028 et V0032 apportent des observables propres. V0024 donne saturation préductale et fréquence, pas une mesure de ces passages. | Ne pas déduire d’un signal absent une transformation anatomique ; ne pas faire fermer les trois passages au même instant par défaut. Il reste à qualifier les données de phase, de direction et de détectabilité, sans extrapoler des enfants à terme aux prématurés. |
 
 **Conditions pour fermer ce sous-ensemble de J0** : documenter les frontières et décisions de grain des flux encore manquants ; relier à chaque observable une source, une fenêtre ou un motif d’impossibilité explicite ; séparer les stades non observés et les variantes hors référence saine. Un rapprochement réussi n’est pas une preuve de fonctionnement. Aucun profil ni statut logiciel n’est qualifié ici.
+
+### Mise à jour du sous-contrôle amniotique
+
+Les nouveaux repères ne ferment pas le bilan de C0434. Garder les observables suivants séparés :
+
+| Trajet ou quantité | Repère et preuve candidate | Limite |
+|---|---|---|
+| Apport urinaire | K0118 / V0033 | Estimation sur le remplissage vésical ; pas le volume net vers la cavité dans chaque fenêtre. |
+| Passage digestif | K0119 / V0039 | Sens et nombre d’événements visibles ; pas le débit net ingéré. |
+| Déplacement dans les voies respiratoires fœtales | K0120 / V0040 | Vitesses locales et mouvements ; pas de sécrétion nette vers la cavité. |
+| Volume amniotique | C0434 / V0034 | Mesure ou estimation d’un stock ; pas une mesure de ses contributions élémentaires. |
+| Passage membranaire | Non quantifié dans ces preuves | Ne pas construire une valeur résiduelle en soustrayant des observations de cohortes ou de fenêtres différentes. |
+
+Les nouveaux rapprochements restent des propositions ; aucun statut de fonctionnement ne change.

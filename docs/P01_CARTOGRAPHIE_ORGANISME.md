@@ -709,3 +709,13 @@ Le lien est **proposé**. Le contrôle ultérieur doit identifier la destination
 | [PMID 9168577](https://pubmed.ncbi.nlm.nih.gov/9168577/) | Comparaison préliminaire des vitesses nasales et trachéales pendant un même épisode. Le volume déplacé dans la trachée par cycle est calculé ; l’intégrale de vitesse et les pics sont des indicateurs distincts. | Ne pas substituer la vitesse nasale à la vitesse trachéale, ou l’un des pics au bilan signé du cycle. Un volume oscillant par cycle n’est pas une sécrétion nette vers la cavité amniotique. |
 
 **Règle de contrôle** : identifier le site, la phase du mouvement et les unités avant comparaison. Ne pas utiliser ces séries pour inférer une mesure du transport à travers l’épithélium, le renouvellement du liquide ou un débit continu vers C0434. Aucun débit de sécrétion ou de résorption n’est qualifié ici ; pas de rapprochement avec un débit sanguin ou une ventilation à l’air. Total : **436 fiches**, **119 liaisons** et **40 preuves candidates**. Aucun code modifié.
+
+### Raccord K0120 · Déplacement liquidien respiratoire prénatal
+
+| ID | Chaîne ou interaction | Groupe / alliance | Limite de représentation |
+|---|---|---|---|
+| K0120 | Mouvement thoraco-abdominal (diaphragme C0059 comme repère anatomique) ↔ déplacement liquidien local observé à C0035 ; C0033 est un autre site d’observation | G02 / G15 / L06 | AGE-00. V0040 documente des vitesses et des mouvements ; le couplage n’impose ni force musculaire ni synchronisation universelle. C0034 délimite un passage anatomique, sans ouverture ou fermeture déduite des seules vitesses. |
+
+K0120 ne remplace ni K0009 pour la mécanique ventilatoire de référence, ni K0119 pour le passage vers l’œsophage. Déclarer séparément les phases et le sens des vitesses au site observé. Un mouvement aller-retour ne prouve pas une sortie nette vers C0434 ; aucune source ou perte n’est ajoutée au bilan amniotique. Ne pas identifier la phase fœtale à une inspiration d’air et ne pas projeter ces séries sur les premières respirations de V0035–V0036.
+
+Lien **proposé**. Aucun compartiment supplémentaire ni décision approuvée. Total : **436 fiches**, **120 liaisons** et **40 preuves candidates**. Aucun code modifié.

@@ -979,3 +979,34 @@ Les fiches ci-dessous correspondent aux repères anatomiques, histologiques et f
 | K0174 | Repères artériels C1892/C2168–70 et territoire anorectal, plexus C2138/C2172 et voies de retour C1913 ou C2171/C2173/C2174, groupes lymphoïdes C2175/76 en contexte | G05 / G08 / G16 | Raffine K0162/63 et retour systémique pelvien sans ajouter une perfusion ou un shunt. Distinguer artères, veines, lymphatiques et réseau nerveux, pas de direction ou débit constant imposé au plexus. |
 
 **État du registre après ces ajouts** : 2 185 fiches numérotées (89 initial, 198 aggregate, 1 898 deferred), 174 liaisons proposées, 45 preuves candidates déjà décrites dans la carte. Les rapprochements source par source, dossiers de preuves supplémentaires et dénominateurs de couverture doivent encore être consolidés ; ce total ne constitue pas un achèvement de J0. Aucun profil sain et aucun nouveau composant logiciel n'est qualifié. Aucune modification du moteur.
+
+## 50. Dossiers de preuves candidates complémentaires
+
+Ces 22 dossiers sont des références humaines et des contrats de comparaison à instruire, pas des preuves d'un résultat calculé. Pour chacun distinguer les protocoles, les observables, les limites d'âge et les droits des données. Les groupes et raccords cités indiquent le périmètre à examiner : ils ne signifient ni qualification d'un groupe ni couverture intégrale de la relation. Les références contextuelles sont précisées dans chaque fiche. Aucune valeur n'est une règle par défaut ou un seuil clinique.
+
+| Identifiant et dossier | Groupe / alliance principal(e) | Raccords concernés |
+|---|---|---|
+| [V0046 · Commande centrale, stockage et événement de vidange](P01_V0046_COMMANDE_CENTRALE_VESSIE.md) | G12/G03 | K0123–K0125 |
+| [V0047 · Filtration sanguine, pression lymphatique et propulsion : trois observables distinctes](P01_V0047_FILTRATION_ET_PROPULSION_LYMPHATIQUE.md) | G08/L03 | K0031/K0032/K0034 |
+| [V0048 · Renouvellement des globules rouges : stock, maturation, signal et persistance](P01_V0048_RENOUVELLEMENT_ERYTHROCYTAIRE.md) | G10/L04 | K0038–K0040/K0043 |
+| [V0049 · Transport sanguin et distribution : élimination rénale versus hépatique](P01_V0049_DISTRIBUTION_ELIMINATION_REIN_FOIE.md) | G16/L04 | K0025/K0093/K0094/K0011–K0014 |
+| [V0050 · Cycle ovarien sain : distinguer repère de transition, morphologie, hormones et circulation locale](P01_V0050_CYCLE_OVARIEN_SAIN.md) | G14 | K0101/K0099 |
+| [V0051 · Équilibre acide-base de l'adulte : réponse respiratoire, concentration sanguine et bilan rénal](P01_V0051_EQUILIBRE_ACIDE_BASE_ADULTE.md) | G04/L01 | K0019–K0021 |
+| [V0052 · Connexions, écoulement oscillant et variations selon l'âge](P01_V0052_CAVITES_ET_PASSAGES_LCR.md) | G08/G12 | K0126/K0127 |
+| [V0053 · Perfusion, échange d'eau et bilan net du LCR : ne pas confondre les trois](P01_V0053_PERFUSION_ECHANGE_EAU_LCR.md) | G08/G12 | K0126/K0127 |
+| [V0054 · Recrutement régional des muscles de paroi](P01_V0054_RECRUTEMENT_MUSCULATURE_THORACIQUE.md) | G02/G06 | K0009/K0128/K0129 |
+| [V0055 · Variation saine du thymus : architecture tissulaire, composition et renouvellement des lymphocytes T](P01_V0055_THYMUS_VARIATIONS_AGE.md) | G09/G10 | K0071 |
+| [V0056, variation normale de l'épaisseur et de l'organisation du cartilage articulaire](P01_V0056_CARTILAGE_ARTICULAIRE_VARIATIONS_AGE.md) | G06 | K0104/K0105/K0109/K0110 |
+| [V0057 — Sécrétion salivaire : débit, composition et variations saines d’âge](P01_V0057_SALIVATION_DEBIT_COMPOSITION_AGE.md) | G05/G12 | K0130–K0135 |
+| [V0058 — Gustation saine : perception, discrimination et préférences au fil de l'âge](P01_V0058_GUSTATION_VARIATIONS_SAINES_AGE.md) | G13 | K0136 |
+| [V0059, candidat de preuve — documents physiologiques et anatomiques à distinguer](P01_V0059_RELAIS_VISCEROSENSORIELS_ET_GUSTATIFS.md) | G12/G13 | K0140/K0141 |
+| [V0060 — Réponse cérébrale à la dégustation, intensité, appréciation et variations saines d'âge](P01_V0060_IMAGERIE_GUSTATIVE_VARIATIONS_AGE.md) | G12/G13 | K0142/K0143 |
+| [V0061 — Maturation des populations hypophysaires, niveaux de mesure et variation normale selon l'âge](P01_V0061_MATURATION_HYPOPHYSAIRE_ET_AGE.md) | G12/G15 | K0090/K0148/K0056/K0146 |
+| [V0062 — Zonation corticosurrénalienne, maturation et sécrétion](P01_V0062_CORTICOSURRENALES_MATURATION_VIEILLISSEMENT.md) | G12 | K0057/K0151 |
+| [V0063 — Pancréas exocrine : maturation, débit et composition des sécrétions](P01_V0063_PANCREAS_EXOCRINE_DEBIT_MATURATION.md) | G05 | K0027/K0154/K0155 |
+| [V0064 — Bile : volume stocké, renouvellement, coordination digestive et variations saines d'âge](P01_V0064_VOLUME_ET_RENOUVELLEMENT_BILIAIRE.md) | G05 | K0026/K0156/K0157 |
+| [V0065 — Apports sanguins hépatiques, drainage et zonation humaine](P01_V0065_PERFUSION_HEPATIQUE_ET_ZONATION.md) | G05/G16/G08 | K0025/K0093/K0158 |
+| [V0066 — Adaptation de la circulation digestive à l'alimentation, selon l'âge](P01_V0066_CIRCULATION_MESENTERIQUE_ET_REPAS.md) | G05/G16 | K0162/K0163 |
+| [V0067 — Remplissage, vidange gastrique, passage pylorique et variations physiologiques d'âge](P01_V0067_VIDANGE_GASTRIQUE_VARIATIONS_AGE.md) | G05 | K0166/K0167/K0022/K0165 |
+
+**Décompte documentaire courant : 2 185 C, 174 K, 67 V candidates.** Aucun profil d'âge ni groupe qualifié. Les matrices de suivi des références anatomiques, histologiques, de développement et des variations saines restent à compléter et à contrôler. J0 reste ouvert.

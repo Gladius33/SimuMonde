@@ -753,3 +753,30 @@ Ne pas assimiler K0121 au transfert à l’interface placentaire C0423/K0113. Si
 | [PMID 1561347](https://pubmed.ncbi.nlm.nih.gov/1561347/) | Comparaison des estimations Doppler de débit de l’artère rénale au débit cardiaque pendant la première semaine, avec groupes distincts : 19 nouveau-nés sains à terme et 22 prématurés. | Retenir le groupe à terme pour ce rapprochement ; ne pas agréger les groupes. Une estimation volumique n’est pas la vitesse ponctuelle des deux autres séries ; ne pas la convertir à partir d’un calibre supposé. |
 
 **Règle de contrôle** : distinguer vitesse (site, phase du cycle), indice construit sur la forme d’onde, débit volumique estimé et filtration mesurée séparément. N’ajuster ni une trajectoire de filtration ni un débit urinaire à partir de la seule évolution du signal artériel. Aucun profil qualifié ou donnée individuelle importée. Total : **440 fiches**, **121 liaisons** et **42 preuves candidates**. Aucun code modifié.
+
+## 45. K0122 et V0043 · Du débit rénal au remplissage de la vessie
+
+Le registre existant contient déjà C0080–C0085 pour la papille, les calices, le bassinet, l’uretère et la vessie. La chaîne K0013 se termine à C0120, flux d’urine sortant de la frontière rénale, tandis que K0055 porte sur la séparation des espaces pelviens et K0118 sur le cas fœtal. Le raccord de transit général ne demande donc aucun nouveau doublon anatomique.
+
+| ID | Chaîne ou interaction | Groupe / alliance | Limite de représentation |
+|---|---|---|---|
+| K0122 | Effluent C0120 → sortie papillaire (C0080) → calices C0081/C0082 → bassinet C0083 → uretère C0084 → remplissage C0085 | G03 | Distinguer débit rénal, transit et variation de stock vésical ; les repères anatomiques ne justifient pas un débit indépendant à ajouter pour chaque segment. Raccord de référence général, pas preuve pour tous les âges. |
+
+**Rapprochement TH08 par contexte**, vérifié dans les [folios 63–65](P01_AUDIT_TH08_H306_FOLIOS063_065.tsv) :
+
+- H3.06.00.4.00001–00009 : région du bassinet C0083 ; ce groupe inclut les repères de paroi et de revêtement, qui ne sont pas chacun un conduit.
+- H3.06.01.0.00001–00005 : contexte de l’uretère C0084 ; la couche musculaire et l’épithélium ne désignent pas la lumière.
+- H3.06.02.0.00001–00012 : contexte vésical C0085 ; distinguer la paroi du contenu. Le renvoi H2.00.02.0.02038 reste une référence cytologique, pas un volume d’urine.
+
+Ces plages renseignent le **rattachement régional** de 26 codes propres, pas leur équivalence individuelle aux trois C ni une décision sur le grain. La sortie urétrale, sa commande et le contrôle de vidange restent à décrire séparément du transit entrant.
+
+### V0043 · Événements à la frontière urétéro-vésicale
+
+**Preuve candidate**, G03/K0122, référence adulte ; les fenêtres d’hydratation des protocoles ne sont pas des profils basaux universels.
+
+| Source primaire | Observables | Contrôle proposé et limites |
+|---|---|---|
+| [Cox et al., PMID 1566665](https://pubmed.ncbi.nlm.nih.gov/1566665/) | 15 volontaires sans symptôme, observés par Doppler jusqu’à 30 min après hydratation orale. Pics de vitesse, durée des jets, intervalles, phases d’écoulement et de repos. | Comparer les séries par côté, dans la fenêtre étudiée ; ne pas imposer une fréquence constante, transformer un pic en débit continu, ni supposer la symétrie instantanée. |
+| [Baker et Middleton, PMID 1529841](https://pubmed.ncbi.nlm.nih.gov/1529841/) | Dix volontaires sains, deux examens après hydratation, avant puis après des cycles de vidange et remplissage. Les jets visibles au premier examen ne l’étaient plus au second, malgré la diurèse rapportée. | Comparateur de détectabilité : un signal absent ne suffit pas à conclure à l’absence de transit. Séparer observation dépendante de la différence de concentration des liquides et débit réel. Les deux publications partagent un auteur ; l’indépendance des participants n’est pas établie. |
+
+Ne pas déduire la production rénale, la filtration glomérulaire ou le volume résiduel post-mictionnel de la seule fréquence des jets. Les âges pédiatriques, le vieillissement et une preuve quantitative du transit restent ouverts ; aucune donnée individuelle importée. Total : **440 fiches**, **122 liaisons** et **43 preuves candidates**, sans profil ni code qualifié.

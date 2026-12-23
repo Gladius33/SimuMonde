@@ -1,0 +1,44 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2186	T01	C0214	region	Zone de disjonction superficielle de la couche cornée, à préciser selon territoire	TH08:H3.12.00.1.01003	G09	deferred	NON_EVALUE
+C2187	T01	C0212	region	Couche granuleuse épidermique, distincte du territoire épineux	TH08:H3.12.00.1.01006	G09	deferred	NON_EVALUE
+C2188	T01	C0212	region	Couche épineuse épidermique	TH08:H3.12.00.1.01007	G09	deferred	NON_EVALUE
+C2189	T01	C0215	cell	Cellule basale du revêtement, distinguer état et potentiel de renouvellement	TH08:H3.12.00.1.01009	G09	deferred	NON_EVALUE
+C2190	T01	C0215	cell	Kératinocyte de la couche épineuse	TH08:H3.12.00.1.01010	G09	deferred	NON_EVALUE
+C2191	T01	C2190	component	Faisceau fibrillaire de kératine du kératinocyte, repère ultrastructural	TH08:H3.12.00.1.01011	G09	deferred	NON_EVALUE
+C2192	T01	C2190	component	Filament cytosquelettique de kératine, échelle distincte du faisceau	TH08:H3.12.00.1.01012	G09	deferred	NON_EVALUE
+C2193	T01	C0206	interface	Adhérence desmosomale dans le contexte épidermique	TH08:H3.12.00.1.01013	G09	deferred	NON_EVALUE
+C2194	T01	C0215	cell	Kératinocyte de la couche granuleuse	TH08:H3.12.00.1.01014	G09	deferred	NON_EVALUE
+C2195	T01	C2194	component	Granule lamellaire épidermique, organisation et contribution à instruire	TH08:H3.12.00.1.01015	G09	deferred	NON_EVALUE
+C2196	T01	C2194	component	Granule de kératohyaline, distinct du compartiment lamellaire	TH08:H3.12.00.1.01016	G09	deferred	NON_EVALUE
+C2197	T01	C2194	component	Filament de kératine du contexte granuleux, instance de C2192	TH08:H3.12.00.1.01017	G09	deferred	NON_EVALUE
+C2198	T01	C0215	cell	Cornéocyte, état de différenciation terminale, non cellule basale active	TH08:H3.12.00.1.01018	G09	deferred	NON_EVALUE
+C2199	T01	C2198	component	Bande dense sous la membrane du cornéocyte, repère ultrastructural	TH08:H3.12.00.1.01019	G09	deferred	NON_EVALUE
+C2200	T01	C0214	interface	Adhérence cornéosomale du territoire kératinisé, à distinguer du desmosome des couches vivantes	TH08:H3.12.00.1.01020	G09	deferred	NON_EVALUE
+C2201	T01	C2186	cell	Squame cornée, repère de perte superficielle, ne pas sommer au même cornéocyte	TH08:H3.12.00.1.01021	G09	deferred	NON_EVALUE
+C2202	A13	C0206	interface	Complexe tactile épithélial avec interface nerveuse, selon territoire	TH08:H3.12.00.1.01022	G09;G12;G13	deferred	NON_EVALUE
+C2203	T01	C2202	cell	Cellule tactile épithéliale, rapprochement Merkel à contrôler par marqueurs et territoire	TH08:H3.15.00.0.00004[f118,renvoi_non_resolu];PMID:1415956;PMID:10197064	G09;G13	deferred	NON_EVALUE
+C2204	A10	C2202	structure	Terminaison nerveuse du complexe tactile, distincte de la cellule épithéliale	TH08:H3.12.00.1.01023	G12;G13	deferred	NON_EVALUE
+C2205	T01	C0216	component	Mélanosome, compartiment pigmentaire à distinguer de la mélanine libre	TH08:H3.12.00.1.01025	G09	deferred	NON_EVALUE
+C2206	T01	C2205	state	État morphologique I du mélanosome, catégorie de maturation	TH08:H3.12.00.1.01026	G09	deferred	NON_EVALUE
+C2207	T01	C2205	state	État morphologique II à structure striée, catégorie de maturation	TH08:H3.12.00.1.01027	G09	deferred	NON_EVALUE
+C2208	T01	C2205	state	État morphologique III du mélanosome	TH08:H3.12.00.1.01028	G09	deferred	NON_EVALUE
+C2209	T01	C2205	state	État morphologique IV du mélanosome	TH08:H3.12.00.1.01029	G09	deferred	NON_EVALUE
+C2210	A12	C0206	cell	Cellule dendritique épidermique, identité Langerhans à établir par contexte et marqueurs	TH08:H3.12.00.1.01030	G09	deferred	NON_EVALUE
+C2211	A12	C2210	component	Organite strié de type granule de Birbeck, présence non obligatoire	TH08:H3.12.00.1.01031	G09	deferred	NON_EVALUE
+C2212	A10	C0205	structure	Terminaison nerveuse cutanée libre, instances épidermiques et dermiques distinctes	TH08:H3.12.00.1.01032[f118];TH08:H3.12.00.1.03014[f119]	G09;G12;G13	deferred	NON_EVALUE
+C2213	T02	C0208	structure	Papille dermique, relief à la frontière épithéliale	TH08:H3.12.00.1.03003;TA16:7049	G09	deferred	NON_EVALUE
+C2214	A04	C0208	vessel	Boucle capillaire dans une papille dermique, repère de lit local	TH08:H3.12.00.1.03005	G08;G09;G07	deferred	NON_EVALUE
+C2215	A04	C0207	vessel	Réseau artériel sous-papillaire dermique	TH08:H3.12.00.1.03006	G08;G09;G07	deferred	NON_EVALUE
+C2216	A04	C0207	vessel	Réseau artériel dermique, rattachement au compartiment de perfusion à préciser	TH08:H3.12.00.1.03007	G08;G09;G07	deferred	NON_EVALUE
+C2217	A04	C0207	vessel	Réseau veineux sous-papillaire superficiel	TH08:H3.12.00.1.03008	G08;G09;G07	deferred	NON_EVALUE
+C2218	A04	C0207	vessel	Réseau veineux sous-papillaire profond	TH08:H3.12.00.1.03009	G08;G09;G07	deferred	NON_EVALUE
+C2219	A04	C0207	vessel	Réseau veineux dermique profond, non assimilé à C2218	TH08:H3.12.00.1.03010	G08;G09;G07	deferred	NON_EVALUE
+C2220	A12	C0207	vessel	Réseau lymphocapillaire profond cutané	TH08:H3.12.00.1.03011	G08;G09	deferred	NON_EVALUE
+C2221	A10	C0207	structure	Plexus nerveux sous-épidermique, territoire régional	TH08:H3.12.00.1.03012	G09;G12;G13	deferred	NON_EVALUE
+C2222	A10	C0207	structure	Plexus nerveux dermique, distinct du sous-épidermique	TH08:H3.12.00.1.03013	G09;G12;G13	deferred	NON_EVALUE
+C2223	T02	C0210	tissue	Couche graisseuse sous-cutanée, ne pas compter un deuxième stock lipidique	TH08:H3.12.00.2.00002	G07;G09;G05	deferred	NON_EVALUE
+C2224	T02	C0210	structure	Rétinacula cutanés, repères conjonctifs de fixation	TH08:H3.12.00.2.00003	G09;G06	deferred	NON_EVALUE
+C2225	A04	C0210	vessel	Plexus veineux sous-cutané	TH08:H3.12.00.2.00004	G08;G09;G07	deferred	NON_EVALUE
+C2226	A12	C0210	vessel	Plexus lymphatique sous-cutané, territoire à préciser	TH08:H3.12.00.2.00005	G08;G09	deferred	NON_EVALUE
+C2227	A12	C0210	vessel	Réseau lymphocapillaire sous-cutané, occurrence régionale à contrôler	TH08:H3.12.00.2.00006	G08;G09	deferred	NON_EVALUE
+C2228	A10	C0210	structure	Plexus nerveux sous-cutané, non assimilé à celui du derme	TH08:H3.12.00.2.00007	G09;G12;G13	deferred	NON_EVALUE

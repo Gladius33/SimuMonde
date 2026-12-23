@@ -1,17 +1,17 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0205	A13	-	organ	Peau, repère régional à instancier	TA16:7041	G09	aggregate	NON_EVALUE
-C0206	T01	C0205	tissue	Épiderme	TA16:7046	G09	initial	NON_EVALUE
-C0207	T02	C0205	tissue	Derme	TA16:7047	G09	aggregate	NON_EVALUE
-C0208	T02	C0207	region	Derme papillaire	TA16:7048	G09	aggregate	NON_EVALUE
-C0209	T02	C0207	region	Derme réticulaire	TA16:7050	G09	deferred	NON_EVALUE
-C0210	A13	-	tissue	Hypoderme, sous la peau	TA16:7083	G09;G07	aggregate	NON_EVALUE
-C0211	T01	C0206	region	Couche basale de l’épiderme	OS5.1	G09	initial	NON_EVALUE
+C0205	A13	-	organ	Peau, repère régional à instancier	TA16:7041;TH08:H3.12.00.1.00001	G09	aggregate	NON_EVALUE
+C0206	T01	C0205	tissue	Épiderme	TA16:7046;TH08:H3.12.00.1.01001	G09	initial	NON_EVALUE
+C0207	T02	C0205	tissue	Derme	TA16:7047;TH08:H3.12.00.1.03001	G09	aggregate	NON_EVALUE
+C0208	T02	C0207	region	Derme papillaire	TA16:7048;TH08:H3.12.00.1.03002	G09	aggregate	NON_EVALUE
+C0209	T02	C0207	region	Derme réticulaire	TA16:7050;TH08:H3.12.00.1.03004	G09	deferred	NON_EVALUE
+C0210	A13	-	tissue	Hypoderme, sous la peau	TA16:7083;TH08:H3.12.00.2.00001	G09;G07	aggregate	NON_EVALUE
+C0211	T01	C0206	region	Couche basale de l’épiderme	OS5.1;TH08:H3.12.00.1.01008	G09	initial	NON_EVALUE
 C0212	T01	C0206	region	Couches épineuse et granuleuse, stades de différenciation	OS5.1	G09	aggregate	NON_EVALUE
-C0213	T01	C0206	region	Couche claire des régions à peau épaisse	OS5.1	G09	deferred	NON_EVALUE
-C0214	T01	C0206	region	Couche cornée	OS5.1	G09	initial	NON_EVALUE
+C0213	T01	C0206	region	Couche claire des régions à peau épaisse	OS5.1;TH08:H3.12.00.1.01005	G09	deferred	NON_EVALUE
+C0214	T01	C0206	region	Couche cornée	OS5.1;TH08:H3.12.00.1.01004	G09	initial	NON_EVALUE
 C0215	T01	C0206	cell	Kératinocytes épidermiques, lignée de renouvellement	OS5.1	G09	aggregate	NON_EVALUE
-C0216	T01	C0206	cell	Mélanocytes épidermiques, repère	OS5.1	G09	deferred	NON_EVALUE
-C0217	T02	C0207	interface	Jonction dermo-épidermique, membrane basale	OS4.2;OS5.1	G09	initial	NON_EVALUE
+C0216	T01	C0206	cell	Mélanocytes épidermiques, repère	OS5.1;TH08:H3.12.00.1.01024	G09	deferred	NON_EVALUE
+C0217	T02	C0207	interface	Jonction dermo-épidermique, membrane basale	OS4.2;OS5.1;TH08:H3.12.00.1.02001	G09	initial	NON_EVALUE
 C0218	A04	C0208	compartment	Perfusion dermique locale	OS5.1	G09;G08	aggregate	NON_EVALUE
 C0219	A13	C0205	structure	Follicule pileux	TA16:7064	G09	deferred	NON_EVALUE
 C0220	A13	C0205	structure	Glande sudoripare eccrine	TA16:7080	G09;G07	deferred	NON_EVALUE

@@ -8,7 +8,7 @@ ta2_2_07_ch16_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 7046	58	rattache	C0206	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
 7047	58	rattache	C0207	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
 7048	58	rattache	C0208	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
-7049	58	report	C0208	Relief à l’interface dermo-épidermique ; préserver la distinction avec la couche entière	A_REVOIR	VERIFIE_SOURCE
+7049	58	report	C0208;C2213	Relief à l’interface dermo-épidermique ; préserver la distinction avec la couche entière Papille dermique, distincte de la couche C0208 ; repère proposé, TH08 f119.	A_REVOIR	VERIFIE_SOURCE
 7050	58	rattache	C0209	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
 7051	58	report	C0219	Couplage follicule-muscle à étudier, sans assimiler le muscle au follicule	A_REVOIR	VERIFIE_SOURCE
 7052	58	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,40 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1311	A07	C1220	organ	Langue, organe distinct de la lumière buccale	TA05:2820;TH08:H3.04.01.0.03001	G05;G13	deferred	NON_EVALUE
+C1312	A07	C1311	tissue	Muqueuse linguale, région à subdiviser selon surface	TA05:2835;TH08:H3.04.01.0.03002	G05;G13	deferred	NON_EVALUE
+C1313	A07	C1311	region	Corps de la langue, repère anatomique non additif	TA05:2821	G05;G13	deferred	NON_EVALUE
+C1314	A07	C1311	region	Racine de la langue, repère anatomique non additif	TA05:2822	G05;G13	deferred	NON_EVALUE
+C1315	A07	C1311	region	Pointe de la langue	TA05:2823	G05;G13	deferred	NON_EVALUE
+C1316	A07	C1311	region	Dos de la langue, surface à distinguer du volume	TA05:2824	G05;G13	deferred	NON_EVALUE
+C1317	A07	C1316	region	Territoire lingual présulcal	TA05:2825	G05;G13	deferred	NON_EVALUE
+C1318	A07	C1316	region	Sillon terminal lingual, limite de repérage	TA05:2826	G05;G13	deferred	NON_EVALUE
+C1319	A07	C1316	region	Territoire lingual postsulcal	TA05:2827	G05;G13	deferred	NON_EVALUE
+C1320	A07	C1316	region	Foramen caecum de la langue, repère de surface	TA05:2828	G05;G13	deferred	NON_EVALUE
+C1321	A07	C1316	region	Sillon médian lingual	TA05:2831	G05;G13	deferred	NON_EVALUE
+C1322	A07	C1311	region	Bord latéral de la langue	TA05:2832	G05;G13	deferred	NON_EVALUE
+C1323	A07	C1311	region	Surface ventrale de la langue	TA05:2833	G05;G13	deferred	NON_EVALUE
+C1324	A07	C1323	region	Pli fimbrié lingual	TA05:2834	G05;G13	deferred	NON_EVALUE
+C1325	A07	C1323	structure	Frein lingual, attache distincte du conduit salivaire	TA05:2836	G05;G13	deferred	NON_EVALUE
+C1326	A07	C1312	structure	Papilles linguales, catégorie de reliefs muqueux	TA05:2837;TH08:H3.04.01.0.03003	G05;G13	deferred	NON_EVALUE
+C1327	A07	C1326	structure	Papille filiforme, repère de relief distinct des récepteurs gustatifs	TA05:2838;TH08:H3.04.01.0.03004	G05;G13	deferred	NON_EVALUE
+C1328	A07	C1326	structure	Papille fongiforme, structure locale à distinguer de ses bourgeons	TA05:2839;TH08:H3.04.01.0.03005	G05;G13	deferred	NON_EVALUE
+C1329	A07	C1326	structure	Papille foliée, relief et organisation locale à décrire	TA05:2841;TH08:H3.04.01.0.03006	G05;G13	deferred	NON_EVALUE
+C1330	A07	C1329	region	Feuillet de papille foliée, relief local	TH08:H3.04.01.0.03007	G05;G13	deferred	NON_EVALUE
+C1331	A07	C1329	region	Sillon de papille foliée, accès local au milieu oral	TH08:H3.04.01.0.03008	G05;G13	deferred	NON_EVALUE
+C1332	A07	C1329	tissue	Support conjonctif dense sous le contexte papillaire du folio 48	TH08:H3.04.01.0.03009	G05;G13	deferred	NON_EVALUE
+C1333	A07	C1326	structure	Papille circumvallée, relief de la région linguale concernée	TA05:2840;TH08:H3.04.01.0.03010	G05;G13	deferred	NON_EVALUE
+C1334	A07	C1333	region	Bourrelet de papille circumvallée, relief distinct du sillon	TH08:H3.04.01.0.03011	G05;G13	deferred	NON_EVALUE
+C1335	A07	C1333	region	Sillon péri-papillaire circumvallé, trajet d'accès local	TH08:H3.04.01.0.03012	G05;G13	deferred	NON_EVALUE
+C1336	A11	-	structure	Appareil gustatif, agrégat fonctionnel non additif et non limité à la langue	TA15:7036;TH08:H3.11.10.0.00001	G13;G12;G05	deferred	NON_EVALUE
+C1337	A11	C1336	structure	Bourgeon gustatif, unité cellulaire à instancier selon territoire	TA15:7037;TH08:H3.04.01.0.03013	G13;G12;G05	deferred	NON_EVALUE
+C1338	A11	C1337	interface	Pore du bourgeon gustatif, interface avec milieu local	TA15:7038;TH08:H3.04.01.0.03014	G13;G12;G05	deferred	NON_EVALUE
+C1339	A11	C1337	cell	Cellule épithéliale gustative, catégorie histologique générique	TH08:H3.04.01.0.03015	G13;G12;G05	deferred	NON_EVALUE
+C1340	A11	C1339	cell	Cellule gustative de type I, identité et fonction à documenter	TH08:H3.04.01.0.03016	G13;G12;G05	deferred	NON_EVALUE
+C1341	A11	C1339	cell	Cellule gustative sensorielle de type II, marqueurs humains à préciser	TH08:H3.04.01.0.03017;TH08:H3.11.10.0.00002	G13;G12;G05	deferred	NON_EVALUE
+C1342	A11	C1339	cell	Cellule gustative sensorielle de type III, critères humains à préciser	TH08:H3.04.01.0.03018	G13;G12;G05	deferred	NON_EVALUE
+C1343	A11	C1339	cell	Cellule gustative de type IV, relation aux populations basales à caractériser	TH08:H3.04.01.0.03019	G13;G12;G05	deferred	NON_EVALUE
+C1344	A11	C1337	cell	Cellule épithéliale de soutien du territoire gustatif, distincte du type I par convention de source	TH08:H3.04.01.0.03020	G13;G12;G05	deferred	NON_EVALUE
+C1345	A11	C1337	cell	Cellule basale du territoire gustatif, relation au type IV à caractériser	TH08:H3.04.01.0.03021;TH08:H3.11.10.0.00003	G13;G12;G05	deferred	NON_EVALUE
+C1346	A11	C1336	structure	Plexus fibreux situé sous les bourgeons gustatifs, topologie locale	TH08:H3.11.10.0.00004	G13;G12;G05	deferred	NON_EVALUE
+C1347	A11	C1336	structure	Fibre nerveuse du territoire gustatif, modalité fonctionnelle à établir	TH08:H3.11.10.0.00005	G13;G12;G05	deferred	NON_EVALUE
+C1348	A11	C1347	structure	Fibre nerveuse périgemmale, localisation distincte de l'intragemmale	TH08:H3.11.10.0.00006	G13;G12;G05	deferred	NON_EVALUE
+C1349	A11	C1347	structure	Fibre nerveuse intragemmale, repère de trajet et de voisinage cellulaire	TH08:H3.11.10.0.00007	G13;G12;G05	deferred	NON_EVALUE

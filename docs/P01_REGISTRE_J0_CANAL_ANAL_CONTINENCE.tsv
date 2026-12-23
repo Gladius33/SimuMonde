@@ -1,0 +1,65 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2122	A07	-	region	Canal anal, territoire anatomique terminal	TA05:3009;TH08:H3.04.04.1.00001	G05	deferred	NON_EVALUE
+C2123	A07	C2122	region	Flexure anorectale, géométrie variable	TA05:3010	G05;G06	deferred	NON_EVALUE
+C2124	A07	C2122	interface	Jonction entre rectum et canal anal	TA05:3011;TH08:H3.04.04.1.00005	G05	deferred	NON_EVALUE
+C2125	A07	C2122	structure	Colonnes anales, repère de relief muqueux	TA05:3012	G05	deferred	NON_EVALUE
+C2126	A07	C2122	structure	Sinus anaux, invaginations distinctes des cryptes coliques	TA05:3013;TH08:H3.04.04.1.00009	G05	deferred	NON_EVALUE
+C2127	A07	C2122	structure	Replis anaux dits valvules, distincts des effecteurs sphinctériens	TA05:3014	G05	deferred	NON_EVALUE
+C2128	A07	C2122	region	Ligne pectinée, repère de limite régionale	TA05:3015;TH08:H3.04.04.1.00011	G05;G09	deferred	NON_EVALUE
+C2129	A07	C2122	region	Pecten anal, repère topographique TA2 distinct de la définition histologique à vérifier	TA05:3016	G05;G09	deferred	NON_EVALUE
+C2130	A07	C2122	region	Ligne anocutanée selon TA2, limite topographique	TA05:3017	G05;G09	deferred	NON_EVALUE
+C2131	A07	C2122	tissue	Sphincter anal interne, muscle lisse régional	TA05:3018	G05;G12	deferred	NON_EVALUE
+C2132	A07	C2122	region	Sillon intersphinctérien, repère entre plans	TA05:3019	G05	deferred	NON_EVALUE
+C2133	A03	C2122	structure	Sphincter anal externe, effecteur strié	TA05:3020;TA04:2426	G05;G06;G12	deferred	NON_EVALUE
+C2134	A03	C2122	structure	Muscle corrugateur de la peau anale	TA05:3021	G05;G06	deferred	NON_EVALUE
+C2135	A07	C2122	interface	Anus, frontière terminale vers extérieur	TA05:3022	G05	deferred	NON_EVALUE
+C2136	A07	C2122	tissue	Muqueuse du canal anal, région à typer	TH08:H3.04.04.1.00002	G05;G09	deferred	NON_EVALUE
+C2137	A07	C2122	tissue	Sous-muqueuse du canal anal	TH08:H3.04.04.1.00003	G05;G08	deferred	NON_EVALUE
+C2138	A04	C2137	vessel	Plexus vasculaire sous-muqueux anal, contexte histologique	TH08:H3.04.04.1.00004	G05;G08;G16	deferred	NON_EVALUE
+C2139	A07	C2136	region	Zone à revêtement colorectal du canal anal	TH08:H3.04.04.1.00006	G05;G09	deferred	NON_EVALUE
+C2140	A07	C2136	region	Ligne supratransitionnelle décrite en histologie	TH08:H3.04.04.1.00007	G05;G09	deferred	NON_EVALUE
+C2141	A07	C2136	region	Zone épithéliale anale transitionnelle, définition histologique TH08	TH08:H3.04.04.1.00008	G05;G09	deferred	NON_EVALUE
+C2142	A07	C2122	structure	Glande anale, disposition régionale à décrire	TH08:H3.04.04.1.00010	G05;G09	deferred	NON_EVALUE
+C2143	A07	C2136	region	Zone malpighienne du canal anal, distincte du revêtement cutané	TH08:H3.04.04.1.00012	G05;G09	deferred	NON_EVALUE
+C2144	A13	C2122	interface	Jonction du canal anal avec peau véritable, repère histologique	TH08:H3.04.04.1.00013	G05;G09	deferred	NON_EVALUE
+C2145	A13	C2122	tissue	Peau anale, instance régionale cutanée	TH08:H3.04.04.1.00014	G05;G09	deferred	NON_EVALUE
+C2146	A13	C2145	structure	Glandes de la peau anale	TH08:H3.04.04.1.00015	G05;G09	deferred	NON_EVALUE
+C2147	A13	C2145	structure	Poil périanal, présence et distribution à renseigner	TH08:H3.04.04.1.00016	G09	deferred	NON_EVALUE
+C2148	A03	-	structure	Corps périnéal, zone d'attache commune	TA04:2398	G05;G06;G03	deferred	NON_EVALUE
+C2149	A03	-	structure	Septum postanal, repère de soutien	TA04:2399	G05;G06	deferred	NON_EVALUE
+C2150	A03	C2149	structure	Raphé du diaphragme pelvien	TA04:2400	G05;G06	deferred	NON_EVALUE
+C2151	A03	C2149	structure	Ligament anococcygien, repère d'attache	TA04:2401	G05;G06	deferred	NON_EVALUE
+C2152	A03	-	structure	Diaphragme pelvien, ensemble de soutien distinct du diaphragme thoracique	TA04:2402	G05;G06;G03	deferred	NON_EVALUE
+C2153	A03	C2152	structure	Muscle élévateur de l'anus, ensemble régional	TA04:2403	G05;G06;G03	deferred	NON_EVALUE
+C2154	A03	C2153	structure	Partie iliococcygienne du releveur	TA04:2404	G05;G06	deferred	NON_EVALUE
+C2155	A03	C2153	structure	Partie pubococcygienne du releveur	TA04:2405	G05;G06	deferred	NON_EVALUE
+C2156	A03	C2153	structure	Partie puboanale dite aussi puborectale dans TA2, délimitation à instruire	TA04:2406	G05;G06	deferred	NON_EVALUE
+C2157	A03	C2153	structure	Partie pubopérinéale du releveur	TA04:2407	G05;G06;G03	deferred	NON_EVALUE
+C2158	A03	C2153	structure	Partie puboprostatique selon anatomie masculine	TA04:2408	G03;G06;G14	deferred	NON_EVALUE
+C2159	A03	C2153	structure	Partie pubovaginale selon anatomie féminine	TA04:2409	G03;G06;G14	deferred	NON_EVALUE
+C2160	A03	C2152	interface	Hiatus urogénital du diaphragme pelvien	TA04:2410	G03;G06;G14	deferred	NON_EVALUE
+C2161	A03	C2152	interface	Hiatus anorectal du diaphragme pelvien	TA04:2411	G05;G06	deferred	NON_EVALUE
+C2162	A03	C2152	structure	Muscle coccygien	TA04:2412	G05;G06	deferred	NON_EVALUE
+C2163	A03	C2133	structure	Partie sous-cutanée du sphincter anal externe	TA04:2427	G05;G06	deferred	NON_EVALUE
+C2164	A03	C2133	structure	Partie superficielle du sphincter anal externe	TA04:2428	G05;G06	deferred	NON_EVALUE
+C2165	A03	C2133	structure	Partie profonde du sphincter anal externe	TA04:2429	G05;G06	deferred	NON_EVALUE
+C2166	A03	-	structure	Arc tendineux du muscle élévateur, repère d'attache	TA04:2434	G05;G06	deferred	NON_EVALUE
+C2167	A10	-	region	Canal pudendal, espace de trajet neurovasculaire	TA04:2436	G05;G03;G12	deferred	NON_EVALUE
+C2168	A04	-	vessel	Artère anorectale moyenne, existence et origine variables	TA12:4338	G05;G16	deferred	NON_EVALUE
+C2169	A04	C0281	vessel	Artère pudendale interne, trajet artériel pelvien	TA12:4341	G05;G03;G16	deferred	NON_EVALUE
+C2170	A04	C2169	vessel	Artère anorectale inférieure, trajet régional	TA12:4342	G05;G16	deferred	NON_EVALUE
+C2171	A04	C0360	vessel	Veines anorectales moyennes, trajet de retour systémique à renseigner	TA12:5030	G05;G16	deferred	NON_EVALUE
+C2172	A04	-	vessel	Plexus veineux anorectal, réseaux de drainage à distinguer	TA12:5031	G05;G08;G16	deferred	NON_EVALUE
+C2173	A04	C0360	vessel	Veine pudendale interne	TA12:5032	G05;G03;G16	deferred	NON_EVALUE
+C2174	A04	C2173	vessel	Veines anorectales inférieures, confluence variable	TA12:5033	G05;G16	deferred	NON_EVALUE
+C2175	A12	-	structure	Ganglions anorectaux supérieurs, groupe régional	TA13:5316	G05;G08;G09	deferred	NON_EVALUE
+C2176	A12	-	structure	Ganglions pararectaux, groupe régional	TA13:5346	G05;G08;G09	deferred	NON_EVALUE
+C2177	A10	-	structure	Nerf du muscle élévateur de l'anus, trajet à individualiser	TA14:6552	G05;G06;G12	deferred	NON_EVALUE
+C2178	A10	-	structure	Nerf du muscle coccygien	TA14:6553	G06;G12	deferred	NON_EVALUE
+C2179	A10	C0452	structure	Nerf anal inférieur, trajet et origine variable	TA14:6555	G05;G12	deferred	NON_EVALUE
+C2180	A10	-	structure	Plexus mésentérique inférieur, repère autonome	TA14:6709	G05;G12	deferred	NON_EVALUE
+C2181	A10	C2180	structure	Plexus anorectal supérieur, repère autonome	TA14:6710	G05;G12	deferred	NON_EVALUE
+C2182	A10	C0450	structure	Plexus anorectal moyen, repère autonome pelvien	TA14:6716	G05;G12	deferred	NON_EVALUE
+C2183	A10	C0450	structure	Plexus rectal, trajet autonome pelvien	TA14:6717	G05;G12	deferred	NON_EVALUE
+C2184	A10	C2183	structure	Nerfs anaux supérieurs, catégorie autonome de TA2	TA14:6718	G05;G12	deferred	NON_EVALUE
+C2185	A07	C2122	compartment	Lumière du canal anal, continuité terminale du contenu digestif	PMID:23239922;PMID:29498141	G05	deferred	NON_EVALUE

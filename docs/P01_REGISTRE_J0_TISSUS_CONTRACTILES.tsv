@@ -1,0 +1,21 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0524	A03	-	tissue	Tissu strié non cardiaque, catégorie générique sans loi de recrutement commune	TH08:H3.03.00.0.00002;TH08:H2.00.05.2.01001	G02;G06	deferred	NON_EVALUE
+C0525	A03	C0524	structure	Faisceau de fibres musculaires, niveau intermédiaire	TH08:H3.03.00.0.00003	G02;G06	deferred	NON_EVALUE
+C0526	A03	C0524	tissue	Soutien conjonctif autour des fibres, distinct des fibres	TH08:H3.03.00.0.00004	G02;G06	deferred	NON_EVALUE
+C0527	A03	C0524	tissue	Soutien conjonctif autour des faisceaux	TH08:H3.03.00.0.00005	G02;G06	deferred	NON_EVALUE
+C0528	A03	C0524	tissue	Enveloppe conjonctive externe du muscle	TH08:H3.03.00.0.00006	G02;G06	deferred	NON_EVALUE
+C0529	A03	C0524	cell	Fibre contractile extrafusale	TH08:H3.03.00.0.00007	G02;G06	deferred	NON_EVALUE
+C0530	A03	-	structure	Fuseau intramusculaire, appareil sensoriel	TH08:H3.03.00.0.00008	G06;G13;G12	deferred	NON_EVALUE
+C0531	A03	C0530	structure	Capsule du fuseau et organisation de ses feuillets	TH08:H3.03.00.0.00009	G06;G13	deferred	NON_EVALUE
+C0532	A03	C0530	cell	Fibre intrafusale, distincte de la fibre extrafusale	TH08:H3.03.00.0.00012	G06;G13	deferred	NON_EVALUE
+C0533	A03	C0532	cell	Fibre intrafusale à noyaux groupés ; sous-types à préciser	TH08:H3.03.00.0.00013	G06;G13	deferred	NON_EVALUE
+C0534	A03	C0532	cell	Fibre intrafusale à noyaux alignés	TH08:H3.03.00.0.00014	G06;G13	deferred	NON_EVALUE
+C0535	A10	C0530	interface	Terminaison sensitive annulo-spiralée, connexion à préciser	TH08:H3.03.00.0.00016	G06;G13;G12	deferred	NON_EVALUE
+C0536	A10	C0530	interface	Terminaison sensitive en bouquet, connexion à préciser	TH08:H3.03.00.0.00017	G06;G13;G12	deferred	NON_EVALUE
+C0537	A10	-	interface	Contact synaptique moteur entre neurone et fibre musculaire	TH08:H2.00.06.1.02001	G02;G06;G12;G13	deferred	NON_EVALUE
+C0538	A03	-	interface	Zone de transmission fibre musculaire vers tendon	TH08:H3.03.00.0.00018	G02;G06	deferred	NON_EVALUE
+C0539	A03	-	structure	Tendon générique, composition et faisceaux à distinguer du muscle	TH08:H3.03.00.0.00020	G06;G13	deferred	NON_EVALUE
+C0540	A03	-	structure	Appareil sensoriel tendineux, distinct du fuseau	TH08:H3.03.00.0.00024	G06;G13;G12	deferred	NON_EVALUE
+C0541	A03	-	structure	Gaine tendineuse et espaces de glissement, selon site	TH08:H3.03.00.0.00028	G06	deferred	NON_EVALUE
+C0542	A03	-	interface	Insertion terminale du tendon, type de jonction à distinguer	TH08:H3.03.00.0.00034	G06;G13	deferred	NON_EVALUE
+C0543	A02	-	structure	Bourse synoviale, interface de glissement et enveloppes	TH08:H3.03.00.0.00039	G06	deferred	NON_EVALUE

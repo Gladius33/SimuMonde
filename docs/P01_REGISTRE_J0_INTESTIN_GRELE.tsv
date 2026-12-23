@@ -1,0 +1,41 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2022	A07	C0125	tissue	Séreuse régionale du grêle	TA05:2934;TH08:H3.04.03.0.00026	G05	deferred	NON_EVALUE
+C2023	A07	C0125	tissue	Sous-séreuse régionale du grêle	TA05:2935;TH08:H3.04.03.0.00027	G05	deferred	NON_EVALUE
+C2024	A07	C0125	tissue	Musculeuse du grêle, distincte de la musculaire muqueuse	TA05:2936;TH08:H3.04.03.0.00023	G05	deferred	NON_EVALUE
+C2025	A07	C2024	tissue	Couche externe longitudinale du grêle, orientation hélicoïdale à considérer	TA05:2937	G05	deferred	NON_EVALUE
+C2026	A07	C2024	tissue	Couche interne circulaire du grêle, orientation hélicoïdale à considérer	TA05:2938	G05	deferred	NON_EVALUE
+C2027	A07	C0125	tissue	Sous-muqueuse du grêle	TA05:2939;TH08:H3.04.03.0.00021	G05;G08	deferred	NON_EVALUE
+C2028	A07	C0125	tissue	Muqueuse du grêle	TA05:2940;TH08:H3.04.03.0.00004	G05;G09	deferred	NON_EVALUE
+C2029	A07	C2028	structure	Plis circulaires du grêle, relief distinct des villosités	TA05:2943;TH08:H3.04.03.0.00002	G05	deferred	NON_EVALUE
+C2030	A07	C0126	region	Portion supérieure du duodénum	TA05:2945	G05	deferred	NON_EVALUE
+C2031	A07	C2030	region	Bulbe duodénal, repère radiologique distinct de l'ampoule hépatopancréatique	TA05:2946	G05	deferred	NON_EVALUE
+C2032	A07	C0126	region	Flexure supérieure du duodénum	TA05:2947	G05	deferred	NON_EVALUE
+C2033	A07	C0126	region	Portion descendante du duodénum	TA05:2948	G05	deferred	NON_EVALUE
+C2034	A07	C0126	region	Flexure inférieure du duodénum	TA05:2949	G05	deferred	NON_EVALUE
+C2035	A07	C0126	region	Portion horizontale du duodénum	TA05:2950	G05	deferred	NON_EVALUE
+C2036	A07	C0126	region	Portion ascendante du duodénum	TA05:2951	G05	deferred	NON_EVALUE
+C2037	A07	C0126	interface	Flexure duodénojéjunale, repère entre deux segments	TA05:2952	G05	deferred	NON_EVALUE
+C2038	A07	C0126	region	Portion couverte du duodénum, repère de voisinage	TA05:2953	G05	deferred	NON_EVALUE
+C2039	A07	C2028	structure	Pli longitudinal duodénal, repère muqueux régional	TA05:2954	G05	deferred	NON_EVALUE
+C2040	A07	C0126	structure	Glandes duodénales sous-muqueuses, répartition régionale	TA05:2957;TH08:H3.04.03.0.00031	G05	deferred	NON_EVALUE
+C2041	A07	C0128	structure	Agrégats lymphoïdes iléaux, repères régionaux de plaques	TA05:2960	G05;G09	deferred	NON_EVALUE
+C2042	A07	C0128	region	Territoire iléal terminal	TA05:2961	G05	deferred	NON_EVALUE
+C2043	A07	C2028	tissue	Épithélium cylindrique simple du grêle, catégorie locale	TH08:H3.04.03.0.00005	G05;G09	deferred	NON_EVALUE
+C2044	A07	C2043	cell	Entérocyte du grêle, catégorie incluant des états différenciés non identiques	TH08:H3.04.03.0.00006	G05	deferred	NON_EVALUE
+C2045	A07	C2044	interface	Glycocalyx entérocytaire, distinct du glycocalyx vasculaire	TH08:H3.04.03.0.00007	G05;G09	deferred	NON_EVALUE
+C2046	A07	C2044	component	Réseau terminal cytosquelettique entérocytaire, distinct de la bordure luminale	TH08:H3.04.03.0.00008	G05	deferred	NON_EVALUE
+C2047	A07	C0225	cell	Cellule caliciforme de revêtement intestinal, instance du repère agrégé	TH08:H3.04.03.0.00009	G05;G09	deferred	NON_EVALUE
+C2048	A07	C2028	tissue	Chorion muqueux du grêle	TH08:H3.04.03.0.00011	G05;G08;G09	deferred	NON_EVALUE
+C2049	A07	C0131	tissue	Chorion de villosité intestinale	TH08:H3.04.03.0.00012	G05;G08	deferred	NON_EVALUE
+C2050	A07	C2049	cell	Myocyte lisse de villosité, distinct des myocytes de paroi	TH08:H3.04.03.0.00013	G05	deferred	NON_EVALUE
+C2051	A07	C0225	cell	Cellule caliciforme décrite en contexte de crypte	TH08:H3.04.03.0.00016	G05;G09	deferred	NON_EVALUE
+C2052	A07	C0132	cell	Cellule de Paneth en contexte cryptique, distribution régionale à vérifier	TH08:H3.04.03.0.00017	G05;G09	deferred	NON_EVALUE
+C2053	A07	C2028	tissue	Musculaire muqueuse du grêle	TH08:H3.04.03.0.00018	G05	deferred	NON_EVALUE
+C2054	A07	C2028	structure	Nodule lymphoïde solitaire du grêle, repère local	TH08:H3.04.03.0.00019	G05;G09	deferred	NON_EVALUE
+C2055	A07	C2028	structure	Agrégats lymphoïdes muqueux du grêle, catégorie régionale	TH08:H3.04.03.0.00020	G05;G09	deferred	NON_EVALUE
+C2056	A07	C2027	structure	Agrégat lymphoïde sous-muqueux du grêle, localisation à distinguer	TH08:H3.04.03.0.00022	G05;G09	deferred	NON_EVALUE
+C2057	A07	C2026	cell	Myocyte lisse intestinal circulaire interne	TH08:H3.04.03.0.00024	G05	deferred	NON_EVALUE
+C2058	A07	C2025	cell	Myocyte lisse intestinal longitudinal externe	TH08:H3.04.03.0.00025	G05	deferred	NON_EVALUE
+C2059	A07	C2022	tissue	Chorion de la séreuse du grêle	TH08:H3.04.03.0.00028	G05	deferred	NON_EVALUE
+C2060	A07	C2022	tissue	Mésothélium séreux régional du grêle	TH08:H3.04.03.0.00029	G05;G08	deferred	NON_EVALUE
+C2061	A07	C2040	cell	Cellule mucosécrétrice de glande duodénale sous-muqueuse	TH08:H3.04.03.0.00032	G05	deferred	NON_EVALUE

@@ -1,0 +1,61 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2062	A07	C0129	tissue	Séreuse du gros intestin, distribution régionale	TA05:2964;TH08:H3.04.04.0.00018	G05	deferred	NON_EVALUE
+C2063	A07	C0129	tissue	Sous-séreuse du gros intestin	TA05:2965;TH08:H3.04.04.0.00019	G05	deferred	NON_EVALUE
+C2064	A07	C0129	tissue	Musculeuse du gros intestin, repère régional instanciable	TA05:2966;TH08:H3.04.04.0.00014	G05	deferred	NON_EVALUE
+C2065	A07	C0129	tissue	Sous-muqueuse du gros intestin	TA05:2967;TH08:H3.04.04.0.00012	G05;G08	deferred	NON_EVALUE
+C2066	A07	C0129	tissue	Muqueuse du gros intestin	TA05:2968;TH08:H3.04.04.0.00002	G05;G09	deferred	NON_EVALUE
+C2067	A07	C2066	structure	Cryptes de la muqueuse du gros intestin, distinctes de C0132	TA05:2969;TH08:H3.04.04.0.00009	G05;G09	deferred	NON_EVALUE
+C2068	A07	C0129	region	Cæcum, territoire de réception iléale	TA05:2970;TH08:H3.04.04.0.00022	G05	deferred	NON_EVALUE
+C2069	A07	C2068	region	Papille iléale, relief de la jonction	TA05:2971	G05	deferred	NON_EVALUE
+C2070	A07	C2069	interface	Orifice iléal au cæcum, distinct du mécanisme de fermeture	TA05:2972	G05	deferred	NON_EVALUE
+C2071	A07	C2070	structure	Frein de l'orifice iléal, repère anatomique	TA05:2973	G05	deferred	NON_EVALUE
+C2072	A07	C2070	structure	Lèvre iléocolique de l'orifice iléal, repère anatomique	TA05:2974	G05	deferred	NON_EVALUE
+C2073	A07	C2070	structure	Lèvre iléocæcale de l'orifice iléal, repère anatomique	TA05:2975	G05	deferred	NON_EVALUE
+C2074	A07	C2068	region	Appendice vermiforme, branche du territoire cæcal	TA05:2976;TH08:H3.04.04.0.00023	G05;G09	deferred	NON_EVALUE
+C2075	A07	C2074	interface	Orifice appendiculaire, frontière locale	TA05:2977	G05	deferred	NON_EVALUE
+C2076	A07	C2074	structure	Agrégats lymphoïdes appendiculaires, territoire local	TA05:2978;TH08:H3.04.04.0.00024	G05;G09	deferred	NON_EVALUE
+C2077	A07	C2074	structure	Pli appendiculaire, présence et relief à documenter	TA05:2979	G05	deferred	NON_EVALUE
+C2078	A07	C0129	region	Côlon, territoire anatomique distinct du cæcum et du rectum	TA05:2981;TH08:H3.04.04.0.00025	G05;G03	deferred	NON_EVALUE
+C2079	A07	C2078	region	Côlon ascendant	TA05:2982	G05;G03	deferred	NON_EVALUE
+C2080	A07	C2078	region	Flexure colique droite, repère géométrique	TA05:2983	G05	deferred	NON_EVALUE
+C2081	A07	C2078	region	Côlon transverse	TA05:2984	G05;G03	deferred	NON_EVALUE
+C2082	A07	C2078	region	Flexure colique gauche, repère géométrique	TA05:2985	G05	deferred	NON_EVALUE
+C2083	A07	C2078	region	Côlon descendant	TA05:2986	G05;G03	deferred	NON_EVALUE
+C2084	A07	C2078	region	Côlon sigmoïde	TA05:2987	G05;G03	deferred	NON_EVALUE
+C2085	A07	C2078	structure	Plis semi-lunaires coliques	TA05:2988	G05	deferred	NON_EVALUE
+C2086	A07	C2078	region	Haustrations coliques, reliefs susceptibles de variation	TA05:2989	G05	deferred	NON_EVALUE
+C2087	A07	C2078	structure	Appendices graisseux épiploïques du côlon	TA05:2990	G05	deferred	NON_EVALUE
+C2088	A07	C2078	tissue	Musculeuse propre colique, instance territoriale	TA05:2991	G05	deferred	NON_EVALUE
+C2089	A07	C2088	tissue	Couche musculaire longitudinale du côlon	TA05:2992	G05	deferred	NON_EVALUE
+C2090	A07	C2089	structure	Bandelettes longitudinales coliques, classe de relief musculaire	TA05:2993;TH08:H3.04.04.0.00017	G05	deferred	NON_EVALUE
+C2091	A07	C2090	structure	Bandelette mésocolique	TA05:2994	G05	deferred	NON_EVALUE
+C2092	A07	C2090	structure	Bandelette omentale	TA05:2995	G05	deferred	NON_EVALUE
+C2093	A07	C2090	structure	Bandelette libre colique	TA05:2996	G05	deferred	NON_EVALUE
+C2094	A07	C2088	tissue	Couche musculaire circulaire du côlon	TA05:2997	G05	deferred	NON_EVALUE
+C2095	A07	C0129	region	Rectum, territoire distal du gros intestin	TA05:2998;TH08:H3.04.04.0.00026	G05	deferred	NON_EVALUE
+C2096	A07	C2095	region	Flexure sacrée du rectum	TA05:2999	G05	deferred	NON_EVALUE
+C2097	A07	C2095	region	Famille des flexures latérales rectales	TA05:3000	G05	deferred	NON_EVALUE
+C2098	A07	C2097	region	Flexure rectale latérale supérieure	TA05:3001	G05	deferred	NON_EVALUE
+C2099	A07	C2097	region	Flexure rectale latérale intermédiaire	TA05:3002	G05	deferred	NON_EVALUE
+C2100	A07	C2097	region	Flexure rectale latérale inférieure	TA05:3003	G05	deferred	NON_EVALUE
+C2101	A07	C2095	structure	Plis transversaux du rectum, repères variables	TA05:3004	G05	deferred	NON_EVALUE
+C2102	A07	C2095	region	Ampoule rectale, région dont capacité et distension restent à mesurer	TA05:3005	G05	deferred	NON_EVALUE
+C2103	A07	C2095	tissue	Musculeuse régionale du rectum	TA05:3006	G05	deferred	NON_EVALUE
+C2104	A07	C2103	tissue	Couche musculaire longitudinale rectale	TA05:3007	G05	deferred	NON_EVALUE
+C2105	A07	C2103	tissue	Couche musculaire circulaire rectale	TA05:3008	G05	deferred	NON_EVALUE
+C2106	A07	C2066	tissue	Épithélium cylindrique simple du gros intestin	TH08:H3.04.04.0.00003	G05;G09	deferred	NON_EVALUE
+C2107	A07	C2106	cell	Colonocyte, catégorie épithéliale colique	TH08:H3.04.04.0.00004	G05;G03	deferred	NON_EVALUE
+C2108	A07	C2107	cell	Colonocyte de surface luminale	TH08:H3.04.04.0.00005	G05;G03	deferred	NON_EVALUE
+C2109	A07	C2107	cell	Colonocyte en contexte cryptique	TH08:H3.04.04.0.00006	G05;G03	deferred	NON_EVALUE
+C2110	A07	C2106	cell	Cellule caliciforme de la muqueuse du gros intestin	TH08:H3.04.04.0.00007	G05;G09	deferred	NON_EVALUE
+C2111	A07	C2066	tissue	Chorion muqueux du gros intestin	TH08:H3.04.04.0.00008	G05;G08;G09	deferred	NON_EVALUE
+C2112	A07	C2066	structure	Nodule lymphoïde solitaire du gros intestin	TH08:H3.04.04.0.00010	G05;G09	deferred	NON_EVALUE
+C2113	A07	C2066	tissue	Musculaire muqueuse du gros intestin	TH08:H3.04.04.0.00011	G05	deferred	NON_EVALUE
+C2114	A07	C2065	structure	Agrégat lymphoïde sous-muqueux du gros intestin	TH08:H3.04.04.0.00013	G05;G09	deferred	NON_EVALUE
+C2115	A07	C2064	cell	Myocyte lisse interne circulaire du gros intestin	TH08:H3.04.04.0.00015	G05	deferred	NON_EVALUE
+C2116	A07	C2064	cell	Myocyte lisse externe longitudinal du gros intestin	TH08:H3.04.04.0.00016	G05	deferred	NON_EVALUE
+C2117	A07	C2062	tissue	Chorion de la séreuse du gros intestin	TH08:H3.04.04.0.00020	G05	deferred	NON_EVALUE
+C2118	A07	C2062	tissue	Mésothélium séreux régional du gros intestin	TH08:H3.04.04.0.00021	G05;G08	deferred	NON_EVALUE
+C2119	A07	C0129	compartment	Lumière du gros intestin avec régions de contenu non additionnelles	PMID:24131490;PMID:26054979	G05;G03	deferred	NON_EVALUE
+C2120	A07	C2042	interface	Zone musculaire fonctionnelle de transition iléocæcale, à distinguer de l'orifice	PMID:21863224;PMID:18513218	G05;G12	deferred	NON_EVALUE
+C2121	A07	C2107	interface	Bordure apicale à microvillosités du colonocyte, instance régionale	TH08:H1.00.01.1.01012[f53,contexte colique]	G05;G03	deferred	NON_EVALUE

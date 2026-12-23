@@ -38,7 +38,7 @@ C0106	A04	C0089	vessel	Artériole efférente	OS25.4	G03	initial	NON_EVALUE
 C0107	A04	C0071	vessel	Capillaires péritubulaires	OS25.3	G03	initial	NON_EVALUE
 C0108	A04	C0075	vessel	Vaisseaux droits médullaires	OS25.3	G03	aggregate	NON_EVALUE
 C0109	A04	C0071	vessel	Veine rénale	OS25.3	G03	initial	NON_EVALUE
-C0110	A09	-	organ	Cortex surrénalien	OS25.8	G03	aggregate	NON_EVALUE
+C0110	A09	C0246	organ	Cortex surrénalien	OS25.8;TA11:3881;TH08:H3.08.02.6.00005	G03	aggregate	NON_EVALUE
 C0111	A09	-	signal	Aldostérone	OS25.8	G03	initial	NON_EVALUE
 C0112	A09	-	signal	Vasopressine	OS25.8	G03	initial	NON_EVALUE
 C0113	A09	C0101	signal	Rénine	OS25.4;OS25.8	G03	initial	NON_EVALUE

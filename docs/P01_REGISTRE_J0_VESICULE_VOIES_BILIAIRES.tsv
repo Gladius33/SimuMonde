@@ -1,0 +1,40 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1724	A07	C0145	region	Fond vésiculaire	TH08:H3.04.06.0.00002;TA05:3082	G05	deferred	NON_EVALUE
+C1725	A07	C0145	region	Corps vésiculaire	TH08:H3.04.06.0.00003;TA05:3084	G05	deferred	NON_EVALUE
+C1726	A07	C0145	tissue	Muqueuse vésiculaire	TH08:H3.04.06.0.00004;TA05:3089	G05	deferred	NON_EVALUE
+C1727	A07	C1726	tissue	Revêtement prismatique simple vésiculaire	TH08:H3.04.06.0.00005	G05	deferred	NON_EVALUE
+C1728	A07	C1727	cell	Cellule épithéliale vésiculaire, à distinguer du cholangiocyte des conduits	TH08:H3.04.06.0.00006	G05	deferred	NON_EVALUE
+C1729	A07	C1726	structure	Plis de muqueuse vésiculaire	TH08:H3.04.06.0.00007;TA05:3090	G05	deferred	NON_EVALUE
+C1730	A07	C1726	structure	Crypte de muqueuse vésiculaire, morphologie et occurrence à préciser	TH08:H3.04.06.0.00008	G05	deferred	NON_EVALUE
+C1731	A07	C0145	region	Col vésiculaire	TH08:H3.04.06.0.00009;TA05:3085	G05	deferred	NON_EVALUE
+C1732	A07	C1731	structure	Glande muqueuse du col vésiculaire	TH08:H3.04.06.0.00010	G05	deferred	NON_EVALUE
+C1733	A07	C1747	structure	Conduit cystique, raccord variable	TH08:H3.04.06.0.00011;TA05:3101	G05	deferred	NON_EVALUE
+C1734	A07	C1733	structure	Pli muqueux cystique, disposition variable	TH08:H3.04.06.0.00012;TA05:3102	G05	deferred	NON_EVALUE
+C1735	A07	C0146	tissue	Muqueuse du conduit biliaire terminal	TH08:H3.04.06.0.00014	G05	deferred	NON_EVALUE
+C1736	A07	C1735	tissue	Épithélium prismatique du conduit biliaire terminal	TH08:H3.04.06.0.00015	G05	deferred	NON_EVALUE
+C1737	A07	C0146	structure	Glande du conduit biliaire terminal	TH08:H3.04.06.0.00016;TA05:3113	G05	deferred	NON_EVALUE
+C1738	A07	C0146	tissue	Couche musculaire du conduit biliaire terminal	TH08:H3.04.06.0.00017	G05	deferred	NON_EVALUE
+C1739	A07	C0146	structure	Sphincter propre du conduit biliaire terminal	TH08:H3.04.06.0.00018;TA05:3107	G05	deferred	NON_EVALUE
+C1740	A07	C0146	tissue	Séreuse dans le contexte du conduit biliaire terminal, distribution à préciser	TH08:H3.04.06.0.00019	G05	deferred	NON_EVALUE
+C1741	A07	-	cell	Cellule épithéliale en touffe, catégorie digestive ; présence régionale à instruire	TH08:H3.04.02.0.00039	G05	deferred	NON_EVALUE
+C1742	A07	-	cell	Cholangiocyte, catégorie épithéliale des voies biliaires intra ou extra-hépatiques	TH08:H3.04.05.0.00011	G05	deferred	NON_EVALUE
+C1743	A07	C0145	region	Infundibulum vésiculaire, repère de forme	TA05:3083	G05	deferred	NON_EVALUE
+C1744	A07	C0145	tissue	Séreuse vésiculaire	TA05:3086	G05	deferred	NON_EVALUE
+C1745	A07	C0145	tissue	Couche sous-séreuse vésiculaire	TA05:3087	G05	deferred	NON_EVALUE
+C1746	A07	C0145	tissue	Couche musculaire vésiculaire	TA05:3088	G05	deferred	NON_EVALUE
+C1747	A07	-	structure	Réseau des conduits biliaires extra-hépatiques, catégorie topologique	TA05:3091	G05	deferred	NON_EVALUE
+C1748	A07	C1747	structure	Canal hépatique commun, raccord variable	TA05:3092	G05	deferred	NON_EVALUE
+C1749	A07	C1747	structure	Canal hépatique droit, confluence à préciser	TA05:3093	G05	deferred	NON_EVALUE
+C1750	A07	C1747	structure	Branche antérieure du territoire hépatique droit	TA05:3094	G05	deferred	NON_EVALUE
+C1751	A07	C1747	structure	Branche postérieure du territoire hépatique droit	TA05:3095	G05	deferred	NON_EVALUE
+C1752	A07	C1747	structure	Canal hépatique gauche, confluence à préciser	TA05:3096	G05	deferred	NON_EVALUE
+C1753	A07	C1747	structure	Branche latérale du territoire hépatique gauche	TA05:3097	G05	deferred	NON_EVALUE
+C1754	A07	C1747	structure	Branche médiale du territoire hépatique gauche	TA05:3098	G05	deferred	NON_EVALUE
+C1755	A07	C0144	structure	Conduit droit du lobe caudé, destination variable	TA05:3099	G05	deferred	NON_EVALUE
+C1756	A07	C0144	structure	Conduit gauche du lobe caudé, destination variable	TA05:3100	G05	deferred	NON_EVALUE
+C1757	A07	C0146	region	Portion supraduodénale du conduit biliaire terminal	TA05:3104	G05	deferred	NON_EVALUE
+C1758	A07	C0146	region	Portion rétroduodénale du conduit biliaire terminal	TA05:3105	G05	deferred	NON_EVALUE
+C1759	A07	C0146	region	Portion pancréatique du conduit biliaire terminal, hors lumière pancréatique	TA05:3106	G05	deferred	NON_EVALUE
+C1760	A07	C1739	structure	Composante supérieure du sphincter biliaire, délimitation à revoir	TA05:3108	G05	deferred	NON_EVALUE
+C1761	A07	C1739	structure	Composante inférieure du sphincter biliaire, délimitation à revoir	TA05:3109	G05	deferred	NON_EVALUE
+C1762	A07	C0146	region	Portion intramurale du conduit biliaire terminal	TA05:3110	G05	deferred	NON_EVALUE

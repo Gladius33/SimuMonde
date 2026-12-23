@@ -1,0 +1,23 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0595	A04	C0013	tissue	Endothélium de la surface endocardique ; localisation valvulaire séparée	TH08:H3.09.01.0.01002	G01	deferred	NON_EVALUE
+C0596	A04	C0013	tissue	Couche de soutien sous l'endothélium de paroi cardiaque	TH08:H3.09.01.0.01003	G01	deferred	NON_EVALUE
+C0597	A04	C0013	tissue	Couche myoélastique endocardique, organisation locale	TH08:H3.09.01.0.01004	G01	deferred	NON_EVALUE
+C0598	A04	-	tissue	Tissu sous-endocardique entre paroi et couche profonde, distinct du revêtement	TH08:H3.09.01.0.02001	G01	deferred	NON_EVALUE
+C0599	A04	C0001	structure	Charpente conjonctive fibreuse cardiaque, repère de soutien	TH08:H3.09.01.0.03001	G01	deferred	NON_EVALUE
+C0600	A04	-	tissue	Couche fibreuse valvulaire, repère générique à spécialiser par valve	TH08:H3.09.01.0.04004	G01	deferred	NON_EVALUE
+C0601	A04	-	tissue	Couche conjonctive spongieuse valvulaire, repère générique	TH08:H3.09.01.0.04007	G01	deferred	NON_EVALUE
+C0602	A04	C0015	tissue	Enveloppe fibreuse du péricarde	TH08:H3.09.01.0.06002	G01	deferred	NON_EVALUE
+C0603	A04	C0015	structure	Portion séreuse du péricarde, deux feuillets à distinguer	TH08:H3.09.01.0.06003	G01	deferred	NON_EVALUE
+C0604	T01	C0603	tissue	Revêtement mésothélial péricardique, selon feuillet	TH08:H3.09.01.0.06005	G01	deferred	NON_EVALUE
+C0605	T02	C0603	tissue	Soutien conjonctif de la séreuse péricardique	TH08:H3.09.01.0.06006	G01	deferred	NON_EVALUE
+C0606	A04	C0603	tissue	Couche sous-séreuse péricardique, selon territoire	TH08:H3.09.01.0.06007	G01	deferred	NON_EVALUE
+C0607	A04	C0603	tissue	Feuillet pariétal de la séreuse péricardique	TH08:H3.09.01.0.06008	G01	deferred	NON_EVALUE
+C0608	A04	C0015	compartment	Espace péricardique, contenu distinct des enveloppes	TH08:H3.09.01.0.06009	G01	deferred	NON_EVALUE
+C0609	T01	-	tissue	Endothélium vasculaire générique, localisations à distinguer	TH08:H3.09.02.0.00002	G01;G08	deferred	NON_EVALUE
+C0610	T02	-	interface	Membrane basale vasculaire, selon présence et territoire	TH08:H3.09.02.0.00003	G01;G08	deferred	NON_EVALUE
+C0611	A10	-	structure	Nerf d'un vaisseau, distribution à préciser	TH08:H3.09.02.0.00006	G01;G08;G12	deferred	NON_EVALUE
+C0612	T02	C0610	interface	Membrane basale vasculaire continue, variante locale	TH08:H3.09.02.0.00004	G01;G08	deferred	NON_EVALUE
+C0613	T02	C0610	interface	Membrane basale vasculaire discontinue, variante locale	TH08:H3.09.02.0.00005	G01;G08	deferred	NON_EVALUE
+C0614	A04	-	tissue	Soutien sous-endothélial valvulaire, distinct du repère de paroi	TH08:H3.09.01.0.04002	G01	deferred	NON_EVALUE
+C0615	A04	-	tissue	Couche myoélastique valvulaire, distincte du repère de paroi	TH08:H3.09.01.0.04003	G01	deferred	NON_EVALUE
+C0616	A10	-	structure	Plexus nerveux périvasculaire, distinct d'un nerf élémentaire	TH08:H3.09.02.0.00007	G01;G08;G12	deferred	NON_EVALUE

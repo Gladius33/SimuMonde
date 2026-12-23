@@ -1,0 +1,25 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1257	A07	C1230	structure	Type de glande salivaire séreuse, composition cellulaire locale à établir	TH08:H3.04.01.0.01016	G05;G09	deferred	NON_EVALUE
+C1258	A07	C1230	structure	Type de glande salivaire mixte, proportions et territoires à différencier	TH08:H3.04.01.0.01017	G05;G09	deferred	NON_EVALUE
+C1259	A07	C1230	structure	Portion terminale sécrétrice salivaire, rattachement régional et branches à préciser	TH08:H3.04.01.0.01020	G05;G09	deferred	NON_EVALUE
+C1260	A07	C1259	region	Disposition en croissant séromuqueux de portion terminale salivaire, morphologie à vérifier	TH08:H3.04.01.0.01021	G05;G09	deferred	NON_EVALUE
+C1261	A07	C1259	structure	Acinus salivaire, portion locale distincte du conduit et du type de glande	TH08:H3.04.01.0.01023	G05;G09	deferred	NON_EVALUE
+C1262	A07	C1259	structure	Alvéole glandulaire salivaire, repère local de portion terminale	TH08:H3.04.01.0.01024	G05;G09	deferred	NON_EVALUE
+C1263	A07	C1259	structure	Tubule sécréteur salivaire, distinct du conduit collecteur	TH08:H3.04.01.0.01025	G05;G09	deferred	NON_EVALUE
+C1264	A07	C1259	structure	Portion terminale salivaire tubulo-acineuse, organisation à décrire par glande	TH08:H3.04.01.0.01026	G05;G09	deferred	NON_EVALUE
+C1265	A07	C1259	structure	Portion terminale salivaire tubulo-alvéolaire, organisation à décrire par glande	TH08:H3.04.01.0.01027	G05;G09	deferred	NON_EVALUE
+C1266	A07	C1259	cell	Cellule muqueuse salivaire, population à instancier selon territoire	TH08:H3.04.01.0.01028	G05;G09	deferred	NON_EVALUE
+C1267	A07	C1266	component	Goutte ou granule muqueux de cellule salivaire, forme et localisation à documenter	TH08:H3.04.01.0.01029	G05;G09	deferred	NON_EVALUE
+C1268	A07	C1266	component	Corps filamenteux décrit dans les cellules muqueuses, présence salivaire locale à vérifier	TH08:H3.04.01.0.01030	G05;G09	deferred	NON_EVALUE
+C1269	A07	C1259	cell	Cellule séreuse salivaire, distincte du tissu glandulaire et de son produit	TH08:H3.04.01.0.01031	G05;G09	deferred	NON_EVALUE
+C1270	A07	C1259	cell	Cellule séromuqueuse salivaire, composition et proportion à mesurer par glande	TH08:H3.04.01.0.01032	G05;G09	deferred	NON_EVALUE
+C1271	A07	C1270	component	Granule de sécrétion décrit dans le contexte séromuqueux salivaire TH08, composition à préciser	TH08:H3.04.01.0.01033	G05;G09	deferred	NON_EVALUE
+C1272	A07	C1230	structure	Conduit salivaire intralobulaire, présence et localisation selon architecture	TH08:H3.04.01.0.01036	G05;G09	deferred	NON_EVALUE
+C1273	A07	C1230	structure	Conduit intercalaire salivaire, raccord à la portion terminale à préciser localement	TH08:H3.04.01.0.01037	G05;G09	deferred	NON_EVALUE
+C1274	A07	C1230	structure	Conduit strié salivaire, repère morphologique distinct du rôle de modification du produit	TH08:H3.04.01.0.01038	G05;G09	deferred	NON_EVALUE
+C1275	A07	C1230	structure	Conduit salivaire excréteur, chemin local à distinguer du débit terminal	TH08:H3.04.01.0.01039	G05;G09	deferred	NON_EVALUE
+C1276	A07	C1230	structure	Conduit salivaire interlobulaire strié, morphologie et position simultanément décrites	TH08:H3.04.01.0.01040	G05;G09	deferred	NON_EVALUE
+C1277	A07	C1230	structure	Conduit salivaire interlobulaire générique, position entre lobules à documenter	TH08:H3.04.01.0.01041	G05;G09	deferred	NON_EVALUE
+C1278	A07	C1230	structure	Conduit salivaire interlobaire, position entre lobes à documenter	TH08:H3.04.01.0.01042	G05;G09	deferred	NON_EVALUE
+C1279	A07	C1275	cell	Cellule principale d'un conduit salivaire, identité et localisation à préciser selon segment	TH08:H3.04.01.0.01043	G05;G09	deferred	NON_EVALUE
+C1280	A07	C1275	cell	Cellule basale du conduit salivaire, catégorie locale distincte de toute couche entière	TH08:H3.04.01.0.01044	G05;G09	deferred	NON_EVALUE

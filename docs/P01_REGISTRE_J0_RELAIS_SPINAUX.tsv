@@ -1,0 +1,6 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0456	A10	-	structure	Noyau phrénique dans la moelle épinière cervicale	TA14:6083	G02;G12	deferred	NON_EVALUE
+C0457	A10	-	structure	Nerfs intercostaux, repère périphérique par niveau	TA14:6471	G02;G12	deferred	NON_EVALUE
+C0458	A10	C0457	structure	Rameaux musculaires des nerfs intercostaux	TA14:6473	G02;G12	deferred	NON_EVALUE
+C0459	A10	-	structure	Noyau moteur pudendal de la moelle sacrée	TA14:6084	G03;G12	deferred	NON_EVALUE
+C0460	A10	-	structure	Noyau parasympathique sacré, repère distinct du noyau pudendal	TA14:6076	G03;G12	deferred	NON_EVALUE

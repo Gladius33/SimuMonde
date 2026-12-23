@@ -1,0 +1,20 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0505	A03	-	structure	Grand pectoral, parties et appuis distincts	TA04:2301	G02;G06	deferred	NON_EVALUE
+C0506	A03	-	structure	Petit pectoral	TA04:2305	G02;G06	deferred	NON_EVALUE
+C0507	A03	-	structure	Subclavier	TA04:2306	G02;G06	deferred	NON_EVALUE
+C0508	A03	-	structure	Dentelé antérieur, appui scapulaire à préciser	TA04:2307	G02;G06	deferred	NON_EVALUE
+C0509	A03	-	structure	Muscles élévateurs costaux, courts et longs distingués	TA04:2308	G02;G06	deferred	NON_EVALUE
+C0510	A03	-	structure	Couche intercostale intime	TA04:2313	G02;G06	deferred	NON_EVALUE
+C0511	A03	-	structure	Muscles subcostaux	TA04:2314	G02;G06	deferred	NON_EVALUE
+C0512	A03	-	structure	Transverse du thorax	TA04:2315	G02;G06	deferred	NON_EVALUE
+C0513	A03	-	structure	Fascia pectoral, enveloppe passive	TA04:2317	G06	deferred	NON_EVALUE
+C0514	A03	-	structure	Fascia clavipectoral et repères associés	TA04:2318	G06	deferred	NON_EVALUE
+C0515	A03	-	structure	Plan fascial thoracique	TA04:2322	G02;G06	deferred	NON_EVALUE
+C0516	A03	-	structure	Plan endothoracique, distinct de la plèvre	TA04:2323	G02	deferred	NON_EVALUE
+C0517	A03	-	structure	Membrane suprapleurale	TA04:2324	G02	deferred	NON_EVALUE
+C0518	A03	-	structure	Plan fascial phrénicopleural	TA04:2325	G02	deferred	NON_EVALUE
+C0519	A03	-	structure	Attache phrénico-œsophagienne supérieure	TA04:2326	G02;G05	deferred	NON_EVALUE
+C0520	A03	C0059	structure	Centre tendineux du diaphragme, support passif	TA04:2340	G02	deferred	NON_EVALUE
+C0521	A03	C0059	interface	Passage diaphragmatique de la veine cave	TA04:2341	G01;G02	deferred	NON_EVALUE
+C0522	A03	C0059	interface	Passage aortique à la limite du diaphragme	TA04:2342	G01;G02	deferred	NON_EVALUE
+C0523	A03	C0059	interface	Passage œsophagien à travers le diaphragme	TA04:2344	G02;G05	deferred	NON_EVALUE

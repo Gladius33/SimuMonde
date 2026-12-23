@@ -1,0 +1,41 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1103	T01	C1058	tissue	Revêtement pavimenteux simple, organisation en une couche	TH08:H2.00.02.0.02002	G09;G01;G08	deferred	NON_EVALUE
+C1104	T01	C1103	tissue	Endothélium au sens morphologique général de TH08, périmètre à localiser	TH08:H2.00.02.0.02003	G01;G08	deferred	NON_EVALUE
+C1105	T01	C1104	tissue	Type endothélial non vasculaire mentionné par TH08, territoires à préciser	TH08:H2.00.02.0.02004	G09	deferred	NON_EVALUE
+C1106	T01	C1104	cell	Cellule endothéliale générique, distincte du précurseur et du tissu	TH08:H2.00.02.0.02006	G01;G08	deferred	NON_EVALUE
+C1107	T01	C1106	component	Corps multitubulaire de cellule endothéliale décrit par TH08, identité à préciser	TH08:H2.00.02.0.02007	G01;G08	deferred	NON_EVALUE
+C1108	T01	C1106	cell	Cellule endothéliale fenestrée générique, instance régionale à distinguer	TH08:H2.00.02.0.02010	G01;G08;G03	deferred	NON_EVALUE
+C1109	T01	C1108	component	Fenestration endothéliale, ouverture locale à distinguer de la cellule	TH08:H2.00.02.0.02011	G01;G08;G03	deferred	NON_EVALUE
+C1110	T01	C1109	component	Diaphragme de fenestration endothéliale, présence selon territoire à établir	TH08:H2.00.02.0.02012	G01;G08;G03	deferred	NON_EVALUE
+C1111	T01	C1110	component	Nodule central du diaphragme de fenestration, repère morphologique	TH08:H2.00.02.0.02013	G01;G08	deferred	NON_EVALUE
+C1112	T01	C1103	tissue	Mésothélium générique au sens descriptif de TH08	TH08:H2.00.02.0.02017	G09;G08	deferred	NON_EVALUE
+C1113	T01	C1112	cell	Cellule mésothéliale, distincte du feuillet tissulaire entier	TH08:H2.00.02.0.02018	G09;G08	deferred	NON_EVALUE
+C1114	T01	C1058	tissue	Revêtement simple à cellules cubiques	TH08:H2.00.02.0.02019	G09;G03	deferred	NON_EVALUE
+C1115	T01	C1058	tissue	Revêtement simple à cellules cylindriques	TH08:H2.00.02.0.02020	G09;G05	deferred	NON_EVALUE
+C1116	T01	C1058	tissue	Revêtement cylindrique pseudostratifié, organisation distincte de la stratification vraie	TH08:H2.00.02.0.02021	G09;G02	deferred	NON_EVALUE
+C1117	T01	C1116	cell	Cellule épithéliale adluminale, position dans le revêtement pseudostratifié décrit	TH08:H2.00.02.0.02022	G09	deferred	NON_EVALUE
+C1118	T01	C1116	cell	Cellule épithéliale intercalée dans le contexte pseudostratifié TH08	TH08:H2.00.02.0.02023	G09	deferred	NON_EVALUE
+C1119	T01	C1116	cell	Cellule basale du contexte pseudostratifié, à distinguer de la couche entière	TH08:H2.00.02.0.02024	G09;G02	deferred	NON_EVALUE
+C1120	T01	C1058	tissue	Revêtement pavimenteux pluristratifié non kératinisé	TH08:H2.00.02.0.02025	G09;G05	deferred	NON_EVALUE
+C1121	T01	C1120	region	Zone superficielle du revêtement non kératinisé pluristratifié	TH08:H2.00.02.0.02026	G09	deferred	NON_EVALUE
+C1122	T01	C1120	region	Zone intermédiaire du revêtement non kératinisé pluristratifié	TH08:H2.00.02.0.02027	G09	deferred	NON_EVALUE
+C1123	T01	C1120	region	Zone parabasale du revêtement non kératinisé pluristratifié	TH08:H2.00.02.0.02028	G09	deferred	NON_EVALUE
+C1124	T01	C1120	region	Zone basale du revêtement non kératinisé pluristratifié	TH08:H2.00.02.0.02029	G09	deferred	NON_EVALUE
+C1125	T01	C1058	tissue	Revêtement pavimenteux pluristratifié kératinisé, à instancier selon territoire	TH08:H2.00.02.0.02030	G09	deferred	NON_EVALUE
+C1126	T01	C1058	tissue	Revêtement stratifié cubique, organisation distincte du type simple	TH08:H2.00.02.0.02031	G09	deferred	NON_EVALUE
+C1127	T01	C1058	tissue	Revêtement stratifié cylindrique, organisation distincte du type simple	TH08:H2.00.02.0.02032	G09	deferred	NON_EVALUE
+C1128	T01	C1058	tissue	Urothélium générique, repère de revêtement transitionnel	TH08:H2.00.02.0.02033	G03;G09	deferred	NON_EVALUE
+C1129	T01	C1128	region	Zone superficielle de l’urothélium	TH08:H2.00.02.0.02034	G03;G09	deferred	NON_EVALUE
+C1130	T01	C1129	cell	Cellule urothéliale superficielle dite en ombrelle, distincte du tissu	TH08:H2.00.02.0.02035	G03;G09	deferred	NON_EVALUE
+C1131	T01	C1130	component	Plaque de surface urothéliale, structure locale distincte de la cellule	TH08:H2.00.02.0.02036	G03;G09	deferred	NON_EVALUE
+C1132	T01	C1131	component	Particule de plaque urothéliale décrite par TH08, composition à documenter	TH08:H2.00.02.0.02037	G03;G09	deferred	NON_EVALUE
+C1133	T01	C1130	component	Vésicule discoïde ou fusiforme de cellule urothéliale, distincte de la plaque membranaire	TH08:H2.00.02.0.02038	G03;G09	deferred	NON_EVALUE
+C1134	T01	C1128	region	Zone intermédiaire de l’urothélium	TH08:H2.00.02.0.02039	G03;G09	deferred	NON_EVALUE
+C1135	T01	C1128	region	Zone basale de l’urothélium	TH08:H2.00.02.0.02040	G03;G09	deferred	NON_EVALUE
+C1136	T01	C1058	tissue	Revêtement épithélial cilié, à caractériser selon le site et le type de cil	TH08:H2.00.02.0.02041	G02;G09	deferred	NON_EVALUE
+C1137	T01	C1058	tissue	Revêtement portant des microvillosités, catégorie distincte du cilié	TH08:H2.00.02.0.02042	G03;G05;G09	deferred	NON_EVALUE
+C1138	T01	C1088	interface	Bordure générique de microvillosités, distinction avec les instances intestinales	TH08:H1.00.01.1.01012	G03;G05;G09	deferred	NON_EVALUE
+C1139	T01	C1088	component	Réseau cytosquelettique terminal de cellule porteuse de microvillosités, géométrie locale à établir	TH08:H2.00.02.0.02043	G03;G05;G09	deferred	NON_EVALUE
+C1140	T01	C1058	tissue	Revêtement sensoriel, à instancier par récepteur et organe	TH08:H2.00.02.0.02044	G13	deferred	NON_EVALUE
+C1141	T01	C1058	tissue	Épithélium germinatif, contexte reproducteur à préciser	TH08:H2.00.02.0.02045	G14	deferred	NON_EVALUE
+C1142	A14	C1141	tissue	Épithélium spermatogénique, composition variable selon développement	TH08:H2.00.02.0.02046	G14	deferred	NON_EVALUE

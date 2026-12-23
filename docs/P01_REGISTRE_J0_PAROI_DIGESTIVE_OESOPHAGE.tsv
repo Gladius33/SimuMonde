@@ -1,0 +1,53 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1915	A07	-	structure	Canal digestif, repère longitudinal du laryngopharynx à l'anus	TH08:H3.04.02.0.00001;TA05:2886	G05	deferred	NON_EVALUE
+C1916	A07	C1915	tissue	Muqueuse du canal digestif, catégorie régionale instanciable	TH08:H3.04.02.0.00002	G05;G09	deferred	NON_EVALUE
+C1917	A07	C1916	tissue	Couche épithéliale digestive, type à renseigner localement	TH08:H3.04.02.0.00003	G05;G09	deferred	NON_EVALUE
+C1918	A07	C1916	tissue	Chorion muqueux digestif, territoire de soutien	TH08:H3.04.02.0.00004	G05;G08;G09	deferred	NON_EVALUE
+C1919	A05	C1918	vessel	Réseau lymphocapillaire sous-épithélial digestif, repère générique	TH08:H3.04.02.0.00005	G05;G08	deferred	NON_EVALUE
+C1920	A07	C1916	tissue	Musculaire muqueuse digestive, distincte de la musculeuse externe	TH08:H3.04.02.0.00006	G05	deferred	NON_EVALUE
+C1921	A07	C1915	tissue	Sous-muqueuse digestive, catégorie instanciable	TH08:H3.04.02.0.00007	G05;G08	deferred	NON_EVALUE
+C1922	A10	C1921	structure	Plexus nerveux sous-muqueux interne, organisation régionale à instruire	TH08:H3.04.02.0.00008	G05;G12	deferred	NON_EVALUE
+C1923	A10	C1921	structure	Plexus nerveux sous-muqueux externe, organisation régionale à instruire	TH08:H3.04.02.0.00009	G05;G12	deferred	NON_EVALUE
+C1924	A05	C1921	vessel	Réseau lymphatique sous-muqueux digestif	TH08:H3.04.02.0.00010	G05;G08	deferred	NON_EVALUE
+C1925	A07	C1915	tissue	Musculeuse digestive externe, catégorie de paroi	TH08:H3.04.02.0.00011	G05	deferred	NON_EVALUE
+C1926	A07	C1925	tissue	Couche musculaire circulaire digestive, catégorie d'orientation	TH08:H3.04.02.0.00012	G05	deferred	NON_EVALUE
+C1927	A10	C1925	structure	Plexus myentérique digestif, repère ganglionné régional	TH08:H3.04.02.0.00013	G05;G12	deferred	NON_EVALUE
+C1928	A04	C1925	vessel	Réseau vasculaire myentérique distinct du plexus nerveux	TH08:H3.04.02.0.00014	G05;G16	deferred	NON_EVALUE
+C1929	A07	C1925	tissue	Couche longitudinale digestive, catégorie d'orientation	TH08:H3.04.02.0.00015	G05	deferred	NON_EVALUE
+C1930	A05	C1925	vessel	Réseau lymphatique intramusculaire digestif	TH08:H3.04.02.0.00016	G05;G08	deferred	NON_EVALUE
+C1931	A07	C1915	tissue	Adventice digestive, enveloppe à renseigner selon territoire	TH08:H3.04.02.0.00017	G05	deferred	NON_EVALUE
+C1932	A07	C1931	tissue	Composant fibreux de l'adventice digestive	TH08:H3.04.02.0.00018	G05	deferred	NON_EVALUE
+C1933	A07	C1915	tissue	Sous-séreuse digestive, enveloppe régionale	TH08:H3.04.02.0.00019	G05	deferred	NON_EVALUE
+C1934	A05	C1933	vessel	Réseau lymphatique sous-séreux digestif	TH08:H3.04.02.0.00020	G05;G08	deferred	NON_EVALUE
+C1935	A07	C1915	tissue	Séreuse digestive, localisation à renseigner	TH08:H3.04.02.0.00021	G05	deferred	NON_EVALUE
+C1936	A07	C1935	tissue	Chorion propre de la séreuse digestive	TH08:H3.04.02.0.00022	G05	deferred	NON_EVALUE
+C1937	A07	C1935	tissue	Mésothélium séreux digestif, instance régionale	TH08:H3.04.02.0.00023	G05;G08	deferred	NON_EVALUE
+C1938	A07	-	cell	Cellule interstitielle entérique de coordination électrique, repère ICC à typer	TH08:H3.04.02.0.00040	G05;G12	deferred	NON_EVALUE
+C1939	A07	C0436	tissue	Adventice œsophagienne, enveloppe régionale	TA05:2888;TH08:H3.04.02.1.00018	G05	deferred	NON_EVALUE
+C1940	A07	C0436	tissue	Musculeuse œsophagienne, organisation selon niveau	TA05:2889;TH08:H3.04.02.1.00014	G05	deferred	NON_EVALUE
+C1941	A07	C1940	structure	Attache tendineuse crico-œsophagienne, distincte du muscle	TA05:2890	G05;G06	deferred	NON_EVALUE
+C1942	A07	C0436	tissue	Sous-muqueuse œsophagienne	TA05:2891;TH08:H3.04.02.1.00009	G05	deferred	NON_EVALUE
+C1943	A07	C0436	tissue	Muqueuse œsophagienne	TA05:2892;TH08:H3.04.02.1.00002	G05;G09	deferred	NON_EVALUE
+C1944	A07	C0436	structure	Famille glandulaire œsophagienne, population régionale variable	TA05:2893;TH08:H3.04.02.1.00005	G05	deferred	NON_EVALUE
+C1945	A07	C0436	region	Segment cervical de l'œsophage	TA05:2894	G05	deferred	NON_EVALUE
+C1946	A07	C0436	region	Segment thoracique de l'œsophage	TA05:2895	G05	deferred	NON_EVALUE
+C1947	A07	C1946	interface	Rétrécissement broncho-aortique œsophagien, repère de voisinage	TA05:2896	G05;G01;G02	deferred	NON_EVALUE
+C1948	A07	C0436	interface	Rétrécissement œsophagien diaphragmatique, distinct de l'orifice musculaire C0523	TA05:2897	G05;G02	deferred	NON_EVALUE
+C1949	A07	C0436	region	Segment abdominal de l'œsophage	TA05:2898	G05	deferred	NON_EVALUE
+C1950	A07	C1949	tissue	Séreuse régionale de l'œsophage, étendue à renseigner	TA05:2899	G05	deferred	NON_EVALUE
+C1951	A07	C1949	tissue	Sous-séreuse régionale de l'œsophage	TA05:2900	G05	deferred	NON_EVALUE
+C1952	A07	C1943	tissue	Revêtement malpighien non kératinisé œsophagien	TH08:H3.04.02.1.00003	G05;G09	deferred	NON_EVALUE
+C1953	A07	C1952	cell	Cellule dendritiforme de l'épithélium œsophagien, identité à préciser	TH08:H3.04.02.1.00004	G05;G09	deferred	NON_EVALUE
+C1954	A07	C1944	structure	Glande œsophagienne supérieure, catégorie de présence variable	TH08:H3.04.02.1.00006	G05	deferred	NON_EVALUE
+C1955	A07	C1944	structure	Glande cardiale de l'œsophage, non assimilée à la glande gastrique	TH08:H3.04.02.1.00007	G05	deferred	NON_EVALUE
+C1956	A07	C1943	tissue	Musculaire de la muqueuse œsophagienne	TH08:H3.04.02.1.00008	G05	deferred	NON_EVALUE
+C1957	A07	C1944	structure	Glande sous-muqueuse œsophagienne, distincte des groupes muqueux	TH08:H3.04.02.1.00010	G05	deferred	NON_EVALUE
+C1958	A07	C1944	cell	Cellule mucipare glandulaire œsophagienne	TH08:H3.04.02.1.00011	G05	deferred	NON_EVALUE
+C1959	A07	C1944	cell	Cellule séromuqueuse glandulaire œsophagienne	TH08:H3.04.02.1.00012	G05	deferred	NON_EVALUE
+C1960	A07	C1944	cell	Cellule myoépithéliale glandulaire œsophagienne	TH08:H3.04.02.1.00013	G05	deferred	NON_EVALUE
+C1961	A07	C1940	cell	Myocyte lisse œsophagien interne circulaire, distribution locale	TH08:H3.04.02.1.00015	G05	deferred	NON_EVALUE
+C1962	A07	C1940	cell	Myocyte lisse œsophagien externe longitudinal, distribution locale	TH08:H3.04.02.1.00016	G05	deferred	NON_EVALUE
+C1963	A07	C1940	cell	Fibre striée viscérale œsophagienne non cardiaque	TH08:H3.04.02.1.00017	G05	deferred	NON_EVALUE
+C1964	A07	C0436	compartment	Lumière œsophagienne, volume distinct de la paroi	PMID:16282364	G05;G15	deferred	NON_EVALUE
+C1965	A07	C0436	interface	Zone fonctionnelle de pression supérieure œsophagienne, frontière dynamique	PMID:20579650;PMID:17277623	G05;G12	deferred	NON_EVALUE
+C1966	A07	C0436	interface	Zone fonctionnelle de pression inférieure œsophagienne, distincte du cardia anatomique	PMID:7778032;PMID:29030643	G05;G02;G12	deferred	NON_EVALUE

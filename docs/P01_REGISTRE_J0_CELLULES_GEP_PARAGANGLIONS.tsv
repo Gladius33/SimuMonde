@@ -1,0 +1,44 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1655	A09	C0147	region	Composante endocrine du pancréas, distincte du repère des îlots C0150	TH08:H3.04.07.0.00017	G05;G12	deferred	NON_EVALUE
+C1656	A09	C1551	cell	Cellule alpha, repère de population à distinguer du glucagon C0152	TH08:H3.04.02.0.00025	G05;G12	deferred	NON_EVALUE
+C1657	A09	C1551	cell	Cellule bêta, repère de population à distinguer de l’insuline C0151	TH08:H3.04.02.0.00026	G05;G12	deferred	NON_EVALUE
+C1658	A09	C1551	cell	Cellule delta de la famille gastro-entéro-pancréatique	TH08:H3.04.02.0.00027	G05;G12	deferred	NON_EVALUE
+C1659	A09	C1551	cell	Cellule D1, catégorie associée au VIP dans TH08, présence locale à vérifier	TH08:H3.04.02.0.00028	G05;G12	deferred	NON_EVALUE
+C1660	A09	C1551	cell	Cellule EC de la famille gastro-entéro-pancréatique	TH08:H3.04.02.0.00029	G05;G12	deferred	NON_EVALUE
+C1661	A09	C1551	cell	Cellule ECL à histamine, catégorie distincte de EC	TH08:H3.04.02.0.00030	G05;G12	deferred	NON_EVALUE
+C1662	A09	C1551	cell	Cellule G à gastrine, catégorie générique	TH08:H3.04.02.0.00031	G05;G12	deferred	NON_EVALUE
+C1663	A09	C1551	cell	Cellule I à cholécystokinine, catégorie générique	TH08:H3.04.02.0.00032	G05;G12	deferred	NON_EVALUE
+C1664	A09	C1551	cell	Cellule K, repère associé au GIP	TH08:H3.04.02.0.00033	G05;G12	deferred	NON_EVALUE
+C1665	A09	C1551	cell	Cellule L, repère associé au GLP-1	TH08:H3.04.02.0.00034	G05;G12	deferred	NON_EVALUE
+C1666	A09	C1551	cell	Cellule PP, repère associé au polypeptide pancréatique	TH08:H3.04.02.0.00035	G05;G12	deferred	NON_EVALUE
+C1667	A09	C1551	cell	Cellule PYY, catégorie de TH08, chevauchement avec L à instruire	TH08:H3.04.02.0.00036	G05;G12	deferred	NON_EVALUE
+C1668	A09	C1551	cell	Cellule S, repère associé à la sécrétine	TH08:H3.04.02.0.00037	G05;G12	deferred	NON_EVALUE
+C1669	A09	C1551	cell	Cellule associée à la ghréline, catégorie générique	TH08:H3.04.02.0.00038	G05;G12	deferred	NON_EVALUE
+C1670	A09	C1655	cell	Cellule G pancréatique, repère développemental conditionnel	TH08:H3.08.02.7.00002	G05;G12;G15	deferred	NON_EVALUE
+C1671	A09	-	structure	Paraganglions, famille anatomique non additive	TH08:H3.08.02.8.00001;TA11:3885	G12	deferred	NON_EVALUE
+C1672	A09	C1671	structure	Paraganglion sympathique, catégorie régionale	TH08:H3.08.02.8.00002	G12	deferred	NON_EVALUE
+C1673	A09	C1671	cell	Cellule principale paraganglionnaire, catégorie	TH08:H3.08.02.8.00003	G12	deferred	NON_EVALUE
+C1674	A09	C1673	cell	Cellule glomique de type I, repère générique, fonction locale à distinguer	TH08:H3.08.02.8.00004	G12	deferred	NON_EVALUE
+C1675	A09	C1671	cell	Cellule accessoire paraganglionnaire, catégorie	TH08:H3.08.02.8.00005	G12	deferred	NON_EVALUE
+C1676	A10	C1675	cell	Cellule satellite paraganglionnaire, repère glial	TH08:H3.08.02.8.00006	G12	deferred	NON_EVALUE
+C1677	A10	C1675	cell	Cellule paraganglionnaire de type II, équivalence locale à instruire	TH08:H3.08.02.8.00007	G12	deferred	NON_EVALUE
+C1678	A09	C1671	structure	Glomus subclavier, territoire distinct du carotidien	TH08:H3.08.02.8.00009	G12	deferred	NON_EVALUE
+C1679	A09	C1671	structure	Glomus supracardiaque, repère local de la nomenclature	TH08:H3.08.02.8.00010	G12	deferred	NON_EVALUE
+C1680	A09	C1671	structure	Glomus aortopulmonaire supérieur, repère régional	TH08:H3.08.02.8.00011	G12	deferred	NON_EVALUE
+C1681	A09	C1671	structure	Glomus aortopulmonaire moyen, repère régional	TH08:H3.08.02.8.00012	G12	deferred	NON_EVALUE
+C1682	A09	C1671	structure	Glomus aortopulmonaire inférieur, repère régional	TH08:H3.08.02.8.00013	G12	deferred	NON_EVALUE
+C1683	A09	C0464	cell	Cellule paraganglionnaire dans le plexus cardiaque, repère contextuel	TH08:H3.08.02.8.00014	G12	deferred	NON_EVALUE
+C1684	A09	C1671	structure	Microparaganglion péribronchique, repère local	TH08:H3.08.02.8.00015	G12	deferred	NON_EVALUE
+C1685	A09	C1671	structure	Glomus tympanojugulaire, terme régional à distinguer des subdivisions	TH08:H3.08.02.8.00016	G12	deferred	NON_EVALUE
+C1686	A09	C1671	structure	Glomus tympanique, repère régional	TH08:H3.08.02.8.00017	G12	deferred	NON_EVALUE
+C1687	A09	C1671	structure	Glomus jugulaire, repère régional	TH08:H3.08.02.8.00018	G12	deferred	NON_EVALUE
+C1688	A09	C1671	structure	Glomus intravagal, repère de localisation par rapport au tronc	TH08:H3.08.02.8.00019	G12	deferred	NON_EVALUE
+C1689	A09	C1671	structure	Glomus juxtavagal, repère de voisinage	TH08:H3.08.02.8.00020	G12	deferred	NON_EVALUE
+C1690	A09	C1671	structure	Glomus laryngé supérieur, occurrence locale à instruire	TH08:H3.08.02.8.00021	G12	deferred	NON_EVALUE
+C1691	A09	C1671	structure	Glomus laryngé inférieur, occurrence locale à instruire	TH08:H3.08.02.8.00022	G12	deferred	NON_EVALUE
+C1692	A09	C1671	structure	Glomus para-aortique abdominal, repère de territoire	TH08:H3.08.02.8.00023	G12	deferred	NON_EVALUE
+C1693	A09	C1671	structure	Petit paraganglion du plexus prostatique, repère conditionnel	TH08:H3.08.02.8.00024	G12;G14	deferred	NON_EVALUE
+C1694	A09	C1671	structure	Petit paraganglion du plexus utérovaginal, repère conditionnel	TH08:H3.08.02.8.00025	G12;G14	deferred	NON_EVALUE
+C1695	A09	C1671	structure	Petit paraganglion du plexus vésical, repère de territoire	TH08:H3.08.02.8.00026	G12	deferred	NON_EVALUE
+C1696	A09	C1671	structure	Paraganglion rétropéritonéal, repère de territoire	TH08:H3.08.02.8.00027	G12	deferred	NON_EVALUE
+C1697	A09	-	structure	Organe neurohémal, catégorie distincte d’une interface C1609	TH08:H3.08.02.8.00028	G12	deferred	NON_EVALUE

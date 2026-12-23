@@ -3,7 +3,7 @@ C0238	A09	-	organ	Hypophyse, repère anatomique	TA11:3853	G03;G07;G11;G14	aggreg
 C0239	A09	C0238	region	Adénohypophyse	TA11:3855	G07;G11;G14	aggregate	NON_EVALUE
 C0240	A09	C0238	region	Neurohypophyse	TA11:3859	G03	initial	NON_EVALUE
 C0241	A09	C0240	region	Partie nerveuse de la neurohypophyse	TA11:3861	G03	aggregate	NON_EVALUE
-C0242	A10	-	region	Hypothalamus, repère neuroendocrinien	OS17.3	G03;G07;G11;G14	aggregate	NON_EVALUE
+C0242	A10	-	region	Hypothalamus, repère neuroendocrinien	OS17.3;TA14:5714;TNA2017:1722;TNA2017:1917	G03;G07;G11;G14	aggregate	NON_EVALUE
 C0243	A09	-	organ	Glande pinéale	TA11:3862	G12	deferred	NON_EVALUE
 C0244	A09	-	organ	Thyroïde	TA11:3863	G07	aggregate	NON_EVALUE
 C0245	A09	-	organ	Parathyroïdes, repère collectif	TA11:3870	G11	aggregate	NON_EVALUE

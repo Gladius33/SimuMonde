@@ -1,0 +1,24 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0572	A04	C0012	cell	Cardiomyocyte, cellule distincte du myocarde régional	TH08:H2.00.05.2.02004;TH08_folio:31	G01	deferred	NON_EVALUE
+C0573	A04	C0012	structure	Organisation en fibres cardiaques, distincte de cellule isolée	TH08:H2.00.05.2.02002;TH08_folio:31	G01	deferred	NON_EVALUE
+C0574	A04	-	cell	Précurseur de la lignée cardiomyocytaire	TH08:H2.00.05.2.02003;TH08_folio:31	G01;G15	deferred	NON_EVALUE
+C0575	A04	C0572	component	Myofibrille cardiaque, organisation contractile	TH08:H2.00.05.2.02005;TH08_folio:31	G01	deferred	NON_EVALUE
+C0576	A04	C0572	interface	Zone intercellulaire des disques intercalaires	TH08:H2.00.05.2.02006;TH08_folio:31	G01	deferred	NON_EVALUE
+C0577	A04	C0576	interface	Jonction d'adhérence de type desmosomal	TH08:H2.00.05.2.02007;TH08_folio:31	G01	deferred	NON_EVALUE
+C0578	A04	C0576	interface	Jonction d'ancrage contractile de type fascia adherens	TH08:H2.00.05.2.02008;TH08_folio:31	G01	deferred	NON_EVALUE
+C0579	A04	C0572	component	Réticulum sarcoplasmique cardiaque, configuration locale	TH08:H2.00.05.2.02009;TH08_folio:31	G01	deferred	NON_EVALUE
+C0580	A04	C0579	component	Citerne terminale du réticulum cardiaque	TH08:H2.00.05.2.02012;TH08_folio:31	G01	deferred	NON_EVALUE
+C0581	A04	C0572	component	Tubule transverse cardiaque, distinct du réticulum	TH08:H2.00.05.2.02013;TH08_folio:31	G01	deferred	NON_EVALUE
+C0582	A04	C0581	interface	Repère de lame basale au sein du tubule cardiaque	TH08:H2.00.05.2.02014;TH08_folio:31	G01	deferred	NON_EVALUE
+C0583	A04	C0572	structure	Organisation en dyade, distincte de la triade squelettique	TH08:H2.00.05.2.02015;TH08_folio:31	G01	deferred	NON_EVALUE
+C0584	A04	C0572	cell	Cardiomyocyte atrial à fonction endocrine	TH08:H2.00.05.2.02016;TH08_folio:31	G01;G03	deferred	NON_EVALUE
+C0585	A04	C0572	cell	Cellule cardiaque associée à l'automatisme nodal	TH08:H2.00.05.2.02017;TH08_folio:31	G01	deferred	NON_EVALUE
+C0586	A04	C0012	structure	Organisation de fibres spécialisées dans la conduction	TH08:H2.00.05.2.02018;TH08_folio:31	G01	deferred	NON_EVALUE
+C0587	A04	C0572	cell	Cellule cardiaque spécialisée dans la conduction	TH08:H2.00.05.2.02019;TH08_folio:31	G01	deferred	NON_EVALUE
+C0588	T03	-	cell	Repère cellulaire myogène précoce distinct du précurseur générique	TH08:H2.00.05.2.03003;TH08_folio:31	G02;G06;G15	deferred	NON_EVALUE
+C0589	T03	-	cell	Myoblaste, état de différenciation à caractériser	TH08:H2.00.05.2.03004;TH08_folio:31	G02;G06;G15	deferred	NON_EVALUE
+C0590	T03	-	cell	Myotube, état myogène multinucléé à caractériser	TH08:H2.00.05.2.03007;TH08_folio:31	G02;G06;G15	deferred	NON_EVALUE
+C0591	T03	-	structure	Fibre musculaire, repère générique de myogenèse, sous-types séparés	TH08:H2.00.05.2.03008;TH08_folio:31	G02;G06;G15	deferred	NON_EVALUE
+C0592	T03	-	state	Repère d'organisation avec un noyau, selon cellule et âge	TH08:H2.00.05.2.03005;TH08_folio:31	G01;G02;G06;G15	deferred	NON_EVALUE
+C0593	T03	-	state	Repère d'organisation à plusieurs noyaux, selon cellule et âge	TH08:H2.00.05.2.03006;TH08_folio:31	G01;G02;G06;G15	deferred	NON_EVALUE
+C0594	A04	C0001	structure	Faisceau interatrial, trajet et organisation locale à distinguer du nœud	TH08:H3.09.01.0.05013;TH08_folio:86	G01	deferred	NON_EVALUE

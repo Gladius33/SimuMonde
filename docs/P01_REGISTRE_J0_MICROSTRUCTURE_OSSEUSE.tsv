@@ -1,0 +1,47 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0898	A01	-	tissue	Tissu osseux, distinction entre matière, organe et contenus	TH08:H2.00.03.7.00001	G06;G11	deferred	NON_EVALUE
+C0899	A01	C0898	cell	Ostéoblaste, repère cellulaire de formation	TH08:H2.00.03.7.00002	G11	deferred	NON_EVALUE
+C0900	A01	C0898	cell	Ostéocyte, cellule incluse dans l'organisation osseuse	TH08:H2.00.03.7.00003	G11	deferred	NON_EVALUE
+C0901	A01	C0900	component	Prolongement de l'ostéocyte, distinct du canal qu'il occupe	TH08:H2.00.03.7.00004	G11	deferred	NON_EVALUE
+C0902	A01	C0898	cell	Ostéoclaste, cellule de résorption distincte de l'ostéoblaste	TH08:H2.00.03.7.00005	G11	deferred	NON_EVALUE
+C0903	A01	C0902	structure	Bordure plissée de l'ostéoclaste, repère de surface	TH08:H2.00.03.7.00006	G11	deferred	NON_EVALUE
+C0904	A01	C0898	cell	Cellule bordante de surface osseuse, état et relation aux ostéoblastes à établir	TH08:H2.00.03.7.00007	G11	deferred	NON_EVALUE
+C0905	A01	C0898	component	Matrice osseuse, ensemble des constituants extracellulaires	TH08:H2.00.03.7.00008	G06;G11	deferred	NON_EVALUE
+C0906	A01	C0905	component	Fibre collagénique de la matrice osseuse, distincte du collagène réticulaire médullaire	TH08:H2.00.03.7.00009	G06;G11	deferred	NON_EVALUE
+C0907	A01	C0905	component	Protéines non collagéniques, catégorie de composition à détailler	TH08:H2.00.03.7.00010	G11	deferred	NON_EVALUE
+C0908	A01	C0905	component	Cristal d'hydroxyapatite, repère de matière sans duplication du stock minéral C0405	TH08:H2.00.03.7.00011	G11	deferred	NON_EVALUE
+C0909	A01	C0898	structure	Canal intraosseux, repère d'organisation distinct du vaisseau	TH08:H2.00.03.7.00012	G01;G08;G11	deferred	NON_EVALUE
+C0910	A01	C0898	structure	Canalicule osseux, distinct du prolongement cellulaire	TH08:H2.00.03.7.00013	G11	deferred	NON_EVALUE
+C0911	A01	C0898	compartment	Lacune de l'os, espace distinct de son contenu éventuel	TH08:H2.00.03.7.00014	G11	deferred	NON_EVALUE
+C0912	A01	C0911	compartment	Lacune ostéocytaire, relation au contenu et au réseau à vérifier	TH08:H2.00.03.7.00015	G11	deferred	NON_EVALUE
+C0913	A01	C0898	interface	Baie de résorption, localisation morphologique distincte d'un taux de résorption	TH08:H2.00.03.7.00016	G11	deferred	NON_EVALUE
+C0914	A01	C0898	structure	Canal d'érosion décrit dans la source, à distinguer d'un canal vasculaire	TH08:H2.00.03.7.00017	G11	deferred	NON_EVALUE
+C0915	A01	-	tissue	Périoste, enveloppe osseuse hors sites où sa présence doit être vérifiée	TH08:H2.00.03.7.00018	G06;G11	deferred	NON_EVALUE
+C0916	A01	C0915	tissue	Couche fibreuse périostée, soutien distinct de la couche cellulaire	TH08:H2.00.03.7.00019	G06;G11	deferred	NON_EVALUE
+C0917	A01	C0915	tissue	Couche ostéogène périostée, catégorie locale sans cinétique	TH08:H2.00.03.7.00020	G11	deferred	NON_EVALUE
+C0918	A01	C0915	component	Faisceaux collagéniques perforants, éléments d'ancrage et non tout le tendon	TH08:H2.00.03.7.00021	G06	deferred	NON_EVALUE
+C0919	A01	C0898	tissue	Endoste, revêtement des surfaces internes distinct du périoste	TH08:H2.00.03.7.00022	G10;G11	deferred	NON_EVALUE
+C0920	A01	C0898	tissue	Os compact, morphologie tissulaire distincte de tout le tissu osseux	TH08:H2.00.03.7.00023	G06;G11	deferred	NON_EVALUE
+C0921	A01	C0898	tissue	Os lamellaire, type d'organisation à distinguer de la seule compacité	TH08:H2.00.03.7.00024	G06;G11	deferred	NON_EVALUE
+C0922	A01	C0921	structure	Lamelle osseuse, unité structurale à localiser selon le territoire	TH08:H2.00.03.7.00025	G06;G11	deferred	NON_EVALUE
+C0923	A01	C0921	structure	Lamelle circonférentielle externe	TH08:H2.00.03.7.00026	G06	deferred	NON_EVALUE
+C0924	A01	C0921	structure	Ostéon primaire, organisation à distinguer de l'ostéon secondaire	TH08:H2.00.03.7.00027	G06;G11	deferred	NON_EVALUE
+C0925	A01	C0921	structure	Lamelle circonférentielle interne	TH08:H2.00.03.7.00028	G06	deferred	NON_EVALUE
+C0926	A01	C0898	compartment	Cavité de résorption, volume local distinct du front ou du taux de résorption	TH08:H2.00.03.7.00029	G11	deferred	NON_EVALUE
+C0927	A01	C0921	interface	Ligne cémentante, marqueur structural de frontière osseuse	TH08:H2.00.03.7.00030	G11	deferred	NON_EVALUE
+C0928	A01	C0921	structure	Ostéon secondaire, repère d'organisation du tissu lamellaire	TH08:H2.00.03.7.00031	G06;G11	deferred	NON_EVALUE
+C0929	A01	C0905	component	Ostéoïde, matrice préosseuse distincte de la fraction minéralisée	TH08:H2.00.03.7.00032	G11	deferred	NON_EVALUE
+C0930	A01	C0905	interface	Front de calcification, frontière de matériau sans vitesse déduite	TH08:H2.00.03.7.00033	G11	deferred	NON_EVALUE
+C0931	A01	C0922	structure	Lamelle concentrique d'ostéon, contexte distinct d'une lamelle circonférentielle	TH08:H2.00.03.7.00034	G06	deferred	NON_EVALUE
+C0932	A01	C0909	structure	Canal central de l'ostéon, repère topologique	TH08:H2.00.03.7.00035	G01;G08;G11	deferred	NON_EVALUE
+C0933	A01	C0921	interface	Ligne d'interruption de formation décrite dans la source, datation non fournie	TH08:H2.00.03.7.00036	G11	deferred	NON_EVALUE
+C0934	A01	C0922	structure	Lamelle interstitielle, organisation distincte du canal central	TH08:H2.00.03.7.00037	G06	deferred	NON_EVALUE
+C0935	A01	C0909	structure	Canal transversal, relation de continuité à vérifier localement	TH08:H2.00.03.7.00038	G01;G08;G11	deferred	NON_EVALUE
+C0936	A01	C0909	structure	Canal perforant, distinct du canal central sans topologie universelle imposée	TH08:H2.00.03.7.00039	G01;G08;G11	deferred	NON_EVALUE
+C0937	A01	C0909	structure	Canal nourricier, trajet osseux distinct de son contenu vasculaire	TH08:H2.00.03.7.00040	G01;G08;G11	deferred	NON_EVALUE
+C0938	A01	C0898	tissue	Os à fibres entrecroisées, catégorie d'organisation non assimilée à tout os en croissance	TH08:H2.00.03.7.00041	G06;G11	deferred	NON_EVALUE
+C0939	A01	C0898	tissue	Os fasciculé, catégorie histologique de la source	TH08:H2.00.03.7.00042	G06;G11	deferred	NON_EVALUE
+C0940	A01	C0898	tissue	Os trabéculaire, territoire distinct du stock médullaire	TH08:H2.00.03.7.00043	G06;G10;G11	deferred	NON_EVALUE
+C0941	A01	C0940	structure	Trabécule osseuse, compartimentation géométrique à distinguer du contenu des espaces	TH08:H2.00.03.7.00044	G06;G10;G11	deferred	NON_EVALUE
+C0942	A01	-	compartment	Cavité médullaire, espace distinct de la moelle présente	TH08:H3.01.00.0.00003	G10;G11	deferred	NON_EVALUE
+C0943	A01	C0844	tissue	Moelle jaune, repère de composition tissulaire sans proportion par âge	TH08:H3.01.00.0.00004	G10;G11	deferred	NON_EVALUE

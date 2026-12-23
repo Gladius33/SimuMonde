@@ -1,0 +1,68 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1848	A04	C1824	vessel	Branches œsophagiennes de la gastrique gauche	TA12:4213	G05;G16	deferred	NON_EVALUE
+C1849	A04	C1826	vessel	Artère supraduodénale distincte, variante	TA12:4216	G05;G16	deferred	NON_EVALUE
+C1850	A04	C1826	vessel	Artère pancréaticoduodénale supérieure postérieure	TA12:4217	G05;G16	deferred	NON_EVALUE
+C1851	A04	C1850	vessel	Branches pancréatiques du trajet supérieur postérieur	TA12:4218	G05;G16	deferred	NON_EVALUE
+C1852	A04	C1850	vessel	Branches duodénales du trajet supérieur postérieur	TA12:4219	G05;G16	deferred	NON_EVALUE
+C1853	A04	C1826	vessel	Artères rétroduodénales, nombre et origine variables	TA12:4220	G05;G16	deferred	NON_EVALUE
+C1854	A04	C1826	vessel	Artère gastro-omentale droite	TA12:4221	G05;G16	deferred	NON_EVALUE
+C1855	A04	C1854	vessel	Branches gastriques de la gastro-omentale droite	TA12:4222	G05;G16	deferred	NON_EVALUE
+C1856	A04	C1854	vessel	Branches omentales de la gastro-omentale droite	TA12:4223	G05;G16	deferred	NON_EVALUE
+C1857	A04	C1826	vessel	Artère pancréaticoduodénale supérieure antérieure	TA12:4224	G05;G16	deferred	NON_EVALUE
+C1858	A04	C1857	vessel	Branches pancréatiques du trajet supérieur antérieur	TA12:4225	G05;G16	deferred	NON_EVALUE
+C1859	A04	C1857	vessel	Branches duodénales du trajet supérieur antérieur	TA12:4226	G05;G16	deferred	NON_EVALUE
+C1860	A04	C0270	vessel	Artère splénique	TA12:4239	G05;G10;G16	deferred	NON_EVALUE
+C1861	A04	C1860	vessel	Branches pancréatiques du territoire splénique	TA12:4240	G05;G16	deferred	NON_EVALUE
+C1862	A04	-	vessel	Artère pancréatique dorsale, origine variable	TA12:4241	G05;G16	deferred	NON_EVALUE
+C1863	A04	-	vessel	Artère pancréatique inférieure, raccord variable	TA12:4242	G05;G16	deferred	NON_EVALUE
+C1864	A04	-	vessel	Artère prépancréatique	TA12:4243	G05;G16	deferred	NON_EVALUE
+C1865	A04	-	vessel	Grande artère pancréatique, multiplicité à renseigner	TA12:4244	G05;G16	deferred	NON_EVALUE
+C1866	A04	-	vessel	Artère caudale du pancréas	TA12:4245	G05;G16	deferred	NON_EVALUE
+C1867	A04	-	vessel	Artère gastrique postérieure, origine variable	TA12:4246	G05;G16	deferred	NON_EVALUE
+C1868	A04	C1860	vessel	Branches artérielles destinées à la rate	TA12:4247	G05;G10;G16	deferred	NON_EVALUE
+C1869	A04	C1860	vessel	Artère gastro-omentale gauche	TA12:4248	G05;G16	deferred	NON_EVALUE
+C1870	A04	C1869	vessel	Branches gastriques de la gastro-omentale gauche	TA12:4249	G05;G16	deferred	NON_EVALUE
+C1871	A04	C1869	vessel	Branches omentales de la gastro-omentale gauche	TA12:4250	G05;G16	deferred	NON_EVALUE
+C1872	A04	C1860	vessel	Artères gastriques courtes	TA12:4251	G05;G16	deferred	NON_EVALUE
+C1873	A04	C0271	vessel	Artère pancréaticoduodénale inférieure, tronc conditionnel	TA12:4253	G05;G16	deferred	NON_EVALUE
+C1874	A04	C1873	vessel	Voie pancréaticoduodénale inférieure antérieure	TA12:4254	G05;G16	deferred	NON_EVALUE
+C1875	A04	C1873	vessel	Voie pancréaticoduodénale inférieure postérieure	TA12:4255	G05;G16	deferred	NON_EVALUE
+C1876	A04	C0271	vessel	Artères jéjunales, réseau instanciable	TA12:4256	G05;G16	deferred	NON_EVALUE
+C1877	A04	C0271	vessel	Artères iléales, réseau instanciable	TA12:4257	G05;G16	deferred	NON_EVALUE
+C1878	A04	C0271	vessel	Artère iléocolique	TA12:4258	G05;G16	deferred	NON_EVALUE
+C1879	A04	C1878	vessel	Artère cæcale antérieure	TA12:4259	G05;G16	deferred	NON_EVALUE
+C1880	A04	C1878	vessel	Artère cæcale postérieure	TA12:4260	G05;G16	deferred	NON_EVALUE
+C1881	A04	C1878	vessel	Artère appendiculaire, origine variable	TA12:4261	G05;G16	deferred	NON_EVALUE
+C1882	A04	C1878	vessel	Branche iléale de l'artère iléocolique	TA12:4262	G05;G16	deferred	NON_EVALUE
+C1883	A04	C1878	vessel	Branche colique de l'artère iléocolique	TA12:4263	G05;G16	deferred	NON_EVALUE
+C1884	A04	-	vessel	Artère colique droite, présence et origine variables	TA12:4264	G05;G16	deferred	NON_EVALUE
+C1885	A04	-	vessel	Artère colique moyenne, présence et origine variables	TA12:4265	G05;G16	deferred	NON_EVALUE
+C1886	A04	-	vessel	Arcade artérielle marginale colique, continuité à renseigner	TA12:4266	G05;G16	deferred	NON_EVALUE
+C1887	A04	-	vessel	Anastomose artérielle intercolique centrale, identité et présence à vérifier	TA12:4267	G05;G16	deferred	NON_EVALUE
+C1888	A04	-	vessel	Artère colique gauche, origine variable	TA12:4292	G05;G16	deferred	NON_EVALUE
+C1889	A04	C1888	vessel	Branche ascendante de la colique gauche	TA12:4293	G05;G16	deferred	NON_EVALUE
+C1890	A04	C1888	vessel	Branche descendante de la colique gauche	TA12:4294	G05;G16	deferred	NON_EVALUE
+C1891	A04	C0272	vessel	Artères sigmoïdiennes, nombre et origine variables	TA12:4295	G05;G16	deferred	NON_EVALUE
+C1892	A04	C0272	vessel	Artère anorectale supérieure	TA12:4296	G05;G16	deferred	NON_EVALUE
+C1893	A04	C0138	vessel	Veines cystiques, drainage variable	TA12:5107	G05;G16	deferred	NON_EVALUE
+C1894	A04	-	vessel	Veines paraombilicales, topologie régionale à distinguer du reliquat	TA12:5108	G05;G16	deferred	NON_EVALUE
+C1895	A04	C0138	vessel	Veine pancréaticoduodénale supérieure postérieure	TA12:5109	G05;G16	deferred	NON_EVALUE
+C1896	A04	C0138	vessel	Veine gastrique gauche, confluence variable	TA12:5110	G05;G16	deferred	NON_EVALUE
+C1897	A04	C0138	vessel	Veine gastrique droite, confluence variable	TA12:5111	G05;G16	deferred	NON_EVALUE
+C1898	A04	C0138	vessel	Veine prépylorique	TA12:5112	G05;G16	deferred	NON_EVALUE
+C1899	A04	C0366	vessel	Veines jéjunales, collecteurs instanciables	TA12:5114	G05;G16	deferred	NON_EVALUE
+C1900	A04	C0366	vessel	Veines iléales, collecteurs instanciables	TA12:5115	G05;G16	deferred	NON_EVALUE
+C1901	A04	C0366	vessel	Veine gastro-omentale droite	TA12:5116	G05;G16	deferred	NON_EVALUE
+C1902	A04	C0366	vessel	Veines de la tête pancréatique	TA12:5117	G05;G16	deferred	NON_EVALUE
+C1903	A04	C0366	vessel	Veines pancréaticoduodénales, catégorie régionale	TA12:5118	G05;G16	deferred	NON_EVALUE
+C1904	A04	C0366	vessel	Veine iléocolique	TA12:5119	G05;G16	deferred	NON_EVALUE
+C1905	A04	C1904	vessel	Veine appendiculaire, destination variable	TA12:5120	G05;G16	deferred	NON_EVALUE
+C1906	A04	C0366	vessel	Veine colique droite, confluence variable	TA12:5121	G05;G16	deferred	NON_EVALUE
+C1907	A04	C0366	vessel	Veine colique moyenne, multiplicité et confluence variables	TA12:5122	G05;G16	deferred	NON_EVALUE
+C1908	A04	C0367	vessel	Veines pancréatiques afférentes au territoire splénique	TA12:5124	G05;G16	deferred	NON_EVALUE
+C1909	A04	C0367	vessel	Veines gastriques courtes	TA12:5125	G05;G16	deferred	NON_EVALUE
+C1910	A04	C0367	vessel	Veine gastro-omentale gauche	TA12:5126	G05;G16	deferred	NON_EVALUE
+C1911	A04	C0368	vessel	Veine colique gauche	TA12:5128	G05;G16	deferred	NON_EVALUE
+C1912	A04	C0368	vessel	Veines sigmoïdiennes	TA12:5129	G05;G16	deferred	NON_EVALUE
+C1913	A04	C0368	vessel	Veine anorectale supérieure, drainage portal	TA12:5130	G05;G16	deferred	NON_EVALUE
+C1914	A04	C0366	vessel	Tronc veineux gastro-pancréatico-colique de confluence variable	PMID:12394432;PMID:15057584;PMID:16399115;PMID:28177991	G05;G16	deferred	NON_EVALUE

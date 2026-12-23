@@ -1,0 +1,54 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0712	A12	-	structure	Follicule lymphoïde, repère d'organisation distinct du ganglion	TH08:H3.10.03.0.01001	G09	deferred	NON_EVALUE
+C0713	A12	C0712	structure	Follicule lymphoïde primaire, catégorie sans loi de transition	TH08:H3.10.03.0.01002	G09	deferred	NON_EVALUE
+C0714	A12	C0712	structure	Follicule lymphoïde secondaire, catégorie distincte	TH08:H3.10.03.0.01003	G09	deferred	NON_EVALUE
+C0715	A12	C0714	region	Centre germinatif, région du follicule secondaire	TH08:H3.10.03.0.01004	G09	deferred	NON_EVALUE
+C0716	A12	C0714	region	Manteau du follicule lymphoïde, distinct de la zone marginale splénique	TH08:H3.10.03.0.01005	G09	deferred	NON_EVALUE
+C0717	A12	C0716	region	Couronne localisée du manteau, repère décrit par TH08	TH08:H3.10.03.0.01006	G09	deferred	NON_EVALUE
+C0718	A12	C0715	region	Zone dense folliculaire, repère histologique sans cinétique	TH08:H3.10.03.0.01007	G09	deferred	NON_EVALUE
+C0719	A12	C0672	structure	Agrégat lymphoïde périphérique transitoire, durée non renseignée	TH08:H3.10.03.0.02001	G09	deferred	NON_EVALUE
+C0720	A12	C0672	structure	Agrégat lymphoïde périphérique persistant, catégorie de source	TH08:H3.10.03.0.03001	G09	deferred	NON_EVALUE
+C0721	A12	C0720	tissue	Tissu lymphoïde associé à une surface, localisation à préciser	TH08:H3.10.03.0.03002	G09	deferred	NON_EVALUE
+C0722	A12	C0720	tissue	Tissu lymphoïde associé aux bronches, existence selon âge et territoire à vérifier	TH08:H3.10.03.0.03003	G01;G09	deferred	NON_EVALUE
+C0723	A12	C0720	tissue	Tissu lymphoïde associé au tube digestif	TH08:H3.10.03.0.03004	G05;G09	deferred	NON_EVALUE
+C0724	A12	C0720	tissue	Tissu lymphoïde associé aux muqueuses, repère générique sans volume supplémentaire	TH08:H3.10.03.0.03005	G09	deferred	NON_EVALUE
+C0725	A12	C0720	tissue	Tissu lymphoïde naso-associé, repère de territoire	TH08:H3.10.03.0.03006	G01;G09	deferred	NON_EVALUE
+C0726	A12	C0720	tissue	Tissu lymphoïde associé aux voies urinaires, présence saine non postulée systématique	TH08:H3.10.03.0.03007	G03;G09	deferred	NON_EVALUE
+C0727	A12	C0720	tissue	Tissu lymphoïde associé à la conjonctive, repère territorial	TH08:H3.10.03.0.03008	G09;G13	deferred	NON_EVALUE
+C0728	A12	C0720	cell	Cellule épithéliale associée au follicule, repère FAE de TH08, équivalence avec C0700 à préciser	TH08:H3.10.03.0.03010	G09	deferred	NON_EVALUE
+C0729	A12	C0166	compartment	Espace sinusien sous-capsulaire du ganglion, selon organisation locale	TH08:H3.10.03.0.04003	G08;G09	deferred	NON_EVALUE
+C0730	A12	C0169	region	Secteur nodulaire du cortex ganglionnaire	TH08:H3.10.03.0.04007	G09	deferred	NON_EVALUE
+C0731	A12	C0169	region	Secteur diffus du cortex ganglionnaire	TH08:H3.10.03.0.04008	G09	deferred	NON_EVALUE
+C0732	A12	C0169	region	Région entre nodules corticaux, limites à préciser	TH08:H3.10.03.0.04009	G09	deferred	NON_EVALUE
+C0733	A12	C0169	region	Cortex ganglionnaire profond, repère de classement anatomique	TH08:H3.10.03.0.04010	G09	deferred	NON_EVALUE
+C0734	A12	C0169	compartment	Sinus lymphatique cortical, repère collectif sans double stock	TH08:H3.10.03.0.04011	G08;G09	deferred	NON_EVALUE
+C0735	A12	C0734	compartment	Sinus lymphatique internodulaire	TH08:H3.10.03.0.04013	G08;G09	deferred	NON_EVALUE
+C0736	A12	C0166	region	Paracortex ganglionnaire, repère distinct des autres régions corticales	TH08:H3.10.03.0.04015	G09	deferred	NON_EVALUE
+C0737	A12	C0736	vessel	Veinule à endothélium haut dans le ganglion, instance locale du type C0645	TH08:H3.10.03.0.04016	G01;G08;G09	deferred	NON_EVALUE
+C0738	A12	C0170	structure	Cordon médullaire ganglionnaire	TH08:H3.10.03.0.04019	G09	deferred	NON_EVALUE
+C0739	A12	C0170	compartment	Sinus lymphatique médullaire du ganglion	TH08:H3.10.03.0.04020	G08;G09	deferred	NON_EVALUE
+C0740	A12	C0278	structure	Travée corticale ganglionnaire, instance localisée	TH08:H3.10.03.0.04022	G09	deferred	NON_EVALUE
+C0741	A12	C0278	structure	Travée médullaire ganglionnaire, instance localisée	TH08:H3.10.03.0.04023	G09	deferred	NON_EVALUE
+C0742	A12	C0190	tissue	Feuillet séreux splénique, repère de surface	TH08:H3.10.03.0.05002	G09;G10	deferred	NON_EVALUE
+C0743	A12	C0190	structure	Enveloppe fibreuse de la rate, distincte du feuillet séreux	TH08:H3.10.03.0.05003	G09;G10	deferred	NON_EVALUE
+C0744	A12	C0190	structure	Travée splénique de soutien	TH08:H3.10.03.0.05005	G09;G10	deferred	NON_EVALUE
+C0745	A12	C0744	vessel	Branche artérielle trabéculaire de la rate	TH08:H3.10.03.0.05006	G01;G10	deferred	NON_EVALUE
+C0746	A12	C0192	region	Zone marginale de la pulpe blanche splénique, repère local	TH08:H3.10.03.0.05009	G09	deferred	NON_EVALUE
+C0747	A12	C0192	vessel	Artère à gaine dans la pulpe blanche, organisation décrite au folio	TH08:H3.10.03.0.05010	G01;G09	deferred	NON_EVALUE
+C0748	A12	C0192	tissue	Manchon lymphoïde autour d'une artériole splénique, frontière à préciser	TH08:H3.10.03.0.05011	G09	deferred	NON_EVALUE
+C0749	A12	C0192	structure	Nodule lymphoïde splénique, instance du follicule générique C0712	TH08:H3.10.03.0.05012	G09	deferred	NON_EVALUE
+C0750	A12	C0192	vessel	Artériole centrale nodulaire splénique, trajet local	TH08:H3.10.03.0.05013	G01;G09	deferred	NON_EVALUE
+C0751	A12	C0191	vessel	Artère régionale de la pulpe rouge	TH08:H3.10.03.0.05015	G01;G10	deferred	NON_EVALUE
+C0752	A12	C0191	vessel	Branche pénicillée de grain artériel, selon nomenclature	TH08:H3.10.03.0.05016	G01;G10	deferred	NON_EVALUE
+C0753	A12	C0191	vessel	Branche pénicillée de grain artériolaire, distinction à préciser	TH08:H3.10.03.0.05017	G01;G10	deferred	NON_EVALUE
+C0754	A12	C0191	tissue	Gaine périartériolaire associée aux macrophages, sans débit ou population imposés	TH08:H3.10.03.0.05018	G09;G10	deferred	NON_EVALUE
+C0755	A12	C0191	vessel	Sinusoïde splénique, instance du type générique C0641	TH08:H3.10.03.0.05019	G01;G10	deferred	NON_EVALUE
+C0756	A12	C0755	tissue	Endothélium splénique discontinu, distinct de la membrane basale	TH08:H3.10.03.0.05020	G01;G10	deferred	NON_EVALUE
+C0757	A12	C0756	cell	Cellule endothéliale allongée du sinusoïde splénique	TH08:H3.10.03.0.05021	G01;G10	deferred	NON_EVALUE
+C0758	A12	C0755	component	Anneau de soutien réticulaire autour du sinusoïde, nature à préciser	TH08:H3.10.03.0.05022	G10	deferred	NON_EVALUE
+C0759	A12	C0191	compartment	Espace intersinusoïdal de la rate, hors lumière du sinusoïde	TH08:H3.10.03.0.05023	G10	deferred	NON_EVALUE
+C0760	A12	C0191	structure	Cordon splénique de la pulpe rouge, repère distinct de l'espace	TH08:H3.10.03.0.05024	G10	deferred	NON_EVALUE
+C0761	A12	C0191	vessel	Retour veineux de la pulpe rouge	TH08:H3.10.03.0.05025	G01;G10	deferred	NON_EVALUE
+C0762	A12	C0744	vessel	Retour veineux trabéculaire splénique	TH08:H3.10.03.0.05026	G01;G10	deferred	NON_EVALUE
+C0763	A12	C0277	structure	Tonsille, repère générique à préciser selon territoire pharyngé	TH08:H3.10.03.0.06001	G09	deferred	NON_EVALUE
+C0764	A12	-	cell	Plasmocyte, cellule sécrétrice à distinguer du repère B effecteur générique	TH08:H2.00.03.0.01006	G09	deferred	NON_EVALUE

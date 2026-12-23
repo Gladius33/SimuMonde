@@ -1,0 +1,28 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0617	A10	C0616	structure	Plexus nerveux périartériel, distribution locale	TH08:H3.09.02.0.00008	G01;G08;G12	deferred	NON_EVALUE
+C0618	A10	C0616	structure	Plexus nerveux périveineux, distribution locale	TH08:H3.09.02.0.00009	G01;G08;G12	deferred	NON_EVALUE
+C0619	A04	-	vessel	Artère, catégorie instanciable par territoire sans volume global ajouté	TH08:H3.09.02.0.01002	G01;G08	deferred	NON_EVALUE
+C0620	A04	C0619	vessel	Type artériel à prédominance élastique	TH08:H3.09.02.0.01010	G01;G08	deferred	NON_EVALUE
+C0621	A04	C0619	vessel	Type artériel à prédominance musculaire	TH08:H3.09.02.0.01012	G01;G08	deferred	NON_EVALUE
+C0622	A04	C0619	vessel	Type artériel mixte, caractéristiques locales à instruire	TH08:H3.09.02.0.01013	G01;G08	deferred	NON_EVALUE
+C0623	A04	C0619	vessel	Forme artérielle convolutée, distincte d'un type de tissu	TH08:H3.09.02.0.01014	G01;G08	deferred	NON_EVALUE
+C0624	A04	C0257	tissue	Couche de soutien sous-endothéliale artérielle	TH08:H3.09.02.0.01005	G01;G08	deferred	NON_EVALUE
+C0625	A04	-	interface	Membrane élastique interne artérielle, présence selon territoire	TH08:H3.09.02.0.01006	G01;G08	deferred	NON_EVALUE
+C0626	A04	-	interface	Membrane élastique externe artérielle, présence selon territoire	TH08:H3.09.02.0.01008	G01;G08	deferred	NON_EVALUE
+C0627	A04	-	component	Repère de lame élastique fenestrée, non endothélium fenestré	TH08:H3.09.02.0.01011	G01;G08	deferred	NON_EVALUE
+C0628	A04	C0252	component	Réseau élastique au niveau artériolaire, selon site	TH08:H3.09.02.0.01019	G01;G08	deferred	NON_EVALUE
+C0629	A04	-	vessel	Segment artériolaire précapillaire, configuration à caractériser	TH08:H3.09.02.0.01022	G01;G08	deferred	NON_EVALUE
+C0630	A04	-	interface	Repère sphinctérien précapillaire, présence et fonction locales à vérifier	TH08:H3.09.02.0.01023	G01;G08	deferred	NON_EVALUE
+C0631	T01	C0609	tissue	Type endothélial capillaire continu non fenestré	TH08:H3.09.02.0.02002	G01;G08	deferred	NON_EVALUE
+C0632	T01	C0609	tissue	Type endothélial capillaire fenestré, selon territoire	TH08:H3.09.02.0.02003	G01;G08	deferred	NON_EVALUE
+C0633	T01	C0609	tissue	Type endothélial capillaire dit perforé dans cette édition, à distinguer	TH08:H3.09.02.0.02004	G01;G08	deferred	NON_EVALUE
+C0634	T01	C0609	tissue	Type endothélial discontinu, morphologie à caractériser	TH08:H3.09.02.0.02005	G01;G08	deferred	NON_EVALUE
+C0635	A04	-	cell	Cellule périvasculaire de type péricytaire, distincte du revêtement	TH08:H3.09.02.0.02006	G01;G08	deferred	NON_EVALUE
+C0636	A04	-	cell	Cellule adventitielle du contexte capillaire, à distinguer du péricyte	TH08:H3.09.02.0.02007	G01;G08	deferred	NON_EVALUE
+C0637	A04	C0253	structure	Forme arquée de segment capillaire, repère de topologie	TH08:H3.09.02.0.02008	G01;G08	deferred	NON_EVALUE
+C0638	A04	C0253	vessel	Portion capillaire amont, selon réseau local	TH08:H3.09.02.0.02009	G01;G08	deferred	NON_EVALUE
+C0639	A04	C0253	vessel	Portion intermédiaire capillaire, selon réseau local	TH08:H3.09.02.0.02010	G01;G08	deferred	NON_EVALUE
+C0640	A04	C0253	vessel	Portion capillaire aval, selon réseau local	TH08:H3.09.02.0.02011	G01;G08	deferred	NON_EVALUE
+C0641	A04	C0253	vessel	Capillaire sinusoïdal, type anatomique à instruire localement	TH08:H3.09.02.0.02012	G01;G08	deferred	NON_EVALUE
+C0642	A04	-	compartment	Repère de lacune caverneuse, distinct d'une fente entre cellules	TH08:H3.09.02.0.02014	G01;G08	deferred	NON_EVALUE
+C0643	A04	-	structure	Bourgeon endothélial, repère de développement à distinguer du réseau existant	TH08:H3.09.02.0.02016	G01;G08;G15	deferred	NON_EVALUE

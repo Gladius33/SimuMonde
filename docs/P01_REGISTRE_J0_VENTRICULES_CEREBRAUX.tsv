@@ -1,0 +1,11 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0479	A10	-	compartment	Ventricules latéraux, paire dont les côtés restent distincts	TA14:5639	G08;G12	deferred	NON_EVALUE
+C0480	A10	-	interface	Orifices entre ventricules latéraux et troisième ventricule	TA14:5641	G08;G12	deferred	NON_EVALUE
+C0481	A10	-	compartment	Troisième ventricule, cavité médiane	TA14:5769	G08;G12	deferred	NON_EVALUE
+C0482	A10	-	compartment	Aqueduc mésencéphalique, lumière de passage	TA14:5910	G08;G12	deferred	NON_EVALUE
+C0483	A10	-	compartment	Quatrième ventricule, cavité distincte du pont et du bulbe	TA14:5966	G08;G12	deferred	NON_EVALUE
+C0484	A10	-	interface	Ouvertures latérales du quatrième ventricule, par côté	TA14:5969	G08;G12	deferred	NON_EVALUE
+C0485	A10	-	interface	Ouverture médiane du quatrième ventricule	TA14:5970	G08;G12	deferred	NON_EVALUE
+C0486	A10	C0476	structure	Plexus choroïdes latéraux, par territoire	TA14:5654	G08;G12	deferred	NON_EVALUE
+C0487	A10	C0476	structure	Plexus choroïde du troisième ventricule	TA14:5786	G08;G12	deferred	NON_EVALUE
+C0488	A10	C0476	structure	Plexus choroïde du quatrième ventricule	TA14:5980	G08;G12	deferred	NON_EVALUE

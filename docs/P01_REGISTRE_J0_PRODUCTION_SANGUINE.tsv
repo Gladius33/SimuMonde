@@ -1,0 +1,53 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0797	A05	-	process	Hématopoïèse, ensemble des processus de production des éléments sanguins	TH08:H2.00.04.3.02001	G10	deferred	NON_EVALUE
+C0798	A05	C0182	cell	Progéniteur hématopoïétique, distinct de la catégorie souche	TH08:H2.00.04.3.02002	G10	deferred	NON_EVALUE
+C0799	A05	C0798	cell	Hémocytoblaste, terme historique dont l'équivalence moderne doit être instruite	TH08:H2.00.04.3.02003	G10	deferred	NON_EVALUE
+C0800	A05	C0798	cell	Catégorie de potentiel multilignée, vocabulaire de l'édition non assimilé à la pluripotence moderne	TH08:H2.00.04.3.02004	G10	deferred	NON_EVALUE
+C0801	A05	C0798	cell	Progéniteur à potentiel de lignée unique, catégorie à définir	TH08:H2.00.04.3.02005	G10	deferred	NON_EVALUE
+C0802	A05	-	observable	Formation de colonies en culture, mesure expérimentale distincte du nombre de cellules in vivo	TH08:H2.00.04.3.02006	G10	deferred	NON_EVALUE
+C0803	A05	-	signal	Facteurs stimulant les colonies, famille de signaux à distinguer	TH08:H2.00.04.3.02015	G10	deferred	NON_EVALUE
+C0804	A05	C0803	signal	Facteur de stimulation de plusieurs lignées selon l'ancienne classification	TH08:H2.00.04.3.02016	G10	deferred	NON_EVALUE
+C0805	A05	C0803	signal	Facteur de stimulation granulocytes et macrophages, repère de signal	TH08:H2.00.04.3.02017	G10	deferred	NON_EVALUE
+C0806	A05	C0803	signal	Facteur de stimulation granulocytaire, distinct du précédent	TH08:H2.00.04.3.02018	G10	deferred	NON_EVALUE
+C0807	A05	C0803	signal	Facteur de stimulation macrophagique, repère séparé	TH08:H2.00.04.3.02019	G10	deferred	NON_EVALUE
+C0808	A05	-	region	Microenvironnement hématopoïétique, ensemble des conditions locales	TH08:H2.00.04.3.02020	G10	deferred	NON_EVALUE
+C0809	A05	C0808	region	Microenvironnement extramédullaire, dépendant de l'âge et du contexte à documenter	TH08:H2.00.04.3.02021	G10;G15	deferred	NON_EVALUE
+C0810	A05	C0808	region	Microenvironnement intramédullaire, hors stock de cellules circulantes	TH08:H2.00.04.3.02022	G10	deferred	NON_EVALUE
+C0811	A01	C0810	tissue	Stroma de la moelle, tissu de soutien distinct des cellules hématopoïétiques	TH08:H2.00.04.3.02023	G10	deferred	NON_EVALUE
+C0812	A01	C0811	cell	Cellule réticulaire du stroma médullaire, repère local	TH08:H2.00.04.3.02025	G10	deferred	NON_EVALUE
+C0813	A01	C0811	cell	Cellule adventitielle médullaire, à distinguer du péricyte et du repère générique	TH08:H2.00.04.3.02026	G10	deferred	NON_EVALUE
+C0814	A04	C0182	vessel	Sinusoïde de moelle, instance locale non assimilée au sinusoïde hépatique	TH08:H2.00.04.3.02027	G01;G08;G10	deferred	NON_EVALUE
+C0815	A05	C0797	process	Production érythrocytaire, filière du bilan de renouvellement	TH08:H2.00.04.3.03001	G10	deferred	NON_EVALUE
+C0816	A05	C0184	cell	Proérythroblaste dans la lignée érythroïde	TH08:H2.00.04.3.03002	G10	deferred	NON_EVALUE
+C0817	A05	C0185	cell	Érythroblaste à coloration basophile, stade morphologique	TH08:H2.00.04.3.03004	G10	deferred	NON_EVALUE
+C0818	A05	C0185	cell	Érythroblaste à coloration polychromatophile, distinct du globule rouge C0766	TH08:H2.00.04.3.03005	G10	deferred	NON_EVALUE
+C0819	A05	C0185	cell	Érythroblaste acidophile, repère de maturation	TH08:H2.00.04.3.03006	G10	deferred	NON_EVALUE
+C0820	A05	C0182	structure	Îlot érythroblastique, organisation locale de cellules, non population supplémentaire	TH08:H2.00.04.3.03007	G10	deferred	NON_EVALUE
+C0821	A05	C0797	process	Production granulocytaire, filière à séparer du décompte des granulocytes matures	TH08:H2.00.04.3.04001	G10	deferred	NON_EVALUE
+C0822	A05	C0204	cell	Myéloblaste, catégorie de maturation	TH08:H2.00.04.3.04002	G10	deferred	NON_EVALUE
+C0823	A05	C0204	cell	Promyélocyte, repère morphologique	TH08:H2.00.04.3.04003	G10	deferred	NON_EVALUE
+C0824	A05	C0204	cell	Myélocyte, classe générique	TH08:H2.00.04.3.04004	G10	deferred	NON_EVALUE
+C0825	A05	C0824	cell	Myélocyte orienté vers la lignée neutrophile	TH08:H2.00.04.3.04005	G10	deferred	NON_EVALUE
+C0826	A05	C0824	cell	Myélocyte orienté vers la lignée éosinophile	TH08:H2.00.04.3.04006	G10	deferred	NON_EVALUE
+C0827	A05	C0824	cell	Myélocyte orienté vers la lignée basophile	TH08:H2.00.04.3.04007	G10	deferred	NON_EVALUE
+C0828	A05	C0204	cell	Métamyélocyte générique, classe de maturité sans stock additionnel	TH08:H2.00.04.3.04008	G10	deferred	NON_EVALUE
+C0829	A05	C0828	cell	Métamyélocyte éosinophile, repère distinct de C0777	TH08:H2.00.04.3.04009	G10	deferred	NON_EVALUE
+C0830	A05	C0828	cell	Métamyélocyte basophile, repère de maturation	TH08:H2.00.04.3.04010	G10	deferred	NON_EVALUE
+C0831	A05	C0204	cell	Neutrophile à noyau non segmenté, à distinguer du type C0774	TH08:H2.00.04.3.04011	G10	deferred	NON_EVALUE
+C0832	A05	C0797	process	Production mégacaryocytaire et plaquettaire, distincte de l'activation	TH08:H2.00.04.3.05001	G10	deferred	NON_EVALUE
+C0833	A05	C0182	cell	Mégacaryoblaste, repère de précurseur	TH08:H2.00.04.3.05002	G10	deferred	NON_EVALUE
+C0834	A05	C0203	structure	Proplaquette, prolongement ou état de formation à documenter sans la compter comme plaquette mature	TH08:H2.00.04.3.05004[f27,contexte plaquettaire]	G10	deferred	NON_EVALUE
+C0835	A05	C0203	component	Vésicule de délimitation plaquettaire, catégorie de la nomenclature	TH08:H2.00.04.3.05005	G10	deferred	NON_EVALUE
+C0836	A05	C0203	structure	Canal de délimitation plaquettaire, repère du contexte mégacaryocytaire	TH08:H2.00.04.3.05006	G10	deferred	NON_EVALUE
+C0837	A05	C0203	component	Membrane de délimitation plaquettaire, frontière distincte du contenu	TH08:H2.00.04.3.05007	G10	deferred	NON_EVALUE
+C0838	A05	C0797	process	Production lymphocytaire, ensemble de filières à préciser selon le tissu	TH08:H2.00.04.3.06001	G09;G10	deferred	NON_EVALUE
+C0839	A05	C0767	cell	Lymphocyte de transition au sens historique TH08, identité moderne à instruire	TH08:H2.00.04.3.06002	G09;G10	deferred	NON_EVALUE
+C0840	A05	C0797	process	Différenciation plasmocytaire, distincte du stock des cellules sécrétrices	TH08:H2.00.04.3.07001	G09;G10	deferred	NON_EVALUE
+C0841	A05	C0697	cell	Plasmoblaste, repère de différenciation et non synonyme du plasmocyte mature	TH08:H2.00.04.3.07003	G09;G10	deferred	NON_EVALUE
+C0842	A05	C0797	process	Production des monocytes, à séparer de la différenciation tissulaire	TH08:H2.00.04.3.08001	G09;G10	deferred	NON_EVALUE
+C0843	A05	C0204	cell	Monoblaste, précurseur distinct du monocyte mature C0772	TH08:H2.00.04.3.08002	G09;G10	deferred	NON_EVALUE
+C0844	A01	-	tissue	Moelle osseuse générique, repère incluant plusieurs états tissulaires	TH08:H2.00.04.4.00002	G10;G11	deferred	NON_EVALUE
+C0845	A01	C0844	tissue	Tissu myéloïde, territoire de nomenclature sans assimilation systématique à toute la moelle	TH08:H2.00.04.4.00003	G10	deferred	NON_EVALUE
+C0846	A05	C0811	cell	Cellule mésenchymateuse précurseur, repère à distinguer de la souche hématopoïétique	TH08:H2.00.01.0.00008	G10	deferred	NON_EVALUE
+C0847	T02	C0811	component	Fibre de soutien réticulaire à collagène III, contexte médullaire	TH08:H2.00.03.0.03006	G10	deferred	NON_EVALUE
+C0848	T01	C0633	cell	Cellule endothéliale de type perforé, repère générique distinct du tissu	TH08:H2.00.02.0.02015	G01;G08;G10	deferred	NON_EVALUE

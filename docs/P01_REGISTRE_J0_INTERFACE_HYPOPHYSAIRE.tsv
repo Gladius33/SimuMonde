@@ -1,0 +1,68 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1543	A10	C1547	structure	Organe vasculaire de la lame terminale	TA14:5781;TNA2017:1749	G03;G12	deferred	NON_EVALUE
+C1544	A10	-	structure	Organe subfornical	TA14:5782;TNA2017:1734	G03;G12	deferred	NON_EVALUE
+C1545	A10	-	structure	Organe sous-commissural, repère à préciser selon maturation	TA14:5783;TNA2017:1743	G08;G12;G15	deferred	NON_EVALUE
+C1546	A10	C0242	region	Éminence médiane, territoire d'interface neuroendocrine	TA14:5784;TNA2017:1746;TH08:H3.08.02.2.00028	G03;G12;G14	deferred	NON_EVALUE
+C1547	A10	-	boundary	Lame terminale, limite du troisième ventricule	TA14:5776;TNA2017:1748	G12	deferred	NON_EVALUE
+C1548	A10	-	structure	Toile choroïdienne du troisième ventricule	TA14:5787;TNA2017:1737	G08;G12	deferred	NON_EVALUE
+C1549	A10	C0242	region	Tuber cinereum, repère basal hypothalamique	TNA2017:1731	G12	deferred	NON_EVALUE
+C1550	A09	-	structure	Ensemble endocrinien dispersé, repère non additif	TH08:H3.08.01.0.00001	G05;G12	deferred	NON_EVALUE
+C1551	A09	C1098	cell	Cellule endocrine gastro-entéro-pancréatique, famille territoriale	TH08:H3.08.01.0.00003	G05;G12	deferred	NON_EVALUE
+C1552	A10	C0242	region	Regroupement parvocellulaire, délimitation à instruire	TH08:H3.08.02.1.00002	G12	deferred	NON_EVALUE
+C1553	A10	C0242	structure	Trajet tubéro-infundibulaire, repère de voie	TH08:H3.08.02.1.00004	G12	deferred	NON_EVALUE
+C1554	A10	C0242	structure	Trajet tubéro-hypophysaire, à distinguer du précédent	TH08:H3.08.02.1.00005	G12;G14	deferred	NON_EVALUE
+C1555	A10	C0242	region	Regroupement magnocellulaire, repère histologique non additif	TH08:H3.08.02.1.00006	G03;G12	deferred	NON_EVALUE
+C1556	A10	C0242	region	Regroupement de noyaux neurosecrétoires, limites à préciser	TH08:H3.08.02.1.00009	G12	deferred	NON_EVALUE
+C1557	A10	-	cell	Cellule neuroendocrine hypothalamique	TH08:H3.08.02.1.00010	G12	deferred	NON_EVALUE
+C1558	A09	C0239	region	Partie tubérale de l’adénohypophyse	TA11:3856;TH08:H3.08.02.2.00003	G12;G14	deferred	NON_EVALUE
+C1559	A09	C0239	cell	Cellule endocrine gonadotrope	TH08:H3.08.02.2.00004	G12;G14	deferred	NON_EVALUE
+C1560	A09	C0239	cell	Cellule endocrine thyréotrope	TH08:H3.08.02.2.00005	G07;G12	deferred	NON_EVALUE
+C1561	A09	C0239	cell	Catégorie de cellule endocrine spécifique non détaillée	TH08:H3.08.02.2.00006	G12	deferred	NON_EVALUE
+C1562	A09	C0239	region	Partie intermédiaire hypophysaire, étendue variable à documenter	TA11:3858;TH08:H3.08.02.2.00007	G12	deferred	NON_EVALUE
+C1563	A09	C0239	cell	Cellule basophile, classe de coloration hypophysaire	TH08:H3.08.02.2.00008;TH08:H3.08.02.2.00023	G12	deferred	NON_EVALUE
+C1564	A09	C0239	cell	Cellule endocrine corticotrope	TH08:H3.08.02.2.00009	G12	deferred	NON_EVALUE
+C1565	A09	C1562	structure	Follicule de la région intermédiaire hypophysaire	TH08:H3.08.02.2.00010	G12	deferred	NON_EVALUE
+C1566	A09	C1565	cell	Cellule folliculaire chromophobe de la région intermédiaire	TH08:H3.08.02.2.00011	G12	deferred	NON_EVALUE
+C1567	A09	C1565	component	Contenu colloïdal folliculaire hypophysaire	TH08:H3.08.02.2.00012	G12	deferred	NON_EVALUE
+C1568	A09	C0239	region	Partie distale de l'adénohypophyse	TA11:3857;TH08:H3.08.02.2.00013	G07;G12;G14	deferred	NON_EVALUE
+C1569	A09	C1568	structure	Amas de cellules endocrines hypophysaires	TH08:H3.08.02.2.00014	G12	deferred	NON_EVALUE
+C1570	A09	C1568	structure	Cordon de cellules endocrines hypophysaires	TH08:H3.08.02.2.00015	G12	deferred	NON_EVALUE
+C1571	A09	C1568	structure	Organisation folliculaire de cellules endocrines de la partie distale	TH08:H3.08.02.2.00016	G12	deferred	NON_EVALUE
+C1572	A09	C1568	cell	Cellule folliculo-stellulaire hypophysaire	TH08:H3.08.02.2.00017	G12	deferred	NON_EVALUE
+C1573	A09	C1568	cell	Cellule chromophobe de la partie distale, catégorie histologique	TH08:H3.08.02.2.00018	G12	deferred	NON_EVALUE
+C1574	A09	C1568	cell	Cellule chromophile de la partie distale, catégorie histologique	TH08:H3.08.02.2.00019	G12	deferred	NON_EVALUE
+C1575	A09	C1568	cell	Cellule acidophile de la partie distale	TH08:H3.08.02.2.00020	G12	deferred	NON_EVALUE
+C1576	A09	C1568	cell	Cellule endocrine somatotrope	TH08:H3.08.02.2.00021	G11;G12	deferred	NON_EVALUE
+C1577	A09	C1568	cell	Cellule endocrine lactotrope	TH08:H3.08.02.2.00022	G12;G14	deferred	NON_EVALUE
+C1578	A09	C0239	structure	Trabécule adénohypophysaire, compartiment à préciser	TH08:H3.08.02.2.00024	G12	deferred	NON_EVALUE
+C1579	A09	C0240	region	Infundibulum, repère large distinct de la tige	TNA2017:1725;TH08:H3.08.02.2.00026	G12	deferred	NON_EVALUE
+C1580	A09	C1579	region	Tige infundibulaire	TA11:3860;TH08:H3.08.02.2.00027	G12;G03	deferred	NON_EVALUE
+C1581	A10	C1546	region	Zone externe de l'éminence médiane	TH08:H3.08.02.2.00029	G12	deferred	NON_EVALUE
+C1582	A10	C1546	region	Zone intermédiaire de l'éminence médiane	TH08:H3.08.02.2.00030	G12	deferred	NON_EVALUE
+C1583	A10	C1546	region	Zone interne de l'éminence médiane	TH08:H3.08.02.2.00033	G12	deferred	NON_EVALUE
+C1584	A10	C1557	component	Fibre neurosecrétrice, prolongement cellulaire	TH08:H3.08.02.2.00031	G12	deferred	NON_EVALUE
+C1585	A10	-	component	Vésicule neurosecrétrice générique, contenu distinct	TH08:H3.08.02.2.00032;TH08:H2.00.06.1.00061	G12	deferred	NON_EVALUE
+C1586	A10	C0477	cell	Cellule épendymaire, distincte du revêtement	TH08:H3.08.02.2.00034;TH08:H2.00.06.2.01002	G08;G12	deferred	NON_EVALUE
+C1587	A10	C1586	cell	Tanycyte, cellule spécialisée à caractériser localement	TH08:H2.00.06.2.01007	G08;G12;G14	deferred	NON_EVALUE
+C1588	A10	C0241	component	Fibre non myélinisée de la partie nerveuse	TH08:H3.08.02.2.00036	G12;G03	deferred	NON_EVALUE
+C1589	A10	C1588	component	Dilatation préterminale axonale dans la partie nerveuse	TH08:H3.08.02.2.00037	G03;G12	deferred	NON_EVALUE
+C1590	A10	C1588	component	Dilatation axonale terminale dans la partie nerveuse	TH08:H3.08.02.2.00038	G03;G12	deferred	NON_EVALUE
+C1591	A10	-	component	Matériel neurosecrétoire, à décomposer sans compter la vésicule	TH08:H2.00.06.1.00060	G12	deferred	NON_EVALUE
+C1592	A10	C0241	component	Corpuscule neurosecrétoire du territoire postérieur	TH08:H3.08.02.2.00039	G03;G12	deferred	NON_EVALUE
+C1593	A10	C0241	cell	Pituicyte, cellule de soutien neurohypophysaire	TH08:H3.08.02.2.00040	G03;G12	deferred	NON_EVALUE
+C1594	A04	C0291	vessel	Artère hypophysaire supérieure, branche à variabilité anatomique	TA12:4468;TNA2017:404;TH08:H3.08.02.2.00041	G01;G08;G12	deferred	NON_EVALUE
+C1595	A04	-	vessel	Artère infundibulo-tubérale, origine à préciser	TH08:H3.08.02.2.00042	G01;G08;G12	deferred	NON_EVALUE
+C1596	A04	C0342	structure	Réseau capillaire primaire du système porte	TH08:H3.08.02.2.00043	G08;G12	deferred	NON_EVALUE
+C1597	A04	C1596	structure	Réseau superficiel primaire, territoire local	TH08:H3.08.02.2.00044	G08;G12	deferred	NON_EVALUE
+C1598	A04	C1596	vessel	Boucle capillaire courte du réseau primaire	TH08:H3.08.02.2.00045	G08;G12	deferred	NON_EVALUE
+C1599	A04	C1596	structure	Réseau profond primaire, territoire local	TH08:H3.08.02.2.00046	G08;G12	deferred	NON_EVALUE
+C1600	A04	C1596	vessel	Boucle capillaire longue du réseau primaire	TH08:H3.08.02.2.00047	G08;G12	deferred	NON_EVALUE
+C1601	A04	C1596	structure	Réseau sous-épendymaire local	TH08:H3.08.02.2.00048	G08;G12	deferred	NON_EVALUE
+C1602	A04	C0291	vessel	Artère hypophysaire inférieure, branche à variabilité anatomique	TA12:4467;TNA2017:390;TH08:H3.08.02.2.00049	G01;G08;G12	deferred	NON_EVALUE
+C1603	A04	C0342	vessel	Vaisseau porte hypophysaire long, branche du système local	TH08:H3.08.02.2.00050	G08;G12	deferred	NON_EVALUE
+C1604	A04	C0342	vessel	Vaisseau porte hypophysaire court, branche du système local	TH08:H3.08.02.2.00051	G08;G12	deferred	NON_EVALUE
+C1605	A04	C0342	structure	Réseau capillaire secondaire du système porte	TH08:H3.08.02.2.00052	G08;G12	deferred	NON_EVALUE
+C1606	A04	C1605	vessel	Capillaire sinusoïdal adénohypophysaire, instance régionale	TH08:H3.08.02.2.00053	G08;G12	deferred	NON_EVALUE
+C1607	A04	C0240	vessel	Capillaire neurohypophysaire, instance distincte	TH08:H3.08.02.2.00054	G08;G03;G12	deferred	NON_EVALUE
+C1608	A04	-	vessel	Veine hypophysaire, drainage distinct des branches portes	TH08:H3.08.02.2.00055	G01;G08;G12	deferred	NON_EVALUE
+C1609	A10	-	interface	Interface neurohémale, catégorie distincte de synapse entre neurones	TH08:H2.00.06.1.06001	G03;G08;G12	deferred	NON_EVALUE

@@ -1,0 +1,31 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1281	A10	C0063	structure	Population neuronale salivatoire supérieure, localisation et dispersion à préciser	TA14:5942;TNA2017:1255	G05;G12	deferred	NON_EVALUE
+C1282	A10	C0062	structure	Population neuronale salivatoire inférieure, localisation et dispersion à préciser	TA14:6014;TNA2017:1055	G05;G12	deferred	NON_EVALUE
+C1283	A10	C0062	structure	Noyau du tractus solitaire, territoire afférent à subdiviser ; extrémité rostrale C1406 à situer dans le contexte pontique	TA14:6008;TNA2017:1003	G05;G12;G13	deferred	NON_EVALUE
+C1284	A10	C1361	structure	Division mandibulaire du trijumeau (V3), ensemble de trajets à différencier	TA14:6246;TNA2017:2818	G05;G12	deferred	NON_EVALUE
+C1285	A10	-	structure	Nerf facial (VII), tronc et racines à différencier	TA14:6284;TNA2017:2852	G05;G12	deferred	NON_EVALUE
+C1286	A10	C1285	structure	Nerf intermédiaire, composantes sensitives et autonomes à distinguer	TA14:6286;TNA2017:2855	G05;G12	deferred	NON_EVALUE
+C1287	A10	C1285	structure	Ganglion géniculé, repère sensitif distinct des relais glandulaires	TA14:6287;TNA2017:2856	G05;G12;G13	deferred	NON_EVALUE
+C1288	A10	C1285	structure	Corde du tympan, trajet partagé par des catégories de fibres distinctes	TA14:6292;TNA2017:2862	G05;G12	deferred	NON_EVALUE
+C1289	A10	C1284	structure	Nerf lingual de V3, trajet mixte après communications	TA14:6267;TNA2017:2836	G05;G12	deferred	NON_EVALUE
+C1290	A10	C1289	structure	Rameau postérieur de connexion au ganglion sous-mandibulaire	TA14:6271;TNA2017:2840	G05;G12	deferred	NON_EVALUE
+C1291	A10	-	structure	Ganglion sous-mandibulaire, relais régional distinct du nerf lingual	TA14:6667;TNA2017:3495	G05;G12	deferred	NON_EVALUE
+C1292	A10	C1289	structure	Rameau antérieur de connexion au ganglion sous-mandibulaire	TA14:6668	G05;G12	deferred	NON_EVALUE
+C1293	A10	C1291	structure	Rameaux nerveux régionaux vers la glande sous-mandibulaire	TA14:6669;TNA2017:3497	G05;G12	deferred	NON_EVALUE
+C1294	A10	C1289	structure	Rameau sublingual du lingual, cibles glandulaires et non glandulaires à distinguer	TA14:6269;TNA2017:2838	G05;G12	deferred	NON_EVALUE
+C1295	A10	-	structure	Ganglion sublingual signalé comme inconstant, présence à documenter	TA14:6670;TNA2017:3498	G05;G12	deferred	NON_EVALUE
+C1296	A10	C0461	structure	Nerf tympanique du glossopharyngien, trajet vers la région tympanique	TA14:6323;TNA2017:2894	G05;G12	deferred	NON_EVALUE
+C1297	A10	-	structure	Plexus tympanique, raccords locaux à distinguer de la corde du tympan	TA14:6324;TNA2017:2895	G05;G12	deferred	NON_EVALUE
+C1298	A10	-	structure	Petit nerf pétreux, trajet et contributions variables à préciser	TA14:6326;TNA2017:2897	G05;G12	deferred	NON_EVALUE
+C1299	A10	-	structure	Ganglion otique, relais à distinguer de ses racines et branches	TA14:6671;TNA2017:3499	G05;G12	deferred	NON_EVALUE
+C1300	A10	C1284	structure	Nerf auriculotemporal, sorties régionales distinctes	TA14:6261;TNA2017:2830	G05;G12	deferred	NON_EVALUE
+C1301	A10	-	structure	Communication du ganglion otique avec le nerf auriculotemporal	TA14:6672;TNA2017:3500	G05;G12	deferred	NON_EVALUE
+C1302	A10	C1300	structure	Rameaux parotidiens de l'auriculotemporal, territoire à préciser	TA14:6264;TNA2017:2833	G05;G12	deferred	NON_EVALUE
+C1303	A10	C1285	structure	Plexus intraparotidien du facial, communications possibles sans identité fonctionnelle	TA14:6301;TNA2017:2869	G05;G12	deferred	NON_EVALUE
+C1304	A10	C0461	structure	Ganglion supérieur du glossopharyngien, distinct du ganglion inférieur	TA14:6321	G05;G12;G13	deferred	NON_EVALUE
+C1305	A10	C0461	structure	Ganglion inférieur du glossopharyngien, repère sensitif à subdiviser	TA14:6322	G05;G12;G13	deferred	NON_EVALUE
+C1306	A10	C0461	structure	Rameaux linguaux du glossopharyngien, distincts du nerf lingual de V3	TA14:6331;TNA2017:2902	G05;G12;G13	deferred	NON_EVALUE
+C1307	A10	-	structure	Plexus nerveux périartériel carotidien externe, territoire autonome à détailler	TA14:6651	G05;G12	deferred	NON_EVALUE
+C1308	A10	C1299	structure	Racine sympathique du ganglion otique, trajet distinct du relais parasympathique	TA14:6654;TNA2017:3472	G05;G12	deferred	NON_EVALUE
+C1309	A10	C1284	structure	Communications mandibulaires avec le ganglion otique, catégories de fibres à établir	TA14:6248;TNA2017:2820	G05;G12	deferred	NON_EVALUE
+C1310	A10	C1285	structure	Rameau de communication otique décrit sous le facial, raccord éventuel à vérifier	TA14:6293	G05;G12	deferred	NON_EVALUE

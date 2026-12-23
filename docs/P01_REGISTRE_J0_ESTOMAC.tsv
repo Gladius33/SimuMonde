@@ -1,0 +1,56 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1967	A07	C0124	region	Face antérieure gastrique, repère de surface	TA05:2902	G05	deferred	NON_EVALUE
+C1968	A07	C0124	region	Face postérieure gastrique, repère de surface	TA05:2903	G05	deferred	NON_EVALUE
+C1969	A07	C0124	region	Grande courbure gastrique, bord géométrique	TA05:2904	G05	deferred	NON_EVALUE
+C1970	A07	C0124	region	Petite courbure gastrique, bord géométrique	TA05:2905	G05	deferred	NON_EVALUE
+C1971	A07	C1970	region	Incisure angulaire de l'estomac	TA05:2906	G05	deferred	NON_EVALUE
+C1972	A07	C0124	tissue	Séreuse gastrique régionale	TA05:2907;TH08:H3.04.02.1.00046	G05	deferred	NON_EVALUE
+C1973	A07	C0124	tissue	Sous-séreuse gastrique régionale	TA05:2908;TH08:H3.04.02.1.00047	G05	deferred	NON_EVALUE
+C1974	A07	C0124	tissue	Musculeuse de l'estomac	TA05:2909;TH08:H3.04.02.1.00042	G05	deferred	NON_EVALUE
+C1975	A07	C1974	tissue	Couche musculaire gastrique longitudinale	TA05:2910	G05	deferred	NON_EVALUE
+C1976	A07	C1974	tissue	Couche musculaire gastrique circulaire	TA05:2911	G05	deferred	NON_EVALUE
+C1977	A07	C1974	tissue	Fibres obliques de la musculeuse gastrique	TA05:2912	G05	deferred	NON_EVALUE
+C1978	A07	C0124	tissue	Sous-muqueuse gastrique	TA05:2913;TH08:H3.04.02.1.00041	G05	deferred	NON_EVALUE
+C1979	A07	C0124	tissue	Muqueuse gastrique	TA05:2914;TH08:H3.04.02.1.00020	G05;G09	deferred	NON_EVALUE
+C1980	A07	C1979	structure	Plis gastriques, relief variable avec le volume	TA05:2915	G05	deferred	NON_EVALUE
+C1981	A07	C1979	region	Aires de surface de la muqueuse gastrique	TA05:2916	G05	deferred	NON_EVALUE
+C1982	A07	C1979	structure	Reliefs villiformes gastriques distincts des villosités intestinales	TA05:2917	G05	deferred	NON_EVALUE
+C1983	A07	C1979	structure	Fovéoles gastriques, invaginations du revêtement	TA05:2918;TH08:H3.04.02.1.00021	G05	deferred	NON_EVALUE
+C1984	A07	C1979	structure	Ensemble régional des glandes gastriques	TA05:2919	G05	deferred	NON_EVALUE
+C1985	A07	C0124	region	Territoire cardial gastrique, distinct de la zone de pression œsophagienne	TA05:2920	G05	deferred	NON_EVALUE
+C1986	A07	C1985	interface	Orifice cardial anatomique, frontière œsophage-estomac	TA05:2921	G05	deferred	NON_EVALUE
+C1987	A07	C0124	region	Fundus gastrique, volume régional non additionnel	TA05:2922	G05	deferred	NON_EVALUE
+C1988	A07	C0124	region	Incisure cardiale, repère géométrique	TA05:2924	G05	deferred	NON_EVALUE
+C1989	A07	C0124	region	Corps gastrique	TA05:2925	G05	deferred	NON_EVALUE
+C1990	A07	C0124	region	Canal gastrique, repère de cheminement sans conduit séparé présumé	TA05:2926	G05	deferred	NON_EVALUE
+C1991	A07	C0124	region	Partie pylorique de l'estomac	TA05:2927	G05	deferred	NON_EVALUE
+C1992	A07	C1991	region	Antre pylorique	TA05:2928	G05	deferred	NON_EVALUE
+C1993	A07	C1991	region	Canal pylorique, région distale	TA05:2929	G05	deferred	NON_EVALUE
+C1994	A07	C1991	region	Pylore, région de transition gastroduodénale	TA05:2930	G05	deferred	NON_EVALUE
+C1995	A07	C1994	tissue	Muscle sphinctérien pylorique distinct de l'orifice	TA05:2931	G05	deferred	NON_EVALUE
+C1996	A07	C1994	interface	Orifice pylorique, frontière luminale distale	TA05:2932	G05	deferred	NON_EVALUE
+C1997	A07	C1979	tissue	Épithélium cylindrique simple de la muqueuse gastrique	TH08:H3.04.02.1.00022	G05;G09	deferred	NON_EVALUE
+C1998	A07	C1997	cell	Population mucosécrétrice superficielle gastrique	TH08:H3.04.02.1.00023	G05;G09	deferred	NON_EVALUE
+C1999	A07	C1984	structure	Famille glandulaire cardiale de l'estomac, distincte de C1955	TH08:H3.04.02.1.00024	G05	deferred	NON_EVALUE
+C2000	A07	C1999	cell	Cellule sécrétrice de glande cardiale gastrique	TH08:H3.04.02.1.00025	G05	deferred	NON_EVALUE
+C2001	A07	C1984	structure	Glande gastrique propre des régions fundique et corporelle	TH08:H3.04.02.1.00026	G05	deferred	NON_EVALUE
+C2002	A07	C2001	region	Isthme de glande gastrique propre	TH08:H3.04.02.1.00027	G05	deferred	NON_EVALUE
+C2003	A07	C2001	region	Collet de glande gastrique propre	TH08:H3.04.02.1.00028	G05	deferred	NON_EVALUE
+C2004	A07	C2003	cell	Cellule mucosécrétrice du collet glandulaire	TH08:H3.04.02.1.00029	G05	deferred	NON_EVALUE
+C2005	A07	C2001	region	Partie principale de glande gastrique propre	TH08:H3.04.02.1.00030	G05	deferred	NON_EVALUE
+C2006	A07	C2001	cell	Cellule principale gastrique, présence régionale à distinguer du type de glande	TH08:H3.04.02.1.00031	G05	deferred	NON_EVALUE
+C2007	A07	C2006	structure	Granules zymogènes de cellule principale gastrique	TH08:H3.04.02.1.00032	G05	deferred	NON_EVALUE
+C2008	A07	C1984	cell	Cellule pariétale gastrique, distribution régionale à instruire	TH08:H3.04.02.1.00033	G05	deferred	NON_EVALUE
+C2009	A07	C2008	structure	Canalicule sécrétoire intracellulaire pariétal	TH08:H3.04.02.1.00034	G05	deferred	NON_EVALUE
+C2010	A07	C2008	structure	Canalicule sécrétoire intercellulaire, repère histologique distinct	TH08:H3.04.02.1.00035	G05	deferred	NON_EVALUE
+C2011	A07	C1984	structure	Glande pylorique, catégorie histologique régionale	TH08:H3.04.02.1.00036	G05	deferred	NON_EVALUE
+C2012	A07	C2011	cell	Cellule mucosécrétrice de glande pylorique	TH08:H3.04.02.1.00037	G05	deferred	NON_EVALUE
+C2013	A07	C1979	tissue	Chorion muqueux gastrique	TH08:H3.04.02.1.00038	G05;G09	deferred	NON_EVALUE
+C2014	A07	C2013	structure	Nodule lymphoïde gastrique, présence locale à renseigner	TH08:H3.04.02.1.00039	G05;G09	deferred	NON_EVALUE
+C2015	A07	C1979	tissue	Musculaire muqueuse gastrique distincte de la musculeuse externe	TH08:H3.04.02.1.00040	G05	deferred	NON_EVALUE
+C2016	A07	C1976	cell	Myocyte lisse gastrique circulaire interne	TH08:H3.04.02.1.00043	G05	deferred	NON_EVALUE
+C2017	A07	C1975	cell	Myocyte lisse gastrique longitudinal externe	TH08:H3.04.02.1.00044	G05	deferred	NON_EVALUE
+C2018	A07	C1977	cell	Myocyte lisse gastrique oblique	TH08:H3.04.02.1.00045	G05	deferred	NON_EVALUE
+C2019	A07	C1972	tissue	Chorion de la séreuse gastrique	TH08:H3.04.02.1.00048	G05	deferred	NON_EVALUE
+C2020	A07	C1972	tissue	Revêtement mésothélial de la séreuse gastrique	TH08:H3.04.02.1.00049	G05;G08	deferred	NON_EVALUE
+C2021	A07	C0124	compartment	Lumière gastrique et contenu suivi sans duplication du stock agrégé	PMID:32390262;PMID:22452723	G05	deferred	NON_EVALUE

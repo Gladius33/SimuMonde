@@ -107,8 +107,8 @@ Une fiche de groupe renseigne : participants et propriétaire de chaque état ; 
 | ID | Flux ou signal dans le sens écrit | Groupe | Contrôle de conception |
 |---|---|---|---|
 | K0011 | C0026 → C0104 → C0105 → C0089 → C0106 → C0107/C0108 → C0109 → C0028 | G03 / L03 | Définir les bifurcations ; ne pas assimiler débit de perfusion et débit de filtration |
-| K0012 | Filtration de C0089 vers C0090 via C0092 | G03 | Tenir le bilan eau et solutés filtrés ; vérifier séparément que la cellule sanguine C0055 ne suit pas le filtrat dans le scénario de référence |
-| K0013 | Filtrat de C0090 → C0093 → C0094 → C0097 → C0098 → C0120 | G03 / G04 | Séparer flux tubulaire interne et sortie ; pas de double débit en comptant l’anse et ses branches |
+| K0012 | Filtration de C0089 vers l’espace capsulaire C0441 via C0092 (capsule C0090 comme repère anatomique) | G03 | Tenir le bilan eau et solutés filtrés ; vérifier séparément que la cellule sanguine C0055 ne suit pas le filtrat dans le scénario de référence |
+| K0013 | Filtrat de C0441 → C0093 → C0094 → C0097 → C0098 → C0120 | G03 / G04 | Séparer flux tubulaire interne et sortie ; pas de double débit en comptant l’anse et ses branches |
 | K0014 | Eau et solutés : échanges entre C0093/C0094/C0097/C0098 et voisinage C0107/C0108 | G03 | Donner un signe par soluté et un bilan segmentaire ; distinguer réabsorption et sécrétion |
 | K0015 | Information tubulaire C0102 → C0101 → modulation locale de C0105 | G03 | Distinguer détection de charge tubulaire, retour vasculaire local et signal hormonal systémique ; comparer avec retour désactivé |
 | K0016 | C0113 → chaîne intermédiaire à détailler → C0114 → C0110 → C0111 → transport distal C0097/C0098 | G03 | Séparer signal hormonal et flux de sodium ; activation intermédiaire non traitée comme conversion directe de la rénine en angiotensine |
@@ -814,3 +814,56 @@ Règle de contrôle : rythme, volume émis et résidu sont des observables disti
 Il s'agit de plages globales d'âge, sans effectif octogénaire établi ni validation d'un profil âgé. Ne pas imposer une loi de vieillissement à partir de ces groupes ; garder méthode, sexe, sélection et période. La relation pression-débit et sa commande ne sont pas établies par le seul journal. Pas de seuil logiciel, d'utilisation clinique ou de réutilisation de données individuelles. Aucun profil qualifié ni code modifié.
 
 **Total vérifié dans la carte : 440 fiches, 123 liaisons et 45 preuves candidates.** Aucun statut logiciel ni profil d'âge qualifié.
+
+## 47. Frontière glomérulaire : espace, tissu et barrière
+
+[Registre C0441–C0445](P01_REGISTRE_J0_MICROSTRUCTURE_GLOMERULAIRE.tsv). La capsule C0090 (structure) est distincte de l’espace C0441. Le filtrat reçu n'est pas stocké dans le tissu de la capsule. K0012 décrit la traversée de C0092 entre C0089 et C0441 ; K0013 commence à C0441. C0440 et les autres fiches ne sont pas modifiées. Les sous-composantes C0443–C0445 ne sont pas des filtres indépendants ; C0442 n'est pas une lumière. C0091 reste le podocyte.
+
+| Code(s) TH08 | Folio | Fiche ou rattachement | Limite |
+|---|---:|---|---|
+| H3.06.00.0.01001 | 61 | C0071 | Repère d'organe ; latéralité C0072/73 n'est pas un code anatomique distinct ici. |
+| H3.06.00.0.01003 | 61 | C0078 | Enveloppe fibreuse, distincte du glomérule. |
+| H3.06.00.0.01005 | 61 | C0074 | Région corticale, sans distribution des néphrons déduite. |
+| H3.06.00.0.01013 | 61 | C0075 | Région médullaire, pas un gradient quantifié. |
+| H3.06.00.0.01014 | 61 | C0079 | Repère pyramidal. |
+| H3.06.00.0.01020 | 61 | C0080 | Repère papillaire, pas un volume. |
+| H3.06.00.1.00001 | 61 | C0087 | Unité générique ; proportions des catégories .00002–.00007 non fixées. |
+| H3.06.00.1.00008 | 61 | C0088 | Corpuscule, distinct du seul réseau capillaire. |
+| H3.06.00.1.00013 | 61, renvoi 64 | C0105 | Vaisseau entrant. |
+| H3.06.00.1.00014 | 61, renvoi 64 | C0106 | Vaisseau sortant ; ne pas confondre avec l'effluent urinaire. |
+| H3.06.00.1.00015 | 61 | C0090 | Structure capsulaire. |
+| H3.06.00.1.00020 | 62 (deux mentions) | C0091 | Cellule du côté viscéral, une seule fiche. |
+| H3.06.00.1.00021 | 62 | C0441 | Lumière recevant le filtrat. |
+| H3.06.00.1.00023 | 62 | C0442 | Repère tissulaire, pas le réseau de lumière. |
+| H3.06.00.1.00026 | 62, renvoi 64 | C0089 | Réseau capillaire, ne pas sommer au vaisseau individuel .00027. |
+| H3.06.00.1.00028 | 62 | C0443 | Cellule endothéliale locale. |
+| H3.06.00.1.00029 | 62 | C0444 | Membrane basale ; feuillets .00030–.00032 ne sont pas trois filtres indépendants. |
+| H3.06.00.1.00035 | 62 | C0445 | Structure de la fente. |
+| H3.06.00.1.00038 | 62 | C0093 | Région proximale. |
+| H3.06.00.1.00048 | 62 | C0094 | Ensemble de l'anse, à ne pas additionner aux branches. |
+| H3.06.00.1.00049 | 62 | C0095 | Branche descendante générique. |
+| H3.06.00.1.00050 | 62 | C0096 | Branche ascendante générique. |
+| H3.06.00.1.00061 | 63 | C0097 | Région distale ; garder séparé le découpage de la portion droite .00062 et celui de l'anse, sans créer un double segment physiologique. |
+| H3.06.00.1.00066 | 63 (deux mentions) | C0102 | Interface macula densa ; étiquettes cellulaires distinctes .00067 et H3.06.00.2.00002 non fusionnées. |
+| H3.06.00.1.00077 | 63 | C0098 | Conduit collecteur, pas un deuxième néphron. |
+| H3.06.00.2.00001 | 63 | C0101 | Complexe juxtaglomérulaire ; sa catégorie n'ajoute pas une boucle quantitative par elle-même. |
+
+Ces 26 codes propres sont des propositions ciblées, déjà comptés dans les 175 H3.06, et non de nouveaux codes de source à ajouter. Les autres codes, notamment sous-types segmentaires et types de cellules principaux/intercalaires dans plusieurs territoires, ne sont pas réassignés dans cette tranche. Les observations V0005, V0042 mesurent la filtration et l'arrivée rénale par des méthodes distinctes ; elles ne valident pas la perméabilité d'une sous-couche ni la distribution régionale du débit. Aucun profil ni statut logiciel n'est qualifié.
+
+
+## 48. Commande pelvienne : repères périphériques, stockage et vidange
+
+[Registre C0446–C0455](P01_REGISTRE_J0_COMMANDE_PELVIENNE.tsv).
+
+Les codes TA2 sont vérifiés dans la source officielle : [partie V](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=46), [partie III](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=23), [partie II](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=67). TA04 2421 et 2422 désignent des repères sexués distincts ; 2423 et 2424 sont d'autres repères féminins dont le grain reste à instruire, pas des synonymes à fusionner. Les organes C0085/C0086 existants restent uniques et C0393 reste le repère du tronc sympathique. Distinction importante entre splanchniques sacrés (6636) et pelviens (6685) ; ne pas déduire une identité d'innervation de la proximité du nom ou du territoire.
+
+### Raccords proposés — commande et voies périphériques de la vidange
+
+| ID | Chaîne ou interaction | Groupe / alliance | Limite de représentation |
+|---|---|---|---|
+| K0124 | Repères autonomes : C0448/C0449, C0446 (rattaché anatomiquement au territoire sympathique C0393), C0447 ; raccords régionaux avec C0450, branches vésicales C0451 et territoire C0085/C0453 (topologie, sans sens fonctionnel imposé) | G12 / G03 | Anatomie des voies, pas une loi de commande efférente : afférences, types de fibres, conduction, récepteurs, centres de commande et effet fonctionnel sur le stockage ou la vidange restent à instruire. |
+| K0125 | Repères périphériques C0452 et C0450 vers le territoire urétral C0086 (C0454 ou C0455 selon anatomie) ; distinguer leur apport et la coordination avec C0453 | G12 / G03 | Ne pas traiter la voie pudendale comme seule origine de toute innervation urétrale, ne pas assimiler l'activité du nerf mixte à une commande motrice isolée. Aucun scénario de contraction simultanée fixé. |
+
+Sources anatomiques primaires, distinctes de preuves fonctionnelles : [PMID 12589666](https://pubmed.ncbi.nlm.nih.gov/12589666/) décrit la convergence des trois familles de voies vers le plexus inférieur sur dissection ; [PMID 27956200](https://pubmed.ncbi.nlm.nih.gov/27956200/) étude anatomique féminine sur cadavres, branches vers vessie et contrôles histologiques des tissus prélevés ; [PMID 19760755](https://pubmed.ncbi.nlm.nih.gov/19760755/) dissection du territoire urétral membraneux décrit des apports du plexus inférieur et du nerf pudendal. Ces résultats ne prouvent ni le signal d'activation ni les pressions ou débits pendant une miction ; les variantes anatomiques sont à conserver. Les branches et les sens de signal ne doivent pas être déduits d'une géométrie unique. V0044–V0045 sont des preuves candidates complémentaires sur la vidange, mais ne mesurent pas la commande centrale. Prochaine recherche distincte : données humaines synchrones sur l'état vésical, signal cérébral et sortie, avec limites de la méthode. Aucun nouveau V ici, aucun profil qualifié.
+
+**Total du registre après ces ajouts : 455 fiches (89 distinctes, 198 agrégées, 168 reportées), 125 liaisons et 45 preuves candidates.** Aucun statut logiciel ni profil d'âge qualifié.

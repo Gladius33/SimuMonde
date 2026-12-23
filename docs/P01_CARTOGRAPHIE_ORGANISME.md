@@ -780,3 +780,37 @@ Ces plages renseignent le **rattachement régional** de 26 codes propres, pas le
 | [Baker et Middleton, PMID 1529841](https://pubmed.ncbi.nlm.nih.gov/1529841/) | Dix volontaires sains, deux examens après hydratation, avant puis après des cycles de vidange et remplissage. Les jets visibles au premier examen ne l’étaient plus au second, malgré la diurèse rapportée. | Comparateur de détectabilité : un signal absent ne suffit pas à conclure à l’absence de transit. Séparer observation dépendante de la différence de concentration des liquides et débit réel. Les deux publications partagent un auteur ; l’indépendance des participants n’est pas établie. |
 
 Ne pas déduire la production rénale, la filtration glomérulaire ou le volume résiduel post-mictionnel de la seule fréquence des jets. Les âges pédiatriques, le vieillissement et une preuve quantitative du transit restent ouverts ; aucune donnée individuelle importée. Total : **440 fiches**, **122 liaisons** et **43 preuves candidates**, sans profil ni code qualifié.
+
+## 46. K0123 et V0044 · Vidange vésicale et développement après la naissance
+
+| ID | Chaîne ou interaction | Groupe / alliance | Limite de représentation |
+|---|---|---|---|
+| K0123 | Contenu de C0085 → passage par C0086 → sortie externe | G03 | Postnatal. Distinguer quantité vidée, résidu, temps entre deux mictions et débit de vidange ; ne pas assimiler remplissage K0122, sortie de C0120 ou trajet prénatal K0118 à la vidange. Commande neuromusculaire, pression locale et mécanisme de continence restent à détailler. |
+
+Rapprochement TH08 par contexte : H3.06.02.0.00001–00012 (vessie) et H3.06.03.0.00001–00012 (urètre féminin) sont rattachés à C0085 et C0086 pour le suivi des régions, sans faire d'une couche de paroi un volume ni réutiliser le premier groupe de 12 codes comme 12 nouveaux codes. H3.06.04.0.00001 est un renvoi vers le folio 78 pour le territoire masculin, distinct du précédent ; ne pas en extrapoler les propriétés.
+
+### V0044 · Variabilité physiologique du volume vidangé et résiduel
+
+**Preuve candidate**, G03/K0123, AGE-02 à AGE-04. La vidange ne démontre ni l'absence de résidu ni le débit rénal dans la même période.
+
+| Source primaire | Observables | Contrôle proposé et limites |
+|---|---|---|
+| [Gladh et al., PMID 10679834](https://pubmed.ncbi.nlm.nih.gov/10679834/) | 51 nouveau-nés sains de 3 à 14 jours, observés pendant 4 h, avec enregistrement des mictions, résidus et contexte de veille, alimentation et sommeil. | Séparer fréquence, volumes et résidus ; ne pas convertir cette fenêtre en rythme quotidien fixe, ni supposer la vidange complète après chaque événement. |
+| [PMID 15947669](https://pubmed.ncbi.nlm.nih.gov/15947669/) | Cohorte longitudinale de 59 enfants en bonne santé, observations espacées pendant les six premières années, avec volumes, résidus et acquisition du contrôle vésical. | Distinguer évolution au fil des visites et variation au cours d'une visite ; ne pas assimiler acquisition comportementale et maturation mécanique isolée. L'étude de la même cohorte potentielle jusqu'à 3 ans (PMID 11061923, même effectif détaillé) ne compte pas comme réplication indépendante sans preuve. |
+| [PMID 23595887](https://pubmed.ncbi.nlm.nih.gov/23595887/) | 1 128 enfants retenus de 4 à 12 ans, deux mesures successives du débit et du résidu ; comparaison du premier résultat et du plus petit des deux, dans un sous-ensemble soumis au critère de volume émis des auteurs. | L'agrégat du second protocole n'est pas une moyenne ni un résidu à chaque miction. Ne pas dériver de seuil logiciel à partir des seuils cliniques de l'article ; sélection et définition des variables doivent rester visibles. |
+
+Règle de contrôle : rythme, volume émis et résidu sont des observables distincts. Aucune de ces séries ne qualifie à elle seule une commande neuromusculaire ni une courbe d'âge continue ou les profils adulte et âgé. Droits des séries non vérifiés, aucune demande et aucune importation. Aucun profil qualifié ou code modifié.
+
+### V0045 · Observables de vidange à l'âge adulte et au grand âge
+
+**Preuve candidate**, G03 / K0123, AGE-06 à AGE-08. Le journal des mictions observe le comportement et les volumes émis sur un intervalle donné ; le volume maximal émis pendant cet intervalle n'est pas la capacité mesurée de façon instrumentale, ni le résidu.
+
+| Source primaire | Observables | Contrôle proposé et limites |
+|---|---|---|
+| [PMID 17638309](https://pubmed.ncbi.nlm.nih.gov/17638309/) | Journaux de trois jours chez 92 hommes sans symptômes déclarés, 20,6–84,6 ans. Fréquence, volume émis par événement et cumul sur 24 h. | Comparer les jours et les définitions du volume ; le cumul ne démontre pas à lui seul la production rénale contemporaine et ne mesure pas ce qui reste dans la vessie. |
+| [PMID 17315222](https://pubmed.ncbi.nlm.nih.gov/17315222/) | Journaux de trois jours chez 161 femmes sans symptômes déclarés, 19,6–81,8 ans, avec critères déclaratifs supplémentaires relatifs aux opérations et maladies/médicaments affectant la fonction urinaire. | Contraste distinct ; distinguer fréquence, maximum observé et volume journalier, sans déduire une courbe d'âge individuelle. Vérifier la réutilisation éventuelle de cohortes dans d'autres analyses avant de compter des répétitions indépendantes. |
+| [PMID 17285577](https://pubmed.ncbi.nlm.nih.gov/17285577/) | 24 femmes asymptomatiques de 22 à 80 ans retenues après sélection, réparties avant, pendant et après la ménopause. Associe journal, débitmétrie et vidéo-urodynamique ; les auteurs rapportent séparément capacité cystométrique et maximum émis dans le journal. | Ne pas donner au maximum du journal la valeur d'une capacité instrumentale ; les observations de groupes de maturation ne constituent pas une trajectoire suivie. |
+
+Il s'agit de plages globales d'âge, sans effectif octogénaire établi ni validation d'un profil âgé. Ne pas imposer une loi de vieillissement à partir de ces groupes ; garder méthode, sexe, sélection et période. La relation pression-débit et sa commande ne sont pas établies par le seul journal. Pas de seuil logiciel, d'utilisation clinique ou de réutilisation de données individuelles. Aucun profil qualifié ni code modifié.
+
+**Total vérifié dans la carte : 440 fiches, 123 liaisons et 45 preuves candidates.** Aucun statut logiciel ni profil d'âge qualifié.

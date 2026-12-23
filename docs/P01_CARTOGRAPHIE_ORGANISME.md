@@ -1014,3 +1014,5 @@ Ces 22 dossiers sont des références humaines et des contrats de comparaison à
 ## 51. Plans de contrôle numérotés et rapprochements de nomenclature
 
 Voir le [contrôle consolidé de périmètre](P01_MATRICE_PERIMETRE_J0.md), les [rapprochements détaillés](P01_RAPPROCHEMENTS_J0.tsv) et les [raccords cardiaques du chapitre H3.09](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv). Les plans de revue [TA2](P01_PLAN_REVUE_TA2_J0.tsv), [TH08](P01_PLAN_REVUE_TH08_J0.tsv), [TNA](P01_PLAN_REVUE_TNA2017_J0.tsv) et [TE2](P01_PLAN_REVUE_TE2_J0.tsv) répartissent les positions en lots de contrôle, pas en itérations de développement. [Concordances TNA](P01_RAPPROCHEMENT_TNA2017_J0.tsv). [Groupes et alliances](P01_PLAN_REVUE_FONCTIONNELLE_J0.tsv), [dossiers de variation saine](P01_PLAN_REVUE_AGE_J0.tsv). Tous ces statuts sont à instruire ou revoir ; aucun profil n'est qualifié. Les dénominateurs documentaires ne constituent pas une mesure de la V1.
+
+Les [dossiers de sources et limites des raccords](P01_DOSSIERS_SOURCES_RACCORDS_J0.md) complètent les 174 relations proposées par des références et limites anatomiques et expérimentales, sans ajouter de preuve qualifiée.

@@ -1,0 +1,11 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0446	A10	-	structure	Nerfs splanchniques sacrés, trajet distinct des pelviens	TA14:6636	G12;G03	deferred	NON_EVALUE
+C0447	A10	-	structure	Nerfs splanchniques pelviens	TA14:6685	G12;G03	deferred	NON_EVALUE
+C0448	A10	-	structure	Plexus hypogastrique supérieur	TA14:6711	G12;G03	deferred	NON_EVALUE
+C0449	A10	-	structure	Nerf hypogastrique, voie vers le plexus inférieur	TA14:6714	G12;G03	deferred	NON_EVALUE
+C0450	A10	-	structure	Plexus hypogastrique inférieur	TA14:6715	G12;G03	deferred	NON_EVALUE
+C0451	A10	-	structure	Plexus vésical	TA14:6719	G12;G03	deferred	NON_EVALUE
+C0452	A10	-	structure	Nerf pudendal, repère périphérique	TA14:6554	G12;G03	deferred	NON_EVALUE
+C0453	A08	C0085	structure	Détrusor de la vessie	TA08:3413	G03;G12	deferred	NON_EVALUE
+C0454	A03	C0086	structure	Sphincter urétral externe masculin	TA04:2421;TA08:3454	G03;G12	deferred	NON_EVALUE
+C0455	A03	C0086	structure	Ensemble sphinctérien urétral externe féminin	TA04:2422	G03;G12	deferred	NON_EVALUE

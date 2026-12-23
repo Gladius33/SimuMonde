@@ -38,10 +38,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 5027	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
 5028	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
 5029	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
-5030	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
-5031	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
-5032	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
-5033	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5030	differe	C0360;C2171	Drainage pelvien ; distinguer trajet, territoire et profil Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5031	repere	C0360;C2172	Plexus régional sans compartiment supplémentaire ; connexions à établir Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5032	differe	C0360;C2173	Drainage pelvien ; distinguer trajet, territoire et profil Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5033	differe	C0360;C2174	Drainage pelvien ; distinguer trajet, territoire et profil Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 5034	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
 5035	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
 5036	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
@@ -54,7 +54,7 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 5043	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
 5044	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
 5045	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
-5046	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
-5047	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
+5046	differe	C0360;C0429	Drainage pelvien ; distinguer trajet, territoire et profil Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5047	repere	C0360;C0430	Plexus régional sans compartiment supplémentaire ; connexions à établir Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 5048	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
 5049	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE

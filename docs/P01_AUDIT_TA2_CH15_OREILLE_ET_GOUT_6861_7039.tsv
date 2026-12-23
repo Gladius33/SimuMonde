@@ -138,28 +138,28 @@ ta2_2_07_ch15_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 6997	56	repere	-	Distinguer labyrinthe membraneux, espace endolymphatique et endolymphe ; ne pas additionner espace et contenu comme deux volumes.	A_REVOIR	VERIFIE_SOURCE
 6998	56	rattachement	C0386	Même ensemble vestibulaire que C0386 ; le rattachement ne valide ni le mouvement du regard ni l’équilibre.	A_REVOIR	VERIFIE_SOURCE
 6999	56	rattachement	C0388	Utricule déjà distingué dans C0388 ; ne pas assimiler organe et macule.	A_REVOIR	VERIFIE_SOURCE
-7000	57	report	-	Séparer la macule utriculaire de la cavité ; le repère seul ne donne pas une mesure de réponse.	A_REVOIR	VERIFIE_SOURCE
+7000	57	report	C0388	Séparer la macule utriculaire de la cavité ; le repère seul ne donne pas une mesure de réponse. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 7001	57	rattachement	C0389	Saccule déjà distingué dans C0389 ; ne pas l’agréger à l’utricule.	A_REVOIR	VERIFIE_SOURCE
-7002	57	report	-	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide.	A_REVOIR	VERIFIE_SOURCE
-7003	57	report	-	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide.	A_REVOIR	VERIFIE_SOURCE
-7004	57	report	-	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide.	A_REVOIR	VERIFIE_SOURCE
-7005	57	report	-	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide.	A_REVOIR	VERIFIE_SOURCE
+7002	57	report	C0389	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7003	57	report	C0388;C0389	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7004	57	report	C0388	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7005	57	report	C0389	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 7006	57	report	-	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide.	A_REVOIR	VERIFIE_SOURCE
 7007	57	report	-	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide.	A_REVOIR	VERIFIE_SOURCE
 7008	57	report	-	Distinguer macule, conduits et sac, sans déduire de débit basal ni de dynamique du liquide.	A_REVOIR	VERIFIE_SOURCE
 7009	57	rattachement	C0387	Ensemble des conduits membraneux déjà décrit dans C0387 ; distinct des canaux osseux.	A_REVOIR	VERIFIE_SOURCE
-7010	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7011	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7012	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7013	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7014	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7015	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7016	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7017	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7018	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7019	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7020	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
-7021	57	report	-	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide.	A_REVOIR	VERIFIE_SOURCE
+7010	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7011	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7012	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7013	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7014	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7015	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7016	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7017	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7018	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7019	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7020	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7021	57	report	C0387	Garder chaque orientation de conduit et ses structures voisines ; les crêtes sensorielles ne sont pas des segments de fluide. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 7022	57	report	-	Distinguer conduit cochléaire, propriétés des parois et organe sensoriel ; leur juxtaposition ne valide pas la transduction.	A_REVOIR	VERIFIE_SOURCE
 7023	57	report	-	Distinguer conduit cochléaire, propriétés des parois et organe sensoriel ; leur juxtaposition ne valide pas la transduction.	A_REVOIR	VERIFIE_SOURCE
 7024	57	report	-	Distinguer conduit cochléaire, propriétés des parois et organe sensoriel ; leur juxtaposition ne valide pas la transduction.	A_REVOIR	VERIFIE_SOURCE
@@ -174,7 +174,7 @@ ta2_2_07_ch15_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 7033	57	report	-	Distinguer conduit cochléaire, propriétés des parois et organe sensoriel ; leur juxtaposition ne valide pas la transduction.	A_REVOIR	VERIFIE_SOURCE
 7034	57	report	-	Distinguer conduit cochléaire, propriétés des parois et organe sensoriel ; leur juxtaposition ne valide pas la transduction.	A_REVOIR	VERIFIE_SOURCE
 7035	57	report	-	Distinguer conduit cochléaire, propriétés des parois et organe sensoriel ; leur juxtaposition ne valide pas la transduction.	A_REVOIR	VERIFIE_SOURCE
-7036	57	report	-	Séparer bourgeon gustatif, pore et glande ; ne pas traiter le goût comme une extension du circuit olfactif.	A_REVOIR	VERIFIE_SOURCE
-7037	58	report	-	Séparer bourgeon gustatif, pore et glande ; ne pas traiter le goût comme une extension du circuit olfactif.	A_REVOIR	VERIFIE_SOURCE
-7038	58	report	-	Séparer bourgeon gustatif, pore et glande ; ne pas traiter le goût comme une extension du circuit olfactif.	A_REVOIR	VERIFIE_SOURCE
-7039	58	report	-	Séparer bourgeon gustatif, pore et glande ; ne pas traiter le goût comme une extension du circuit olfactif.	A_REVOIR	VERIFIE_SOURCE
+7036	57	report	C1336	Séparer bourgeon gustatif, pore et glande ; ne pas traiter le goût comme une extension du circuit olfactif. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7037	58	report	C1337	Séparer bourgeon gustatif, pore et glande ; ne pas traiter le goût comme une extension du circuit olfactif. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7038	58	report	C1338	Séparer bourgeon gustatif, pore et glande ; ne pas traiter le goût comme une extension du circuit olfactif. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+7039	58	report	C1252	Séparer bourgeon gustatif, pore et glande ; ne pas traiter le goût comme une extension du circuit olfactif. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

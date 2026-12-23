@@ -55,7 +55,7 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3410	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
 3411	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
 3412	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3413	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3413	differe	C0085;C0453	Paroi, muscles ou repères internes ; miction et régulation restent à décrire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3414	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
 3415	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
 3416	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
@@ -96,7 +96,7 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3451	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3452	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3453	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3454	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3454	differe	C0086;C0454	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3455	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3456	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3457	differe	C0086	Entrée entre parenthèses ; documenter sa variabilité avant d’instancier	A_REVOIR	VERIFIE_SOURCE

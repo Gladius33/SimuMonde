@@ -1010,3 +1010,7 @@ Ces 22 dossiers sont des références humaines et des contrats de comparaison à
 | [V0067 — Remplissage, vidange gastrique, passage pylorique et variations physiologiques d'âge](P01_V0067_VIDANGE_GASTRIQUE_VARIATIONS_AGE.md) | G05 | K0166/K0167/K0022/K0165 |
 
 **Décompte documentaire courant : 2 185 C, 174 K, 67 V candidates.** Aucun profil d'âge ni groupe qualifié. Les matrices de suivi des références anatomiques, histologiques, de développement et des variations saines restent à compléter et à contrôler. J0 reste ouvert.
+
+## 51. Plans de contrôle numérotés et rapprochements de nomenclature
+
+Voir le [contrôle consolidé de périmètre](P01_MATRICE_PERIMETRE_J0.md), les [rapprochements détaillés](P01_RAPPROCHEMENTS_J0.tsv) et les [raccords cardiaques du chapitre H3.09](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv). Les plans de revue [TA2](P01_PLAN_REVUE_TA2_J0.tsv), [TH08](P01_PLAN_REVUE_TH08_J0.tsv), [TNA](P01_PLAN_REVUE_TNA2017_J0.tsv) et [TE2](P01_PLAN_REVUE_TE2_J0.tsv) répartissent les positions en lots de contrôle, pas en itérations de développement. [Concordances TNA](P01_RAPPROCHEMENT_TNA2017_J0.tsv). [Groupes et alliances](P01_PLAN_REVUE_FONCTIONNELLE_J0.tsv), [dossiers de variation saine](P01_PLAN_REVUE_AGE_J0.tsv). Tous ces statuts sont à instruire ou revoir ; aucun profil n'est qualifié. Les dénominateurs documentaires ne constituent pas une mesure de la V1.

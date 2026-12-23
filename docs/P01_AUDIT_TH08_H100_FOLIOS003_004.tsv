@@ -2,7 +2,7 @@ th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	sta
 H1.00.01.1.01009	3	rattachement_a_instruire		Distinguer reliefs superficiels, bordure de microvillosités et stéréocil ; le renvoi H2 vers 01012 vise ici le repère de bordure.	A_REVOIR	VERIFIE_SOURCE
 H1.00.01.1.01010	3	rattachement_a_instruire		Distinguer reliefs superficiels, bordure de microvillosités et stéréocil ; le renvoi H2 vers 01012 vise ici le repère de bordure.	A_REVOIR	VERIFIE_SOURCE
 H1.00.01.1.01011	3	rattachement_a_instruire		Distinguer reliefs superficiels, bordure de microvillosités et stéréocil ; le renvoi H2 vers 01012 vise ici le repère de bordure.	A_REVOIR	VERIFIE_SOURCE
-H1.00.01.1.01012	3	rattachement_a_instruire		Distinguer reliefs superficiels, bordure de microvillosités et stéréocil ; le renvoi H2 vers 01012 vise ici le repère de bordure.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.1.01012	3	rattachement_a_instruire	C1138;C0134	Distinguer reliefs superficiels, bordure de microvillosités et stéréocil ; le renvoi H2 vers 01012 vise ici le repère de bordure. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H1.00.01.1.01013	3	rattachement_a_instruire		Distinguer reliefs superficiels, bordure de microvillosités et stéréocil ; le renvoi H2 vers 01012 vise ici le repère de bordure.	A_REVOIR	VERIFIE_SOURCE
 H1.00.01.1.01014	3	rattachement_a_instruire		Séparer catégories de cils, repères axonémaux et ancrages ; la source ne qualifie ni battement ni transport.	A_REVOIR	VERIFIE_SOURCE
 H1.00.01.1.01015	3	rattachement_a_instruire		Séparer catégories de cils, repères axonémaux et ancrages ; la source ne qualifie ni battement ni transport.	A_REVOIR	VERIFIE_SOURCE

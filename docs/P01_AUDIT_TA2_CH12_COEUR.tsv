@@ -32,10 +32,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3962	rattache	C0013	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3963	repere	C0010;C0011	Cadre de classement ; le septum atrioventriculaire reste distinct	A_REVOIR	VERIFIE_SOURCE
 3964	rattache	C0011	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3965	differe	C0011	Relief ou communication interatriale ; preuve et configuration selon phase de développement	A_REVOIR	VERIFIE_SOURCE
-3966	differe	C0011	Relief ou communication interatriale ; preuve et configuration selon phase de développement	A_REVOIR	VERIFIE_SOURCE
-3967	differe	C0011	Communication à distinguer du relief adulte ; raccorder AGE-00/AGE-01, pas d’ouverture systématique adulte	A_REVOIR	VERIFIE_SOURCE
-3968	differe	C0011	Structure de la communication interatriale ; pas une valve de chambre dans G01	A_REVOIR	VERIFIE_SOURCE
+3965	differe	C0011;C0417	Relief ou communication interatriale ; preuve et configuration selon phase de développement Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3966	differe	C0011;C0417	Relief ou communication interatriale ; preuve et configuration selon phase de développement Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3967	differe	C0011;C0416	Communication à distinguer du relief adulte ; raccorder AGE-00/AGE-01, pas d’ouverture systématique adulte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3968	differe	C0011;C0418	Structure de la communication interatriale ; pas une valve de chambre dans G01 Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3969	differe	C0001	Frontière atrioventriculaire, distincte des deux autres cloisons	A_REVOIR	VERIFIE_SOURCE
 3970	rattache	C0010	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3971	agrege	C0010	Subdivision du septum interventriculaire	A_REVOIR	VERIFIE_SOURCE

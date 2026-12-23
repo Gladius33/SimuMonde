@@ -75,9 +75,9 @@ ta2_2_07_ch14_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 6468	39	repere	-	Organiser les groupes thoraciques et leurs rameaux antérieurs ou postérieurs sans créer douze copies d’un mécanisme déjà agrégé.	A_REVOIR	VERIFIE_SOURCE
 6469	39	repere	-	Organiser les groupes thoraciques et leurs rameaux antérieurs ou postérieurs sans créer douze copies d’un mécanisme déjà agrégé.	A_REVOIR	VERIFIE_SOURCE
 6470	39	repere	-	Organiser les groupes thoraciques et leurs rameaux antérieurs ou postérieurs sans créer douze copies d’un mécanisme déjà agrégé.	A_REVOIR	VERIFIE_SOURCE
-6471	39	report	-	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux.	A_REVOIR	VERIFIE_SOURCE
-6472	39	report	-	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux.	A_REVOIR	VERIFIE_SOURCE
-6473	39	report	-	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux.	A_REVOIR	VERIFIE_SOURCE
+6471	39	report	C0457	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+6472	39	report	C0457	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+6473	39	report	C0458	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 6474	39	report	-	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux.	A_REVOIR	VERIFIE_SOURCE
 6475	39	report	-	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux.	A_REVOIR	VERIFIE_SOURCE
 6476	39	report	-	Distinguer les rameaux intercostaux musculaires des voies cutanées ; les renvois à G02 n’attribuent pas la ventilation à tous les rameaux.	A_REVOIR	VERIFIE_SOURCE

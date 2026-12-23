@@ -100,8 +100,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4464	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
 4465	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
 4466	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
-4467	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
-4468	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
+4467	differe	C0291;C1602	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4468	differe	C0291;C1594	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4469	rattache	C0292	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
 4470	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4471	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE

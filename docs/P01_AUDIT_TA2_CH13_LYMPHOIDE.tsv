@@ -29,18 +29,18 @@ ta2_2_07_ch13_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 5176	rattache	C0192	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
 5177	differe	C0190	Ne pas inclure un organe accessoire dans la morphologie par défaut ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 5178	rattache	C0277	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
-5179	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5180	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5181	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5182	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5183	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5184	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
+5179	differe	C0277;C0849	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5180	differe	C0277;C0850	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5181	differe	C0277;C0851	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5182	differe	C0277;C0852	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5183	differe	C0277;C0853	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5184	differe	C0277;C0854	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 5185	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-5186	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5187	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5188	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5189	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
-5190	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde	A_REVOIR	VERIFIE_SOURCE
+5186	differe	C0277;C0855	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5187	differe	C0277;C0856	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5188	differe	C0277;C0857	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5189	differe	C0277;C0858	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5190	differe	C0277;C0859	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 5191	repere	C0166	Catégorie de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
 5192	rattache	C0166	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
 5193	rattache	C0167	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
@@ -166,7 +166,7 @@ ta2_2_07_ch13_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 5313	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
 5314	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
 5315	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
-5316	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5316	differe	C0166;C2175	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 5317	repere	C0166	Classe régionale : pelvis ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
 5318	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
 5319	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
@@ -196,7 +196,7 @@ ta2_2_07_ch13_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 5343	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
 5344	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
 5345	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
-5346	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5346	differe	C0166;C2176	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 5347	repere	C0166	Classe régionale : membre inférieur ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
 5348	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
 5349	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE

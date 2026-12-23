@@ -1,30 +1,30 @@
 ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
 1708	42	repere	-	Entrée collective ; ne pas créer un contact supplémentaire au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
 1709	42	repere	-	Entrée collective ; ne pas créer un contact supplémentaire au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1710	42	report	-	Membrane intercostale distincte du muscle actif et de l’espace pleural.	A_REVOIR	VERIFIE_SOURCE
-1711	42	report	-	Membrane intercostale distincte du muscle actif et de l’espace pleural.	A_REVOIR	VERIFIE_SOURCE
+1710	42	report	C0501	Membrane intercostale distincte du muscle actif et de l’espace pleural. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1711	42	report	C0502	Membrane intercostale distincte du muscle actif et de l’espace pleural. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1712	42	repere	-	Entrée collective ; ne pas créer un contact supplémentaire au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1713	42	report	-	Jonction antérieure cartilagineuse à distinguer du couple côte–vertèbre ; mobilité à mesurer selon la région.	A_REVOIR	VERIFIE_SOURCE
-1714	42	report	-	Jonction antérieure cartilagineuse à distinguer du couple côte–vertèbre ; mobilité à mesurer selon la région.	A_REVOIR	VERIFIE_SOURCE
+1713	42	report	C0496	Jonction antérieure cartilagineuse à distinguer du couple côte–vertèbre ; mobilité à mesurer selon la région. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1714	42	report	C0495	Jonction antérieure cartilagineuse à distinguer du couple côte–vertèbre ; mobilité à mesurer selon la région. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1715	42	repere	-	Entrée collective ; ne pas créer un contact supplémentaire au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1716	42	report	-	Jonction antérieure cartilagineuse à distinguer du couple côte–vertèbre ; mobilité à mesurer selon la région.	A_REVOIR	VERIFIE_SOURCE
-1717	42	report	-	Jonction antérieure cartilagineuse à distinguer du couple côte–vertèbre ; mobilité à mesurer selon la région.	A_REVOIR	VERIFIE_SOURCE
-1718	42	report	-	Variante citée ; ne pas lui attribuer une présence uniforme selon l’âge ou la région.	A_REVOIR	VERIFIE_SOURCE
+1716	42	report	C0499	Jonction antérieure cartilagineuse à distinguer du couple côte–vertèbre ; mobilité à mesurer selon la région. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1717	42	report	C0500	Jonction antérieure cartilagineuse à distinguer du couple côte–vertèbre ; mobilité à mesurer selon la région. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1718	42	report	C0500	Variante citée ; ne pas lui attribuer une présence uniforme selon l’âge ou la région. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1719	42	repere	-	Entrée collective ; ne pas créer un contact supplémentaire au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
 1720	42	repere	-	Entrée collective ; ne pas créer un contact supplémentaire au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1721	42	report	-	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun.	A_REVOIR	VERIFIE_SOURCE
-1722	42	report	-	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun.	A_REVOIR	VERIFIE_SOURCE
-1723	42	report	-	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun.	A_REVOIR	VERIFIE_SOURCE
-1724	42	report	-	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun.	A_REVOIR	VERIFIE_SOURCE
-1725	42	report	-	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun.	A_REVOIR	VERIFIE_SOURCE
-1726	42	report	-	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun.	A_REVOIR	VERIFIE_SOURCE
-1727	42	report	-	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun.	A_REVOIR	VERIFIE_SOURCE
+1721	42	report	C0493	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1722	42	report	C0493	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1723	42	report	C0493	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1724	42	report	C0494	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1725	42	report	C0494	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1726	42	report	C0494	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1727	42	report	C0494	Contacts et contraintes postérieurs : distinguer tête de côte et tubercule selon le niveau, sans imposer un axe commun. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1728	43	report	-	Raccord lombo-costal spécifique ; ne pas extrapoler à toutes les côtes.	A_REVOIR	VERIFIE_SOURCE
-1729	43	report	-	Repère de passage ; ne pas introduire une force ou un flux sur la seule nomenclature.	A_REVOIR	VERIFIE_SOURCE
-1730	43	report	-	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage.	A_REVOIR	VERIFIE_SOURCE
-1731	43	report	-	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage.	A_REVOIR	VERIFIE_SOURCE
-1732	43	report	-	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage.	A_REVOIR	VERIFIE_SOURCE
-1733	43	report	-	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage.	A_REVOIR	VERIFIE_SOURCE
-1734	43	report	-	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage.	A_REVOIR	VERIFIE_SOURCE
-1735	43	report	-	Liaison entre cartilages distincte de la liaison côte–sternum ; participation à vérifier selon le niveau.	A_REVOIR	VERIFIE_SOURCE
-1736	43	report	-	Liaison entre cartilages distincte de la liaison côte–sternum ; participation à vérifier selon le niveau.	A_REVOIR	VERIFIE_SOURCE
+1729	43	report	C0494	Repère de passage ; ne pas introduire une force ou un flux sur la seule nomenclature. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1730	43	report	C0497	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1731	43	report	C0497	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1732	43	report	C0497	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1733	43	report	C0491	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1734	43	report	C0491;C0490	Regroupement antérieur à instancier par niveau ; conserver l’enveloppe et les contraintes séparées du cartilage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1735	43	report	C0498	Liaison entre cartilages distincte de la liaison côte–sternum ; participation à vérifier selon le niveau. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1736	43	report	C0498	Liaison entre cartilages distincte de la liaison côte–sternum ; participation à vérifier selon le niveau. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

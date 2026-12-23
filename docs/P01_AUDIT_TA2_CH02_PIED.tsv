@@ -11,20 +11,20 @@ ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 1455	34	interface_a_relier	-	Relier les facettes entre talus et calcanéus au ch03 ; ne pas confondre facette, articulation et degré de liberté.	A_REVOIR	VERIFIE_SOURCE
 1456	34	report	-	Distinguer sillons osseux et espace résultant ; ne pas compter le sinus comme un solide.	A_REVOIR	VERIFIE_SOURCE
 1457	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
-1458	34	interface_a_relier	-	Relier à la mortaise de la cheville ; distinguer la surface supérieure du talus de ses faces malléolaires.	A_REVOIR	VERIFIE_SOURCE
-1459	34	interface_a_relier	-	Relier à la mortaise de la cheville ; distinguer la surface supérieure du talus de ses faces malléolaires.	A_REVOIR	VERIFIE_SOURCE
-1460	34	interface_a_relier	-	Relier à la mortaise de la cheville ; distinguer la surface supérieure du talus de ses faces malléolaires.	A_REVOIR	VERIFIE_SOURCE
+1458	34	interface_a_relier	C0413	Relier à la mortaise de la cheville ; distinguer la surface supérieure du talus de ses faces malléolaires. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1459	34	interface_a_relier	C0413	Relier à la mortaise de la cheville ; distinguer la surface supérieure du talus de ses faces malléolaires. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1460	34	interface_a_relier	C0413	Relier à la mortaise de la cheville ; distinguer la surface supérieure du talus de ses faces malléolaires. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1461	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
-1462	34	interface_a_relier	-	Relier à la mortaise de la cheville ; distinguer la surface supérieure du talus de ses faces malléolaires.	A_REVOIR	VERIFIE_SOURCE
+1462	34	interface_a_relier	C0413	Relier à la mortaise de la cheville ; distinguer la surface supérieure du talus de ses faces malléolaires. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1463	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
 1464	34	report	-	Repère de trajet tendineux à relier au système musculaire ; pas un contact articulaire.	A_REVOIR	VERIFIE_SOURCE
 1465	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
 1466	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
 1467	34	interface_a_relier	-	Relier les facettes entre talus et calcanéus au ch03 ; ne pas confondre facette, articulation et degré de liberté.	A_REVOIR	VERIFIE_SOURCE
-1468	34	candidat	-	Os individuel : définir sa contribution aux contacts et à l’appui avant de choisir un solide indépendant.	A_REVOIR	VERIFIE_SOURCE
-1469	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
-1470	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
-1471	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
+1468	34	candidat	C0411	Os individuel : définir sa contribution aux contacts et à l’appui avant de choisir un solide indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1469	34	report	C0412	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1470	34	report	C0412	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1471	34	report	C0412	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1472	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
 1473	34	report	-	Relief, sous-partie ou attache : conserver le repère sans présumer d’un objet ou mouvement indépendant.	A_REVOIR	VERIFIE_SOURCE
 1474	34	report	-	Repère de trajet tendineux à relier au système musculaire ; pas un contact articulaire.	A_REVOIR	VERIFIE_SOURCE

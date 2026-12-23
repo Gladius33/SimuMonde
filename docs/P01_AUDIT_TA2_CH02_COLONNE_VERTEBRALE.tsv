@@ -56,15 +56,15 @@ ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 1055	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
 1056	22	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE
 1057	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
-1058	22	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
-1059	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
-1060	22	interface_a_relier	-	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule.	A_REVOIR	VERIFIE_SOURCE
-1061	22	interface_a_relier	-	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule.	A_REVOIR	VERIFIE_SOURCE
-1062	22	interface_a_relier	-	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule.	A_REVOIR	VERIFIE_SOURCE
-1063	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
+1058	22	repere	C0492	Entrée collective ; ne pas créer un solide au-dessus de ses constituants. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1059	22	candidat	C0492	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1060	22	interface_a_relier	C0492;C0493	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1061	22	interface_a_relier	C0492;C0493	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1062	22	interface_a_relier	C0492;C0494	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1063	22	candidat	C0492	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1064	22	report	-	Entrée conditionnelle ; ne pas intégrer une variante ou un état pathologique au profil sain de référence.	A_REVOIR	VERIFIE_SOURCE
-1065	22	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
-1066	23	interface_a_relier	-	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule.	A_REVOIR	VERIFIE_SOURCE
+1065	22	candidat	C0492	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1066	23	interface_a_relier	C0492;C0493	Relier à la côte du bon niveau ; distinguer contact par la tête et contact par le tubercule. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1067	23	repere	-	Entrée collective ; ne pas créer un solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
 1068	23	candidat	-	Os ou type régional ; distinguer le niveau et la maturation avant de fixer les solides et les liaisons.	A_REVOIR	VERIFIE_SOURCE
 1069	23	report	-	Repère local de morphologie ou d’attache ; ne pas créer de pièce indépendante sans observable associé.	A_REVOIR	VERIFIE_SOURCE

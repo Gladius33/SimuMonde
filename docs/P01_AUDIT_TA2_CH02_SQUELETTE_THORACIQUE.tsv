@@ -1,46 +1,46 @@
 ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-1096	23	repere	-	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1097	23	interface_a_relier	-	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré.	A_REVOIR	VERIFIE_SOURCE
-1098	24	interface_a_relier	-	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré.	A_REVOIR	VERIFIE_SOURCE
-1099	24	interface_a_relier	-	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré.	A_REVOIR	VERIFIE_SOURCE
-1100	24	interface_a_relier	-	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré.	A_REVOIR	VERIFIE_SOURCE
-1101	24	interface_a_relier	-	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré.	A_REVOIR	VERIFIE_SOURCE
-1102	24	interface_a_relier	-	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré.	A_REVOIR	VERIFIE_SOURCE
-1103	24	interface_a_relier	-	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré.	A_REVOIR	VERIFIE_SOURCE
-1104	24	repere	-	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1105	24	repere	-	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1106	24	repere	-	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1107	24	candidat	-	Os ou type osseux : choisir les instances utiles et conserver les différences de niveau.	A_REVOIR	VERIFIE_SOURCE
-1108	24	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1109	24	report	-	Repère de trajet pour vaisseaux ou nerfs : ne pas créer un contact osseux supplémentaire.	A_REVOIR	VERIFIE_SOURCE
-1110	24	report	-	Repère de trajet pour vaisseaux ou nerfs : ne pas créer un contact osseux supplémentaire.	A_REVOIR	VERIFIE_SOURCE
-1111	24	candidat	-	Os ou type osseux : choisir les instances utiles et conserver les différences de niveau.	A_REVOIR	VERIFIE_SOURCE
-1112	24	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1113	24	repere	-	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1114	24	repere	-	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants.	A_REVOIR	VERIFIE_SOURCE
+1096	23	repere	C0503	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1097	23	interface_a_relier	C0503	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1098	24	interface_a_relier	C0503	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1099	24	interface_a_relier	C0503	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1100	24	interface_a_relier	C0503	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1101	24	interface_a_relier	C0503	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1102	24	interface_a_relier	C0504	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1103	24	interface_a_relier	C0503	Géométrie de cage ou espace : relier aux limites thoraciques sans assimiler volume osseux et volume aéré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1104	24	repere	C0503	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1105	24	repere	C0489	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1106	24	repere	C0489	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1107	24	candidat	C0489	Os ou type osseux : choisir les instances utiles et conserver les différences de niveau. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1108	24	report	C0489	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1109	24	report	C0489	Repère de trajet pour vaisseaux ou nerfs : ne pas créer un contact osseux supplémentaire. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1110	24	report	C0489	Repère de trajet pour vaisseaux ou nerfs : ne pas créer un contact osseux supplémentaire. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1111	24	candidat	C0489	Os ou type osseux : choisir les instances utiles et conserver les différences de niveau. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1112	24	report	C0489	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1113	24	repere	C0489	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1114	24	repere	C0489	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1115	24	report	-	Variante du squelette thoracique : ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
 1116	24	report	-	Variante du squelette thoracique : ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
 1117	24	report	-	Variante du squelette thoracique : ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
-1118	24	candidat	-	Os ou type osseux : choisir les instances utiles et conserver les différences de niveau.	A_REVOIR	VERIFIE_SOURCE
-1119	24	interface_a_relier	-	Rapprocher contact par la tête et contact par le tubercule des articulations postérieures, selon l’étage.	A_REVOIR	VERIFIE_SOURCE
-1120	24	interface_a_relier	-	Rapprocher contact par la tête et contact par le tubercule des articulations postérieures, selon l’étage.	A_REVOIR	VERIFIE_SOURCE
-1121	24	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1122	24	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1123	24	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1124	24	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1125	24	interface_a_relier	-	Rapprocher contact par la tête et contact par le tubercule des articulations postérieures, selon l’étage.	A_REVOIR	VERIFIE_SOURCE
-1126	24	interface_a_relier	-	Rapprocher contact par la tête et contact par le tubercule des articulations postérieures, selon l’étage.	A_REVOIR	VERIFIE_SOURCE
-1127	24	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1128	24	report	-	Repère de trajet pour vaisseaux ou nerfs : ne pas créer un contact osseux supplémentaire.	A_REVOIR	VERIFIE_SOURCE
-1129	24	candidat	-	Os ou type osseux : choisir les instances utiles et conserver les différences de niveau.	A_REVOIR	VERIFIE_SOURCE
-1130	24	candidat	-	Composant sternal : documenter état de maturation et jonction sans multiplier les pièces par défaut.	A_REVOIR	VERIFIE_SOURCE
-1131	24	interface_a_relier	-	Relier à la jonction sternoclaviculaire ; ne pas compter un deuxième contact.	A_REVOIR	VERIFIE_SOURCE
-1132	24	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1133	25	report	-	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée.	A_REVOIR	VERIFIE_SOURCE
-1134	25	candidat	-	Composant sternal : documenter état de maturation et jonction sans multiplier les pièces par défaut.	A_REVOIR	VERIFIE_SOURCE
-1135	25	candidat	-	Composant sternal : documenter état de maturation et jonction sans multiplier les pièces par défaut.	A_REVOIR	VERIFIE_SOURCE
-1136	25	interface_a_relier	-	Rapprocher des jonctions antérieures et distinguer le cartilage de l’os et l’interface de sa déformation.	A_REVOIR	VERIFIE_SOURCE
+1118	24	candidat	C0489	Os ou type osseux : choisir les instances utiles et conserver les différences de niveau. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1119	24	interface_a_relier	C0489;C0493	Rapprocher contact par la tête et contact par le tubercule des articulations postérieures, selon l’étage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1120	24	interface_a_relier	C0489;C0493	Rapprocher contact par la tête et contact par le tubercule des articulations postérieures, selon l’étage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1121	24	report	C0489	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1122	24	report	C0489	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1123	24	report	C0489	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1124	24	report	C0489	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1125	24	interface_a_relier	C0489;C0494	Rapprocher contact par la tête et contact par le tubercule des articulations postérieures, selon l’étage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1126	24	interface_a_relier	C0489;C0494	Rapprocher contact par la tête et contact par le tubercule des articulations postérieures, selon l’étage. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1127	24	report	C0489	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1128	24	report	C0489	Repère de trajet pour vaisseaux ou nerfs : ne pas créer un contact osseux supplémentaire. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1129	24	candidat	C0491	Os ou type osseux : choisir les instances utiles et conserver les différences de niveau. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1130	24	candidat	C0491	Composant sternal : documenter état de maturation et jonction sans multiplier les pièces par défaut. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1131	24	interface_a_relier	C0491	Relier à la jonction sternoclaviculaire ; ne pas compter un deuxième contact. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1132	24	report	C0491	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1133	25	report	C0491	Relief ou point d’attache : conserver la trace ; aucune mobilité indépendante proposée. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1134	25	candidat	C0491	Composant sternal : documenter état de maturation et jonction sans multiplier les pièces par défaut. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1135	25	candidat	C0491	Composant sternal : documenter état de maturation et jonction sans multiplier les pièces par défaut. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1136	25	interface_a_relier	C0491;C0496;C0497	Rapprocher des jonctions antérieures et distinguer le cartilage de l’os et l’interface de sa déformation. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1137	25	repere	-	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants.	A_REVOIR	VERIFIE_SOURCE
 1138	25	report	-	Variante du squelette thoracique : ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
-1139	25	repere	-	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1140	25	interface_a_relier	-	Rapprocher des jonctions antérieures et distinguer le cartilage de l’os et l’interface de sa déformation.	A_REVOIR	VERIFIE_SOURCE
+1139	25	repere	C0490	Entrée collective : ne pas ajouter de solide ou de cartilage en plus des constituants. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+1140	25	interface_a_relier	C0490	Rapprocher des jonctions antérieures et distinguer le cartilage de l’os et l’interface de sa déformation. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

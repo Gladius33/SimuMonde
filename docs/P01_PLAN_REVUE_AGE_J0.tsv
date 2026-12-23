@@ -1,0 +1,68 @@
+preuve	cibles_documentaires	plages_ou_cibles_a_instruire	bornes_et_limites	statut
+V0001	AGE-01	—	Nouveau-nés à terme, fermeture artérielle ; aucune mesure placentaire prénatale.	CANDIDATE_NON_QUALIFIEE
+V0002	AGE-02,AGE-03,AGE-04,AGE-05	AGE-01	Courbes synthétiques naissance–18 ans ; premières minutes non établies, fréquence seule.	CANDIDATE_NON_QUALIFIEE
+V0003	—	AGE-04,AGE-05,AGE-06,AGE-07,AGE-08	GLI 3–95 ans, spirométrie forcée ; effectifs locaux et adéquation à chaque profil à instruire.	CANDIDATE_NON_QUALIFIEE
+V0004	—	AGE-06,AGE-07,AGE-08	Cohortes 50–97 ans, filtration iohexol ; pas de sous-groupe octogénaire établi ici.	CANDIDATE_NON_QUALIFIEE
+V0005	AGE-02	AGE-01,AGE-03	881 à terme premières semaines ; 38 mixtes 2 jours–9 semaines, ne pas qualifier la transition ni prématurité.	CANDIDATE_NON_QUALIFIEE
+V0006	AGE-01,AGE-02	—	132 à terme autour de la naissance et 126 vers 48 h, capillaire ; pas de réponse dynamique.	CANDIDATE_NON_QUALIFIEE
+V0007	AGE-02,AGE-03,AGE-04,AGE-05	—	Lipides nourrissons et calcium puberté selon protocoles distincts ; aucune boucle complète.	CANDIDATE_NON_QUALIFIEE
+V0008	AGE-04	AGE-05,AGE-06,AGE-07,AGE-08	Étude pédiatrique distincte ; 80 sujets 16–84 ans monoculaire, pas d'effectif par âge confirmé.	CANDIDATE_NON_QUALIFIEE
+V0009	—	AGE-06	Huit sujets, activité sympathique selon stimulation ; âge et critères sains exacts non établis dans le relevé.	CANDIDATE_NON_QUALIFIEE
+V0010	AGE-04	—	Osmolalité urinaire du matin, distinguer bras sain et énurésie.	CANDIDATE_NON_QUALIFIEE
+V0011	AGE-02,AGE-03,AGE-06	—	31 à terme suivis 28 jours et comparaison nourrissons/adultes ; sites cutanés distincts.	CANDIDATE_NON_QUALIFIEE
+V0012	AGE-06,AGE-08	—	Comparaison humaine 20–30 et >80 ans ; volet murin exclu, basal vs réparation.	CANDIDATE_NON_QUALIFIEE
+V0013	AGE-06,AGE-07	—	Classes masculines et étude en chaleur ; sueur locale vs chaleur mesurée.	CANDIDATE_NON_QUALIFIEE
+V0014	AGE-06	—	14 adultes sains, ventilation/FC/PA ; pas de débit cardiaque simultané.	CANDIDATE_NON_QUALIFIEE
+V0015	AGE-06	—	50 jeunes adultes ; ECG et ceinture respiratoire, pas de ventilation calibrée.	CANDIDATE_NON_QUALIFIEE
+V0016	AGE-04,AGE-06,AGE-07	—	Enfant/adulte et jeune/âgé en cohortes distinctes ; Malaga 992 épreuves, pas 992 sujets.	CANDIDATE_NON_QUALIFIEE
+V0017	AGE-04,AGE-05,AGE-06,AGE-07	—	4–17 ans, séries 9–10 ans, trois enfants entre 120 et 131 mois, et jeunes/âgés adultes séparés.	CANDIDATE_NON_QUALIFIEE
+V0018	AGE-06	—	14 adultes Kraków, marche et ventilation ; pas de mesure de débit cardiaque.	CANDIDATE_NON_QUALIFIEE
+V0019	—	AGE-06	3 sujets Doppler et 5 hommes autre protocole, répartition d'âge non établie.	CANDIDATE_NON_QUALIFIEE
+V0020	AGE-06	—	15 hommes adultes, posture ; série de 10 sujets pour comparaison spirométrique.	CANDIDATE_NON_QUALIFIEE
+V0021	AGE-06	—	14 volontaires et 5 adultes, mesure appariée de déplacement/volume ou EMG/pression.	CANDIDATE_NON_QUALIFIEE
+V0022	AGE-06	—	Adulte, vélo, deux charges ; effectif et bornes exactes non établis pour étude principale.	CANDIDATE_NON_QUALIFIEE
+V0023	AGE-04,AGE-06,AGE-07	—	14 enfants moyenne 10,8 ans, 16 jeunes moyenne 22,4 ; groupes 19–25 et 63–75, pas de 80 ans.	CANDIDATE_NON_QUALIFIEE
+V0024	AGE-01	—	282 et 898 nouveau-nés à terme, premières minutes, modalités différentes.	CANDIDATE_NON_QUALIFIEE
+V0025	AGE-08	AGE-06,AGE-07	17 actifs moyenne 81,2 ; cohorte BLSA 21–96 globale, pas de sous-groupe quantifié.	CANDIDATE_NON_QUALIFIEE
+V0026	AGE-06	—	16 jeunes analysés et 44 sains dans autre étude ; trois observables non réunies.	CANDIDATE_NON_QUALIFIEE
+V0027	AGE-01	—	24 à terme 2/5/10 min et 25 à terme 2–7 h, deux cohortes.	CANDIDATE_NON_QUALIFIEE
+V0028	AGE-01,AGE-02	—	36 à terme première heure–J4/5 et 20 à terme J1 ; flux détectable, pas débit.	CANDIDATE_NON_QUALIFIEE
+V0029	AGE-00	—	20 grossesses 36 ± 2 semaines ; perfusion régionale et tissu ex vivo distincts.	CANDIDATE_NON_QUALIFIEE
+V0030	AGE-03,AGE-04,AGE-05,AGE-06	AGE-07	HARP ~0,1–18 ans, HARA 18–70 et essai croisé jeunes hommes ; indices urinaires vs quantités.	CANDIDATE_NON_QUALIFIEE
+V0031	AGE-00	—	197 fœtus 18–41 semaines, 137 fœtus 20–38 ; fractions vs débit.	CANDIDATE_NON_QUALIFIEE
+V0032	AGE-02	AGE-01	50 à terme J1–J18 et 73 J1–2 ; pas de mesure des premières minutes.	CANDIDATE_NON_QUALIFIEE
+V0033	AGE-00	—	167 grossesses 20–41 semaines et 154 24–40 ; production estimée par remplissage.	CANDIDATE_NON_QUALIFIEE
+V0034	AGE-00	—	144 grossesses 15–40 semaines ; mesures stock vs indices échographiques.	CANDIDATE_NON_QUALIFIEE
+V0035	AGE-01	—	46 voie basse et 17 césarienne à terme, EIT premières minutes ; pas volume directement.	CANDIDATE_NON_QUALIFIEE
+V0036	AGE-01	—	Première respiration à terme, 20 césariennes dans seconde étude, 8 vers 60 min.	CANDIDATE_NON_QUALIFIEE
+V0037	AGE-04,AGE-05	AGE-03,AGE-06	109 sains 7–21 ans et tissu post mortem 2 mois–15 ans ; inférence vs estimation stéréologique.	CANDIDATE_NON_QUALIFIEE
+V0038	AGE-02,AGE-03	AGE-04,AGE-05,AGE-06,AGE-07,AGE-08	24 à terme J1–5, 11 nourrissons 2–18 mois ; GLI 2–81 ans global, sous-groupes à établir.	CANDIDATE_NON_QUALIFIEE
+V0039	AGE-00	—	10 fœtus 36–41 semaines, 80 30–38, 46 grossesses autre étude ; comptage vs volume.	CANDIDATE_NON_QUALIFIEE
+V0040	AGE-00	—	47 fœtus 20–39 semaines et 1882 grossesses 14–40 ; mouvement local, non production nette.	CANDIDATE_NON_QUALIFIEE
+V0041	AGE-00	—	Amnios à terme ex vivo, localisation aquaporines 37–40 semaines ; pas de flux in vivo.	CANDIDATE_NON_QUALIFIEE
+V0042	AGE-02	AGE-01	89 à terme 3 premiers jours, 100 J4, 19 à terme première semaine ; premières minutes non attestées.	CANDIDATE_NON_QUALIFIEE
+V0043	AGE-06	AGE-07;AGE-08	Adultes, événements Doppler ; âge détaillé non établi, pas de débit rénal déduit.	CANDIDATE_NON_QUALIFIEE
+V0044	AGE-02;AGE-03;AGE-04	AGE-05	Nouveau-nés J3–14, enfants six premières années et 4–12 ans ; volume, débit, résidu distincts.	CANDIDATE_NON_QUALIFIEE
+V0045	AGE-06	AGE-07;AGE-08	Plages adultes jusqu'à 81–84 ans ; sous-groupes très âgés à instruire, journal ≠ capacité instrumentale.	CANDIDATE_NON_QUALIFIEE
+V0046	AGE-06	AGE-07	Stockage et vidange chez adultes ; BOLD, pression et sortie distincts, âge élevé à préciser.	CANDIDATE_NON_QUALIFIEE
+V0047	AGE-06	AGE-07;AGE-08	Pression, filtration et propulsion ; plages jusqu'à 91 ans ne qualifient pas un profil.	CANDIDATE_NON_QUALIFIEE
+V0048	AGE-03;AGE-04;AGE-05;AGE-06	AGE-01;AGE-02;AGE-07;AGE-08	Cordon ≠ postnatal ; populations et persistance, cohortes distinctes.	CANDIDATE_NON_QUALIFIEE
+V0049	AGE-06	AGE-07;AGE-08	Clairance, passage et extraction, plages âgées sans profil complet.	CANDIDATE_NON_QUALIFIEE
+V0050	AGE-06	AGE-05;AGE-07;AGE-08	Cycle spontané chez femmes adultes, ne pas extrapoler à puberté ni grand âge.	CANDIDATE_NON_QUALIFIEE
+V0051	AGE-06	—	Ventilation, concentration sanguine et bilan rénal sur protocoles distincts.	CANDIDATE_NON_QUALIFIEE
+V0052	AGE-04;AGE-05;AGE-06	AGE-03;AGE-07;AGE-08	IRM 5–40 ans et contrôles adultes, flux oscillant et production distincts.	CANDIDATE_NON_QUALIFIEE
+V0053	AGE-06;AGE-07	AGE-08	Perfusion choroïdienne et flux net LCR, données 21–86 et 17–88, méthodes distinctes.	CANDIDATE_NON_QUALIFIEE
+V0054	AGE-06	—	Recrutement régional musculaire, activité EMG ≠ force.	CANDIDATE_NON_QUALIFIEE
+V0055	AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	AGE-01	Maturation et involution thymique, volume, composition et TREC distincts.	CANDIDATE_NON_QUALIFIEE
+V0056	AGE-03;AGE-04;AGE-05;AGE-06;AGE-07	AGE-08	Cartilage : épaisseur, géométrie, déformation et microstructure ; pas de cohorte exhaustive.	CANDIDATE_NON_QUALIFIEE
+V0057	AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	AGE-01	Données 6–24 h, composition, débit et glande distincts ; seuils non établis.	CANDIDATE_NON_QUALIFIEE
+V0058	AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	—	Réponses comportementales, seuils et préférence, groupes et méthodes distincts.	CANDIDATE_NON_QUALIFIEE
+V0059	AGE-00;AGE-06	AGE-01;AGE-02;AGE-03	Morphologie humaine des relais ; BOLD et conduction ne sont pas la même mesure.	CANDIDATE_NON_QUALIFIEE
+V0060	AGE-04;AGE-06;AGE-07	AGE-05	Imagerie centrale et appréciation, cohortes et modalités distinctes.	CANDIDATE_NON_QUALIFIEE
+V0061	AGE-00;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	AGE-01;AGE-02;AGE-03	Populations et chromatine à différents âges ; individus isolés par âge, pas de sécrétion déduite.	CANDIDATE_NON_QUALIFIEE
+V0062	AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	AGE-00;AGE-01;AGE-02	Zonation, marqueurs et sécrétion ; échantillons mixtes non normes saines.	CANDIDATE_NON_QUALIFIEE
+V0063	AGE-00;AGE-01;AGE-02;AGE-03;AGE-06;AGE-07;AGE-08	AGE-04;AGE-05	Protéines, sécrétions, marqueurs fécaux et passage distincts ; octogenaires et enfants spécifiques à instruire.	CANDIDATE_NON_QUALIFIEE
+V0064	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07	AGE-08	Morphométrie, variation nette du volume, sortie du traceur, renouvellement.	CANDIDATE_NON_QUALIFIEE
+V0065	AGE-00;AGE-03;AGE-04;AGE-05;AGE-06	AGE-01;AGE-02;AGE-07;AGE-08	Circulation porte/hépatique, expression spatiale ; échantillons âgés et transition non validés.	CANDIDATE_NON_QUALIFIEE
+V0066	AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07	AGE-00;AGE-08	Variations circulation digestive après repas, adultes âgés et transition, méthode seulement au grand âge.	CANDIDATE_NON_QUALIFIEE
+V0067	AGE-00;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	AGE-01	Volumes, marqueurs, pression et passage pylorique séparés, sans profil qualifié.	CANDIDATE_NON_QUALIFIEE

@@ -16,7 +16,7 @@ H2.00.06.1.00057	33	rattachement_a_instruire		Préciser le sens des échanges et
 H2.00.06.1.00058	33	rattachement_a_instruire		Préciser le sens des échanges et le rôle de circuit dans un contexte donné ; pas de dynamique issue du seul nom.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.00059	33	rattachement_a_instruire		Distinguer cellule, compartiment et contenu ; ne pas assimiler sécrétion et pigmentation.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.00060	33	rattachement_a_instruire		Distinguer cellule, compartiment et contenu ; ne pas assimiler sécrétion et pigmentation.	A_REVOIR	VERIFIE_SOURCE
-H2.00.06.1.00061	33	rattachement_a_instruire		Distinguer cellule, compartiment et contenu ; ne pas assimiler sécrétion et pigmentation.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.00061	33	rattachement_a_instruire	C1585	Distinguer cellule, compartiment et contenu ; ne pas assimiler sécrétion et pigmentation. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.00062	33	rattachement_a_instruire		Distinguer cellule, compartiment et contenu ; ne pas assimiler sécrétion et pigmentation.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.00063	33	rattachement_a_instruire		Distinguer cellule, compartiment et contenu ; ne pas assimiler sécrétion et pigmentation.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.01001	33;34	collision_source_a_instruire		Le même code imprimé vise terminaisons nerveuses au folio 33 et synapses neurone-neurone au folio 34. Conserver les deux occurrences ; ne pas utiliser ce code seul comme identifiant de structure.	A_REVOIR	VERIFIE_SOURCE

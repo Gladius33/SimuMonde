@@ -9,7 +9,7 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3898	differe	C0029	Branche artérielle à établir par territoire, pas de débit attribué par défaut	A_REVOIR	VERIFIE_SOURCE
 3899	differe	C0029	Branche artérielle à établir par territoire, pas de débit attribué par défaut	A_REVOIR	VERIFIE_SOURCE
 3900	rattache	C0252	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3901	rattache	C0253	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3901	rattache	C0253;C0262	Concordance au grain nommé ; aucun état logiciel modifié Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3902	differe	C0141	Le sinus hépatique est une instance, pas le type universel	A_REVOIR	VERIFIE_SOURCE
 3903	rattache	C0254	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
 3904	repere	C0027;C0028	Famille veineuse ; les veines caves ne la résument pas	A_REVOIR	VERIFIE_SOURCE

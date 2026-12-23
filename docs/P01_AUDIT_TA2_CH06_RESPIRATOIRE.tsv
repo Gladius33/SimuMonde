@@ -51,12 +51,12 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3182	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
 3183	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
 3184	rattache	C0034	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3185	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
+3185	differe	C0034;C1357	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3186	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
 3187	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
 3188	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
 3189	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
-3190	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
+3190	differe	C0034;C1358	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3191	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
 3192	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
 3193	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE

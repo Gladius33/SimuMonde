@@ -6,7 +6,7 @@ H2.00.06.1.01008	35	collision_source_a_instruire		Même code imprimé que effect
 H2.00.06.1.01009	35	rattachement_a_instruire		Distinguer le rôle inhibiteur et le sens des échanges ; ne pas assimiler sens du lien et effet.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.01010	35	rattachement_a_instruire		Distinguer le rôle inhibiteur et le sens des échanges ; ne pas assimiler sens du lien et effet.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.01011	35	rattachement_a_instruire		Distinguer le rôle inhibiteur et le sens des échanges ; ne pas assimiler sens du lien et effet.	A_REVOIR	VERIFIE_SOURCE
-H2.00.06.1.02001	35	rattachement_a_instruire		Interface motrice neurone-muscle distincte du muscle et du contrôle central ; aucune latence déduite.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.02001	35	rattachement_a_instruire	C0537	Interface motrice neurone-muscle distincte du muscle et du contrôle central ; aucune latence déduite. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.03001	35	rattachement_a_instruire		Interface neurone-glie : ne pas assimiler par défaut à une communication entre deux neurones.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.04001	35	rattachement_a_instruire		Interface neurone-glande : garder les contextes intra- et extraparenchymateux séparés.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.1.04002	35	rattachement_a_instruire		Interface neurone-glande : garder les contextes intra- et extraparenchymateux séparés.	A_REVOIR	VERIFIE_SOURCE
@@ -22,7 +22,7 @@ H2.00.06.2.00006	35	collision_source_a_instruire		Entrée de glie ou de structur
 H2.00.06.2.00007	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.2.00008	35	collision_source_a_instruire		Entrée de glie ou de structure gliale ; code réemployé pour une entrée synaptique aux folios 33–34. Garder les contextes distincts.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.2.01001	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
-H2.00.06.2.01002	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.2.01002	35	rattachement_a_instruire	C1586	Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.2.01003	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.2.01004	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE
 H2.00.06.2.01005	35	rattachement_a_instruire		Compartiment glial central et repères épendymaires ; ne pas transposer les fonctions des cils respiratoires.	A_REVOIR	VERIFIE_SOURCE

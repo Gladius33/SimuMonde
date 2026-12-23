@@ -20,17 +20,17 @@ ta2_2_07_ch14_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 6001	21	report	-	Séparer le compartiment de substance grise des noyaux et de leurs subdivisions ; ne pas compter deux fois le même territoire.	A_REVOIR	VERIFIE_SOURCE
 6002	21	report	-	Séparer le compartiment de substance grise des noyaux et de leurs subdivisions ; ne pas compter deux fois le même territoire.	A_REVOIR	VERIFIE_SOURCE
 6003	21	report	-	Séparer le compartiment de substance grise des noyaux et de leurs subdivisions ; ne pas compter deux fois le même territoire.	A_REVOIR	VERIFIE_SOURCE
-6004	21	report	-	Rapprocher de C0391 comme subdivisions candidates ; ne pas attribuer automatiquement le gain vestibulo-oculaire à chacun de ces noyaux.	A_REVOIR	VERIFIE_SOURCE
-6005	21	report	-	Rapprocher de C0391 comme subdivisions candidates ; ne pas attribuer automatiquement le gain vestibulo-oculaire à chacun de ces noyaux.	A_REVOIR	VERIFIE_SOURCE
+6004	21	report	C0391	Rapprocher de C0391 comme subdivisions candidates ; ne pas attribuer automatiquement le gain vestibulo-oculaire à chacun de ces noyaux. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+6005	21	report	C0391	Rapprocher de C0391 comme subdivisions candidates ; ne pas attribuer automatiquement le gain vestibulo-oculaire à chacun de ces noyaux. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 6006	21	report	-	Distinguer relais cochléaires, relais viscéral et organe voisin ; leur proximité n’établit aucun effet sur la pression ou la ventilation.	A_REVOIR	VERIFIE_SOURCE
 6007	21	report	-	Distinguer relais cochléaires, relais viscéral et organe voisin ; leur proximité n’établit aucun effet sur la pression ou la ventilation.	A_REVOIR	VERIFIE_SOURCE
-6008	21	report	-	Distinguer relais cochléaires, relais viscéral et organe voisin ; leur proximité n’établit aucun effet sur la pression ou la ventilation.	A_REVOIR	VERIFIE_SOURCE
-6009	21	report	-	Distinguer relais cochléaires, relais viscéral et organe voisin ; leur proximité n’établit aucun effet sur la pression ou la ventilation.	A_REVOIR	VERIFIE_SOURCE
+6008	21	report	C1283	Distinguer relais cochléaires, relais viscéral et organe voisin ; leur proximité n’établit aucun effet sur la pression ou la ventilation. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+6009	21	report	C1392	Distinguer relais cochléaires, relais viscéral et organe voisin ; leur proximité n’établit aucun effet sur la pression ou la ventilation. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 6010	21	report	-	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète.	A_REVOIR	VERIFIE_SOURCE
-6011	21	report	-	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète.	A_REVOIR	VERIFIE_SOURCE
+6011	21	report	C1394	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 6012	21	report	-	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète.	A_REVOIR	VERIFIE_SOURCE
-6013	22	report	-	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète.	A_REVOIR	VERIFIE_SOURCE
-6014	22	report	-	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète.	A_REVOIR	VERIFIE_SOURCE
+6013	22	report	C1393	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+6014	22	report	C1282	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 6015	22	report	-	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète.	A_REVOIR	VERIFIE_SOURCE
 6016	22	report	-	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète.	A_REVOIR	VERIFIE_SOURCE
 6017	22	report	-	Conserver les noyaux moteurs, autonomes et périnucléaires séparément ; le seul nom d’un nerf ne qualifie pas une boucle complète.	A_REVOIR	VERIFIE_SOURCE
@@ -64,7 +64,7 @@ ta2_2_07_ch14_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 6045	23	report	-	Distinguer commissures, croisements et faisceaux de leurs territoires voisins ; un croisement ne démontre ni synapse ni délai.	A_REVOIR	VERIFIE_SOURCE
 6046	23	report	-	Distinguer commissures, croisements et faisceaux de leurs territoires voisins ; un croisement ne démontre ni synapse ni délai.	A_REVOIR	VERIFIE_SOURCE
 6047	23	report	-	Distinguer commissures, croisements et faisceaux de leurs territoires voisins ; un croisement ne démontre ni synapse ni délai.	A_REVOIR	VERIFIE_SOURCE
-6048	23	report	-	Distinguer commissures, croisements et faisceaux de leurs territoires voisins ; un croisement ne démontre ni synapse ni délai.	A_REVOIR	VERIFIE_SOURCE
+6048	23	report	C1391	Distinguer commissures, croisements et faisceaux de leurs territoires voisins ; un croisement ne démontre ni synapse ni délai. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 6049	23	repere	-	Séparer subdivisions de la moelle, renflements et sillons. Les segments médullaires ne sont pas assimilés aux niveaux osseux vertébraux.	A_REVOIR	VERIFIE_SOURCE
 6050	23	repere	-	Séparer subdivisions de la moelle, renflements et sillons. Les segments médullaires ne sont pas assimilés aux niveaux osseux vertébraux.	A_REVOIR	VERIFIE_SOURCE
 6051	23	repere	-	Séparer subdivisions de la moelle, renflements et sillons. Les segments médullaires ne sont pas assimilés aux niveaux osseux vertébraux.	A_REVOIR	VERIFIE_SOURCE
@@ -92,15 +92,15 @@ ta2_2_07_ch14_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 6073	24	report	-	Distinguer les régions de substance grise et leurs noyaux, sans faire d’une région un relais unique pour toutes les fonctions sensitives ou autonomes.	A_REVOIR	VERIFIE_SOURCE
 6074	24	report	-	Distinguer les régions de substance grise et leurs noyaux, sans faire d’une région un relais unique pour toutes les fonctions sensitives ou autonomes.	A_REVOIR	VERIFIE_SOURCE
 6075	24	report	-	Distinguer les régions de substance grise et leurs noyaux, sans faire d’une région un relais unique pour toutes les fonctions sensitives ou autonomes.	A_REVOIR	VERIFIE_SOURCE
-6076	24	report	-	Distinguer les régions de substance grise et leurs noyaux, sans faire d’une région un relais unique pour toutes les fonctions sensitives ou autonomes.	A_REVOIR	VERIFIE_SOURCE
+6076	24	report	C0460	Distinguer les régions de substance grise et leurs noyaux, sans faire d’une région un relais unique pour toutes les fonctions sensitives ou autonomes. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 6077	24	report	-	Distinguer les régions de substance grise et leurs noyaux, sans faire d’une région un relais unique pour toutes les fonctions sensitives ou autonomes.	A_REVOIR	VERIFIE_SOURCE
 6078	24	report	-	Distinguer les régions de substance grise et leurs noyaux, sans faire d’une région un relais unique pour toutes les fonctions sensitives ou autonomes.	A_REVOIR	VERIFIE_SOURCE
 6079	24	report	-	Distinguer les noyaux moteurs du trajet périphérique. Le repère 6083 n’est pas le nerf phrénique C0064 et ne valide pas la ventilation.	A_REVOIR	VERIFIE_SOURCE
 6080	24	report	-	Distinguer les noyaux moteurs du trajet périphérique. Le repère 6083 n’est pas le nerf phrénique C0064 et ne valide pas la ventilation.	A_REVOIR	VERIFIE_SOURCE
 6081	24	report	-	Distinguer les noyaux moteurs du trajet périphérique. Le repère 6083 n’est pas le nerf phrénique C0064 et ne valide pas la ventilation.	A_REVOIR	VERIFIE_SOURCE
 6082	24	report	-	Distinguer les noyaux moteurs du trajet périphérique. Le repère 6083 n’est pas le nerf phrénique C0064 et ne valide pas la ventilation.	A_REVOIR	VERIFIE_SOURCE
-6083	24	report	-	Distinguer les noyaux moteurs du trajet périphérique. Le repère 6083 n’est pas le nerf phrénique C0064 et ne valide pas la ventilation.	A_REVOIR	VERIFIE_SOURCE
-6084	24	report	-	Distinguer les noyaux moteurs du trajet périphérique. Le repère 6083 n’est pas le nerf phrénique C0064 et ne valide pas la ventilation.	A_REVOIR	VERIFIE_SOURCE
+6083	24	report	C0456	Distinguer les noyaux moteurs du trajet périphérique. Le repère 6083 n’est pas le nerf phrénique C0064 et ne valide pas la ventilation. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+6084	24	report	C0459	Distinguer les noyaux moteurs du trajet périphérique. Le repère 6083 n’est pas le nerf phrénique C0064 et ne valide pas la ventilation. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 6085	24	report	-	Préserver la distinction entre compartiment de substance blanche, cordon postérieur et portions des trajets ; aucune mesure de conduction n’est déduite.	A_REVOIR	VERIFIE_SOURCE
 6086	24	report	-	Préserver la distinction entre compartiment de substance blanche, cordon postérieur et portions des trajets ; aucune mesure de conduction n’est déduite.	A_REVOIR	VERIFIE_SOURCE
 6087	24	report	-	Préserver la distinction entre compartiment de substance blanche, cordon postérieur et portions des trajets ; aucune mesure de conduction n’est déduite.	A_REVOIR	VERIFIE_SOURCE

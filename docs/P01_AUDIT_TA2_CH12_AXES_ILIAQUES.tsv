@@ -31,19 +31,19 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4327	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4328	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4329	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4330	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4331	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
+4330	differe	C0281;C0427	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4331	differe	C0281;C0428	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4332	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4333	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4334	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4335	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4336	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4337	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4338	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
+4338	differe	C0281;C2168	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4339	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4340	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4341	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4342	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
+4341	differe	C0281;C2169	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4342	differe	C0281;C2170	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4343	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
 4344	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
 4345	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE

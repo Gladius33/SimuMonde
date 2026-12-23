@@ -1,10 +1,10 @@
 th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
 H3.06.00.0.00001	61	rattachement_a_instruire		Catégorie urinaire : ne pas confondre production rénale et transit des urines.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.0.01001	61	rattachement_a_instruire		Distinguer organe, enveloppes et subdivision lobaire.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.0.01001	61	rattachement_a_instruire	C0071	Distinguer organe, enveloppes et subdivision lobaire. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01002	61	rattachement_a_instruire		Distinguer organe, enveloppes et subdivision lobaire.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.0.01003	61	rattachement_a_instruire		Distinguer organe, enveloppes et subdivision lobaire.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.0.01003	61	rattachement_a_instruire	C0078	Distinguer organe, enveloppes et subdivision lobaire. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01004	61	rattachement_a_instruire		Distinguer organe, enveloppes et subdivision lobaire.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.0.01005	61	rattachement_a_instruire		Repères corticaux et interfaces avec la médullaire : ne pas déduire une répartition fonctionnelle quantitativement.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.0.01005	61	rattachement_a_instruire	C0074	Repères corticaux et interfaces avec la médullaire : ne pas déduire une répartition fonctionnelle quantitativement. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01006	61	rattachement_a_instruire		Repères corticaux et interfaces avec la médullaire : ne pas déduire une répartition fonctionnelle quantitativement.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01007	61	rattachement_a_instruire		Repères corticaux et interfaces avec la médullaire : ne pas déduire une répartition fonctionnelle quantitativement.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01008	61	rattachement_a_instruire		Repères corticaux et interfaces avec la médullaire : ne pas déduire une répartition fonctionnelle quantitativement.	A_REVOIR	VERIFIE_SOURCE
@@ -12,56 +12,56 @@ H3.06.00.0.01009	61	rattachement_a_instruire		Repères corticaux et interfaces a
 H3.06.00.0.01010	61	rattachement_a_instruire		Repères corticaux et interfaces avec la médullaire : ne pas déduire une répartition fonctionnelle quantitativement.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01011	61	rattachement_a_instruire		Repères corticaux et interfaces avec la médullaire : ne pas déduire une répartition fonctionnelle quantitativement.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01012	61	rattachement_a_instruire		Repères corticaux et interfaces avec la médullaire : ne pas déduire une répartition fonctionnelle quantitativement.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.0.01013	61	rattachement_a_instruire		Repères médullaires : distinguer topologie et gradient mesuré.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.0.01014	61	rattachement_a_instruire		Repères médullaires : distinguer topologie et gradient mesuré.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.0.01013	61	rattachement_a_instruire	C0075	Repères médullaires : distinguer topologie et gradient mesuré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.0.01014	61	rattachement_a_instruire	C0079	Repères médullaires : distinguer topologie et gradient mesuré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01015	61	rattachement_a_instruire		Repères médullaires : distinguer topologie et gradient mesuré.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01016	61	rattachement_a_instruire		Repères médullaires : distinguer topologie et gradient mesuré.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01017	61	rattachement_a_instruire		Repères médullaires : distinguer topologie et gradient mesuré.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01018	61	rattachement_a_instruire		Repères médullaires : distinguer topologie et gradient mesuré.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01019	61	rattachement_a_instruire		Repères médullaires : distinguer topologie et gradient mesuré.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.0.01020	61	rattachement_a_instruire		Distinguer débouché papillaire, surface et compartiment interstitiel.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.0.01020	61	rattachement_a_instruire	C0080	Distinguer débouché papillaire, surface et compartiment interstitiel. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01021	61	rattachement_a_instruire		Distinguer débouché papillaire, surface et compartiment interstitiel.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01022	61	rattachement_a_instruire		Distinguer débouché papillaire, surface et compartiment interstitiel.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01023	61	rattachement_a_instruire		Distinguer débouché papillaire, surface et compartiment interstitiel.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.0.01024	61	rattachement_a_instruire		Distinguer débouché papillaire, surface et compartiment interstitiel.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00001	61	rattachement_a_instruire		Catégories de néphrons : garder longueur de l'anse et localisation séparées, sans supposer de proportions.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00001	61	rattachement_a_instruire	C0087	Catégories de néphrons : garder longueur de l'anse et localisation séparées, sans supposer de proportions. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00002	61	rattachement_a_instruire		Catégories de néphrons : garder longueur de l'anse et localisation séparées, sans supposer de proportions.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00003	61	rattachement_a_instruire		Catégories de néphrons : garder longueur de l'anse et localisation séparées, sans supposer de proportions.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00004	61	rattachement_a_instruire		Catégories de néphrons : garder longueur de l'anse et localisation séparées, sans supposer de proportions.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00005	61	rattachement_a_instruire		Catégories de néphrons : garder longueur de l'anse et localisation séparées, sans supposer de proportions.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00006	61	rattachement_a_instruire		Catégories de néphrons : garder longueur de l'anse et localisation séparées, sans supposer de proportions.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00007	61	rattachement_a_instruire		Catégories de néphrons : garder longueur de l'anse et localisation séparées, sans supposer de proportions.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00008	61	rattachement_a_instruire		Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00008	61	rattachement_a_instruire	C0088	Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00009	61	rattachement_a_instruire		Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00010	61	rattachement_a_instruire		Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00011	61	rattachement_a_instruire		Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00012	61	rattachement_a_instruire		Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00013	61	rattachement_a_instruire		Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00014	61	rattachement_a_instruire		Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00015	61	rattachement_a_instruire		Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00013	61	rattachement_a_instruire	C0105	Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00014	61	rattachement_a_instruire	C0106	Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00015	61	rattachement_a_instruire	C0090	Distinguer corpuscule, pôles, vaisseaux afférent et efférent et capsule. La morphologie n'établit pas le débit filtré. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00016	62	rattachement_a_instruire		Distinguer les cellules et feuillets capsulaires.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00017	62	rattachement_a_instruire		Distinguer les cellules et feuillets capsulaires.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00018	62	rattachement_a_instruire		Distinguer les cellules et feuillets capsulaires.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00019	62	rattachement_a_instruire		Distinguer les cellules et feuillets capsulaires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00020	62	renvoi_meme_folio		Podocyte imprimé deux fois : séparer le contexte capsulaire et le contexte de barrière, sans recompter.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00021	62	rattachement_a_instruire		Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00020	62	renvoi_meme_folio	C0091	Podocyte imprimé deux fois : séparer le contexte capsulaire et le contexte de barrière, sans recompter. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00021	62	rattachement_a_instruire	C0441	Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00022	62	rattachement_a_instruire		Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00023	62	rattachement_a_instruire		Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00023	62	rattachement_a_instruire	C0442	Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00024	62	rattachement_a_instruire		Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00025	62	rattachement_a_instruire		Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00026	62	rattachement_a_instruire		Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00026	62	rattachement_a_instruire	C0089	Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00027	62	rattachement_a_instruire		Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00028	62	rattachement_a_instruire		Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00029	62	rattachement_a_instruire		Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00028	62	rattachement_a_instruire	C0443	Distinguer espace urinaire, réseau capillaire, mésangium et cellule endothéliale ; pas de continuité supposée entre espaces. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00029	62	rattachement_a_instruire	C0444	Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00030	62	rattachement_a_instruire		Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00031	62	rattachement_a_instruire		Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00032	62	rattachement_a_instruire		Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00033	62	rattachement_a_instruire		Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00034	62	rattachement_a_instruire		Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00035	62	rattachement_a_instruire		Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00035	62	rattachement_a_instruire	C0445	Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00036	62	rattachement_a_instruire		Repères de la barrière et du pôle tubulaire : séparer structure et mesure indépendante de filtration.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00037	62	rattachement_a_instruire		Tubule proximal : distinguer portions, segments et types épithéliaux sans extrapoler des taux de transport.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00038	62	rattachement_a_instruire		Tubule proximal : distinguer portions, segments et types épithéliaux sans extrapoler des taux de transport.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00038	62	rattachement_a_instruire	C0093	Tubule proximal : distinguer portions, segments et types épithéliaux sans extrapoler des taux de transport. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00039	62	rattachement_a_instruire		Tubule proximal : distinguer portions, segments et types épithéliaux sans extrapoler des taux de transport.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00040	62	rattachement_a_instruire		Tubule proximal : distinguer portions, segments et types épithéliaux sans extrapoler des taux de transport.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00041	62	rattachement_a_instruire		Tubule proximal : distinguer portions, segments et types épithéliaux sans extrapoler des taux de transport.	A_REVOIR	VERIFIE_SOURCE
@@ -72,9 +72,9 @@ H3.06.00.1.00045	62	rattachement_a_instruire		Tubule proximal : distinguer porti
 H1.00.01.1.01012	62	renvoi_h100		Bordure à microvillosités déjà relevée en H2.00 sous ce renvoi H1.00 ; ici associée au contexte proximal.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00046	62	rattachement_a_instruire		Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00047	62	rattachement_a_instruire		Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00048	62	rattachement_a_instruire		Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00049	62	rattachement_a_instruire		Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00050	62	rattachement_a_instruire		Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00048	62	rattachement_a_instruire	C0094	Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00049	62	rattachement_a_instruire	C0095	Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00050	62	rattachement_a_instruire	C0096	Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00051	62	rattachement_a_instruire		Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00052	62	rattachement_a_instruire		Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00053	62	rattachement_a_instruire		Distinguer face basolatérale, branches de l'anse, territoires et types cellulaires sans imposer un mécanisme unique de transport.	A_REVOIR	VERIFIE_SOURCE

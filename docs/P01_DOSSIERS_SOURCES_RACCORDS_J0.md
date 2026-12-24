@@ -478,3 +478,10 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0124](P01_V0124_BULBE_TERRITOIRES_OLF_COUCHES_AGE.md) : 26204769 prénatal, 3605663/9929675 déjà V0123, 20436397 17 séries cadavériques et 9 IRM, 31339489 connectivité fonctionnelle et réplication. Pas de transfert qualifié.
 - [V0125](P01_V0125_HIPPOCAMPE_DENTE_COUCHES_AGE.md) : 9090416 10+10 fœtus, 20329667 coupes/IRM postnatales, 33539623 9+4+6, 24976170 244 participants 4–22 ans, 8367010 stéréologie 13–85, 9863698 douze 46–85 ans. Nombre, volume, densité et âge distincts ; recouvrement des cohortes à vérifier.
 - [V0126](P01_V0126_SUBICULUM_ENTORHINAL_FIBRES_AGE.md) : 26874183 trois hémisphères humains et deux animaux, 37827206 IRM/tractographie ex vivo, 35603771 prénatal entorhinal, 20417266 myéline, 24456808 IRM/histologie de fœtus à adulte. Pas de transmission ni de fonction qualifiée.
+
+## 91. H311 f102–103 — Présubiculum, cortex cingulaires, nerfs et ganglions
+
+- Deux folios relus, 50 fiches, neuf réemplois et une rubrique sans C. Note 133 et collisions H2 f33/f34 maintenues. Carte §91.
+- [V0127](P01_V0127_PRESUBICULUM_CORTEX_CINGULAIRE.md) : 10813770 humain/macaque séparés, 7499543 27 cerveaux, 11550177 cytologie et recouvrement potentiel, 23131805 IRM motrice ; V0126 et 26874183 déjà cités, pas de nouvelle réplication.
+- [V0128](P01_V0128_NERF_PERIPHERIQUE_ENVELOPPES_AGE.md) : 4075078 27 suraux, 4058476 neuf enfants, 1651551 30 contrôles mixtes, 8355025 366 vaisseaux/50 volontaires, 20127432 34 nerfs radiaux/21 corps. Pas de loi universelle de conduction ni de perméabilité.
+- [V0129](P01_V0129_GANGLIONS_SENSORIELS_AUTONOMES_SIF_AGE.md) : 17110675 115 volontaires, 7121735 64 autopsies, 7162560 fœtus en culture, 460709 chirurgie, 11508360 développement, 7712841 six fœtus, 632850 chirurgie adulte/âgé. Aucun gain ganglionnaire ni profil sain qualifié.

@@ -1,0 +1,51 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4166	T04	C4157	structure	Trajet perforant décrit dans le contexte entorhinal, raccord C4152 à vérifier	TH08:H3.11.03.7.00010[f102]	G12;G13	deferred	NON_EVALUE
+C4167	T04	C4157	structure	Trajet alvéaire de la région entorhinale, distinguer de la couche de fibres C4153	TH08:H3.11.03.7.00011[f102]	G12;G13	deferred	NON_EVALUE
+C4168	A10	C4024	region	Cortex présubiculaire, territoire distinct du subiculum	TH08:H3.11.03.7.00012[f102]	G12;G13	deferred	NON_EVALUE
+C4169	T04	C4168	layer	Couche moléculaire présubiculaire	TH08:H3.11.03.7.00013[f102]	G12;G13	deferred	NON_EVALUE
+C4170	T04	C4168	layer	Couche externe à petites cellules pyramidales du présubiculum	TH08:H3.11.03.7.00014[f102]	G12;G13	deferred	NON_EVALUE
+C4171	T04	C4168	layer	Couche interne à petites cellules pyramidales du présubiculum	TH08:H3.11.03.7.00015[f102]	G12;G13	deferred	NON_EVALUE
+C4172	T04	C4168	layer	Couche plexiforme présubiculaire	TH08:H3.11.03.7.00016[f102]	G12;G13	deferred	NON_EVALUE
+C4173	T04	C4168	layer	Couche pyramidale présubiculaire	TH08:H3.11.03.7.00017[f102]	G12;G13	deferred	NON_EVALUE
+C4174	T04	C4168	layer	Couche polymorphe présubiculaire	TH08:H3.11.03.7.00018[f102]	G12;G13	deferred	NON_EVALUE
+C4175	A10	C1441	region	Cortex rétrosplénial, limites à préciser par rapport au gyrus cingulaire	TH08:H3.11.03.7.00019[f102]	G12;G13	deferred	NON_EVALUE
+C4176	T04	C4175	layer	Couche moléculaire rétrospléniale	TH08:H3.11.03.7.00020[f102]	G12;G13	deferred	NON_EVALUE
+C4177	T04	C4175	layer	Couche étoilée rétrospléniale	TH08:H3.11.03.7.00021[f102]	G12;G13	deferred	NON_EVALUE
+C4178	T04	C4175	layer	Couche granulaire rétrospléniale	TH08:H3.11.03.7.00022[f102]	G12;G13	deferred	NON_EVALUE
+C4179	T04	C4175	layer	Couche plexiforme rétrospléniale	TH08:H3.11.03.7.00023[f102]	G12;G13	deferred	NON_EVALUE
+C4180	T04	C4175	layer	Couche à pyramides de taille moyenne rétrospléniales	TH08:H3.11.03.7.00024[f102]	G12;G13	deferred	NON_EVALUE
+C4181	T04	C4175	layer	Couche à grandes pyramides rétrospléniales	TH08:H3.11.03.7.00025[f102]	G12;G13	deferred	NON_EVALUE
+C4182	T04	C4175	layer	Couche polymorphe rétrospléniale	TH08:H3.11.03.7.00026[f102]	G12;G13	deferred	NON_EVALUE
+C4183	T04	C1441	region	Organisation histologique du cortex cingulaire, non second gyrus	TH08:H3.11.03.7.00027[f102]	G12;G13	deferred	NON_EVALUE
+C4184	T04	C4183	layer	Couche moléculaire cingulaire	TH08:H3.11.03.7.00028[f102]	G12;G13	deferred	NON_EVALUE
+C4185	T04	C4183	layer	Couche à petites cellules du cortex cingulaire	TH08:H3.11.03.7.00029[f102]	G12;G13	deferred	NON_EVALUE
+C4186	T04	C4183	layer	Couche à pyramides de taille moyenne cingulaires	TH08:H3.11.03.7.00030[f102]	G12;G13	deferred	NON_EVALUE
+C4187	T04	C4183	layer	Couche à grandes pyramides cingulaires	TH08:H3.11.03.7.00031[f102]	G12;G13	deferred	NON_EVALUE
+C4188	T04	C4183	layer	Couche polymorphe cingulaire	TH08:H3.11.03.7.00032[f102]	G12;G13	deferred	NON_EVALUE
+C4189	A10	-	structure	Nerf périphérique, unité de faisceaux et enveloppes, catégorie non additive	TH08:H3.11.04.0.00002[f103]	G12;G13	deferred	NON_EVALUE
+C4190	T04	C3001	observable	Fibre périphérique pourvue de myéline, distincte de gaine et cellule	TH08:H3.11.04.0.00003[f103]	G12;G13	deferred	NON_EVALUE
+C4191	T04	C3001	observable	Fibre périphérique sans myéline, association à Schwann à caractériser	TH08:H3.11.04.0.00004[f103]	G12;G13	deferred	NON_EVALUE
+C4192	T04	C3004	observable	Fibre afférente contextualisée en territoire périphérique	TH08:H3.11.04.0.00005[f103]	G12;G13	deferred	NON_EVALUE
+C4193	T04	C3001	observable	Fibre autonome périphérique, origine et cible à déterminer	TH08:H3.11.04.0.00006[f103]	G12;G13	deferred	NON_EVALUE
+C4194	T04	C4193	observable	Fibre avant le relais ganglionnaire, sens et cible spécifiques	TH08:H3.11.04.0.00007[f103]	G12;G13	deferred	NON_EVALUE
+C4195	T04	C4193	observable	Fibre après le relais ganglionnaire, effecteur et médiateur à préciser	TH08:H3.11.04.0.00008[f103]	G12;G13	deferred	NON_EVALUE
+C4196	A10	-	structure	Plexus autonome de territoire périphérique, topologie non additive	TH08:H3.11.04.0.00009[f103]	G12;G13	deferred	NON_EVALUE
+C4197	T02	C4189	compartment	Endonèvre, milieu intrafasciculaire et matrice, non perméabilité imposée	TH08:H3.11.04.0.00010[f103]	G12;G13	deferred	NON_EVALUE
+C4198	T02	C4189	boundary	Périnèvre, enveloppe fasciculaire et barrière locale à mesurer	TH08:H3.11.04.0.00011[f103]	G12;G13	deferred	NON_EVALUE
+C4199	T02	C4198	layer	Partie épithélioïde du périnèvre, identité cellulaire à établir	TH08:H3.11.04.0.00012[f103]	G12;G13	deferred	NON_EVALUE
+C4200	T02	C4198	layer	Partie fibreuse du périnèvre, distincte de la partie épithélioïde	TH08:H3.11.04.0.00013[f103]	G12;G13	deferred	NON_EVALUE
+C4201	T02	C4189	structure	Épinèvre, enveloppe conjonctive du nerf, distinguer ses deux territoires	TH08:H3.11.04.0.00014[f103]	G12;G13	deferred	NON_EVALUE
+C4202	T02	C4201	region	Épinèvre superficiel	TH08:H3.11.04.0.00015[f103]	G12;G13	deferred	NON_EVALUE
+C4203	T02	C4201	region	Épinèvre profond, distinct de la partie superficielle	TH08:H3.11.04.0.00016[f103]	G12;G13	deferred	NON_EVALUE
+C4204	A10	-	structure	Ganglion périphérique générique, regroupement non additif aux ganglions locaux	TH08:H3.11.04.0.00017[f103]	G12;G13	deferred	NON_EVALUE
+C4205	T04	C2990	observable	Neurone de territoire périphérique, classe non additive	TH08:H3.11.04.0.00018[f103]	G12;G13	deferred	NON_EVALUE
+C4206	A10	C4204	structure	Ganglion sensoriel, distinguer territoires et fonctionnement du relais autonome	TH08:H3.11.04.0.00019[f103]	G12;G13	deferred	NON_EVALUE
+C4207	T04	C3039	observable	Neurone bipolaire en territoire périphérique	TH08:H3.11.04.0.00020[f103]	G12;G13	deferred	NON_EVALUE
+C4208	T04	C3036	observable	Neurone pseudounipolaire périphérique, morphologie et rôle distincts	TH08:H3.11.04.0.00021[f103]	G12;G13	deferred	NON_EVALUE
+C4209	T04	C4208	observable	Classe de grand soma pseudounipolaire, seuil local à établir	TH08:H3.11.04.0.00022[f103]	G12;G13	deferred	NON_EVALUE
+C4210	T04	C4208	observable	Classe de petit soma pseudounipolaire, seuil local à établir	TH08:H3.11.04.0.00023[f103]	G12;G13	deferred	NON_EVALUE
+C4211	T02	C4206	boundary	Capsule du ganglion sensoriel dans ce contexte, distincte de glie satellite	TH08:H3.11.04.0.00024[f103]	G12;G13	deferred	NON_EVALUE
+C4212	A10	C4204	structure	Ganglion autonome, distinguer cellules de relais et fibres traversantes	TH08:H3.11.04.0.00025[f103]	G12;G13	deferred	NON_EVALUE
+C4213	T04	C3926	observable	Neurone autonome périphérique du relais, note 133 : contact entre segments avant et après relais	TH08:H3.11.04.0.00026[f103]	G12;G13	deferred	NON_EVALUE
+C4214	T04	C4212	observable	Petite cellule intensément fluorescente dite SIF, présence marqueurs et rôle à vérifier	TH08:H3.11.04.0.00027[f103]	G12;G13	deferred	NON_EVALUE
+C4215	T04	C4212	interface	Glomérule dendritique ganglionnaire, organisation locale sans nombre de contacts imposé	TH08:H3.11.04.0.00028[f103]	G12;G13	deferred	NON_EVALUE

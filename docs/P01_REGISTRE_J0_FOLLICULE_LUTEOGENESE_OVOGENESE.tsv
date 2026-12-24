@@ -1,0 +1,31 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3519	A14	C3509	cell	Fibroblaste associé à la thèque et au tissu lutéal ; localisation répétée, pas deux stocks cellulaires	TH08:H3.07.01.1.00031;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3520	A14	C3498	state	Follicule parvenu au stade préovulatoire, distinguer morphologie et événement de rupture	TH08:H3.07.01.1.00032;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
+C3521	A14	C3520	tissue	Massif de granulosa portant l'ovocyte vers la cavité folliculaire ; échanges avec ovocyte à caractériser	TH08:H3.07.01.1.00033;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3522	T01	C3521	tissue	Couche de cellules accolées à la zone pellucide ; contact local distinct du cumulus entier	TH08:H3.07.01.1.00034;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3523	A14	C2870	cell	Ovocyte secondaire après première division méiotique, état chromosomique et arrêt de deuxième division distincts de la taille folliculaire	TH08:H3.07.01.1.00035;TH08:H3.07.01.1.00060;TH08_folio:67	G14;G15	deferred	NON_EVALUE
+C3524	A14	C3520	interface	Territoire superficiel du follicule associé à la rupture ; modification locale de paroi et relâchement non confondus	TH08:H3.07.01.1.00036;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3525	A14	C0371	process	Transformation postovulatoire du follicule en structure endocrine ; séparer remaniement, vascularisation et activité sécrétoire	TH08:H3.07.01.1.00037;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
+C3526	A14	C3525	state	Stade postovulatoire comportant du sang dans la cavité ; ne pas assimiler volume sanguin et volume tissulaire	TH08:H3.07.01.1.00038;TH08_folio:67	G01;G09;G10;G14	deferred	NON_EVALUE
+C3527	A14	C3525	component	Corps jaune, structure endocrine transitoire après ovulation ; ne pas supposer durée ni quantité d'hormone constante	TH08:H3.07.01.1.00039;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
+C3528	A14	C3527	state	Corps jaune du cycle non gestationnel ; distinguer activité sécrétoire et persistance morphologique	TH08:H3.07.01.1.00040;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
+C3529	A14	C3527	state	Corps jaune en contexte gestationnel ; maintien temporaire et transition placentaire à distinguer du cycle	TH08:H3.07.01.1.00041;TH08_folio:67	G01;G09;G14;G15	deferred	NON_EVALUE
+C3530	A14	C3527	cell	Cellule endocrine lutéale, rubrique englobant plusieurs origines et états ; pas population additionnelle	TH08:H3.07.01.1.00042;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3531	A14	C3530	cell	Cellule lutéale apparentée à la granulosa, classification et activité à vérifier selon stade	TH08:H3.07.01.1.00043;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3532	A14	C3530	cell	Cellule lutéale apparentée à la thèque, repère distinct de la granulosa et du fibroblaste	TH08:H3.07.01.1.00044;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3533	A14	C3527	state	Régression du corps jaune ; différencier chute de production endocrine, remodelage vasculaire et disparition de tissu	TH08:H3.07.01.1.00045;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
+C3534	T02	C3533	tissue	Vestige conjonctif cicatriciel lutéal ; présence morphologique sans activité hormonale présumée	TH08:H3.07.01.1.00046;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3535	A14	C3498	process	Atrésie folliculaire physiologique, transitions avec perte de cellules et remodelage à distinguer du devenir lutéal	TH08:H3.07.01.1.00047;TH08_folio:67	G09;G14;G15	deferred	NON_EVALUE
+C3536	A14	C3535	state	Follicule en atrésie, état transversal à plusieurs classes de maturation	TH08:H3.07.01.1.00048;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3537	A14	C3536	state	Atrésie d'un follicule primaire ; conserver le stade de départ et distinguer l'ovocyte	TH08:H3.07.01.1.00049;TH08_folio:67	G09;G14;G15	deferred	NON_EVALUE
+C3538	A14	C3536	state	Atrésie d'un follicule secondaire, avec contexte de couche folliculaire distinct du primaire	TH08:H3.07.01.1.00050;TH08_folio:67	G09;G14;G15	deferred	NON_EVALUE
+C3539	A14	C3536	state	Atrésie d'un follicule tertiaire antral, distinguer évolution de l'antrum et des cellules	TH08:H3.07.01.1.00051;TH08_folio:67	G09;G14;G15	deferred	NON_EVALUE
+C3540	A14	C3536	state	Type dégénératif histologique de l'atrésie selon TH08 ; critères et pertinence humaine à instruire, pas taux imposé	TH08:H3.07.01.1.00052;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3541	A14	C3536	state	Type thécogène histologique, dénomination ancienne ; ne pas en déduire une lignée unique ni une loi causale	TH08:H3.07.01.1.00053;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3542	A14	C2411	process	Ovogenèse, transitions de la lignée germinale féminine ; non synonyme de croissance du follicule ni de fécondation	TH08:H3.07.01.1.00054;TH08_folio:67	G14;G15	deferred	NON_EVALUE
+C3543	A14	C3542	cell	Ovogonie, précurseur germinal mitotique ; présence et transition dépendantes du développement, pas de renouvellement adulte supposé	TH08:H3.07.01.1.00055;TH08_folio:67	G14;G15	deferred	NON_EVALUE
+C3544	A14	C3500	component	Repère historique de polarité animale de l'ovocyte ; pertinence spatiale et biologique humaine à établir	TH08:H3.07.01.1.00056;TH08_folio:67	G14;G15	deferred	NON_EVALUE
+C3545	A14	C3500	component	Repère historique de polarité végétative de l'ovocyte ; ne pas importer le modèle d'organisation d'autres espèces	TH08:H3.07.01.1.00057;TH08_folio:67	G14;G15	deferred	NON_EVALUE
+C3546	A14	C3542	cell	Premier globule polaire, produit cellulaire de la première division méiotique ; non nouvel ovocyte	TH08:H3.07.01.1.00059;TH08_folio:67	G14;G15	deferred	NON_EVALUE
+C3547	A14	C3542	cell	Second globule polaire, produit distinct lié à l'achèvement de la deuxième division ; ne pas l'anticiper dans un ovocyte arrêté	TH08:H3.07.01.1.00061;TH08_folio:67	G14;G15	deferred	NON_EVALUE
+C3548	A14	C3542	state	Ootide ou ovum selon renvoi embryologique et note 93 ; état après achèvement méiotique à distinguer de l'ovocyte II arrêté et du zygote	TH08:H3.07.01.1.00062;TH08_folio:67	G14;G15	deferred	NON_EVALUE

@@ -1527,3 +1527,18 @@ Relecture [TH08 f64](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0064.jpg), [f
 **Preuves candidates** : [V0090 — perfusion rénale régionale](P01_V0090_PERFUSION_RENALE_REGIONALE_AGE.md) G01/G03/G04/G15 K0295/96 ; [V0091 — distribution et maturation folliculaires](P01_V0091_FOLLICULES_OVARIENS_AGE.md) G01/G09/G14/G15 K0297–99. Dossier §78. Aucun paramètre ni profil qualifié.
 
 **État courant : 3518 C (89 initial, 198 aggregate, 3231 deferred), 299 K, 91 V candidates**, 113 registres. TH08 3013/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 79. Follicule mature, tissu lutéal, atrésie et ovogenèse
+
+Relecture visuelle [TH08 f67](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0067.jpg), [registre](P01_REGISTRE_J0_FOLLICULE_LUTEOGENESE_OVOGENESE.tsv). Les 32 lignes auparavant sans C sont rapprochées : 30 nouvelles fiches et deux réemplois (.00058 méiose I C2843, .00060 ovocyte II C3523 déjà lié en .00035). La cellule stromale thécale .00031 est citée dans le follicule mature et le corps jaune ; conserver les deux contextes sans doubler une population. Les occurrences .00023, .00028 et .00012 déjà liées demeurent. Le cumulus, la corona, la zone pellucide et l'ovocyte sont des éléments différents. Les termes .00049–51 désignent les follicules primaire, secondaire et tertiaire en atrésie, non le follicule primordial ; les types .00052/53 restent des classes histologiques à instruire, pas des trajectoires quantitatives. Note 93 : la dénomination ovum est ambiguë ; la deuxième division n'est pas achevée par la seule présence de l'ovocyte II. Distinguer état arrêté, achèvement méiotique, globules polaires, pronoyaux puis zygote. Le renvoi TE2 est à contrôler ultérieurement, pas une preuve d'audit embryologique. Aucun coefficient ni mécanisme de fertilité clinique.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0300 | C3519–C3524 ↔ C3504/C3508/C3511/C3512/C3516/C3518 | G01 / G09 / G14 / G15 | Décrire contacts cumulus/corona, zone pellucide, état ovocytaire et modification localisée de paroi. Mesurer séparément stade, morphologie et signal ; ne pas déduire une heure de rupture d'une taille. |
+| K0301 | C3525–C3532 ↔ C3512/C3517/C3519/C0371 | G01 / G09 / G10 / G14 / G15 | Distinguer remaniement de la paroi, compartiments sanguin et tissulaire, vascularisation, cellules lutéales et état gestationnel. Mesurer tissu, flux local, concentration et production endocrine séparément ; aucune origine cellulaire déduite d'un marqueur seul. |
+| K0302 | C3533–C3541 ↔ C3498/C3503/C3506/C3510/C3527/C2931 | G01 / G09 / G14 / G15 | Séparer régression fonctionnelle et anatomique du corps jaune de l'atrésie avant ovulation. Mesurer marqueurs de mort/renouvellement, stade initial et volumes ; signal de mort cellulaire non vitesse de perte du stock. |
+| K0303 | C3542–C3548/C3500/C3523 ↔ C2411/C2842/C2843/C2870/C2872 | G14 / G15 | Raccorder lignée, phases méiotiques, arrêt, globules polaires, état postméiotique et repères historiques de polarité. Contrôler états sur matériel humain, ne pas déduire compétence ou durée physiologique d'un globule polaire ou d'un marquage. |
+
+**Preuves candidates** : [V0092 — remaniement lutéal et atrésie](P01_V0092_LUTEOGENESE_ATRESIE_AGE.md) G01/G09/G10/G14/G15 K0300–302 ; [V0093 — états méiotiques ovocytaires](P01_V0093_OVOGENESE_ETATS_MEIOTIQUES.md) G14/G15 K0303, sans duplication des cohortes V0050/V0091. Dossier §79.
+
+**État courant : 3548 C (89 initial, 198 aggregate, 3261 deferred), 303 K, 93 V candidates**, 114 registres. TH08 3045/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.

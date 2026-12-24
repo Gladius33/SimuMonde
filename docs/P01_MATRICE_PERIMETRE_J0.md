@@ -767,3 +767,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 13 h 30 Paris — réseau rénal et premiers follicules ovariens
 
 51 nouvelles fiches, cinq liaisons, V0090–V0091, [registre](P01_REGISTRE_J0_VAISSEAUX_RENAUX_FOLLICULES_OVARIENS.tsv), carte §78. H306 f63–65 97/97 (+20 dont un réemploi), H307 f66–67 34/66 (+34 dont deux réemplois). TH08 total : 2854 colonnes C +159 compagnon =3013/4196 (1183 sans C). Compagnon général 4049 lignes (+54, 0 mises à jour). TA2 3198/7113 inchangé. 3518 C, 299 K, 91 V, 113 registres. Réseaux et classes folliculaires non additifs ; stade folliculaire, méiotique, réserve, hormone et flux distincts ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 14 h Paris — follicule mature, remaniement lutéal et ovogenèse
+
+30 nouvelles fiches, quatre liaisons, V0092–V0093, [registre](P01_REGISTRE_J0_FOLLICULE_LUTEOGENESE_OVOGENESE.tsv), carte §79. H307 f66–67 66/66 (+32, dont deux réemplois C2843 et C3523). TH08 total : 2886 colonnes C +159 compagnon =3045/4196 (1151 sans C). Compagnon général 4081 lignes (+32). TA2 3198/7113 inchangé. 3548 C, 303 K, 93 V, 114 registres. Distinction follicule/ovocyte, états et tissus lutéaux/atrésie, états méiotiques et note 93. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.

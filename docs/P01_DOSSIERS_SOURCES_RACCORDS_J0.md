@@ -493,3 +493,12 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0131](P01_V0131_INTERFACES_NEUROEPITHELIALES_GLANDULAIRES.md) : 20338220 six sans maladie locale et sept pathologies, 36126414 marqueurs, 24725136 exocytose in vitro, 9589894 récepteurs. Pas de débit ni extension aux autres terminaisons.
 - [V0132](P01_V0132_PLEXUS_NEURONES_ENTERIQUES_AGE.md) : 15296797 168 patients, 19220755 16 patients, 7657116/11208909 traçage, 25293378 13 neurones/7 sujets, 37355216 2596 neurones/12 patients. Pas de bijection classes historiques ni circuit qualifié.
 - [V0133](P01_V0133_GLIE_ENTERIQUE_ICC_ONDES_AGE.md) : 24414177 8 embryons/11 fœtus, 20723073 estomac 25–70/côlon 36–92, 19506909 neuf adultes, 36128665 marqueurs gliaux, 41873923 six+cinq, 17484879 activité jéjunale ex vivo, 35569815 humain/animal et cellules interstitielles distinctes. Pas de transit qualifié.
+
+## 93. H311 f106–107 — Récepteurs, olfaction et enveloppes oculaires
+
+- Deux folios relus, 68 fiches, cinq réemplois, deux rubriques sans C. Note 134, discordances de renvoi f106 et traduction f107 maintenues ; carte §93.
+- [V0134](P01_V0134_RECEPTEURS_TACTILES_CORPUSCULES_AGE.md) : 29842990, 30924930, 12776944, 10951283, 8484297. Lier par territoire déformation, réponse afférente, nombre/densité et perception ; vérifier indépendance, classes omises selon note 134 et conditions de prélèvement.
+- [V0135](P01_V0135_OLF_MUQUEUSE_NEURONES_RELAIS_AGE.md) : 32066986, 35397118, 1627295, 27027240, 36653421, 42754600. Mesurer mucus et récepteur, signal périphérique et bulbaire, perception et dynamique cellulaire avec références distinctes ; absence de loi causale complète.
+- [V0136](P01_V0136_SCLERE_TRABECULUM_AGE.md) : 23182387, 25389203, 3448324. Distinguer pression, déplacement, géométrie, propriétés mécaniques et débit de drainage ; microanatomie du sinus et ligament à contrôler.
+- [V0137](P01_V0137_CORNEE_COUCHES_ENDOTHELIUM_AGE.md) : 27746297, 18259207, 25311652, 15847315, 25833150, 41371205. Comparer densité, aire cellulaire, épaisseur, état hydrique et transport endothélial régional sans inférer une perte absolue depuis densité ni une transparence depuis comptage.
+- [V0138](P01_V0138_CHOROIDE_COMPLEXE_BASAL_AGE.md) : 25034117, 24845638, 27755379, 31100161, 25204844. Mesurer séparément épaisseurs, perfusion, géométrie et transfert par couche du complexe basal ; distinguer le signal OCT-A et la quantité transportée.

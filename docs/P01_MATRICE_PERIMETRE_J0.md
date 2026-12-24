@@ -823,3 +823,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 20 h 30 Paris — terminaisons périphériques et réseaux entériques
 
 23 nouvelles fiches, cinq liaisons et V0130–133, [registre](P01_REGISTRE_J0_TERMINAISONS_PLEXUS_ENTERIQUES.tsv), carte §92. H311 f104–105 28/29 (+28 dont cinq réemplois, une rubrique sans C). TH08 : 3638 colonnes C +160 compagnon =3798/4196 (398 sans C). Compagnon général 4830 lignes (4595 historique +235 partie 02). H309 inchangé. TA2 3198/7113. 4238 C, 380 K, 133 V, 127 registres. Distinction commande/afférence, réseaux, classes et ICC/glie ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 21 h Paris — récepteurs, muqueuse olfactive et enveloppes oculaires
+
+68 nouvelles fiches, huit liaisons et V0134–138, [registre](P01_REGISTRE_J0_RECEPTEURS_OLF_OEIL_F106_107.tsv), carte §93. H311 f106–107 72/74 (+72 dont cinq réemplois, deux rubriques sans C ; une ligne avec deux contextes distincts). TH08 : 3710 colonnes C +160 compagnon =3870/4196 (326 sans C). Compagnon général 4904 lignes (4595 historique +309 partie 02). H309 inchangé. TA2 3198/7113. 4306 C, 388 K, 138 V, 128 registres. Note 134 et renvois discordants conservés, aucune fonction ou âge qualifié, aucun code. J0 ouvert.

@@ -234,3 +234,77 @@ P01_AUDIT_TH08_H311_FOLIOS104_105.tsv	26	H3.04.02.0.00008	105	C1922	renvoi_h304	
 P01_AUDIT_TH08_H311_FOLIOS104_105.tsv	27	H3.04.02.0.00009	105	C1923	renvoi_h304	Réemploi contextuel C1923 au f105 ; renvoi digestif imprimé, aucun réseau ni cellule supplémentaire.	terminaisons-plexus-enteriques-f104-105
 P01_AUDIT_TH08_H311_FOLIOS104_105.tsv	28	H3.04.02.0.00013	105	C1927	renvoi_h304	Réemploi contextuel C1927 au f105 ; renvoi digestif imprimé, aucun réseau ni cellule supplémentaire.	terminaisons-plexus-enteriques-f104-105
 P01_AUDIT_TH08_H311_FOLIOS104_105.tsv	29	H3.04.02.0.00040	105	C1938	renvoi_h304	Réemploi contextuel C1938 au f105 ; renvoi digestif imprimé, aucun réseau ni cellule supplémentaire.	terminaisons-plexus-enteriques-f104-105
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	1	H3.11.06.0.00001	106	-	rubrique_non_additive	Rubrique de classement sensoriel ; non additive.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	2	H3.11.06.0.00002	106	C4239	fiche_grain_local	Extrémité nerveuse libre, repère morphologique sans modalité de sensation inférée	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	3	H3.11.06.0.00003	106	C4240	fiche_grain_local	Formation réceptrice sans capsule, catégorie non additive	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	4	H3.11.06.0.00004	106	C2203	renvoi_contextuel	Repère de cellule tactile ; rapprochement contextuel au complexe cutané, pas d'identité universelle hors peau.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	5	H3.11.06.0.00005	106	C4241	fiche_grain_local	Ménisque dendritique tactile ; contact à distinguer du soma épithélial	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	6	H3.11.06.0.00006	106	C4242	fiche_grain_local	Formation sensorielle encapsulée, note 134 : inventaire non exhaustif des classes	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	7	H3.11.06.0.00007	106	C4243	fiche_grain_local	Corpuscule tactile ovoïde ; densité, localisation et afférence à mesurer	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	8	H3.11.06.0.00008	106	C4244	fiche_grain_local	Cellule gliale cunéiforme du corpuscule tactile, distincte de l'axone	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	9	H3.11.06.0.00009	106	C4245	fiche_grain_local	Formation lamellaire sensorielle ; distinguer architecture et transfert mécanique	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	10	H3.11.06.0.00010	106	C4246	fiche_grain_local	Enveloppe fibreuse du corpuscule lamellaire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	11	H3.11.06.0.00011	106	C4247	fiche_grain_local	Compartiment périphérique du corpuscule lamellaire, enveloppe périneuriale	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	12	H3.11.06.0.00012	106	C4248	fiche_grain_local	Cellule de Schwann périphérique de la formation lamellaire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	13	H3.11.06.0.00013	106	C4249	fiche_grain_local	Cellule de Schwann lamellaire interne, distincte de la cellule périphérique	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	14	H3.11.06.0.00014	106	C4250	fiche_grain_local	Fente intermédiaire du corpuscule, géométrie locale sans conductance déduite	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	15	H3.11.06.0.00015	106	C4251	fiche_grain_local	Dendrite centrale renflée de la formation lamellaire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	16	H3.11.06.0.00016	106	C4252	fiche_grain_local	Saillie radiale médiane, repère ultrastructural sans fonction imposée	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	17	H3.11.06.0.00017	106	C4253	fiche_grain_local	Corpuscule fusiforme ou bulbeux, catégorie morphologique à identifier régionalement	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	18	H3.11.06.0.00018	106	C0530	renvoi_contextuel	Le fuseau est déjà décrit au f41 ; aucune seconde instance impliquée.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	19	H3.11.06.0.00019	106	C4254	fiche_grain_local	Revêtement sensoriel générique ; modalité et territoire à spécifier	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	20	H3.11.06.0.00020	106	C4255	fiche_grain_local	Cellule épithéliale sensorielle, ne pas confondre avec catégorie neurosensorielle générique	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	21	H3.11.07.0.00001	106	C4257	fiche_grain_local	Territoire périphérique de l'olfaction, distinct du bulbe central	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	22	H3.11.07.0.01001	106	C4259	fiche_grain_local	Revêtement épithélial olfactif spécialisé	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	23	H3.11.07.0.01002	106	C4260	fiche_grain_local	Précurseur de la lignée olfactive ; distinguer état et flux de différenciation	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	24	H3.11.07.0.01003	106	C4261	fiche_grain_local	Neurone sensoriel olfactif, distinct des cellules bulbaires	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	25	H3.11.07.0.01004	106	C4262	fiche_grain_local	Prolongement dendritique olfactif	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	26	H3.11.07.0.01005	106	C4263	fiche_grain_local	Renflement dendritique olfactif, pas le bulbe cérébral	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	27	H3.11.07.0.01006	106	C4264	fiche_grain_local	Cil sensoriel olfactif, à distinguer du battement mucociliaire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	28	H3.11.07.0.01007	106	C4265	fiche_grain_local	Axone olfactif, afférence vers le relais bulbaire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	29	H3.11.07.0.01008	106	C4266	fiche_grain_local	Filet olfactif regroupant des fibres ; ne pas sommer axones et faisceau	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	30	H3.11.07.0.01009	106	C4268	fiche_grain_local	Cellule basale du revêtement olfactif ; potentiel et état à distinguer du précurseur	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	31	H3.11.07.0.01010	106	C4269	fiche_grain_local	Glie olfactive associée aux trajets nerveux, distinction des cellules épithéliales	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	32	H3.11.08.0.00001	107	-	rubrique_non_additive	Rubrique œil et structures associées, non additive.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	33	H3.11.08.0.00002	107	C4271	fiche_grain_local	Globe oculaire ; agrégat anatomique non additionné aux enveloppes	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	34	H3.11.08.0.00003	107	C4272	fiche_grain_local	Segment intraoculaire du nerf optique distinct du globe et des fibres rétiniennes	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	35	H3.11.08.1.00001	107	C4273	fiche_grain_local	Enveloppe fibreuse externe ; sclère et cornée comme régions distinctes	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	36	H3.11.08.1.01001	107	C4274	fiche_grain_local	Sclère, charpente fibreuse régionale	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	37	H3.11.08.1.01002	107	C4275	fiche_grain_local	Plan épiscléral, interface externe	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	38	H3.11.08.1.01003	107	C4276	fiche_grain_local	Substance propre sclérale, distinguer géométrie et résistance	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	39	H3.11.08.1.01004	107	C4277	fiche_grain_local	Lame fusca sclérale en latin, traduction anglaise désignant une lame suprachoroïdienne de cornée : discordance maintenue	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	40	H3.11.08.1.01005	107	C4278	fiche_grain_local	Cellule pigmentée en contexte scléral, localisation à confirmer	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	41	H3.11.08.1.01006	107	C4279	fiche_grain_local	Lame criblée sclérale, repère de passage distinct de la conduction optique	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	42	H3.11.08.1.01007	107	C4280	fiche_grain_local	Anneau scléral, repère géométrique	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	43	H3.11.08.1.01008	107	C4281	fiche_grain_local	Sinus veineux scléral, front de drainage à distinguer du réseau sanguin	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	44	H3.11.08.1.01009	107	C4282	fiche_grain_local	Réseau trabéculaire, trajet de drainage à mesurer distinct du sinus	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	45	H3.11.08.1.02001	107	C4283	fiche_grain_local	Cornée, ensemble stratifié dont la transparence doit être mesurée	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	46	H3.11.08.1.02002	107	C4284	fiche_grain_local	Épithélium cornéen antérieur, revêtement externe	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	47	H3.11.08.1.02003	107	C4285	fiche_grain_local	Membrane limitante antérieure distincte du stroma	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	48	H3.11.08.1.02004	107	C4286	fiche_grain_local	Stroma cornéen, architecture matricielle et hydratation distinctes	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	49	H3.11.08.1.02005	107	C4287	fiche_grain_local	Kératocyte stromal, densité et état régional	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	50	H3.11.08.1.02006	107	C4288	fiche_grain_local	Membrane limitante postérieure, distincte du revêtement postérieur	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	51	H3.11.08.1.02007	107	C4289	fiche_grain_local	Endothélium cornéen du côté chambre antérieure ; distinguer de l'endothélium vasculaire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	52	H3.11.08.1.02008	107	C4290	fiche_grain_local	Limbe cornéoscléral, frontière et niche locale distinctes du reste de la cornée	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	53	H3.11.08.1.02009	107	C4291	fiche_grain_local	Arc lipidique périphérique, association à l'âge non suffisante pour déclarer un état sain universel	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	54	H3.11.08.1.02010	107	C4292	fiche_grain_local	Angle iridocornéen, repère de configuration de la chambre et drainage	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	55	H3.11.08.1.02011	107	C4293	fiche_grain_local	Ligament pectiné, géométrie et présence humaine à contrôler, ne pas présumer un mécanisme universel	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	56	H3.11.08.2.00001	107	C4294	fiche_grain_local	Enveloppe vasculaire du globe, distincte de l'enveloppe fibreuse	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	57	H3.11.08.2.01001	107	C4295	fiche_grain_local	Choroïde, territoire vasculaire à distinguer de rétine et sclère	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	58	H3.11.08.2.01002	107	C4296	fiche_grain_local	Mélanocyte choroïdien, population territoriale distincte	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	59	H3.11.08.2.01003	107	C4297	fiche_grain_local	Lame suprachoroïdienne, frontière externe de la choroïde	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	60	H3.11.08.2.01004	107	C4298	fiche_grain_local	Espace périchoroïdien, occurrence et volume à instruire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	61	H3.11.08.2.01005	107	C4299	fiche_grain_local	Lame vasculaire choroïdienne, géométrie distincte de perfusion	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	62	H3.11.08.2.01006	107	C4300	fiche_grain_local	Lame choriocapillaire, densité et signal de flux non interchangeables	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	63	H3.11.08.2.01007	107	C4301	fiche_grain_local	Complexe basal choroïdien, interface composite à distinguer de ses feuillets	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	64	H3.11.08.2.01008	107	C4302	fiche_grain_local	Lame basale du côté épithélium pigmentaire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	65	H3.11.08.2.01009	107	C4303	fiche_grain_local	Strate fibreuse interne du complexe basal	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	66	H3.11.08.2.01010	107	C4304	fiche_grain_local	Strate élastique du complexe basal	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	67	H3.11.08.2.01011	107	C4305	fiche_grain_local	Strate fibreuse externe du complexe basal	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	68	H3.11.08.2.01012	107	C4306	fiche_grain_local	Lame basale capillaire du complexe basal, distincte de celle pigmentaire	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	69	H3.03.00.0.00024	106	C0540	renvoi_contextuel	Renvoi effectivement imprimé vers organe tendineux f41, distinct du fuseau.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	70	H2.00.02.0.01015	106	C1089	renvoi_contextuel	Renvoi au repère générique neuroépithélial f16.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	71	H3.04.01.0.02123	106	C4256;C4267	code_discordant_contextuel	Deux occurrences distinctes au f106 (revêtement générique et olfactif) ; ne pas rattacher au sustentocyte séminifère C3675 ni normaliser le code.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	72	H3.05.00.0.01005	106	C4258	renvoi_discordant_contextuel	Renvoi f106 discordant, libellé compatible avec f57 H3.05.01.0.00017 ; C0033 contextuel, aucune identité de code.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	73	H3.05.00.0.00026	106	C4270	renvoi_discordant_contextuel	Renvoi f106 discordant ; f57 H3.05.01.0.00018 glande, .00026 autre muqueuse ; préserver codes imprimés.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	74	H2.00.01.0.00002	107	C1067	renvoi_contextuel	Renvoi générique au précurseur cornéen f15 ; niche limbique et renouvellement restent à instruire.	recepteurs-olfaction-oeil-f106-107

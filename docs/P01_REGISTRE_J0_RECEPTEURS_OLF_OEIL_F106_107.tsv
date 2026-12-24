@@ -1,0 +1,69 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4239	T04	C3051	structure	Extrémité nerveuse libre, repère morphologique sans modalité de sensation inférée	TH08:H3.11.06.0.00002[f106]	G12;G13	deferred	NON_EVALUE
+C4240	A11	-	structure	Formation réceptrice sans capsule, catégorie non additive	TH08:H3.11.06.0.00003[f106]	G12;G13	deferred	NON_EVALUE
+C4241	T04	C4240	structure	Ménisque dendritique tactile ; contact à distinguer du soma épithélial	TH08:H3.11.06.0.00005[f106]	G12;G13	deferred	NON_EVALUE
+C4242	A11	-	structure	Formation sensorielle encapsulée, note 134 : inventaire non exhaustif des classes	TH08:H3.11.06.0.00006[f106]	G12;G13	deferred	NON_EVALUE
+C4243	A11	C4242	structure	Corpuscule tactile ovoïde ; densité, localisation et afférence à mesurer	TH08:H3.11.06.0.00007[f106]	G12;G13	deferred	NON_EVALUE
+C4244	T04	C4243	cell	Cellule gliale cunéiforme du corpuscule tactile, distincte de l'axone	TH08:H3.11.06.0.00008[f106]	G12;G13	deferred	NON_EVALUE
+C4245	A11	C4242	structure	Formation lamellaire sensorielle ; distinguer architecture et transfert mécanique	TH08:H3.11.06.0.00009[f106]	G12;G13	deferred	NON_EVALUE
+C4246	T02	C4245	tissue	Enveloppe fibreuse du corpuscule lamellaire	TH08:H3.11.06.0.00010[f106]	G12;G13	deferred	NON_EVALUE
+C4247	A11	C4245	region	Compartiment périphérique du corpuscule lamellaire, enveloppe périneuriale	TH08:H3.11.06.0.00011[f106]	G12;G13	deferred	NON_EVALUE
+C4248	T04	C4245	cell	Cellule de Schwann périphérique de la formation lamellaire	TH08:H3.11.06.0.00012[f106]	G12;G13	deferred	NON_EVALUE
+C4249	T04	C4245	cell	Cellule de Schwann lamellaire interne, distincte de la cellule périphérique	TH08:H3.11.06.0.00013[f106]	G12;G13	deferred	NON_EVALUE
+C4250	A11	C4245	compartment	Fente intermédiaire du corpuscule, géométrie locale sans conductance déduite	TH08:H3.11.06.0.00014[f106]	G12;G13	deferred	NON_EVALUE
+C4251	T04	C4245	structure	Dendrite centrale renflée de la formation lamellaire	TH08:H3.11.06.0.00015[f106]	G12;G13	deferred	NON_EVALUE
+C4252	A11	C4245	component	Saillie radiale médiane, repère ultrastructural sans fonction imposée	TH08:H3.11.06.0.00016[f106]	G12;G13	deferred	NON_EVALUE
+C4253	A11	C4242	structure	Corpuscule fusiforme ou bulbeux, catégorie morphologique à identifier régionalement	TH08:H3.11.06.0.00017[f106]	G12;G13	deferred	NON_EVALUE
+C4254	T01	-	tissue	Revêtement sensoriel générique ; modalité et territoire à spécifier	TH08:H3.11.06.0.00019[f106]	G09;G12;G13	deferred	NON_EVALUE
+C4255	T01	C4254	cell	Cellule épithéliale sensorielle, ne pas confondre avec catégorie neurosensorielle générique	TH08:H3.11.06.0.00020[f106]	G09;G12;G13	deferred	NON_EVALUE
+C4256	T01	C4254	cell	Cellule de soutien du revêtement sensoriel générique, code discordant hors chapitre ; pas de rapprochement à Sertoli	TH08:H3.04.01.0.02123[f106]	G09;G12;G13	deferred	NON_EVALUE
+C4257	A11	-	structure	Territoire périphérique de l'olfaction, distinct du bulbe central	TH08:H3.11.07.0.00001[f106]	G12;G13	deferred	NON_EVALUE
+C4258	A11	C4257	tissue	Muqueuse olfactive ; renvoi imprimé discordant avec f57, relation par libellé à vérifier	TH08:H3.05.00.0.01005[f106]	G09;G12;G13	deferred	NON_EVALUE
+C4259	T01	C4258	tissue	Revêtement épithélial olfactif spécialisé	TH08:H3.11.07.0.01001[f106]	G09;G12;G13	deferred	NON_EVALUE
+C4260	T01	C4259	cell	Précurseur de la lignée olfactive ; distinguer état et flux de différenciation	TH08:H3.11.07.0.01002[f106]	G09;G12;G13;G15	deferred	NON_EVALUE
+C4261	T04	C4259	cell	Neurone sensoriel olfactif, distinct des cellules bulbaires	TH08:H3.11.07.0.01003[f106]	G12;G13	deferred	NON_EVALUE
+C4262	T04	C4261	structure	Prolongement dendritique olfactif	TH08:H3.11.07.0.01004[f106]	G12;G13	deferred	NON_EVALUE
+C4263	T04	C4262	region	Renflement dendritique olfactif, pas le bulbe cérébral	TH08:H3.11.07.0.01005[f106]	G12;G13	deferred	NON_EVALUE
+C4264	A16	C4263	component	Cil sensoriel olfactif, à distinguer du battement mucociliaire	TH08:H3.11.07.0.01006[f106]	G09;G12;G13	deferred	NON_EVALUE
+C4265	T04	C4261	structure	Axone olfactif, afférence vers le relais bulbaire	TH08:H3.11.07.0.01007[f106]	G12;G13	deferred	NON_EVALUE
+C4266	A11	C4257	structure	Filet olfactif regroupant des fibres ; ne pas sommer axones et faisceau	TH08:H3.11.07.0.01008[f106]	G12;G13	deferred	NON_EVALUE
+C4267	T01	C4259	cell	Cellule de soutien olfactive ; même chaîne imprimée que soutien générique et séminifère, contextes distincts	TH08:H3.04.01.0.02123[f106]	G09;G12;G13	deferred	NON_EVALUE
+C4268	T01	C4259	cell	Cellule basale du revêtement olfactif ; potentiel et état à distinguer du précurseur	TH08:H3.11.07.0.01009[f106]	G09;G13;G15	deferred	NON_EVALUE
+C4269	T04	C4257	cell	Glie olfactive associée aux trajets nerveux, distinction des cellules épithéliales	TH08:H3.11.07.0.01010[f106]	G12;G13	deferred	NON_EVALUE
+C4270	A11	C4258	structure	Glande olfactive ; renvoi imprimé discordant, rapprochement par libellé au f57 .00018 et non .00026	TH08:H3.05.00.0.00026[f106]	G09;G13	deferred	NON_EVALUE
+C4271	A11	-	structure	Globe oculaire ; agrégat anatomique non additionné aux enveloppes	TH08:H3.11.08.0.00002[f107]	G13	deferred	NON_EVALUE
+C4272	A10	C4271	structure	Segment intraoculaire du nerf optique distinct du globe et des fibres rétiniennes	TH08:H3.11.08.0.00003[f107]	G12;G13	deferred	NON_EVALUE
+C4273	A11	C4271	region	Enveloppe fibreuse externe ; sclère et cornée comme régions distinctes	TH08:H3.11.08.1.00001[f107]	G13	deferred	NON_EVALUE
+C4274	T02	C4273	tissue	Sclère, charpente fibreuse régionale	TH08:H3.11.08.1.01001[f107]	G06;G13	deferred	NON_EVALUE
+C4275	A11	C4274	layer	Plan épiscléral, interface externe	TH08:H3.11.08.1.01002[f107]	G13	deferred	NON_EVALUE
+C4276	T02	C4274	tissue	Substance propre sclérale, distinguer géométrie et résistance	TH08:H3.11.08.1.01003[f107]	G06;G13	deferred	NON_EVALUE
+C4277	A11	C4274	observable	Lame fusca sclérale en latin, traduction anglaise désignant une lame suprachoroïdienne de cornée : discordance maintenue	TH08:H3.11.08.1.01004[f107]	G13	deferred	NON_EVALUE
+C4278	T02	C4274	cell	Cellule pigmentée en contexte scléral, localisation à confirmer	TH08:H3.11.08.1.01005[f107]	G09;G13	deferred	NON_EVALUE
+C4279	A11	C4274	structure	Lame criblée sclérale, repère de passage distinct de la conduction optique	TH08:H3.11.08.1.01006[f107]	G12;G13	deferred	NON_EVALUE
+C4280	A11	C4274	structure	Anneau scléral, repère géométrique	TH08:H3.11.08.1.01007[f107]	G13	deferred	NON_EVALUE
+C4281	A11	C4274	vessel	Sinus veineux scléral, front de drainage à distinguer du réseau sanguin	TH08:H3.11.08.1.01008[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4282	A11	C4274	interface	Réseau trabéculaire, trajet de drainage à mesurer distinct du sinus	TH08:H3.11.08.1.01009[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4283	A11	C4273	tissue	Cornée, ensemble stratifié dont la transparence doit être mesurée	TH08:H3.11.08.1.02001[f107]	G13	deferred	NON_EVALUE
+C4284	T01	C4283	tissue	Épithélium cornéen antérieur, revêtement externe	TH08:H3.11.08.1.02002[f107]	G09;G13	deferred	NON_EVALUE
+C4285	T02	C4283	layer	Membrane limitante antérieure distincte du stroma	TH08:H3.11.08.1.02003[f107]	G09;G13	deferred	NON_EVALUE
+C4286	T02	C4283	tissue	Stroma cornéen, architecture matricielle et hydratation distinctes	TH08:H3.11.08.1.02004[f107]	G09;G13	deferred	NON_EVALUE
+C4287	T02	C4286	cell	Kératocyte stromal, densité et état régional	TH08:H3.11.08.1.02005[f107]	G09;G13	deferred	NON_EVALUE
+C4288	T02	C4283	layer	Membrane limitante postérieure, distincte du revêtement postérieur	TH08:H3.11.08.1.02006[f107]	G09;G13	deferred	NON_EVALUE
+C4289	T01	C4283	tissue	Endothélium cornéen du côté chambre antérieure ; distinguer de l'endothélium vasculaire	TH08:H3.11.08.1.02007[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4290	A11	C4283	interface	Limbe cornéoscléral, frontière et niche locale distinctes du reste de la cornée	TH08:H3.11.08.1.02008[f107]	G09;G13	deferred	NON_EVALUE
+C4291	A11	C4283	observable	Arc lipidique périphérique, association à l'âge non suffisante pour déclarer un état sain universel	TH08:H3.11.08.1.02009[f107]	G13	deferred	NON_EVALUE
+C4292	A11	C4271	region	Angle iridocornéen, repère de configuration de la chambre et drainage	TH08:H3.11.08.1.02010[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4293	A11	C4292	structure	Ligament pectiné, géométrie et présence humaine à contrôler, ne pas présumer un mécanisme universel	TH08:H3.11.08.1.02011[f107]	G13	deferred	NON_EVALUE
+C4294	A11	C4271	region	Enveloppe vasculaire du globe, distincte de l'enveloppe fibreuse	TH08:H3.11.08.2.00001[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4295	A11	C4294	tissue	Choroïde, territoire vasculaire à distinguer de rétine et sclère	TH08:H3.11.08.2.01001[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4296	T02	C4295	cell	Mélanocyte choroïdien, population territoriale distincte	TH08:H3.11.08.2.01002[f107]	G09;G13	deferred	NON_EVALUE
+C4297	T02	C4295	layer	Lame suprachoroïdienne, frontière externe de la choroïde	TH08:H3.11.08.2.01003[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4298	A11	C4295	compartment	Espace périchoroïdien, occurrence et volume à instruire	TH08:H3.11.08.2.01004[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4299	A11	C4295	layer	Lame vasculaire choroïdienne, géométrie distincte de perfusion	TH08:H3.11.08.2.01005[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4300	A11	C4295	layer	Lame choriocapillaire, densité et signal de flux non interchangeables	TH08:H3.11.08.2.01006[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4301	A11	C4295	interface	Complexe basal choroïdien, interface composite à distinguer de ses feuillets	TH08:H3.11.08.2.01007[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4302	T02	C4301	layer	Lame basale du côté épithélium pigmentaire	TH08:H3.11.08.2.01008[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4303	T02	C4301	layer	Strate fibreuse interne du complexe basal	TH08:H3.11.08.2.01009[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4304	T02	C4301	layer	Strate élastique du complexe basal	TH08:H3.11.08.2.01010[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4305	T02	C4301	layer	Strate fibreuse externe du complexe basal	TH08:H3.11.08.2.01011[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4306	T02	C4301	layer	Lame basale capillaire du complexe basal, distincte de celle pigmentaire	TH08:H3.11.08.2.01012[f107]	G08;G09;G13	deferred	NON_EVALUE

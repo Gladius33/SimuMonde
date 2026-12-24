@@ -755,3 +755,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 12 h Paris — pulpe, desmodonte, odontogenèse et muscle lingual
 
 46 nouvelles fiches, 5 liaisons, V0084–V0085, [registre](P01_REGISTRE_J0_PULPE_DESMODONTE_ODONTOGENESE_LANGUE.tsv), carte §75. TH08 f47–48 83/83 lignes reliées, 31 existantes, 52 nouvelles (dont 6 réemplois). TH08 total : 2695 colonnes C +159 compagnon =2854/4196 (1342 sans C). Compagnon général 3890 lignes (+52, 0 mises à jour). TA2 3198/7113 inchangé. 3371 C, 284 K, 85 V, 110 registres. Les regroupements et renvois de développement ne constituent pas des tissus additionnels ; orientation, commande et pression linguales distinctes. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 12 h 30 Paris — péritoine et architecture rénale
+
+39 nouvelles fiches, 5 liaisons, V0086–V0087, [registre](P01_REGISTRE_J0_PERITOINE_ET_ARCHITECTURE_RENALE.tsv), carte §76. H3.04 f55–56 69/69 (+11 dont 2 réemplois), H3.05 f57–59 119/119 (+2 dont 1 réemploi), H3.06 f61 40/40 (+29), f62 reste ouvert : 51/83 f61–62. TH08 total : 2737 colonnes C +159 compagnon =2896/4196 (1300 sans C). Compagnon général 3932 lignes (+42, 0 mises à jour). TA2 3198/7113 inchangé. 3410 C, 289 K, 87 V, 111 registres. Catégories non additives, rayons corticaux distincts de médulla, classe de localisation du corpuscule distincte de longueur de l'anse. Aucune fonction/âge qualifiée, aucun code. J0 ouvert.

@@ -1,5 +1,5 @@
 th08_id	folio	occurrences	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-H3.05.00.0.00001	57	1	repere	-	Classe du chapitre, aucun état physiologique propre	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.00.0.00001	57	1	repere	C3381	Appareil respiratoire, rubrique de regroupement sans masse ou flux additif. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.00.0.00002	57	1	differe	C0226	Repère générique ; ne pas le compter une seconde fois dans chaque territoire	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.00.0.00003	57	1	regroupe	C0226	Ne pas assimiler le générique à l’alvéolaire	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.00.0.00004	57	1	differe	C0226	Repère générique ; ne pas le compter une seconde fois dans chaque territoire	A_REVOIR	VERIFIE_VISUELLEMENT
@@ -35,7 +35,7 @@ H3.05.01.0.00025	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne 
 H3.05.01.0.00026	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.01.0.00027	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.01.0.00028	57	1	differe	C0033	Spécialisation nasale à circonscrire ; ne pas appliquer à la totalité de la muqueuse	A_REVOIR	VERIFIE_VISUELLEMENT
-H3.05.01.0.01001	57	1	differe	-	Renvoi pharyngé ; identité et grain à rapprocher du chapitre digestif	A_REVOIR	VERIFIE_VISUELLEMENT
+H3.05.01.0.01001	57	1	differe	C0869	Renvoi au pharynx f49, organe partagé par trajets respiratoire et digestif ; pas une seconde instance.	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.01.0.02001	58	1	rattache	C0034	Repère de l’organe, pas un épithélium uniforme	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.01.0.02002	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT
 H3.05.01.0.02003	58	1	differe	C0034	Relief ou grain histologique local ; conserver les différences entre zones laryngées	A_REVOIR	VERIFIE_VISUELLEMENT

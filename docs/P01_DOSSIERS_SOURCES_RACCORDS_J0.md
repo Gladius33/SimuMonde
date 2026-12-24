@@ -377,3 +377,9 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - TH08 f47–48 [47](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0047.jpg), [48](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0048.jpg), notes 77/78, codes .05012/.05052 préservés. Carte §75.
 - [V0084](P01_V0084_PULPE_ODONTOGENESE_AGE.md) : 17697167, 24097047, 17917446, 24715164, 6958713, 3477214 ; stades et marqueurs dentaires prénatals. 25266855, 28371626, 12029288, 32082045, 1853181 ; morphométrie cellulaire, tissulaire et vasculaire, pas perfusion mesurée. Sélection des dents extraites et indépendance à vérifier.
 - [V0085](P01_V0085_ARCHITECTURE_LINGUALE_AGE.md) : 539473 28 fœtus, 29470649/27830322 25/42 cadavres, 14974095 deux blocs et quatre langues ; 15886960/17685446 diffusion IRM, 36054846 une pièce et un volontaire, 32031425 cinq volontaires ; 30617844 enfants 3–11, 33904143 20+20, 41740348 298 adultes 17–85. Orientations, déformation et pression observables distincts. Aucune qualification.
+
+## 76. Péritoine et architecture rénale
+
+- TH08 f55–59 et f61, scans officiels relus, renvoi pharynx et note 88, carte §76. Aucun paramètre ni copie des scans.
+- [V0086](P01_V0086_PERITOINE_OMENTUM_AGE.md) : 26905058 107 sujets 0,1–60, 106 péritonéaux/69 omentaux ; 2603633 taches laiteuses,32950032 lavage,1835238 16 spécimens,11797446/11759215 possible recouvrement,15198888 10 témoins et 22 patients,31337699 méthode,26527208 quatre lignées. Structures, flux et cellules distincts.
+- [V0087](P01_V0087_ARCHITECTURE_RENALE_AGE.md) : 15787163 stéréologie fœtale,31170320 prématurité/terme,3520948 33 enfants,9719260 333 observations/55,3295730 227,3913219 201,37436450 SWE ; 24067437 1344,37562061 2876,28614683 1388,26857648 1520 donneurs, cohortes potentiellement communes ; 30635748/31591408 estimation CT/biopsie,1546799 stéréologie,20847095 224 donneurs potentiels. Pas de nombre d'anses par classe ni mesure conjointe de gradient. Aucune fonction/âge qualifié.

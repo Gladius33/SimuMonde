@@ -57,14 +57,14 @@ H3.04.07.0.00014	56	rattachement_a_instruire	C1709	Repères du réseau canalaire
 H3.04.07.0.00015	56	rattachement_a_instruire	C1710	Repères du réseau canalaire pancréatique et de ses cellules ; ne pas assimiler conduits principaux et accessoires. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.04.07.0.00016	56	rattachement_a_instruire	C1711	Repères du réseau canalaire pancréatique et de ses cellules ; ne pas assimiler conduits principaux et accessoires. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.04.07.0.00017	56	renvoi_folio_a_rapprocher	C1655	Renvoi éditorial au folio 83 pour la composante endocrine ; ce renvoi ne clôt pas le chapitre endocrinien. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00001	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00002	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00003	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00004	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00005	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00006	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00007	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00008	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00009	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00010	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
-H3.04.08.0.00011	56	rattachement_a_instruire		Distinguer cavité péritonéale, tissu de revêtement, couches et repères omentaux.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00001	56	rattachement_a_instruire	C0234	Péritoine, repère tissulaire distinct de l'espace C0233.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00002	56	rattachement_a_instruire	C3372	Séreuse péritonéale, architecture de la membrane à distinguer du volume cavitaire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00003	56	rattachement_a_instruire	C3373	Mésothélium péritonéal, instance régionale du revêtement générique C1112. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00004	56	rattachement_a_instruire	C3374	Cellule mésothéliale péritonéale, population régionale du repère C1113 ; état et transport à mesurer. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00005	56	rattachement_a_instruire	C3375	Chorion péritonéal, soutien conjonctif sous le feuillet mésothélial. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00006	56	rattachement_a_instruire	C3376	Couche sous-séreuse péritonéale, étendue et support variables selon territoire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00007	56	rattachement_a_instruire	C3377	Travée omentale, support régional dont composition et connectivité restent à préciser. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00008	56	rattachement_a_instruire	C3378	Lobule adipeux omental, organisation de dépôt local distincte du stock lipidique. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00009	56	rattachement_a_instruire	C3379	Amas immunitaire omental dit tache laiteuse, composition, vascularisation et fonction par âge à établir. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00010	56	rattachement_a_instruire	C3380	Fenestration omentale, repère d'ouverture dont connexion et perméabilité à déterminer, non assimilation automatique aux stomates lymphatiques. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.08.0.00011	56	rattachement_a_instruire	C0233	Cavité, espace délimité par les feuillets ; ne pas assimiler à l'enveloppe C0234.	A_REVOIR	VERIFIE_SOURCE

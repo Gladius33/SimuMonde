@@ -775,3 +775,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 14 h 30 Paris — trompe, utérus et col
 
 68 nouvelles fiches, sept liaisons et V0094–V0096, [registre](P01_REGISTRE_J0_TROMPE_UTERUS_COL.tsv), carte §80. H307 f68–69 76/76 (+76 dont huit réemplois anatomiques/embryologiques). TH08 total : 2962 colonnes C +159 compagnon =3121/4196 (1075 sans C). Compagnon général 4157 lignes (+76). TA2 3198/7113 inchangé. 3616 C, 310 K, 96 V, 115 registres. Phases et couches non additives, battement ciliaire distinct du transport, zone glandulaire et mucus distincts. Aucune fonction/âge qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 15 h Paris — parois reproductives et première architecture testiculaire
+
+60 nouvelles fiches, sept liaisons et V0097–V0099, [registre](P01_REGISTRE_J0_PAROIS_REPRODUCTIVES_TESTICULE.tsv), carte §81. H307 f70–71 63/63 (+63 dont trois réemplois C0378/C0379/C1142). TH08 total : 3025 colonnes C +159 compagnon =3184/4196 (1012 sans C). Compagnon général 4220 lignes (+63). TA2 3198/7113 inchangé. 3676 C, 317 K, 99 V, 116 registres. Code discordant H3.04.01.0.02123 relié dans son contexte f71 uniquement ; maintien des 4024 chaînes distinctes et du dénominateur, aucune correction supposée. Aucune fonction/âge qualifié, aucun code. J0 ouvert.

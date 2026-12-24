@@ -1,0 +1,79 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2453	A16	C2447	structure	Expansion de surface de type polypoïde, repère morphologique	TH08:H1.00.01.1.01009	G09	deferred	NON_EVALUE
+C2454	A16	C2447	structure	Microride de surface cellulaire, distincte du relief cutané pluricellulaire	TH08:H1.00.01.1.01010	G09	deferred	NON_EVALUE
+C2455	A16	C2447	structure	Microvillosité individuelle, repère de surface et de cytosquelette à instruire	TH08:H1.00.01.1.01011	G03;G05;G09	deferred	NON_EVALUE
+C2456	A16	C2447	structure	Stéréocil, extension de type actinique à distinguer du cil axonémal et selon territoire	TH08:H1.00.01.1.01013	G13;G14;G09	deferred	NON_EVALUE
+C2457	A16	C2447	structure	Cil cellulaire, catégorie générique à instancier indépendamment de motilité et nombre	TH08:H1.00.01.1.01014	G02;G09;G13;G14	deferred	NON_EVALUE
+C2458	A16	C2457	observable	Cil présentant la capacité de mouvement, critères de battement à préciser	TH08:H1.00.01.1.01015	G02;G09;G14	deferred	NON_EVALUE
+C2459	A16	C2457	observable	Cil de classe immobile, distinction avec état transitoire et nombre de cils	TH08:H1.00.01.1.01016	G09;G03;G13	deferred	NON_EVALUE
+C2460	A16	C2457	component	Ossature microtubulaire axonémale, architecture conditionnelle	TH08:H1.00.01.1.01017	G02;G09;G13;G14	deferred	NON_EVALUE
+C2461	A16	C2460	component	Microtubule de l'axonème, distinguer position et organisation en doublet	TH08:H1.00.01.1.01018	G02;G09;G14	deferred	NON_EVALUE
+C2462	A16	C2460	component	Microtubule central de l'axonème, entrée parenthésée et présence non systématique	TH08:H1.00.01.1.01019	G02;G09;G14	deferred	NON_EVALUE
+C2463	A16	C2460	component	Doublet périphérique microtubulaire de l'axonème, distinct du triplet basal	TH08:H1.00.01.1.01020	G02;G09;G14	deferred	NON_EVALUE
+C2464	A16	C2460	component	Liaison de type pont de nexine, assemblage distinct de la molécule	TH08:H1.00.01.1.01021	G02;G09;G14	deferred	NON_EVALUE
+C2465	A16	C2464	component	Nexine selon terminologie historique, correspondance moléculaire au complexe à instruire	TH08:H1.00.01.1.01022	G02;G09;G14	deferred	NON_EVALUE
+C2466	A16	C2460	component	Tectine, famille protéique axonémale, localisation et isoforme à préciser	TH08:H1.00.01.1.01023	G02;G09;G14	deferred	NON_EVALUE
+C2467	A16	C2460	component	Bras de dynéine axonémale, repère d'assemblage sans cinétique fixée	TH08:H1.00.01.1.01024	G02;G09;G14	deferred	NON_EVALUE
+C2468	A16	C2467	component	Dynéine du bras axonémal, ne pas confondre avec toutes les dynéines cytoplasmiques	TH08:H1.00.01.1.01025	G02;G09;G14	deferred	NON_EVALUE
+C2469	A16	C2460	component	Rayon radial axonémal, connexion conditionnelle selon architecture	TH08:H1.00.01.1.01026	G02;G09;G14	deferred	NON_EVALUE
+C2470	A16	C2457	component	Corps basal ancrant le cil, distinct du segment axonémal	TH08:H1.00.01.1.01027	G02;G09;G13;G14	deferred	NON_EVALUE
+C2471	A16	C2470	component	Triplet microtubulaire du corps basal, géométrie distincte du doublet	TH08:H1.00.01.1.01028	G02;G09;G14	deferred	NON_EVALUE
+C2472	A16	C2470	component	Pied basal, orientation structurale à vérifier	TH08:H1.00.01.1.01029	G02;G09;G14	deferred	NON_EVALUE
+C2473	A16	C2470	component	Racine ciliaire associée au corps basal, présence et attache variables	TH08:H1.00.01.1.01030	G02;G09;G14	deferred	NON_EVALUE
+C2474	A16	C2457	observable	Cil solitaire, condition de nombre, non synonyme automatique de cil immobile ou architecture 9+0	TH08:H1.00.01.1.01031	G03;G09;G13;G14	deferred	NON_EVALUE
+C2475	A16	C2447	structure	Flagelle cellulaire, repère de motilité à spécialiser dans la lignée germinale	TH08:H1.00.01.1.01032	G14	deferred	NON_EVALUE
+C2476	A16	C2457	process	Formation du cil, distinguer génération, maturation et entretien sans loi temporelle universelle	TH08:H1.00.01.1.01033	G02;G09;G14;G15	deferred	NON_EVALUE
+C2477	A16	C2400	interface	Famille des jonctions intercellulaires, catégorie de contacts sans stock propre	TH08:H1.00.01.1.02001	G09;G06;G12	deferred	NON_EVALUE
+C2478	A16	C2477	interface	Famille d'adhérence intercellulaire, distinguer topologie et ancrage moléculaire	TH08:H1.00.01.1.02002	G09;G06	deferred	NON_EVALUE
+C2479	A16	C2477	observable	Contact intercellulaire de géométrie simple, pas une conductance déterminée	TH08:H1.00.01.1.02003	G09	deferred	NON_EVALUE
+C2480	A16	C2477	observable	Contact intercellulaire à relief denticulé, descripteur géométrique	TH08:H1.00.01.1.02004	G09	deferred	NON_EVALUE
+C2481	A16	C2477	observable	Contact intercellulaire à interdigitations, pas nécessairement une jonction moléculaire unique	TH08:H1.00.01.1.02005	G09	deferred	NON_EVALUE
+C2482	A16	C2477	observable	Contact intercellulaire complexe, catégorie descriptive à distinguer du complexe jonctionnel	TH08:H1.00.01.1.02006	G09	deferred	NON_EVALUE
+C2483	A16	C2477	interface	Jonction occlusive de type zonulaire, distinguer continuité et perméabilité sélective	TH08:H1.00.01.1.02007	G03;G05;G08;G09	deferred	NON_EVALUE
+C2484	A16	C2483	observable	Réseau de crêtes observées de fermeture, méthode de préparation à préciser	TH08:H1.00.01.1.02008	G09	deferred	NON_EVALUE
+C2485	A16	C2477	interface	Contact occlusif local de type maculaire, terme topologique à arbitrer	TH08:H1.00.01.1.02009	G03;G05;G09	deferred	NON_EVALUE
+C2486	A16	C2477	interface	Contact occlusif étendu en bande, terme topologique à arbitrer	TH08:H1.00.01.1.02010	G03;G05;G09	deferred	NON_EVALUE
+C2487	A16	C2478	interface	Point d'adhérence de type punctiforme, distinct du contact focal cellule-matrice	TH08:H1.00.01.1.02011	G09;G06	deferred	NON_EVALUE
+C2488	A16	C2478	interface	Ceinture adhérente, architecture d'ancrage à distinguer du desmosome ponctuel	TH08:H1.00.01.1.02012	G09;G06	deferred	NON_EVALUE
+C2489	A16	C2488	component	Condensation intracellulaire du contexte de ceinture adhérente, plaque à spécifier	TH08:H1.00.01.1.02013	G09;G06	deferred	NON_EVALUE
+C2490	A16	C2478	interface	Adhérence intercellulaire étendue de type fascia, occurrence cardiaque distincte C0578	TH08:H1.00.01.1.02014	G01;G09;G06	deferred	NON_EVALUE
+C2491	A16	C2478	interface	Desmosome ponctuel générique, distinguer contexte épidermique C2193 et cardiaque C0577	TH08:H1.00.01.1.02015	G01;G09;G06	deferred	NON_EVALUE
+C2492	A16	C2491	component	Plaque cytoplasmique desmosomale, repère d'ancrage distinct du contact intercellulaire	TH08:H1.00.01.1.02016	G09;G06	deferred	NON_EVALUE
+C2493	A16	C2492	region	Domaine externe de plaque desmosomale, position à vérifier selon méthode	TH08:H1.00.01.1.02017	G09;G06	deferred	NON_EVALUE
+C2494	A16	C2492	region	Domaine interne de plaque desmosomale, position à vérifier selon méthode	TH08:H1.00.01.1.02018	G09;G06	deferred	NON_EVALUE
+C2495	A16	C2491	component	Condensation intercellulaire desmosomale, distincte de la plaque cytoplasmique	TH08:H1.00.01.1.02019	G09;G06	deferred	NON_EVALUE
+C2496	A16	C2491	observable	Ligne dense de l'interface desmosomale en microscopie, non couche liquidienne	TH08:H1.00.01.1.02020	G09;G06	deferred	NON_EVALUE
+C2497	A16	C2491	component	Desmogléines : famille moléculaire, isoforme et distribution selon territoire	TH08:H1.00.01.1.02021	G09;G06	deferred	NON_EVALUE
+C2498	A16	C2491	component	Desmocollines : famille moléculaire distincte des desmogléines	TH08:H1.00.01.1.02022	G09;G06	deferred	NON_EVALUE
+C2499	A16	C2477	interface	Famille de contacts communicants, transport et signaux à spécifier	TH08:H1.00.01.1.02023	G01;G09;G12	deferred	NON_EVALUE
+C2500	A16	C2499	interface	Jonction communicante de type nexus, le contexte électrique ne couvre pas toute synapse	TH08:H1.00.01.1.02024	G01;G09;G12	deferred	NON_EVALUE
+C2501	A16	C2500	component	Connexon : assemblage de canal, distinguer hémi-canal et jonction complète	TH08:H1.00.01.1.02025	G01;G09;G12	deferred	NON_EVALUE
+C2502	A16	C2501	component	Connexines : sous-unités moléculaires, isoformes et assemblages non uniformes	TH08:H1.00.01.1.02026	G01;G09;G12	deferred	NON_EVALUE
+C2503	A16	C2477	interface	Complexe jonctionnel : arrangement de plusieurs types de contacts, pas contact supplémentaire	TH08:H1.00.01.1.02027	G09;G06	deferred	NON_EVALUE
+C2504	A16	C2400	interface	Famille d'adhérences cellule-matrice, distincte des jonctions intercellulaires	TH08:H1.00.01.1.02028	G09;G06	deferred	NON_EVALUE
+C2505	A16	C2504	interface	Hémidesmosome : adhérence vers matrice, non moitié fonctionnelle d'un desmosome entre cellules	TH08:H1.00.01.1.02029	G09;G06	deferred	NON_EVALUE
+C2506	A16	C2505	component	Plaque intracellulaire du contexte hémidesmosomal, distincte de la plaque de ceinture adhérente	TH08:H1.00.01.1.02030	G09;G06	deferred	NON_EVALUE
+C2507	A16	C2504	interface	Contact focal cellule-substrat, géométrie et type moléculaire distincts du point intercellulaire	TH08:H1.00.01.1.02031	G09;G06	deferred	NON_EVALUE
+C2508	A16	C2507	component	Plaque du contact focal, assemblage moléculaire à instruire	TH08:H1.00.01.1.02032	G09;G06	deferred	NON_EVALUE
+C2509	A16	C2392	component	Fibre de tension cytosquelettique, rapport à l'ancrage focal à vérifier	TH08:H1.00.01.1.02033	G09;G06	deferred	NON_EVALUE
+C2510	A16	C2504	structure	Podosome, structure d'adhérence conditionnelle et distincte d'un contact focal	TH08:H1.00.01.1.02034	G09;G06	deferred	NON_EVALUE
+C2511	A16	C2510	component	Plaque de podosome, contexte et assemblage à instruire	TH08:H1.00.01.1.02035	G09;G06	deferred	NON_EVALUE
+C2512	A16	C2400	interface	Autodesmosome, contact de deux régions membranaires de la même cellule selon note 10	TH08:H1.00.01.1.02036	G09;G06	deferred	NON_EVALUE
+C2513	A16	C2391	observable	Noyau : descripteur annulaire, contour ou organisation en anneau à vérifier ; contexte cellulaire requis	TH08:H1.00.01.2.00002	G09	deferred	NON_EVALUE
+C2514	A16	C2391	state	Noyau : descripteur apoptotique, repère d'état sans critère exclusif de mort ; contexte cellulaire requis	TH08:H1.00.01.2.00003	G09	deferred	NON_EVALUE
+C2515	A16	C2391	observable	Noyau : descripteur allongé de type bacillaire ; contexte cellulaire requis	TH08:H1.00.01.2.00004	G09	deferred	NON_EVALUE
+C2516	A16	C2391	observable	Noyau : descripteur fusiforme ; contexte cellulaire requis	TH08:H1.00.01.2.00005	G09	deferred	NON_EVALUE
+C2517	A16	C2391	observable	Noyau : descripteur indenté, profondeur et position des invaginations à préciser ; contexte cellulaire requis	TH08:H1.00.01.2.00006	G09	deferred	NON_EVALUE
+C2518	A16	C2391	state	Noyau : descripteur caryolytique, repère d'altération de l'aspect nucléaire et non mesure de dégradation ; contexte cellulaire requis	TH08:H1.00.01.2.00007	G09	deferred	NON_EVALUE
+C2519	A16	C2391	state	Noyau : descripteur caryorrhectique, repère de fragmentation et non nombre de cellules ; contexte cellulaire requis	TH08:H1.00.01.2.00008	G09	deferred	NON_EVALUE
+C2520	A16	C2391	observable	Noyau : descripteur de contour moriforme, catégorie de forme historique ; contexte cellulaire requis	TH08:H1.00.01.2.00009	G09	deferred	NON_EVALUE
+C2521	A16	C2391	observable	Noyau : descripteur multilobé, lobes distincts du nombre de noyaux ; contexte cellulaire requis	TH08:H1.00.01.2.00010	G09	deferred	NON_EVALUE
+C2522	A16	C2391	observable	Noyau : descripteur ovoïde ; contexte cellulaire requis	TH08:H1.00.01.2.00011	G09;G10	deferred	NON_EVALUE
+C2523	A16	C2391	observable	Noyau : descripteur piriforme ; contexte cellulaire requis	TH08:H1.00.01.2.00012	G09	deferred	NON_EVALUE
+C2524	A16	C2391	observable	Noyau : descripteur aplati ; contexte cellulaire requis	TH08:H1.00.01.2.00013	G09	deferred	NON_EVALUE
+C2525	A16	C2391	observable	Noyau : descripteur polymorphe, variation de contour à préciser ; contexte cellulaire requis	TH08:H1.00.01.2.00014	G09	deferred	NON_EVALUE
+C2526	A16	C2391	state	Noyau : descripteur pycnotique, condensation morphologique distincte d'un mécanisme exclusif de mort ; contexte cellulaire requis	TH08:H1.00.01.2.00015	G09	deferred	NON_EVALUE
+C2527	A16	C2391	observable	Noyau : descripteur réniforme ; contexte cellulaire requis	TH08:H1.00.01.2.00016	G09	deferred	NON_EVALUE
+C2528	A16	C2391	observable	Noyau : descripteur segmenté, continuité et nombre de lobes à déterminer ; contexte cellulaire requis	TH08:H1.00.01.2.00017	G09;G10	deferred	NON_EVALUE
+C2529	A16	C2391	observable	Noyau : descripteur sphérique ; contexte cellulaire requis	TH08:H1.00.01.2.00018	G09	deferred	NON_EVALUE
+C2530	A16	C2391	observable	Noyau : descripteur vésiculeux, catégorie d'aspect nucléaire et non vésicule cytoplasmique ; contexte cellulaire requis	TH08:H1.00.01.2.00019	G09	deferred	NON_EVALUE

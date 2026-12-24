@@ -803,3 +803,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 18 h Paris — tissus centraux, méninges et plexus choroïdes
 
 49 nouvelles fiches, six liaisons et V0116–117, [registre](P01_REGISTRE_J0_MENINGES_BARRIERES_CENTRALES.tsv), carte §87. H311 f94–95 61/65 (+61 dont douze réemplois), quatre rubriques documentées sans C. TH08 : 3340 colonnes C +160 compagnon =3500/4196 (696 sans C). Compagnon général 4530 lignes (+65, dont quatre rubriques sans C), H309 inchangé. TA2 3198/7113. 3959 C, 352 K, 117 V, 122 registres. Barrières sang–parenchyme et sang–LCR, couches et repères cellulaire/architecture vs débit à distinguer. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 18 h 30 Paris — territoires spinaux, tectum, cervelet et relais géniculés
+
+62 nouvelles fiches, six liaisons et V0118–120, [registre](P01_REGISTRE_J0_MOELLE_TECTUM_CERVELET_GENICULES.tsv), carte §88. H311 f96–97 65/65 (+65 dont trois réemplois). TH08 : 3405 colonnes C +160 compagnon =3565/4196 (631 sans C). Compagnon général 4595 lignes (+65). TA2 3198/7113. 4021 C, 358 K, 120 V, 123 registres. Distinction couches, cellules, fibres et voies, chevauchement historique glial à arbitrer ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.

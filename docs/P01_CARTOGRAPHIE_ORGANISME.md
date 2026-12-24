@@ -1679,3 +1679,20 @@ Relecture des [f80](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0080.jpg), [f8
 **Preuves candidates** : [V0116 — méninges et villosités selon l'âge](P01_V0116_MENINGES_VILLOSITES_AGE.md) K0349–51 ; [V0117 — barrières et plexus choroïdes](P01_V0117_BARRIERES_CHOROIDE_AGE.md) K0348/K0352. V0076–78 restent candidates pour K0347. Aucun profil ni fonction qualifié. TH08 f94–95 61/65 lignes C-liées, quatre rubriques documentées sans C.
 
 **État courant : 3959 C (89 initial, 198 aggregate, 3672 deferred), 352 K, 117 V candidates**, 122 registres. TH08 3500/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 88. H311 f96–97 · Moelle, tectum, cervelet et corps genouillés
+
+[TH08 f96](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0096.jpg) et [f97](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0097.jpg) relus. [Registre](P01_REGISTRE_J0_MOELLE_TECTUM_CERVELET_GENICULES.tsv). 62 fiches C3960–4021, trois réemplois C0062/C0063/C1407. Regroupements macroscopiques non additifs ; formation réticulée dans le contexte spinal, couches du cortex dorsal colliculaire distinctes des couches visuelles, glomérule et partenaires, cortex et substance blanche cérébelleux, glie radiale/épithéliale historique (note 129 : chevauchement de dénomination à arbitrer). Note 125 : classes de neurones spinaux et rôles, pas une loi dynamique ; notes 126/127 : classes morphologiques cérébelleuses et distributions à vérifier ; note 128 : désignation de fibre multistratifiée historique. Le corps genouillé médial reste distinct du latéral ; la lamination latérale est régionale et évolutive.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0353 | C3960/C3961 ↔ C3962–C3967/C3043/C3047/C0456/C0459/C0460 | G12 / G13 | Organisation par niveau et région de la moelle ; rapprocher classe locale, marqueur et voie sans supposer un signe synaptique. Ne pas déduire activité du nombre de cellules. |
+| K0354 | C3970/C3971 ↔ C3972/C3973/C3974/C3975–C3978 | G12 / G13 | Relais visuel et auditif restent distincts ; comparer seulement topographie, noyaux et couches dont la correspondance est établie. Ne pas assimiler quatre couches imprimées du cortex dorsal à sept du colliculus supérieur. |
+| K0355 | C3982/C3983–C3987 ↔ C3988/C3989/C3990/C3991/C3992 | G12 / G13 | Glomérule, contacts, fibres et cellules dans le territoire granulaire ; repérer les partenaires de chaque contact puis contrôler flux de signal et architecture sans confondre nombre de cellules et gain. |
+| K0356 | C3993/C3994/C3995 ↔ C3996–C4003/C3986 | G12 / G13 | Distinguer couches, extrémités, fibres parallèles/grimpantes et territoires des cellules de Purkinje ; la nomenclature historique ne donne ni probabilité de transmission ni latence. |
+| K0357 | C4004–C4008 ↔ C3981/C3993/C3995/C4009–C4012 | G12 / G13 | Distinguer glie de Bergmann, descriptions radiale/épithéliale et prolongement ; éviter stocks en double. Substance blanche, lame et directions de fibres sans bilan additionnel. |
+| K0358 | C4013/C4014–C4019 ↔ C3971 ; C4020/C4021 ↔ C3972 | G12 / G13 | Deux voies candidates distinctes, sans présumer une synapse directe entre colliculus supérieur et corps genouillé latéral ; branche auditive à documenter séparément. Évaluer topographie et latence par preuve propre. |
+
+**Preuves candidates** : [V0118 — moelle et maturation](P01_V0118_MOELLE_CYTOARCHITECTURE_AGE.md) K0353 ; [V0119 — couches et glie du cervelet](P01_V0119_CERVELET_COUCHES_GLIE_AGE.md) K0355–57 ; [V0120 — relais colliculaires et genouillés](P01_V0120_COLLICULI_GENICULES_DEVELOPPEMENT.md) K0354/58. Aucun profil ni fonction qualifié. TH08 f96–97 : 65/65 lignes C-liées.
+
+**État courant : 4021 C (89 initial, 198 aggregate, 3734 deferred), 358 K, 120 V candidates**, 123 registres. TH08 3565/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.

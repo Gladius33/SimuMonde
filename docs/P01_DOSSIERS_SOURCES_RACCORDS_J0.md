@@ -457,3 +457,10 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - Deux folios relus, 49 nouvelles fiches et 12 liens de réemploi, quatre rubriques non additives sans C. Notes 120–124, distinction des interfaces et repères conditionnels. Carte §87.
 - [V0116](P01_V0116_MENINGES_VILLOSITES_AGE.md) : 7064645, 27 fœtus/nouveau-nés ;14746149 collection osseuse 50+20 ;4056901 23 cerveaux ;2812678 territoire sellaire ;21033455 deux opérés ;10700819 1118 IRM ;18392764 651 autopsies. Morphologie et drainage mesuré distincts.
 - [V0117](P01_V0117_BARRIERES_CHOROIDE_AGE.md) :32601792 57 sains 47–91,42370252 102 adultes humains et bras animal séparé,37337979 eau/ASL ;40721051 5551 IRM fœtus–90,23401483 embryons,2470812 filaments,35072772 huit donneurs âgés,24150596 quinze sélection clinique,3606426 146 plexus autopsiques. Aucune loi de transfert ni fonction qualifiée.
+
+## 88. H311 f96–97 — Moelle et territoires encéphaliques
+
+- Deux folios relus, 62 nouvelles fiches, trois réemplois ; notes 125–129 et catégories historiques documentées. Carte §88.
+- [V0118](P01_V0118_MOELLE_CYTOARCHITECTURE_AGE.md) :34351410 quatre embryons,37095395 16,37095394 atlas intégré,40825501 et42006319 prénatal,36731429 adulte,41279941 onze donneurs,38289829 atlas adulte,35840094 vingt moelles,12766688 64 unités en contexte clinique seulement.
+- [V0119](P01_V0119_CERVELET_COUCHES_GLIE_AGE.md) :23716277 14 enfants,41665992 atlas glie de Bergmann,2613942 nucléoles et 1484123 cinq âgés,14556293 dix-neuf hommes,27249446 48 âgés avec maladies non centrales. Pas de cinétique néuronale.
+- [V0120](P01_V0120_COLLICULI_GENICULES_DEVELOPPEMENT.md) :16125175 17 fœtus,11983321 cinq,8907340 neuf fœtus et un adulte,31003035 noyau central ;7440807 61 fœtus,29625208/7900548 (21) développement,918665 53 cerveaux,762256 57,1282510 marqueur. Recherche spécifique au genouillé médial encore ouverte.

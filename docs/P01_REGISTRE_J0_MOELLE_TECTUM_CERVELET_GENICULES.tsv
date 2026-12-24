@@ -1,0 +1,63 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3960	A10	-	structure	Moelle épinière, repère longitudinal commun aux régions et niveaux, non additif aux subdivisions	TH08:H3.11.02.0.00001[f96]	G12;G13	deferred	NON_EVALUE
+C3961	A10	C3960	region	Formation réticulée dans le contexte spinal du folio 96, délimitation à revoir	TH08:H3.11.02.0.00002[f96]	G12;G13	deferred	NON_EVALUE
+C3962	T04	C3960	observable	Neurone de corne antérieure, critère de localisation et non rôle exclusif	TH08:H3.11.02.0.00003[f96]	G12;G13	deferred	NON_EVALUE
+C3963	T04	C3962	observable	Motoneurone de corne ventrale, catégorie régionale de C3043, alpha/gamma à distinguer	TH08:H3.11.02.0.00004[f96]	G12;G13	deferred	NON_EVALUE
+C3964	T04	C3960	observable	Neurone de zone intermédiaire, identité et partenaires à documenter	TH08:H3.11.02.0.00005[f96]	G12;G13	deferred	NON_EVALUE
+C3965	T04	C3960	observable	Neurone de corne dorsale, distinguer afférence et relais local	TH08:H3.11.02.0.00006[f96]	G12;G13	deferred	NON_EVALUE
+C3966	T04	C3047	observable	Interneurone spinal, classe régionale sans signe synaptique imposé	TH08:H3.11.02.0.00007[f96]	G12;G13	deferred	NON_EVALUE
+C3967	T04	C3960	observable	Neurone de faisceau spinal, destination et liaisons à préciser	TH08:H3.11.02.0.00008[f96]	G12;G13	deferred	NON_EVALUE
+C3968	A10	-	region	Encéphale comme repère global non additif, territoire à subdiviser	TH08:H3.11.03.0.00001[f96]	G12;G13	deferred	NON_EVALUE
+C3969	A10	C3968	region	Mésencéphale, territoire macroscopique non additif	TH08:H3.11.03.3.00001[f96]	G12;G13	deferred	NON_EVALUE
+C3970	A10	C3969	region	Toit du mésencéphale, subdiviser les territoires colliculaires	TH08:H3.11.03.3.01001[f96]	G12;G13	deferred	NON_EVALUE
+C3971	A10	C3970	structure	Colliculus supérieur, repérer couches et voies rétiniennes et autres afférences	TH08:H3.11.03.3.01002[f96]	G12;G13	deferred	NON_EVALUE
+C3972	A10	C3970	structure	Colliculus inférieur, distinguer territoires du relais auditif	TH08:H3.11.03.3.01003[f96]	G12;G13	deferred	NON_EVALUE
+C3973	A10	C3972	region	Noyau central du colliculus inférieur, distinguer noyau et coque	TH08:H3.11.03.3.01004[f96]	G12;G13	deferred	NON_EVALUE
+C3974	A10	C3972	region	Cortex dorsal du colliculus inférieur, délimitation et couches de la nomenclature	TH08:H3.11.03.3.01005[f96]	G12;G13	deferred	NON_EVALUE
+C3975	T04	C3974	layer	Couche 1 du cortex dorsal dans la nomenclature du folio 96, frontière régionale à contrôler	TH08:H3.11.03.3.01006[f96]	G12;G13	deferred	NON_EVALUE
+C3976	T04	C3974	layer	Couche 2 du cortex dorsal dans la nomenclature du folio 96, frontière régionale à contrôler	TH08:H3.11.03.3.01007[f96]	G12;G13	deferred	NON_EVALUE
+C3977	T04	C3974	layer	Couche 3 du cortex dorsal dans la nomenclature du folio 96, frontière régionale à contrôler	TH08:H3.11.03.3.01008[f96]	G12;G13	deferred	NON_EVALUE
+C3978	T04	C3974	layer	Couche 4 du cortex dorsal dans la nomenclature du folio 96, frontière régionale à contrôler	TH08:H3.11.03.3.01009[f96]	G12;G13	deferred	NON_EVALUE
+C3979	A10	C3968	structure	Cervelet, repère global distinct des composants de ses circuits	TH08:H3.11.03.4.00001[f96]	G12;G13	deferred	NON_EVALUE
+C3980	A10	C3979	region	Arbre de substance blanche cérébelleuse, image de ramification non volume ajouté	TH08:H3.11.03.4.00002[f96]	G12;G13	deferred	NON_EVALUE
+C3981	A10	C3979	region	Cortex du cervelet, couches à distinguer du territoire nucléaire profond	TH08:H3.11.03.4.01001[f96]	G12;G13	deferred	NON_EVALUE
+C3982	T04	C3981	layer	Couche granulaire du cortex cérébelleux	TH08:H3.11.03.4.01002[f96]	G12;G13	deferred	NON_EVALUE
+C3983	T04	C3982	cell	Cellule fusiforme horizontale de la couche granulaire, repère historique dit de Lugaro	TH08:H3.11.03.4.01003[f96]	G12;G13	deferred	NON_EVALUE
+C3984	T04	C3982	cell	Grande cellule étoilée du territoire granulaire, classification morphologique historique	TH08:H3.11.03.4.01004[f96]	G12;G13	deferred	NON_EVALUE
+C3985	T04	C3982	cell	Petite cellule étoilée du territoire granulaire, ne pas confondre avec celle de couche moléculaire	TH08:H3.11.03.4.01005[f96]	G12;G13	deferred	NON_EVALUE
+C3986	T04	C3982	cell	Cellule granulaire cérébelleuse, distinguer population, état de maturation et prolongements	TH08:H3.11.03.4.01006[f96]	G12;G13	deferred	NON_EVALUE
+C3987	T04	C3982	cell	Cellule à brosse unipolaire, localisation cérébelleuse à préciser	TH08:H3.11.03.4.01007[f96]	G12;G13	deferred	NON_EVALUE
+C3988	T04	C3982	structure	Glomérule cérébelleux, ensemble local de contacts sans nouvelle cellule	TH08:H3.11.03.4.01008[f97]	G12;G13	deferred	NON_EVALUE
+C3989	T04	C3988	structure	Fibre moussue du territoire granulaire, origine et terminaison distinctes	TH08:H3.11.03.4.01009[f97]	G12;G13	deferred	NON_EVALUE
+C3990	T04	C3989	structure	Rosette terminale de fibre moussue, site de contact à documenter	TH08:H3.11.03.4.01010[f97]	G12;G13	deferred	NON_EVALUE
+C3991	T04	C3986	structure	Dendrite de cellule granulaire, repérer ses partenaires au glomérule	TH08:H3.11.03.4.01011[f97]	G12;G13	deferred	NON_EVALUE
+C3992	T04	C3988	structure	Axone de cellule étoilée selon contexte granulaire du folio 97	TH08:H3.11.03.4.01012[f97]	G12;G13	deferred	NON_EVALUE
+C3993	T04	C3981	layer	Couche des cellules de Purkinje, distinction corps cellulaires et prolongements	TH08:H3.11.03.4.01013[f97]	G12;G13	deferred	NON_EVALUE
+C3994	T04	C3993	structure	Ensemble de fibres en panier autour du territoire de Purkinje, contact et nombre à vérifier	TH08:H3.11.03.4.01014[f97]	G12;G13	deferred	NON_EVALUE
+C3995	T04	C3993	cell	Cellule de Purkinje, localisation, dendrites et projection à caractériser	TH08:H3.11.03.4.01015[f97]	G12;G13	deferred	NON_EVALUE
+C3996	T04	C3981	layer	Couche moléculaire du cortex cérébelleux	TH08:H3.11.03.4.01016[f97]	G12;G13	deferred	NON_EVALUE
+C3997	T04	C3996	cell	Cellule étoilée de couche moléculaire, classe générique distincte du territoire granulaire	TH08:H3.11.03.4.01017[f97]	G12;G13	deferred	NON_EVALUE
+C3998	T04	C3997	observable	Cellule étoilée superficielle, repère de position et non classe fonctionnelle exclusive	TH08:H3.11.03.4.01018[f97]	G12;G13	deferred	NON_EVALUE
+C3999	T04	C3997	observable	Cellule étoilée profonde, repère de position distinct de la superficielle	TH08:H3.11.03.4.01019[f97]	G12;G13	deferred	NON_EVALUE
+C4000	T04	C3996	cell	Cellule en panier, distinguer soma, trajet d'axone et ensemble de contacts	TH08:H3.11.03.4.01020[f97]	G12;G13	deferred	NON_EVALUE
+C4001	T04	C3986	structure	Fibre parallèle dans la couche moléculaire, prolongement et contacts distincts	TH08:H3.11.03.4.01021[f97]	G12;G13	deferred	NON_EVALUE
+C4002	T04	C3996	structure	Fibre grimpante, origine et territoire de contact à documenter	TH08:H3.11.03.4.01022[f97]	G12;G13	deferred	NON_EVALUE
+C4003	T04	C3981	observable	Fibre dite multistratifiée, repère historique contextuel	TH08:H3.11.03.4.01023[f97]	G12;G13	deferred	NON_EVALUE
+C4004	T04	C3120	cell	Astrocyte du territoire cérébelleux, contexte régional du type générique	TH08:H3.11.03.4.02001[f97]	G12;G13	deferred	NON_EVALUE
+C4005	T04	C4004	observable	Astrocyte radial cérébelleux dans la terminologie du folio 97	TH08:H3.11.03.4.02002[f97]	G12;G13	deferred	NON_EVALUE
+C4006	T04	C4004	observable	Astrocyte dit épithélial du cervelet, catégorie historique de glie de Bergmann	TH08:H3.11.03.4.02003[f97]	G12;G13	deferred	NON_EVALUE
+C4007	T04	C4006	structure	Prolongement radial de l'astrocyte dit épithélial, distinct de la cellule entière	TH08:H3.11.03.4.02004[f97]	G12;G13	deferred	NON_EVALUE
+C4008	T04	C4004	observable	Astrocyte dit penné, classe morphologique locale à arbitrer	TH08:H3.11.03.4.02005[f97]	G12;G13	deferred	NON_EVALUE
+C4009	T04	C3979	region	Substance blanche cérébelleuse, territoire de composition et non volume supplémentaire	TH08:H3.11.03.4.03001[f97]	G12;G13	deferred	NON_EVALUE
+C4010	T04	C4009	region	Lame blanche du cervelet, subdiviser trajets	TH08:H3.11.03.4.03002[f97]	G12;G13	deferred	NON_EVALUE
+C4011	T04	C4009	structure	Fibre ascendante dite afférente corticale cérébelleuse, préciser origine et cible	TH08:H3.11.03.4.03003[f97]	G12;G13	deferred	NON_EVALUE
+C4012	T04	C4009	structure	Fibre descendante dite efférente corticale cérébelleuse, préciser origine et cible	TH08:H3.11.03.4.03004[f97]	G12;G13	deferred	NON_EVALUE
+C4013	A10	C1408	structure	Corps genouillé latéral, territoire visuel à subdiviser	TH08:H3.11.03.5.00002[f97]	G12;G13	deferred	NON_EVALUE
+C4014	T04	C4013	layer	Couche 1 magnocellulaire parahilaire du corps genouillé latéral selon la source	TH08:H3.11.03.5.00003[f97]	G12;G13	deferred	NON_EVALUE
+C4015	T04	C4013	layer	Couche 2 magnocellulaire du corps genouillé latéral selon la source	TH08:H3.11.03.5.00004[f97]	G12;G13	deferred	NON_EVALUE
+C4016	T04	C4013	layer	Couche 3 parvocellulaire ventrale du corps genouillé latéral selon la source	TH08:H3.11.03.5.00005[f97]	G12;G13	deferred	NON_EVALUE
+C4017	T04	C4013	layer	Couche 4 parvocellulaire large du corps genouillé latéral selon la source	TH08:H3.11.03.5.00006[f97]	G12;G13	deferred	NON_EVALUE
+C4018	T04	C4013	layer	Couche 5 parvocellulaire étroite du corps genouillé latéral selon la source	TH08:H3.11.03.5.00007[f97]	G12;G13	deferred	NON_EVALUE
+C4019	T04	C4013	layer	Couche 6 parvocellulaire dorsale du corps genouillé latéral selon la source	TH08:H3.11.03.5.00008[f97]	G12;G13	deferred	NON_EVALUE
+C4020	A10	C1408	structure	Corps genouillé médial, territoire auditif séparé du corps genouillé latéral	TH08:H3.11.03.5.00009[f97]	G12;G13	deferred	NON_EVALUE
+C4021	A10	C4020	region	Noyau médial du corps genouillé médial selon contexte du folio 97	TH08:H3.11.03.5.00010[f97]	G12;G13	deferred	NON_EVALUE

@@ -1,0 +1,47 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2925	T02	-	tissue	Tissus conjonctifs et de soutien, catégorie transversale sans tissu supplémentaire ni propriété matérielle commune	TH08:H2.00.03.0.00001	G06;G08;G09	deferred	NON_EVALUE
+C2926	T02	C2925	cell	Catégorie de cellules associées aux tissus de soutien, classes distinctes sans population ajoutée	TH08:H2.00.03.0.01001	G06;G08;G09	deferred	NON_EVALUE
+C2927	T02	C2926	cell	Fibroblaste générique, synthèse et remodelage matriciels selon état et territoire	TH08:H2.00.03.0.01002	G06;G08;G09	deferred	NON_EVALUE
+C2928	T02	C2926	cell	Fibrocyte dans la classification histologique, état/morphologie à préciser ; ne pas assimiler automatiquement au fibrocyte circulant	TH08:H2.00.03.0.01003	G06;G09	deferred	NON_EVALUE
+C2929	T02	C2926	cell	Cellule réticulaire de soutien, catégorie générique, distincte du stroma médullaire C0812 et des cellules épithéliales réticulaires	TH08:H2.00.03.0.01004	G09;G10	deferred	NON_EVALUE
+C2930	T02	C2926	cell	Adipocyte générique, état de différenciation et compartiments lipidiques à distinguer	TH08:H2.00.03.0.01005	G05;G07;G09;G11	deferred	NON_EVALUE
+C2931	T02	C0703	state	Macrophage dit sessile ou au repos dans TH08, repère de position/mobilité non équivalent à un état immunitaire unique	TH08:H2.00.03.0.01008	G09;G10	deferred	NON_EVALUE
+C2932	T02	C0703	state	Macrophage dit mobile ou histiocyte dans TH08, contexte de migration à vérifier, non population additive	TH08:H2.00.03.0.01009	G09;G10	deferred	NON_EVALUE
+C2933	T02	C2926	cell	Mastocyte générique, distinguer état, sécrétions et localisation	TH08:H2.00.03.0.01010	G09;G10	deferred	NON_EVALUE
+C2934	T02	C2933	cell	Mastocyte associé à une muqueuse, distribution et phénotype locaux à préciser	TH08:H2.00.03.0.01011	G02;G05;G09;G10	deferred	NON_EVALUE
+C2935	T02	C2933	cell	Mastocyte périvasculaire, localisation à distinguer de l'activation	TH08:H2.00.03.0.01012	G08;G09;G10	deferred	NON_EVALUE
+C2936	T02	C2926	cell	Myofibroblaste, phénotype contractile et remodelage matriciel, ne pas assimiler à un myocyte lisse ni fixer une transition depuis le fibroblaste	TH08:H2.00.03.0.01013	G06;G09	deferred	NON_EVALUE
+C2937	T02	C2926	cell	Cellule pigmentée, catégorie morphologique ne définissant pas l'origine du pigment	TH08:H2.00.03.0.01014	G09;G13	deferred	NON_EVALUE
+C2938	T02	C2937	cell	Cellule dite chromatophore dans TH08 ; identité humaine et fonction locale à arbitrer sans transposer les modèles animaux	TH08:H2.00.03.0.01015	G09;G13	deferred	NON_EVALUE
+C2939	T02	C2937	cell	Mélanocyte générique, production/transfert de pigment à distinguer des instances épidermiques C0216 et folliculaires C2252	TH08:H2.00.03.0.01016	G09;G13	deferred	NON_EVALUE
+C2940	T02	C2925	component	Matrice extracellulaire, ensemble distribué hors cellules, distinguer matériau, eau et solutés sans stock additionnel	TH08:H2.00.03.0.02001	G03;G06;G08;G09	deferred	NON_EVALUE
+C2941	T02	C2940	component	Substance fondamentale, composante non fibrillaire à distinguer de l'espace interstitiel et de son fluide	TH08:H2.00.03.0.02002	G03;G06;G08;G09	deferred	NON_EVALUE
+C2942	T02	C2941	component	Glycosaminoglycanes : famille moléculaire, composition, charge et hydratation selon tissu	TH08:H2.00.03.0.02003	G03;G06;G08;G09	deferred	NON_EVALUE
+C2943	T02	C2942	component	Hyaluronane, polysaccharide distinct des protéines et protéoglycanes, distribution et état à préciser	TH08:H2.00.03.0.02004	G03;G06;G08;G09	deferred	NON_EVALUE
+C2944	T02	C2941	component	Protéoglycanes, complexes avec chaînes glucidiques, distinguer masse, type et interactions	TH08:H2.00.03.0.02005	G03;G06;G08;G09	deferred	NON_EVALUE
+C2945	T02	C2940	component	Collagènes, familles moléculaires distinctes des fibres et du réseau ; note 37 non limitée au type I	TH08:H2.00.03.0.02006	G06;G08;G09	deferred	NON_EVALUE
+C2946	T02	C2945	component	Procollagènes, précurseurs à distinguer des formes assemblées et du taux de synthèse	TH08:H2.00.03.0.02007	G06;G08;G09	deferred	NON_EVALUE
+C2947	T02	C2940	component	Catégorie de fibres conjonctives, distincte des molécules qui les composent	TH08:H2.00.03.0.03001	G06;G08;G09	deferred	NON_EVALUE
+C2948	T02	C2947	structure	Faisceau collagénique, regroupement de fibres, pas de masse supplémentaire	TH08:H2.00.03.0.03002	G06;G08;G09	deferred	NON_EVALUE
+C2949	T02	C2948	component	Fibre collagénique générique, niveau d'organisation distinct de la fibrille et de l'occurrence osseuse C0906	TH08:H2.00.03.0.03003	G06;G08;G09	deferred	NON_EVALUE
+C2950	T02	C2949	component	Fibrille collagénique, arrangement submicroscopique dont le diamètre et la composition sont à mesurer	TH08:H2.00.03.0.03004	G06;G08;G09	deferred	NON_EVALUE
+C2951	T02	C2945	component	Tropocollagène : unité moléculaire de collagène fibrillaire, distinction avec précurseur et assemblage	TH08:H2.00.03.0.03005	G06;G08;G09	deferred	NON_EVALUE
+C2952	T02	C2947	component	Fibre réticulaire à collagène III selon TH08, classe générique distincte de l'instance médullaire C0847	TH08:H2.00.03.0.03006	G06;G08;G09;G10	deferred	NON_EVALUE
+C2953	T02	C2952	component	Fibrille réticulaire à collagène III, niveau d'organisation à distinguer de la fibre	TH08:H2.00.03.0.03007	G06;G08;G09;G10	deferred	NON_EVALUE
+C2954	T02	C1000	component	Élastine : matériau protéique de fibre élastique, distinguer molécules, réseau et élasticité mesurée	TH08:H2.00.03.0.03009	G01;G02;G06;G08;G09	deferred	NON_EVALUE
+C2955	T02	C1000	component	Fibrille de fibrilline associée à l'organisation élastique ; arrangement local et isoformes à préciser	TH08:H2.00.03.0.03010	G01;G02;G06;G08;G09	deferred	NON_EVALUE
+C2956	T02	C1000	component	Émiline, protéine de matrice associée aux fibres élastiques, identité moléculaire et distribution à préciser	TH08:H2.00.03.0.03011	G01;G02;G06;G08;G09	deferred	NON_EVALUE
+C2957	T02	C2947	component	Fibre élaunine, catégorie morphologique du système élastique, composition et site à établir	TH08:H2.00.03.0.03012	G01;G02;G06;G08;G09	deferred	NON_EVALUE
+C2958	T02	C2947	component	Fibre oxytalane, organisation microfibrillaire distincte de la fibre élastique mature, composition locale à établir	TH08:H2.00.03.0.03013	G01;G02;G06;G08;G09	deferred	NON_EVALUE
+C2959	T02	C2947	structure	Réseau élastique, arrangement spatial des fibres ; ne pas compter un matériau de plus	TH08:H2.00.03.0.03014	G01;G02;G06;G08;G09	deferred	NON_EVALUE
+C2960	T02	C2947	region	Lame élastique, disposition planaire et locale distincte d'une molécule ou fibre	TH08:H2.00.03.0.03015	G01;G02;G06;G08;G09	deferred	NON_EVALUE
+C2961	T02	C2925	tissue	Tissu conjonctif proprement dit, catégorie de TH08 distincte des autres tissus de soutien	TH08:H2.00.03.1.00001	G06;G08;G09	deferred	NON_EVALUE
+C2962	T02	C2961	tissue	Tissu conjonctif lâche générique, distinct de l'instance sous-cutanée C2380	TH08:H2.00.03.1.00002	G06;G08;G09	deferred	NON_EVALUE
+C2963	T02	C2961	tissue	Tissu conjonctif dense, architecture locale et fraction de matrice à mesurer	TH08:H2.00.03.1.00003	G06;G08;G09	deferred	NON_EVALUE
+C2964	T02	C2963	tissue	Type dense régulier, orientation des faisceaux à préciser	TH08:H2.00.03.1.00004	G06;G08;G09	deferred	NON_EVALUE
+C2965	T02	C2964	tissue	Forme dense tissée selon TH08, orientation et anisotropie à établir	TH08:H2.00.03.1.00005	G06;G08;G09	deferred	NON_EVALUE
+C2966	T02	C2964	tissue	Organisation dense parallèle, catégorie distincte de la géométrie locale	TH08:H2.00.03.1.00006	G06;G08;G09	deferred	NON_EVALUE
+C2967	T02	C2966	tissue	Organisation dense parallèle unidirectionnelle, faisceaux et repère de direction à documenter	TH08:H2.00.03.1.00007	G06;G08;G09	deferred	NON_EVALUE
+C2968	T02	C2966	tissue	Organisation dense parallèle à plusieurs orientations, distinguer les couches et axes locaux	TH08:H2.00.03.1.00008	G06;G08;G09	deferred	NON_EVALUE
+C2969	T02	C2963	tissue	Type dense irrégulier, distribution des orientations à mesurer, pas isotropie imposée	TH08:H2.00.03.1.00009	G06;G08;G09	deferred	NON_EVALUE
+C2970	T02	C2961	tissue	Tissu conjonctif à cellules fuselées selon TH08, catégorie morphologique historique à arbitrer	TH08:H2.00.03.1.00010	G06;G08;G09	deferred	NON_EVALUE

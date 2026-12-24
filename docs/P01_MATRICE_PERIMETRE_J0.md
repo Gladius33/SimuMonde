@@ -839,3 +839,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 22 h 30 Paris — vitré, annexes oculaires et territoires auditifs
 
 70 nouvelles fiches, sept liaisons et V0150–156, [registre](P01_REGISTRE_J0_VITRE_ANNEXES_OEIL_OREILLE.tsv), carte §96. H311 f112–113 72/73 (+72 dont deux réemplois, une rubrique sans C). TH08 : 3934 colonnes C +160 compagnon =4094/4196 (102 sans C). Compagnon général 5129 lignes (4595 historique +534 partie 02). H309 inchangé. TA2 3198/7113. 4524 C, 409 K, 156 V, 131 registres. Renvoi discordant et compartiments distincts ; aucune fonction ni âge qualifiés, aucun code. J0 ouvert.
+
+### 24 décembre, 23 h Paris — labyrinthe membraneux, vestibule et conduit cochléaire
+
+79 nouvelles fiches, six liaisons et V0157–160, [registre](P01_REGISTRE_J0_LABYRINTHE_COCHLEE_F114_115.tsv), carte §97. H311 f114–115 80/80 (+53 auparavant sans C, 27 rapprochements contextuels affinés, un réemploi direct C0386). TH08 : 3987 colonnes C +160 compagnon =4147/4196 (49 sans C). Compagnon général 5182 lignes (4595 historique, 587 partie 02). H309 inchangé. TA2 3198/7113. 4603 C, 415 K, 160 V, 132 registres. Distinction du compartiment, du transport et de la réponse ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.

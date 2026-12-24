@@ -460,3 +460,76 @@ P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	76	H3.11.08.5.00004	111	C4454	fiche_grain_
 P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	77	H15.02.3.01045	110	C4396	code_discordant_contextuel	Synapse invaginée du cône ; conserver le code imprimé hors chapitre, distinct de l'occurrence .01045 du bâtonnet	cones-circuits-cristallin-chambres-f110-111
 P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	78	H3.12.02.6.01023	111	C4414	code_discordant_contextuel	Famille des neurones horizontaux rétiniens ; code hors chapitre imprimé, non assimilé à la terminaison cutanée C2204	cones-circuits-cristallin-chambres-f110-111
 P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	79	H2.00.06.2.01010	111	C3122	reprise_contextuelle	Renvoi générique astrocyte protoplasmique f35 ; occurrence rétinienne à préciser, ne pas assimiler à glie radiale.	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	1	H3.11.08.5.00005	112	C4455	fiche_grain_local	Chambre postrême ou vitréenne, distincte de la chambre postérieure d'humeur aqueuse	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	2	H3.11.08.5.00006	112	C4456	fiche_grain_local	Corps vitré, matrice et liquide, non additionné au volume de sa chambre	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	3	H3.11.08.5.00007	112	C4457	fiche_grain_local	Hyalocyte, cellule résidente vitréenne à distinguer de microglie et autres myéloïdes	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	4	H3.11.08.5.00008	112	C4458	fiche_grain_local	Membrane vitréenne, limite locale dont l'adhérence à la rétine doit être mesurée	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	5	H3.11.08.5.00009	112	C4459	fiche_grain_local	Stroma vitréen, organisation du réseau matriciel distincte de la fraction liquide	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	6	H3.11.08.5.00010	112	C4460	fiche_grain_local	Humeur vitrée, contenu hydraté à distinguer de l'humeur aqueuse	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	7	H3.11.08.5.00011	112	C4461	fiche_grain_local	Canal hyaloïde, repère de trajet et maturité, pas une circulation permanente supposée	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	8	H3.11.08.6.00001	112	-	rubrique_non_additive	Rubrique des structures accessoires de l'œil, non additive.	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	9	H3.11.08.6.01001	112	C4462	fiche_grain_local	Paupières, protections mobiles et interface de surface ; région paire	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	10	H3.11.08.6.01002	112	C4463	fiche_grain_local	Derme de paupière, occurrence régionale de tissu cutané	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	11	H3.11.08.6.01003	112	C4464	fiche_grain_local	Tarse palpébral, charpente fibroconjonctive à distinguer du cartilage	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	12	H3.11.08.6.01004	112	C4465	fiche_grain_local	Cil palpébral (poil), distinct du cil cellulaire	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	13	H3.11.08.6.01005	112	C4466	fiche_grain_local	Glande sébacée ciliaire de la paupière, distincte de glande tarsale	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	14	H3.11.08.6.01006	112	C4467	fiche_grain_local	Partie palpébrale de l'orbiculaire de l'œil ; fermeture mécanique à relier au film	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	15	H3.11.08.6.01007	112	C4468	fiche_grain_local	Glande lacrymale accessoire, localisation et nombre variables	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	16	H3.11.08.6.01008	112	C4469	fiche_grain_local	Glande sudoripare palpébrale ou ciliaire, sécrétion distincte du sébum et des larmes	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	17	H3.11.08.6.01009	112	C4470	fiche_grain_local	Glande sébacée tarsale, distinguer acini, orifice et sécrétion lipidique	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	18	H3.11.08.6.02001	112	C4471	fiche_grain_local	Conjonctive, muqueuse oculaire spécialisée	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	19	H3.11.08.6.02002	112	C4472	fiche_grain_local	Film lacrymal, compartiment de surface dynamique distinct de la glande	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	20	H3.11.08.6.02003	112	C4473	fiche_grain_local	Épithélium pavimenteux stratifié non kératinisé conjonctival	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	21	H3.11.08.6.02004	112	C4474	fiche_grain_local	Cellule caliciforme conjonctivale, densité et sécrétion de mucine distinctes	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	22	H3.11.08.6.02005	112	C4475	fiche_grain_local	Glande conjonctivale, localisation et sécrétion à préciser	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	23	H3.11.08.6.02006	112	C4476	fiche_grain_local	Plan sous-conjonctival, matrice et circulation distinctes	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	24	H3.11.08.6.03001	112	C4477	fiche_grain_local	Glande lacrymale principale, distincte des glandes accessoires	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	25	H3.11.08.6.03002	112	C4478	fiche_grain_local	Acinus lacrymal, unité sécrétoire non additive au volume de la glande	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	26	H3.11.08.6.03003	112	C4479	fiche_grain_local	Cellule sécrétrice acinaire lacrymale, débit à mesurer	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	27	H3.11.08.6.03004	112	C4480	fiche_grain_local	Cellule myoépithéliale lacrymale, rôle contractile distinct de sécrétion	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	28	H3.11.08.6.03005	112	C4481	fiche_grain_local	Conduit intralobulaire lacrymal, sortie locale distincte du débit global	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	29	H3.11.08.6.03006	112	C4482	fiche_grain_local	Conduit interlobulaire lacrymal, cheminement à établir	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	30	H3.11.08.6.03007	112	C4483	fiche_grain_local	Conduit excréteur lacrymal vers surface, distinct du drainage nasolacrymal	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	31	H3.11.09.0.00001	112	C4484	fiche_grain_local	Oreille, ensemble régional externe, moyen et interne ; repère non additif	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	32	H3.11.09.1.00001	112	C4485	fiche_grain_local	Oreille externe, compartiment de réception acoustique et barrière locale	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	33	H3.11.09.1.00002	112	C4486	fiche_grain_local	Pavillon auriculaire, forme et orientation régionales	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	34	H3.11.09.1.00003	112	C4487	fiche_grain_local	Cartilage du pavillon, matériau distinct de la peau	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	35	H3.11.09.1.00004	112	C4488	fiche_grain_local	Glande cérumineuse du conduit externe, distincte de glande sébacée	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	36	H3.11.09.1.00005	112	C4489	fiche_grain_local	Cellule sécrétrice cérumineuse, mécanisme et produit à préciser	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	37	H3.11.09.1.00006	112	C4490	fiche_grain_local	Cérumen, mélange exocrine et matière desquamée, pas volume glandulaire	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	38	H3.11.09.1.00007	112	C4491	fiche_grain_local	Cellule myoépithéliale fusiforme, distincte de cellule sécrétrice	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	39	H3.11.09.2.00001	113	C4492	fiche_grain_local	Oreille moyenne, territoire de transmission et d'équilibration de pression	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	40	H3.11.09.2.01001	113	C4493	fiche_grain_local	Cavité tympanique, volume gazeux et parois distincts	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	41	H3.11.09.2.01002	113	C4494	fiche_grain_local	Muqueuse tympanique, revêtement régional	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	42	H3.11.09.2.01003	113	C4495	fiche_grain_local	Épithélium cylindrique simple tympanique, distribution régionale	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	43	H3.11.09.2.01004	113	C4496	fiche_grain_local	Cellule épithéliale ciliée tympanique, activité et direction à mesurer	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	44	H3.11.09.2.01005	113	C4497	fiche_grain_local	Épithélium pavimenteux simple tympanique, distinct de la région cylindrique	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	45	H3.11.09.2.01006	113	C4498	fiche_grain_local	Membrane tympanique secondaire (fenêtre ronde), distincte de la membrane tympanique principale	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	46	H3.11.09.2.01007	113	C4499	fiche_grain_local	Membrane tympanique principale, interface entre conduit externe et cavité	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	47	H3.11.09.2.01008	113	C4500	fiche_grain_local	Strate muqueuse du tympan, face interne	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	48	H3.11.09.2.01009	113	C4501	fiche_grain_local	Strate fibreuse tympanique, géométrie et module distincts	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	49	H3.11.09.2.01010	113	C4502	fiche_grain_local	Fibres internes circulaires du tympan, orientation imprimée sans somme de populations	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	50	H3.11.09.2.01011	113	C4503	fiche_grain_local	Fibres externes radiales du tympan, orientation imprimée distincte	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	51	H3.11.09.2.01012	113	C4504	fiche_grain_local	Strate cutanée du tympan, continuité externe à préciser	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	52	H3.11.09.2.01013	113	C4505	fiche_grain_local	Anneau fibrocartilagineux tympanique, fixation mécanique locale	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	53	H3.11.09.2.02001	113	C4506	fiche_grain_local	Chaîne des osselets auditifs, distinguer chaque os, joint et transmission	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	54	H3.11.09.2.03001	113	C4507	fiche_grain_local	Trompe pharyngotympanique, communication et ouverture à distinguer du transport	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	55	H3.11.09.2.03002	113	C4508	fiche_grain_local	Partie osseuse de la trompe auditive, frontière cartilagineuse à préciser	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	56	H3.11.09.2.03003	113	C4509	fiche_grain_local	Muqueuse tubaire dans le contexte osseux imprimé	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	57	H3.11.09.2.03004	113	C4510	fiche_grain_local	Épithélium cylindrique simple de la partie osseuse	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	58	H3.11.09.2.03005	113	C4511	fiche_grain_local	Cellule ciliée de la partie osseuse tubaire, ne pas imposer une fréquence commune	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	59	H3.11.09.2.03006	113	C4512	fiche_grain_local	Partie cartilagineuse de la trompe auditive, ouverture mécanique à contrôler	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	60	H3.11.09.2.03007	113	C4513	fiche_grain_local	Épithélium pseudostratifié de la région cartilagineuse	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	61	H3.11.09.2.03008	113	C4515	fiche_grain_local	Glande tubaire, quantité et composition du mucus à mesurer	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	62	H3.11.09.2.03009	113	C4516	fiche_grain_local	Cartilage de la trompe auditive, architecture et contrainte à distinguer de lumière	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	63	H3.11.09.3.00001	113	C4517	fiche_grain_local	Oreille interne, territoires cochléaire et vestibulaire distincts	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	64	H3.11.09.3.01001	113	C4518	fiche_grain_local	Labyrinthe osseux otique, distinct du labyrinthe membraneux vestibulaire C0386	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	65	H3.11.09.3.01002	113	C4519	fiche_grain_local	Espace périlymphatique, frontière osseuse/membraneuse et contenu à distinguer	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	66	H3.11.09.3.01003	113	C4520	fiche_grain_local	Tissu réticulaire lâche périlymphatique, architecture et résistance à écoulement à vérifier	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	67	H3.11.09.3.01004	113	C4521	fiche_grain_local	Trabécule périlymphatique, repère structural non débit	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	68	H3.11.09.3.01005	113	C4522	fiche_grain_local	Périlymphe, liquide distinct de l'endolymphe et du liquide cérébrospinal	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	69	H3.11.09.3.01006	113	C4523	fiche_grain_local	Canal spiral de la cochlée, repère osseux distinct du conduit cochléaire membraneux	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	70	H3.11.09.3.01007	113	C4524	fiche_grain_local	Lame spirale osseuse cochléaire, support mécanique à préciser	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	71	H3.04.01.0.00011	112	C2338	reprise_contextuelle	Renvoi générique glande sébacée libre f42/f121 ; occurrence auriculaire à instruire, ne pas assimiler à la glande labiale C2339 ni cérumineuse.	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	72	H3.04.01.1.00012	113	C0858	reprise_contextuelle	Renvoi digestif f43 à la tonsille tubaire, région lymphoïde distincte du revêtement et du cartilage.	vitre-annexes-oeil-oreille-f112-113
+P01_AUDIT_TH08_H311_FOLIOS112_113.tsv	73	H3.15.03.2.03005	113	C4514	code_discordant_contextuel	Cellule ciliée dans le contexte cartilagineux tubaire ; code hors chapitre imprimé distinct de .2.03005 partie osseuse	vitre-annexes-oeil-oreille-f112-113

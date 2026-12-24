@@ -835,3 +835,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 22 h Paris — cônes, réseaux rétiniens, cristallin et chambres
 
 77 nouvelles fiches, sept liaisons et V0144–149, [registre](P01_REGISTRE_J0_CONES_CIRCUITS_CRISTALLIN_CHAMBRES.tsv), carte §95. H311 f110–111 79/79 (+79 dont deux réemplois). TH08 : 3862 colonnes C +160 compagnon =4022/4196 (174 sans C). Compagnon général 5056 lignes (4595 historique +461 partie 02). H309 inchangé. TA2 3198/7113. 4454 C, 402 K, 149 V, 130 registres. Deux codes hors chapitre et note 137 conservés, aucune fonction ni âge qualifiés, aucun code. J0 ouvert.
+
+### 24 décembre, 22 h 30 Paris — vitré, annexes oculaires et territoires auditifs
+
+70 nouvelles fiches, sept liaisons et V0150–156, [registre](P01_REGISTRE_J0_VITRE_ANNEXES_OEIL_OREILLE.tsv), carte §96. H311 f112–113 72/73 (+72 dont deux réemplois, une rubrique sans C). TH08 : 3934 colonnes C +160 compagnon =4094/4196 (102 sans C). Compagnon général 5129 lignes (4595 historique +534 partie 02). H309 inchangé. TA2 3198/7113. 4524 C, 409 K, 156 V, 131 registres. Renvoi discordant et compartiments distincts ; aucune fonction ni âge qualifiés, aucun code. J0 ouvert.

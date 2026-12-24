@@ -1,0 +1,52 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3468	A04	C0071	structure	Réseau vasculaire intrarénal, ensemble topologique non débit supplémentaire	TH08:H3.06.00.3.00001;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3469	A04	C0104	vessel	Artère interlobaire, trajet entre territoires pyramidaux et branchements à confirmer	TH08:H3.06.00.3.00002;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3470	A04	C3469	vessel	Artère arquée, trajet à la jonction corticomédullaire	TH08:H3.06.00.3.00003;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3471	A04	C3470	vessel	Artère radiaire corticale, dite interlobulaire, distribution des branches afférentes à instruire	TH08:H3.06.00.3.00004;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3472	A04	C3468	vessel	Artère rayonnante perforante, trajet et anastomoses à vérifier selon territoire et variant	TH08:H3.06.00.3.00005;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3473	A04	C0108	vessel	Artériole droite, composante artérielle du système médullaire C0108 ; sens et calibre à identifier	TH08:H3.06.00.3.00006;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3474	A04	C3468	vessel	Branche capsulaire rénale, trajet et origine à préciser, sans débit présumé	TH08:H3.06.00.3.00007;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3475	A04	C0109	vessel	Veine interlobaire, collecteur local distinct de l'artère du même territoire	TH08:H3.06.00.3.00008;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3476	A04	C0108	structure	Faisceau vasculaire médullaire, organisation des trajets, pas volume sanguin additionnel	TH08:H3.06.00.3.00009;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3477	A04	C3476	structure	Configuration primaire d'un faisceau, critères de classement et occurrence humaine à instruire	TH08:H3.06.00.3.00010;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3478	A04	C3476	structure	Configuration secondaire d'un faisceau, distincte d'un ordre temporel de formation imposé	TH08:H3.06.00.3.00011;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3479	A04	C3476	observable	Faisceau dit géant dans la nomenclature, classe morphologique sans seuil validé	TH08:H3.06.00.3.00012;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3480	A04	C3476	observable	Type simple de faisceau, critères morphologiques à vérifier chez l'humain	TH08:H3.06.00.3.00013;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3481	A04	C3476	observable	Type complexe de faisceau, critères et fréquence à instruire sans addition de classes	TH08:H3.06.00.3.00014;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3482	A04	C3476	vessel	Réseau capillaire entre faisceaux, distinct de leur seule lumière et du réseau cortical	TH08:H3.06.00.3.00015;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3483	A04	C3475	vessel	Veine arquée, drainage corticomedullaire, connectivité à vérifier	TH08:H3.06.00.3.00016;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3484	A04	C3483	vessel	Veine radiaire corticale ou interlobulaire, collecte distincte de l'axe artériel homonyme	TH08:H3.06.00.3.00017;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3485	A04	C0108	vessel	Veinule droite, trajet veineux médullaire distinct de l'artériole droite	TH08:H3.06.00.3.00018;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3486	A04	C3484	vessel	Veinule étoilée, réseau superficiel de collecte à représenter avec ses connexions	TH08:H3.06.00.3.00019;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3487	A14	-	structure	Appareils génitaux, regroupement anatomique non organe additionnel	TH08:H3.07.00.0.00001;TH08_folio:66	G14;G15	deferred	NON_EVALUE
+C3488	A14	C2411	cell	Cellule germinale primordiale, précurseur distinct des gamétocytes et gamètes, transitions de migration et différenciation à documenter	TH08:H3.07.00.0.00002;TH08_folio:66	G14;G15	deferred	NON_EVALUE
+C3489	A14	C3487	structure	Appareil génital féminin, catégorie anatomique non stock supplémentaire	TH08:H3.07.01.0.00001;TH08_folio:66	G14;G15	deferred	NON_EVALUE
+C3490	T01	C0371	tissue	Revêtement superficiel ovarien, relation avec mésothélium générique distincte du précurseur germinal	TH08:H3.07.01.1.00002;TH08_folio:66	G09;G14	deferred	NON_EVALUE
+C3491	T01	C3490	cell	Cellule épithéliale ovarienne cubique à microvillosités, catégorie morphologique non identité de lignée	TH08:H3.07.01.1.00003;TH08_folio:66	G09;G14	deferred	NON_EVALUE
+C3492	T02	C0371	tissue	Albuginée ovarienne, enveloppe conjonctive distincte du revêtement et du stroma cortical	TH08:H3.07.01.1.00004;TH08_folio:66	G06;G09;G14	deferred	NON_EVALUE
+C3493	A14	C0371	region	Cortex ovarien, domaine spatial du stroma et d'une grande part des follicules, non réserve totale calculée	TH08:H3.07.01.1.00005;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3494	T02	C0371	tissue	Stroma ovarien, tissu de soutien et populations à distinguer suivant cortex, médulla et stade	TH08:H3.07.01.1.00006;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3495	T02	C3494	tissue	Conjonctif à cellules fusiformes de l'ovaire, descripteur local, non sous-population moléculaire unique	TH08:H3.07.01.1.00007;TH08_folio:66	G09;G14	deferred	NON_EVALUE
+C3496	A14	C0371	region	Médulla ovarienne, territoire stromal et vasculaire dont contenu folliculaire dépend de l'âge	TH08:H3.07.01.1.00008;TH08_folio:66	G01;G09;G14;G15	deferred	NON_EVALUE
+C3497	A14	C3496	cell	Cellule du hile ovarien selon TH08, localisation et nature endocrine à vérifier	TH08:H3.07.01.1.00009;TH08_folio:66	G09;G14	deferred	NON_EVALUE
+C3498	A14	C0371	process	Folliculogenèse, transitions et pertes de follicules à distinguer de la seule maturation ovocytaire	TH08:H3.07.01.1.00010;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3499	A14	C3498	state	Follicule primordial, unité folliculaire à un stade donné, non pool entier de l'ovaire	TH08:H3.07.01.1.00011;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3500	A14	C2842	cell	Ovocyte primaire, occurrence spécifique de lignée et état méiotique à décrire, répété dans les follicules et le contexte d'ovogenèse	TH08:H3.07.01.1.00012;TH08_folio:66;67	G09;G14;G15	deferred	NON_EVALUE
+C3501	T01	C3499	tissue	Couche de cellules folliculaires aplaties du follicule primordial, descripteur de structure	TH08:H3.07.01.1.00013;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3502	T01	C3501	cell	Cellule folliculaire primordiale, identité et état distincts de l'ovocyte	TH08:H3.07.01.1.00014;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3503	A14	C3498	state	Follicule primaire, catégorie de maturation à distinguer du follicule primordial et du stade de l'ovocyte	TH08:H3.07.01.1.00015;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3504	A14	C3500	interface	Zone pellucide, enveloppe extracellulaire ovocytaire dont apparition et composition dépendent du stade	TH08:H3.07.01.1.00016;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3505	T01	C3503	tissue	Couche folliculaire à épithélium cubique simple, repère histologique du follicule primaire	TH08:H3.07.01.1.00017;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3506	A14	C3498	state	Follicule secondaire, stade structural dont critères doivent être définis sans durée fixée	TH08:H3.07.01.1.00018;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3507	T01	C3506	tissue	Couche folliculaire pluristratifiée cubique, distinguer changement morphologique et prolifération mesurée	TH08:H3.07.01.1.00019;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3508	A14	C3498	interface	Lame basale folliculaire, délimitation des compartiments, répétée en stades secondaire/antral	TH08:H3.07.01.1.00020;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3509	A14	C3498	tissue	Thèque folliculaire, ensemble périphérique distinct de la granulosa et de l'ovocyte	TH08:H3.07.01.1.00021;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3510	A14	C3498	state	Follicule tertiaire antral, stade avec compartiment de liquide, non follicule périovulatoire présumé	TH08:H3.07.01.1.00022;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3511	T01	C3498	tissue	Granulosa, couche cellulaire en développement, même catégorie dans follicule antral et mature	TH08:H3.07.01.1.00023;TH08_folio:66;67	G09;G14;G15	deferred	NON_EVALUE
+C3512	T01	C3511	cell	Cellule de granulosa, sous-populations et fonction endocrine selon stade et position à caractériser	TH08:H3.07.01.1.00024;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3513	A14	C3511	component	Corpuscule intercellulaire folliculaire, descripteur histologique dont nature et occurrence sont à vérifier	TH08:H3.07.01.1.00025;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3514	A14	C3510	compartment	Antrum folliculaire, espace intérieur distinct de son fluide et des cellules de limite	TH08:H3.07.01.1.00026;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3515	A14	C3514	fluid	Liquide folliculaire, contenu de la cavité dont composition et renouvellement restent à instruire	TH08:H3.07.01.1.00027;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3516	A14	C3509	tissue	Thèque interne, même catégorie en follicule antral et mature, vascularisation et activité endocrine à mesurer	TH08:H3.07.01.1.00028;TH08_folio:66;67	G01;G09;G14;G15	deferred	NON_EVALUE
+C3517	A14	C3516	cell	Cellule endocrine thécale, identité et production d'hormones dépendent du stade et des signaux	TH08:H3.07.01.1.00029;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3518	A14	C3509	tissue	Thèque externe, couche de soutien distincte de la thèque interne et de la granulosa	TH08:H3.07.01.1.00030;TH08_folio:66	G06;G09;G14;G15	deferred	NON_EVALUE

@@ -763,3 +763,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 13 h Paris — corpuscule et segments néphroniques
 
 57 nouvelles fiches, 5 liaisons, V0088–V0089, [registre](P01_REGISTRE_J0_CORPUSCULE_SEGMENTS_NEPHRON.tsv), carte §77. F61–62 83/83 (+32 dont deux réemplois), f63–65 77/97 (+31 dont quatre réemplois). TH08 total : 2800 colonnes C +159 compagnon =2959/4196 (1237 sans C). Compagnon général 3995 lignes (+63, 0 mises à jour). TA2 3198/7113 inchangé. 3467 C, 294 K, 89 V, 112 registres. Distinction paroi/espace/filtration, segments et populations contextuels, aucune loi de transport tirée de nomenclature. Aucun profil ni code qualifié. J0 ouvert.
+
+### 24 décembre, 13 h 30 Paris — réseau rénal et premiers follicules ovariens
+
+51 nouvelles fiches, cinq liaisons, V0090–V0091, [registre](P01_REGISTRE_J0_VAISSEAUX_RENAUX_FOLLICULES_OVARIENS.tsv), carte §78. H306 f63–65 97/97 (+20 dont un réemploi), H307 f66–67 34/66 (+34 dont deux réemplois). TH08 total : 2854 colonnes C +159 compagnon =3013/4196 (1183 sans C). Compagnon général 4049 lignes (+54, 0 mises à jour). TA2 3198/7113 inchangé. 3518 C, 299 K, 91 V, 113 registres. Réseaux et classes folliculaires non additifs ; stade folliculaire, méiotique, réserve, hormone et flux distincts ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.

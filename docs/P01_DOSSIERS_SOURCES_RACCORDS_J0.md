@@ -389,3 +389,9 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - TH08 f62–63 [62](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0062.jpg), [63](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0063.jpg), renvoi C1138, répétitions .1.00020/.00066, codes .1.00067/.2.00002 et note 89 tracés dans carte §77.
 - [V0088](P01_V0088_GLOMERULE_MICROSTRUCTURE_AGE.md) : 3449814 37 enfants, 8283351 114,39792255 68,25568174 4+12,16366093 25 adultes,12819252 différences préparation,1498277 humain/rat séparés,3153010/12164871 pathologies majoritaires,35012461 méthode,3934573 composition. Épaisseur et nombre/densité ne mesurent pas la filtration.
 - [V0089](P01_V0089_TRANSPORT_TUBULAIRE_AGE.md) : 30257215/30789893 atlas fœtaux,36496458 19 donneurs,31896769/30659402 marqueurs,33531352 17 prélèvements/5 sujets ; 7357046 8+10,6657320 28,945654 60,8085451 33,22314463 40+20 ; 2516883/3138131 limites du lithium,3698353 traitement,20616562 ratio urinaire,951013 98,6472364 7+7,37794282 666 patients. Aucun flux local ou profil validé.
+
+## 78. Réseau intrarénal, ovaire et premiers follicules
+
+- TH08 f64–67 relus, notes 90–92 et répétitions folliculaires ; carte §78, aucun audit TE2 revendiqué pour les renvois.
+- [V0090](P01_V0090_PERFUSION_RENALE_REGIONALE_AGE.md) : 30648907 28,37656067 variation journalière,40865256 adultes,7784582 sept,19064215 onze,24484613 douze,24144751 quarante,22095996 comparaison séquences,28868513/28181335/27362585 témoins distincts,29125633 15 mesures de base/intervention. Perfusion et gradient/pression O2 non identiques.
+- [V0091](P01_V0091_FOLLICULES_OVARIENS_AGE.md) : 16155081 onze,14512179 position,22710858 9+3,15066472 huit témoins,11146237 groupes séparés,21572085 82 ovaires,17580300 25/1122 follicules,12773440 21 biopsies/3 ovaires,33309389 13,21112953 40/22,18156648 19,42697266 33,31320652 expression,16720622 explant. Densité et réserve, stades et flux distincts. Aucune qualification.

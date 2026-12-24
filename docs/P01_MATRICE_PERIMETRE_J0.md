@@ -691,3 +691,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 04 h Paris — cytologie, cils, jonctions et noyau
 
 78 nouvelles fiches, six liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_CILS_JONCTIONS_NOYAU.tsv) et carte §59. TH08 H1.00 f3–4 : 81 références reliées, 80 nouvelles positions liées (C1138/C0134 à .01012 déjà présents, C2121 associé). TH08 total : 1868 lignes dans colonnes C +159 compagnon = 2027/4 195 (2168 sans C). TA2 3 198/7 113 inchangé. Compagnon général 3093 lignes. 2530 C, 205 K, 69 V, 94 registres. Les architectures ciliaires et les observations nucléaires ne démontrent pas un fonctionnement unique ; pas de qualification. J0 reste ouvert.
+
+### 24 décembre, 04 h 30 Paris — cytologie, noyau et premiers organites
+
+63 nouvelles fiches, six liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_NOYAU_ORGANITES.tsv) et carte §60. TH08 H1.00 f5–6 : 69 lignes avec C, dont cinq références au cytoplasme du f1, une rubrique d'ensemble, et triplet centriolaire contextualisé f6. TH08 total : 1937 lignes dans colonnes C +159 compagnon = 2096/4 195 (2099 sans C). TA2 3 198/7 113 inchangé. Compagnon général 3162 lignes. 2593 C, 211 K, 69 V, 95 registres. Aucun profil ou mécanisme qualifié ; aucun code. J0 reste ouvert.

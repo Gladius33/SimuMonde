@@ -502,3 +502,12 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0136](P01_V0136_SCLERE_TRABECULUM_AGE.md) : 23182387, 25389203, 3448324. Distinguer pression, déplacement, géométrie, propriétés mécaniques et débit de drainage ; microanatomie du sinus et ligament à contrôler.
 - [V0137](P01_V0137_CORNEE_COUCHES_ENDOTHELIUM_AGE.md) : 27746297, 18259207, 25311652, 15847315, 25833150, 41371205. Comparer densité, aire cellulaire, épaisseur, état hydrique et transport endothélial régional sans inférer une perte absolue depuis densité ni une transparence depuis comptage.
 - [V0138](P01_V0138_CHOROIDE_COMPLEXE_BASAL_AGE.md) : 25034117, 24845638, 27755379, 31100161, 25204844. Mesurer séparément épaisseurs, perfusion, géométrie et transfert par couche du complexe basal ; distinguer le signal OCT-A et la quantité transportée.
+
+## 94. H311 f108–109 — Corps ciliaire, iris, rétine et bâtonnets
+
+- Deux folios relus, 71 fiches, deux réemplois, notes 135 et 136 conservées. Carte §94.
+- [V0139](P01_V0139_MUSCLE_CILIAIRE_ACCOMMODATION_AGE.md) : 1289614, 10235549, 21071738, 26030106, 29627301. Distinguer orientation fibreuse, déplacement, contraction et réponse optique. Mesurer simultanément et contrôler la demande, le délai et l'âge ; pas de traction calculée depuis une épaisseur.
+- [V0140](P01_V0140_HUMEUR_AQUEUSE_CILIAIRE_DRAINAGE_AGE.md) : 7231919, 1428563, 10218693, 28607174, 17065499, 3409985. Bilan de stock, production et voies de sortie, pression et rythme nycthéméral ; vérifier méthode et incertitude, pas de paramètres de transport locaux inférés.
+- [V0141](P01_V0141_IRIS_PUPILLE_REFLEXE_AGE.md) : 23366750, 17375877, 28885673, 39100191. Mesurer lumière et diamètre en fonction du temps, contraction/dilatation, délai et amplitude, selon les conditions d'éclairage et la commande ; le diamètre seul ne prouve pas l'activation d'un muscle.
+- [V0142](P01_V0142_RETINE_COUCHES_FOVEA_DEVELOPPEMENT.md) : 22935600, 22898189, 25650708, 23127751, 29522565, 21357406. Comparer segmentation OCT et histologie par territoire et âge, respect de la note 135 et distinction entre couche et cellule ; maturation fovéolaire non assimilée à la fonction visuelle.
+- [V0143](P01_V0143_BATONNET_SEGMENTS_MATURATION_AGE.md) : 18778702, 9737749, 2390893, 8225863, 39251480. Éprouver segment externe et renouvellement, cil connecteur, charge métabolique et réponse électrique, indépendance entre études et stades. Note 136 : ne pas considérer la liste historique complète.

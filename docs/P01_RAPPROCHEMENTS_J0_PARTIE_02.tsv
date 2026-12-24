@@ -308,3 +308,76 @@ P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	71	H3.04.01.0.02123	106	C4256;C4267	code_d
 P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	72	H3.05.00.0.01005	106	C4258	renvoi_discordant_contextuel	Renvoi f106 discordant, libellé compatible avec f57 H3.05.01.0.00017 ; C0033 contextuel, aucune identité de code.	recepteurs-olfaction-oeil-f106-107
 P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	73	H3.05.00.0.00026	106	C4270	renvoi_discordant_contextuel	Renvoi f106 discordant ; f57 H3.05.01.0.00018 glande, .00026 autre muqueuse ; préserver codes imprimés.	recepteurs-olfaction-oeil-f106-107
 P01_AUDIT_TH08_H311_FOLIOS106_107.tsv	74	H2.00.01.0.00002	107	C1067	renvoi_contextuel	Renvoi générique au précurseur cornéen f15 ; niche limbique et renouvellement restent à instruire.	recepteurs-olfaction-oeil-f106-107
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	1	H3.11.08.2.02001	108	C4307	fiche_grain_local	Corps ciliaire, territoire entre choroïde et iris	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	2	H3.11.08.2.02002	108	C4308	fiche_grain_local	Couronne ciliaire ou partie plissée, distincte de la partie plane	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	3	H3.11.08.2.02003	108	C4309	fiche_grain_local	Anneau ciliaire ou partie plane, territoire et pas mesure de diamètre	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	4	H3.11.08.2.02004	108	C4310	fiche_grain_local	Processus ciliaire, relief et vascularisation à distinguer	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	5	H3.11.08.2.02005	108	C4311	fiche_grain_local	Pli ciliaire, repère morphologique distinct du processus	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	6	H3.11.08.2.02006	108	C4312	fiche_grain_local	Limite dentelée rétinociliaire, contexte ciliaire et rétinien à relier	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	7	H3.11.08.2.02007	108	C4313	fiche_grain_local	Stroma ciliaire, matrice et vaisseaux à distinguer	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	8	H3.11.08.2.02008	108	C4314	fiche_grain_local	Muscle ciliaire, fonction d'accommodation distincte de la sécrétion	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	9	H3.11.08.2.02009	108	C4315	fiche_grain_local	Fibres méridiennes du muscle ciliaire ; orientation imprimée, ne pas sommer les classes avant arbitrage	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	10	H3.11.08.2.02010	108	C4316	fiche_grain_local	Fibres longitudinales du muscle ciliaire ; orientation imprimée, ne pas sommer les classes avant arbitrage	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	11	H3.11.08.2.02011	108	C4317	fiche_grain_local	Fibres radiales du muscle ciliaire ; orientation imprimée, ne pas sommer les classes avant arbitrage	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	12	H3.11.08.2.02012	108	C4318	fiche_grain_local	Fibres circulaires du muscle ciliaire ; orientation imprimée, ne pas sommer les classes avant arbitrage	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	13	H3.11.08.2.02013	108	C4319	fiche_grain_local	Épithélium ciliaire, partie ciliaire de la rétine dans le vocabulaire TH08	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	14	H3.11.08.2.02014	108	C4320	fiche_grain_local	Couche épithéliale pigmentée ciliaire, distincte de la non pigmentée	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	15	H3.11.08.2.02015	108	C4321	fiche_grain_local	Couche épithéliale ciliaire non pigmentée, interface de sécrétion à instruire	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	16	H3.11.08.2.03001	108	C4322	fiche_grain_local	Iris, diaphragme oculaire ; pigment, muscles et stroma distincts	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	17	H3.11.08.2.03002	108	C4323	fiche_grain_local	Pli circulaire de l'iris, état géométrique	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	18	H3.11.08.2.03003	108	C4324	fiche_grain_local	Pli radial de l'iris, état géométrique	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	19	H3.11.08.2.03004	108	C4325	fiche_grain_local	Crypte de l'iris, repère de surface et de stroma	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	20	H3.11.08.2.03005	108	C4326	fiche_grain_local	Couche limitante antérieure de l'iris, distincte de l'épithélium cornéen	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	21	H3.11.08.2.03006	108	C4327	fiche_grain_local	Stroma irien, support distinct des compartiments musculaires	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	22	H3.11.08.2.03007	108	C4328	fiche_grain_local	Couche antérieure non vasculaire selon le libellé, ne pas déduire perfusion nulle pour tout l'iris	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	23	H3.11.08.2.03008	108	C4329	fiche_grain_local	Couche postérieure vasculaire du stroma irien	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	24	H3.11.08.2.03009	108	C4330	fiche_grain_local	Mélanocyte irien, distinguer pigment et nombre de cellules	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	25	H3.11.08.2.03010	108	C4331	fiche_grain_local	Cellule en amas, classe morphologique irienne dont l'identité est à vérifier	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	26	H3.11.08.2.03011	108	C4332	fiche_grain_local	Sphincter pupillaire, commande et tension à distinguer de la taille pupillaire	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	27	H3.11.08.2.03012	108	C4333	fiche_grain_local	Épithélium irien, distinct du stroma	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	28	H3.11.08.2.03013	108	C4334	fiche_grain_local	Cellule pigmentée épithéliale irienne, distincte du mélanocyte stromal	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	29	H3.11.08.2.03014	108	C4335	fiche_grain_local	Dilatateur pupillaire, action mécanique à distinguer de l'innervation	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	30	H3.11.08.2.03015	108	C4336	fiche_grain_local	Cellule myoépithéliale de l'iris, frontière de la couche contractile et pigmentée	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	31	H3.11.08.3.00001	108	C4337	fiche_grain_local	Enveloppe interne du globe, catégorie régionale non additive	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	32	H3.11.08.3.01001	108	C4338	fiche_grain_local	Rétine, ensemble neural et épithélial dont les régions sont distinctes	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	33	H3.11.08.3.01002	108	C4339	fiche_grain_local	Partie non visuelle de la rétine, en continuité avec régions ciliaire et irienne	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	34	H3.11.08.3.01003	108	C4340	fiche_grain_local	Partie irienne rétinienne, correspondance avec territoire épithélial C4333 à instruire	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	35	H3.11.08.3.01004	108	C4341	fiche_grain_local	Bord postérieur de la partie irienne selon hiérarchie imprimée, distinct du limbe cornéen	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	36	H3.11.08.3.01005	108	C4342	fiche_grain_local	Revêtement cubique pigmenté simple du bord postérieur	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	37	H3.11.08.3.01006	108	C4343	fiche_grain_local	Membrane basale superficielle, note 135 : côté cristallin et non face stromale habituelle en raison du développement	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	38	H3.11.08.3.01007	109	C4344	fiche_grain_local	Cellule pigmentée dans le contexte du bord postérieur	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	39	H3.11.08.3.01008	109	C4319	reprise_contextuelle	Partie ciliaire rétinienne ; reprend le terme associé au revêtement ciliaire f108 sans addition de population ni équivalence de tout territoire.	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	40	H3.11.08.3.01009	109	C4312	reprise_contextuelle	Limite dentelée reprise dans le contexte rétinien, même repère frontière.	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	41	H3.11.08.3.01010	109	C4345	fiche_grain_local	Partie optique rétinienne, distincte des territoires non visuels	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	42	H3.11.08.3.01011	109	C4346	fiche_grain_local	Couche pigmentaire de la rétine optique, interface externe avec choroïde	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	43	H3.11.08.3.01012	109	C4347	fiche_grain_local	Cellule pigmentaire de la rétine optique, distinguer cellule et mélanosomes	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	44	H3.11.08.3.01013	109	C4348	fiche_grain_local	Couche neurale rétinienne, catégorie englobante non additive	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	45	H3.11.08.3.01014	109	C4349	fiche_grain_local	Couche des bâtonnets et cônes, segments internes/externes, ne pas additionner aux cellules entières	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	46	H3.11.08.3.01015	109	C4350	fiche_grain_local	Limite externe rétinienne, distinguer jonctions et simple membrane libre	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	47	H3.11.08.3.01016	109	C4351	fiche_grain_local	Couche nucléaire externe, corps cellulaires des photorécepteurs	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	48	H3.11.08.3.01017	109	C4352	fiche_grain_local	Couche plexiforme externe, territoire de contacts, pas une population additionnelle	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	49	H3.11.08.3.01018	109	C4353	fiche_grain_local	Couche nucléaire interne, populations à préciser	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	50	H3.11.08.3.01019	109	C4354	fiche_grain_local	Couche plexiforme interne, territoire de contacts distinct du précédent	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	51	H3.11.08.3.01020	109	C4355	fiche_grain_local	Couche ganglionnaire rétinienne, distincte du ganglion périphérique	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	52	H3.11.08.3.01021	109	C4356	fiche_grain_local	Couche des fibres nerveuses rétiniennes, ne pas assimiler au nerf optique intraoculaire	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	53	H3.11.08.3.01022	109	C4357	fiche_grain_local	Limite interne rétinienne, frontière vitréenne à détailler	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	54	H3.11.08.3.01023	109	C4358	fiche_grain_local	Macula, territoire distinct du reste de la rétine	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	55	H3.11.08.3.01024	109	C4359	fiche_grain_local	Fovéa centrale, géométrie régionale distincte de l'acuité	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	56	H3.11.08.3.01025	109	C4360	fiche_grain_local	Fovéola, territoire central de la dépression fovéale	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	57	H3.11.08.3.01026	109	C4361	fiche_grain_local	Couche pigmentaire en contexte fovéolaire, occurrence régionale de la couche optique	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	58	H3.11.08.3.01027	109	C4362	fiche_grain_local	Couche neurale en contexte fovéolaire, épaisseur et architecture locales	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	59	H3.11.08.3.01028	109	C4363	fiche_grain_local	Couche de cônes fovéolaires, spécialisation régionale distincte du nombre de cônes	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	60	H3.11.08.3.01029	109	C4364	fiche_grain_local	Famille des neurones rétiniens ; note 136 liste incomplète de types, non additive	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	61	H3.11.08.3.01030	109	C4365	fiche_grain_local	Cellule photoréceptrice à bâtonnet, distincte de ses segments	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	62	H3.11.08.3.01031	109	C4366	fiche_grain_local	Bâtonnet rétinien, partie photosensible à distinguer du soma	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	63	H3.11.08.3.01032	109	C4367	fiche_grain_local	Segment externe du bâtonnet, repère de transduction	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	64	H3.11.08.3.01033	109	C4368	fiche_grain_local	Disque membranaire du segment externe, renouvellement à mesurer	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	65	H3.11.08.3.01034	109	C4369	fiche_grain_local	Pont de connexion du photorécepteur, continuité structurale	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	66	H3.11.08.3.01035	109	C4370	fiche_grain_local	Cil connecteur, transport et architecture distincts du cil olfactif et du cil motile	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	67	H3.11.08.3.01036	109	C4371	fiche_grain_local	Espace intersegmentaire, repère local de séparation	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	68	H3.11.08.3.01037	109	C4372	fiche_grain_local	Segment interne du bâtonnet, distinct du segment externe	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	69	H3.11.08.3.01038	109	C4373	fiche_grain_local	Myoïde du segment interne, morphologie et contenu à préciser	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	70	H3.11.08.3.01039	109	C4374	fiche_grain_local	Ellipsoïde du segment interne, compartiment riche en mitochondries à instruire	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	71	H3.11.08.3.01040	109	C4375	fiche_grain_local	Fibre externe du bâtonnet ou constriction externe, repère distinct de segment externe	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	72	H3.11.08.3.01041	109	C4376	fiche_grain_local	Soma du bâtonnet, distinct des compartiments segmentaires	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	73	H3.11.08.3.01042	109	C4377	fiche_grain_local	Prolongement axonal du bâtonnet, contact synaptique à identifier séparément	ciliaire-iris-retine-batonnets-f108-109

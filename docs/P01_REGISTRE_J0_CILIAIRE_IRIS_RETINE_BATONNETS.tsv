@@ -1,0 +1,72 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4307	A11	C4294	structure	Corps ciliaire, territoire entre choroïde et iris	TH08:H3.11.08.2.02001[f108]	G13	deferred	NON_EVALUE
+C4308	A11	C4307	region	Couronne ciliaire ou partie plissée, distincte de la partie plane	TH08:H3.11.08.2.02002[f108]	G13	deferred	NON_EVALUE
+C4309	A11	C4307	region	Anneau ciliaire ou partie plane, territoire et pas mesure de diamètre	TH08:H3.11.08.2.02003[f108]	G13	deferred	NON_EVALUE
+C4310	A11	C4308	structure	Processus ciliaire, relief et vascularisation à distinguer	TH08:H3.11.08.2.02004[f108]	G08;G09;G13	deferred	NON_EVALUE
+C4311	A11	C4308	structure	Pli ciliaire, repère morphologique distinct du processus	TH08:H3.11.08.2.02005[f108]	G13	deferred	NON_EVALUE
+C4312	A11	C4307	interface	Limite dentelée rétinociliaire, contexte ciliaire et rétinien à relier	TH08:H3.11.08.2.02006[f108]	G13	deferred	NON_EVALUE
+C4313	T02	C4307	tissue	Stroma ciliaire, matrice et vaisseaux à distinguer	TH08:H3.11.08.2.02007[f108]	G08;G09;G13	deferred	NON_EVALUE
+C4314	T03	C4307	structure	Muscle ciliaire, fonction d'accommodation distincte de la sécrétion	TH08:H3.11.08.2.02008[f108]	G06;G12;G13	deferred	NON_EVALUE
+C4315	T03	C4314	observable	Fibres méridiennes du muscle ciliaire ; orientation imprimée, ne pas sommer les classes avant arbitrage	TH08:H3.11.08.2.02009[f108]	G06;G12;G13	deferred	NON_EVALUE
+C4316	T03	C4314	observable	Fibres longitudinales du muscle ciliaire ; orientation imprimée, ne pas sommer les classes avant arbitrage	TH08:H3.11.08.2.02010[f108]	G06;G12;G13	deferred	NON_EVALUE
+C4317	T03	C4314	observable	Fibres radiales du muscle ciliaire ; orientation imprimée, ne pas sommer les classes avant arbitrage	TH08:H3.11.08.2.02011[f108]	G06;G12;G13	deferred	NON_EVALUE
+C4318	T03	C4314	observable	Fibres circulaires du muscle ciliaire ; orientation imprimée, ne pas sommer les classes avant arbitrage	TH08:H3.11.08.2.02012[f108]	G06;G12;G13	deferred	NON_EVALUE
+C4319	T01	C4307	tissue	Épithélium ciliaire, partie ciliaire de la rétine dans le vocabulaire TH08	TH08:H3.11.08.2.02013[f108]	G08;G09;G13	deferred	NON_EVALUE
+C4320	T01	C4319	layer	Couche épithéliale pigmentée ciliaire, distincte de la non pigmentée	TH08:H3.11.08.2.02014[f108]	G08;G09;G13	deferred	NON_EVALUE
+C4321	T01	C4319	layer	Couche épithéliale ciliaire non pigmentée, interface de sécrétion à instruire	TH08:H3.11.08.2.02015[f108]	G08;G09;G13	deferred	NON_EVALUE
+C4322	A11	C4294	structure	Iris, diaphragme oculaire ; pigment, muscles et stroma distincts	TH08:H3.11.08.2.03001[f108]	G13	deferred	NON_EVALUE
+C4323	A11	C4322	structure	Pli circulaire de l'iris, état géométrique	TH08:H3.11.08.2.03002[f108]	G13	deferred	NON_EVALUE
+C4324	A11	C4322	structure	Pli radial de l'iris, état géométrique	TH08:H3.11.08.2.03003[f108]	G13	deferred	NON_EVALUE
+C4325	A11	C4322	structure	Crypte de l'iris, repère de surface et de stroma	TH08:H3.11.08.2.03004[f108]	G13	deferred	NON_EVALUE
+C4326	T02	C4322	layer	Couche limitante antérieure de l'iris, distincte de l'épithélium cornéen	TH08:H3.11.08.2.03005[f108]	G09;G13	deferred	NON_EVALUE
+C4327	T02	C4322	tissue	Stroma irien, support distinct des compartiments musculaires	TH08:H3.11.08.2.03006[f108]	G08;G09;G13	deferred	NON_EVALUE
+C4328	T02	C4327	layer	Couche antérieure non vasculaire selon le libellé, ne pas déduire perfusion nulle pour tout l'iris	TH08:H3.11.08.2.03007[f108]	G08;G09;G13	deferred	NON_EVALUE
+C4329	T02	C4327	layer	Couche postérieure vasculaire du stroma irien	TH08:H3.11.08.2.03008[f108]	G08;G09;G13	deferred	NON_EVALUE
+C4330	T02	C4327	cell	Mélanocyte irien, distinguer pigment et nombre de cellules	TH08:H3.11.08.2.03009[f108]	G09;G13	deferred	NON_EVALUE
+C4331	T02	C4327	cell	Cellule en amas, classe morphologique irienne dont l'identité est à vérifier	TH08:H3.11.08.2.03010[f108]	G09;G13	deferred	NON_EVALUE
+C4332	T03	C4322	structure	Sphincter pupillaire, commande et tension à distinguer de la taille pupillaire	TH08:H3.11.08.2.03011[f108]	G06;G12;G13	deferred	NON_EVALUE
+C4333	T01	C4322	tissue	Épithélium irien, distinct du stroma	TH08:H3.11.08.2.03012[f108]	G09;G13	deferred	NON_EVALUE
+C4334	T01	C4333	cell	Cellule pigmentée épithéliale irienne, distincte du mélanocyte stromal	TH08:H3.11.08.2.03013[f108]	G09;G13	deferred	NON_EVALUE
+C4335	T03	C4322	structure	Dilatateur pupillaire, action mécanique à distinguer de l'innervation	TH08:H3.11.08.2.03014[f108]	G06;G12;G13	deferred	NON_EVALUE
+C4336	T01	C4335	cell	Cellule myoépithéliale de l'iris, frontière de la couche contractile et pigmentée	TH08:H3.11.08.2.03015[f108]	G06;G12;G13	deferred	NON_EVALUE
+C4337	A11	C4271	region	Enveloppe interne du globe, catégorie régionale non additive	TH08:H3.11.08.3.00001[f108]	G13	deferred	NON_EVALUE
+C4338	A11	C4337	structure	Rétine, ensemble neural et épithélial dont les régions sont distinctes	TH08:H3.11.08.3.01001[f108]	G13	deferred	NON_EVALUE
+C4339	A11	C4338	region	Partie non visuelle de la rétine, en continuité avec régions ciliaire et irienne	TH08:H3.11.08.3.01002[f108]	G13	deferred	NON_EVALUE
+C4340	A11	C4339	region	Partie irienne rétinienne, correspondance avec territoire épithélial C4333 à instruire	TH08:H3.11.08.3.01003[f108]	G13	deferred	NON_EVALUE
+C4341	A11	C4340	region	Bord postérieur de la partie irienne selon hiérarchie imprimée, distinct du limbe cornéen	TH08:H3.11.08.3.01004[f108]	G13	deferred	NON_EVALUE
+C4342	T01	C4341	tissue	Revêtement cubique pigmenté simple du bord postérieur	TH08:H3.11.08.3.01005[f108]	G09;G13	deferred	NON_EVALUE
+C4343	T02	C4342	layer	Membrane basale superficielle, note 135 : côté cristallin et non face stromale habituelle en raison du développement	TH08:H3.11.08.3.01006[f108]	G09;G13;G15	deferred	NON_EVALUE
+C4344	T01	C4342	cell	Cellule pigmentée dans le contexte du bord postérieur	TH08:H3.11.08.3.01007[f109]	G09;G13	deferred	NON_EVALUE
+C4345	A11	C4338	region	Partie optique rétinienne, distincte des territoires non visuels	TH08:H3.11.08.3.01010[f109]	G13	deferred	NON_EVALUE
+C4346	T01	C4345	layer	Couche pigmentaire de la rétine optique, interface externe avec choroïde	TH08:H3.11.08.3.01011[f109]	G08;G09;G13	deferred	NON_EVALUE
+C4347	T01	C4346	cell	Cellule pigmentaire de la rétine optique, distinguer cellule et mélanosomes	TH08:H3.11.08.3.01012[f109]	G08;G09;G13	deferred	NON_EVALUE
+C4348	T04	C4345	layer	Couche neurale rétinienne, catégorie englobante non additive	TH08:H3.11.08.3.01013[f109]	G12;G13	deferred	NON_EVALUE
+C4349	T04	C4348	layer	Couche des bâtonnets et cônes, segments internes/externes, ne pas additionner aux cellules entières	TH08:H3.11.08.3.01014[f109]	G12;G13	deferred	NON_EVALUE
+C4350	T04	C4348	layer	Limite externe rétinienne, distinguer jonctions et simple membrane libre	TH08:H3.11.08.3.01015[f109]	G09;G12;G13	deferred	NON_EVALUE
+C4351	T04	C4348	layer	Couche nucléaire externe, corps cellulaires des photorécepteurs	TH08:H3.11.08.3.01016[f109]	G12;G13	deferred	NON_EVALUE
+C4352	T04	C4348	layer	Couche plexiforme externe, territoire de contacts, pas une population additionnelle	TH08:H3.11.08.3.01017[f109]	G12;G13	deferred	NON_EVALUE
+C4353	T04	C4348	layer	Couche nucléaire interne, populations à préciser	TH08:H3.11.08.3.01018[f109]	G12;G13	deferred	NON_EVALUE
+C4354	T04	C4348	layer	Couche plexiforme interne, territoire de contacts distinct du précédent	TH08:H3.11.08.3.01019[f109]	G12;G13	deferred	NON_EVALUE
+C4355	T04	C4348	layer	Couche ganglionnaire rétinienne, distincte du ganglion périphérique	TH08:H3.11.08.3.01020[f109]	G12;G13	deferred	NON_EVALUE
+C4356	T04	C4348	layer	Couche des fibres nerveuses rétiniennes, ne pas assimiler au nerf optique intraoculaire	TH08:H3.11.08.3.01021[f109]	G12;G13	deferred	NON_EVALUE
+C4357	T04	C4348	layer	Limite interne rétinienne, frontière vitréenne à détailler	TH08:H3.11.08.3.01022[f109]	G09;G12;G13	deferred	NON_EVALUE
+C4358	A11	C4345	region	Macula, territoire distinct du reste de la rétine	TH08:H3.11.08.3.01023[f109]	G13	deferred	NON_EVALUE
+C4359	A11	C4358	region	Fovéa centrale, géométrie régionale distincte de l'acuité	TH08:H3.11.08.3.01024[f109]	G13	deferred	NON_EVALUE
+C4360	A11	C4359	region	Fovéola, territoire central de la dépression fovéale	TH08:H3.11.08.3.01025[f109]	G13	deferred	NON_EVALUE
+C4361	T01	C4360	layer	Couche pigmentaire en contexte fovéolaire, occurrence régionale de la couche optique	TH08:H3.11.08.3.01026[f109]	G08;G09;G13	deferred	NON_EVALUE
+C4362	T04	C4360	layer	Couche neurale en contexte fovéolaire, épaisseur et architecture locales	TH08:H3.11.08.3.01027[f109]	G12;G13	deferred	NON_EVALUE
+C4363	T04	C4362	layer	Couche de cônes fovéolaires, spécialisation régionale distincte du nombre de cônes	TH08:H3.11.08.3.01028[f109]	G12;G13	deferred	NON_EVALUE
+C4364	T04	C4348	observable	Famille des neurones rétiniens ; note 136 liste incomplète de types, non additive	TH08:H3.11.08.3.01029[f109]	G12;G13	deferred	NON_EVALUE
+C4365	T04	C4364	cell	Cellule photoréceptrice à bâtonnet, distincte de ses segments	TH08:H3.11.08.3.01030[f109]	G12;G13	deferred	NON_EVALUE
+C4366	T04	C4365	structure	Bâtonnet rétinien, partie photosensible à distinguer du soma	TH08:H3.11.08.3.01031[f109]	G12;G13	deferred	NON_EVALUE
+C4367	T04	C4366	region	Segment externe du bâtonnet, repère de transduction	TH08:H3.11.08.3.01032[f109]	G12;G13	deferred	NON_EVALUE
+C4368	A16	C4367	component	Disque membranaire du segment externe, renouvellement à mesurer	TH08:H3.11.08.3.01033[f109]	G09;G12;G13	deferred	NON_EVALUE
+C4369	T04	C4366	structure	Pont de connexion du photorécepteur, continuité structurale	TH08:H3.11.08.3.01034[f109]	G12;G13	deferred	NON_EVALUE
+C4370	A16	C4369	component	Cil connecteur, transport et architecture distincts du cil olfactif et du cil motile	TH08:H3.11.08.3.01035[f109]	G09;G12;G13	deferred	NON_EVALUE
+C4371	T04	C4366	compartment	Espace intersegmentaire, repère local de séparation	TH08:H3.11.08.3.01036[f109]	G12;G13	deferred	NON_EVALUE
+C4372	T04	C4366	region	Segment interne du bâtonnet, distinct du segment externe	TH08:H3.11.08.3.01037[f109]	G12;G13	deferred	NON_EVALUE
+C4373	T04	C4372	region	Myoïde du segment interne, morphologie et contenu à préciser	TH08:H3.11.08.3.01038[f109]	G12;G13	deferred	NON_EVALUE
+C4374	T04	C4372	region	Ellipsoïde du segment interne, compartiment riche en mitochondries à instruire	TH08:H3.11.08.3.01039[f109]	G12;G13	deferred	NON_EVALUE
+C4375	T04	C4365	structure	Fibre externe du bâtonnet ou constriction externe, repère distinct de segment externe	TH08:H3.11.08.3.01040[f109]	G12;G13	deferred	NON_EVALUE
+C4376	T04	C4365	region	Soma du bâtonnet, distinct des compartiments segmentaires	TH08:H3.11.08.3.01041[f109]	G12;G13	deferred	NON_EVALUE
+C4377	T04	C4365	structure	Prolongement axonal du bâtonnet, contact synaptique à identifier séparément	TH08:H3.11.08.3.01042[f109]	G12;G13	deferred	NON_EVALUE

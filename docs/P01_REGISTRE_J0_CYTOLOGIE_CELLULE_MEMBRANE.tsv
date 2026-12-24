@@ -1,0 +1,65 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2389	A16	-	cell	Cellule humaine générique, type abstrait à instancier selon territoire et état	TH08:H1.00.01.0.00001	G09	deferred	NON_EVALUE
+C2390	A16	C2389	observable	Protoplasme : regroupement conceptuel du contenu vivant, sans stock autonome	TH08:H1.00.01.0.00002	G09	deferred	NON_EVALUE
+C2391	A16	C2389	component	Noyau conditionnel : unité nucléaire, nombre et contenu à préciser	TH08:H1.00.01.0.00003	G09;G15	deferred	NON_EVALUE
+C2392	A16	C2389	compartment	Cytoplasme : contenu intracellulaire hors noyau, décomposer sans compter deux fois	TH08:H1.00.01.0.00004	G03;G05;G09	deferred	NON_EVALUE
+C2393	A16	C2392	region	Domaine cortical du cytoplasme, définition régionale à distinguer du contenu central	TH08:H1.00.01.0.00005	G09	deferred	NON_EVALUE
+C2394	A16	C2392	region	Domaine interne du cytoplasme, géométrie relative à instruire	TH08:H1.00.01.0.00006	G09	deferred	NON_EVALUE
+C2395	A16	C2392	observable	Hyaloplasme : description optique selon résolution et préparation, non synonyme automatique du cytosol	TH08:H1.00.01.0.00007	G09	deferred	NON_EVALUE
+C2396	A16	C2392	compartment	Cytosol : matrice cytoplasmique au sens morphologique, distinguer fraction biochimique et matière réellement présente	TH08:H1.00.01.0.00008	G03;G05;G09	deferred	NON_EVALUE
+C2397	A16	C2392	observable	Catégorie des organites : inventaire interne, pas d'organite supplémentaire ni présence imposée	TH08:H1.00.01.0.00009	G09	deferred	NON_EVALUE
+C2398	A16	C2392	component	Inclusions cytoplasmiques : catégorie conditionnelle de constituants, distinguer substance et organites	TH08:H1.00.01.0.00010	G09	deferred	NON_EVALUE
+C2399	A16	C2389	boundary	Membrane de cellule : frontière entre milieu intracellulaire et extérieur, distincte de la lame basale	TH08:H1.00.01.0.00011;TH08:H1.00.01.1.00001	G03;G05;G08;G09	deferred	NON_EVALUE
+C2400	A16	C2399	interface	Jonctions entre cellules : famille de contacts, voies et rôles spécifiques à instruire	TH08:H1.00.01.0.00012	G09;G06;G12	deferred	NON_EVALUE
+C2401	A16	-	region	Espace intercellulaire local : géométrie d'interface, pas volume extracellulaire total supplémentaire	TH08:H1.00.01.0.00013	G03;G08;G09	deferred	NON_EVALUE
+C2402	A16	C2401	component	Substance entre cellules, distinguer matrice et fluides sans identité de composition imposée	TH08:H1.00.01.0.00014	G08;G09;G06	deferred	NON_EVALUE
+C2403	A16	C2389	observable	Rapport noyau/cytoplasme : préciser définition de volume ou aire, méthode et état	TH08:H1.00.01.0.00015	G09	deferred	NON_EVALUE
+C2404	A16	C2389	observable	Classe à un noyau, deux formulations TH08 conservées sans imposer distinction ou identité des termes	TH08:H1.00.01.0.00016;TH08:H1.00.01.0.00017	G09;G10	deferred	NON_EVALUE
+C2405	A16	C2389	observable	Classe à deux noyaux : distinguer nombre de noyaux et ploïdie	TH08:H1.00.01.0.00018	G09;G06	deferred	NON_EVALUE
+C2406	A16	C2389	observable	Classe plurinucléée : nombre de noyaux, non nombre de cellules par définition	TH08:H1.00.01.0.00019	G09;G06	deferred	NON_EVALUE
+C2407	A16	C2389	structure	Organisation syncytiale : continuité cytoplasmique et frontière à définir selon tissu	TH08:H1.00.01.0.00020	G09;G06;G15	deferred	NON_EVALUE
+C2408	A16	C2389	structure	Organisation plasmodiale nommée : interprétation distincte à instruire, aucune occurrence humaine normale présumée	TH08:H1.00.01.0.00021	G09	deferred	NON_EVALUE
+C2409	A16	C2389	observable	Classe sans noyau : état morphologique, ne pas déduire viabilité ou voie de formation	TH08:H1.00.01.0.00022	G09;G10	deferred	NON_EVALUE
+C2410	A16	C2389	cell	Classe somatique générique, hors identité germinale et sans propriété tissulaire unique	TH08:H1.00.01.0.00023	G09	deferred	NON_EVALUE
+C2411	A14	C2389	cell	Classe germinale : filiation à documenter, non synonyme de gamète mature	TH08:H1.00.01.0.00024	G14;G15	deferred	NON_EVALUE
+C2412	A15	C2389	cell	Classe cellulaire primordiale selon TH08, zygote et premiers descendants dans ce contexte	TH08:H1.00.01.0.00025	G15	deferred	NON_EVALUE
+C2413	A16	C2389	cell	Classe fondatrice : contribution de descendance à une population, critère de lignée	TH08:H1.00.01.0.00026	G15;G09	deferred	NON_EVALUE
+C2414	A16	C2389	cell	Précurseur de populations souches, catégorie proposée et à confronter à la terminologie actuelle	TH08:H1.00.01.0.00027	G15;G09	deferred	NON_EVALUE
+C2415	A16	C2389	cell	Classe souche : capacité de maintien et production de descendants, dépendante de population et contexte	TH08:H1.00.01.0.00028	G09;G10;G15	deferred	NON_EVALUE
+C2416	A16	C2389	cell	Classe progénitrice : destin de lignée et maintien à caractériser, non synonyme de cellule souche	TH08:H1.00.01.0.00029	G09;G10;G15	deferred	NON_EVALUE
+C2417	A15	C2389	cell	Classe embryonnaire souche selon TH08, provenance explicite avant tout rapprochement avec lignées	TH08:H1.00.01.0.00030	G15	deferred	NON_EVALUE
+C2418	A15	C2417	cell	Catégorie embryonnaire spontanée in vivo selon la source historique, définition à arbitrer	TH08:H1.00.01.0.00031	G15	deferred	NON_EVALUE
+C2419	A15	C2417	cell	Catégorie embryonnaire obtenue expérimentalement in vitro selon TH08 2008, ne pas assimiler aux iPSC	TH08:H1.00.01.0.00032	G15	deferred	NON_EVALUE
+C2420	A15	C2415	cell	Classe souche d'origine fœtale, période et territoire distincts	TH08:H1.00.01.0.00033	G15	deferred	NON_EVALUE
+C2421	A15	C2415	cell	Classe souche d'origine néonatale, période et territoire distincts	TH08:H1.00.01.0.00034	G15;G09;G10	deferred	NON_EVALUE
+C2422	A16	C2415	cell	Classe souche d'origine adulte, ne pas généraliser à tous tissus	TH08:H1.00.01.0.00035	G09;G10	deferred	NON_EVALUE
+C2423	A16	C2389	observable	Descripteur de forme colonnaire ; non identité cellulaire	TH08:H1.00.01.0.00036	G09	deferred	NON_EVALUE
+C2424	A16	C2389	observable	Descripteur de forme cubique ; non identité cellulaire	TH08:H1.00.01.0.00037	G09	deferred	NON_EVALUE
+C2425	A16	C2389	observable	Descripteur de forme ramifiée dite dendritiforme, distincte de la lignée immunitaire dendritique ; non identité cellulaire	TH08:H1.00.01.0.00038	G09	deferred	NON_EVALUE
+C2426	A16	C2389	observable	Descripteur de forme fusiforme ; non identité cellulaire	TH08:H1.00.01.0.00039	G09	deferred	NON_EVALUE
+C2427	A16	C2389	observable	Descripteur de forme de grande taille, sans seuil universel ; non identité cellulaire	TH08:H1.00.01.0.00040	G09	deferred	NON_EVALUE
+C2428	A16	C2389	observable	Descripteur de forme ovoïde ; non identité cellulaire	TH08:H1.00.01.0.00041	G09	deferred	NON_EVALUE
+C2429	A16	C2389	observable	Descripteur de forme polyédrique ; non identité cellulaire	TH08:H1.00.01.0.00042	G09	deferred	NON_EVALUE
+C2430	A16	C2389	observable	Descripteur de forme prismatique ; non identité cellulaire	TH08:H1.00.01.0.00043	G09	deferred	NON_EVALUE
+C2431	A16	C2389	observable	Descripteur de forme pyramidale ; non identité cellulaire	TH08:H1.00.01.0.00044	G09	deferred	NON_EVALUE
+C2432	A16	C2389	observable	Descripteur de forme sphéroïdale ; non identité cellulaire	TH08:H1.00.01.0.00045	G09	deferred	NON_EVALUE
+C2433	A16	C2389	observable	Descripteur de forme aplatie de type pavimenteux ; non identité cellulaire	TH08:H1.00.01.0.00046	G09	deferred	NON_EVALUE
+C2434	A16	C2389	observable	Descripteur de forme étoilée ; non identité cellulaire	TH08:H1.00.01.0.00047	G09	deferred	NON_EVALUE
+C2435	A16	C2399	component	Glycocalyx générique, instancier les compositions régionales sans dupliquer C0160/C2045	TH08:H1.00.01.1.00002	G08;G09;G05	deferred	NON_EVALUE
+C2436	A16	C2399	boundary	Face externe de la membrane, distincte du plan de fracture E	TH08:H1.00.01.1.00003	G09	deferred	NON_EVALUE
+C2437	A16	C2399	observable	Lame externe dense d'image ultrastructurale, dépendante de la méthode	TH08:H1.00.01.1.00004	G09	deferred	NON_EVALUE
+C2438	A16	C2399	observable	Face E de cryofracture, plan exposé dans la membrane et non surface externe vivante	TH08:H1.00.01.1.00005	G09	deferred	NON_EVALUE
+C2439	A16	C2438	observable	Empreinte de particule intramembranaire sur fracture, pas une particule ajoutée	TH08:H1.00.01.1.00006	G09	deferred	NON_EVALUE
+C2440	A16	C2399	observable	Lame médiane claire en microscopie, distincte d'un compartiment liquidien	TH08:H1.00.01.1.00007	G09	deferred	NON_EVALUE
+C2441	A16	C2399	observable	Particule de membrane observée par fracture, ne déduire ni identité protéique ni stœchiométrie	TH08:H1.00.01.1.00008	G09	deferred	NON_EVALUE
+C2442	A16	C2399	observable	Lame interne dense en microscopie, contraste dépendant du protocole	TH08:H1.00.01.1.00009	G09	deferred	NON_EVALUE
+C2443	A16	C2399	observable	Face P de cryofracture, plan observé distinct de face cytosolique	TH08:H1.00.01.1.00010	G09	deferred	NON_EVALUE
+C2444	A16	C2443	observable	Saillie particulaire observée après fracture, distincte d'une protéine identifiée	TH08:H1.00.01.1.00011	G09	deferred	NON_EVALUE
+C2445	A16	C2399	boundary	Face cytosolique de la membrane, distincte du plan de fracture P	TH08:H1.00.01.1.00012	G09	deferred	NON_EVALUE
+C2446	A16	C2399	structure	Invagination de surface, géométrie et mécanisme de formation à distinguer	TH08:H1.00.01.1.01002	G09	deferred	NON_EVALUE
+C2447	A16	C2399	structure	Prolongement de cellule, catégorie de géométries conditionnelles	TH08:H1.00.01.1.01003	G09	deferred	NON_EVALUE
+C2448	A16	C2447	structure	Expansion de type amiboïde, repère de forme et non vitesse de locomotion	TH08:H1.00.01.1.01004	G09	deferred	NON_EVALUE
+C2449	A16	C2448	structure	Pseudopode générique, distinct de son occurrence thyroïdienne C1622	TH08:H1.00.01.1.01005	G09	deferred	NON_EVALUE
+C2450	A16	C2447	structure	Micropointe de surface, définition et distinction avec filopode à instruire	TH08:H1.00.01.1.01006	G09	deferred	NON_EVALUE
+C2451	A16	C2447	structure	Filopode, identification morphologique sans dynamique d'actine prédéfinie	TH08:H1.00.01.1.01007	G09	deferred	NON_EVALUE
+C2452	A16	C2447	structure	Expansion lamelliforme, distinction avec lamellipode et autres extensions à vérifier	TH08:H1.00.01.1.01008	G09	deferred	NON_EVALUE

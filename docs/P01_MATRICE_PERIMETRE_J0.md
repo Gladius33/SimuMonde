@@ -683,3 +683,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 03 h Paris — reliefs et hypoderme régional
 
 16 nouvelles fiches, quatre liaisons, [registre](P01_REGISTRE_J0_TEGUMENT_REGIONS.tsv) et carte §57 ; 18 positions TA2 déjà reliées à C par contexte font l'objet d'un ancrage plus précis (dont deux fiches existantes enrichies). Aucun changement du compte TA2 3 198/7 113, 3 915 sans C, ni du compte TH08 1 880/4 195 (1 721 colonnes +159 compagnon, 2 315 sans C). TA2 Ch16 70/74 et TH08 H3.12 187/190 restent inchangés. Compagnon général 2945 lignes. 2 388 C, 194 K, 69 V, 92 registres. La présence des couches varie selon le territoire ; le volume potentiel périnéal n'est pas un stock initial, le relief tactile n'est pas une réponse neuronale. Aucune qualification, aucun code. J0 reste ouvert.
+
+### 24 décembre, 03 h 30 Paris — cytologie, cellule et frontière
+
+64 nouvelles fiches, cinq liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_CELLULE_MEMBRANE.tsv) et carte §58. Le relevé TH08 H1.00 f1–2 reçoit 67 références avec C, dont une rubrique contextuelle et deux rapprochements de libellés/codes vers des repères communs. TH08 total : 1788 lignes dans colonnes C +159 compagnon = 1947/4 195 (2248 sans C). TA2 3 198/7 113 inchangé. Compagnon général 3012 lignes. 2452 C, 199 K, 69 V, 93 registres. Aucun profil d'âge ni fonction qualifié, aucun code. La nomenclature des états, des formes et des observations expérimentales ne définit pas les transitions. J0 reste ouvert.

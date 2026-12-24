@@ -723,3 +723,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 08 h Paris — tissus conjonctifs et matrice
 
 46 nouvelles fiches, cinq liaisons et V0073, [registre](P01_REGISTRE_J0_TISSUS_CONJONCTIFS_MATRICE.tsv), carte §67. Relecture f17–18 (85/85 liées, deux enrichissements de références sans nouveau C) et f19–20 (76/76, +48 lignes liées dont 2 reprises de C0764/C0703). TH08 total : 2296 colonnes C +159 compagnon =2455/4196 (1741 sans C), dénominateur corrigé maintenu. Compagnon général 3511 lignes. TA2 3198/7113 inchangé. 2970 C, 247 K, 73 V, 102 registres. Taxonomie de soutien/matrice et preuves de propriétés locales, aucun paramètre ni qualification de fonction ou d'âge. Aucun code. J0 ouvert.
+
+### 24 décembre, 08 h 30 Paris — tissus adipeux, cartilage et catégories hématologiques
+
+18 nouvelles fiches, cinq liaisons et V0074–V0075, [registre](P01_REGISTRE_J0_TISSUS_ADIPEUX_ET_HEMATOLOGIE_DETAIL.tsv) et carte §68. TH08 f21–28 : quatre tableaux, 275/275 lignes reliées (68+74+63+70), +26 références liées (12+8+5+1), huit reprises de fiches. Compagnon général 3520 lignes (17 existantes mises à jour, 9 nouvelles). TH08 total : 2322 colonnes C +159 compagnon =2481/4196 (1715 sans C). TA2 3198/7113 inchangé. 2988 C, 252 K, 75 V, 103 registres. Les rubriques, formes, marqueurs et sites ne sont pas des populations supplémentaires ; aucun code, fonction ou âge qualifié. J0 ouvert.

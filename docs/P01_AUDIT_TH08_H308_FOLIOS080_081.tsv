@@ -1,5 +1,5 @@
 th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-H3.08.00.0.00001	80	rattachement_a_instruire		Entrée de périmètre, pas une glande supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+H3.08.00.0.00001	80	rubrique_non_additive		Entrée de classement documentaire, pas une entité biologique supplémentaire. Aucun C propre.	A_REVOIR	VERIFIE_SOURCE
 H3.08.01.0.00001	80	rattachement_a_instruire	C1550	Distinguer système diffus et types cellulaires ; ne pas assimiler chaque cellule endocrine à une glande distincte. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.08.01.0.00002	80	rattachement_a_instruire	C1098;C1214	Distinguer système diffus et types cellulaires ; ne pas assimiler chaque cellule endocrine à une glande distincte. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.08.01.0.00003	80	rattachement_a_instruire	C1551	Distinguer système diffus et types cellulaires ; ne pas assimiler chaque cellule endocrine à une glande distincte. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

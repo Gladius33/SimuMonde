@@ -99,7 +99,7 @@ H3.09.02.0.02009	87	C0638	ANCRAGE	Portion amont locale.
 H3.09.02.0.02010	87	C0639	ANCRAGE	Portion intermédiaire locale.
 H3.09.02.0.02011	87	C0640	ANCRAGE	Portion aval locale, non veinule C0254.
 H3.09.02.0.02012	87	C0641	ANCRAGE	Sinusoïde, non tout endothélium discontinu.
-H3.09.02.0.02013	87	-	AMBIGU	Le latin présente intercellulaire et transcellulaire au même code ; ne pas choisir une voie, conserver le contexte et revoir le terme.
+H3.09.02.0.02013	87	C0159	CONTEXTE_AMBIGU	Rapprochement de la paroi d'échange C0159, sans identité de voie. Latin intercellulaire et transcellulaire, anglais espace intercellulaire ; arbitrage ouvert. Pas de nouvelle ouverture physique inférée.
 H3.09.02.0.02014	87	C0642	ANCRAGE	Lacune caverneuse, pas passage intercellulaire générique.
 H3.09.02.0.02015	87	C0253;C0029	CONTEXTE	Réseau capillaire, pas un volume ajouté aux lits.
 H3.09.02.0.02016	87	C0643	ANCRAGE	Bourgeon endothélial, pas débit ni croissance imposée.

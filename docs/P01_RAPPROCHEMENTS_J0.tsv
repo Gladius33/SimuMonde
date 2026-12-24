@@ -2506,7 +2506,7 @@ P01_AUDIT_TH08_H308_FOLIOS082_084.tsv	81	H3.04.02.0.00029	83	C1660	rapprochement
 P01_AUDIT_TH08_H308_FOLIOS082_084.tsv	82	H3.04.02.0.00035	83	C1666	rapprochement_propose	Renvoi exact f50, même repère générique, présence locale à vérifier	gep-paraganglions
 P01_AUDIT_TH08_H308_FOLIOS082_084.tsv	83	H3.04.02.0.00036	83	C1667	rapprochement_propose	Renvoi exact f50, même repère générique, présence locale à vérifier	gep-paraganglions
 P01_AUDIT_TH08_H308_FOLIOS082_084.tsv	84	H3.04.02.0.00038	83	C1669	rapprochement_propose	Renvoi exact f50, même repère générique, présence locale à vérifier	gep-paraganglions
-P01_AUDIT_TH08_H308_FOLIOS082_084.tsv	85	H3.04.00.0.02123	83	-	rapprochement_propose	Code imprimé discordant à instruire, aucun rapprochement d'identité	gep-paraganglions
+P01_AUDIT_TH08_H308_FOLIOS082_084.tsv	85	H3.04.00.0.02123	83	C3902	rapprochement_propose	Cellule de soutien du paraganglion, repère imprimé discordant distinct du contexte testiculaire ; identité type II à arbitrer	gep-paraganglions
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	1	H3.10.00.0.00001	90	-	rubrique	Intitulé de système.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	2	H3.10.01.0.00001	90	C0672	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	3	H3.10.01.0.00002	90	C0673	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
@@ -2540,14 +2540,14 @@ P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	30	H3.10.02.0.02024	91	C0711	ancrage_propo
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	31	H3.10.02.0.02025	91	C0705	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	32	H3.10.02.0.02026	91	C0706	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	33	H3.10.02.0.02027	91	C0707	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
-P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	34	H3.10.02.0.02028	91	-	report_terminologie	Catégorie historique liée à une réponse retardée ; pas d'équivalence fonctionnelle imposée.	thymus-lymphoide
-P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	35	H3.10.02.0.02029	91	-	report_terminologie	Catégorie historique amplificatrice ; identité moderne à arbitrer.	thymus-lymphoide
+P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	34	H3.10.02.0.02028	91	C3903	rapprochement_propose	Classe T historique associée à réponse retardée, pas de population indépendante démontrée	thymus-lymphoide
+P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	35	H3.10.02.0.02029	91	C3904	rapprochement_propose	Classe T amplificatrice historique, identité actuelle à arbitrer sans stock additionnel	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	36	H3.10.02.0.02030	91	C0708	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	37	H3.10.02.0.02031	91	C0709	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	38	H3.10.02.0.02032	91	C0710	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
-P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	39	H3.10.02.0.02033	91	-	report_terminologie	Catégorie historique K dépendante d'anticorps ; ne pas assimiler à NK ou à un type unique.	thymus-lymphoide
-P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	40	H3.10.02.0.02034	91	-	report_terminologie	Catégorie cytotoxique historique ; portée et distinction de 02032 à arbitrer.	thymus-lymphoide
-P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	41	H3.10.02.0.02035	91	-	report_terminologie	Catégorie suppressive historique ; ne pas la rendre synonyme de T régulateur.	thymus-lymphoide
+P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	39	H3.10.02.0.02033	91	C3905	rapprochement_propose	Classe K historique définie par activité dépendante d'anticorps ; ne pas assimiler à lignée NK exclusive	thymus-lymphoide
+P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	40	H3.10.02.0.02034	91	C3906	rapprochement_propose	Classe cytotoxique T dite d'immunisation, repère historique non population additionnelle	thymus-lymphoide
+P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	41	H3.10.02.0.02035	91	C3907	rapprochement_propose	Classe T suppressive historique, à distinguer d'une identité T régulatrice moderne	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	42	H3.10.02.0.02036	91	C0697	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	43	H3.10.02.0.02037	91	C0698	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition. Conserver contexte répété ; une fiche seulement.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	44	H3.10.02.0.02038	91	C0699	ancrage_propose	Repère de nomenclature ; ne prouve ni activité ni loi de transition.	thymus-lymphoide
@@ -2561,7 +2561,7 @@ P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	51	H3.10.03.0.01004	91	C0715	ancrage_propo
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	52	H3.10.03.0.01005	91	C0716	ancrage_propose	Repère de nomenclature ; aucune fonction ni présence uniforme déduite.	organes-lymphoides-secondaires
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	53	H3.10.03.0.01006	91	C0717	ancrage_propose	Repère de nomenclature ; aucune fonction ni présence uniforme déduite.	organes-lymphoides-secondaires
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	54	H3.10.03.0.01007	91	C0718	ancrage_propose	Repère de nomenclature ; aucune fonction ni présence uniforme déduite.	organes-lymphoides-secondaires
-P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	55	H3.10.03.0.01008	91	-	report_terminologie	Repère historique iccosome ; nature et portée à arbitrer avant identité.	organes-lymphoides-secondaires
+P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	55	H3.10.03.0.01008	91	C3908	rapprochement_propose	Iccosome, repère historique de corps portant des complexes immuns ; présence humaine et nature à vérifier	organes-lymphoides-secondaires
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	56	H3.10.03.0.01009	91	C0697	contexte	Même catégorie B dans un follicule, pas un deuxième stock.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	57	H2.00.04.4.00004	90	C0182	renvoi_existant	Moelle rouge déjà identifiée ; renvoi générique.	thymus-lymphoide
 P01_AUDIT_TH08_H310_FOLIOS090_091.tsv	58	H2.00.01.0.00006	90;91	C0183	renvoi_existant	Précurseur hématopoïétique déjà identifié ; ne pas le compter à chaque occurrence.	thymus-lymphoide
@@ -2606,8 +2606,8 @@ P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	34	H3.10.03.0.04022	93	C0740	ancrage_propo
 P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	35	H3.10.03.0.04023	93	C0741	ancrage_propose	Repère de nomenclature ; aucune fonction ni présence uniforme déduite.	organes-lymphoides-secondaires
 P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	36	H3.10.03.0.04024	93	C0168	ancrage_existant	Hile déjà représenté.	organes-lymphoides-secondaires
 P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	37	H3.10.03.0.04025	93	C0172	ancrage_existant	Efférence déjà représentée.	organes-lymphoides-secondaires
-P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	38	H3.10.03.0.04026	93	-	report_perimetre	Ganglion hémolymphatique : présence et portée dans l'humain sain non établies par cette source.	organes-lymphoides-secondaires
-P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	39	H3.10.03.0.04027	93	-	report_perimetre	Ganglion hémal : présence et portée dans l'humain sain à instruire, distinct du précédent.	organes-lymphoides-secondaires
+P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	38	H3.10.03.0.04026	93	C3909	rapprochement_propose	Ganglion hémolymphatique, repère comparatif conditionnel ; présence normale humaine non établie	organes-lymphoides-secondaires
+P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	39	H3.10.03.0.04027	93	C3910	rapprochement_propose	Ganglion hémal, repère comparatif distinct ; ne pas inclure un organe fonctionnel sans preuve humaine	organes-lymphoides-secondaires
 P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	40	H3.10.03.0.05001	93	C0190	ancrage_existant	Rate déjà représentée.	organes-lymphoides-secondaires
 P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	41	H3.10.03.0.05002	93	C0742	ancrage_propose	Repère de nomenclature ; aucune fonction ni présence uniforme déduite.	organes-lymphoides-secondaires
 P01_AUDIT_TH08_H310_FOLIOS092_093.tsv	42	H3.10.03.0.05003	93	C0743	ancrage_propose	Repère de nomenclature ; aucune fonction ni présence uniforme déduite.	organes-lymphoides-secondaires

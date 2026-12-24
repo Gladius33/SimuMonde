@@ -1,0 +1,10 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3902	A09	C1675	cell	Cellule de soutien du paraganglion, repère imprimé discordant distinct du contexte testiculaire ; identité type II à arbitrer	TH08:H3.04.00.0.02123;TH08_folio:83	G12	deferred	NON_EVALUE
+C3903	A12	C0705	cell	Classe T historique associée à réponse retardée, pas de population indépendante démontrée	TH08:H3.10.02.0.02028;TH08_folio:91	G09;G10	deferred	NON_EVALUE
+C3904	A12	C0696	cell	Classe T amplificatrice historique, identité actuelle à arbitrer sans stock additionnel	TH08:H3.10.02.0.02029;TH08_folio:91	G09;G10	deferred	NON_EVALUE
+C3905	A12	-	observable	Classe K historique définie par activité dépendante d'anticorps ; ne pas assimiler à lignée NK exclusive	TH08:H3.10.02.0.02033;TH08_folio:91	G09;G10	deferred	NON_EVALUE
+C3906	A12	C0710	cell	Classe cytotoxique T dite d'immunisation, repère historique non population additionnelle	TH08:H3.10.02.0.02034;TH08_folio:91	G09;G10	deferred	NON_EVALUE
+C3907	A12	C0696	cell	Classe T suppressive historique, à distinguer d'une identité T régulatrice moderne	TH08:H3.10.02.0.02035;TH08_folio:91	G09;G10	deferred	NON_EVALUE
+C3908	A12	C0715	component	Iccosome, repère historique de corps portant des complexes immuns ; présence humaine et nature à vérifier	TH08:H3.10.03.0.01008;TH08_folio:91	G09	deferred	NON_EVALUE
+C3909	A12	-	structure	Ganglion hémolymphatique, repère comparatif conditionnel ; présence normale humaine non établie	TH08:H3.10.03.0.04026;TH08_folio:93	G08;G09;G10	deferred	NON_EVALUE
+C3910	A12	-	structure	Ganglion hémal, repère comparatif distinct ; ne pas inclure un organe fonctionnel sans preuve humaine	TH08:H3.10.03.0.04027;TH08_folio:93	G08;G09;G10	deferred	NON_EVALUE

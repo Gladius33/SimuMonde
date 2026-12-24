@@ -443,3 +443,11 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0109](P01_V0109_SPHINCTERS_URETRAUX_TRANSITIONS_AGE.md) : 8326607 25,15076301 12+14 prénatals,2610390 65+7+3+3,10719924 19 dont huit fœtaux,9751340 six,18343449 chirurgie ;7128605 92,9120971 1361 examens,17175959 pédiatrique,37614060 100+62,27843212 1000,2765766 nomogrammes,19447412 935 sous-groupe 788. Débit non pression ni commande.
 - [V0110](P01_V0110_URETRE_REVETEMENTS_ANNEXES.md) :24952805 15 embryons,30245194 48 fœtaux,27337975 15 anticorps,30566875 déjà V0106,3631548 morphologie,3389540 pathologie,2054843 glycogène,2009030 et12378515 annexes,7604877/8074578 immunomarquages. Pas de flux régional ni qualification.
 - [V0111](P01_V0111_SCROTUM_DARTOS_THERMOREGULATION.md) :8514425 cinq,18217986 20 dont sept varicocèles,11815673 six,41162489 course,2209892 dix,10831568 posture,11012789 60,1157962 fièvre hors sain,23740500 bovin exclu. Température, chaleur, contraction distinctes ; aucun âge qualifié.
+
+## 86. Arbitrages H308, H309 et H310
+
+- F80/83/85/87/90/91/93 relus. C3902 conserve le code discordant f83 et C0159 donne un contexte à la ligne ambiguë f87 sans décider voie. C3903–07 historique non additif ; C3908 et C3909–10 conditionnels. Cinq rubriques sans C propres maintenues. Carte §86.
+- [V0112](P01_V0112_PARAGANGLIONS_SOUTIEN_AGE.md) :1448390 fœtal,4067736 47 autopsies 14–100,2076883 40 prélèvements dont pathologies. Ni chimiosensibilité ni généralisation régionale.
+- [V0113](P01_V0113_ENDOTHELIUM_VOIES_TRANSFERT.md) :1628302 placenta perfusé,30151831 3+3 et trois lésions,11702193 traceurs,23288152 tissus/cultures,31112823 modèle in vitro,3973952 douze pathologies,29058634 animal exclu. Pas de loi de transfert qualifiée.
+- [V0114](P01_V0114_CLASSES_LYMPHOCYTAIRES_HISTORIQUES.md) :15731180 onze fœtus,17154262/15620457 et17185041 marqueurs et états,11511310 six,17339499 deux greffés ;2187659 six sous-populations,17920947 quatre,21555534 greffe et âge,7508887 cordon,9808518 territoires. Pas d'équivalence historique ni fonction qualifiée.
+- [V0115](P01_V0115_FOLLICULE_PARTICULES_GANGLIONS_CONDITIONNELS.md) :3257233 souris,6393691/1355323/1977238 humain isolé/culture,18564922 161 ganglions huit cadavres ;11208459 dix autopsies résultat négatif local,39999804 rat. Pas de présence humaine établie des repères conditionnels.

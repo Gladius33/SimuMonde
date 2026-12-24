@@ -795,3 +795,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 17 h Paris — voies urétrales, territoire spongieux et scrotum
 
 36 nouvelles fiches, six liaisons et V0109–111, [registre](P01_REGISTRE_J0_SPONGIEUX_URETRE_SCROTUM.tsv), carte §85. H307 f78–79 41/41 (+41 dont cinq réemplois), f66–79 toutes lignes C-liées. TH08 total : 3270 colonnes C +159 compagnon =3429/4196 (767 sans C). Compagnon général 4465 lignes (+41). TA2 3198/7113 inchangé. 3901 C, 341 K, 111 V, 120 registres. Discordance bilingue .8.00021 et frontières de la note 108 conservées ; température, déplacement et débit non déduits des repères. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 17 h 30 Paris — arbitrages H308 à H310
+
+9 nouvelles fiches, 5 liaisons et V0112–115, [registre](P01_REGISTRE_J0_PARAGANGLION_CLASSES_LYMPHOIDES_CONDITIONNELLES.tsv), carte §86. +9 lignes C dans H308/H310, +1 contexte H309 (C0159 sans résoudre le sens de la voie). H308 158/159, H309 160/161, H310 132/135. Cinq rubriques non additives sans C maintenues. TH08 : 3279 colonnes C +160 compagnon =3439/4196 (757 sans C). Compagnon général 4465 lignes (9 mises à jour, pas de duplication), H309 161 lignes dont 160 C. TA2 3198/7113 inchangé. 3910 C, 346 K, 115 V, 121 registres. Classement historique ou conditionnel non assimilable à fonctionnement humain ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.

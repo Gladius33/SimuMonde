@@ -1696,3 +1696,21 @@ Relecture des [f80](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0080.jpg), [f8
 **Preuves candidates** : [V0118 — moelle et maturation](P01_V0118_MOELLE_CYTOARCHITECTURE_AGE.md) K0353 ; [V0119 — couches et glie du cervelet](P01_V0119_CERVELET_COUCHES_GLIE_AGE.md) K0355–57 ; [V0120 — relais colliculaires et genouillés](P01_V0120_COLLICULI_GENICULES_DEVELOPPEMENT.md) K0354/58. Aucun profil ni fonction qualifié. TH08 f96–97 : 65/65 lignes C-liées.
 
 **État courant : 4021 C (89 initial, 198 aggregate, 3734 deferred), 358 K, 120 V candidates**, 123 registres. TH08 3565/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 89. H311 f98–99 · Isocortex, allocortex et repères olfactifs
+
+[TH08 f98](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0098.jpg) et [f99](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0099.jpg) relus. [Registre](P01_REGISTRE_J0_ISOCORTEX_ALLOCORTEX_OLF_ACTIF.tsv). 72 fiches C4022–4093 : suite géniculée médiale distincte de la voie visuelle ; cortex cérébral, couches cellulaires, classes morphologiques et organisation myélinisée distinctes. Les stries .01038 et .01040 présentent des discordances entre latin pyramidale et anglais granulaire ; repères conservés, identité non arbitrée. V1 strie, dominance oculaire, orientation et hypercolonne ne sont pas quatre composants anatomiques indépendants. Allocortex : notes 130/131, classifications historiques et descripteurs de neurones non additifs ; note 132, autres classes bulbaires à vérifier et cellule dite olfactive non identifiée automatiquement à la cellule de la muqueuse. Le [compagnon devient partitionné](P01_INDEX_RAPPROCHEMENTS_J0.md) pour garder la lecture fiable : partie historique inchangée et nouvelle partie 02, mêmes en-têtes et identifiants, aucune suppression.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0359 | C4020/C4021/C4022/C4023 ↔ C3972/C3973 | G12 / G13 | Trois territoires géniculés médiaux à distinguer ; topographie, cellules et trajets auditifs, sans conversion de données visuelles en auditives. Compléter K0358. |
+| K0360 | C4024/C4025/C4026/C4027 ↔ C4028–C4033 | G12 / G13 | Correspondances par région entre lamination cellulaire, états gliaux et développement. Ne pas imposer six couches à tout cortex ou l'épaisseur d'un adulte aux âges précédents. |
+| K0361 | C4034–C4052 ↔ C2990/C3018/C3091/C3923/C3924 | G12 / G13 | Classes morphologiques, rôles, états moléculaires, contacts et regroupements en colonnes non bijectifs. Comparer marqueurs, géométrie des prolongements et transmission indépendante ; pas de population en double. |
+| K0362 | C4053–C4068 ↔ C4028–C4033/C3913/C3144 | G12 / G13 | Séparer classement myéloarchitectonique des couches cellulaires ; discordances des stries 4 et 5b non arbitrées. Mesurer signal de fibre, orientation, myéline et profils régionaux ; pas de permutation des couches par nom. |
+| K0363 | C4069/C4070/C4071/C4072/C4073 ↔ C4013–C4019 | G12 / G13 | Cortex visuel, strie, réponse de dominance et orientation, représentation de profondeur ; une colonne fonctionnelle ne se déduit pas d'une strie. Compare imagerie, histologie et réponse séparément. |
+| K0364 | C4074–C4091 ↔ C4025/C1448/C2990 | G12 / G13 | Classes historiques d'allocortex et neurones, noter le chevauchement des descripteurs sans volumes ni types moléculaires additionnels. Correspondance territoriale moderne à instruire. |
+| K0365 | C4092/C4093 ↔ C4087/C4089/C2990/C3091 | G12 / G13 | Repères bulbaires et classes mitrale/en touffe, cellules olfactives à préciser territorialement. Distinguer afférence de la muqueuse, relais, renouvellement neuronal et mesure de perception. |
+
+**Preuves candidates** : [V0121 — géniculé médial et cortex](P01_V0121_GENICULE_MEDIAL_ET_COUCHES_CORTICALES.md) K0359–61 ; [V0122 — myéloarchitecture et colonnes visuelles](P01_V0122_MYELINISATION_CORTICALE_COLONNES_V1.md) K0362–63 ; [V0123 — allocortex et bulbe olfactif](P01_V0123_ALLOCORTEX_BULBE_OLF_VARIATIONS_AGE.md) K0364–65. Aucun profil ni fonction qualifié. TH08 f98–99 : 72/72 lignes C-liées.
+
+**État courant : 4093 C (89 initial, 198 aggregate, 3806 deferred), 365 K, 123 V candidates**, 124 registres. TH08 3637/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.

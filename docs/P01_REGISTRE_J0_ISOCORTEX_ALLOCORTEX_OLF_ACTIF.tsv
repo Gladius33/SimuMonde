@@ -1,0 +1,73 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4022	A10	C4020	region	Noyau ventral du corps genouillé médial, distinguer territoire médial et dorsal	TH08:H3.11.03.5.00011[f98]	G12;G13	deferred	NON_EVALUE
+C4023	A10	C4020	region	Noyau dorsal du corps genouillé médial, distinct du noyau ventral	TH08:H3.11.03.5.00012[f98]	G12;G13	deferred	NON_EVALUE
+C4024	A10	C3968	region	Télencéphale, regroupement spatial non additif aux lobes et noyaux	TH08:H3.11.03.6.00001[f98]	G12;G13	deferred	NON_EVALUE
+C4025	A10	C4024	region	Cortex cérébral, régions et couches à distinguer du volume cérébral total	TH08:H3.11.03.6.01001[f98]	G12;G13	deferred	NON_EVALUE
+C4026	T04	C3107	observable	Neuroglie du cortex cérébral, catégorie régionale non nouvelle population	TH08:H3.11.03.6.01002[f98]	G12;G13	deferred	NON_EVALUE
+C4027	T04	C4025	observable	Organisation laminaire de l'isocortex, catégorie de référence à instancier selon région et âge	TH08:H3.11.03.6.01003[f98]	G12;G13	deferred	NON_EVALUE
+C4028	T04	C4027	layer	Couche I moléculaire du territoire isocortical	TH08:H3.11.03.6.01004[f98]	G12;G13	deferred	NON_EVALUE
+C4029	T04	C4027	layer	Couche II granulaire externe du territoire isocortical	TH08:H3.11.03.6.01005[f98]	G12;G13	deferred	NON_EVALUE
+C4030	T04	C4027	layer	Couche III pyramidale externe du territoire isocortical	TH08:H3.11.03.6.01006[f98]	G12;G13	deferred	NON_EVALUE
+C4031	T04	C4027	layer	Couche IV granulaire interne du territoire isocortical	TH08:H3.11.03.6.01007[f98]	G12;G13	deferred	NON_EVALUE
+C4032	T04	C4027	layer	Couche V pyramidale interne du territoire isocortical	TH08:H3.11.03.6.01008[f98]	G12;G13	deferred	NON_EVALUE
+C4033	T04	C4027	layer	Couche VI multiforme du territoire isocortical	TH08:H3.11.03.6.01009[f98]	G12;G13	deferred	NON_EVALUE
+C4034	T04	C2990	observable	Neurone de territoire isocortical, morphologie et rôle dans un circuit à établir	TH08:H3.11.03.6.01010[f98]	G12;G13	deferred	NON_EVALUE
+C4035	T04	C3923	observable	Neurone de projection de l'isocortex, classe régionale non population supplémentaire	TH08:H3.11.03.6.01011[f98]	G12;G13	deferred	NON_EVALUE
+C4036	T04	C4035	observable	Neurone pyramidal petit dans la classification morphologique de l'isocortex	TH08:H3.11.03.6.01012[f98]	G12;G13	deferred	NON_EVALUE
+C4037	T04	C4035	observable	Neurone pyramidal moyen dans la classification morphologique de l'isocortex	TH08:H3.11.03.6.01013[f98]	G12;G13	deferred	NON_EVALUE
+C4038	T04	C4035	observable	Neurone pyramidal grand dans la classification morphologique de l'isocortex	TH08:H3.11.03.6.01014[f98]	G12;G13	deferred	NON_EVALUE
+C4039	T04	C4035	observable	Neurone pyramidal géant dans la classification morphologique de l'isocortex	TH08:H3.11.03.6.01015[f98]	G12;G13	deferred	NON_EVALUE
+C4040	T04	C4035	observable	Neurone pyramidal inversé dans la classification morphologique de l'isocortex	TH08:H3.11.03.6.01016[f98]	G12;G13	deferred	NON_EVALUE
+C4041	T04	C4034	observable	Neurone étoilé isocortical avec épines, catégorie morphologique	TH08:H3.11.03.6.01017[f98]	G12;G13	deferred	NON_EVALUE
+C4042	T04	C4034	observable	Neurone étoilé isocortical sans épines, catégorie morphologique	TH08:H3.11.03.6.01018[f98]	G12;G13	deferred	NON_EVALUE
+C4043	T04	C4034	observable	Neurone fusiforme isocortical, distinguer forme et types moléculaires	TH08:H3.11.03.6.01019[f98]	G12;G13	deferred	NON_EVALUE
+C4044	T04	C4034	observable	Neurone ovoïde isocortical, morphologie non rôle prescrit	TH08:H3.11.03.6.01020[f98]	G12;G13	deferred	NON_EVALUE
+C4045	T04	C3924	observable	Neurone d'association de l'isocortex, rôle relatif au circuit	TH08:H3.11.03.6.01021[f98]	G12;G13	deferred	NON_EVALUE
+C4046	T04	C4034	observable	Neurone bipolaire de l'isocortex, catégorie morphologique historique	TH08:H3.11.03.6.01022[f98]	G12;G13	deferred	NON_EVALUE
+C4047	T04	C4034	observable	Neurone horizontal de l'isocortex, catégorie morphologique historique	TH08:H3.11.03.6.01023[f98]	G12;G13	deferred	NON_EVALUE
+C4048	T04	C4034	observable	Neurone en panier de l'isocortex, catégorie morphologique historique	TH08:H3.11.03.6.01024[f98]	G12;G13	deferred	NON_EVALUE
+C4049	T04	C4034	observable	Neurone en chandelier de l'isocortex, catégorie morphologique historique	TH08:H3.11.03.6.01025[f98]	G12;G13	deferred	NON_EVALUE
+C4050	T04	C4034	observable	Neurone neurogliaforme de l'isocortex, catégorie morphologique historique	TH08:H3.11.03.6.01026[f98]	G12;G13	deferred	NON_EVALUE
+C4051	T04	C4034	observable	Neurone à double bouquet dendritique de l'isocortex, catégorie morphologique historique	TH08:H3.11.03.6.01027[f98]	G12;G13	deferred	NON_EVALUE
+C4052	T04	C4027	observable	Organisation en colonne corticale, domaine spatial ou fonctionnel à définir selon mesure	TH08:H3.11.03.6.01028[f98]	G12;G13	deferred	NON_EVALUE
+C4053	T04	C4027	observable	Organisation en stries de fibres myélinisées de l'isocortex, distincte de la stratification cellulaire	TH08:H3.11.03.6.01029[f98]	G12;G13	deferred	NON_EVALUE
+C4054	T04	C4053	layer	Couche tangentielle 1 de la classification myéloarchitectonique	TH08:H3.11.03.6.01030[f98]	G12;G13	deferred	NON_EVALUE
+C4055	T04	C4054	layer	Sous-couche 1a superficielle du repérage myéloarchitectonique	TH08:H3.11.03.6.01031[f98]	G12;G13	deferred	NON_EVALUE
+C4056	T04	C4054	layer	Sous-couche 1b intermédiaire du repérage myéloarchitectonique	TH08:H3.11.03.6.01032[f98]	G12;G13	deferred	NON_EVALUE
+C4057	T04	C4054	layer	Sous-couche 1c profonde du repérage myéloarchitectonique	TH08:H3.11.03.6.01033[f98]	G12;G13	deferred	NON_EVALUE
+C4058	T04	C4053	layer	Couche dysfibreuse 2, repère de faible densité relative de fibres selon nomenclature	TH08:H3.11.03.6.01034[f98]	G12;G13	deferred	NON_EVALUE
+C4059	T04	C4053	layer	Couche suprastriée 3 du repérage myéloarchitectonique	TH08:H3.11.03.6.01035[f98]	G12;G13	deferred	NON_EVALUE
+C4060	T04	C4059	layer	Sous-couche 3a superficielle du repérage myéloarchitectonique	TH08:H3.11.03.6.01036[f98]	G12;G13	deferred	NON_EVALUE
+C4061	T04	C4059	layer	Sous-couche 3b intermédiaire du repérage myéloarchitectonique	TH08:H3.11.03.6.01037[f99]	G12;G13	deferred	NON_EVALUE
+C4062	T04	C4053	observable	Strie 4 dans la classification myéloarchitectonique, libellé bilingue discordant	TH08:H3.11.03.6.01038[f99]	G12;G13	deferred	NON_EVALUE
+C4063	T04	C4053	layer	Couche infrastriée superficielle 5a, repère de classification des fibres	TH08:H3.11.03.6.01039[f99]	G12;G13	deferred	NON_EVALUE
+C4064	T04	C4053	observable	Strie 5b dans la classification myéloarchitectonique, libellé bilingue discordant	TH08:H3.11.03.6.01040[f99]	G12;G13	deferred	NON_EVALUE
+C4065	T04	C4053	layer	Couche infrastriée 6 de la classification des fibres	TH08:H3.11.03.6.01041[f99]	G12;G13	deferred	NON_EVALUE
+C4066	T04	C4065	layer	Sous-couche 6a substriée de la classification des fibres	TH08:H3.11.03.6.01042[f99]	G12;G13	deferred	NON_EVALUE
+C4067	T04	C4065	layer	Sous-couche 6b limitante de la classification des fibres	TH08:H3.11.03.6.01043[f99]	G12;G13	deferred	NON_EVALUE
+C4068	T04	C4053	observable	Strie verticale des fibres, orientation à distinguer des bandes tangentielles	TH08:H3.11.03.6.01044[f99]	G12;G13	deferred	NON_EVALUE
+C4069	A10	C4025	region	Cortex visuel primaire, territoire strié V1 à identifier anatomiquement et fonctionnellement	TH08:H3.11.03.6.01045[f99]	G12;G13	deferred	NON_EVALUE
+C4070	T04	C4069	observable	Strie occipitale ou ligne de Gennari du territoire visuel primaire	TH08:H3.11.03.6.01046[f99]	G12;G13	deferred	NON_EVALUE
+C4071	T04	C4069	observable	Colonne de dominance oculaire, domaine défini par réponse relative des yeux et méthode	TH08:H3.11.03.6.01047[f99]	G12;G13	deferred	NON_EVALUE
+C4072	T04	C4069	observable	Colonne d'orientation, sélectivité fonctionnelle et protocole à préciser	TH08:H3.11.03.6.01048[f99]	G12;G13	deferred	NON_EVALUE
+C4073	T04	C4069	observable	Hypercolonne, regroupement fonctionnel conceptuel non unité spatiale uniforme	TH08:H3.11.03.6.01049[f99]	G12;G13	deferred	NON_EVALUE
+C4074	T04	C4025	observable	Allocortex selon classification histogénétique historique	TH08:H3.11.03.6.01050[f99]	G12;G13	deferred	NON_EVALUE
+C4075	T04	C4074	observable	Semicortex, catégorie histogénétique historique d'allocortex	TH08:H3.11.03.6.01051[f99]	G12;G13	deferred	NON_EVALUE
+C4076	T04	C4074	observable	Totocortex, catégorie histogénétique historique d'allocortex	TH08:H3.11.03.6.01052[f99]	G12;G13	deferred	NON_EVALUE
+C4077	T04	C4074	observable	Schizocortex, catégorie histogénétique historique d'allocortex	TH08:H3.11.03.6.01053[f99]	G12;G13	deferred	NON_EVALUE
+C4078	T04	C4074	observable	Holocortex, catégorie histogénétique historique d'allocortex	TH08:H3.11.03.6.01054[f99]	G12;G13	deferred	NON_EVALUE
+C4079	T04	C4078	observable	Holocortex décrit comme 2 couches dans la nomenclature historique	TH08:H3.11.03.6.01055[f99]	G12;G13	deferred	NON_EVALUE
+C4080	T04	C4078	observable	Holocortex décrit comme 5 couches dans la nomenclature historique	TH08:H3.11.03.6.01056[f99]	G12;G13	deferred	NON_EVALUE
+C4081	T04	C4078	observable	Holocortex décrit comme 7 couches dans la nomenclature historique	TH08:H3.11.03.6.01057[f99]	G12;G13	deferred	NON_EVALUE
+C4082	T04	C2990	observable	Neurone d'allocortex, catégorie régionale	TH08:H3.11.03.6.01058[f99]	G12;G13	deferred	NON_EVALUE
+C4083	T04	C4082	observable	Neurone en panier dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01059[f99]	G12;G13	deferred	NON_EVALUE
+C4084	T04	C4082	observable	Neurone fusiforme dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01060[f99]	G12;G13	deferred	NON_EVALUE
+C4085	T04	C4082	observable	Neurone géant dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01061[f99]	G12;G13	deferred	NON_EVALUE
+C4086	T04	C4082	observable	Neurone granulaire dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01062[f99]	G12;G13	deferred	NON_EVALUE
+C4087	T04	C4082	observable	Neurone mitral dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01063[f99]	G12;G13	deferred	NON_EVALUE
+C4088	T04	C4082	observable	Neurone multiforme dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01064[f99]	G12;G13	deferred	NON_EVALUE
+C4089	T04	C4082	observable	Neurone en touffe dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01065[f99]	G12;G13	deferred	NON_EVALUE
+C4090	T04	C4082	observable	Neurone pyramidal dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01066[f99]	G12;G13	deferred	NON_EVALUE
+C4091	T04	C4082	observable	Neurone étoilé dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01067[f99]	G12;G13	deferred	NON_EVALUE
+C4092	A10	C4024	structure	Bulbe olfactif, territoire de réception et relais à détailler	TH08:H3.11.03.6.01068[f99]	G12;G13	deferred	NON_EVALUE
+C4093	T04	C4092	observable	Cellule dite olfactive dans le contexte du bulbe au folio 99	TH08:H3.11.03.6.01069[f99]	G12;G13	deferred	NON_EVALUE

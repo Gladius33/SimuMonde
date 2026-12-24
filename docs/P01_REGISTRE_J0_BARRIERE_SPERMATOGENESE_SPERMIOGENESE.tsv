@@ -1,0 +1,71 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3677	A14	C3673	compartment	Compartiment adluminal du tube séminifère, distinct du compartiment basal et de la lumière	TH08:H3.07.02.1.00020;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3678	A14	C3675	interface	Jonction occlusive entre cellules de soutien, occurrence de C2483 ; perméabilité sélective à mesurer	TH08:H3.07.02.1.00021;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3679	A14	C3675	interface	Spécialisation ectoplasmique des contacts sustentocytaires ; note 98, distinguer actine, citernes et membrane	TH08:H3.07.02.1.00022;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3680	A14	C3675	interface	Complexe tubulobulbaire, note 99, contexte apical de contact avec spermatide et basal entre cellules de soutien	TH08:H3.07.02.1.00023;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3681	A14	C3673	compartment	Compartiment basal séminifère, séparé du territoire adluminal par les contacts de soutien	TH08:H3.07.02.1.00024;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3682	A14	C3673	tissue	Couche limitante péritubulaire, frontière tissulaire distincte du seul feuillet basal	TH08:H3.07.02.1.00025;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3683	A14	C3682	interface	Membrane basale du tube séminifère, repère extracellulaire et non membrane plasmique	TH08:H3.07.02.1.00026;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3684	A14	C3682	tissue	Couche myoïde péritubulaire, distinguer orientation et activité mécanique	TH08:H3.07.02.1.00027;TH08_folio:72	G06;G09;G14	deferred	NON_EVALUE
+C3685	A14	C3684	cell	Cellule myoïde péritubulaire, morphologie et contraction distinctes de la cellule compartimentante	TH08:H3.07.02.1.00028;TH08_folio:72	G06;G09;G14	deferred	NON_EVALUE
+C3686	A14	C3682	tissue	Couche fibreuse péritubulaire, structure et composition de matrice à instruire	TH08:H3.07.02.1.00029;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3687	A14	C3673	interface	Barrière hématotesticulaire, interface fonctionnelle distribuée entre compartiments tissulaires et contacts de soutien	TH08:H3.07.02.1.00030;TH08_folio:72	G01;G09;G14	deferred	NON_EVALUE
+C3688	A14	C0379	structure	Tube droit testiculaire, segment de sortie distinct du tube contourné	TH08:H3.07.02.1.00031;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3689	A14	C3665	structure	Réseau testiculaire, raccord de conduits à distinguer du médiastin qui l'entoure	TH08:H3.07.02.1.00032;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3690	A14	C3689	tissue	Revêtement simple cubique du réseau testiculaire, délimitation et composition locales	TH08:H3.07.02.1.00033;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3691	A14	C0379	structure	Appendice testiculaire, vestige anatomique conditionnel, pas voie fonctionnelle présumée	TH08:H3.07.02.1.00034;TH08_folio:72	G14;G15	deferred	NON_EVALUE
+C3692	A14	C0379	structure	Conduit efférent testiculaire, liaison du réseau avec les voies suivantes à caractériser	TH08:H3.07.02.1.00035;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3693	A14	C3692	tissue	Revêtement simple à cellules hautes des conduits efférents, population locale	TH08:H3.07.02.1.00036;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3694	A14	C3693	cell	Cellule épithéliale cubique portant des microvillosités, distinguer surface et transport	TH08:H3.07.02.1.00037;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3695	A14	C3693	cell	Cellule épithéliale allongée ciliée, morphologie et déplacement distincts du flux net	TH08:H3.07.02.1.00038;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3696	A14	C3692	tissue	Couche musculaire périductale, orientation et contraction à instruire	TH08:H3.07.02.1.00039;TH08_folio:72	G06;G09;G14	deferred	NON_EVALUE
+C3697	A14	C3696	cell	Cellule musculaire lisse périductale, instance régionale	TH08:H3.07.02.1.00040;TH08_folio:72	G06;G09;G14	deferred	NON_EVALUE
+C3698	A14	C3674	process	Spermatogenèse, transitions de lignée mitotiques, méiotiques et différenciation à séparer	TH08:H3.07.02.1.00041;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3699	A14	C3698	state	Stade de l'épithélium spermatogénique, association cellulaire observable, classification à spécifier	TH08:H3.07.02.1.00042;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3700	A14	C3698	process	Cycle de l'épithélium spermatogénique, ordre temporel des stades à un site ; pas durée universelle imposée	TH08:H3.07.02.1.00043;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3701	A14	C3698	observable	Onde spermatogénique, distribution spatiale des stades le long du tube, distincte du cycle temporel	TH08:H3.07.02.1.00044;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3702	A14	C3674	cell	Spermatogonie, classe de précurseurs de lignée, distincte du sous-ensemble de cellules souches	TH08:H3.07.02.1.00045;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3703	A14	C3702	cell	Spermatogonie du type A morphologique, classification et relation moléculaire à vérifier	TH08:H3.07.02.1.00046;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3704	A14	C3703	component	Cristalloïde spermatogonial de Lubarsch selon note 100, inclusion distincte de celles des cellules de Leydig et Sertoli	TH08:H3.07.02.1.00047;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3705	A14	C3703	cell	Type A à chromatine sombre, repère histologique sans propriété de réserve fixée	TH08:H3.07.02.1.00048;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3706	A14	C3703	cell	Type A à chromatine pâle, repère morphologique sans loi de renouvellement imposée	TH08:H3.07.02.1.00049;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3707	A14	C3702	cell	Spermatogonie de type B morphologique, relation aux états de différenciation à vérifier	TH08:H3.07.02.1.00050;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3708	A14	C3674	structure	Syncytium spermatogénique, organisation de cellules reliées ; ne pas assimiler à un seul noyau ou une seule cellule	TH08:H3.07.02.1.00051;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3709	A14	C3674	unit	Clone spermatogénique, filiation à distinguer du nombre de cellules observées	TH08:H3.07.02.1.00052;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3710	A14	C3708	interface	Pont intercellulaire de la lignée, connexion cytoplasmique distincte d'une jonction du soutien	TH08:H3.07.02.1.00053;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3711	A14	C2842	cell	Spermatocyte primaire, spécialisation du gamétocyte avant achèvement de méiose I	TH08:H3.07.02.1.00054;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3712	A14	C2870	cell	Spermatocyte secondaire, état issu de première division, distinct de la spermatide	TH08:H3.07.02.1.00055;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3713	A14	C3674	cell	Spermatide, cellule postméiotique dont différenciation morphologique reste à distinguer	TH08:H3.07.02.1.00056;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3714	A14	C3713	process	Spermiogenèse, différenciation postméiotique, non nouvelle division germinale	TH08:H3.07.02.1.00057;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3715	A14	C3714	process	Formation de l'acrosome, distinguer assemblage, organisation mature et réaction ultérieure	TH08:H3.07.02.1.00058;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3716	A14	C3715	component	Vésicule proacrosomale en formation, distincte de l'organite achevé	TH08:H3.07.02.1.00059;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3717	A14	C3716	component	Granule proacrosomal, contenu et compartiment distincts	TH08:H3.07.02.1.00060;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3718	A14	C3715	component	Acrosome ou coiffe acrosomale, occurrence dans différenciation et cellule mature, un seul repère d'organite	TH08:H3.07.02.1.00061;TH08:H3.07.02.1.00081;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3719	A14	C3718	boundary	Membrane acrosomale externe, contexte de formation et état mature à distinguer	TH08:H3.07.02.1.00062;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3720	A14	C3718	boundary	Membrane acrosomale interne, interface proche du noyau ; deux contextes imprimés au folio 73	TH08:H3.07.02.1.00063;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3721	A14	C3715	component	Libellé historique substance acrosomale/acroplaxome ; distinguer contenu de l'acrosome et plaque d'ancrage cytosquelettique, équivalence non établie	TH08:H3.07.02.1.00064;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3722	A14	C3713	component	Corps chromatoïde de la spermatide, structure cytoplasmique distincte de la chromatine nucléaire	TH08:H3.07.02.1.00065;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3723	A14	C3713	component	Arrangement diplosomal de la spermatide, instance du repère générique C2584 sans ajouter des centrioles	TH08:H3.07.02.1.00066;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3724	A14	C3723	component	Centriole proximal en différenciation, localisation et remodelage à caractériser	TH08:H3.07.02.1.00067;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3725	A14	C3723	component	Centriole distal en différenciation, non identité structurelle supposée avec centriole somatique	TH08:H3.07.02.1.00068;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3726	A14	C3714	component	Flagelle en différenciation, instance du flagelle générique C2475, organisation et mouvement distincts	TH08:H3.07.02.1.00069;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3727	A14	C3726	component	Anneau flagellaire, position et rôle de frontière structurale à instruire	TH08:H3.07.02.1.00070;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3728	A14	C3726	component	Gaine cytoplasmique flagellaire, distinguer composant transitoire et gaines matures	TH08:H3.07.02.1.00071;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3729	A14	C3713	component	Pli équatorial décrit pendant la différenciation, géométrie locale à vérifier	TH08:H3.07.02.1.00072;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3730	A14	C3713	component	Anneau équatorial pendant la différenciation, distinct du pli et de l'anneau flagellaire	TH08:H3.07.02.1.00073;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3731	A14	C3713	component	Manchette caudale transitoire, organisation cytosquelettique à distinguer du flagelle mature	TH08:H3.07.02.1.00074;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3732	A14	C3714	component	Corps résiduel issu du remodelage cytoplasmique, non cellule mature additionnelle	TH08:H3.07.02.1.00075;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3733	A14	C3674	cell	Spermatozoïde, cellule germinale différenciée ; distinguer état morphologique et fonction mesurée	TH08:H3.07.02.1.00076;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3734	A14	C3733	region	Tête du spermatozoïde, subdivisions et contenu intracellulaire	TH08:H3.07.02.1.00077;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3735	A14	C3734	component	Noyau spermatique, état de condensation distinct des noyaux génériques	TH08:H3.07.02.1.00078;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3736	A14	C3735	component	Vacuole nucléaire décrite morphologiquement, présence et signification à vérifier	TH08:H3.07.02.1.00079;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3737	A14	C3734	component	Thèque périnucléaire, voisinage du noyau distinct des membranes acrosomales	TH08:H3.07.02.1.00080;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3738	A14	C3718	component	Substance acrosomale mature, contenu distinct des enveloppes et de la plaque d'ancrage	TH08:H3.07.02.1.00082;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3739	A14	C3718	region	Partie antérieure acrosomale, note 101 ; repère de compartiment et épaisseur à mesurer	TH08:H3.07.02.1.00083;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3740	A14	C3718	region	Partie postérieure ou segment équatorial acrosomal, note 101, distincte du pli transitoire	TH08:H3.07.02.1.00084;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3741	A14	C3718	component	Couche sous-acrosomale, interface entre organite et noyau, distincte du contenu de l'acrosome	TH08:H3.07.02.1.00085;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3742	A14	C3734	component	Gaine post-acrosomale, région périnucléaire distincte de la couche sous-acrosomale	TH08:H3.07.02.1.00086;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3743	A14	C3734	component	Anneau postérieur de la tête, limites et connexion à préciser	TH08:H3.07.02.1.00087;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3744	A14	C3733	region	Col du spermatozoïde, transition tête-flagelle et structures de connexion	TH08:H3.07.02.1.00088;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3745	A14	C3744	component	Dépression nucléaire au voisinage du col ; position et forme distinctes de la fonction mécanique	TH08:H3.07.02.1.00089;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE
+C3746	A14	C3744	component	Plaque articulaire de la jonction tête-col, repère d'assemblage non raideur déjà mesurée	TH08:H3.07.02.1.00090;TH08_folio:73	G09;G14;G15	deferred	NON_EVALUE

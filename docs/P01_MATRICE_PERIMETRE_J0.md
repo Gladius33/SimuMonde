@@ -779,3 +779,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 15 h Paris — parois reproductives et première architecture testiculaire
 
 60 nouvelles fiches, sept liaisons et V0097–V0099, [registre](P01_REGISTRE_J0_PAROIS_REPRODUCTIVES_TESTICULE.tsv), carte §81. H307 f70–71 63/63 (+63 dont trois réemplois C0378/C0379/C1142). TH08 total : 3025 colonnes C +159 compagnon =3184/4196 (1012 sans C). Compagnon général 4220 lignes (+63). TA2 3198/7113 inchangé. 3676 C, 317 K, 99 V, 116 registres. Code discordant H3.04.01.0.02123 relié dans son contexte f71 uniquement ; maintien des 4024 chaînes distinctes et du dénominateur, aucune correction supposée. Aucune fonction/âge qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 15 h 30 Paris — barrière séminifère et différenciation germinale
+
+70 nouvelles fiches, six liaisons et V0100–V0102, [registre](P01_REGISTRE_J0_BARRIERE_SPERMATOGENESE_SPERMIOGENESE.tsv), carte §82. H307 f72–73 72/72 (+72 dont deux réemplois C1073 et C3718). TH08 total : 3097 colonnes C +159 compagnon =3256/4196 (940 sans C). Compagnon général 4292 lignes (+72). TA2 3198/7113 inchangé. 3746 C, 323 K, 102 V, 117 registres. Interfaces de barrière, états histologiques, organites et mouvement non interchangeables. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.

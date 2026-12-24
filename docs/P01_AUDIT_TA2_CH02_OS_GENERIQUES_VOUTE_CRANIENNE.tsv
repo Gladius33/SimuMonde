@@ -1,82 +1,82 @@
 ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-366	2	repere	-	Entrée collective : ne pas ajouter un objet au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-367	2	repere	-	Type d’os ou voie de formation ; distinguer classe et instance anatomique.	A_REVOIR	VERIFIE_SOURCE
-368	2	repere	-	Type d’os ou voie de formation ; distinguer classe et instance anatomique.	A_REVOIR	VERIFIE_SOURCE
-369	2	repere	-	Type d’os ou voie de formation ; distinguer classe et instance anatomique.	A_REVOIR	VERIFIE_SOURCE
-370	2	repere	-	Type d’os ou voie de formation ; distinguer classe et instance anatomique.	A_REVOIR	VERIFIE_SOURCE
-371	2	repere	-	Type d’os ou voie de formation ; distinguer classe et instance anatomique.	A_REVOIR	VERIFIE_SOURCE
-372	2	repere	-	Type d’os ou voie de formation ; distinguer classe et instance anatomique.	A_REVOIR	VERIFIE_SOURCE
-373	2	repere	-	Type d’os ou voie de formation ; distinguer classe et instance anatomique.	A_REVOIR	VERIFIE_SOURCE
-374	2	repere	-	Type d’os ou voie de formation ; distinguer classe et instance anatomique.	A_REVOIR	VERIFIE_SOURCE
-375	3	report	-	Entrée conditionnelle ; ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
-376	3	report	-	Entrée conditionnelle ; ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
-377	3	report	-	Repère anatomique à rapprocher des instances et des frontières, sans loi biologique inférée.	A_REVOIR	VERIFIE_SOURCE
-378	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-379	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-380	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-381	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-382	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-383	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-384	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-385	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-386	3	interface_a_relier	-	Séparer espace médullaire et tissus résidents ; relier renouvellement sanguin et maturation sans compter deux fois le volume.	A_REVOIR	VERIFIE_SOURCE
-387	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-388	3	interface_a_relier	-	Séparer espace médullaire et tissus résidents ; relier renouvellement sanguin et maturation sans compter deux fois le volume.	A_REVOIR	VERIFIE_SOURCE
-389	3	interface_a_relier	-	Séparer espace médullaire et tissus résidents ; relier renouvellement sanguin et maturation sans compter deux fois le volume.	A_REVOIR	VERIFIE_SOURCE
-390	3	interface_a_relier	-	Séparer espace médullaire et tissus résidents ; relier renouvellement sanguin et maturation sans compter deux fois le volume.	A_REVOIR	VERIFIE_SOURCE
-391	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-392	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-393	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-394	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-395	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-396	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-397	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-398	3	interface_a_relier	-	Relier le repère à une articulation documentée ; ne pas instancier un contact supplémentaire au niveau générique.	A_REVOIR	VERIFIE_SOURCE
-399	3	interface_a_relier	-	Relier le repère à une articulation documentée ; ne pas instancier un contact supplémentaire au niveau générique.	A_REVOIR	VERIFIE_SOURCE
-400	3	report	-	Entrée conditionnelle ; ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
-401	3	report	-	Séparer le trajet ou le sillon osseux du compartiment vasculaire correspondant.	A_REVOIR	VERIFIE_SOURCE
-402	3	report	-	Séparer le trajet ou le sillon osseux du compartiment vasculaire correspondant.	A_REVOIR	VERIFIE_SOURCE
-403	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-404	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-405	3	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-406	3	repere	-	Entrée collective : ne pas ajouter un objet au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-407	3	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-408	3	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-409	3	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-410	3	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-411	3	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-412	3	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-413	4	interface_a_relier	-	Repère de frontière avec un compartiment ou son contenu ; distinguer paroi, espace et structure adjacente.	A_REVOIR	VERIFIE_SOURCE
-414	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-415	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-416	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-417	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-418	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-419	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-420	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-421	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-422	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-423	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-424	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-425	4	repere	-	Orientation ou point de mesure : définir convention et âge avant usage, sans en faire un solide.	A_REVOIR	VERIFIE_SOURCE
-426	4	interface_a_relier	-	Repère de frontière avec un compartiment ou son contenu ; distinguer paroi, espace et structure adjacente.	A_REVOIR	VERIFIE_SOURCE
-427	4	report	-	Repère anatomique à rapprocher des instances et des frontières, sans loi biologique inférée.	A_REVOIR	VERIFIE_SOURCE
-428	4	interface_a_relier	-	Repère de frontière avec un compartiment ou son contenu ; distinguer paroi, espace et structure adjacente.	A_REVOIR	VERIFIE_SOURCE
-429	4	interface_a_relier	-	Repère de frontière avec un compartiment ou son contenu ; distinguer paroi, espace et structure adjacente.	A_REVOIR	VERIFIE_SOURCE
-430	4	interface_a_relier	-	Repère de frontière avec un compartiment ou son contenu ; distinguer paroi, espace et structure adjacente.	A_REVOIR	VERIFIE_SOURCE
-431	4	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-432	4	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-433	4	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-434	4	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-435	4	candidat	-	Repère de maturation : identifier stade, géométrie et observables, sans redimensionner le profil adulte.	A_REVOIR	VERIFIE_SOURCE
-436	4	repere	-	Entrée collective : ne pas ajouter un objet au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-437	4	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-438	4	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-439	4	report	-	Séparer le trajet ou le sillon osseux du compartiment vasculaire correspondant.	A_REVOIR	VERIFIE_SOURCE
-440	4	interface_a_relier	-	Relier la partie osseuse, cartilagineuse ou membraneuse à sa référence tissulaire ; ne pas déduire une loi mécanique de l’intitulé.	A_REVOIR	VERIFIE_SOURCE
-441	4	report	-	Séparer le trajet ou le sillon osseux du compartiment vasculaire correspondant.	A_REVOIR	VERIFIE_SOURCE
-442	4	interface_a_relier	-	Repère de frontière avec un compartiment ou son contenu ; distinguer paroi, espace et structure adjacente.	A_REVOIR	VERIFIE_SOURCE
-443	4	interface_a_relier	-	Repère de frontière avec un compartiment ou son contenu ; distinguer paroi, espace et structure adjacente.	A_REVOIR	VERIFIE_SOURCE
-444	4	interface_a_relier	-	Repère de frontière avec un compartiment ou son contenu ; distinguer paroi, espace et structure adjacente.	A_REVOIR	VERIFIE_SOURCE
-445	4	report	-	Séparer le trajet ou le sillon osseux du compartiment vasculaire correspondant.	A_REVOIR	VERIFIE_SOURCE
-446	4	report	-	Séparer le trajet ou le sillon osseux du compartiment vasculaire correspondant.	A_REVOIR	VERIFIE_SOURCE
+366	2	repere	-	Ensemble des os ; aucun volume supplémentaire au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
+367	2	candidat	C0950;C0952	Type défini par origine membraneuse ; tissu et processus distincts, pas une instance supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+368	2	candidat	C0951;C0956	Type défini par origine endochondrale ; distinguer matériau final et processus.	A_REVOIR	VERIFIE_SOURCE
+369	2	repere	-	Classe de forme longue ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+370	2	repere	-	Classe de forme courte ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+371	2	repere	-	Classe de forme plate ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+372	2	repere	-	Classe de forme irrégulière ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+373	2	repere	-	Classe selon présence d'espaces aériens, distincts de leur paroi ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+374	2	repere	-	Classe des os sésamoïdes, à instancier par site et contexte ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+375	3	repere	-	Variante accessoire entre parenthèses dans la source ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+376	3	repere	-	Variante surnuméraire entre parenthèses dans la source ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+377	3	repere	-	Type générique d'organe osseux, non identité avec le seul tissu C0898 ; aucune instance ni présence par défaut.	A_REVOIR	VERIFIE_SOURCE
+378	3	interface_a_relier	C0898	Partie minéralisée de l'organe ; repère histologique contextuel, pas identité de grain.	A_REVOIR	VERIFIE_SOURCE
+379	3	interface_a_relier	C0920	Rapprochement de la compacité tissulaire, pas mesure de densité.	A_REVOIR	VERIFIE_SOURCE
+380	3	interface_a_relier	C0940	Rapprochement du tissu trabéculaire, distinguer son volume de celui des espaces.	A_REVOIR	VERIFIE_SOURCE
+381	3	interface_a_relier	C0979	Partie cartilagineuse ; type tissulaire contextuel, pas totalité du cartilage du corps.	A_REVOIR	VERIFIE_SOURCE
+382	3	interface_a_relier	C1030	Revêtement articulaire régional ; distinguer plaque de croissance.	A_REVOIR	VERIFIE_SOURCE
+383	3	interface_a_relier	C0915;C0978	Enveloppes tissulaires à préciser par site ; aucune membrane additionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+384	3	interface_a_relier	C0915	Périoste générique ; contrôler sites, couches et interfaces.	A_REVOIR	VERIFIE_SOURCE
+385	3	interface_a_relier	C0978	Périchondre générique, distinct du périoste.	A_REVOIR	VERIFIE_SOURCE
+386	3	interface_a_relier	C0942	Cavité, non contenu médullaire.	A_REVOIR	VERIFIE_SOURCE
+387	3	interface_a_relier	C0919	Endoste des surfaces internes ; note 57 décrit un revêtement cellulaire incomplet, non une membrane analogue au périoste.	A_REVOIR	VERIFIE_SOURCE
+388	3	interface_a_relier	C0844	Moelle générique, non cavité.	A_REVOIR	VERIFIE_SOURCE
+389	3	interface_a_relier	C0943	Moelle jaune, proportions et distribution à établir par âge.	A_REVOIR	VERIFIE_SOURCE
+390	3	interface_a_relier	C0182	Moelle rouge ; recouper TA13:5151 sans nouvelle masse.	A_REVOIR	VERIFIE_SOURCE
+391	3	candidat	C4642	Région diaphysaire, segment d'os long distingué des extrémités ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+392	3	candidat	C4643	Région métaphysaire, transition vers l'extrémité, géométrie à préciser selon l'âge ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+393	3	candidat	C4644	Région épiphysaire, extrémité et maturation à localiser par os ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+394	3	candidat	C0960	Cartilage de croissance épiphysaire, distinct du revêtement articulaire.	A_REVOIR	VERIFIE_SOURCE
+395	3	candidat	C4645	Plaque de croissance épiphysaire, repère géométrique de la zone cartilagineuse C0960, pas un deuxième stock ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+396	3	candidat	C4646	Trace épiphysaire, repère de la maturation distinct d'une plaque active ; note TA2 58 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+397	3	candidat	C4647	Apophyse, relief ou centre régional à contextualiser avant d'attribuer une croissance ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+398	3	interface_a_relier	C4648	Surface articulaire générique, contact situé à instancier selon articulation ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+399	3	interface_a_relier	C4649	Fosse articulaire générique, géométrie de contact distincte de la surface opposée ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+400	3	repere	-	Forme de tête articulaire entre parenthèses ; occurrence et contact à traiter au niveau régional, pas d'instance générique.	A_REVOIR	VERIFIE_SOURCE
+401	3	candidat	C4650	Orifice nourricier osseux, frontière géométrique distincte du vaisseau et du canal C0937 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+402	3	candidat	C0937	Canal nourricier : distinguer structure du trajet vasculaire.	A_REVOIR	VERIFIE_SOURCE
+403	3	candidat	C0947	Centre d'ossification générique non additif aux formes primaire et secondaire.	A_REVOIR	VERIFIE_SOURCE
+404	3	candidat	C0957	Centre primaire, localisation et chronologie propres à chaque os.	A_REVOIR	VERIFIE_SOURCE
+405	3	candidat	C0976	Centre secondaire, localisation et chronologie propres à chaque os.	A_REVOIR	VERIFIE_SOURCE
+406	3	candidat	C4651	Ensemble crânien, agrégat de constituants osseux non additif ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+407	3	repere	-	Vue frontale ; convention descriptive d'orientation, pas une structure (note 59).	A_REVOIR	VERIFIE_SOURCE
+408	3	repere	-	Vue supérieure ; convention descriptive d'orientation, pas une structure (note 59).	A_REVOIR	VERIFIE_SOURCE
+409	3	repere	-	Vue occipitale ; convention descriptive d'orientation, pas une structure (note 59).	A_REVOIR	VERIFIE_SOURCE
+410	3	repere	-	Vue latérale ; convention descriptive d'orientation, pas une structure (note 59).	A_REVOIR	VERIFIE_SOURCE
+411	3	repere	-	Vue inférieure ; convention descriptive d'orientation, pas une structure (note 59).	A_REVOIR	VERIFIE_SOURCE
+412	3	interface_a_relier	C4652	Périoste externe crânien, instance régionale du périoste C0915, distinct de la couche dure-mérienne C3929 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+413	4	interface_a_relier	C4653	Cavité du crâne, espace délimité par les parois, distinct du contenu cérébral, méningé et liquidien ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+414	4	repere	-	Territoire frontal ; repère topographique, définir la géométrie sur les os correspondants, pas de masse additionnelle.	A_REVOIR	VERIFIE_SOURCE
+415	4	repere	-	Territoire occipital ; repère topographique, définir la géométrie sur les os correspondants, pas de masse additionnelle.	A_REVOIR	VERIFIE_SOURCE
+416	4	repere	-	Sommet crânien ; repère topographique, définir la géométrie sur les os correspondants, pas de masse additionnelle.	A_REVOIR	VERIFIE_SOURCE
+417	4	repere	-	Nasion ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+418	4	repere	-	Bregma ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+419	4	repere	-	Lambda ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+420	4	repere	-	Inion : sommet du relief occipital externe (note 60) ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+421	4	repere	-	Ptérion ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+422	4	repere	-	Astérion ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+423	4	repere	-	Porion : limite supérieure du méat acoustique externe (note 61) ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+424	4	repere	-	Basion ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+425	4	repere	-	Opisthion ; point de repérage géométrique, pas un organe ou un volume ; convention et âge à documenter.	A_REVOIR	VERIFIE_SOURCE
+426	4	interface_a_relier	C4654	Fosse temporale, espace régional circonscrit, contenu musculaire et limites à préciser ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+427	4	candidat	C4655	Arcade zygomatique, assemblage osseux et support régional, non additif à ses parties ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+428	4	interface_a_relier	C4656	Fosse infratemporale, espace régional distinct de la fosse temporale et des contenus ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+429	4	interface_a_relier	C4657	Fosse ptérygopalatine, espace régional ; communications vasculonerveuses à inventorier ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+430	4	interface_a_relier	C4658	Fissure ptérygomaxillaire, limite et passage régional à vérifier, non conduit vasculaire ; note 62 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+431	4	repere	-	Famille des fontanelles crâniennes ; pas d'espace supplémentaire à côté des quatre régions.	A_REVOIR	VERIFIE_SOURCE
+432	4	candidat	C4659	Fontanelle antérieure, territoire de maturation dépendant du stade, géométrie et fermeture à mesurer séparément ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+433	4	candidat	C4660	Fontanelle postérieure, territoire de maturation dépendant du stade, géométrie et fermeture à mesurer séparément ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+434	4	candidat	C4661	Fontanelle sphénoïdale (antérolatérale, note 63), territoire de maturation dépendant du stade, géométrie et fermeture à mesurer séparément ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+435	4	candidat	C4662	Fontanelle mastoïdienne (postérolatérale, note 64), territoire de maturation dépendant du stade, géométrie et fermeture à mesurer séparément ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+436	4	candidat	C4663	Voûte crânienne, assemblage de régions ; ne pas sommer une masse indépendante avec ses constituants ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+437	4	interface_a_relier	C4664	Table externe de la voûte, tissu compact régional distinct de la table interne ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+438	4	interface_a_relier	C4665	Diploé, territoire entre tables ; tissu trabéculaire et espaces médullaires à distinguer ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+439	4	candidat	C4666	Canaux diploïques, géométrie de trajet distincte des veines et de leur débit ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+440	4	interface_a_relier	C4667	Table interne de la voûte, tissu compact régional distinct de la couche méningée ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+441	4	candidat	C4668	Sillon osseux du sinus sagittal supérieur, distinct de la lumière veineuse ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+442	4	interface_a_relier	C4669	Fovéoles granulaires de la face interne, reliefs osseux distincts des granulations arachnoïdiennes ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+443	4	interface_a_relier	C4670	Empreintes des gyri sur l'os, distinctes des régions neuronales correspondantes ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+444	4	interface_a_relier	C4671	Reliefs osseux en regard des sillons cérébraux, distincts des sillons neuronaux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+445	4	candidat	C4672	Sillons veineux osseux, distincts des lumières et flux des veines ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+446	4	candidat	C4673	Sillons artériels osseux, distincts des lumières et flux des artères ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE

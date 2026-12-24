@@ -1,0 +1,33 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4642	A01	-	region	Région diaphysaire, segment d'os long distingué des extrémités	TA02:391	G06;G11;G15	deferred	NON_EVALUE
+C4643	A01	-	region	Région métaphysaire, transition vers l'extrémité, géométrie à préciser selon l'âge	TA02:392	G06;G11;G15	deferred	NON_EVALUE
+C4644	A01	-	region	Région épiphysaire, extrémité et maturation à localiser par os	TA02:393	G06;G11;G15	deferred	NON_EVALUE
+C4645	A01	C4644	interface	Plaque de croissance épiphysaire, repère géométrique de la zone cartilagineuse C0960, pas un deuxième stock	TA02:395	G06;G11;G15	deferred	NON_EVALUE
+C4646	A01	C4644	observable	Trace épiphysaire, repère de la maturation distinct d'une plaque active ; note TA2 58	TA02:396	G11;G15	deferred	NON_EVALUE
+C4647	A01	-	region	Apophyse, relief ou centre régional à contextualiser avant d'attribuer une croissance	TA02:397	G06;G11;G15	deferred	NON_EVALUE
+C4648	A02	-	interface	Surface articulaire générique, contact situé à instancier selon articulation	TA02:398	G06	deferred	NON_EVALUE
+C4649	A02	-	region	Fosse articulaire générique, géométrie de contact distincte de la surface opposée	TA02:399	G06	deferred	NON_EVALUE
+C4650	A01	-	interface	Orifice nourricier osseux, frontière géométrique distincte du vaisseau et du canal C0937	TA02:401	G01;G08;G11	deferred	NON_EVALUE
+C4651	A01	-	region	Ensemble crânien, agrégat de constituants osseux non additif	TA02:406	G06;G12;G15	deferred	NON_EVALUE
+C4652	A01	C4651	tissue	Périoste externe crânien, instance régionale du périoste C0915, distinct de la couche dure-mérienne C3929	TA02:412	G06;G11;G12	deferred	NON_EVALUE
+C4653	A01	C4651	compartment	Cavité du crâne, espace délimité par les parois, distinct du contenu cérébral, méningé et liquidien	TA02:413	G06;G08;G12;G15	deferred	NON_EVALUE
+C4654	A01	C4651	region	Fosse temporale, espace régional circonscrit, contenu musculaire et limites à préciser	TA02:426	G06;G12	deferred	NON_EVALUE
+C4655	A01	C4651	structure	Arcade zygomatique, assemblage osseux et support régional, non additif à ses parties	TA02:427	G06	deferred	NON_EVALUE
+C4656	A01	C4651	region	Fosse infratemporale, espace régional distinct de la fosse temporale et des contenus	TA02:428	G06;G08;G12	deferred	NON_EVALUE
+C4657	A01	C4651	region	Fosse ptérygopalatine, espace régional ; communications vasculonerveuses à inventorier	TA02:429	G06;G08;G12	deferred	NON_EVALUE
+C4658	A01	C4657	interface	Fissure ptérygomaxillaire, limite et passage régional à vérifier, non conduit vasculaire ; note 62	TA02:430	G06;G08;G12	deferred	NON_EVALUE
+C4659	A01	C4651	interface	Fontanelle antérieure, territoire de maturation dépendant du stade, géométrie et fermeture à mesurer séparément	TA02:432	G06;G11;G15	deferred	NON_EVALUE
+C4660	A01	C4651	interface	Fontanelle postérieure, territoire de maturation dépendant du stade, géométrie et fermeture à mesurer séparément	TA02:433	G06;G11;G15	deferred	NON_EVALUE
+C4661	A01	C4651	interface	Fontanelle sphénoïdale (antérolatérale, note 63), territoire de maturation dépendant du stade, géométrie et fermeture à mesurer séparément	TA02:434	G06;G11;G15	deferred	NON_EVALUE
+C4662	A01	C4651	interface	Fontanelle mastoïdienne (postérolatérale, note 64), territoire de maturation dépendant du stade, géométrie et fermeture à mesurer séparément	TA02:435	G06;G11;G15	deferred	NON_EVALUE
+C4663	A01	C4651	region	Voûte crânienne, assemblage de régions ; ne pas sommer une masse indépendante avec ses constituants	TA02:436	G06;G11;G12;G15	deferred	NON_EVALUE
+C4664	A01	C4663	layer	Table externe de la voûte, tissu compact régional distinct de la table interne	TA02:437	G06;G11	deferred	NON_EVALUE
+C4665	A01	C4663	region	Diploé, territoire entre tables ; tissu trabéculaire et espaces médullaires à distinguer	TA02:438	G06;G10;G11	deferred	NON_EVALUE
+C4666	A01	C4665	structure	Canaux diploïques, géométrie de trajet distincte des veines et de leur débit	TA02:439	G01;G08;G11	deferred	NON_EVALUE
+C4667	A01	C4663	layer	Table interne de la voûte, tissu compact régional distinct de la couche méningée	TA02:440	G06;G11;G12	deferred	NON_EVALUE
+C4668	A01	C4667	region	Sillon osseux du sinus sagittal supérieur, distinct de la lumière veineuse	TA02:441	G01;G08;G12	deferred	NON_EVALUE
+C4669	A01	C4667	region	Fovéoles granulaires de la face interne, reliefs osseux distincts des granulations arachnoïdiennes	TA02:442	G08;G12	deferred	NON_EVALUE
+C4670	A01	C4667	region	Empreintes des gyri sur l'os, distinctes des régions neuronales correspondantes	TA02:443	G06;G12	deferred	NON_EVALUE
+C4671	A01	C4667	region	Reliefs osseux en regard des sillons cérébraux, distincts des sillons neuronaux	TA02:444	G06;G12	deferred	NON_EVALUE
+C4672	A01	C4667	region	Sillons veineux osseux, distincts des lumières et flux des veines	TA02:445	G01;G08;G12	deferred	NON_EVALUE
+C4673	A01	C4667	region	Sillons artériels osseux, distincts des lumières et flux des artères	TA02:446	G01;G08;G12	deferred	NON_EVALUE

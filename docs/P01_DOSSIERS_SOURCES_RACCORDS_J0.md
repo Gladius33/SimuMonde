@@ -532,3 +532,12 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0154](P01_V0154_TYMPAN_OSSELETS_ADMITTANCE_AGE.md) : 2375500, 2268059, 16927511, 8741963. Distinguer pression, fréquence de stimulation, déformation tympanique, déplacement des osselets et volume de cavité ; mesurer réponse mécanique et arrivée à la fenêtre ronde séparément.
 - [V0155](P01_V0155_TROMPE_AUDITIVE_EPITHELIUM_AGE.md) : 33620272, 18697476, 9387494, 12784984. Comparer géométrie, tension, ouverture réelle, pression, mucus et activité ciliaire ; relier pharynx, oreille moyenne et variation d'âge sans loi de clairance inférée.
 - [V0156](P01_V0156_LABYRINTHE_OSSEUX_PERILYMPHE_AGE.md) : 27093032, 19577870, 29293291, 34259711, 15032915. Séparer volume périlymphatique, endolymphe, composition, pression, transmission mécanique et maturation des parois. Reprendre preuves vestibulaires V0008/9 sans double comptage ; mesures liquides et cochléaires fonctionnelles à instruire.
+
+## TA2 366–446 : os génériques, croissance et voûte crânienne
+
+- [TA2 Part 2, PDF p.2–4 et notes 57–64](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=2) : distinguer types et instances, os et revêtements, espace et contenu, repères et structures. Les 29 catégories/repères sans C ont une disposition argumentée ; les 52 positions liées restent des propositions documentaires.
+- [V0165](P01_V0165_CROISSANCE_OS_PLAQUES_AGE.md) : 33047349, 21544875, IRM de plaques de croissance ; pas de loi de croissance ni d'âge universel de fusion.
+- [V0166](P01_V0166_FONTANELLES_CROISSANCE_CRANIENNE_AGE.md) : 24920348, 19073847, 29856300, 30311284 ; CT, mesures cliniques et seuils distincts. Aucune valeur normative pour toute fontanelle.
+- [V0167](P01_V0167_VOUTE_DIPLOE_TABLES_AGE.md) : 16364185, 39791915, 26255873, 26914798 ; épaisseurs de tables et diploé, densité CT et épaisseur totale distinctes. Les cohortes post-mortem et cliniques ne sont pas assimilées à un échantillon sain.
+
+Aucun import de données ou de texte source, aucune qualification.

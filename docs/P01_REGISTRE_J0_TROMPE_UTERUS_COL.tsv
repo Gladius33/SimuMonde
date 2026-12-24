@@ -1,0 +1,69 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3549	T01	C0372	tissue	Muqueuse tubaire, surface et soutien local distincts des couches musculaires	TH08:H3.07.01.2.00002;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3550	A14	C3549	structure	Plis muqueux de la trompe, géométrie régionale du lumen sans débit déduit	TH08:H3.07.01.2.00003;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3551	A14	C3549	tissue	Revêtement tubaire simple à cellules hautes, distinction des populations ciliées et sécrétrices	TH08:H3.07.01.2.00004;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3552	T01	C3551	cell	Cellule ciliée de la trompe ; direction, fréquence et densité ciliaires à distinguer du transport global	TH08:H3.07.01.2.00005;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3553	A14	C3551	cell	Cellule sécrétrice tubaire, composition des sécrétions et flux à mesurer	TH08:H3.07.01.2.00006;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3554	A14	C3551	cell	Cellule tubaire étroite intercalée, descripteur morphologique sans lignée présumée	TH08:H3.07.01.2.00007;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3555	A14	C3551	cell	Cellule basale du revêtement tubaire, identité et état à vérifier	TH08:H3.07.01.2.00008;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3556	T01	C3549	tissue	Chorion de muqueuse tubaire, soutien stromal et vascularisation	TH08:H3.07.01.2.00009;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3557	A14	C0372	tissue	Enveloppe musculaire tubaire, distinguer direction et contractions effectives	TH08:H3.07.01.2.00010;TH08_folio:68	G06;G09;G14	deferred	NON_EVALUE
+C3558	A14	C3557	tissue	Couche musculaire interne à orientation circulaire, aucune motilité déduite	TH08:H3.07.01.2.00011;TH08_folio:68	G06;G09;G14	deferred	NON_EVALUE
+C3559	A14	C3557	tissue	Couche musculaire externe à orientation longitudinale, continuité locale à vérifier	TH08:H3.07.01.2.00012;TH08_folio:68	G06;G09;G14	deferred	NON_EVALUE
+C3560	A14	C0372	tissue	Tissu de soutien sous-séreux de la trompe	TH08:H3.07.01.2.00013;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3561	A14	C0372	tissue	Revêtement séreux tubaire, frontière avec cavité péritonéale	TH08:H3.07.01.2.00014;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3562	A14	C3489	structure	Époophoron, résidu anatomique associé au voisinage tubaire, présence variable	TH08:H3.07.01.2.00015;TH08_folio:68	G14;G15	deferred	NON_EVALUE
+C3563	A14	C3562	structure	Trajet longitudinal de l'époophoron, vestige non assimilé à un conduit fonctionnel	TH08:H3.07.01.2.00016;TH08_folio:68	G14;G15	deferred	NON_EVALUE
+C3564	A14	C3562	structure	Petits trajets transversaux de l'époophoron, raccord et présence à vérifier	TH08:H3.07.01.2.00017;TH08_folio:68	G14;G15	deferred	NON_EVALUE
+C3565	A14	C3489	structure	Appendice vésiculeux de la région tubaire, repère conditionnel	TH08:H3.07.01.2.00018;TH08_folio:68	G14;G15	deferred	NON_EVALUE
+C3566	A14	C3489	structure	Paroophoron, résidu embryonnaire distinct de l'époophoron	TH08:H3.07.01.2.00019;TH08_folio:68	G14;G15	deferred	NON_EVALUE
+C3567	A14	C3489	structure	Vestige possible de conduit déférent chez la femme ; ne pas lui attribuer la continuité fonctionnelle du conduit masculin	TH08:H3.07.01.2.00020;TH08_folio:68	G14;G15	deferred	NON_EVALUE
+C3568	T01	C0376	tissue	Épithélium cylindrique simple du corps utérin, territoire local distinct du revêtement cervical	TH08:H3.07.01.3.00003;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3569	T01	C3568	cell	Cellule ciliée de l'endomètre, action locale à documenter séparément de la trompe	TH08:H3.07.01.3.00004;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3570	A14	C3568	cell	Cellule sécrétrice de l'endomètre, produit et flux dépendant de l'état tissulaire	TH08:H3.07.01.3.00005;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3571	A14	C0376	structure	Glande utérine endométriale, distinguer lumière, paroi et débit sécrétoire	TH08:H3.07.01.3.00006;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3572	T01	C0376	tissue	Stroma endométrial sous-épithélial, compartiment et remodelage distincts du muscle	TH08:H3.07.01.3.00007;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3573	A14	C3572	cell	Cellule stromale endométriale, état et différenciation selon contexte	TH08:H3.07.01.3.00008;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3574	A14	C3572	cell	Population granulaire endométriale NK, à distinguer des NK circulantes et de l'état d'activation	TH08:H3.07.01.3.00009;TH08_folio:68	G09;G10;G14;G15	deferred	NON_EVALUE
+C3575	A14	C0376	tissue	Couche profonde basale endométriale, frontière du renouvellement à caractériser	TH08:H3.07.01.3.00010;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3576	A14	C0376	tissue	Couche fonctionnelle endométriale, nomenclature associe couche spongieuse ; ne pas additionner ces termes comme deux couches indépendantes	TH08:H3.07.01.3.00011;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3577	A14	C3576	vessel	Lacune veineuse collectrice du tissu endométrial, repère local sans débit présumé	TH08:H3.07.01.3.00012;TH08_folio:68	G01;G09;G14	deferred	NON_EVALUE
+C3578	A14	C3576	vessel	Lacune veineuse de raccord, continuité réelle et drainage à vérifier	TH08:H3.07.01.3.00013;TH08_folio:68	G01;G09;G14	deferred	NON_EVALUE
+C3579	A14	C0376	vessel	Artère spiralée dans l'endomètre ; distinguer état cyclique et remodelage gestationnel C0428	TH08:H3.07.01.3.00014;TH08_folio:68	G01;G09;G14;G15	deferred	NON_EVALUE
+C3580	A14	C3576	tissue	Territoire compact superficiel endométrial, sous-région de la fonctionnelle distincte de toute l'épaisseur	TH08:H3.07.01.3.00015;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3581	T01	C0373	tissue	Muqueuse de l'isthme utérin, transition régionale distincte du corps et du col	TH08:H3.07.01.3.00016;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3582	A14	C0376	state	État menstruel avec desquamation du tissu fonctionnel ; flux sanguin et perte tissulaire distincts	TH08:H3.07.01.3.00017;TH08_folio:69	G01;G09;G10;G14	deferred	NON_EVALUE
+C3583	A14	C0376	state	État prolifératif de l'endomètre, en relation avec phase ovarienne mais non identité temporelle imposée	TH08:H3.07.01.3.00018;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3584	A14	C3583	state	Début de l'état prolifératif, critères histologiques à distinguer du jour de cycle	TH08:H3.07.01.3.00019;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3585	A14	C3583	state	État prolifératif intermédiaire, classe de progression morphologique	TH08:H3.07.01.3.00020;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3586	A14	C3583	state	Fin de l'état prolifératif, avant transition sécrétoire selon observations	TH08:H3.07.01.3.00021;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3587	A14	C0376	state	Repère périovulatoire endométrial, ne pas confondre avec rupture ovarienne elle-même	TH08:H3.07.01.3.00022;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3588	A14	C0376	state	État sécrétoire endométrial, couplage aux signaux lutéaux à mesurer	TH08:H3.07.01.3.00023;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3589	A14	C3588	state	Phase sécrétoire initiale, morphologie et sécrétion distinctes	TH08:H3.07.01.3.00024;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3590	A14	C3588	state	Phase sécrétoire tardive, non échéance fixe de perte tissulaire	TH08:H3.07.01.3.00025;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3591	A14	C3573	cell	Cellule stromale prédéciduale, état distinct de la transformation gestationnelle complète	TH08:H3.07.01.3.00026;TH08_folio:69	G09;G14;G15	deferred	NON_EVALUE
+C3592	A14	C0376	state	État gestationnel de la muqueuse, différent de la phase sécrétoire du cycle	TH08:H3.07.01.3.00027;TH08_folio:69	G09;G14;G15	deferred	NON_EVALUE
+C3593	A14	C0440	cell	Cellule décidualisée, population stromale et état fonctionnel à documenter	TH08:H3.07.01.3.00029;TH08_folio:69	G09;G14;G15	deferred	NON_EVALUE
+C3594	A14	C0375	cell	Cellule musculaire lisse utérine, activité et orientation spécifiques à instruire	TH08:H3.07.01.3.00031;TH08_folio:69	G06;G09;G14	deferred	NON_EVALUE
+C3595	A14	C0375	tissue	Couche musculaire au voisinage sous-muqueux, repère topographique	TH08:H3.07.01.3.00032;TH08_folio:69	G06;G09;G14	deferred	NON_EVALUE
+C3596	A14	C0375	tissue	Couche musculaire à composante vasculaire, ne pas confondre muscle utérin et média vasculaire	TH08:H3.07.01.3.00033;TH08_folio:69	G01;G06;G09;G14	deferred	NON_EVALUE
+C3597	A14	C0375	tissue	Couche musculaire au-delà de la zone vasculaire, délimitation et orientation à instruire	TH08:H3.07.01.3.00034;TH08_folio:69	G06;G09;G14	deferred	NON_EVALUE
+C3598	A14	C0373	tissue	Tissu sous-séreux utérin, distinguer structure de soutien et muscle adjacent	TH08:H3.07.01.3.00035;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3599	A14	C3598	tissue	Couche musculaire sous-séreuse, territoire de continuité locale à vérifier	TH08:H3.07.01.3.00036;TH08_folio:69	G06;G09;G14	deferred	NON_EVALUE
+C3600	A14	C0373	tissue	Séreuse utérine, périmétrium, distinguer surfaces effectivement couvertes	TH08:H3.07.01.3.00037;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3601	A14	C0373	tissue	Adventice utérine, frontière de soutien dans les zones sans séreuse	TH08:H3.07.01.3.00038;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3602	A14	C0373	tissue	Paramètre, tissu conjonctif voisin utérin ; interfaces vasculo-nerveuses et limites à préciser	TH08:H3.07.01.3.00039;TH08_folio:69	G01;G09;G12;G14	deferred	NON_EVALUE
+C3603	A14	C0374	boundary	Orifice interne du col défini histologiquement, distinction du repère anatomique	TH08:H3.07.01.3.00041;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3604	T01	C0374	tissue	Muqueuse du canal endocervical, frontière avec territoires de jonction	TH08:H3.07.01.3.00042;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3605	T01	C3604	tissue	Épithélium simple cylindrique endocervical, non revêtement pavimenteux exocervical	TH08:H3.07.01.3.00043;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3606	A14	C3605	cell	Cellule productrice de mucus du canal cervical, composition et flux à distinguer	TH08:H3.07.01.3.00044;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3607	T01	C3605	cell	Cellule ciliée endocervicale, battement et contribution à transport à caractériser	TH08:H3.07.01.3.00045;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3608	A14	C3604	structure	Glande cervicale, architecture locale et contenu luminal distincts du mucus libre	TH08:H3.07.01.3.00046;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3609	A14	C3608	state	Glande cervicale dilatée, état morphologique conditionnel, pas pathologie supposée ni glande supplémentaire	TH08:H3.07.01.3.00047;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3610	A14	C0374	boundary	Orifice externe du col défini histologiquement, distinct du repère interne	TH08:H3.07.01.3.00048;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3611	T01	C0374	tissue	Muqueuse exocervicale, jonction avec endocol et vagin à préciser	TH08:H3.07.01.3.00049;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3612	T01	C3611	tissue	Épithélium pavimenteux stratifié non kératinisé du col externe, territoire régional	TH08:H3.07.01.3.00050;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3613	A14	C0374	fluid	Bouchon cervical, contenu luminal dans un état physiologique contextuel, pas obstruction universelle	TH08:H3.07.01.3.00051;TH08_folio:69	G09;G14;G15	deferred	NON_EVALUE
+C3614	T01	C0377	tissue	Muqueuse vaginale, revêtement et conjonctif distincts de la paroi musculaire	TH08:H3.07.01.4.00002;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3615	T01	C3614	tissue	Épithélium pavimenteux stratifié non kératinisé vaginal, distinct du col malgré classe commune	TH08:H3.07.01.4.00003;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3616	A14	C3615	tissue	Couche basale du revêtement vaginal, renouvellement à étudier selon âge et contexte	TH08:H3.07.01.4.00004;TH08_folio:69	G09;G14	deferred	NON_EVALUE

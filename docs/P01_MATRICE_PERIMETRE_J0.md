@@ -771,3 +771,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 14 h Paris — follicule mature, remaniement lutéal et ovogenèse
 
 30 nouvelles fiches, quatre liaisons, V0092–V0093, [registre](P01_REGISTRE_J0_FOLLICULE_LUTEOGENESE_OVOGENESE.tsv), carte §79. H307 f66–67 66/66 (+32, dont deux réemplois C2843 et C3523). TH08 total : 2886 colonnes C +159 compagnon =3045/4196 (1151 sans C). Compagnon général 4081 lignes (+32). TA2 3198/7113 inchangé. 3548 C, 303 K, 93 V, 114 registres. Distinction follicule/ovocyte, états et tissus lutéaux/atrésie, états méiotiques et note 93. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 14 h 30 Paris — trompe, utérus et col
+
+68 nouvelles fiches, sept liaisons et V0094–V0096, [registre](P01_REGISTRE_J0_TROMPE_UTERUS_COL.tsv), carte §80. H307 f68–69 76/76 (+76 dont huit réemplois anatomiques/embryologiques). TH08 total : 2962 colonnes C +159 compagnon =3121/4196 (1075 sans C). Compagnon général 4157 lignes (+76). TA2 3198/7113 inchangé. 3616 C, 310 K, 96 V, 115 registres. Phases et couches non additives, battement ciliaire distinct du transport, zone glandulaire et mucus distincts. Aucune fonction/âge qualifié, aucun code. J0 ouvert.

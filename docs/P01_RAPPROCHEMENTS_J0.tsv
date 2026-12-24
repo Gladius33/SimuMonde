@@ -2926,3 +2926,21 @@ P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	70	7109	60	C2369	ancrage_propose	Attaches conjo
 P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	71	7110	60	C2370	ancrage_propose	Sillon intermammaire, repère de position non volume d'organe. Raccord proposé sans identité fonctionnelle imposée.	mammaire
 P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	72	7111	60	C2371	ancrage_propose	Mamelon accessoire, variante anatomique conditionnelle, jamais instanciée par défaut ; type analogue à C2356, non contenu dans ce dernier. Raccord proposé sans identité fonctionnelle imposée.	mammaire
 P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	73	7112	60	C2372	ancrage_propose	Sein accessoire, variante anatomique conditionnelle, jamais instanciée par défaut ; type analogue à C2340, non contenu dans ce dernier. Raccord proposé sans identité fonctionnelle imposée.	mammaire
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	3	7042	58	C2373	ancrage_propose	Sillon et espace entre reliefs : ne pas confondre avec crête ou récepteur.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	4	7043	58	C2374	ancrage_propose	Relief de type crête ; distinguer organisation dermique et topographie de surface.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	5	7044	58	C2375	ancrage_propose	Relief tactile anatomique : ne pas convertir en densité de récepteurs.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	6	7045	58	C2376	ancrage_propose	Orientation de clivage : ni compartiment ni constante mécanique unique.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	45	7084	59	C2223	ancrage_propose	Référence TA2 à la couche graisseuse existante ; une occurrence régionale ne crée pas un deuxième stock.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	46	7085	59	C2224	ancrage_propose	Référence TA2 au rétinaculum cutané existant ; attaches locales à qualifier.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	47	7086	59	C2377	ancrage_propose	Couche musculaire conditionnelle selon territoire ; ne pas assimiler à l'arrecteur pilaire.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	48	7087	59	C2378	ancrage_propose	Couche fibreuse dans le pannicule ; distinguer cloison et couche fascia profonde.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	49	7088	59	C2379	ancrage_propose	Feuillet membraneux régional, non systématique selon note 999 ; nombre et continuité à mesurer.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	50	7089	59	C2380	ancrage_propose	Conjonctif lâche sous-cutané, ni feuillet dense ni cavité prédéfinie.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	51	7090	59	C2381	ancrage_propose	Repère caudal ; aucun point d'attache ni loi d'élasticité imposés.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	52	7091	59	C2382	ancrage_propose	Territoire abdominal de l'hypoderme, pas un deuxième stock global.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	53	7092	59	C2383	ancrage_propose	Couche graisseuse abdominale, distinguer profondeur et stock C0155.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	54	7093	59	C2384	ancrage_propose	Feuillet membraneux abdominal régional ; ne pas imposer continuité universelle.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	55	7094	59	C2385	ancrage_propose	Territoire périnéal, ne pas confondre avec corps périnéal ou périmètre des muscles.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	56	7095	59	C2386	ancrage_propose	Feuillet membraneux périnéal, relation régionale avec Scarpa à vérifier ; pas identité de tous les feuillets.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	57	7096	59	C2387	ancrage_propose	Espace potentiel limité par deux plans selon note 1000 ; pas volume ni communication ouverte au repos.	tegument_regions
+P01_AUDIT_TA2_CH16_TEGUMENTS.tsv	74	7113	60	C2388	ancrage_propose	Région composite, distinguer peau, sous-cutané, galea et plans sous-jacents ; pas duplication de C0205 ou de C2232.	tegument_regions

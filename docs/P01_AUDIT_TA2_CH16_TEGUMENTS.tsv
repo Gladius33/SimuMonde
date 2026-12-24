@@ -1,10 +1,10 @@
 ta2_2_07_ch16_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
 7040	58	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
 7041	58	rattache	C0205	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
-7042	58	report	C0205	Relief ou orientation locale : vérifier si le grain régional exige une fiche distincte	A_REVOIR	VERIFIE_SOURCE
-7043	58	report	C0205	Relief ou orientation locale : vérifier si le grain régional exige une fiche distincte	A_REVOIR	VERIFIE_SOURCE
-7044	58	report	C0205	Relief ou orientation locale : vérifier si le grain régional exige une fiche distincte	A_REVOIR	VERIFIE_SOURCE
-7045	58	report	C0205	Relief ou orientation locale : vérifier si le grain régional exige une fiche distincte	A_REVOIR	VERIFIE_SOURCE
+7042	58	rattache	C0205;C2373	Sillon et espace entre reliefs : ne pas confondre avec crête ou récepteur. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7043	58	rattache	C0205;C2374	Relief de type crête ; distinguer organisation dermique et topographie de surface. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7044	58	rattache	C0205;C2375	Relief tactile anatomique : ne pas convertir en densité de récepteurs. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7045	58	rattache	C0205;C2376	Orientation de clivage : ni compartiment ni constante mécanique unique. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
 7046	58	rattache	C0206	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
 7047	58	rattache	C0207	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
 7048	58	rattache	C0208	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
@@ -43,19 +43,19 @@ ta2_2_07_ch16_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 7081	59	report	C0220;C2320	Annexe apocrine distincte ; ne pas lui attribuer la fonction du modèle eccrine Rapprochement proposé : Glande apocrine distincte C2320 ; C0220 antérieur conservé comme contexte de comparaison seulement.	A_REVOIR	VERIFIE_SOURCE
 7082	59	rattache	C0221	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel Rapprochement proposé : Fiche générique déjà présente, nouvelle référence histologique.	A_REVOIR	VERIFIE_SOURCE
 7083	59	rattache	C0210	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
-7084	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7085	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7086	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7087	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7088	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7089	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7090	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7091	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7092	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7093	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7094	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7095	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
-7096	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
+7084	59	rattache	C0210;C2223	Référence TA2 à la couche graisseuse existante ; une occurrence régionale ne crée pas un deuxième stock. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7085	59	rattache	C0210;C2224	Référence TA2 au rétinaculum cutané existant ; attaches locales à qualifier. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7086	59	rattache	C0210;C2377	Couche musculaire conditionnelle selon territoire ; ne pas assimiler à l'arrecteur pilaire. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7087	59	rattache	C0210;C2378	Couche fibreuse dans le pannicule ; distinguer cloison et couche fascia profonde. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7088	59	rattache	C0210;C2379	Feuillet membraneux régional, non systématique selon note 999 ; nombre et continuité à mesurer. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7089	59	rattache	C0210;C2380	Conjonctif lâche sous-cutané, ni feuillet dense ni cavité prédéfinie. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7090	59	rattache	C0210;C2381	Repère caudal ; aucun point d'attache ni loi d'élasticité imposés. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7091	59	rattache	C0210;C2382	Territoire abdominal de l'hypoderme, pas un deuxième stock global. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7092	59	rattache	C0210;C2383	Couche graisseuse abdominale, distinguer profondeur et stock C0155. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7093	59	rattache	C0210;C2384	Feuillet membraneux abdominal régional ; ne pas imposer continuité universelle. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7094	59	rattache	C0210;C2385	Territoire périnéal, ne pas confondre avec corps périnéal ou périmètre des muscles. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7095	59	rattache	C0210;C2386	Feuillet membraneux périnéal, relation régionale avec Scarpa à vérifier ; pas identité de tous les feuillets. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
+7096	59	rattache	C0210;C2387	Espace potentiel limité par deux plans selon note 1000 ; pas volume ni communication ouverte au repos. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE
 7097	59	report	C2340	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation Rapprochement proposé : Sein, repère régional de l'organe et de ses enveloppes, distinct de la glande seule. Raccord proposé sans identité fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
 7098	59	report	C2366	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation Rapprochement proposé : Corps mammaire, région contenant parenchyme et soutien, pas volume additionnel. Raccord proposé sans identité fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
 7099	59	report	C2344	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation Rapprochement proposé : Glande mammaire, parenchyme et conduits distincts de l'organe extérieur. Raccord proposé sans identité fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
@@ -72,4 +72,4 @@ ta2_2_07_ch16_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 7110	60	report	C2370	Périmètre mammaire à cartographier ; séparer repères régionaux, parenchyme, conduits et contexte de lactation Rapprochement proposé : Sillon intermammaire, repère de position non volume d'organe. Raccord proposé sans identité fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
 7111	60	report	C2371	Variation anatomique accessoire ; ne pas ajouter par défaut au profil de référence Rapprochement proposé : Mamelon accessoire, variante anatomique conditionnelle, jamais instanciée par défaut ; type analogue à C2356, non contenu dans ce dernier. Raccord proposé sans identité fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
 7112	60	report	C2372	Variation anatomique accessoire ; ne pas ajouter par défaut au profil de référence Rapprochement proposé : Sein accessoire, variante anatomique conditionnelle, jamais instanciée par défaut ; type analogue à C2340, non contenu dans ce dernier. Raccord proposé sans identité fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
-7113	60	report	C0205	Localisation du cuir chevelu : instancier une région sans dupliquer l’organe Peau	A_REVOIR	VERIFIE_SOURCE
+7113	60	rattache	C0205;C2388	Région composite, distinguer peau, sous-cutané, galea et plans sous-jacents ; pas duplication de C0205 ou de C2232. Rapprochement proposé, sans changement d'état logiciel.	A_REVOIR	VERIFIE_SOURCE

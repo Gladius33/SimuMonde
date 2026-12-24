@@ -36,8 +36,8 @@ C2219	A04	C0207	vessel	Réseau veineux dermique profond, non assimilé à C2218	
 C2220	A12	C0207	vessel	Réseau lymphocapillaire profond cutané	TH08:H3.12.00.1.03011	G08;G09	deferred	NON_EVALUE
 C2221	A10	C0207	structure	Plexus nerveux sous-épidermique, territoire régional	TH08:H3.12.00.1.03012	G09;G12;G13	deferred	NON_EVALUE
 C2222	A10	C0207	structure	Plexus nerveux dermique, distinct du sous-épidermique	TH08:H3.12.00.1.03013	G09;G12;G13	deferred	NON_EVALUE
-C2223	T02	C0210	tissue	Couche graisseuse sous-cutanée, ne pas compter un deuxième stock lipidique	TH08:H3.12.00.2.00002	G07;G09;G05	deferred	NON_EVALUE
-C2224	T02	C0210	structure	Rétinacula cutanés, repères conjonctifs de fixation	TH08:H3.12.00.2.00003	G09;G06	deferred	NON_EVALUE
+C2223	T02	C0210	tissue	Couche graisseuse sous-cutanée, ne pas compter un deuxième stock lipidique	TH08:H3.12.00.2.00002;TA16:7084	G07;G09;G05	deferred	NON_EVALUE
+C2224	T02	C0210	structure	Rétinacula cutanés, repères conjonctifs de fixation	TH08:H3.12.00.2.00003;TA16:7085	G09;G06	deferred	NON_EVALUE
 C2225	A04	C0210	vessel	Plexus veineux sous-cutané	TH08:H3.12.00.2.00004	G08;G09;G07	deferred	NON_EVALUE
 C2226	A12	C0210	vessel	Plexus lymphatique sous-cutané, territoire à préciser	TH08:H3.12.00.2.00005	G08;G09	deferred	NON_EVALUE
 C2227	A12	C0210	vessel	Réseau lymphocapillaire sous-cutané, occurrence régionale à contrôler	TH08:H3.12.00.2.00006	G08;G09	deferred	NON_EVALUE

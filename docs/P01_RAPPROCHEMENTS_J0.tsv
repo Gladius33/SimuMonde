@@ -3519,3 +3519,49 @@ P01_AUDIT_TH08_H200_FOLIOS021_022.tsv	9	H2.00.03.4.00002	21	C2974	ancrage_propos
 P01_AUDIT_TH08_H200_FOLIOS021_022.tsv	10	H2.00.03.4.00003	21	C2975	ancrage_propose	Adipocyte blanc ou uniloculaire au sens de TH08, morphologie et fonction métabolique à documenter séparément Aucune qualification.	tissus_adipeux_hematologie
 P01_AUDIT_TH08_H200_FOLIOS021_022.tsv	11	H2.00.03.4.00004	21	C2976	ancrage_propose	Tissu adipeux brun, architecture et potentiel thermogène distincts de l'activité mesurée Aucune qualification.	tissus_adipeux_hematologie
 P01_AUDIT_TH08_H200_FOLIOS021_022.tsv	12	H2.00.03.4.00005	21	C2977	ancrage_propose	Adipocyte brun ou multiloculaire selon TH08, distinguer morphologie, expression UCP1 et flux thermogène Aucune qualification.	tissus_adipeux_hematologie
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	34	H2.00.06.0.00001	31	C2989	ANCRAGE	Tissu nerveux, catégorie de tissu comprenant cellules et milieu de soutien ; sans stock supplémentaire	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	35	H2.00.06.1.00001	31	C2990	ANCRAGE	Neurone générique, distinguer cellule et territoires de réception, intégration et émission	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	36	H2.00.06.1.00002	31	C2991	ANCRAGE	Membrane du neurone au sens de la note 54, non gaine de Schwann	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	37	H2.00.06.1.00003	32	C2992	EQUIVALENCE_A_REVOIR	Membrane du prolongement axonal, deux codes imprimés au f32 sans double frontière Conserver les deux références f32 sans équivalence de numérotation officielle.	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	38	H2.00.06.1.00004	32	C2993	ANCRAGE	Corps du neurone, distinguer cytoplasme, noyau et domaine membranaire	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	39	H2.00.06.1.00005	32	C2994	ANCRAGE	Épine du territoire somatique, présence et fonction locale à établir	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	40	H2.00.06.1.00006	32	C2995	ANCRAGE	Cône d'émergence axonal, distinct du domaine membranaire initial	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	41	H2.00.06.1.00007	32	C2996	ANCRAGE	Organisation fibrillaire neuronale, ne pas assimiler l'image à un filament individuel	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	42	H1.00.01.3.01032	32	C2736	RENVOI_DISCORDANT	Renvoi imprimé discordant : le libellé désigne le neurofilament C2736 (H1.00.01.3.02031 f11), mais H1.00.01.3.01032 f7 est C2611 citerne du réticulum ; rapprochement par libellé seulement.	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	43	H2.00.06.1.00008	32	C2997	ANCRAGE	Microtubules neuronaux, orientation et transport à mesurer par compartiment	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	44	H2.00.06.1.00009	32	C2998	ANCRAGE	Substance chromophile du neurone, organisation du réticulum et des ribosomes, pas organite indépendant	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	45	H2.00.06.1.00010	32	C2999	ANCRAGE	Prolongement neuronal de catégorie fibreuse (note 55), non synonyme imposé de l'axone	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	46	H2.00.06.1.00011	32	C3000	ANCRAGE	Fibre en territoire central, catégorie de localisation non nouvelle cellule	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	47	H2.00.06.1.00012	32	C3001	ANCRAGE	Fibre en territoire périphérique, distinguer enveloppes et origine neuronale	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	48	H2.00.06.1.00013	32	C3002	ANCRAGE	Fibre motrice, relation avec effecteur à documenter	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	49	H2.00.06.1.00014	32	C3003	ANCRAGE	Fibre sensorielle, relation avec récepteur et voie à documenter	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	50	H2.00.06.1.00015	32	C3004	ANCRAGE	Fibre afférente définie relativement à une cible, non exclusivement sensorielle	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	51	H2.00.06.1.00016	32	C3005	ANCRAGE	Fibre efférente définie relativement à une origine, non automatiquement motrice	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	52	H2.00.06.1.00017	32	C3006	ANCRAGE	Fibre intercalaire entre éléments nerveux, classe fonctionnelle et territoire à préciser	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	53	H2.00.06.1.00018	32	C3007	ANCRAGE	Axone, compartiment du neurone distinct de l'ensemble générique des fibres (note 56)	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	54	H2.00.06.0.00004	32	C2992	EQUIVALENCE_A_REVOIR	Membrane du prolongement axonal, deux codes imprimés au f32 sans double frontière Conserver les deux références f32 sans équivalence de numérotation officielle.	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	55	H2.00.06.1.00019	32	C3008	ANCRAGE	Axoplasme, milieu intracellulaire du prolongement axonal	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	56	H2.00.06.1.00020	32	C3009	ANCRAGE	Segment initial axonal, territoire spécialisé distinct du cône d'émergence	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	57	H2.00.06.1.00021	32	C3010	ANCRAGE	Densité sous la membrane axonale, repère microscopique non mesure de conductance	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	58	H2.00.06.1.00022	32	C3011	ANCRAGE	Branche collatérale axonale, topologie et cible indépendantes	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	59	H2.00.06.1.00023	32	C3012	ANCRAGE	Collatérale à trajet récurrent, signe fonctionnel du circuit non déduit du trajet	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	60	H2.00.06.1.00024	32	C3013	ANCRAGE	Dilatation axonale locale, distinguer morphologie et libération vérifiée	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	61	H2.00.06.1.00025	32	C3014	ANCRAGE	Segment entre dilatations, géométrie distincte de l'intervalle entre nœuds de Ranvier	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	62	H2.00.06.1.00026	32	C3015	ANCRAGE	Arborisation terminale, ensemble de branches et non un bouton supplémentaire	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	63	H2.00.06.1.00027	32	C3016	ANCRAGE	Bouton terminal, présence d'un contact et libération à établir	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	64	H2.00.06.1.00028	32	C3017	ANCRAGE	Terminaison axonale enveloppante de type calice, occurrence spécialisée	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	65	H2.00.06.1.00029	32	C3018	ANCRAGE	Dendrite générique, prolongement et intégration locale sans passivité imposée	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	66	H2.00.06.1.00030	32	C3019	ANCRAGE	Branche ou tige dendritique, trajet et ordre de ramification à décrire	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	67	H2.00.06.1.00031	32	C3020	ANCRAGE	Branche dendritique d'ordre primaire, niveau de ramification	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	68	H2.00.06.1.00032	32	C3021	ANCRAGE	Branche dendritique d'ordre secondaire, niveau de ramification	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	69	H2.00.06.1.00033	32	C3022	ANCRAGE	Branche dendritique d'ordre tertiaire, niveau de ramification	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	70	H2.00.06.1.00034	32	C3023	ANCRAGE	Appendice dendritique générique, distinguer forme et contact synaptique	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	71	H2.00.06.1.00035	32	C3024	ANCRAGE	Dilatation dendritique locale, non synonyme de bouton axonal	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	72	H2.00.06.1.00036	32	C3025	ANCRAGE	Épine dendritique générique, morphologie et contact à vérifier séparément	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	73	H2.00.06.1.00037	32	C3026	ANCRAGE	Appareil interne de certaines épines, présence conditionnelle et connexion au réticulum à établir	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	74	H2.00.06.1.00038	32	C3027	ANCRAGE	Épine trapue ou sessile, classe de forme non état fonctionnel discret	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	75	H2.00.06.1.00039	32	C3028	ANCRAGE	Épine à col fin, catégorie descriptive d'une géométrie continue	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	76	H2.00.06.1.00040	32	C3029	ANCRAGE	Tête d'épine, volume et surface distincts du nombre d'épines	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	77	H2.00.06.1.00041	32	C3030	ANCRAGE	Col ou pédicule d'épine, diamètre et longueur à mesurer	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	78	H2.00.06.1.00042	32	C3031	ANCRAGE	Épine ramifiée, repère morphologique sans nombre de contacts imposé	histologie-neuronale-f31-32
+P01_AUDIT_TH08_H200_FOLIOS031_032.tsv	79	H2.00.06.1.00043	32	C3032	ANCRAGE	Épine à forme incurvée, catégorie descriptive et non règle dynamique	histologie-neuronale-f31-32

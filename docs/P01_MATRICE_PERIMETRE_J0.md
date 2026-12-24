@@ -727,3 +727,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 08 h 30 Paris — tissus adipeux, cartilage et catégories hématologiques
 
 18 nouvelles fiches, cinq liaisons et V0074–V0075, [registre](P01_REGISTRE_J0_TISSUS_ADIPEUX_ET_HEMATOLOGIE_DETAIL.tsv) et carte §68. TH08 f21–28 : quatre tableaux, 275/275 lignes reliées (68+74+63+70), +26 références liées (12+8+5+1), huit reprises de fiches. Compagnon général 3520 lignes (17 existantes mises à jour, 9 nouvelles). TH08 total : 2322 colonnes C +159 compagnon =2481/4196 (1715 sans C). TA2 3198/7113 inchangé. 2988 C, 252 K, 75 V, 103 registres. Les rubriques, formes, marqueurs et sites ne sont pas des populations supplémentaires ; aucun code, fonction ou âge qualifié. J0 ouvert.
+
+### 24 décembre, 09 h Paris — microstructure du neurone, folios 31–32
+
+44 nouvelles fiches, quatre liaisons et V0076, [registre](P01_REGISTRE_J0_MICROSTRUCTURE_NEURONALE.tsv), carte §69. TH08 f31–32 : 79/79 lignes reliées (33 existantes et 46 nouvelles, deux codes pour une même frontière et un renvoi discordant vers un C existant). TH08 total : 2368 colonnes C +159 compagnon =2527/4196 (1669 sans C). Compagnon général 3566 lignes. TA2 3198/7113 inchangé. 3032 C, 256 K, 76 V, 104 registres. Les collisions de code cardiaques f31 et f85–86 sont préservées ; le renvoi au neurofilament n'est pas assimilé à la citerne du réticulum. Aucun profil, mécanisme ou code qualifié ; J0 ouvert.

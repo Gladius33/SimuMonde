@@ -1,0 +1,45 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2989	T04	-	tissue	Tissu nerveux, catégorie de tissu comprenant cellules et milieu de soutien ; sans stock supplémentaire	TH08:H2.00.06.0.00001	G12;G13	deferred	NON_EVALUE
+C2990	T04	C2989	cell	Neurone générique, distinguer cellule et territoires de réception, intégration et émission	TH08:H2.00.06.1.00001	G12;G13	deferred	NON_EVALUE
+C2991	T04	C2990	boundary	Membrane du neurone au sens de la note 54, non gaine de Schwann	TH08:H2.00.06.1.00002	G12;G13	deferred	NON_EVALUE
+C2992	T04	C2991	boundary	Membrane du prolongement axonal, deux codes imprimés au f32 sans double frontière	TH08:H2.00.06.1.00003;TH08:H2.00.06.0.00004	G12;G13	deferred	NON_EVALUE
+C2993	T04	C2990	region	Corps du neurone, distinguer cytoplasme, noyau et domaine membranaire	TH08:H2.00.06.1.00004	G12;G13	deferred	NON_EVALUE
+C2994	T04	C2993	structure	Épine du territoire somatique, présence et fonction locale à établir	TH08:H2.00.06.1.00005	G12;G13	deferred	NON_EVALUE
+C2995	T04	C2993	region	Cône d'émergence axonal, distinct du domaine membranaire initial	TH08:H2.00.06.1.00006	G12;G13	deferred	NON_EVALUE
+C2996	T04	C2990	observable	Organisation fibrillaire neuronale, ne pas assimiler l'image à un filament individuel	TH08:H2.00.06.1.00007	G12;G13	deferred	NON_EVALUE
+C2997	T04	C2990	component	Microtubules neuronaux, orientation et transport à mesurer par compartiment	TH08:H2.00.06.1.00008	G12;G13	deferred	NON_EVALUE
+C2998	T04	C2993	observable	Substance chromophile du neurone, organisation du réticulum et des ribosomes, pas organite indépendant	TH08:H2.00.06.1.00009	G12;G13	deferred	NON_EVALUE
+C2999	T04	C2990	structure	Prolongement neuronal de catégorie fibreuse (note 55), non synonyme imposé de l'axone	TH08:H2.00.06.1.00010	G12;G13	deferred	NON_EVALUE
+C3000	T04	C2999	observable	Fibre en territoire central, catégorie de localisation non nouvelle cellule	TH08:H2.00.06.1.00011	G12;G13	deferred	NON_EVALUE
+C3001	T04	C2999	observable	Fibre en territoire périphérique, distinguer enveloppes et origine neuronale	TH08:H2.00.06.1.00012	G12;G13	deferred	NON_EVALUE
+C3002	T04	C2999	observable	Fibre motrice, relation avec effecteur à documenter	TH08:H2.00.06.1.00013	G12;G13	deferred	NON_EVALUE
+C3003	T04	C2999	observable	Fibre sensorielle, relation avec récepteur et voie à documenter	TH08:H2.00.06.1.00014	G12;G13	deferred	NON_EVALUE
+C3004	T04	C2999	observable	Fibre afférente définie relativement à une cible, non exclusivement sensorielle	TH08:H2.00.06.1.00015	G12;G13	deferred	NON_EVALUE
+C3005	T04	C2999	observable	Fibre efférente définie relativement à une origine, non automatiquement motrice	TH08:H2.00.06.1.00016	G12;G13	deferred	NON_EVALUE
+C3006	T04	C2999	observable	Fibre intercalaire entre éléments nerveux, classe fonctionnelle et territoire à préciser	TH08:H2.00.06.1.00017	G12;G13	deferred	NON_EVALUE
+C3007	T04	C2990	structure	Axone, compartiment du neurone distinct de l'ensemble générique des fibres (note 56)	TH08:H2.00.06.1.00018	G12;G13	deferred	NON_EVALUE
+C3008	T04	C3007	compartment	Axoplasme, milieu intracellulaire du prolongement axonal	TH08:H2.00.06.1.00019	G12;G13	deferred	NON_EVALUE
+C3009	T04	C3007	region	Segment initial axonal, territoire spécialisé distinct du cône d'émergence	TH08:H2.00.06.1.00020	G12;G13	deferred	NON_EVALUE
+C3010	T04	C3009	component	Densité sous la membrane axonale, repère microscopique non mesure de conductance	TH08:H2.00.06.1.00021	G12;G13	deferred	NON_EVALUE
+C3011	T04	C3007	structure	Branche collatérale axonale, topologie et cible indépendantes	TH08:H2.00.06.1.00022	G12;G13	deferred	NON_EVALUE
+C3012	T04	C3011	structure	Collatérale à trajet récurrent, signe fonctionnel du circuit non déduit du trajet	TH08:H2.00.06.1.00023	G12;G13	deferred	NON_EVALUE
+C3013	T04	C3007	region	Dilatation axonale locale, distinguer morphologie et libération vérifiée	TH08:H2.00.06.1.00024	G12;G13	deferred	NON_EVALUE
+C3014	T04	C3007	region	Segment entre dilatations, géométrie distincte de l'intervalle entre nœuds de Ranvier	TH08:H2.00.06.1.00025	G12;G13	deferred	NON_EVALUE
+C3015	T04	C3007	structure	Arborisation terminale, ensemble de branches et non un bouton supplémentaire	TH08:H2.00.06.1.00026	G12;G13	deferred	NON_EVALUE
+C3016	T04	C3015	structure	Bouton terminal, présence d'un contact et libération à établir	TH08:H2.00.06.1.00027	G12;G13	deferred	NON_EVALUE
+C3017	T04	C3015	structure	Terminaison axonale enveloppante de type calice, occurrence spécialisée	TH08:H2.00.06.1.00028	G12;G13	deferred	NON_EVALUE
+C3018	T04	C2990	structure	Dendrite générique, prolongement et intégration locale sans passivité imposée	TH08:H2.00.06.1.00029	G12;G13	deferred	NON_EVALUE
+C3019	T04	C3018	structure	Branche ou tige dendritique, trajet et ordre de ramification à décrire	TH08:H2.00.06.1.00030	G12;G13	deferred	NON_EVALUE
+C3020	T04	C3019	observable	Branche dendritique d'ordre primaire, niveau de ramification	TH08:H2.00.06.1.00031	G12;G13	deferred	NON_EVALUE
+C3021	T04	C3019	observable	Branche dendritique d'ordre secondaire, niveau de ramification	TH08:H2.00.06.1.00032	G12;G13	deferred	NON_EVALUE
+C3022	T04	C3019	observable	Branche dendritique d'ordre tertiaire, niveau de ramification	TH08:H2.00.06.1.00033	G12;G13	deferred	NON_EVALUE
+C3023	T04	C3018	structure	Appendice dendritique générique, distinguer forme et contact synaptique	TH08:H2.00.06.1.00034	G12;G13	deferred	NON_EVALUE
+C3024	T04	C3018	region	Dilatation dendritique locale, non synonyme de bouton axonal	TH08:H2.00.06.1.00035	G12;G13	deferred	NON_EVALUE
+C3025	T04	C3023	structure	Épine dendritique générique, morphologie et contact à vérifier séparément	TH08:H2.00.06.1.00036	G12;G13	deferred	NON_EVALUE
+C3026	T04	C3025	component	Appareil interne de certaines épines, présence conditionnelle et connexion au réticulum à établir	TH08:H2.00.06.1.00037	G12;G13	deferred	NON_EVALUE
+C3027	T04	C3025	observable	Épine trapue ou sessile, classe de forme non état fonctionnel discret	TH08:H2.00.06.1.00038	G12;G13	deferred	NON_EVALUE
+C3028	T04	C3025	observable	Épine à col fin, catégorie descriptive d'une géométrie continue	TH08:H2.00.06.1.00039	G12;G13	deferred	NON_EVALUE
+C3029	T04	C3025	region	Tête d'épine, volume et surface distincts du nombre d'épines	TH08:H2.00.06.1.00040	G12;G13	deferred	NON_EVALUE
+C3030	T04	C3025	region	Col ou pédicule d'épine, diamètre et longueur à mesurer	TH08:H2.00.06.1.00041	G12;G13	deferred	NON_EVALUE
+C3031	T04	C3025	observable	Épine ramifiée, repère morphologique sans nombre de contacts imposé	TH08:H2.00.06.1.00042	G12;G13	deferred	NON_EVALUE
+C3032	T04	C3025	observable	Épine à forme incurvée, catégorie descriptive et non règle dynamique	TH08:H2.00.06.1.00043	G12;G13	deferred	NON_EVALUE

@@ -1357,3 +1357,18 @@ Relecture des folios TH08 [21](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_002
 **Preuves candidates** : [V0074 — tissu adipeux et activité selon âge](P01_V0074_TISSU_ADIPEUX_BRUN_AGE.md) G05/G07 K0249 ; [V0075 — indices érythrocytaires et âge](P01_V0075_INDICES_ERYTHROCYTAIRES_AGE.md) G01/G10 K0251. Les comparaisons portent sur des mesures, non sur une pathologie ou une trajectoire d'organisme qualifiée. Dossier §68.
 
 **État courant : 2988 C (89 initial, 198 aggregate, 2701 deferred), 252 K, 75 V candidates**, 103 registres. TH08 2481/4196 lignes liées, quatre tables f21–28 complétées en références. Aucun âge ni mécanisme qualifié, aucun code. J0 reste ouvert.
+
+## 69. Microstructure neuronale : compartiments, prolongements et formes
+
+Relecture TH08 [folio 31](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0031.jpg), [folio 32](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0032.jpg). [Registre](P01_REGISTRE_J0_MICROSTRUCTURE_NEURONALE.tsv) : 44 nouvelles fiches, 46 lignes reliées (une double référence axolemmale et un réemploi du neurofilament). [Relevé f31–32](P01_AUDIT_TH08_H200_FOLIOS031_032.tsv) : 79/79 lignes avec C. Les 33 références musculaires préexistantes ont été relues ; H2.00.05.2.02015–18 au f31 ne sont pas les mêmes contextes que f85–86, conserver la table compagnon H309. La note 54 désigne la membrane du neurone, pas l'enveloppe gliale. Notes 55–56 : ne pas confondre toute fibre nerveuse et axone. Deux références axolemmales f32, H2.00.06.1.00003 et H2.00.06.0.00004, pointent vers C2992 sans dédoubler la frontière. Le renvoi H1.00.01.3.01032 f32 porte un libellé de neurofilament : proposition C2736 par libellé, code cytologique effectivement H1.00.01.3.02031 f11 ; le code .01032 f7 désigne C2611, distinct. Aucune correction silencieuse.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0253 | C2989/C2990/C2991/C2992/C2993 ↔ C2399/C2392/C1072 | G12 / G13 | Séparer territoire neuronal, compartiment intracellulaire et membrane ; conserver parenté structurale sans ajouter de stock ; mesurer potentiel, surface et capacité membranaire indépendamment. |
+| K0254 | C2995/C3007/C3009/C3010 ↔ C2993/C2992 | G12 / G13 | Distinguer seuil d'initiation, temps de propagation et réponse somatique ; une densité microscopique ne fixe pas de conductance. Vérifier selon type cellulaire et conditions. |
+| K0255 | C2999/C3000–C3006/C3011–C3017 ↔ C0537/C1589/C1590/C1609 | G12 / G13 / G06 | Distinguer localisation, direction relative, branches, terminaisons et cibles. Ne pas déduire une transmission d'une proximité ni une vitesse commune ; le cas neurohémal n'est pas assimilé à une synapse motrice. |
+| K0256 | C3018–C3032/C2994 ↔ C2993/C2996/C2997/C2736/C2615/C2621 | G12 / G13 | Séparer arborisation, densité et forme d'épines, transport intracellulaire et réponses électriques. Mesurer par couche, région et âge ; ne pas convertir une densité d'épines en nombre de synapses fonctionnelles ni un profil morphologique en trajectoire. |
+
+**Preuve candidate** : [V0076 — neurones corticaux et âge](P01_V0076_NEURONES_CORTICAUX_AGE.md) G12/G13, K0253/K0254/K0256. L'électrophysiologie sur prélèvements chirurgicaux ne constitue pas un étalon de sujet sain. Dossier §69.
+
+**État courant : 3032 C (89 initial, 198 aggregate, 2745 deferred), 256 K, 76 V candidates**, 104 registres. TH08 2527/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code, aucun mécanisme ou âge qualifié. J0 reste ouvert.

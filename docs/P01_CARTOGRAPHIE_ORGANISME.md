@@ -1392,3 +1392,23 @@ Relecture des folios TH08 [33](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_003
 **Preuve candidate** : [V0077 — densité et transmission synaptiques selon l'âge](P01_V0077_SYNAPSES_DENSITE_ET_TRANSMISSION_AGE.md), G12/G13 K0259–K0261. Distinguer densités de profils post mortem, données de prélèvement chirurgical, marqueurs fœtaux et mesures de réponse. Dossier §70.
 
 **État courant : 3094 C (89 initial, 198 aggregate, 2807 deferred), 261 K, 77 V candidates**, 105 registres. TH08 2589/4196 lignes reliées ; TA2 3198/7113 inchangé. Aucun mécanisme, âge ou code qualifié. J0 reste ouvert.
+
+## 71. Interfaces synaptiques, glies et microstructure des gaines nerveuses
+
+Relecture officielle TH08 [35](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0035.jpg), [36](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0036.jpg), [37](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0037.jpg). [Registre](P01_REGISTRE_J0_GLIE_MYELINE_CONTACTS.tsv) : 76 nouvelles fiches, quatre réemplois dont deux liens déjà présents ; [table f35–37](P01_AUDIT_TH08_H200_FOLIOS035_037.tsv) : 80/80 lignes reliées (78 nouvelles). 
+- Collisions de f35 : H2.00.06.1.01005–08 y désignent trois types de contacts et la classe excitatrice (C3095–C3098) ; f33 ces codes désignent terminaison en calice, dilatation préterminale, récepteur, effecteur. H2.00.06.2.00001–08 f35 désignent glie, catégories et composants gliaux C3107–C3114, pas les catégories synaptiques f33–34. Conserver les contextes et les références imprimées.
+- Note 64 : position par rapport au parenchyme glandulaire plutôt que suffixe renvoyant à la membrane cellulaire. C1609 réemployé pour le contact neurohémal ; C0537 conservé pour la jonction motrice, C1586/C1587 pour les cellules épendymaire et tanycyte. Les astrocytes régionaux, les filaments gliaux et les limites tissulaires ne sont pas la même entité. La limite gliale n'est notamment pas la barrière endothéliale.
+- Note 65 : conserver le terme de Schwann et son alias historique ; les répétitions de H2.00.06.2.01018 (oligodendrocyte) et .02003 (Schwann) au f36 restent une fiche par type, non une nouvelle cellule dans la sous-section de la gaine. Notes 66–70 : distinguer prolongements interdigités, fente et matériel nodaux, séparation des lamelles, poches paranodales et géométrie de l'axone. 
+- Les 11 tables H2.00 f15–37 comptent maintenant 793/793 lignes documentaires avec C. Cela clôt le raccord documentaire de ces tables, pas la qualification des correspondances, des mécanismes physiologiques ni de tous les âges.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0262 | C3095–C3101/C3102/C3103/C3106/C0537/C1609 ↔ C3058/C3060/C3091 | G01 / G05 / G06 / G08 / G12 / G13 | Distinguer topologie, effet excitateur/inhibiteur et direction relative ; mesurer signal et réponse de la cible neurogliale, musculaire, glandulaire, vasculaire ou neurohémale séparément. |
+| K0263 | C3107/C3111/C3116–C3128/C1586/C1587 ↔ C0477/C1601/C2735 | G08 / G09 / G12 / G13 | Distinguer cellules gliales, limites superficielle, vasculaire et ventriculaire, mouvement ciliaire et flux à travers barrières. Vérifier séparément interface, transport, quantité et échange. |
+| K0264 | C3109/C3129–C3136/C3110/C3137 ↔ C3111/C3142/C3143 | G09 / G12 / G13 / G15 | Distinguer précurseur, cellule, localisation, prolongement et matière de la gaine ; ne pas fixer une cinétique de renouvellement ou état microglial à partir de la nomenclature. |
+| K0265 | C3144/C3140/C3145/C3147/C3150 ↔ C3007/C3148/C3151 | G12 / G13 / G06 | La myélinisation centrale et périphérique ne partagent pas nécessairement les mêmes cellules et géométries. Vérifier diamètre axonal, diamètre externe, rapport, longueur internodale et mesures de conduction indépendamment. |
+| K0266 | C3158–C3170 ↔ C2992/C3007/C3150/C3148 | G12 / G13 / G06 | Distinguer compartiments nodal, paranodal, internodal et espaces périaxonaux. Une densité membranaire ou fente ne fixe pas une conductance ; comparer temps de propagation à distance connue et morphométrie sans déduire une vitesse de la seule géométrie. |
+
+**Preuve candidate** : [V0078 — myéline, morphométrie et conduction](P01_V0078_CONDUCTION_MYELINE_AGE.md) G06/G12/G13 K0265–K0266. Distinguer tissus centraux et périphériques, mesures anatomiques isolées, propagation et réponses composées, signal d'imagerie ; dossier §71.
+
+**État courant : 3170 C (89 initial, 198 aggregate, 2883 deferred), 266 K, 78 V candidates**, 106 registres. TH08 2667/4196 lignes liées, TA2 3198/7113 inchangé. Aucun mécanisme, âge ou code qualifié. J0 reste ouvert.

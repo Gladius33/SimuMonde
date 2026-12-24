@@ -3627,3 +3627,81 @@ P01_AUDIT_TH08_H200_FOLIOS033_034.tsv	60	H2.00.06.2.00030	34	C3087	ANCRAGE	Synap
 P01_AUDIT_TH08_H200_FOLIOS033_034.tsv	61	H2.00.06.2.00031	34	C3088	ANCRAGE	Synapse sur le trajet d'un prolongement, distincte d'une terminaison obligatoire	histologie-synaptique-f33-34
 P01_AUDIT_TH08_H200_FOLIOS033_034.tsv	62	H2.00.06.2.00032	34	C3089	ANCRAGE	Organisation glomérulaire de plusieurs contacts, pas une synapse ajoutée à toutes ses composantes	histologie-synaptique-f33-34
 P01_AUDIT_TH08_H200_FOLIOS033_034.tsv	63	H2.00.06.1.00033	34	C3090	COLLISION_CONTEXTE	Synaptosome, préparation expérimentale de tissu dissocié (note 63), pas compartiment intact de l'organisme ; collision avec branche tertiaire f32	histologie-synaptique-f33-34
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	1	H2.00.06.1.01005	35	C3095	COLLISION_CONTEXTE	Contact dendrite vers dendrite, distinguer direction et site précis Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	2	H2.00.06.1.01006	35	C3096	COLLISION_CONTEXTE	Contact soma vers dendrite, polarité et participants à établir Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	3	H2.00.06.1.01007	35	C3097	COLLISION_CONTEXTE	Contact soma vers soma, géométrie distincte de l'effet Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	4	H2.00.06.1.01008	35	C3098	COLLISION_CONTEXTE	Synapse qualifiée d'excitatrice dans un contexte, effet dépendant des récepteurs et de l'état de la cellule Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	5	H2.00.06.1.01009	35	C3099	ANCRAGE	Synapse qualifiée d'inhibitrice dans un contexte, signe relatif à une réponse définie	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	6	H2.00.06.1.01010	35	C3100	ANCRAGE	Synapse afférente relativement à un centre ou territoire, direction non signe fonctionnel	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	7	H2.00.06.1.01011	35	C3101	ANCRAGE	Synapse efférente relativement à un centre ou territoire, direction non signe fonctionnel	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	9	H2.00.06.1.03001	35	C3102	ANCRAGE	Contact neuroglial, terme de liaison de la source ; distinguer activité gliale, échange et transmission neuronale	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	10	H2.00.06.1.04001	35	C3103	ANCRAGE	Contact neuroglandulaire, relation à une cellule ou un territoire sécréteur ; terminologie note 64	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	11	H2.00.06.1.04002	35	C3104	ANCRAGE	Contact neuroglandulaire extraparenchymateux, position par rapport au parenchyme plutôt qu'à la membrane cellulaire	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	12	H2.00.06.1.04003	35	C3105	ANCRAGE	Contact neuroglandulaire parenchymateux, position distincte de l'effet sécréteur	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	13	H2.00.06.1.05001	35	C3106	ANCRAGE	Contact neurovasculaire, signal et réponse vasculaire à vérifier indépendamment du contact	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	14	H2.00.06.1.06001	35	C1609	ANCRAGE	Contact neurohémal C1609 déjà décrit ; pas identité avec synapse neurovasculaire.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	15	H2.00.06.2.00001	35	C3107	COLLISION_CONTEXTE	Neuroglie, catégorie de cellules et structures associées, pas un volume ajouté aux cellules Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	16	H2.00.06.2.00002	35	C3108	COLLISION_CONTEXTE	Astroglie, catégorie tissulaire distincte de chaque astrocyte Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	17	H2.00.06.2.00003	35	C3109	COLLISION_CONTEXTE	Oligodendroglie, catégorie distincte des cellules et de leur myéline Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	18	H2.00.06.2.00004	35	C3110	COLLISION_CONTEXTE	Microglie, catégorie et origine à distinguer d'autres populations immunitaires Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	19	H2.00.06.2.00005	35	C3111	COLLISION_CONTEXTE	Cellule gliale générique, distinguer population, état et localisation Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	20	H2.00.06.2.00006	35	C3112	COLLISION_CONTEXTE	Corps de cellule gliale, repère de compartiment, non population supplémentaire Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	21	H2.00.06.2.00007	35	C3113	COLLISION_CONTEXTE	Prolongement glial, distinguer géométrie et contact effectif Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	22	H2.00.06.2.00008	35	C3114	COLLISION_CONTEXTE	Pigment glial, composition et occurrence locale à déterminer Folio 35 uniquement ; ne pas réutiliser le code hors contexte des folios 33–34.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	23	H2.00.06.2.01001	35	C3115	ANCRAGE	Cellule gliale de territoire central, catégorie anatomique non nouvelle cellule	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	25	H2.00.06.2.01003	35	C3116	ANCRAGE	Cellule épendymaire à morphologie cylindrique, forme et fonctions à distinguer	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	26	H2.00.06.2.01004	35	C3117	ANCRAGE	Cellule épendymaire ciliée, cils et mouvement à déterminer localement, pas cinétique respiratoire	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	27	H2.00.06.2.01005	35	C3118	ANCRAGE	Cellule épithéliale choroïdienne dans la nomenclature épendymaire, distinguer barrière, transport et sécrétion	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	28	H2.00.06.2.01006	35	C3119	ANCRAGE	Cellule située au-dessus du revêtement épendymaire, identité et fonction à déterminer	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	29	H2.00.06.2.01007	35	C1587	ANCRAGE	Tanycyte C1587 déjà décrit ; ne pas multiplier les populations.	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	30	H2.00.06.2.01008	35	C3120	ANCRAGE	Astrocyte générique, distinguer instance régionale C1611 et état	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	31	H2.00.06.2.01009	35	C3121	ANCRAGE	Filament glial, catégorie cytosquelettique dont GFAP C2735 est un repère moléculaire, sans identité de toute fibre	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	32	H2.00.06.2.01010	35	C3122	ANCRAGE	Astrocyte à morphologie protoplasmique, catégorie conventionnelle non fonction exclusive	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	33	H2.00.06.2.01011	35	C3123	ANCRAGE	Astrocyte à morphologie fibreuse, catégorie conventionnelle non état fixe	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	34	H2.00.06.2.01012	35	C3124	ANCRAGE	Prolongement glial orienté vers un vaisseau, distinguer pied et barrière endothéliale	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	35	H2.00.06.2.01013	35	C3125	ANCRAGE	Prolongement vers le territoire pial, topologie et contacts à établir	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	36	H2.00.06.2.01014	35	C3126	ANCRAGE	Limite gliale superficielle, territoire de contact externe, non membrane d'une cellule entière	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	37	H2.00.06.2.01015	36	C3127	ANCRAGE	Limite gliale périvasculaire, distincte de l'endothélium et de la lame basale vasculaire	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	38	H2.00.06.2.01016	36	C3128	ANCRAGE	Limite gliale périventriculaire, distincte du revêtement ventriculaire lui-même	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	39	H2.00.06.2.01017	36	C3129	ANCRAGE	Précurseur oligodendroglial, distinguer lignée et état sans calendrier imposé	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	40	H2.00.06.2.01018	36	C3130	ANCRAGE	Oligodendrocyte générique, nombre de territoires myélinisés et état à documenter	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	41	H2.00.06.2.01019	36	C3131	ANCRAGE	Oligodendrocyte situé entre faisceaux, classe de localisation	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	42	H2.00.06.2.01020	36	C3132	ANCRAGE	Oligodendrocyte au sein d'un faisceau, classe de localisation	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	43	H2.00.06.2.01021	36	C3133	ANCRAGE	Oligodendrocyte autour d'un faisceau, classe de localisation	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	44	H2.00.06.2.01022	36	C3134	ANCRAGE	Oligodendrocyte périvasculaire, position ne prouve pas une interface de transfert	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	45	H2.00.06.2.01023	36	C3135	ANCRAGE	Oligodendrocyte satellite périneuronal, distinct de la glie satellite périphérique	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	46	H2.00.06.2.01024	36	C3136	ANCRAGE	Prolongement myélinisant, distinguer cellule, extension et couche de myéline	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	47	H2.00.06.2.01025	36	C3137	ANCRAGE	Cellule microgliale générique, population et états locaux sans activation présupposée	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	48	H2.00.06.2.02001	36	C3138	ANCRAGE	Cellule gliale de territoire périphérique, catégorie anatomique non stock supplémentaire	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	49	H2.00.06.2.02002	36	C3139	ANCRAGE	Cellule gliale satellite de ganglion, distincte de l'oligodendrocyte satellite central	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	50	H2.00.06.2.02003	36	C3140	ANCRAGE	Cellule de Schwann générique selon note 65, distinguer états myélinisant et non myélinisant	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	51	H2.00.06.2.02004	36	C3141	ANCRAGE	Cellule gliale terminale, instance spécialisée au contact d'une terminaison ; ne pas assimiler gaine et jonction	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	52	H2.00.06.2.02005	36	C3142	ANCRAGE	Neuropile, réseau local de prolongements et contacts, pas une cellule ni un volume à ajouter aux composants	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	53	H2.00.06.2.03001	36	C3143	ANCRAGE	Enveloppe neuronale, catégorie anatomique, préciser type cellulaire et continuité	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	54	H2.00.06.2.03002	36	C3144	ANCRAGE	Gaine de myéline centrale, portée par les prolongements oligodendrogliaux ; ne pas imposer topologie périphérique	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	55	H2.00.06.2.03003	36	C3145	ANCRAGE	Cellule de Schwann à état non myélinisant, organisation des axones et enveloppes distinctes	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	56	H2.00.06.2.03004	36	C3146	ANCRAGE	Mésaxone, organisation des membranes gliales autour du prolongement, distinguer continuité et degré de compaction	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	57	H2.00.06.2.03005	36	C3147	ANCRAGE	Cellule de Schwann à état myélinisant, catégorie distincte de la matière de la gaine	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	58	H2.00.06.2.03006	36	C3148	ANCRAGE	Espace périaxonal, milieu entre membrane axonale et enveloppe ; distinguer stock local et frontière	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	59	H2.00.06.2.03007	36	C3149	ANCRAGE	Mésaxone interne, région de continuité membranaire proche du prolongement axonal	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	60	H2.00.06.2.03008	36	C3150	ANCRAGE	Gaine de myéline, enveloppe lamellaire, matière et continuité à documenter par type	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	61	H2.00.06.2.03009	36	C3151	ANCRAGE	Lamelle de la gaine, niveau d'organisation, pas une gaine indépendante	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	62	H2.00.06.2.03010	36	C3152	ANCRAGE	Ligne dense majeure, motif ultrastructural de compaction, pas une membrane ajoutée	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	63	H2.00.06.2.03011	36	C3153	ANCRAGE	Fente de la ligne dense majeure, repère microscopique conditionnel	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	64	H2.00.06.2.03012	36	C3154	ANCRAGE	Ligne intermédiaire intrapériodique, repère distinct de ligne dense majeure	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	65	H2.00.06.2.03013	36	C3155	ANCRAGE	Espace de la ligne intrapériodique, motif de séparation lamellaire	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	66	H2.00.06.2.03014	36	C3156	ANCRAGE	Mésaxone externe, région de continuité vers le milieu externe	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	67	H2.00.06.2.03015	36	C3157	ANCRAGE	Incisure de myéline, trajet et compartiments cytoplasmiques à établir	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	68	H2.00.06.2.03016	36	C3158	ANCRAGE	Interruption nodale de la gaine, distinguer l'intervalle de l'axone et les structures limitantes	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	69	H2.00.06.2.03017	36	C3159	ANCRAGE	Interdigitation nodale de prolongements gliaux selon note 66, contact et fonction à prouver	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	70	H2.00.06.2.03018	37	C3160	ANCRAGE	Fente nodale, espace entre prolongements microvillositaires selon note 67, non toute la région nodale	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	71	H2.00.06.2.03019	37	C3161	ANCRAGE	Matériel de la fente nodale, composition et transport à déterminer	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	72	H2.00.06.2.03020	37	C3162	ANCRAGE	Dilatation axonale nodale, géométrie distincte de la gaine	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	73	H2.00.06.2.03021	37	C3163	ANCRAGE	Densité membranaire nodale, repère microscopique sans conductance imposée	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	74	H2.00.06.2.03022	37	C3164	ANCRAGE	Région paranodale, entre domaines nodal et internodal ; interfaces à distinguer	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	75	H2.00.06.2.03023	37	C3165	ANCRAGE	Extrémité lamellaire de la gaine, organisation et continuité locales	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	76	H2.00.06.2.03024	37	C3166	ANCRAGE	Séparation de la ligne dense majeure, présence de cytoplasme local selon note 68	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	77	H2.00.06.2.03025	37	C3167	ANCRAGE	Séparation de la ligne intermédiaire, distinguer géométrie et fuite ionique	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	78	H2.00.06.2.03026	37	C3168	ANCRAGE	Poche paranodale, compartiment terminal à décrire avec ses membranes selon note 69	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	79	H2.00.06.2.03027	37	C3169	ANCRAGE	Rétrécissement paranodal de l'axone, repère géométrique de note 70	histologie-gliale-f35-37
+P01_AUDIT_TH08_H200_FOLIOS035_037.tsv	80	H2.00.06.2.03028	37	C3170	ANCRAGE	Segment internodal, longueur et limites à mesurer entre domaines nodaux	histologie-gliale-f35-37

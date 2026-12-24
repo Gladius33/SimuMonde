@@ -843,3 +843,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 23 h Paris — labyrinthe membraneux, vestibule et conduit cochléaire
 
 79 nouvelles fiches, six liaisons et V0157–160, [registre](P01_REGISTRE_J0_LABYRINTHE_COCHLEE_F114_115.tsv), carte §97. H311 f114–115 80/80 (+53 auparavant sans C, 27 rapprochements contextuels affinés, un réemploi direct C0386). TH08 : 3987 colonnes C +160 compagnon =4147/4196 (49 sans C). Compagnon général 5182 lignes (4595 historique, 587 partie 02). H309 inchangé. TA2 3198/7113. 4603 C, 415 K, 160 V, 132 registres. Distinction du compartiment, du transport et de la réponse ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 23 h 30 Paris — Corti, ganglions auditifs et renvois gustatifs
+
+38 nouvelles fiches, cinq liaisons et V0161–164, [registre](P01_REGISTRE_J0_CORTI_GANGLIONS_AUDITIFS_F116_117.tsv), carte §98. H311 f116–117 53/53 (+32 auparavant sans C, 21 rapprochements affinés, quinze réemplois gustatifs). TH08 : 4019 colonnes C +160 compagnon =4179/4196 (17 sans C, à arbitrer individuellement). Compagnon général 5214 lignes (4595 historique, 619 partie 02). H309 inchangé. TA2 3198/7113. 4641 C, 420 K, 164 V, 133 registres. Sept renvois gustatifs discordants conservés, aucune fonction ni âge qualifiés, aucun code. J0 ouvert.

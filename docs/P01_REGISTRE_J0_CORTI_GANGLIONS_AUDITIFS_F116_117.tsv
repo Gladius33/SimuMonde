@@ -1,0 +1,39 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4604	A11	C4591	compartment	Tunnel externe dans l'organe de Corti, distinct du tunnel interne C4600 et de l'espace intermédiaire	TH08:H3.11.09.3.04046[f116]	G06;G13	deferred	NON_EVALUE
+C4605	T01	C4591	cell	Cellule limitante externe cylindrique, territoire local à caractériser	TH08:H3.11.09.3.04047[f116]	G09;G13	deferred	NON_EVALUE
+C4606	T01	C4591	cell	Cellule externe de soutien cylindrique, distincte de la cellule limitante	TH08:H3.11.09.3.04048[f116]	G09;G13	deferred	NON_EVALUE
+C4607	T01	C4591	cell	Cellule glandulaire basale externe, appellation imprimée, sécrétion et identité à vérifier sans présumer une glande	TH08:H3.11.09.3.04049[f116]	G08;G09;G13	deferred	NON_EVALUE
+C4608	T01	C4591	cell	Cellule cubique externe de soutien, catégorie morphologique distincte de la cylindrique	TH08:H3.11.09.3.04050[f116]	G09;G13	deferred	NON_EVALUE
+C4609	A11	C4591	region	Sillon spiral externe, limites et continuité avec épithélium latéral à instruire	TH08:H3.11.09.3.04051[f116]	G08;G13	deferred	NON_EVALUE
+C4610	T01	C4609	cell	Cellule radiculaire du sillon spiral externe, prolongement et transport à documenter	TH08:H3.11.09.3.04052[f116]	G08;G09;G13	deferred	NON_EVALUE
+C4611	A11	C4591	structure	Lame réticulaire de Corti, frontière apicale distincte de la lame basilaire et membrane tectoriale	TH08:H3.11.09.3.04053[f116]	G06;G08;G13	deferred	NON_EVALUE
+C4612	A11	C4591	cell	Cellule ciliée cochléaire, catégorie sensorielle locale, distincte du type vestibulaire C4530	TH08:H3.11.09.3.04054[f116]	G12;G13	deferred	NON_EVALUE
+C4613	A16	C4612	structure	Plaque cuticulaire apicale cochléaire, séparation du faisceau et de la cellule entière	TH08:H3.11.09.3.04055[f116]	G06;G13	deferred	NON_EVALUE
+C4614	A16	C4612	structure	Stéréocil cochléaire, instance régionale d'extension actinique C2456	TH08:H3.11.09.3.04056[f116]	G06;G13	deferred	NON_EVALUE
+C4615	A16	C4614	structure	Rangée de stéréocils, organisation géométrique et orientation à instruire	TH08:H3.11.09.3.04057[f116]	G06;G13	deferred	NON_EVALUE
+C4616	A16	C4614	interface	Liens interstéréociliaires cochléaires, famille de contacts non additive	TH08:H3.11.09.3.04058[f116]	G06;G13	deferred	NON_EVALUE
+C4617	A16	C4616	interface	Lien apical cochléaire, position et couplage distincts des liens latéraux	TH08:H3.11.09.3.04059[f116]	G06;G13	deferred	NON_EVALUE
+C4618	A16	C4616	interface	Lien latéral cochléaire, cohésion locale à distinguer du lien apical	TH08:H3.11.09.3.04060[f116]	G06;G13	deferred	NON_EVALUE
+C4619	A16	C4616	interface	Lien entre rangées cochléaires, organisation et relation aux autres catégories à préciser	TH08:H3.11.09.3.04061[f116]	G06;G13	deferred	NON_EVALUE
+C4620	A16	C4616	interface	Lien d'adhésion à la membrane tectoriale, occurrence selon région et type cellulaire à établir	TH08:H3.11.09.3.04062[f116]	G06;G13	deferred	NON_EVALUE
+C4621	A16	C4616	structure	Plaque d'insertion des liens, structure locale distincte du lien lui-même	TH08:H3.11.09.3.04063[f116]	G06;G13	deferred	NON_EVALUE
+C4622	A11	C4612	cell	Cellule ciliée cochléaire interne, transduction et afférences à préciser par région	TH08:H3.11.09.3.04064[f116]	G12;G13	deferred	NON_EVALUE
+C4623	A11	C4612	cell	Cellule ciliée cochléaire externe, mécanique et chemin de signal distincts de l'interne	TH08:H3.11.09.3.04065[f116]	G06;G12;G13	deferred	NON_EVALUE
+C4624	A16	C4612	structure	Citerne subsynaptique, domaine intracellulaire à distinguer de la fente et de la plaque cuticulaire	TH08:H3.11.09.3.04066[f116]	G12;G13	deferred	NON_EVALUE
+C4625	A11	C4591	compartment	Espace intermédiaire entre pilier et cellule ciliée, distinct des tunnels interne et externe	TH08:H3.11.09.3.04067[f116]	G06;G13	deferred	NON_EVALUE
+C4626	A10	C4525	region	Ganglion spiral de la cochlée, relais neuronal distinct du ganglion vestibulaire et du nerf entier	TH08:H3.11.09.3.04068[f116]	G12;G13	deferred	NON_EVALUE
+C4627	T04	C4626	cell	Neurone bipolaire du ganglion spiral, classe régionale sans attribution automatique à une seule afférence	TH08:H3.11.09.3.04069[f116]	G12;G13	deferred	NON_EVALUE
+C4628	A16	C4627	region	Soma non myélinisé au sein du ganglion spiral, ne pas déduire le statut de son axone	TH08:H3.11.09.3.04070[f116]	G12;G13	deferred	NON_EVALUE
+C4629	A16	C4627	region	Soma myélinisé au sein du ganglion spiral, distinguer gaine somatique et fibre nerveuse	TH08:H3.11.09.3.04071[f116]	G12;G13	deferred	NON_EVALUE
+C4630	T04	C4626	structure	Fibre radiale cochléaire, orientation à distinguer du sens de propagation	TH08:H3.11.09.3.04072[f116]	G12;G13	deferred	NON_EVALUE
+C4631	T04	C4626	structure	Fibre basilaire cochléaire, position et connexions à instruire	TH08:H3.11.09.3.04073[f116]	G12;G13	deferred	NON_EVALUE
+C4632	T04	C4626	structure	Fibre spirale cochléaire, trajet tangentiel distinct du radial	TH08:H3.11.09.3.04074[f116]	G12;G13	deferred	NON_EVALUE
+C4633	T04	C4626	structure	Faisceau spiral interne, regroupement de fibres non un neurone supplémentaire	TH08:H3.11.09.3.04075[f116]	G12;G13	deferred	NON_EVALUE
+C4634	T04	C4626	structure	Faisceau spiral externe, regroupement distinct du faisceau interne	TH08:H3.11.09.3.04076[f116]	G12;G13	deferred	NON_EVALUE
+C4635	A10	C0390	region	Ganglion vestibulaire, relais périphérique distinct du trajet nerveux et du ganglion spiral	TH08:H3.11.09.3.04077[f116]	G12;G13;L05	deferred	NON_EVALUE
+C4636	T04	C4635	cell	Neurone bipolaire du ganglion vestibulaire, distinct du bipolaire cochléaire	TH08:H3.11.09.3.04078[f116]	G12;G13	deferred	NON_EVALUE
+C4637	T04	C4635	cell	Neurone vestibulaire dit pseudounipolaire dans la source, présence et fréquence à vérifier chez l'humain	TH08:H3.11.09.3.04079[f116]	G12;G13	deferred	NON_EVALUE
+C4638	T04	C4635	cell	Grand neurone vestibulaire, catégorie dimensionnelle non équivalente à une identité moléculaire	TH08:H3.11.09.3.04080[f116]	G12;G13	deferred	NON_EVALUE
+C4639	T04	C4635	cell	Petit neurone vestibulaire, seuil de taille et identité à documenter	TH08:H3.11.09.3.04081[f116]	G12;G13	deferred	NON_EVALUE
+C4640	T04	C4635	cell	Cellule satellite du ganglion vestibulaire, instance régionale du type glial générique C3139	TH08:H3.11.09.3.04082[f116]	G09;G12;G13	deferred	NON_EVALUE
+C4641	T04	C4626	cell	Cellule gliale satellite du ganglion spiral ; renvoi générique TH08 f36 C3139, instance cochléaire distincte de la vestibulaire C4640	TH08:H2.00.06.2.02002[f116];TH08:H2.00.06.2.02002[f36]	G09;G12;G13	deferred	NON_EVALUE

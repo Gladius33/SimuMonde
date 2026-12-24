@@ -1714,3 +1714,19 @@ Relecture des [f80](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0080.jpg), [f8
 **Preuves candidates** : [V0121 — géniculé médial et cortex](P01_V0121_GENICULE_MEDIAL_ET_COUCHES_CORTICALES.md) K0359–61 ; [V0122 — myéloarchitecture et colonnes visuelles](P01_V0122_MYELINISATION_CORTICALE_COLONNES_V1.md) K0362–63 ; [V0123 — allocortex et bulbe olfactif](P01_V0123_ALLOCORTEX_BULBE_OLF_VARIATIONS_AGE.md) K0364–65. Aucun profil ni fonction qualifié. TH08 f98–99 : 72/72 lignes C-liées.
 
 **État courant : 4093 C (89 initial, 198 aggregate, 3806 deferred), 365 K, 123 V candidates**, 124 registres. TH08 3637/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 90. H311 f100–101 · Bulbe, territoires olfactifs, hippocampe et cortex entorhinal
+
+[TH08 f100](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0100.jpg) et [f101](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0101.jpg) relus. [Registre](P01_REGISTRE_J0_BULBE_HIPPOCAMPE_ENTORHINAL.tsv) : 72 fiches C4094–4165, deux réemplois C4087/C4089 dans le contexte bulbaire. Les classes de neurones, couches et glomérules sont des repères distincts, non des stocks additionnels ; couche polymorphe rétrobulbaire imprimée entre parenthèses (présence à instruire). Les couches homonymes des différents territoires ne sont pas fusionnées. La correspondance du cortex périamygdalien s'appuie sur C1448 sans ajouter un second organe. Gyrus denté, corne d'Ammon, subiculum, voie perforante, alveus et commissure distincts. Les deux sous-couches de séparation entorhinales .00005 et .00007 restent distinctes par le contexte imprimé. Les symboles de renvoi associés aux fibres ne justifient pas de connexion supplémentaire.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0366 | C4087/C4089/C4092/C4094–C4101 ↔ C4102–C4108 | G12 / G13 | Classes neuronales et couches bulbaires ; mesurer contacts, marqueurs et signal afférent/sortant séparément. La présence d'un glomérule ne donne ni sélectivité ni gain. |
+| K0367 | C4109–C4133 ↔ C4092/C1448/C1440 | G12 / G13 | Territoires olfactifs et de transition, couches répétées régionales, repère facultatif rétrobulbaire. Comparer limites et activité par territoire ; ne pas identifier cortex périamygdalien au complexe nucléaire. |
+| K0368 | C4134/C4135/C4136/C4137 ↔ C4138–C4147 | G12 / G13 | Gyrus denté, hile, couches hippocampiques et fibres moussues distincts ; comparer densité, volume, nombre de cellules et trajet sans gain ou renouvellement universel. |
+| K0369 | C4148–C4156 ↔ C4134/C4138/C4157 | G12 / G13 | Subiculum, voie perforante, alveus et commissure : distinguer topologie, branche et direction mesurée. Les faisceaux dorsaux/ventraux imprimés ne sont pas automatiquement deux flux. |
+| K0370 | C4157–C4165 ↔ C4148/C4152/C4134/C4138 | G12 / G13 | Lamination entorhinale et relations avec formation hippocampique ; deux sous-couches homonymes maintenues dans leur contexte. Vérifier chronologie et continuité de voie indépendamment de la morphologie. |
+
+**Preuves candidates** : [V0124 — Bulbe olfactif et territoires de relais selon l'âge](P01_V0124_BULBE_TERRITOIRES_OLF_COUCHES_AGE.md) K0366–K0367 ; [V0125 — Formation hippocampique et changements régionaux des structures](P01_V0125_HIPPOCAMPE_DENTE_COUCHES_AGE.md) K0368 ; [V0126 — Subiculum, voies hippocampiques et maturation entorhinale](P01_V0126_SUBICULUM_ENTORHINAL_FIBRES_AGE.md) K0369–K0370. Aucun profil ni fonction qualifié. TH08 f100–101 : 74/74 lignes C-liées.
+
+**État courant : 4165 C (89 initial, 198 aggregate, 3878 deferred), 370 K, 126 V candidates**, 125 registres. TH08 3711/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.

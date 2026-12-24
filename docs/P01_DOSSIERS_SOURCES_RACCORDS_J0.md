@@ -471,3 +471,10 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0121](P01_V0121_GENICULE_MEDIAL_ET_COUCHES_CORTICALES.md) :6501112 géniculé médial,40369074 atlas spatial fœtal 8 aires/7 temps,36318921 préfrontal développement,35771910 atlas temporal,32203496 glie (bras murin séparé),40903571 vieillissement,41282859 284 échantillons et possible recouvrement 42778698. Pas de correspondance cellulaire/fonctionnelle imposée.
 - [V0122](P01_V0122_MYELINISATION_CORTICALE_COLONNES_V1.md) :12353293 six des dix,26947519 IRM/histologie,25449747 trois sujets,21964755 quatre,23347559 ex vivo,18524522 six ;2164380 deux avec perte monoculaire,11684004/11043557 dominance,18641121 orientation,33385565 profondeur,34798198 V2,17898211 variabilité. Pas de permutation de couches ou qualification d'une hypercolonne.
 - [V0123](P01_V0123_ALLOCORTEX_BULBE_OLF_VARIATIONS_AGE.md) :12223371 cortex excisé,26096058 18 fœtus et pathologies séparées,8144097 huit bulbes,3605663 huit paires,9929675 glomérules/mitrales et résultat négatif bulbe accessoire,18983788 60 bulbes,22632721 datation ADN. Pas de taux de renouvellement universel ni âge qualifié.
+
+## 90. H311 f100–101 — Bulbe, hippocampe et cortex entorhinal
+
+- Deux folios relus, 72 fiches et deux réemplois. Couches territoriales et repères historiques distingués, pas de circuit déduit. Carte §90.
+- [V0124](P01_V0124_BULBE_TERRITOIRES_OLF_COUCHES_AGE.md) : 26204769 prénatal, 3605663/9929675 déjà V0123, 20436397 17 séries cadavériques et 9 IRM, 31339489 connectivité fonctionnelle et réplication. Pas de transfert qualifié.
+- [V0125](P01_V0125_HIPPOCAMPE_DENTE_COUCHES_AGE.md) : 9090416 10+10 fœtus, 20329667 coupes/IRM postnatales, 33539623 9+4+6, 24976170 244 participants 4–22 ans, 8367010 stéréologie 13–85, 9863698 douze 46–85 ans. Nombre, volume, densité et âge distincts ; recouvrement des cohortes à vérifier.
+- [V0126](P01_V0126_SUBICULUM_ENTORHINAL_FIBRES_AGE.md) : 26874183 trois hémisphères humains et deux animaux, 37827206 IRM/tractographie ex vivo, 35603771 prénatal entorhinal, 20417266 myéline, 24456808 IRM/histologie de fœtus à adulte. Pas de transmission ni de fonction qualifiée.

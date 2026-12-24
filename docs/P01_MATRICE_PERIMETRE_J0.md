@@ -811,3 +811,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 19 h Paris — isocortex, allocortex et bulbe olfactif
 
 72 nouvelles fiches, sept liaisons et V0121–123, [registre](P01_REGISTRE_J0_ISOCORTEX_ALLOCORTEX_OLF_ACTIF.tsv), carte §89. H311 f98–99 72/72 (+72). TH08 : 3477 colonnes C +160 compagnon =3637/4196 (559 sans C). [Compagnon général partitionné](P01_INDEX_RAPPROCHEMENTS_J0.md) : historique 4595 lignes inchangées +72 partie 02 =4667 lignes. H309 inchangé. TA2 3198/7113. 4093 C, 365 K, 123 V, 124 registres. Discordances bilingues stries 4/5b conservées, classifications historiques non additives. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 19 h 30 Paris — bulbe, hippocampe et cortex entorhinal
+
+72 nouvelles fiches, cinq liaisons et V0124–126, [registre](P01_REGISTRE_J0_BULBE_HIPPOCAMPE_ENTORHINAL.tsv), carte §90. H311 f100–101 74/74 (+74 dont deux réemplois). TH08 : 3551 colonnes C +160 compagnon =3711/4196 (485 sans C). Compagnon général 4741 lignes (4595 historique +146 partie 02). H309 inchangé. TA2 3198/7113. 4165 C, 370 K, 126 V, 125 registres. Couches homonymes propres aux régions et voies distinctes des transmissions ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.

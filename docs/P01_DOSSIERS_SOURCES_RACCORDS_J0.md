@@ -436,3 +436,10 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0106](P01_V0106_PROSTATE_ZONATION_AGE.md) : 7279811 zonation,3782570 IRM,30566875 atlas cellulaire,12469170 14+11,24571575 zones de prostatectomie,12692784 28 autopsies ;38158283 enfant 1–17,16131576 406 adultes,10961471 asymptomatiques,19293477 913,17935157 et10081864 longitudinal ;6649193 et8995204 contenu et marqueurs. Pas de cinétique établie.
 - [V0107](P01_V0107_GLANDE_BULBO_URETRALE_COMPARTIMENTS.md) : 7143518 ultrastructure et hypothèse endocrine,3384742/2327827 tissus et conduits (possible recouvrement),7504419 et16381314 marqueurs. Pas de débit.
 - [V0108](P01_V0108_CORPS_CAVERNEUX_AGE.md) : 9598574 fœtal,2036047 huit opérés,19796056 89 cadavres,22171432 deux groupes de vingt,35381690 210 et rat séparé,20059658 11+4,10022730 autre territoire déjà V0098. Pas de loi de perfusion ni âge qualifié.
+
+## 85. Corps spongieux, urètre et enveloppe scrotale
+
+- TH08 f78–79 relus, cinq réemplois ; attribution bilingue .8.00021 à arbitrer, note 108 précise la portion proximale prostatique. Renvoi f65 C0086 précisé ici C0454. Carte §85.
+- [V0109](P01_V0109_SPHINCTERS_URETRAUX_TRANSITIONS_AGE.md) : 8326607 25,15076301 12+14 prénatals,2610390 65+7+3+3,10719924 19 dont huit fœtaux,9751340 six,18343449 chirurgie ;7128605 92,9120971 1361 examens,17175959 pédiatrique,37614060 100+62,27843212 1000,2765766 nomogrammes,19447412 935 sous-groupe 788. Débit non pression ni commande.
+- [V0110](P01_V0110_URETRE_REVETEMENTS_ANNEXES.md) :24952805 15 embryons,30245194 48 fœtaux,27337975 15 anticorps,30566875 déjà V0106,3631548 morphologie,3389540 pathologie,2054843 glycogène,2009030 et12378515 annexes,7604877/8074578 immunomarquages. Pas de flux régional ni qualification.
+- [V0111](P01_V0111_SCROTUM_DARTOS_THERMOREGULATION.md) :8514425 cinq,18217986 20 dont sept varicocèles,11815673 six,41162489 course,2209892 dix,10831568 posture,11012789 60,1157962 fièvre hors sain,23740500 bovin exclu. Température, chaleur, contraction distinctes ; aucun âge qualifié.

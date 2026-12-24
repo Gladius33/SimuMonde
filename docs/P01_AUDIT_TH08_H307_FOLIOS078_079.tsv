@@ -1,42 +1,42 @@
 th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-H3.07.02.8.00018	78	rattachement_a_instruire		Séparer compartiment spongieux, enveloppe et soutien interne ; aucune réponse vasculaire n’est qualifiée.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.8.00019	78	rattachement_a_instruire		Séparer compartiment spongieux, enveloppe et soutien interne ; aucune réponse vasculaire n’est qualifiée.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.8.00020	78	rattachement_a_instruire		Séparer compartiment spongieux, enveloppe et soutien interne ; aucune réponse vasculaire n’est qualifiée.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.8.00021	78	contexte_source_a_instruire		Ligne classée sous le compartiment spongieux mais libellée au nom du corps caverneux dans la source ; à arbitrer sans fusion avec 00013.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.8.00022	78	rattachement_a_instruire		Distinguer cellules du soutien et espaces vasculaires ; conserver la provenance par territoire.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.8.00023	78	rattachement_a_instruire		Distinguer cellules du soutien et espaces vasculaires ; conserver la provenance par territoire.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00001	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00002	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00003	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00004	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00005	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00006	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00007	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00008	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00009	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00010	78	rattachement_a_instruire		Distinguer segments proximal et prostatique, sphincter interne, muqueuse et annexes ; ne pas inférer un débit.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00011	78	rattachement_a_instruire		Séparer segment intermédiaire, revêtements et couche lisse ; le sphincter externe a un renvoi distinct.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00012	78	rattachement_a_instruire		Séparer segment intermédiaire, revêtements et couche lisse ; le sphincter externe a un renvoi distinct.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00013	78	rattachement_a_instruire		Séparer segment intermédiaire, revêtements et couche lisse ; le sphincter externe a un renvoi distinct.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00014	78	rattachement_a_instruire		Séparer segment intermédiaire, revêtements et couche lisse ; le sphincter externe a un renvoi distinct.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00015	78	rattachement_a_instruire		Séparer segment intermédiaire, revêtements et couche lisse ; le sphincter externe a un renvoi distinct.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00016	78	rattachement_a_instruire		Séparer segment intermédiaire, revêtements et couche lisse ; le sphincter externe a un renvoi distinct.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00017	78	rattachement_a_instruire		Distinguer segment spongieux, épithélium et géométrie distale.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00018	78	rattachement_a_instruire		Distinguer segment spongieux, épithélium et géométrie distale.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00019	78	rattachement_a_instruire		Distinguer segment spongieux, épithélium et géométrie distale.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00020	79	rattachement_a_instruire		Séparer types épithéliaux, annexes et contenus cellulaires ; ne pas attribuer une unique physiologie à tout le trajet.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00021	79	rattachement_a_instruire		Séparer types épithéliaux, annexes et contenus cellulaires ; ne pas attribuer une unique physiologie à tout le trajet.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00022	79	rattachement_a_instruire		Séparer types épithéliaux, annexes et contenus cellulaires ; ne pas attribuer une unique physiologie à tout le trajet.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00023	79	rattachement_a_instruire		Séparer types épithéliaux, annexes et contenus cellulaires ; ne pas attribuer une unique physiologie à tout le trajet.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00024	79	rattachement_a_instruire		Séparer types épithéliaux, annexes et contenus cellulaires ; ne pas attribuer une unique physiologie à tout le trajet.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00025	79	rattachement_a_instruire		Séparer types épithéliaux, annexes et contenus cellulaires ; ne pas attribuer une unique physiologie à tout le trajet.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00026	79	rattachement_a_instruire		Séparer types épithéliaux, annexes et contenus cellulaires ; ne pas attribuer une unique physiologie à tout le trajet.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.9.00027	79	rattachement_a_instruire		Séparer types épithéliaux, annexes et contenus cellulaires ; ne pas attribuer une unique physiologie à tout le trajet.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.10.00001	79	rattachement_a_instruire		Distinguer revêtement, fascia, muscle lisse et fibres ; un code territorial distinct ne définit pas un nouveau mécanisme.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.10.00002	79	rattachement_a_instruire		Distinguer revêtement, fascia, muscle lisse et fibres ; un code territorial distinct ne définit pas un nouveau mécanisme.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.10.00003	79	rattachement_a_instruire		Distinguer revêtement, fascia, muscle lisse et fibres ; un code territorial distinct ne définit pas un nouveau mécanisme.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.10.00004	79	rattachement_a_instruire		Distinguer revêtement, fascia, muscle lisse et fibres ; un code territorial distinct ne définit pas un nouveau mécanisme.	A_REVOIR	VERIFIE_SOURCE
-H3.07.02.10.00005	79	rattachement_a_instruire		Distinguer revêtement, fascia, muscle lisse et fibres ; un code territorial distinct ne définit pas un nouveau mécanisme.	A_REVOIR	VERIFIE_SOURCE
-H2.00.03.0.03008	78	renvoi_interne		Renvoi générique déjà présent au folio 77.	A_REVOIR	VERIFIE_SOURCE
-H2.00.05.1.00002	78	renvoi_interne		Renvoi générique déjà présent au folio 77.	A_REVOIR	VERIFIE_SOURCE
-H3.06.03.0.00011	78	renvoi_h306		Même code de sphincter externe qu’au folio 65 ; territoire et contexte à conserver, sans présumer une physiologie identique.	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00018	78	rapprochement_propose	C3866	Corps spongieux pénien, territoire vasculaire distinct du corps caverneux	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00019	78	rapprochement_propose	C3867	Enveloppe albuginéale du territoire spongieux, propriétés régionales à mesurer	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00020	78	rapprochement_propose	C3868	Charpente trabéculaire spongieuse, espaces et tissu distincts	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00021	78	rapprochement_propose	C3869	Endothélium continu, ligne latine caverneuse mais contexte spongieux : attribution à arbitrer	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00022	78	rapprochement_propose	C3870	Fibroblaste dans le territoire spongieux, population locale	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00023	78	rapprochement_propose	C3871	Espaces sanguins spongieux, géométrie et drainage propres	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00001	78	rapprochement_propose	C3872	Urètre masculin, trajet régional du conduit urinaire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00002	78	rapprochement_propose	C3873	Portion intramurale avant la prostate, distincte de la portion proximale prostatique	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00003	78	rapprochement_propose	C3874	Sphincter interne urétral, repère contractile proximal distinct de l'externe	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00004	78	rapprochement_propose	C3875	Segment prostatique de l'urètre, frontière avec glande et conduits	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00005	78	rapprochement_propose	C3876	Partie proximale du segment prostatique selon note 108, sans ductules prostatiques	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00006	78	rapprochement_propose	C3877	Partie distale du segment prostatique, raccord et orifices à documenter	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00007	78	rapprochement_propose	C3878	Muqueuse du segment prostatique, composition régionale	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00008	78	rapprochement_propose	C3879	Couche musculaire prostatique urétrale, distincte du stroma glandulaire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00009	78	rapprochement_propose	C3880	Glande colliculaire, territoire glandulaire distinct du colliculus	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00010	78	rapprochement_propose	C3881	Utricule prostatique, petite cavité et ouverture à distinguer du conduit principal	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00011	78	rapprochement_propose	C3882	Segment intermédiaire dit membraneux, limites et soutien à vérifier	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00012	78	rapprochement_propose	C3883	Muqueuse du segment intermédiaire, contexte local	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00013	78	rapprochement_propose	C3884	Épithélium cylindrique stratifié du segment intermédiaire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00014	78	rapprochement_propose	C3885	Épithélium cylindrique pseudostratifié du segment intermédiaire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00015	78	rapprochement_propose	C3886	Couche musculaire urétrale intermédiaire, composition à établir	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00016	78	rapprochement_propose	C3887	Strate de muscle non strié dans cette couche, force non déduite	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00017	78	rapprochement_propose	C3888	Segment urétral spongieux, lumière distincte du compartiment sanguin voisin	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00018	78	rapprochement_propose	C3889	Épithélium cylindrique pseudostratifié spongieux, territoire séparé	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00019	78	rapprochement_propose	C3890	Fosse naviculaire, dilatation distale à relier au conduit	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00020	79	rapprochement_propose	C3891	Épithélium pavimenteux stratifié non kératinisé de région distale	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00021	79	rapprochement_propose	C3892	Zone épithéliale riche en glycogène, état régional distinct de quantité de glycogène	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00022	79	rapprochement_propose	C3893	Lacune urétrale, ouverture de muqueuse distincte du canal principal	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00023	79	rapprochement_propose	C3894	Glande urétrale, produit et drainage séparés de la glande prostatique	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00024	79	rapprochement_propose	C3895	Cellule exocrine muqueuse urétrale, contenu et libération distincts	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00025	79	rapprochement_propose	C3896	Population endocrine urétrale, contexte de la note 106	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00026	79	rapprochement_propose	C3897	Conduit paraurétral, trajet et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.9.00027	79	rapprochement_propose	C3898	Revêtement pavimenteux simple du conduit paraurétral, selon source	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.10.00001	79	rapprochement_propose	C0385	Réemploi du repère général ou régional, contexte conservé ; pas d'équivalence fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.10.00002	79	rapprochement_propose	C3899	Peau scrotale, territoire thermique distinct du revêtement général	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.10.00003	79	rapprochement_propose	C3900	Fascia superficiel dartos, couche de soutien et contraction distinctes	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.10.00004	79	rapprochement_propose	C3901	Muscle lisse du dartos, relation thermique et mécanique à mesurer	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.10.00005	79	rapprochement_propose	C1000	Réemploi du repère général ou régional, contexte conservé ; pas d'équivalence fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.0.03008	78	rapprochement_propose	C1000	Réemploi du repère général ou régional, contexte conservé ; pas d'équivalence fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.05.1.00002	78	rapprochement_propose	C0556	Réemploi du repère général ou régional, contexte conservé ; pas d'équivalence fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
+H3.06.03.0.00011	78	rapprochement_propose	C0454	Renvoi f65, contexte C0086 déjà documenté ; préciser ici le sphincter externe masculin C0454, sans transférer ses propriétés à tout l’urètre.	A_REVOIR	VERIFIE_SOURCE

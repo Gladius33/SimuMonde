@@ -4423,3 +4423,44 @@ P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	63	H3.07.02.8.00016	77	C3864	rapprochement
 P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	64	H3.07.02.8.00017	77	C3865	rapprochement_propose	Veine caverneuse, drainage à relier au réseau	prostate_bulbo_uretrale_penien
 P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	65	H2.00.03.0.03008	77	C1000	rapprochement_propose	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	prostate_bulbo_uretrale_penien
 P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	66	H2.00.05.1.00002	77	C0556	rapprochement_propose	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	1	H3.07.02.8.00018	78	C3866	rapprochement_propose	Corps spongieux pénien, territoire vasculaire distinct du corps caverneux	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	2	H3.07.02.8.00019	78	C3867	rapprochement_propose	Enveloppe albuginéale du territoire spongieux, propriétés régionales à mesurer	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	3	H3.07.02.8.00020	78	C3868	rapprochement_propose	Charpente trabéculaire spongieuse, espaces et tissu distincts	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	4	H3.07.02.8.00021	78	C3869	rapprochement_propose	Endothélium continu, ligne latine caverneuse mais contexte spongieux : attribution à arbitrer	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	5	H3.07.02.8.00022	78	C3870	rapprochement_propose	Fibroblaste dans le territoire spongieux, population locale	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	6	H3.07.02.8.00023	78	C3871	rapprochement_propose	Espaces sanguins spongieux, géométrie et drainage propres	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	7	H3.07.02.9.00001	78	C3872	rapprochement_propose	Urètre masculin, trajet régional du conduit urinaire	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	8	H3.07.02.9.00002	78	C3873	rapprochement_propose	Portion intramurale avant la prostate, distincte de la portion proximale prostatique	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	9	H3.07.02.9.00003	78	C3874	rapprochement_propose	Sphincter interne urétral, repère contractile proximal distinct de l'externe	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	10	H3.07.02.9.00004	78	C3875	rapprochement_propose	Segment prostatique de l'urètre, frontière avec glande et conduits	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	11	H3.07.02.9.00005	78	C3876	rapprochement_propose	Partie proximale du segment prostatique selon note 108, sans ductules prostatiques	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	12	H3.07.02.9.00006	78	C3877	rapprochement_propose	Partie distale du segment prostatique, raccord et orifices à documenter	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	13	H3.07.02.9.00007	78	C3878	rapprochement_propose	Muqueuse du segment prostatique, composition régionale	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	14	H3.07.02.9.00008	78	C3879	rapprochement_propose	Couche musculaire prostatique urétrale, distincte du stroma glandulaire	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	15	H3.07.02.9.00009	78	C3880	rapprochement_propose	Glande colliculaire, territoire glandulaire distinct du colliculus	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	16	H3.07.02.9.00010	78	C3881	rapprochement_propose	Utricule prostatique, petite cavité et ouverture à distinguer du conduit principal	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	17	H3.07.02.9.00011	78	C3882	rapprochement_propose	Segment intermédiaire dit membraneux, limites et soutien à vérifier	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	18	H3.07.02.9.00012	78	C3883	rapprochement_propose	Muqueuse du segment intermédiaire, contexte local	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	19	H3.07.02.9.00013	78	C3884	rapprochement_propose	Épithélium cylindrique stratifié du segment intermédiaire	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	20	H3.07.02.9.00014	78	C3885	rapprochement_propose	Épithélium cylindrique pseudostratifié du segment intermédiaire	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	21	H3.07.02.9.00015	78	C3886	rapprochement_propose	Couche musculaire urétrale intermédiaire, composition à établir	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	22	H3.07.02.9.00016	78	C3887	rapprochement_propose	Strate de muscle non strié dans cette couche, force non déduite	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	23	H3.07.02.9.00017	78	C3888	rapprochement_propose	Segment urétral spongieux, lumière distincte du compartiment sanguin voisin	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	24	H3.07.02.9.00018	78	C3889	rapprochement_propose	Épithélium cylindrique pseudostratifié spongieux, territoire séparé	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	25	H3.07.02.9.00019	78	C3890	rapprochement_propose	Fosse naviculaire, dilatation distale à relier au conduit	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	26	H3.07.02.9.00020	79	C3891	rapprochement_propose	Épithélium pavimenteux stratifié non kératinisé de région distale	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	27	H3.07.02.9.00021	79	C3892	rapprochement_propose	Zone épithéliale riche en glycogène, état régional distinct de quantité de glycogène	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	28	H3.07.02.9.00022	79	C3893	rapprochement_propose	Lacune urétrale, ouverture de muqueuse distincte du canal principal	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	29	H3.07.02.9.00023	79	C3894	rapprochement_propose	Glande urétrale, produit et drainage séparés de la glande prostatique	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	30	H3.07.02.9.00024	79	C3895	rapprochement_propose	Cellule exocrine muqueuse urétrale, contenu et libération distincts	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	31	H3.07.02.9.00025	79	C3896	rapprochement_propose	Population endocrine urétrale, contexte de la note 106	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	32	H3.07.02.9.00026	79	C3897	rapprochement_propose	Conduit paraurétral, trajet et continuité à vérifier	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	33	H3.07.02.9.00027	79	C3898	rapprochement_propose	Revêtement pavimenteux simple du conduit paraurétral, selon source	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	34	H3.07.02.10.00001	79	C0385	rapprochement_propose	Réemploi du repère général ou régional, contexte conservé ; pas d'équivalence fonctionnelle imposée.	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	35	H3.07.02.10.00002	79	C3899	rapprochement_propose	Peau scrotale, territoire thermique distinct du revêtement général	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	36	H3.07.02.10.00003	79	C3900	rapprochement_propose	Fascia superficiel dartos, couche de soutien et contraction distinctes	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	37	H3.07.02.10.00004	79	C3901	rapprochement_propose	Muscle lisse du dartos, relation thermique et mécanique à mesurer	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	38	H3.07.02.10.00005	79	C1000	rapprochement_propose	Réemploi du repère général ou régional, contexte conservé ; pas d'équivalence fonctionnelle imposée.	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	39	H2.00.03.0.03008	78	C1000	rapprochement_propose	Réemploi du repère général ou régional, contexte conservé ; pas d'équivalence fonctionnelle imposée.	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	40	H2.00.05.1.00002	78	C0556	rapprochement_propose	Réemploi du repère général ou régional, contexte conservé ; pas d'équivalence fonctionnelle imposée.	spongieux_uretre_scrotum
+P01_AUDIT_TH08_H307_FOLIOS078_079.tsv	41	H3.06.03.0.00011	78	C0454	rapprochement_propose	Renvoi f65, contexte C0086 déjà documenté ; préciser ici le sphincter externe masculin C0454, sans transférer ses propriétés à tout l’urètre.	spongieux_uretre_scrotum

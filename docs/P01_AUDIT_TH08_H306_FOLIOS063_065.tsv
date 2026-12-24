@@ -1,39 +1,39 @@
 th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-H3.06.00.1.00058	63	rattachement_a_instruire		Segments de l'anse et du tubule distal : conserver l'ordre et les territoires, sans fixer de transport ionique.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00059	63	rattachement_a_instruire		Segments de l'anse et du tubule distal : conserver l'ordre et les territoires, sans fixer de transport ionique.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00060	63	rattachement_a_instruire		Segments de l'anse et du tubule distal : conserver l'ordre et les territoires, sans fixer de transport ionique.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00058	63	rattachement_a_instruire	C3441	Segment précédant la courbure, repère topologique distinct de la longueur totale de l'anse. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00059	63	rattachement_a_instruire	C3442	Branche ascendante mince, partie de C0096 dont occurrence dépend de la classe d'anse. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00060	63	rattachement_a_instruire	C3443	Cellule de type 4 de la classification histologique, correspondance humaine à vérifier. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00061	63	rattachement_a_instruire	C0097	Segments de l'anse et du tubule distal : conserver l'ordre et les territoires, sans fixer de transport ionique. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00062	63	rattachement_a_instruire		Segments de l'anse et du tubule distal : conserver l'ordre et les territoires, sans fixer de transport ionique.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00063	63	rattachement_a_instruire		Segments de l'anse et du tubule distal : conserver l'ordre et les territoires, sans fixer de transport ionique.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00064	63	rattachement_a_instruire		Segments de l'anse et du tubule distal : conserver l'ordre et les territoires, sans fixer de transport ionique.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00065	63	rattachement_a_instruire		Segments de l'anse et du tubule distal : conserver l'ordre et les territoires, sans fixer de transport ionique.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00062	63	rattachement_a_instruire	C3444	Partie droite du distal selon TH08, correspondant à la branche ascendante épaisse dans cette nomenclature. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00063	63	rattachement_a_instruire	C3445	Partie droite médullaire distale, localisation à distinguer du segment cortical. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00064	63	rattachement_a_instruire	C3446	Partie droite corticale distale, territoire avant transition maculaire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00065	63	rattachement_a_instruire	C3447	Cellule épithéliale du segment distal droit, transporteurs et flux à mesurer par territoire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00066	63	renvoi_meme_folio	C0102	Macula densa imprimée deux fois : interface dans le tubule et dans le complexe juxtaglomérulaire ; ne pas dédoubler. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00067	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00068	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00069	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00070	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00071	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00072	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00073	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00074	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00075	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00076	63	rattachement_a_instruire		Distinguer types cellulaires et segments ; ne pas extrapoler une fonction identique entre territoires.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00067	63	rattachement_a_instruire	C3448	Cellule épithéliale de la macula densa, repère local de détection et signal à distinguer du segment. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00068	63	rattachement_a_instruire	C3449	Segment postmaculaire, repère de transition après macula densa. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00069	63	rattachement_a_instruire	C3450	Partie contournée du tubule distal, distincte de la partie droite. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00070	63	rattachement_a_instruire	C3451	Cellule du tubule distal contourné, phénotypes et régulation par sous-segment à établir. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00071	63	rattachement_a_instruire	C3452	Tubule connecteur, interface de jonction du distal et des conduits collecteurs. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00072	63	rattachement_a_instruire	C3453	Cellule principale du tubule connecteur, localisation distincte de celle du conduit collecteur C0099. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00073	63	rattachement_a_instruire	C3454	Cellule intercalaire du tubule connecteur, catégories et frontières à préciser. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00074	63	rattachement_a_instruire	C3455	Cellule intercalaire de type A dans le connecteur, polarité et transporteurs à vérifier. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00075	63	rattachement_a_instruire	C3456	Cellule intercalaire de type B dans le connecteur, polarité et transporteurs à vérifier. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00076	63	rattachement_a_instruire	C3457	Arcade de tubules connecteurs, connectivité à distinguer d'un trajet unique. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.1.00077	63	rattachement_a_instruire	C0098	Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00078	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00079	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00080	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00081	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00082	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00083	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00084	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00085	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.1.00086	63	rattachement_a_instruire		Conduits collecteurs : séparer territoire, cellules et débouché ; aucun débit ni gradient qualifié.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00078	63	rattachement_a_instruire	C0099	Cellule principale du conduit collecteur, repère existant distinct de sa population dans le connecteur.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00079	63	rattachement_a_instruire	C0100	Cellule intercalaire générique du collecteur, sous-types à préciser par segment.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00080	63	rattachement_a_instruire	C3458	Cellule intercalaire de type A du conduit collecteur, distribution et fonctions à vérifier par territoire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00081	63	rattachement_a_instruire	C3459	Cellule intercalaire de type B du conduit collecteur, distribution et fonctions à vérifier par territoire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00082	63	rattachement_a_instruire	C3460	Conduit collecteur cortical, localisation du segment et organisation des branches. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00083	63	rattachement_a_instruire	C3461	Conduit collecteur médullaire, trajet à subdiviser par zones. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00084	63	rattachement_a_instruire	C3462	Conduit collecteur de médulla externe, territoire distinct du segment interne. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00085	63	rattachement_a_instruire	C3463	Conduit collecteur de médulla interne, territoire terminal et convergence à préciser. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.1.00086	63	rattachement_a_instruire	C3464	Conduit papillaire, trajet terminal vers le débouché individuel de la papille. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.2.00001	63	rattachement_a_instruire	C0101	Associer territoire tubulaire et appareil vasculaire dans le complexe, sans déduire une boucle quantitative du seul classement. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.2.00002	63	equivalence_a_instruire		Même libellé cellulaire que H3.06.00.1.00067, avec un code distinct dans le complexe. Rapprochement à instruire.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.2.00003	63	rattachement_a_instruire		Associer territoire tubulaire et appareil vasculaire dans le complexe, sans déduire une boucle quantitative du seul classement.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.2.00004	63	rattachement_a_instruire		Associer territoire tubulaire et appareil vasculaire dans le complexe, sans déduire une boucle quantitative du seul classement.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.2.00005	63	rattachement_a_instruire		Associer territoire tubulaire et appareil vasculaire dans le complexe, sans déduire une boucle quantitative du seul classement.	A_REVOIR	VERIFIE_SOURCE
-H3.06.00.2.00006	63	rattachement_a_instruire		Associer territoire tubulaire et appareil vasculaire dans le complexe, sans déduire une boucle quantitative du seul classement.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.2.00002	63	equivalence_a_instruire	C3448	Même libellé cellulaire que .1.00067 en contexte juxtaglomérulaire ; raccord contextuel, pas nouvelle population.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.2.00003	63	rattachement_a_instruire	C3465	Couche moyenne des artérioles glomérulaires, instance vasculaire à distinguer des cellules sécrétrices spécialisées. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.2.00004	63	rattachement_a_instruire	C0103	Cellule granulaire juxtaglomérulaire, note 89 : cellule musculaire lisse spécialisée, non cellule myoépithéliale glandulaire.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.2.00005	63	rattachement_a_instruire	C3466	Mésangium extraglomérulaire, territoire périvasculaire distinct du mésangium du corpuscule C0442. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.06.00.2.00006	63	rattachement_a_instruire	C3467	Cellule mésangiale extraglomérulaire, population locale dite lacis ; ne pas assimiler à une cellule mésangiale du corpuscule. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.3.00001	64	rattachement_a_instruire		Vaisseaux intrarénaux : séparer trajets artériels, veineux et plexus locaux ; pas de valeur de perfusion déduite.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.3.00002	64	rattachement_a_instruire		Vaisseaux intrarénaux : séparer trajets artériels, veineux et plexus locaux ; pas de valeur de perfusion déduite.	A_REVOIR	VERIFIE_SOURCE
 H3.06.00.3.00003	64	rattachement_a_instruire		Vaisseaux intrarénaux : séparer trajets artériels, veineux et plexus locaux ; pas de valeur de perfusion déduite.	A_REVOIR	VERIFIE_SOURCE

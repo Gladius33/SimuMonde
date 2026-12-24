@@ -759,3 +759,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 12 h 30 Paris — péritoine et architecture rénale
 
 39 nouvelles fiches, 5 liaisons, V0086–V0087, [registre](P01_REGISTRE_J0_PERITOINE_ET_ARCHITECTURE_RENALE.tsv), carte §76. H3.04 f55–56 69/69 (+11 dont 2 réemplois), H3.05 f57–59 119/119 (+2 dont 1 réemploi), H3.06 f61 40/40 (+29), f62 reste ouvert : 51/83 f61–62. TH08 total : 2737 colonnes C +159 compagnon =2896/4196 (1300 sans C). Compagnon général 3932 lignes (+42, 0 mises à jour). TA2 3198/7113 inchangé. 3410 C, 289 K, 87 V, 111 registres. Catégories non additives, rayons corticaux distincts de médulla, classe de localisation du corpuscule distincte de longueur de l'anse. Aucune fonction/âge qualifiée, aucun code. J0 ouvert.
+
+### 24 décembre, 13 h Paris — corpuscule et segments néphroniques
+
+57 nouvelles fiches, 5 liaisons, V0088–V0089, [registre](P01_REGISTRE_J0_CORPUSCULE_SEGMENTS_NEPHRON.tsv), carte §77. F61–62 83/83 (+32 dont deux réemplois), f63–65 77/97 (+31 dont quatre réemplois). TH08 total : 2800 colonnes C +159 compagnon =2959/4196 (1237 sans C). Compagnon général 3995 lignes (+63, 0 mises à jour). TA2 3198/7113 inchangé. 3467 C, 294 K, 89 V, 112 registres. Distinction paroi/espace/filtration, segments et populations contextuels, aucune loi de transport tirée de nomenclature. Aucun profil ni code qualifié. J0 ouvert.

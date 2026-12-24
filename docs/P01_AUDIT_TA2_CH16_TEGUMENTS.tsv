@@ -10,20 +10,20 @@ ta2_2_07_ch16_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 7048	58	rattache	C0208	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
 7049	58	report	C0208;C2213	Relief à l’interface dermo-épidermique ; préserver la distinction avec la couche entière Papille dermique, distincte de la couche C0208 ; repère proposé, TH08 f119.	A_REVOIR	VERIFIE_SOURCE
 7050	58	rattache	C0209	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
-7051	58	report	C0219	Couplage follicule-muscle à étudier, sans assimiler le muscle au follicule	A_REVOIR	VERIFIE_SOURCE
+7051	58	report	C0219;C2268	Couplage follicule-muscle à étudier, sans assimiler le muscle au follicule Rapprochement proposé : Muscle lisse arrecteur du poil, insertion régionale variable. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
 7052	58	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
-7053	58	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
-7054	58	report	-	Repère du développement à vérifier selon l’âge gestationnel ; ne pas assimiler à un poil adulte	A_REVOIR	VERIFIE_SOURCE
-7055	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7056	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7057	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7058	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7059	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7060	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7061	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7062	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7063	58	report	C0219	Repère pilaire : ne pas confondre tige, follicule et répartition régionale	A_REVOIR	VERIFIE_SOURCE
-7064	58	rattache	C0219	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7053	58	repere	C2229	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé Rapprochement proposé : Poil en tant que production kératinisée, distinct du follicule vivant. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7054	58	report	C2231	Repère du développement à vérifier selon l’âge gestationnel ; ne pas assimiler à un poil adulte Rapprochement proposé : Lanugo, production pilaire du contexte développemental. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7055	58	report	C0219;C2232	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Cheveu, occurrence du cuir chevelu. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7056	58	report	C0219;C2281	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Poil de sourcil ; présence et distribution à préciser. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7057	58	report	C0219;C2282	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Cil palpébral, distinct d'un cil vibratile cellulaire ; présence et distribution à préciser. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7058	58	report	C0219;C2283	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Poil de barbe ; présence et distribution à préciser. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7059	58	report	C0219;C2284	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Poil du tragus ; présence et distribution à préciser. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7060	58	report	C0219;C2285	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Poil du vestibule nasal ; présence et distribution à préciser. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7061	58	report	C0219;C2286	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Poil axillaire ; présence et distribution à préciser. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7062	58	report	C0219;C2287	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Poil pubien ; présence et distribution à préciser. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7063	58	report	C0219;C2236	Repère pilaire : ne pas confondre tige, follicule et répartition régionale Rapprochement proposé : Tige pilaire, segment distinct de la racine. Les éventuels repères C0219 antérieurs sont contextuels, non synonymes.	A_REVOIR	VERIFIE_SOURCE
+7064	58	rattache	C0219	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel Rapprochement proposé : Follicule déjà inscrit ; nouvelle référence histologique distincte.	A_REVOIR	VERIFIE_SOURCE
 7065	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
 7066	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE
 7067	58	report	-	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain	A_REVOIR	VERIFIE_SOURCE

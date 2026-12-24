@@ -1,0 +1,60 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2229	A13	C0205	structure	Poil en tant que production kératinisée, distinct du follicule vivant	TH08:H3.12.00.3.01001;TA16:7053	G09	deferred	NON_EVALUE
+C2230	T01	C2229	cell	Cellule de la lignée pilaire, état de différenciation à préciser	TH08:H3.12.00.3.01002	G09	deferred	NON_EVALUE
+C2231	A13	C2229	structure	Lanugo, production pilaire du contexte développemental	TH08:H3.12.00.3.01003;TA16:7054	G09;G15	deferred	NON_EVALUE
+C2232	A13	C2229	structure	Cheveu, occurrence du cuir chevelu	TH08:H3.12.00.3.01004;TA16:7055	G09	deferred	NON_EVALUE
+C2233	A13	C2229	structure	Poil terminal, catégorie morphologique non universelle	TH08:H3.12.00.3.01005	G09	deferred	NON_EVALUE
+C2234	A13	C2229	structure	Poil fin de type duvet, distinguer le lanugo	TH08:H3.12.00.3.01006	G09	deferred	NON_EVALUE
+C2235	A13	C2236	region	Extrémité distale de la tige pilaire	TH08:H3.12.00.3.01007	G09	deferred	NON_EVALUE
+C2236	A13	C2229	structure	Tige pilaire, segment distinct de la racine	TH08:H3.12.00.3.01008;TA16:7063	G09	deferred	NON_EVALUE
+C2237	T01	C2236	region	Enveloppe cuticulaire de la tige, distincte de celle de la gaine	TH08:H3.12.00.3.01009	G09	deferred	NON_EVALUE
+C2238	T01	C2237	cell	Cellule de la cuticule de la tige, état terminal à distinguer du précurseur	TH08:H3.12.00.3.01010	G09	deferred	NON_EVALUE
+C2239	T01	C2236	component	Kératine dure dans la fibre pilaire, catégorie matérielle	TH08:H3.12.00.3.01011	G09	deferred	NON_EVALUE
+C2240	T01	C2236	region	Cortex de la fibre, limites et composition à préciser	TH08:H3.12.00.3.01012	G09	deferred	NON_EVALUE
+C2241	T01	C2240	component	Granule de trichohyaline, localisation et stade à confirmer par observation	TH08:H3.12.00.3.01013	G09	deferred	NON_EVALUE
+C2242	T01	C2236	region	Médulla de la fibre, occurrence variable	TH08:H3.12.00.3.01014	G09	deferred	NON_EVALUE
+C2243	T01	C2242	cell	Cellule épithéliale polyédrique du contexte médullaire	TH08:H3.12.00.3.01015	G09	deferred	NON_EVALUE
+C2244	T01	C2242	cell	Cellule cornifiée du contexte médullaire, pas une cellule métaboliquement active imposée	TH08:H3.12.00.3.01016	G09	deferred	NON_EVALUE
+C2245	T01	C2229	component	Kératine dite souple au sens du repère histologique, composition à instruire	TH08:H3.12.00.3.01017	G09	deferred	NON_EVALUE
+C2246	T01	C2247	region	Territoire de kératinisation du poil, pas de vitesse supposée	TH08:H3.12.00.3.01018	G09	deferred	NON_EVALUE
+C2247	A13	C2229	structure	Racine du poil à l'intérieur du follicule	TH08:H3.12.00.3.01019	G09	deferred	NON_EVALUE
+C2248	A13	C0219	region	Bulbe pilaire, région dépendante de la phase	TH08:H3.12.00.3.01020	G09	deferred	NON_EVALUE
+C2249	T02	C2248	structure	Papille conjonctive du follicule, distincte des papilles du derme superficiel	TH08:H3.12.00.3.01021	G09;G08	deferred	NON_EVALUE
+C2250	T01	C2248	region	Matrice germinative du bulbe, ne pas confondre avec la papille	TH08:H3.12.00.3.01022	G09	deferred	NON_EVALUE
+C2251	T01	C2250	cell	Kératinocyte de la matrice folliculaire	TH08:H3.12.00.3.01023	G09	deferred	NON_EVALUE
+C2252	T01	C2248	cell	Mélanocyte folliculaire, distinct de la population épidermique	TH08:H3.12.00.3.01024	G09	deferred	NON_EVALUE
+C2253	A04	C2249	compartment	Lit capillaire de la papille pilaire, topologie sans débit	TH08:H3.12.00.3.01025	G08;G09	deferred	NON_EVALUE
+C2254	T01	C0219	tissue	Gaine épithéliale interne de la racine, distincte de la tige	TH08:H3.12.00.3.01026	G09	deferred	NON_EVALUE
+C2255	T01	C2254	region	Cuticule de la gaine interne, distincte de C2237	TH08:H3.12.00.3.01027	G09	deferred	NON_EVALUE
+C2256	T01	C2254	region	Couche interne de la gaine, repère histologique	TH08:H3.12.00.3.01028	G09	deferred	NON_EVALUE
+C2257	T01	C2254	region	Couche externe de la gaine interne, distincte de la gaine externe	TH08:H3.12.00.3.01029	G09	deferred	NON_EVALUE
+C2258	T01	C0219	tissue	Gaine épithéliale externe ; portée du synonyme imprimé de couche compagnon à arbitrer	TH08:H3.12.00.3.01030	G09	deferred	NON_EVALUE
+C2259	T01	C2258	region	Niche du bourrelet folliculaire, morphologie et marqueurs dépendants de la phase	TH08:H3.12.00.3.01031	G09	deferred	NON_EVALUE
+C2260	T02	C0219	interface	Membrane vitrée périfolliculaire, frontière tissulaire	TH08:H3.12.00.3.01032	G09	deferred	NON_EVALUE
+C2261	T02	C0219	tissue	Gaine conjonctive périphérique du follicule	TH08:H3.12.00.3.01033	G09	deferred	NON_EVALUE
+C2262	A13	C0219	compartment	Canal pilaire, distinguer lumière et revêtement	TH08:H3.12.00.3.01035	G09	deferred	NON_EVALUE
+C2263	A13	C2262	region	Segment intraépidermique du canal pilaire	TH08:H3.12.00.3.01036	G09	deferred	NON_EVALUE
+C2264	A13	C2262	region	Infundibulum folliculaire, segment dermique nommé	TH08:H3.12.00.3.01037	G09	deferred	NON_EVALUE
+C2265	A13	C0219	region	Isthme folliculaire, limites à mesurer selon la phase	TH08:H3.12.00.3.01038	G09	deferred	NON_EVALUE
+C2266	A10	C0219	structure	Structure nerveuse périfolliculaire lancéolée, distincte de la commande musculaire	TH08:H3.12.00.3.01039	G09;G13;G12	deferred	NON_EVALUE
+C2267	A10	C2266	structure	Terminaison nerveuse en palissade, repère morphologique sans modalité exclusive	TH08:H3.12.00.3.01040	G09;G13;G12	deferred	NON_EVALUE
+C2268	T03	C0207	structure	Muscle lisse arrecteur du poil, insertion régionale variable	TH08:H3.12.00.3.01041;TA16:7051	G09;G07;G12	deferred	NON_EVALUE
+C2269	A13	C0205	structure	Unité pilosébacée comme ensemble de composants, non stock additionnel	TH08:H3.12.00.3.01042	G09	deferred	NON_EVALUE
+C2270	A13	C0221	structure	Glande sébacée associée au follicule, occurrence de la glande générique	TH08:H3.12.00.3.01043	G09	deferred	NON_EVALUE
+C2271	A13	C2270	structure	Acinus sébacé, compartiment cellulaire sécréteur	TH08:H3.12.00.3.01044	G09	deferred	NON_EVALUE
+C2272	T01	C2271	cell	Cellule basale périphérique de l'acinus sébacé	TH08:H3.12.00.3.01045	G09	deferred	NON_EVALUE
+C2273	T01	C2271	cell	Cellule sébacée vacuolisée en dégénérescence, stade histologique à instruire	TH08:H3.12.00.3.01046	G09	deferred	NON_EVALUE
+C2274	A13	C2270	compartment	Voie excrétrice sébacée, lumière distincte de la paroi	TH08:H3.12.00.3.01047	G09	deferred	NON_EVALUE
+C2275	T01	C2274	tissue	Revêtement pavimenteux stratifié kératinisé du canal sébacé	TH08:H3.12.00.3.01048	G09	deferred	NON_EVALUE
+C2276	A13	C0219	state	Catégorie folliculaire primaire, ne pas confondre avec anagène	TH08:H3.12.00.3.01049	G09;G15	deferred	NON_EVALUE
+C2277	A13	C0219	state	Catégorie folliculaire secondaire, signification développementale à instruire	TH08:H3.12.00.3.01050	G09;G15	deferred	NON_EVALUE
+C2278	A13	C0219	state	Phase anagène, production de fibre sans durée universelle	TH08:H3.12.00.3.01051	G09	deferred	NON_EVALUE
+C2279	A13	C0219	state	Phase catagène, réorganisation et involution sans vitesse imposée	TH08:H3.12.00.3.01052	G09	deferred	NON_EVALUE
+C2280	A13	C0219	state	Phase télogène, distinguer repos, chute et intervalle sans fibre	TH08:H3.12.00.3.01053	G09	deferred	NON_EVALUE
+C2281	A13	C2229	structure	Poil de sourcil ; présence et distribution à préciser	TA16:7056	G09	deferred	NON_EVALUE
+C2282	A13	C2229	structure	Cil palpébral, distinct d'un cil vibratile cellulaire ; présence et distribution à préciser	TA16:7057	G09	deferred	NON_EVALUE
+C2283	A13	C2229	structure	Poil de barbe ; présence et distribution à préciser	TA16:7058	G09	deferred	NON_EVALUE
+C2284	A13	C2229	structure	Poil du tragus ; présence et distribution à préciser	TA16:7059	G09	deferred	NON_EVALUE
+C2285	A13	C2229	structure	Poil du vestibule nasal ; présence et distribution à préciser	TA16:7060	G09	deferred	NON_EVALUE
+C2286	A13	C2229	structure	Poil axillaire ; présence et distribution à préciser	TA16:7061	G09	deferred	NON_EVALUE
+C2287	A13	C2229	structure	Poil pubien ; présence et distribution à préciser	TA16:7062	G09	deferred	NON_EVALUE

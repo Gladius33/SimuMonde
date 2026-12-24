@@ -1,5 +1,5 @@
 th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-H3.11.06.0.00001	106	rubrique_non_additive		Rubrique de classement sensoriel ; non additive.	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00001	106	rubrique_non_additive		Classe de structures et populations distinctes, pas un récepteur générique supplémentaire. Classement RTH0012, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
 H3.11.06.0.00002	106	fiche_grain_local	C4239	Extrémité nerveuse libre, repère morphologique sans modalité de sensation inférée	A_REVOIR	VERIFIE_SOURCE
 H3.11.06.0.00003	106	fiche_grain_local	C4240	Formation réceptrice sans capsule, catégorie non additive	A_REVOIR	VERIFIE_SOURCE
 H3.11.06.0.00004	106	renvoi_contextuel	C2203	Repère de cellule tactile ; rapprochement contextuel au complexe cutané, pas d'identité universelle hors peau.	A_REVOIR	VERIFIE_SOURCE
@@ -30,7 +30,7 @@ H3.11.07.0.01007	106	fiche_grain_local	C4265	Axone olfactif, afférence vers le 
 H3.11.07.0.01008	106	fiche_grain_local	C4266	Filet olfactif regroupant des fibres ; ne pas sommer axones et faisceau	A_REVOIR	VERIFIE_SOURCE
 H3.11.07.0.01009	106	fiche_grain_local	C4268	Cellule basale du revêtement olfactif ; potentiel et état à distinguer du précurseur	A_REVOIR	VERIFIE_SOURCE
 H3.11.07.0.01010	106	fiche_grain_local	C4269	Glie olfactive associée aux trajets nerveux, distinction des cellules épithéliales	A_REVOIR	VERIFIE_SOURCE
-H3.11.08.0.00001	107	rubrique_non_additive		Rubrique œil et structures associées, non additive.	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.0.00001	107	rubrique_non_additive		Regroupement du globe et des annexes, pas un second globe ni un volume collectif additionné. Classement RTH0013, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
 H3.11.08.0.00002	107	fiche_grain_local	C4271	Globe oculaire ; agrégat anatomique non additionné aux enveloppes	A_REVOIR	VERIFIE_SOURCE
 H3.11.08.0.00003	107	fiche_grain_local	C4272	Segment intraoculaire du nerf optique distinct du globe et des fibres rétiniennes	A_REVOIR	VERIFIE_SOURCE
 H3.11.08.1.00001	107	fiche_grain_local	C4273	Enveloppe fibreuse externe ; sclère et cornée comme régions distinctes	A_REVOIR	VERIFIE_SOURCE

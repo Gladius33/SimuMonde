@@ -6,7 +6,7 @@ H3.11.08.5.00008	112	fiche_grain_local	C4458	Membrane vitréenne, limite locale 
 H3.11.08.5.00009	112	fiche_grain_local	C4459	Stroma vitréen, organisation du réseau matriciel distincte de la fraction liquide	A_REVOIR	VERIFIE_SOURCE
 H3.11.08.5.00010	112	fiche_grain_local	C4460	Humeur vitrée, contenu hydraté à distinguer de l'humeur aqueuse	A_REVOIR	VERIFIE_SOURCE
 H3.11.08.5.00011	112	fiche_grain_local	C4461	Canal hyaloïde, repère de trajet et maturité, pas une circulation permanente supposée	A_REVOIR	VERIFIE_SOURCE
-H3.11.08.6.00001	112	rubrique_non_additive		Rubrique des structures accessoires de l'œil, non additive.	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.6.00001	112	rubrique_non_additive		Regroupement des paupières, conjonctive et structures lacrymales distinctes, pas un organe de plus. Classement RTH0014, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
 H3.11.08.6.01001	112	fiche_grain_local	C4462	Paupières, protections mobiles et interface de surface ; région paire	A_REVOIR	VERIFIE_SOURCE
 H3.11.08.6.01002	112	fiche_grain_local	C4463	Derme de paupière, occurrence régionale de tissu cutané	A_REVOIR	VERIFIE_SOURCE
 H3.11.08.6.01003	112	fiche_grain_local	C4464	Tarse palpébral, charpente fibroconjonctive à distinguer du cartilage	A_REVOIR	VERIFIE_SOURCE

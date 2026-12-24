@@ -4,7 +4,7 @@ H3.11.04.0.00030	104	ancrage_propose	C4217	Repli de membrane du versant postsyna
 H3.11.04.0.00031	104	ancrage_propose	C4218	Terminaison au contact d'un épithélium, distinguer afférence et réponse locale. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
 H3.11.04.0.00032	104	rapprochement_contextuel	C3103	Réemploi contextuel C3103 au f104 ; même désignation neuroglandulaire, sans imposer l'identité de cible.	A_REVOIR	VERIFIE_SOURCE
 H3.11.04.0.00033	104	ancrage_propose	C4219	Terminaison neurosécrétrice, compartiment destinataire et signal à préciser. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00001	105	rubrique_non_additive		Rubrique système entérique, non composant additionnel ; distinguer inventaire régional et fonctions.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00001	105	rubrique_non_additive		Périmètre des réseaux digestifs ganglionnés et non ganglionnés ; ne pas ajouter un réseau global au graphe des plexus locaux. Classement RTH0011, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
 H3.11.05.0.00002	105	ancrage_propose	C4220	Catégorie des plexus entériques à ganglions, non réseau additionnel aux plexus régionaux. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
 H3.11.05.0.00003	105	ancrage_propose	C4221	Catégorie des réseaux entériques sans ganglion, distinguer du défaut pathologique de ganglions. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
 H3.11.05.0.00004	105	ancrage_propose	C4222	Réseau non ganglionné de la muqueuse digestive, territoire et limites à préciser. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE

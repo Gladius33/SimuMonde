@@ -1,5 +1,5 @@
 th08_code	folio_imprime	C_proposes	nature	motif_a_ajouter
-H3.09.00.0.00001	85	-	RUBRIQUE	Système cardiovasculaire : ne pas ajouter un compartiment collectif.
+H3.09.00.0.00001	85	-	RUBRIQUE	Regroupement du cœur, des conduits vasculaires et de leurs interfaces ; ne pas ajouter un compartiment de sang aux compartiments physiques. Classement RTH0002, aucun C propre ; repères contextuels dans le registre des rubriques.
 H3.09.01.0.00001	85	C0001	ANCRAGE	Organe, paroi et cavité distinctes.
 H3.09.01.0.01001	85	C0013	ANCRAGE	Endocarde existant.
 H3.09.01.0.01002	85	C0595;C0006;C0007;C0008;C0009	ANCRAGE_ET_CONTEXTE	Endothélium endocardique, seconde occurrence sous valve ; pas surface unique commune à toutes les valves.

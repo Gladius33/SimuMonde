@@ -1,6 +1,6 @@
 th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-H3.11.00.0.00001	94	rubrique_non_additive		Regroupement de vocabulaire et de territoires, pas un volume ni un élément indépendant ajouté aux fiches.	A_REVOIR	VERIFIE_SOURCE
-H3.11.01.0.00001	94	rubrique_non_additive		Regroupement de vocabulaire et de territoires, pas un volume ni un élément indépendant ajouté aux fiches.	A_REVOIR	VERIFIE_SOURCE
+H3.11.00.0.00001	94	rubrique_non_additive		Périmètre du système, pas un neurone, un organe ni un volume à ajouter. Classement RTH0006, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00001	94	rubrique_non_additive		Catégorie centrale qui regroupe régions et interfaces, sans confondre tissu neural et enveloppes. Classement RTH0007, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.0.00002	94	ancrage_propose	C3911	Territoire de substance grise, composition et frontières locales à établir. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.0.00003	94	ancrage_propose	C3912	Territoire de substance blanche, faisceaux et glie sans composition fixe. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.0.00004	94	ancrage_propose	C3913	Fibre centrale avec myéline, distinguer prolongement et enveloppe C3144. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
@@ -18,7 +18,7 @@ H3.11.01.0.00015	94	ancrage_propose	C3924	Neurone d'association, territoire et p
 H3.11.01.0.00016	94	ancrage_propose	C3925	Neurone somatique, effecteur ou afférence à spécifier. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.0.00017	94	ancrage_propose	C3926	Neurone autonome, distinguer niveaux et effecteurs. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.0.00018	94	ancrage_propose	C3927	Neurone branchial ou pharyngé selon nomenclature, territoire à préciser. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
-H3.11.01.1.00001	94	rubrique_non_additive		Regroupement de vocabulaire et de territoires, pas un volume ni un élément indépendant ajouté aux fiches.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.00001	94	rubrique_non_additive		Ensemble d'enveloppes anatomiquement réel mais non additif : dure-mère, arachnoïde et pie-mère sont distinguées. Classement RTH0008, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.1.01001	94	rapprochement_propose	C0469;C0470	Enveloppe durale générique ; rattache les deux territoires sans créer un volume supplémentaire.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.1.01002	94	ancrage_propose	C3928	Conjonctif dense irrégulier dans le territoire dural. Raccord régional, pas équivalence de propriétés mécaniques avec autres tissus.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.1.01003	94	rapprochement_propose	C0469	Territoire de dure-mère crânienne, repère existant.	A_REVOIR	VERIFIE_SOURCE
@@ -27,7 +27,7 @@ H3.11.01.1.01005	94	ancrage_propose	C3930	Couche méningée de la dure-mère cr�
 H3.11.01.1.01006	94	rapprochement_propose	C0470	Territoire spinal, ne pas lui attribuer la subdivision périostée crânienne.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.1.01007	94	ancrage_propose	C3931	Sac dural spinal, enveloppe et contenu distincts. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.1.01008	94	ancrage_propose	C3932	Fine couche de cellules limitantes durales au contact de l'arachnoïde. Note 122 : architecture et espaces intercellulaires ne démontrent pas une cavité sous-durale ouverte.	A_REVOIR	VERIFIE_SOURCE
-H3.11.01.1.02001	95	rubrique_non_additive		Regroupement de vocabulaire et de territoires, pas un volume ni un élément indépendant ajouté aux fiches.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02001	95	rubrique_non_additive		Sous-ensemble arachnoïde/pie-mère, pas une troisième enveloppe indépendante ni un espace liquidien supplémentaire. Classement RTH0009, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.1.02002	95	rapprochement_propose	C0471	Arachnoïde générique, crânienne et spinale distinguées ci-dessous.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.1.02003	95	ancrage_propose	C3933	Couche de cellules formant la barrière arachnoïdienne. Note 123 : contacts serrés et apposition décrits ; ne pas assimiler à la couche limitante durale.	A_REVOIR	VERIFIE_SOURCE
 H3.11.01.1.02004	95	rapprochement_propose	C0473	Espace contenant le liquide cérébrospinal distinct des couches arachnoïdiennes.	A_REVOIR	VERIFIE_SOURCE

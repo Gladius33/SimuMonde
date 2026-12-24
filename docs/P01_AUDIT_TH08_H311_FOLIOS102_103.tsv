@@ -22,7 +22,7 @@ H3.11.03.7.00029	102	ancrage_propose	C4185	Couche à petites cellules du cortex 
 H3.11.03.7.00030	102	ancrage_propose	C4186	Couche à pyramides de taille moyenne cingulaires. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
 H3.11.03.7.00031	102	ancrage_propose	C4187	Couche à grandes pyramides cingulaires. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
 H3.11.03.7.00032	102	ancrage_propose	C4188	Couche polymorphe cingulaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
-H3.11.04.0.00001	103	rubrique_non_additive		Rubrique système périphérique, non composant additionnel ; conserver inventaire territorial et fonctionnel séparés.	A_REVOIR	VERIFIE_SOURCE
+H3.11.04.0.00001	103	rubrique_non_additive		Regroupement de nerfs, ganglions et composants de soutien, non un trajet de signal unique. Classement RTH0010, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
 H3.11.04.0.00002	103	ancrage_propose	C4189	Nerf périphérique, unité de faisceaux et enveloppes, catégorie non additive. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
 H3.11.04.0.00003	103	ancrage_propose	C4190	Fibre périphérique pourvue de myéline, distincte de gaine et cellule. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
 H3.11.04.0.00004	103	ancrage_propose	C4191	Fibre périphérique sans myéline, association à Schwann à caractériser. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE

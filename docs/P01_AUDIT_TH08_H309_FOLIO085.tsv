@@ -1,5 +1,5 @@
 code_th08	folio_imprime	decision_proposee	motif_original	statut_decision
-H3.09.00.0.00001	85	repere	Entrée de système : ne pas ajouter un compartiment.	A_REVOIR
+H3.09.00.0.00001	85	rubrique_non_additive	Regroupement du cœur, des conduits vasculaires et de leurs interfaces ; ne pas ajouter un compartiment de sang aux compartiments physiques. Classement RTH0002, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR
 H3.09.01.0.00001	85	repere	Entrée d’organe : distinguer paroi, valve et cavité.	A_REVOIR
 H3.09.01.0.01001	85	paroi	Distinguer revêtement, couches sous-jacentes et interface avec le sang.	A_REVOIR
 H3.09.01.0.01002	85	paroi	Distinguer revêtement, couches sous-jacentes et interface avec le sang.	A_REVOIR

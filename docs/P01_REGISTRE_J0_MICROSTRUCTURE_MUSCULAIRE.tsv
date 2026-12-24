@@ -8,7 +8,7 @@ C0549	T03	C0544	component	Organisation fibrillaire contractile, selon type cellu
 C0550	T03	C0549	component	Unité répétée contractile du muscle strié, subdivisions à distinguer	TH08:H2.00.05.0.00008	G01;G02;G06	deferred	NON_EVALUE
 C0551	T03	-	component	Familles de protéines des filaments, repère de catalogue sans stock global	TH08:H2.00.05.0.00009	G01;G02;G06	deferred	NON_EVALUE
 C0552	T03	C0548	component	Filament épais apparenté à la myosine, composition selon tissu	TH08:H2.00.05.1.00005	G01;G02;G06	deferred	NON_EVALUE
-C0553	T03	C0548	component	Filament mince à base d'actine, non actine libre	TH08:H1.00.01.3.01013	G01;G02;G06	deferred	NON_EVALUE
+C0553	T03	C0548	component	Filament mince à base d'actine, non actine libre	TH08:H1.00.01.3.01013[f29,renvoi_imprime_discordant];TH08:H2.00.01.3.01013[f30,renvoi_imprime_discordant]	G01;G02;G06	deferred	NON_EVALUE
 C0554	T03	C0545	component	Familles protéiques associées à la membrane, inventaire distinct de la membrane	TH08:H2.00.05.0.00027	G01;G02;G06	deferred	NON_EVALUE
 C0555	T03	-	tissue	Tissu musculaire lisse, territoires et commande à distinguer	TH08:H2.00.05.1.00001	G01;G02;G03;G05;G14	deferred	NON_EVALUE
 C0556	T03	C0555	cell	Cellule contractile lisse, distincte des fibres striées	TH08:H2.00.05.1.00002	G01;G02;G03;G05;G14	deferred	NON_EVALUE

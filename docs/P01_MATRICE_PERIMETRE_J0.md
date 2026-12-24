@@ -695,3 +695,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 04 h 30 Paris — cytologie, noyau et premiers organites
 
 63 nouvelles fiches, six liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_NOYAU_ORGANITES.tsv) et carte §60. TH08 H1.00 f5–6 : 69 lignes avec C, dont cinq références au cytoplasme du f1, une rubrique d'ensemble, et triplet centriolaire contextualisé f6. TH08 total : 1937 lignes dans colonnes C +159 compagnon = 2096/4 195 (2099 sans C). TA2 3 198/7 113 inchangé. Compagnon général 3162 lignes. 2593 C, 211 K, 69 V, 95 registres. Aucun profil ou mécanisme qualifié ; aucun code. J0 reste ouvert.
+
+### 24 décembre, 05 h Paris — cytologie, organites et trafic
+
+66 nouvelles fiches, sept liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_ORGANITES_ET_TRAFIC.tsv) et carte §61. TH08 H1.00 f7–8 : 65 lignes consolidées reliées, deux contextes ARNm sous .01024 et rubrique lysosome répétée sous .01059. TH08 total : 2002 lignes dans colonnes C +159 compagnon = 2161/4 195 (2034 sans C), dénominateur de lignes documentaires existant, non compte de toutes les impressions physiques. Discordance ancienne H2 f29/30 filament mince versus membrane mitochondriale annotée, à décomposer au contrôle général; ne pas assimiler les codes. TA2 3 198/7 113 inchangé. Compagnon général 3227 lignes. 2659 C, 218 K, 69 V, 96 registres. Aucun profil et aucun mécanisme qualifiés, aucun code. J0 reste ouvert.

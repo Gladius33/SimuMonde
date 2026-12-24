@@ -4357,3 +4357,69 @@ P01_AUDIT_TH08_H307_FOLIOS074_075.tsv	63	H3.07.02.4.03014	75	C3800	rapprochement
 P01_AUDIT_TH08_H307_FOLIOS074_075.tsv	64	H3.07.02.4.03015	75	C3801	rapprochement_propose	Adventice de glande séminale, soutien périphérique et frontières voisines. Raccord de contexte, aucune propriété fonctionnelle déduite.	flagelle_epididyme_deferent_seminale
 P01_AUDIT_TH08_H307_FOLIOS074_075.tsv	65	H3.07.02.4.03016	75	C3802	rapprochement_propose	Séreuse de glande séminale, distribution régionale à vérifier. Raccord de contexte, aucune propriété fonctionnelle déduite.	flagelle_epididyme_deferent_seminale
 P01_AUDIT_TH08_H307_FOLIOS074_075.tsv	66	H3.07.02.4.03017	75	C3803	rapprochement_propose	Sous-séreuse de glande séminale, tissu de soutien distinct. Raccord de contexte, aucune propriété fonctionnelle déduite.	flagelle_epididyme_deferent_seminale
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	1	H3.07.02.5.00001	76	C0383	rapprochement_propose	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	2	H3.07.02.5.00002	76	C3804	rapprochement_propose	Capsule prostatique, enveloppe en couches	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	3	H3.07.02.5.00003	76	C3805	rapprochement_propose	Couche externe vascularisée, vaisseaux et support à distinguer	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	4	H3.07.02.5.00004	76	C3806	rapprochement_propose	Couche fibreuse intermédiaire, continuité et épaisseur à instruire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	5	H3.07.02.5.00005	76	C3807	rapprochement_propose	Couche musculaire interne, contraction distincte de rigidité	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	6	H3.07.02.5.00006	76	C3808	rapprochement_propose	Stroma fibromusculaire, cellules et matrice distinctes	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	7	H3.07.02.5.00007	76	C3809	rapprochement_propose	Parenchyme glandulaire, tissu distinct du stroma	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	8	H3.07.02.5.00008	76	C3810	rapprochement_propose	Glandes muqueuses de prostate, territoire et produit distincts	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	9	H3.07.02.5.00009	76	C3811	rapprochement_propose	Glandes sous-muqueuses, localisation et drainage séparés	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	10	H3.07.02.5.00010	76	C3812	rapprochement_propose	Glandes principales, architecture de drainage propre	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	11	H3.07.02.5.00011	76	C3813	rapprochement_propose	Cellule exocrine prostatique, polarité et produit à caractériser	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	12	H3.07.02.5.00012	76	C3814	rapprochement_propose	Vacuole de sécrétion prostatique, contenu distinct de sa membrane	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	13	H3.07.02.5.00013	76	C3815	rapprochement_propose	Prostasome, particule sécrétée distincte du compartiment de stockage	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	14	H3.07.02.5.00014	76	C3816	rapprochement_propose	Cellule basale du parenchyme prostatique	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	15	H3.07.02.5.00015	76	C3817	rapprochement_propose	Population endocrine prostatique, marqueurs et libération à distinguer	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	16	H3.07.02.5.00016	76	C3818	rapprochement_propose	Granule sécrétoire de cellule endocrine prostatique	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	17	H3.07.02.5.00017	76	C3819	rapprochement_propose	Région du colliculus, frontière urétrale à documenter	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	18	H3.07.02.5.00018	76	C3820	rapprochement_propose	Cellule productrice de sialomucine dans ce territoire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	19	H3.07.02.5.00019	76	C3821	rapprochement_propose	Concrétion intraglandulaire, présence et composition variables	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	20	H3.07.02.5.00020	76	C3822	rapprochement_propose	Petit conduit prostatique, trajet et lumière distincts	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	21	H3.07.02.5.00021	76	C3823	rapprochement_propose	Cellule épithéliale haute du conduit prostatique	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	22	H3.07.02.5.00022	76	C3824	rapprochement_propose	Cellule basale du conduit, distincte du contexte glandulaire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	23	H3.07.02.5.00023	76	C3825	rapprochement_propose	Regroupement non glandulaire selon le latin imprimé, anglais discordant à instruire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	24	H3.07.02.5.00024	76	C3826	rapprochement_propose	Territoire antéromédian isthmique, stroma non confondu avec zone de transition	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	25	H3.07.02.5.00025	76	C3827	rapprochement_propose	Regroupement glandulaire régional, pas un volume supplémentaire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	26	H3.07.02.5.00026	76	C3828	rapprochement_propose	Zone antéromédiane glandulaire dite de transition, limite à rapprocher selon convention	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	27	H3.07.02.5.00027	76	C3829	rapprochement_propose	Territoire des glandes périurétrales, distinct du conduit	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	28	H3.07.02.5.00028	76	C3830	rapprochement_propose	Zone glandulaire inféropostérolatérale, correspondance périphérique à vérifier	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	29	H3.07.02.5.00029	76	C3831	rapprochement_propose	Zone glandulaire supéromédiale, correspondance centrale à vérifier	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	30	H3.07.02.6.00001	76	C3832	rapprochement_propose	Glande bulbo-urétrale, organe distinct de prostate	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	31	H3.07.02.6.00002	76	C3833	rapprochement_propose	Revêtement simple prismatique dans le territoire glandulaire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	32	H3.07.02.6.00003	77	C3834	rapprochement_propose	Cellule exocrine bulbo-urétrale, produit à caractériser	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	33	H3.07.02.6.00004	77	C3835	rapprochement_propose	Goutte muqueuse intracellulaire, stockage distinct du débit	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	34	H3.07.02.6.00005	77	C3836	rapprochement_propose	Corps à contenu filamenteux, distinguer de la goutte muqueuse	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	35	H3.07.02.6.00006	77	C3837	rapprochement_propose	Population endocrine bulbo-urétrale, marqueurs et fonction à vérifier	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	36	H3.07.02.6.00007	77	C3838	rapprochement_propose	Cellule myoépithéliale de la glande, relation sécrétoire et mécanique	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	37	H3.07.02.6.00008	77	C3839	rapprochement_propose	Petit conduit glandulaire, continuité et calibre à instruire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	38	H3.07.02.6.00009	77	C3840	rapprochement_propose	Stroma de la glande, soutien et composition à mesurer	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	39	H3.07.02.6.00010	77	C3841	rapprochement_propose	Muscle lisse associé, topologie et contraction propres	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	40	H3.07.02.6.00011	77	C3842	rapprochement_propose	Muscle strié associé, distinct du muscle lisse	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	41	H3.07.02.6.00012	77	C3843	rapprochement_propose	Ampoule du trajet glandulaire, volume et raccords à établir	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	42	H3.07.02.6.00013	77	C3844	rapprochement_propose	Conduit excréteur principal, trajet et lumière distincts	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	43	H3.07.02.6.00014	77	C3845	rapprochement_propose	Cellule principale du conduit, polarité à caractériser	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	44	H3.07.02.6.00015	77	C3846	rapprochement_propose	Cellule basale du conduit bulbo-urétral	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	45	H3.07.02.6.00016	77	C3847	rapprochement_propose	Cellule caliciforme ductale, produit et contexte à mesurer	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	46	H3.07.02.6.00017	77	C3848	rapprochement_propose	Adventice du trajet glandulaire, frontière tissulaire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	47	H3.07.02.7.00001	77	C3849	rapprochement_propose	Éjaculat : contenu composite provenant de plusieurs sources, pas un tissu	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	48	H3.07.02.8.00001	77	C0384	rapprochement_propose	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	49	H3.07.02.8.00002	77	C3850	rapprochement_propose	Revêtement cutané pénien, ne pas extrapoler à tout le tégument	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	50	H3.07.02.8.00003	77	C3851	rapprochement_propose	Subcutané local, composition et épaisseur à vérifier	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	51	H3.07.02.8.00004	77	C3852	rapprochement_propose	Prépuce, région et état anatomique conditionnels	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	52	H3.07.02.8.00005	77	C3853	rapprochement_propose	Glande préputiale, présence et localisation à vérifier	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	53	H3.07.02.8.00006	77	C3854	rapprochement_propose	Sébocyte du territoire préputial, classe régionale	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	54	H3.07.02.8.00007	77	C3855	rapprochement_propose	Contenu de surface préputial, mélange distinct d'un tissu	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	55	H3.07.02.8.00008	77	C3856	rapprochement_propose	Revêtement du gland, à distinguer du revêtement externe	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	56	H3.07.02.8.00009	77	C3857	rapprochement_propose	Fascia pénien, soutien et interfaces mécaniques	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	57	H3.07.02.8.00010	77	C3858	rapprochement_propose	Territoire caverneux pénien, compartiment vasculaire spécialisé	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	58	H3.07.02.8.00011	77	C3859	rapprochement_propose	Albuginée caverneuse, enveloppe fibreuse propre	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	59	H3.07.02.8.00012	77	C3860	rapprochement_propose	Trabécules caverneuses, charpente distincte des espaces sanguins	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	60	H3.07.02.8.00013	77	C3861	rapprochement_propose	Endothélium continu des espaces caverneux, spécialisation locale	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	61	H3.07.02.8.00014	77	C3862	rapprochement_propose	Fibroblaste dans le territoire caverneux, instance régionale	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	62	H3.07.02.8.00015	77	C3863	rapprochement_propose	Espaces caverneux, volume et circulation à mesurer séparément	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	63	H3.07.02.8.00016	77	C3864	rapprochement_propose	Artère hélicine, trajet et calibre dans ce territoire	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	64	H3.07.02.8.00017	77	C3865	rapprochement_propose	Veine caverneuse, drainage à relier au réseau	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	65	H2.00.03.0.03008	77	C1000	rapprochement_propose	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	prostate_bulbo_uretrale_penien
+P01_AUDIT_TH08_H307_FOLIOS076_077.tsv	66	H2.00.05.1.00002	77	C0556	rapprochement_propose	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	prostate_bulbo_uretrale_penien

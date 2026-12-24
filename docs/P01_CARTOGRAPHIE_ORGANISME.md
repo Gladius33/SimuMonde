@@ -1612,3 +1612,20 @@ Relecture visuelle des [f74](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0074.
 **Preuves candidates** : [V0103 — architecture flagellaire mature](P01_V0103_FLAGELLE_ARCHITECTURE_MATURE.md) G06/G09/G14 K0324 ; [V0104 — territoires épididymaires et âge](P01_V0104_EPIDIDYME_TERRITOIRES_AGE.md) G01/G06/G09/G10/G14/G15 K0325–26 ; [V0105 — déférent et glande séminale](P01_V0105_DEFERENT_GLANDE_SEMINALE_AGE.md) G06/G09/G12/G14 K0327–29. Dossier §83. Aucun résultat de fertilité ni modèle clinique.
 
 **État courant : 3803 C (89 initial, 198 aggregate, 3516 deferred), 329 K, 105 V candidates**, 118 registres. TH08 3322/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 84. Prostate, glandes bulbo-urétrales, produit composite et territoire caverneux
+
+Relecture visuelle des [f76](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0076.jpg) et [f77](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0077.jpg), [registre](P01_REGISTRE_J0_PROSTATE_BULBO_URETRALE_CORPS_CAVERNEUX.tsv). 66 lignes, 62 nouvelles fiches et quatre réemplois C0383/C0384/C1000/C0556. La note 104 distingue particules prostatiques, stockage et libération. .5.00023 porte « Pars aglandularis » en latin et un intitulé glandulaire en anglais : discordance maintenue ; .00025 est le regroupement glandulaire distinct. Note 105 : repères et synonymes zonaux historiques, notamment .00024/.00026 à ne pas réunir sur le seul adjectif antéromédian. La présence d'un marqueur endocrine (note 106) ne démontre pas une sécrétion systémique. Corps filamenteux et goutte muqueuse distincts ; muscle strié et lisse ne partagent pas une loi présumée. Le produit composite est un contenu, pas un tissu. Les renvois f77 aux fibres élastiques et cellules lisses réutilisent des classes générales ; le contexte vasculaire local garde ses propriétés ouvertes. Note 107 : lésions décrites dans la littérature exclues de la référence normale. Aucune quantification issue de la nomenclature.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0330 | C3804–C3812/C3825–C3831 ↔ C0383 | G01 / G06 / G09 / G14 | Séparer capsule, stroma, parenchyme et zones ; conserver les conventions de la note 105 et les limites urétrales. Mesurer volume zonal et composition, pas une somme de catégories. |
+| K0331 | C3813–C3824 ↔ C0383/C2399/C3787 | G03 / G09 / G12 / G14 | Séparer cellules exocrines, endocrines et basales, vacuole et particule libérée, produit et flux du conduit ; confronter localisation et composition à la mesure de transport, aucune cinétique tirée de la morphologie. |
+| K0332 | C3832–C3848 ↔ C0556/C2320/C3787 | G06 / G09 / G12 / G14 | Distinguer revêtement, cellules et inclusions, portions ductales et stroma, muscle strié et lisse. Marqueur endocrinien et présence ne démontrent pas un débit endocrine. |
+| K0333 | C3849 ↔ C3733/C0380/C0382/C0383/C3832 | G09 / G14 | Contenu composite ; séparer apports des différents territoires, stock, volumes et concentrations. Ne jamais identifier un produit au tissu ni supposer un débit constant. |
+| K0334 | C3850–C3857 ↔ C0384/C2316/C1000 | G06 / G09 / G14 | Repères cutanés et fascia ; état anatomique conditionnel, composition, surface et limites ; pas d'équivalence régionale avec la peau générale. |
+| K0335 | C3858–C3865 ↔ C0384/C1000/C0556/C0631 | G01 / G06 / G09 / G12 / G14 | Distinguer enveloppe, charpente, endothélium, cellules, cavités et trajets vasculaires ; mesurer géométrie, propriétés mécaniques, pression et flux séparément. Note 107 exclut les lésions de la nomenclature normale. |
+
+**Preuves candidates** : [V0106 — prostate et âge](P01_V0106_PROSTATE_ZONATION_AGE.md) K0330–31 ; [V0107 — compartiments glandulaires](P01_V0107_GLANDE_BULBO_URETRALE_COMPARTIMENTS.md) K0332–33 ; [V0108 — territoire caverneux et âge](P01_V0108_CORPS_CAVERNEUX_AGE.md) K0334–35. Dossier §84. Aucun profil qualifié.
+
+**État courant : 3865 C (89 initial, 198 aggregate, 3578 deferred), 335 K, 108 V candidates**, 119 registres. TH08 3388/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.

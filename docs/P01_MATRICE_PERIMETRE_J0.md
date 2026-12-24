@@ -787,3 +787,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 16 h Paris — flagelle mature, voies et glande séminale
 
 57 nouvelles fiches, six liaisons et V0103–V0105, [registre](P01_REGISTRE_J0_FLAGELLE_EPIDIDYME_DEFERENT_SEMINALE.tsv), carte §83. H307 f74–75 66/66 (+66 dont neuf réemplois). TH08 total : 3163 colonnes C +159 compagnon =3322/4196 (874 sans C). Compagnon général 4358 lignes (+66). TA2 3198/7113 inchangé. 3803 C, 329 K, 105 V, 118 registres. Distinction régions et composants, structures conditionnelles, contenu luminal et production, aucune fonction/âge qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 16 h 30 Paris — prostate, glandes bulbo-urétrales et territoire caverneux
+
+62 nouvelles fiches, six liaisons et V0106–108, [registre](P01_REGISTRE_J0_PROSTATE_BULBO_URETRALE_CORPS_CAVERNEUX.tsv), carte §84. H307 f76–77 66/66 (+66 dont quatre réemplois). TH08 total : 3229 colonnes C +159 compagnon =3388/4196 (808 sans C). Compagnon général 4424 lignes (+66). TA2 3198/7113 inchangé. 3865 C, 335 K, 108 V, 119 registres. Discordance bilingue .5.00023 maintenue, zonation et compartiments distincts ; aucune fonction/âge qualifié, aucun code. J0 ouvert.

@@ -429,3 +429,10 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0103](P01_V0103_FLAGELLE_ARCHITECTURE_MATURE.md) : 30959570/29426884 possible recouvrement,36593309 humain/souris séparés,8026872/15379969 préparations,7645004 déjà V0102,16529576 pathologie seule ; 33694216/34737233 comparateurs animaux identifiés EMDB (cheval/souris/porc), pas de transposition.
 - [V0104](P01_V0104_EPIDIDYME_TERRITOIRES_AGE.md) : 31033221/31880400 huit régions, possible recouvrement,16412555 un donneur,17881722 trois,21441430 possible même témoins,8418812 localisation ; 26612782/30058558/31050198/25542823 cultures et expression, 15652891 dix opérés,9113834 vingt 2j–81 ans post mortem,2099677 40 adultes. Aucun flux déduit de transcriptome.
 - [V0105](P01_V0105_DEFERENT_GLANDE_SEMINALE_AGE.md) : 7737316/2310558/2997231/24352557 ex vivo,6184134/7771181 localisation,2437328 après intervention ; 8345608 76 transversaux,8065075 413 dépistés,2017966 IRM ;28677052 15 en série,24495265 huit,2231933 douze,27657193 238 patients,2613469 80/10,6744445 six/34 post mortem. Dimensions, volumes et sécrétion distincts ; aucun âge ni fonction qualifié.
+
+## 84. Prostate et compartiments glandulaires, tissu caverneux
+
+- TH08 f76–77 relus, 4 réemplois, notes 104–107 ; .5.00023 discordance bilingue, zones non additives. Carte §84.
+- [V0106](P01_V0106_PROSTATE_ZONATION_AGE.md) : 7279811 zonation,3782570 IRM,30566875 atlas cellulaire,12469170 14+11,24571575 zones de prostatectomie,12692784 28 autopsies ;38158283 enfant 1–17,16131576 406 adultes,10961471 asymptomatiques,19293477 913,17935157 et10081864 longitudinal ;6649193 et8995204 contenu et marqueurs. Pas de cinétique établie.
+- [V0107](P01_V0107_GLANDE_BULBO_URETRALE_COMPARTIMENTS.md) : 7143518 ultrastructure et hypothèse endocrine,3384742/2327827 tissus et conduits (possible recouvrement),7504419 et16381314 marqueurs. Pas de débit.
+- [V0108](P01_V0108_CORPS_CAVERNEUX_AGE.md) : 9598574 fœtal,2036047 huit opérés,19796056 89 cadavres,22171432 deux groupes de vingt,35381690 210 et rat séparé,20059658 11+4,10022730 autre territoire déjà V0098. Pas de loi de perfusion ni âge qualifié.

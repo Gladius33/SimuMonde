@@ -451,3 +451,9 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0113](P01_V0113_ENDOTHELIUM_VOIES_TRANSFERT.md) :1628302 placenta perfusé,30151831 3+3 et trois lésions,11702193 traceurs,23288152 tissus/cultures,31112823 modèle in vitro,3973952 douze pathologies,29058634 animal exclu. Pas de loi de transfert qualifiée.
 - [V0114](P01_V0114_CLASSES_LYMPHOCYTAIRES_HISTORIQUES.md) :15731180 onze fœtus,17154262/15620457 et17185041 marqueurs et états,11511310 six,17339499 deux greffés ;2187659 six sous-populations,17920947 quatre,21555534 greffe et âge,7508887 cordon,9808518 territoires. Pas d'équivalence historique ni fonction qualifiée.
 - [V0115](P01_V0115_FOLLICULE_PARTICULES_GANGLIONS_CONDITIONNELS.md) :3257233 souris,6393691/1355323/1977238 humain isolé/culture,18564922 161 ganglions huit cadavres ;11208459 dix autopsies résultat négatif local,39999804 rat. Pas de présence humaine établie des repères conditionnels.
+
+## 87. H311 f94–95 — Territoires centraux, méninges et plexus
+
+- Deux folios relus, 49 nouvelles fiches et 12 liens de réemploi, quatre rubriques non additives sans C. Notes 120–124, distinction des interfaces et repères conditionnels. Carte §87.
+- [V0116](P01_V0116_MENINGES_VILLOSITES_AGE.md) : 7064645, 27 fœtus/nouveau-nés ;14746149 collection osseuse 50+20 ;4056901 23 cerveaux ;2812678 territoire sellaire ;21033455 deux opérés ;10700819 1118 IRM ;18392764 651 autopsies. Morphologie et drainage mesuré distincts.
+- [V0117](P01_V0117_BARRIERES_CHOROIDE_AGE.md) :32601792 57 sains 47–91,42370252 102 adultes humains et bras animal séparé,37337979 eau/ASL ;40721051 5551 IRM fœtus–90,23401483 embryons,2470812 filaments,35072772 huit donneurs âgés,24150596 quinze sélection clinique,3606426 146 plexus autopsiques. Aucune loi de transfert ni fonction qualifiée.

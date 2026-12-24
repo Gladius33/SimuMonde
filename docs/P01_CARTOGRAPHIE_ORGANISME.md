@@ -1662,3 +1662,20 @@ Relecture des [f80](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0080.jpg), [f8
 **Preuves candidates** : [V0112 — soutien paraganglionnaire](P01_V0112_PARAGANGLIONS_SOUTIEN_AGE.md) K0342 ; [V0113 — interface d'échange](P01_V0113_ENDOTHELIUM_VOIES_TRANSFERT.md) K0343 ; [V0114 — classes historiques](P01_V0114_CLASSES_LYMPHOCYTAIRES_HISTORIQUES.md) K0344 ; [V0115 — repères folliculaires et conditionnels](P01_V0115_FOLLICULE_PARTICULES_GANGLIONS_CONDITIONNELS.md) K0345–46. Dossier §86. H308 158/159 C-liées, H309 160/161, H310 132/135. Les cinq rubriques sont documentées et restent exclues du décompte C. Aucun profil ni fonction qualifié.
 
 **État courant : 3910 C (89 initial, 198 aggregate, 3623 deferred), 346 K, 115 V candidates**, 121 registres. TH08 3439/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 87. H311 f94–95 · Territoires nerveux centraux, méninges et plexus choroïdes
+
+[TH08 f94](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0094.jpg) et [f95](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0095.jpg) relus. [Registre](P01_REGISTRE_J0_MENINGES_BARRIERES_CENTRALES.tsv). 49 fiches C3911–C3959, 12 lignes de réemploi et quatre rubriques non additives sans C : système nerveux, central, méninges, leptoméninges. Notes 120–124 : distinguer relais végétatifs, exception neuronale sensorielle centrale, couche limitante durale, barrière arachnoïdienne et petites protrusions. Substance grise/blanche, myéline et rôles neuronaux différents ; couche arachnoïdienne, villosité, granulation, compartiment et mesure de débit non interchangeables. Les trois renvois H2 f15/f33 sont contextualisés C1072/C3043/C3047. C3957 reste présence conditionnelle ; les codes régionaux ne justifient pas de stocks ou de flux additionnels.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0347 | C3911–C3927 ↔ C2989/C3000/C3043/C3047/C3144 | G12 / G13 | Classes régionales, types de transport du signal et rôle dans un circuit non équivalents ; distinguer longueur et gaine, type cellulaire et cible. V0076–V0078 servent de références méthodologiques, pas de paramètres de circuit. |
+| K0348 | C3915 ↔ C0631/C3124/C3127 ; C3916 ↔ C0476/C3955/C3118/C0474 | G08 / G12 | Distinguer barrière sang-parenchyme et sang-LCR ; repérer endothélium, épithélium, stroma, volumes et transfert spécifique de la substance observée. La mesure d'une barrière ne qualifie pas l'autre. |
+| K0349 | C0469/C0470/C3928–C3932 ↔ C0471/C3933/C0473 | G08 / G12 | Couches durales, interface arachnoïdienne et espace liquidien distincts. Aucune cavité sous-durale ouverte ni perméabilité imposée à partir d'une coupe. |
+| K0350 | C0473/C0474 ↔ C3935–C3945/C0475/C3946/C3947 | G08 / G12 | Géométrie des villosités et granulations, trajets possibles de drainage et compartiments voisins ; distinguer existence, volume et flux net. Ne pas additionner fonctions de drainage aux bilans K0127 sans preuve. |
+| K0351 | C0472/C3949–C3954 ↔ C3125/C3126/C0473 | G08 / G12 | Repères piaux, frontière gliale et ancrages spinaux ; ne pas créer un stock subpial automatique ni transformer une disposition en transport. |
+| K0352 | C0476/C0486–C0488/C3955/C3118/C3956–C3959 ↔ C0474/C3916 | G08 / G12 | Plexus par ventricule, épithélium, milieu sous-jacent et repères conditionnels ; distinguer morphométrie, transport local, production et circulation LCR (V0052/53). |
+
+**Preuves candidates** : [V0116 — méninges et villosités selon l'âge](P01_V0116_MENINGES_VILLOSITES_AGE.md) K0349–51 ; [V0117 — barrières et plexus choroïdes](P01_V0117_BARRIERES_CHOROIDE_AGE.md) K0348/K0352. V0076–78 restent candidates pour K0347. Aucun profil ni fonction qualifié. TH08 f94–95 61/65 lignes C-liées, quatre rubriques documentées sans C.
+
+**État courant : 3959 C (89 initial, 198 aggregate, 3672 deferred), 352 K, 117 V candidates**, 122 registres. TH08 3500/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.

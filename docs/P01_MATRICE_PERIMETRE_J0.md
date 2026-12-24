@@ -667,3 +667,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 01 h Paris — annexes pilaires
 
 59 fiches nouvelles, 3 liaisons, aucune nouvelle preuve V. [Registre](P01_REGISTRE_J0_ANNEXES_PILAIRES.tsv) et section 53 de la carte. TH08 f119 .01001–25 et f120 .01026–53, plus le renvoi non résolu du f121 : 54 lignes désormais reliées à C. H3.12 compte 111/190 lignes reliées et 79 non reliées. TH08 total : 1644 lignes avec C et 159 en compagnon H3.09, soit 1 803/4 195 (2 392 sans C). TA2 Ch16 : 41/74 positions reliées (deux nouvelles : 7053 et 7054) ; total 3 169/7 113, 3 944 sans C. Un rapprochement par contexte ne démontre ni identité ni fonctionnement. Compagnon général : 2817 lignes. 2 287 C, 180 K, 67 V, 88 registres ; aucune qualification ni code. J0 reste ouvert.
+
+### 24 décembre, 01 h 30 Paris — unité unguéale
+
+32 fiches nouvelles, 3 liaisons, [registre](P01_REGISTRE_J0_UNITE_UNGUEALE.tsv) et carte §54. TH08 .02001–28 et renvoi matriciel imprimé f121 : 29 lignes en plus avec C. H3.12 : 140/190 reliées, 50 non reliées. TH08 total : 1 673 colonnes C et 159 en compagnon H3.09, soit 1 832/4 195 (2 363 sans C). TA2 Ch16 : 54/74 positions reliées, dont 13 nouvelles (7071 contextuel) ; total 3 182/7 113, 3 931 sans C. Compagnon général 2859 lignes. 2 319 C, 183 K, 67 V, 89 registres. Ni la contribution du lit à la plaque, ni le périmètre des synonymes non résolus, ni le fonctionnement selon l'âge ne sont qualifiés. Aucun code. J0 reste ouvert.

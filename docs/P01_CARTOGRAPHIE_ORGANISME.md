@@ -1372,3 +1372,23 @@ Relecture TH08 [folio 31](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0031.jpg
 **Preuve candidate** : [V0076 — neurones corticaux et âge](P01_V0076_NEURONES_CORTICAUX_AGE.md) G12/G13, K0253/K0254/K0256. L'électrophysiologie sur prélèvements chirurgicaux ne constitue pas un étalon de sujet sain. Dossier §69.
 
 **État courant : 3032 C (89 initial, 198 aggregate, 2745 deferred), 256 K, 76 V candidates**, 104 registres. TH08 2527/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code, aucun mécanisme ou âge qualifié. J0 reste ouvert.
+
+## 70. Classes neuronales, terminaisons et contacts synaptiques
+
+Relecture des folios TH08 [33](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0033.jpg) et [34](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0034.jpg). [Registre](P01_REGISTRE_J0_TERMINAISONS_SYNAPSES.tsv) : 62 nouvelles fiches. [Relevé f33–34](P01_AUDIT_TH08_H200_FOLIOS033_034.tsv) : 63/63 lignes documentaires liées, dont 62 nouvelles (quatre lignes à deux contextes f33/f34, trois réemplois C1591/C3016/C3017 parmi les nouvelles lignes, un double code du ruban C3069). La vésicule C1585 était déjà liée. 
+- Les notes 57–58 distinguent neurone unipolaire et pseudounipolaire, direction de transmission et dénomination morphologique des prolongements. Les rôles afférent/efférent ne sont pas des formes exclusives.
+- H2.00.06.1.01001–04 porte deux séries de libellés, terminaison f33 (C3051–C3054) et catégorie de synapse f34 (C3091–C3094). Les deux contextes restent traçables sans fusion des entités. Les codes .01005–08 f33 et .2.00001–08 f33–34 seront confrontés au f35 séparément.
+- H2.00.06.1.00028 f33 : bouton C3016, le code au f32 désigne le calice C3017. Le calice terminal f33 .01005 est rapproché contextuellement de C3017, non identité imposée. H2.00.01.1.02024 f33 est le renvoi électrique imprimé : C3059 et C2500, code H1.00.01.1.02024 de la cytologie. H2.00.06.2.00011/.00026 f34 : même libellé de ruban C3069. Les notes 59–62 décrivent organisation, catégorie de médiateurs et morphologie, sans fournir leurs paramètres.
+- Correction de transcription au f34 : le synaptosome est imprimé H2.00.06.1.00033 (table et note 63), pas .2.00033. Conserver C3090 comme préparation expérimentale distincte de C3022 (branche dendritique tertiaire f32, même code imprimé). Les 4196 lignes restent inchangées ; les chaînes de codes distinctes passent de 4025 à 4024 après vérification des 60 tables. Les mentions « Type 1 » pour symétrique et « Type 2 » pour asymétrique sont conservées telles qu'imprimées, sans les réconcilier automatiquement avec d'autres classifications.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0257 | C3035–C3048 ↔ C2990/C2993/C2999/C3007/C3018 | G12 / G13 / G06 | Les classes morphologiques et rôles de circuit se croisent ; une même cellule ne doit pas être dupliquée par ses étiquettes. Vérifier origine/cible, ordre de propagation et réponse de l'effecteur. |
+| K0258 | C3051/C3056/C3057/C3016/C3017 ↔ C2212/C0537/C1589/C1609 | G12 / G13 / G06 | Distinguer stimulus, transduction, propagation, cible et action. Une terminaison ou une dilatation visible ne suffit pas à prouver un transfert. |
+| K0259 | C3058/C3059/C3060 ↔ C2500/C3061/C3062/C3075/C3077 | G12 / G13 | Distinguer courant au contact communicant, exocytose chimique, quantité de médiateur dans la fente, fixation et réponse. Comparer mesure de délai, amplitude, échec et récupération, sans imposer un gain unique ni double stock de vésicules. |
+| K0260 | C3069/C3082/C3083/C3084 ↔ C3070/C3062/C3078 | G12 / G13 | Relier structure des rubans à mesure de libération et réponse de la cible dans un territoire identifié ; distinguer dénombrement morphologique et flux, pas de loi universelle de synapse à ruban. |
+| K0261 | C3091/C3092/C3093/C3094/C3085–C3089 ↔ C3025/C3090 | G12 / G13 | Cartographier participants et direction de chaque contact ; séparer forme, type de médiateur, densité par volume et réponse électrique. Les synaptosomes sont une préparation, non des unités in vivo supplémentaires. |
+
+**Preuve candidate** : [V0077 — densité et transmission synaptiques selon l'âge](P01_V0077_SYNAPSES_DENSITE_ET_TRANSMISSION_AGE.md), G12/G13 K0259–K0261. Distinguer densités de profils post mortem, données de prélèvement chirurgical, marqueurs fœtaux et mesures de réponse. Dossier §70.
+
+**État courant : 3094 C (89 initial, 198 aggregate, 2807 deferred), 261 K, 77 V candidates**, 105 registres. TH08 2589/4196 lignes reliées ; TA2 3198/7113 inchangé. Aucun mécanisme, âge ou code qualifié. J0 reste ouvert.

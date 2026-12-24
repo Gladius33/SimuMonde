@@ -26,13 +26,13 @@ C3012	T04	C3011	structure	Collatérale à trajet récurrent, signe fonctionnel d
 C3013	T04	C3007	region	Dilatation axonale locale, distinguer morphologie et libération vérifiée	TH08:H2.00.06.1.00024	G12;G13	deferred	NON_EVALUE
 C3014	T04	C3007	region	Segment entre dilatations, géométrie distincte de l'intervalle entre nœuds de Ranvier	TH08:H2.00.06.1.00025	G12;G13	deferred	NON_EVALUE
 C3015	T04	C3007	structure	Arborisation terminale, ensemble de branches et non un bouton supplémentaire	TH08:H2.00.06.1.00026	G12;G13	deferred	NON_EVALUE
-C3016	T04	C3015	structure	Bouton terminal, présence d'un contact et libération à établir	TH08:H2.00.06.1.00027	G12;G13	deferred	NON_EVALUE
-C3017	T04	C3015	structure	Terminaison axonale enveloppante de type calice, occurrence spécialisée	TH08:H2.00.06.1.00028	G12;G13	deferred	NON_EVALUE
+C3016	T04	C3015	structure	Bouton terminal, présence d'un contact et libération à établir	TH08:H2.00.06.1.00027[f32];TH08:H2.00.06.1.00028[f33]	G12;G13	deferred	NON_EVALUE
+C3017	T04	C3015	structure	Terminaison axonale enveloppante de type calice, occurrence spécialisée	TH08:H2.00.06.1.00028[f32]	G12;G13	deferred	NON_EVALUE
 C3018	T04	C2990	structure	Dendrite générique, prolongement et intégration locale sans passivité imposée	TH08:H2.00.06.1.00029	G12;G13	deferred	NON_EVALUE
 C3019	T04	C3018	structure	Branche ou tige dendritique, trajet et ordre de ramification à décrire	TH08:H2.00.06.1.00030	G12;G13	deferred	NON_EVALUE
 C3020	T04	C3019	observable	Branche dendritique d'ordre primaire, niveau de ramification	TH08:H2.00.06.1.00031	G12;G13	deferred	NON_EVALUE
 C3021	T04	C3019	observable	Branche dendritique d'ordre secondaire, niveau de ramification	TH08:H2.00.06.1.00032	G12;G13	deferred	NON_EVALUE
-C3022	T04	C3019	observable	Branche dendritique d'ordre tertiaire, niveau de ramification	TH08:H2.00.06.1.00033	G12;G13	deferred	NON_EVALUE
+C3022	T04	C3019	observable	Branche dendritique d'ordre tertiaire, niveau de ramification	TH08:H2.00.06.1.00033[f32]	G12;G13	deferred	NON_EVALUE
 C3023	T04	C3018	structure	Appendice dendritique générique, distinguer forme et contact synaptique	TH08:H2.00.06.1.00034	G12;G13	deferred	NON_EVALUE
 C3024	T04	C3018	region	Dilatation dendritique locale, non synonyme de bouton axonal	TH08:H2.00.06.1.00035	G12;G13	deferred	NON_EVALUE
 C3025	T04	C3023	structure	Épine dendritique générique, morphologie et contact à vérifier séparément	TH08:H2.00.06.1.00036	G12;G13	deferred	NON_EVALUE

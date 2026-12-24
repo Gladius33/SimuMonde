@@ -711,3 +711,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 06 h 30 Paris — cytologie, chromosomes et méiose
 
 81 nouvelles fiches, cinq liaisons et le dossier V0070, [registre](P01_REGISTRE_J0_CYTOLOGIE_CHROMOSOMES_MEIOSE.tsv) et carte §64. TH08 H1.00 f13–14 : 88 lignes avec C. Les sept tableaux H1.00 f1–14 contiennent désormais 517 lignes consolidées reliées, y compris renvois et catégories, sans qualifier la physiologie. TH08 total : 2237 lignes dans colonnes C +159 compagnon = 2396/4 195 (1799 sans C), dénominateur documentaire historique. TA2 3 198/7 113 inchangé. Compagnon général 3462 lignes. 2877 C, 235 K, 70 V, 99 registres. Méiose, ségrégation, ploïdie et expression non assimilées. Aucun mécanisme ou profil qualifié, aucun code. J0 reste ouvert.
+
+### 24 décembre, 07 h Paris — histologie générale et états tissulaires
+
+9 nouvelles fiches, trois liaisons et V0071, [registre](P01_REGISTRE_J0_HISTOLOGIE_GENERALE_ETATS.tsv) et carte §65. TH08 H2.00 f15–16 : 73 lignes reliées (63 existantes, 10 nouvelles dont rubrique souche/progénitrice réemployée). Les 10 lignes du compagnon existaient déjà sans C : 3462 lignes, pas de doublon. TH08 total : 2247 lignes dans colonnes C +159 compagnon = 2406/4 195 (1789 sans C), dénominateur documentaire historique. TA2 3198/7113 inchangé. 2886 C, 238 K, 71 V, 100 registres. Les catégories pathologiques sont inventoriées mais aucune n'est injectée au profil sain. Pas de qualification ni de code. J0 reste ouvert.

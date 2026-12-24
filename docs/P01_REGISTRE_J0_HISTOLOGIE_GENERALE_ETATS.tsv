@@ -1,0 +1,10 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2878	A16	-	observable	Parenchyme, catégorie des éléments assurant les fonctions propres à un territoire ; ne constitue ni une famille unique ni un stock ajouté aux organes	TH08:H2.00.00.0.00002	G09	deferred	NON_EVALUE
+C2879	A16	-	state	Aplasie, absence de développement ou de production dans un territoire à définir ; hors état sain présumé	TH08:H2.00.00.0.00011	G09;G15	deferred	NON_EVALUE
+C2880	A16	-	state	Atrophie, diminution d'une structure préexistante ; taille cellulaire, effectif et matrice à distinguer	TH08:H2.00.00.0.00012	G09;G15	deferred	NON_EVALUE
+C2881	A16	-	state	Hyperplasie, augmentation du nombre de cellules d'une population définie ; mesurer indépendamment taille et volume	TH08:H2.00.00.0.00013	G09;G15	deferred	NON_EVALUE
+C2882	A16	-	state	Hypertrophie, accroissement de taille des éléments cellulaires ; ne déduit ni prolifération ni augmentation de fonction	TH08:H2.00.00.0.00014	G09;G15	deferred	NON_EVALUE
+C2883	A16	-	state	Hypoplasie, développement insuffisant pour un référentiel et un âge précisés ; distincte de la perte d'une structure préexistante	TH08:H2.00.00.0.00015	G09;G15	deferred	NON_EVALUE
+C2884	A16	-	state	Hypotrophie, diminution ou insuffisance de taille ou trophicité selon le contexte ; ne pas assimiler automatiquement à une hypoplasie	TH08:H2.00.00.0.00016	G09;G15	deferred	NON_EVALUE
+C2885	A16	-	process	Involution, régression ou réorganisation selon un stade et un territoire ; peut être physiologique, ne fixe pas une vitesse ni une perte cellulaire unique	TH08:H2.00.00.0.00017	G09;G15	deferred	NON_EVALUE
+C2886	A16	-	process	Métaplasie, changement de type cellulaire différencié dans un contexte à préciser ; catégorie documentaire hors profil sain par défaut	TH08:H2.00.00.0.00018	G09;G15	deferred	NON_EVALUE

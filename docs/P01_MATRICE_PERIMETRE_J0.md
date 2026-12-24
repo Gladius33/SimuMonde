@@ -747,3 +747,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 11 h Paris — voile palatin et gencive
 
 47 nouvelles fiches, quatre liaisons et V0081–V0082, [registre](P01_REGISTRE_J0_VOILE_GENCIVE_ATTACHES.tsv), carte §73. TH08 f43–44 73/73 lignes reliées : +47 (dont réemploi C1352), une ligne existante enrichie. TH08 total : 2583 colonnes C +159 compagnon =2742/4196 (1454 sans C). Compagnon général 3778 lignes (+47, 1 mise à jour). TA2 3198/7113 inchangé. 3266 C, 275 K, 82 V, 108 registres. Attache dentaire, gencive et desmodonte distingués ; mouvement du voile non assimilé à un débit ni une fermeture par âge qualifiée. Aucun code. J0 ouvert.
+
+### 24 décembre, 11 h 30 Paris — dent et tissus minéralisés
+
+59 nouvelles fiches, quatre liaisons et V0083, [registre](P01_REGISTRE_J0_DENT_EMAIL_DENTINE_CEMENT.tsv), carte §74. TH08 f45–46 : 84/84 lignes liées (24 existantes et 60 nouvelles, dont C0908 en renvoi). TH08 total : 2643 colonnes C +159 compagnon =2802/4196 (1394 sans C). Compagnon général 3838 lignes (+60, 0 mises à jour). TA2 3198/7113 inchangé. 3325 C, 279 K, 83 V, 109 registres. La ligne .02059 reste discordante, aucune périodicité de croissance ni propriété de matériau présumée, aucun âge ni fonction qualifié. Aucun code. J0 ouvert.

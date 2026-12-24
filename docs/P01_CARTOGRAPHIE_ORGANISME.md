@@ -1448,3 +1448,18 @@ Relecture TH08 officielle [43](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_004
 **Preuves candidates** : [V0081 — gencive et dentition](P01_V0081_GENCIVE_DENTITION_AGE.md) G05/G06/G09 K0273–75 ; [V0082 — fermeture vélopharyngée](P01_V0082_FERMETURE_VELOPHARYNGEE_AGE.md) G02/G05/G13 K0272. Dossier §73. Aucune valeur normative ou loi mécanique adoptée, aucun âge ni fonction qualifié.
 
 **État courant : 3266 C (89 initial, 198 aggregate, 2979 deferred), 275 K, 82 V candidates**, 108 registres. TH08 2742/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 74. Dent, émail, dentine et cément
+
+Relecture [TH08 f45](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0045.jpg) et [f46](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0046.jpg). [Registre](P01_REGISTRE_J0_DENT_EMAIL_DENTINE_CEMENT.tsv), [relevé](P01_AUDIT_TH08_H304_FOLIOS045_046.tsv) : 84/84 lignes liées, 59 nouvelles fiches et le renvoi C0908. Les 24 lignes salivaires du f45 restent reliées aux repères C1259–C1280 et autres contextes génériques ; note 76, le corps filamenteux C1268 est un aspect ultrastructural décrit dans les cellules muqueuses humaines, pas une identité moléculaire ni un débit de sécrétion. Les espaces intradentaires ne constituent pas une population tissulaire. Le renvoi minéral générique est conservé sans fusionner les propriétés de trois tissus dentaires. La ligne .02059 porte un intitulé d'émail dans la série cémentaire au f46 ; C3325 conserve cette discordance documentaire, sans dupliquer une structure validée ni corriger la nomenclature par supposition.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0276 | C3267–C3276 ↔ C3227/C3229/C1008/C1009 | G05 / G06 / G09 | Séparer topologie de la dent, chambre, réseau canalaire et lumière du foramen. Mesurer géométrie, échanges neurovasculaires et charge d'appui, sans transformer un espace en tissu. |
+| K0277 | C3277–C3290 ↔ C0908/C0405/C1226 | G05 / G06 / G09 / G11 / G15 | Distinguer formation de l'émail, état de maturation, interface et exposition orale. Mesurer densité minérale, profondeur, orientation et dureté ; ni âge civil ni périodicité déduits d'une strie. |
+| K0278 | C3291–C3314 ↔ C3271/C3274/C0908 | G05 / G06 / G09 / G11 / G15 | Séparer tubules, remplissage, matrice, prédentine, formes dentinaires et frontières. Mesurer géométrie, fraction minérale et propriétés tissulaires à profondeur et stade connus ; réponse tertiaire non imposée au sain. |
+| K0279 | C3315–C3325 ↔ C1009/C3255/C0908 | G05 / G06 / G09 / G11 / G15 | Raccorder cément radiculaire, cellules, lacunes, fibres d'insertion et ligament. Mesurer attache et épaisseur par site ; le repère imprimé discordant .02059 ne constitue pas un compteur annuel. |
+
+**Preuve candidate** : [V0083 — tissus dentaires et âge](P01_V0083_TISSUS_DENTAIRES_AGE.md), G05/G06/G09/G11/G15, K0276–79. Dossier §74. Aucun âge, matériau ou mécanisme qualifié.
+
+**État courant : 3325 C (89 initial, 198 aggregate, 3038 deferred), 279 K, 83 V candidates**, 109 registres. TH08 2802/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.

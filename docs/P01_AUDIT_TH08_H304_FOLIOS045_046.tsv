@@ -23,63 +23,63 @@ H3.04.01.0.01042	45	rattachement_a_instruire	C1278;C1210	Distinguer trajets et c
 H3.04.01.0.01043	45	rattachement_a_instruire	C1279	Distinguer trajets et compartiments des canaux salivaires et leurs types cellulaires, sans estimer leurs débits. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.04.01.0.01044	45	rattachement_a_instruire	C1280;C1119;C1124	Distinguer trajets et compartiments des canaux salivaires et leurs types cellulaires, sans estimer leurs débits. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.04.01.0.01045	45	rattachement_a_instruire	C1212;C1237;C1240;C1243	Distinguer trajets et compartiments des canaux salivaires et leurs types cellulaires, sans estimer leurs débits. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02001	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02002	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02003	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02004	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02005	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02006	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02007	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02008	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02009	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02010	45	rattachement_a_instruire		Distinguer la dent, ses segments et les espaces pulpaires ; un canal n'est pas le tissu qu'il contient.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02011	45	rattachement_a_instruire		Émail : distinguer tissu, cellule formatrice et microstructure ; ne pas assimiler formation et état mature.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02012	45	rattachement_a_instruire		Émail : distinguer tissu, cellule formatrice et microstructure ; ne pas assimiler formation et état mature.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02013	45	rattachement_a_instruire		Émail : distinguer tissu, cellule formatrice et microstructure ; ne pas assimiler formation et état mature.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02014	45	rattachement_a_instruire		Émail : distinguer tissu, cellule formatrice et microstructure ; ne pas assimiler formation et état mature.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02015	45	rattachement_a_instruire		Émail : distinguer tissu, cellule formatrice et microstructure ; ne pas assimiler formation et état mature.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02016	46	rattachement_a_instruire		Microstructure de l'émail et jonction avec la dentine : distinguer minéral, géométrie et interface.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02017	46	rattachement_a_instruire		Microstructure de l'émail et jonction avec la dentine : distinguer minéral, géométrie et interface.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02018	46	rattachement_a_instruire		Microstructure de l'émail et jonction avec la dentine : distinguer minéral, géométrie et interface.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02019	46	rattachement_a_instruire		Microstructure de l'émail et jonction avec la dentine : distinguer minéral, géométrie et interface.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02020	46	rattachement_a_instruire		Microstructure de l'émail et jonction avec la dentine : distinguer minéral, géométrie et interface.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02021	46	rattachement_a_instruire		Microstructure de l'émail et jonction avec la dentine : distinguer minéral, géométrie et interface.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02022	46	rattachement_a_instruire		Microstructure de l'émail et jonction avec la dentine : distinguer minéral, géométrie et interface.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02023	46	rattachement_a_instruire		Repères de croissance de l'émail, dont la ligne néonatale ; ne fixent ni étape ni durée à eux seuls.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02024	46	rattachement_a_instruire		Repères de croissance de l'émail, dont la ligne néonatale ; ne fixent ni étape ni durée à eux seuls.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02025	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02026	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02027	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02028	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02029	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02030	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02031	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02032	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02033	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02034	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02035	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02036	46	rattachement_a_instruire		Dentine : séparer tubules, prolongements, matrice et arrangements de la minéralisation.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02037	46	rattachement_a_instruire		Compartiments de minéralisation et prédentine : conserver la distinction entre site, matrice et tissu.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02038	46	rattachement_a_instruire		Compartiments de minéralisation et prédentine : conserver la distinction entre site, matrice et tissu.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02039	46	rattachement_a_instruire		Compartiments de minéralisation et prédentine : conserver la distinction entre site, matrice et tissu.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02040	46	rattachement_a_instruire		Compartiments de minéralisation et prédentine : conserver la distinction entre site, matrice et tissu.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02041	46	rattachement_a_instruire		Compartiments de minéralisation et prédentine : conserver la distinction entre site, matrice et tissu.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02042	46	rattachement_a_instruire		Compartiments de minéralisation et prédentine : conserver la distinction entre site, matrice et tissu.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02043	46	rattachement_a_instruire		Compartiments de minéralisation et prédentine : conserver la distinction entre site, matrice et tissu.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02044	46	rattachement_a_instruire		Formes de dentine et transitions tissulaires ; les termes ne donnent pas un calendrier ni une vitesse.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02045	46	rattachement_a_instruire		Formes de dentine et transitions tissulaires ; les termes ne donnent pas un calendrier ni une vitesse.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02046	46	rattachement_a_instruire		Formes de dentine et transitions tissulaires ; les termes ne donnent pas un calendrier ni une vitesse.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02047	46	rattachement_a_instruire		Formes de dentine et transitions tissulaires ; les termes ne donnent pas un calendrier ni une vitesse.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02048	46	rattachement_a_instruire		Formes de dentine et transitions tissulaires ; les termes ne donnent pas un calendrier ni une vitesse.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02049	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02050	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02051	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02052	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02053	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02054	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02055	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02056	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02057	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02058	46	rattachement_a_instruire		Cément : dissocier formes, cellules, cavités et fibres d'insertion, sans assimiler à l'os.	A_REVOIR	VERIFIE_SOURCE
-H2.00.03.7.00011	46	renvoi_h200		Renvoi au repère minéral déjà relevé en H2.00 ; la réutilisation du terme ne rend pas les propriétés tissulaires identiques.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.02059	46	rattachement_a_instruire		Ligne de croissance dans le contexte cémentaire ; distinguer des lignes de l'émail et de la dentine.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02001	45	rattachement_a_instruire	C3267	Dent, unité anatomique à instancier par type, site, dentition et stade d'éruption. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02002	45	rattachement_a_instruire	C3268	Couronne dentaire, distinguer exposition clinique et frontière anatomique. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02003	45	rattachement_a_instruire	C3269	Collet dentaire, région de transition entre couronne et racine. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02004	45	rattachement_a_instruire	C3270	Racine dentaire, nombre et géométrie propres à chaque dent. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02005	45	rattachement_a_instruire	C3271	Espace pulpaire, à distinguer du tissu vascularisé qui l'occupe. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02006	45	rattachement_a_instruire	C3272	Chambre pulpaire dans la couronne, subdivision de l'espace pulpaire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02007	45	rattachement_a_instruire	C3273	Extension de la chambre vers le relief cuspidien, géométrie variable. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02008	45	rattachement_a_instruire	C3274	Canal radiculaire, trajet contenant la pulpe, non tissu indépendant. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02009	45	rattachement_a_instruire	C3275	Réseau des canaux radiculaires, topologie et connectivité individuelles. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02010	45	rattachement_a_instruire	C3276	Orifice apical, repère de passage neurovasculaire, dimension et perméabilité à mesurer. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02011	45	rattachement_a_instruire	C3277	Émail dentaire, tissu minéralisé distinct de la dentine et de son état de formation. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02012	45	rattachement_a_instruire	C3278	Améloblaste, cellule formatrice associée aux stades de développement ; ne pas la maintenir dans l'émail mature. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02013	45	rattachement_a_instruire	C3279	Prisme de l'émail, architecture minérale et orientation à identifier. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02014	45	rattachement_a_instruire	C3280	Frontière prismatique selon nomenclature histologique, pas membrane cellulaire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02015	45	rattachement_a_instruire	C3281	Strie sombre transversale, repère microscopique non durée imposée. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02016	46	rattachement_a_instruire	C3282	Cristal d'hydroxyapatite dans l'émail, phase minérale régionale liée au repère C0908. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02017	46	rattachement_a_instruire	C3283	Prolongement de l'améloblaste, structure présente selon stade de formation. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02018	46	rattachement_a_instruire	C3284	Cuticule de la dent, frontière de surface dont maintien et provenance sont à instruire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02019	46	rattachement_a_instruire	C3285	Lamelle de l'émail, organisation locale à distinguer d'une fissure acquise. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02020	46	rattachement_a_instruire	C3286	Fuseau de l'émail, repère local près de la frontière dentinaire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02021	46	rattachement_a_instruire	C3287	Faisceau de l'émail, descripteur microscopique distinct d'un prisme isolé. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02022	46	rattachement_a_instruire	C3288	Jonction entre émail et dentine, continuité et géométrie d'interface à caractériser. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02023	46	rattachement_a_instruire	C3289	Ligne d'accroissement de l'émail, repère historique de formation sans périodicité fixée. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02024	46	rattachement_a_instruire	C3290	Ligne néonatale conditionnelle, distinguer repère de naissance et âge d'éruption. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02025	46	rattachement_a_instruire	C3291	Dentine, tissu minéralisé dont régions, matrice et tubules sont distingués. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02026	46	rattachement_a_instruire	C3292	Tubule dentinaire, chemin microscopique dont contenu et occlusion varient. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02027	46	rattachement_a_instruire	C3293	Branche latérale d'un tubule, connectivité à distinguer de sa densité. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02028	46	rattachement_a_instruire	C3294	Prolongement odontoblastique associé au tubule, non assimilation à tout son contenu. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02029	46	rattachement_a_instruire	C3295	Fibre dentinaire selon terminologie historique, identité microstructurale à préciser. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02030	46	rattachement_a_instruire	C3296	Dentine péritubulaire, enveloppe minérale régionale du tubule. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02031	46	rattachement_a_instruire	C3297	Dentine intertubulaire, matrice entre tubules à distinguer du revêtement. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02032	46	rattachement_a_instruire	C3298	Dentine du manteau, région de formation périphérique distincte du reste du tissu. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02033	46	rattachement_a_instruire	C3299	Lamelle dentinaire, descripteur de structure dont définition géométrique reste à instruire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02034	46	rattachement_a_instruire	C3300	Substance fondamentale dentinaire, composition et distribution à mesurer localement. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02035	46	rattachement_a_instruire	C3301	Cristal d'hydroxyapatite dentinaire, état local de minéralisation distinct de l'émail. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02036	46	rattachement_a_instruire	C3302	Ligne d'accroissement dentinaire, repère de formation sans fréquence imposée. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02037	46	rattachement_a_instruire	C3303	Organisation globulaire de la dentine, mode de minéralisation à contextualiser. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02038	46	rattachement_a_instruire	C3304	Globule de minéralisation dentinaire, unité morphologique non cellule. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02039	46	rattachement_a_instruire	C3305	Dentine interglobulaire, organisation entre globules à distinguer d'un espace vide. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02040	46	rattachement_a_instruire	C3306	Espace interglobulaire au sens histologique, composition et porosité à instruire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02041	46	rattachement_a_instruire	C3307	Dentine juxta-pulpaire, région adjacente à la pulpe, gradient à vérifier. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02042	46	rattachement_a_instruire	C3308	Prédentine, matrice préminéralisée distincte du tissu mature. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02043	46	rattachement_a_instruire	C3309	Fibre de prédentine, composant matriciel dont organisation varie. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02044	46	rattachement_a_instruire	C3310	Dentine primaire, catégorie de formation à rattacher au stade dentaire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02045	46	rattachement_a_instruire	C3311	Dentine secondaire, dépôt associé à la maturation et à l'évolution physiologique. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02046	46	rattachement_a_instruire	C3312	Dentine tertiaire, réponse conditionnelle ; ne pas introduire automatiquement dans le profil sain. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02047	46	rattachement_a_instruire	C3313	Couche granuleuse radiculaire de la dentine, repère microscopique régional. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02048	46	rattachement_a_instruire	C3314	Jonction dentine-cément, distincte de la jonction émail-dentine. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02049	46	rattachement_a_instruire	C3315	Cément radiculaire, tissu minéralisé d'interface avec le ligament parodontal. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02050	46	rattachement_a_instruire	C3316	Cément acellulaire, différencier composition et absence de cellules incluses. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02051	46	rattachement_a_instruire	C3317	Cément cellulaire, territoire comportant des cellules incluses. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02052	46	rattachement_a_instruire	C3318	Cémentoblaste, cellule formatrice de matrice cémentaire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02053	46	rattachement_a_instruire	C3319	Cémentocyte, cellule incluse dans un territoire cémentaire. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02054	46	rattachement_a_instruire	C3320	Substance fondamentale du cément, matrice à caractériser indépendamment de celle de l'os. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02055	46	rattachement_a_instruire	C3321	Lacune cémentaire, espace de logement cellulaire distinct de la cellule. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02056	46	rattachement_a_instruire	C3322	Canalicule cémentaire, connexion microscopique distincte d'un vaisseau. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02057	46	rattachement_a_instruire	C3323	Fibre cémentaire, orientation et appartenance à la matrice à établir. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02058	46	rattachement_a_instruire	C3324	Fibre cémentaire perforante, repère d'insertion et de continuité avec le ligament parodontal. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.7.00011	46	renvoi_h200	C0908	Renvoi minéral générique conservé ; ne pas assimiler composition du cément, de l'émail, de la dentine et de l'os.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02059	46	rattachement_a_instruire	C3325	Repère d'accroissement imprimé en contexte cémentaire avec intitulé d'émail discordant ; identité à arbitrer sans substitution silencieuse. Raccord de contexte, aucune propriété fonctionnelle déduite.	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,58 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3747	A14	C3744	component	Pièce de connexion du col, raccord mécanique entre tête et structures axonémales à caractériser	TH08:H3.07.02.1.00091;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3748	A14	C3747	component	Plaque basale de connexion, repère structural distinct de la fossette nucléaire	TH08:H3.07.02.1.00093;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3749	A14	C3747	component	Base de colonne dans la pièce de connexion, architecture locale à instruire	TH08:H3.07.02.1.00094;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3750	A14	C3747	component	Colonne striée de la pièce de connexion, distinguer géométrie et capacité de transmission mécanique	TH08:H3.07.02.1.00095;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3751	A14	C3733	region	Queue du spermatozoïde, territoire regroupant les parties flagellaires, non organite additionnel	TH08:H3.07.02.1.00096;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3752	A14	C3751	region	Pièce intermédiaire du flagelle mature, distinguer géométrie, axonème et enveloppe mitochondriale	TH08:H3.07.02.1.00099;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3753	A14	C3726	component	Fibre dense externe, occurrence dans pièce intermédiaire et principale .00104, continuité et ancrage à mesurer	TH08:H3.07.02.1.00100;TH08:H3.07.02.1.00104;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3754	A14	C3752	component	Gaine mitochondriale en organisation hélicoïdale, topologie des mitochondries et activité métabolique distinctes	TH08:H3.07.02.1.00101;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3755	A14	C3751	region	Pièce principale du flagelle, territoire longitudinal distinct de la pièce intermédiaire	TH08:H3.07.02.1.00103;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3756	A14	C3755	component	Gaine fibreuse de la pièce principale, distincte des fibres denses externes et de la gaine mitochondriale	TH08:H3.07.02.1.00105;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3757	A14	C3751	region	Pièce terminale du flagelle, organisation axonémale distale distincte de la gaine principale	TH08:H3.07.02.1.00106;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3758	A14	C3757	component	Microtubule de l'axonème distal, contexte spécialisé de C2461/C2463 sans nombre ni architecture uniforme présumés	TH08:H3.07.02.1.00107;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3759	A14	C0380	unit	Lobule conique épididymaire, unité topographique distincte d'un compartiment physiologique	TH08:H3.07.02.2.00002;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3760	A14	C0380	structure	Conduit épididymaire, continuité et territoires à cartographier indépendamment des subdivisions transcriptomiques	TH08:H3.07.02.2.00003;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3761	A14	C3760	tissue	Revêtement cylindrique pseudostratifié épididymaire, distinguer types et états cellulaires	TH08:H3.07.02.2.00004;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3762	A14	C3761	cell	Cellule principale du conduit épididymaire porteuse de stéréocils, extension actinique et transport local distincts des cils motiles	TH08:H3.07.02.2.00005;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3763	A14	C3761	cell	Cellule basale du revêtement épididymaire, fonction et état à documenter	TH08:H3.07.02.2.00006;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3764	A14	C3761	cell	Macrophage à caractère spermatophage, répartition et activité phagocytaire à distinguer du stock de cellules immunitaires	TH08:H3.07.02.2.00007;TH08_folio:74	G09;G10;G14	deferred	NON_EVALUE
+C3765	A14	C3760	tissue	Couche musculaire du conduit épididymaire, force, innervation et motilité régionales à instruire	TH08:H3.07.02.2.00008;TH08_folio:74	G06;G09;G14	deferred	NON_EVALUE
+C3766	A14	C0380	tissue	Interstitium épididymaire, soutien et frontières vasculaires distincts du lumen	TH08:H3.07.02.2.00009;TH08_folio:74	G01;G09;G14	deferred	NON_EVALUE
+C3767	A14	C0380	tissue	Enveloppe séreuse épididymaire, présence et couverture régionales	TH08:H3.07.02.2.00010;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3768	A14	C0380	tissue	Tissu sous-séreux épididymaire, soutien distinct du revêtement	TH08:H3.07.02.2.00011;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3769	A14	C0380	structure	Conduit aberrant, entrée parenthésée et présence variable, ne pas présumer continuité	TH08:H3.07.02.2.00012;TH08_folio:74	G14;G15	deferred	NON_EVALUE
+C3770	A14	C0380	structure	Appendice épididymaire, entrée conditionnelle, aucune fonction de transport présumée	TH08:H3.07.02.2.00013;TH08_folio:74	G14;G15	deferred	NON_EVALUE
+C3771	A14	C0380	structure	Paradidyme, vestige embryonnaire conditionnel, distinct de l'épididyme fonctionnel	TH08:H3.07.02.2.00014;TH08_folio:74	G14;G15	deferred	NON_EVALUE
+C3772	A14	C3771	structure	Petit conduit du paradidyme, conditionnel et continuité à vérifier	TH08:H3.07.02.2.00015;TH08_folio:74	G14;G15	deferred	NON_EVALUE
+C3773	A14	C0381	tissue	Muqueuse du conduit déférent, distinguer revêtement et tissu sous-jacent	TH08:H3.07.02.3.00002;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3774	A14	C3773	structure	Repli longitudinal de muqueuse déférentielle, géométrie et déploiement à mesurer	TH08:H3.07.02.3.00003;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3775	A14	C3773	tissue	Revêtement cylindrique pseudostratifié du déférent, contexte distinct de l'épididyme	TH08:H3.07.02.3.00004;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3776	A14	C3775	cell	Cellule épithéliale portant des stéréocils dans le déférent, spécialiste locale sans battement ciliaire présumé	TH08:H3.07.02.3.00005;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3777	A14	C3775	cell	Cellule basale du déférent, état et renouvellement régional à caractériser	TH08:H3.07.02.3.00006;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3778	A14	C0381	tissue	Tunique musculaire déférentielle, organisation et activité contractile distinctes de la topologie	TH08:H3.07.02.3.00007;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
+C3779	A14	C3778	tissue	Couche musculaire longitudinale interne déférentielle, orientation régionale à vérifier	TH08:H3.07.02.3.00008;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
+C3780	A14	C3778	tissue	Couche musculaire circulaire déférentielle, distinguer position et force	TH08:H3.07.02.3.00009;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
+C3781	A14	C3778	tissue	Couche musculaire longitudinale externe, continuité mécanique à mesurer	TH08:H3.07.02.3.00010;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
+C3782	A14	C0381	tissue	Adventice du déférent, interface de soutien avec tissus voisins	TH08:H3.07.02.3.00011;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3783	A14	C0381	tissue	Séreuse déférentielle, couverture variable selon territoire	TH08:H3.07.02.3.00012;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3784	A14	C0381	tissue	Tissu sous-séreux déférentiel, frontière de soutien dans les régions couvertes	TH08:H3.07.02.3.00013;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3785	A14	C3658	structure	Groupe de glande séminale et structures associées selon note 102, cadre fonctionnel à instruire, non organe supplémentaire	TH08:H3.07.02.4.00001;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3786	A14	C0381	region	Ampoule du conduit déférent, subdivision régionale distincte de la glande séminale	TH08:H3.07.02.4.01001;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3787	A14	C3785	structure	Conduit éjaculateur, trajet associé à l'ampoule et à la glande, confluence et frontières à documenter	TH08:H3.07.02.4.02001;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3788	A14	C0382	tissue	Muqueuse de glande séminale, revêtement et soutien distincts du contenu	TH08:H3.07.02.4.03002;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3789	A14	C3788	structure	Repli primaire de muqueuse de glande séminale, topologie de surface	TH08:H3.07.02.4.03003;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3790	A14	C3789	structure	Repli secondaire, niveau de ramification à distinguer de la taille absolue	TH08:H3.07.02.4.03004;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3791	A14	C3790	structure	Repli tertiaire de muqueuse, géométrie et variation régionale à instruire	TH08:H3.07.02.4.03005;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3792	A14	C3788	tissue	Revêtement cylindrique simple de glande séminale selon TH08, état cellulaire et contexte local distincts	TH08:H3.07.02.4.03006;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3793	A14	C3788	structure	Diverticule de glande séminale, extension luminale à distinguer d'une glande indépendante	TH08:H3.07.02.4.03007;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3794	A14	C3792	cell	Cellule principale sécrétrice, activité distincte de l'existence de la population	TH08:H3.07.02.4.03008;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3795	A14	C3794	component	Vacuole sécrétoire, note 103, descripteur du produit intracellulaire, pas équivalence de taille ou cinétique avec tout granule	TH08:H3.07.02.4.03009;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3796	A14	C3794	component	Corpuscule nucléaire de la cellule sécrétrice, structure et nature à vérifier	TH08:H3.07.02.4.03010;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3797	A14	C3794	component	Granule de lipofuscine, inclusion locale dont présence dépend de l'état, pas horloge d'âge universelle	TH08:H3.07.02.4.03011;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3798	A14	C3794	component	Gouttelette lipidique de cellule sécrétrice, stock intracellulaire distinct de production luminale	TH08:H3.07.02.4.03012;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3799	A14	C3792	cell	Cellule basale de glande séminale, identité et état distincts de la cellule principale	TH08:H3.07.02.4.03013;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3800	A14	C0382	tissue	Couche musculaire de glande séminale, force et vidange à instruire indépendamment	TH08:H3.07.02.4.03014;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
+C3801	A14	C0382	tissue	Adventice de glande séminale, soutien périphérique et frontières voisines	TH08:H3.07.02.4.03015;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3802	A14	C0382	tissue	Séreuse de glande séminale, distribution régionale à vérifier	TH08:H3.07.02.4.03016;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3803	A14	C0382	tissue	Sous-séreuse de glande séminale, tissu de soutien distinct	TH08:H3.07.02.4.03017;TH08_folio:75	G09;G14	deferred	NON_EVALUE

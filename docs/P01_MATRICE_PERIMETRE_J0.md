@@ -783,3 +783,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 15 h 30 Paris — barrière séminifère et différenciation germinale
 
 70 nouvelles fiches, six liaisons et V0100–V0102, [registre](P01_REGISTRE_J0_BARRIERE_SPERMATOGENESE_SPERMIOGENESE.tsv), carte §82. H307 f72–73 72/72 (+72 dont deux réemplois C1073 et C3718). TH08 total : 3097 colonnes C +159 compagnon =3256/4196 (940 sans C). Compagnon général 4292 lignes (+72). TA2 3198/7113 inchangé. 3746 C, 323 K, 102 V, 117 registres. Interfaces de barrière, états histologiques, organites et mouvement non interchangeables. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 16 h Paris — flagelle mature, voies et glande séminale
+
+57 nouvelles fiches, six liaisons et V0103–V0105, [registre](P01_REGISTRE_J0_FLAGELLE_EPIDIDYME_DEFERENT_SEMINALE.tsv), carte §83. H307 f74–75 66/66 (+66 dont neuf réemplois). TH08 total : 3163 colonnes C +159 compagnon =3322/4196 (874 sans C). Compagnon général 4358 lignes (+66). TA2 3198/7113 inchangé. 3803 C, 329 K, 105 V, 118 registres. Distinction régions et composants, structures conditionnelles, contenu luminal et production, aucune fonction/âge qualifié, aucun code. J0 ouvert.

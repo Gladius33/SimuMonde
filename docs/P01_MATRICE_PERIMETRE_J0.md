@@ -707,3 +707,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 06 h Paris — cytologie, filaments, cycle et division
 
 72 nouvelles fiches, six liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_FILAMENTS_CYCLE_DIVISION.tsv) et carte §63. TH08 H1.00 f11–12 : 75 références reliées, trois reprises aux fiches C2553/C2514/C2581. TH08 total : 2149 colonnes C +159 compagnon = 2308/4 195 (1887 sans C), dénominateur de lignes documentaires historiques. TA2 3 198/7 113 inchangé. Compagnon général 3374 lignes. 2796 C, 230 K, 69 V, 98 registres. Catégories de cycle et de mort ne fixent ni délai ni transition universelle ; amyline soluble non assimilée à un dépôt. Aucun profil et aucun mécanisme qualifié, aucun code. J0 reste ouvert.
+
+### 24 décembre, 06 h 30 Paris — cytologie, chromosomes et méiose
+
+81 nouvelles fiches, cinq liaisons et le dossier V0070, [registre](P01_REGISTRE_J0_CYTOLOGIE_CHROMOSOMES_MEIOSE.tsv) et carte §64. TH08 H1.00 f13–14 : 88 lignes avec C. Les sept tableaux H1.00 f1–14 contiennent désormais 517 lignes consolidées reliées, y compris renvois et catégories, sans qualifier la physiologie. TH08 total : 2237 lignes dans colonnes C +159 compagnon = 2396/4 195 (1799 sans C), dénominateur documentaire historique. TA2 3 198/7 113 inchangé. Compagnon général 3462 lignes. 2877 C, 235 K, 70 V, 99 registres. Méiose, ségrégation, ploïdie et expression non assimilées. Aucun mécanisme ou profil qualifié, aucun code. J0 reste ouvert.

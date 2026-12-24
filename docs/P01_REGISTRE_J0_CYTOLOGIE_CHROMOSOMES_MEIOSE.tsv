@@ -1,0 +1,82 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2797	A16	C2795	component	Autosome, classe chromosomique, copie et état cellulaire à préciser	TH08:H1.00.02.3.00023	G09;G15	deferred	NON_EVALUE
+C2798	A16	C2795	component	Hétérosome ou chromosome sexuel selon les deux entrées TH08, étendue de synonymie à contrôler	TH08:H1.00.02.3.00024;TH08:H1.00.02.3.00025	G09;G14;G15	deferred	NON_EVALUE
+C2799	A16	C2798	component	Chromosome X, identité chromosomique distincte d'un phénotype complet	TH08:H1.00.02.3.00026	G09;G14;G15	deferred	NON_EVALUE
+C2800	A16	C2798	component	Chromosome Y, identité et régions homologues à distinguer du phénotype complet	TH08:H1.00.02.3.00028	G09;G14;G15	deferred	NON_EVALUE
+C2801	A16	C2795	observable	Constriction primaire, descripteur morphologique, distinct du centromère moléculaire	TH08:H1.00.02.3.00029	G09;G15	deferred	NON_EVALUE
+C2802	A16	C2795	region	Centromère, région chromosomique et état épigénétique à distinguer du kinétochore	TH08:H1.00.02.3.00030	G09;G15	deferred	NON_EVALUE
+C2803	A16	C2802	observable	Sphérule centromérique imprimée avec équivalent anglais « recombination granule » ; discordance à arbitrer, pas assimilation à un nodule méiotique	TH08:H1.00.02.3.00031	G09;G15	deferred	NON_EVALUE
+C2804	A16	C2795	region	Bras chromosomique, région relative au centromère	TH08:H1.00.02.3.00032	G09;G15	deferred	NON_EVALUE
+C2805	A16	C2804	region	Bras p, repère court relatif, pas longueur ou séquence universelle	TH08:H1.00.02.3.00033	G09;G15	deferred	NON_EVALUE
+C2806	A16	C2804	region	Bras q, repère long relatif, pas longueur ou séquence universelle	TH08:H1.00.02.3.00034	G09;G15	deferred	NON_EVALUE
+C2807	A16	C2802	component	Kinétochore, assemblage chromosomique conditionnel, distinct de la séquence centromérique	TH08:H1.00.02.3.00035	G09;G15	deferred	NON_EVALUE
+C2808	A16	C2807	observable	Plaque interne du kinétochore décrite en microscopie, correspondance moléculaire à instruire	TH08:H1.00.02.3.00036	G09;G15	deferred	NON_EVALUE
+C2809	A16	C2807	observable	Couche fibrillaire intermédiaire du kinétochore, nomenclature morphologique à confronter à données récentes	TH08:H1.00.02.3.00037	G09;G15	deferred	NON_EVALUE
+C2810	A16	C2807	observable	Plaque externe dense du kinétochore, inférence moléculaire et attache à distinguer	TH08:H1.00.02.3.00038	G09;G15	deferred	NON_EVALUE
+C2811	A16	C2807	component	Corona fibreuse du kinétochore, présence et extension conditionnelles selon état d'attache	TH08:H1.00.02.3.00039	G09;G15	deferred	NON_EVALUE
+C2812	A16	C2795	observable	Bande C : repère de méthode cytogénétique, pas structure moléculaire ou activation de gène déduite	TH08:H1.00.02.3.00041	G09;G15	deferred	NON_EVALUE
+C2813	A16	C2795	observable	Bande G : repère de méthode cytogénétique, pas structure moléculaire ou activation de gène déduite	TH08:H1.00.02.3.00042	G09;G15	deferred	NON_EVALUE
+C2814	A16	C2795	observable	Bande Q : repère de méthode cytogénétique, pas structure moléculaire ou activation de gène déduite	TH08:H1.00.02.3.00043	G09;G15	deferred	NON_EVALUE
+C2815	A16	C2795	observable	Bande R : repère de méthode cytogénétique, pas structure moléculaire ou activation de gène déduite	TH08:H1.00.02.3.00044	G09;G15	deferred	NON_EVALUE
+C2816	A16	C2795	region	Gène, unité d'annotation génomique avec isoformes, régulation et contexte à documenter ; séquence distincte de l'expression	TH08:H1.00.02.3.00045	G09;G15	deferred	NON_EVALUE
+C2817	A16	C2795	observable	Classe morphologique de chromosome acrocentrique, occurrence humaine à instruire	TH08:H1.00.02.3.00046	G09;G15	deferred	NON_EVALUE
+C2818	A16	C2795	observable	Classe morphologique de chromosome métacentrique, occurrence humaine à instruire	TH08:H1.00.02.3.00047	G09;G15	deferred	NON_EVALUE
+C2819	A16	C2795	observable	Classe morphologique de chromosome submétacentrique, occurrence humaine à instruire	TH08:H1.00.02.3.00048	G09;G15	deferred	NON_EVALUE
+C2820	A16	C2795	observable	Classe morphologique de chromosome télocentrique, occurrence humaine à instruire, pas d'instance dans le caryotype humain de référence	TH08:H1.00.02.3.00049	G09;G15	deferred	NON_EVALUE
+C2821	A16	C2804	region	Télomère : région terminale, longueur, structure protectrice et dynamique à mesurer séparément	TH08:H1.00.02.3.00050	G09;G15	deferred	NON_EVALUE
+C2822	A16	C2795	observable	Constriction secondaire, repère de géométrie à distinguer de la primaire	TH08:H1.00.02.3.00051	G09;G15	deferred	NON_EVALUE
+C2823	A16	C2795	observable	Chromosome nucléolaire/satellité au sens TH08, distinguer satellite, NOR et activité nucléolaire	TH08:H1.00.02.3.00052	G09;G15	deferred	NON_EVALUE
+C2824	A16	C2823	region	Satellite chromosomique, repère morphologique distinct de toute famille de séquences satellites	TH08:H1.00.02.3.00053	G09;G15	deferred	NON_EVALUE
+C2825	A16	C2795	region	Région euchromatinienne, localisation d'un état C2556, pas activité universelle	TH08:H1.00.02.3.00054	G09;G15	deferred	NON_EVALUE
+C2826	A16	C2795	region	Région hétérochromatinienne, localisation d'un état C2555, pas silence universel	TH08:H1.00.02.3.00055	G09;G15	deferred	NON_EVALUE
+C2827	A16	C2795	component	Chromatide, unité après duplication, relation de sœur et état de cohésion distincts	TH08:H1.00.02.3.00056	G09;G15	deferred	NON_EVALUE
+C2828	A16	C2795	state	Chromosome fille après séparation, état de ségrégation distinct du décompte des cellules	TH08:H1.00.02.3.00057	G09;G15	deferred	NON_EVALUE
+C2829	A16	C2748	process	Endomitose, processus de cycle avec séparation incomplète à préciser selon lignée	TH08:H1.00.02.3.00058	G09;G10;G05;G15	deferred	NON_EVALUE
+C2830	A16	C2391	observable	Aneuploïdie, déséquilibre du nombre de chromosomes par rapport aux jeux de référence, non diagnostic clinique isolé	TH08:H1.00.02.3.00059	G09;G05;G15	deferred	NON_EVALUE
+C2831	A16	C2391	observable	Diploïdie, nombre de deux jeux chromosomiques distinct du contenu d'ADN pendant la réplication	TH08:H1.00.02.3.00060	G09;G05;G15	deferred	NON_EVALUE
+C2832	A16	C2391	observable	Euploïdie, nombre entier de jeux, distincte du contenu en ADN mesuré et de la santé	TH08:H1.00.02.3.00061	G09;G05;G15	deferred	NON_EVALUE
+C2833	A16	C2391	observable	Haploïdie, un jeu chromosomique ; ne pas assimiler à une seule chromatide par chromosome	TH08:H1.00.02.3.00062	G09;G14;G15	deferred	NON_EVALUE
+C2834	A16	C2391	observable	Polyploïdie, plusieurs jeux entiers au-delà de deux ; distinguer ploïdie nucléaire et cellulaire	TH08:H1.00.02.3.00063	G09;G05;G15	deferred	NON_EVALUE
+C2835	A16	C2834	observable	Tétraploïdie, quatre jeux chromosomiques, distincte d'une cellule diploïde à ADN répliqué	TH08:H1.00.02.3.00064	G09;G05;G15	deferred	NON_EVALUE
+C2836	A14	C2411	process	Méiose, divisions de maturation de la lignée germinale avec états et sorties à distinguer	TH08:H1.00.02.4.00001	G14;G15	deferred	NON_EVALUE
+C2837	A14	C2836	process	Divisions de maturation, ensemble des deux divisions, non troisième division supplémentaire	TH08:H1.00.02.4.00002	G14;G15	deferred	NON_EVALUE
+C2838	A14	C2837	process	Division réductionnelle, ségrégation des homologues et état chromosomique à mesurer	TH08:H1.00.02.4.00003	G14;G15	deferred	NON_EVALUE
+C2839	A14	C2837	process	Division équationnelle, ségrégation de chromatides sœurs en contexte méiotique	TH08:H1.00.02.4.00004	G14;G15	deferred	NON_EVALUE
+C2840	A14	C2836	observable	Préréduction, catégorie historique de description de l'ordre de ségrégation à arbitrer, pas voie humaine alternative présumée	TH08:H1.00.02.4.00005	G14;G15	deferred	NON_EVALUE
+C2841	A14	C2836	observable	Postréduction, catégorie historique de description de l'ordre de ségrégation à arbitrer	TH08:H1.00.02.4.00006	G14;G15	deferred	NON_EVALUE
+C2842	A14	C2411	cell	Gamétocyte primaire, catégorie de lignée avant première division, contexte spermatocyte/ovocyte distinct	TH08:H1.00.02.4.00007	G14;G15	deferred	NON_EVALUE
+C2843	A14	C2836	process	Méiose I, première division, ségrégation d'homologues et arrêt éventuel selon lignée	TH08:H1.00.02.4.00008	G14;G15	deferred	NON_EVALUE
+C2844	A14	C2843	state	Prophase I, maturation et appariement chromosomique, durée et arrêts à préciser	TH08:H1.00.02.4.00009	G14;G15	deferred	NON_EVALUE
+C2845	A16	C2844	observable	Chromatine dispersée en contexte de prophase méiotique, distincte de C2783 mitotique et de l'accessibilité mesurée	TH08:H1.00.02.4.00010	G14;G15	deferred	NON_EVALUE
+C2846	A16	C2844	observable	Chromatine compacte en contexte de prophase méiotique, distincte de C2782 mitotique	TH08:H1.00.02.4.00011	G14;G15	deferred	NON_EVALUE
+C2847	A14	C2844	state	Préleptotène ou proleptonème selon terminologie, critères d'entrée et statut de réplication à instruire	TH08:H1.00.02.4.00012	G14;G15	deferred	NON_EVALUE
+C2848	A14	C2844	state	Leptotène, état précoce de prophase I ; organisation des axes et marqueurs à caractériser	TH08:H1.00.02.4.00013	G14;G15	deferred	NON_EVALUE
+C2849	A14	C2844	state	Zygotène, état d'appariement progressif ; ne pas confondre appariement et échange réalisé	TH08:H1.00.02.4.00014	G14;G15	deferred	NON_EVALUE
+C2850	A16	C2795	state	Chromosome en contexte méiotique, occurrence et état distincts d'un chromosome ajouté	TH08:H1.00.02.4.00015	G09;G14;G15	deferred	NON_EVALUE
+C2851	A16	C2850	component	Chromosome homologue relatif à un autre, distinguer homologie et identité de séquence	TH08:H1.00.02.4.00016	G14;G15	deferred	NON_EVALUE
+C2852	A14	C2844	process	Synapsis méiotique : appariement et association d'axes homologues, non synapse neuronale	TH08:H1.00.02.4.00017	G14;G15	deferred	NON_EVALUE
+C2853	A14	C2844	component	Complexe synaptonémal, assemblage transitoire, localisation et sous-unités à préciser	TH08:H1.00.02.4.00018	G14;G15	deferred	NON_EVALUE
+C2854	A14	C2853	component	Élément central du complexe synaptonémal, architecture conditionnelle	TH08:H1.00.02.4.00019	G14;G15	deferred	NON_EVALUE
+C2855	A14	C2853	component	Fibre transverse du complexe synaptonémal, assemblage distinct du complexe entier	TH08:H1.00.02.4.00020	G14;G15	deferred	NON_EVALUE
+C2856	A14	C2853	component	Élément latéral ou périphérique du complexe, repère axial à instruire	TH08:H1.00.02.4.00021	G14;G15	deferred	NON_EVALUE
+C2857	A14	C2853	observable	Nodule de recombinaison, structure ou marqueur à distinguer d'un échange de séquences démontré	TH08:H1.00.02.4.00022	G14;G15	deferred	NON_EVALUE
+C2858	A14	C2844	state	Pachytène, état d'appariement de prophase I, critères de synapsis et recombinaison distincts	TH08:H1.00.02.4.00023	G14;G15	deferred	NON_EVALUE
+C2859	A14	C2844	structure	Chiasma chromosomique, repère physique de relation entre homologues, distinguer du marqueur de recombinaison	TH08:H1.00.02.4.00024	G14;G15	deferred	NON_EVALUE
+C2860	A14	C2844	process	Crossing-over, échange entre chromatides homologues, résultat génomique distinct du rapprochement morphologique	TH08:H1.00.02.4.00025	G14;G15	deferred	NON_EVALUE
+C2861	A14	C2844	component	Bivalent, organisation de deux homologues, pas chromosomes supplémentaires	TH08:H1.00.02.4.00026	G14;G15	deferred	NON_EVALUE
+C2862	A14	C2861	observable	Tétrade, arrangement de quatre chromatides des deux homologues, pas quatre chromosomes indépendants	TH08:H1.00.02.4.00027	G14;G15	deferred	NON_EVALUE
+C2863	A14	C2844	state	Diplotène, réorganisation du complexe, notamment arrêt prolongé possible dans l'ovogenèse	TH08:H1.00.02.4.00028	G14;G15	deferred	NON_EVALUE
+C2864	A14	C2844	state	Diacinèse, état tardif de prophase I ; distinguer réorganisation et entrée en division	TH08:H1.00.02.4.00029	G14;G15	deferred	NON_EVALUE
+C2865	A14	C2843	state	Prométaphase I, étapes d'attachement à l'appareil méiotique distinctes de la mitose	TH08:H1.00.02.4.00030	G14;G15	deferred	NON_EVALUE
+C2866	A14	C2843	state	Métaphase I, organisation des bivalents et orientation de séparation à préciser	TH08:H1.00.02.4.00031	G14;G15	deferred	NON_EVALUE
+C2867	A14	C2866	observable	Plaque équatoriale méiotique I, occurrence contextuelle de l'organisation équatoriale, non lame tissulaire	TH08:H1.00.02.4.00032	G14;G15	deferred	NON_EVALUE
+C2868	A14	C2843	state	Anaphase I, ségrégation des homologues, maintien de cohésion des sœurs à vérifier selon région	TH08:H1.00.02.4.00033	G14;G15	deferred	NON_EVALUE
+C2869	A14	C2843	state	Télophase I, réorganisation et séparation cellulaire variables selon lignée	TH08:H1.00.02.4.00034	G14;G15	deferred	NON_EVALUE
+C2870	A14	C2411	cell	Gamétocyte secondaire, état après première division ; quantité d'ADN et nombre de jeux distincts	TH08:H1.00.02.4.00035	G14;G15	deferred	NON_EVALUE
+C2871	A14	C2836	state	Intercinèse, intervalle entre divisions, distinction avec nouvelle phase S somatique	TH08:H1.00.02.4.00036	G14;G15	deferred	NON_EVALUE
+C2872	A14	C2836	process	Méiose II, deuxième division méiotique, contexte et déclenchement distincts de I	TH08:H1.00.02.4.00037	G14;G15	deferred	NON_EVALUE
+C2873	A14	C2872	state	Prométaphase II, réorganisation et attaches des chromosomes après première division	TH08:H1.00.02.4.00038	G14;G15	deferred	NON_EVALUE
+C2874	A14	C2872	state	Métaphase II, organisation et arrêt physiologique possible selon lignée	TH08:H1.00.02.4.00039	G14;G15	deferred	NON_EVALUE
+C2875	A14	C2874	observable	Plaque équatoriale méiotique II, distincte de la disposition des bivalents en I	TH08:H1.00.02.4.00040	G14;G15	deferred	NON_EVALUE
+C2876	A14	C2872	state	Anaphase II, séparation des chromatides sœurs, mesure des états de cohésion et de contenu	TH08:H1.00.02.4.00041	G14;G15	deferred	NON_EVALUE
+C2877	A14	C2872	state	Télophase II, état final de division nucléaire, sortie cellulaire à spécialiser par lignée	TH08:H1.00.02.4.00042	G14;G15	deferred	NON_EVALUE

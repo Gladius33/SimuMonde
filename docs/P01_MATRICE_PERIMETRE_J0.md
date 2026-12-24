@@ -675,3 +675,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 02 h Paris — glandes cutanées
 
 20 nouvelles fiches, trois liaisons et un dossier V0068. TH08 H3.12 : 21 nouvelles lignes liées (20 .03002–21 et une ligne de renvoi composite f121;122) ; 161/190 reliées, 29 non reliées. Une ligne H3.04 f42 également reliée, soit 22 lignes TH08 en plus : 1 695 dans colonnes C et 159 en compagnon H3.09 = 1 854/4 195 (2 341 sans C). TA2 Ch16 54/74, total 3 182/7 113 inchangé ; 7081 devient explicite sans effacer le contexte C0220. Compagnon général 2884 lignes. 2 339 C, 186 K, 68 V, 90 registres. Les rubriques génériques ne sont pas comptées comme structures ; aucun code, statut fonctionnel ou profil d'âge qualifié. J0 ouvert.
+
+### 24 décembre, 02 h 30 Paris — unité mammaire
+
+33 fiches nouvelles, quatre liaisons et un dossier V0069, [registre](P01_REGISTRE_J0_MAMMAIRE.tsv) et carte §56. TH08 f122 : 26 nouvelles lignes avec C plus enrichissement du renvoi composite déjà lié. H3.12 : 187/190 reliées, 3 sans C (rubriques générales ; statut A_REVOIR maintenu). TH08 total : 1 721 colonnes C et 159 en compagnon H3.09, soit 1 880/4 195 (2 315 sans C). TA2 Ch16 : 70/74 positions reliées, 16 nouvelles positions (dont 2 variantes conditionnelles), 4 rubriques sans C ; total 3 198/7 113, 3 915 sans C. Compagnon général 2927 lignes. 2 372 C, 190 K, 69 V, 91 registres. Les références contextuelles ne prouvent ni grain ni identité de structure, ni modèle fonctionnel. Aucun profil qualifié ni code. J0 reste ouvert.

@@ -1,30 +1,30 @@
 th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-H3.11.04.0.00029	104	rattachement_a_instruire		Conserver le contexte du fuseau et le repère postsynaptique distincts du renvoi générique à la jonction neuromusculaire du folio 103 ; le récepteur et la commande motrice ne sont pas la même interface.	A_REVOIR	VERIFIE_SOURCE
-H3.11.04.0.00030	104	rattachement_a_instruire		Conserver le contexte du fuseau et le repère postsynaptique distincts du renvoi générique à la jonction neuromusculaire du folio 103 ; le récepteur et la commande motrice ne sont pas la même interface.	A_REVOIR	VERIFIE_SOURCE
-H3.11.04.0.00031	104	rattachement_a_instruire		Distinguer terminaisons sur épithélium, vers une glande et vers un compartiment de sécrétion ; ne pas supposer la même cible ni la même réponse.	A_REVOIR	VERIFIE_SOURCE
-H3.11.04.0.00032	104	rattachement_a_instruire		Distinguer terminaisons sur épithélium, vers une glande et vers un compartiment de sécrétion ; ne pas supposer la même cible ni la même réponse.	A_REVOIR	VERIFIE_SOURCE
-H3.11.04.0.00033	104	rattachement_a_instruire		Distinguer terminaisons sur épithélium, vers une glande et vers un compartiment de sécrétion ; ne pas supposer la même cible ni la même réponse.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00001	105	rattachement_a_instruire		Distinguer système entérique et regroupement des plexus ganglionnaires ; ne pas ajouter de couche fictive entre les plexus nommés du tube.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00002	105	rattachement_a_instruire		Distinguer système entérique et regroupement des plexus ganglionnaires ; ne pas ajouter de couche fictive entre les plexus nommés du tube.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00003	105	rattachement_a_instruire		Conserver le classement par couche de paroi et distinguer ces repères des plexus ganglionnaires nommés dans le chapitre digestif.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00004	105	rattachement_a_instruire		Conserver le classement par couche de paroi et distinguer ces repères des plexus ganglionnaires nommés dans le chapitre digestif.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00005	105	rattachement_a_instruire		Conserver le classement par couche de paroi et distinguer ces repères des plexus ganglionnaires nommés dans le chapitre digestif.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00006	105	rattachement_a_instruire		Conserver le classement par couche de paroi et distinguer ces repères des plexus ganglionnaires nommés dans le chapitre digestif.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00007	105	rattachement_a_instruire		Conserver le classement par couche de paroi et distinguer ces repères des plexus ganglionnaires nommés dans le chapitre digestif.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00008	105	rattachement_a_instruire		Conserver le classement par couche de paroi et distinguer ces repères des plexus ganglionnaires nommés dans le chapitre digestif.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00009	105	rattachement_a_instruire		Conserver le classement par couche de paroi et distinguer ces repères des plexus ganglionnaires nommés dans le chapitre digestif.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00010	105	rattachement_a_instruire		Repère périvasculaire distinct des réseaux situés dans les couches digestives ; aucun flux ou effet causal déduit.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00011	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00012	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00013	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00014	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00015	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00016	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00017	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00018	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00019	105	rattachement_a_instruire		Conserver les catégories neuronales de cette édition ; ni sens des connexions ni équivalence fonctionnelle hors de ce périmètre déduits.	A_REVOIR	VERIFIE_SOURCE
-H3.11.05.0.00020	105	rattachement_a_instruire		Cellules gliales entériques distinctes du repère interstitiel imprimé juste avant.	A_REVOIR	VERIFIE_SOURCE
-H3.04.02.0.00008	105	renvoi_h304		Code digestif recoupé au folio 49 ; garder le territoire et ne recompter ni plexus ni cellule.	A_REVOIR	VERIFIE_SOURCE
-H3.04.02.0.00009	105	renvoi_h304		Code digestif recoupé au folio 49 ; garder le territoire et ne recompter ni plexus ni cellule.	A_REVOIR	VERIFIE_SOURCE
-H3.04.02.0.00013	105	renvoi_h304		Code digestif recoupé au folio 49 ; garder le territoire et ne recompter ni plexus ni cellule.	A_REVOIR	VERIFIE_SOURCE
-H3.04.02.0.00040	105	renvoi_h304		Code digestif recoupé au folio 50 ; garder le territoire et ne recompter ni plexus ni cellule.	A_REVOIR	VERIFIE_SOURCE
+H3.11.04.0.00029	104	ancrage_propose	C4216	Contact moteur sur fibre intrafusale, distinct de la terminaison sensorielle C0535/C0536. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.04.0.00030	104	ancrage_propose	C4217	Repli de membrane du versant postsynaptique, géométrie locale à mesurer. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.04.0.00031	104	ancrage_propose	C4218	Terminaison au contact d'un épithélium, distinguer afférence et réponse locale. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.04.0.00032	104	rapprochement_contextuel	C3103	Réemploi contextuel C3103 au f104 ; même désignation neuroglandulaire, sans imposer l'identité de cible.	A_REVOIR	VERIFIE_SOURCE
+H3.11.04.0.00033	104	ancrage_propose	C4219	Terminaison neurosécrétrice, compartiment destinataire et signal à préciser. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00001	105	rubrique_non_additive		Rubrique système entérique, non composant additionnel ; distinguer inventaire régional et fonctions.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00002	105	ancrage_propose	C4220	Catégorie des plexus entériques à ganglions, non réseau additionnel aux plexus régionaux. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00003	105	ancrage_propose	C4221	Catégorie des réseaux entériques sans ganglion, distinguer du défaut pathologique de ganglions. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00004	105	ancrage_propose	C4222	Réseau non ganglionné de la muqueuse digestive, territoire et limites à préciser. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00005	105	ancrage_propose	C4223	Réseau non ganglionné de la musculaire muqueuse, distinct de musculeuse externe. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00006	105	ancrage_propose	C4224	Réseau non ganglionné dit extrême, repère historique dont localisation à arbitrer. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00007	105	ancrage_propose	C4225	Réseau non ganglionné dans la couche musculaire interne, limites régionales à établir. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00008	105	ancrage_propose	C4226	Réseau non ganglionné de la couche musculaire externe, distinct de l'interne. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00009	105	ancrage_propose	C4227	Réseau non ganglionné séreux, présence selon territoire de paroi. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00010	105	ancrage_propose	C4228	Réseau entérique autour des vaisseaux, distinguer fibre, vaisseau et effet sur perfusion. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00011	105	ancrage_propose	C4229	Neurone entérique générique, distinguer morphologie et cible. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00012	105	ancrage_propose	C4230	Neurone entérique classe I de l'édition TH08, correspondance morphochimique à établir. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00013	105	ancrage_propose	C4231	Neurone entérique classe II de l'édition TH08, correspondance morphochimique à établir. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00014	105	ancrage_propose	C4232	Neurone entérique classe III de l'édition TH08, correspondance morphochimique à établir. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00015	105	ancrage_propose	C4233	Neurone entérique classe IV de l'édition TH08, correspondance morphochimique à établir. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00016	105	ancrage_propose	C4234	Neurone entérique classe V de l'édition TH08, correspondance morphochimique à établir. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00017	105	ancrage_propose	C4235	Neurone entérique classe VI de l'édition TH08, correspondance morphochimique à établir. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00018	105	ancrage_propose	C4236	Petit neurone entérique selon descripteur historique, taille et identité à vérifier. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00019	105	ancrage_propose	C4237	Classe entérique définie comme ni adrénergique ni cholinergique, non identité d'un médiateur unique. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.05.0.00020	105	ancrage_propose	C4238	Glie entérique, distincte des cellules interstitielles de coordination électrique et des neurones. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.04.02.0.00008	105	renvoi_h304	C1922	Réemploi contextuel C1922 au f105 ; renvoi digestif imprimé, aucun réseau ni cellule supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+H3.04.02.0.00009	105	renvoi_h304	C1923	Réemploi contextuel C1923 au f105 ; renvoi digestif imprimé, aucun réseau ni cellule supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+H3.04.02.0.00013	105	renvoi_h304	C1927	Réemploi contextuel C1927 au f105 ; renvoi digestif imprimé, aucun réseau ni cellule supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+H3.04.02.0.00040	105	renvoi_h304	C1938	Réemploi contextuel C1938 au f105 ; renvoi digestif imprimé, aucun réseau ni cellule supplémentaire.	A_REVOIR	VERIFIE_SOURCE

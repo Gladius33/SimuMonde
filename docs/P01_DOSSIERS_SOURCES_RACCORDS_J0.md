@@ -485,3 +485,11 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0127](P01_V0127_PRESUBICULUM_CORTEX_CINGULAIRE.md) : 10813770 humain/macaque séparés, 7499543 27 cerveaux, 11550177 cytologie et recouvrement potentiel, 23131805 IRM motrice ; V0126 et 26874183 déjà cités, pas de nouvelle réplication.
 - [V0128](P01_V0128_NERF_PERIPHERIQUE_ENVELOPPES_AGE.md) : 4075078 27 suraux, 4058476 neuf enfants, 1651551 30 contrôles mixtes, 8355025 366 vaisseaux/50 volontaires, 20127432 34 nerfs radiaux/21 corps. Pas de loi universelle de conduction ni de perméabilité.
 - [V0129](P01_V0129_GANGLIONS_SENSORIELS_AUTONOMES_SIF_AGE.md) : 17110675 115 volontaires, 7121735 64 autopsies, 7162560 fœtus en culture, 460709 chirurgie, 11508360 développement, 7712841 six fœtus, 632850 chirurgie adulte/âgé. Aucun gain ganglionnaire ni profil sain qualifié.
+
+## 92. H311 f104–105 — Terminaisons périphériques et réseaux entériques
+
+- Deux folios relus, 23 fiches, cinq réemplois et une rubrique sans C. Carte §92. Conserver distinctions entre commande intrafusale/afférence, réseau sans ganglion physiologique/absence pathologique, glie/ICC et classes neuronales historiques.
+- [V0130](P01_V0130_FUSEAU_COMMANDE_MOTRICE_AGE.md) : 2936990 un fuseau, 21370492 masséter/biceps, 15794446 72 fuseaux, 15805419 myosines, 6530617 plaque intercostale 32–76 ans. Pas de relation commande-afférence qualifiée.
+- [V0131](P01_V0131_INTERFACES_NEUROEPITHELIALES_GLANDULAIRES.md) : 20338220 six sans maladie locale et sept pathologies, 36126414 marqueurs, 24725136 exocytose in vitro, 9589894 récepteurs. Pas de débit ni extension aux autres terminaisons.
+- [V0132](P01_V0132_PLEXUS_NEURONES_ENTERIQUES_AGE.md) : 15296797 168 patients, 19220755 16 patients, 7657116/11208909 traçage, 25293378 13 neurones/7 sujets, 37355216 2596 neurones/12 patients. Pas de bijection classes historiques ni circuit qualifié.
+- [V0133](P01_V0133_GLIE_ENTERIQUE_ICC_ONDES_AGE.md) : 24414177 8 embryons/11 fœtus, 20723073 estomac 25–70/côlon 36–92, 19506909 neuf adultes, 36128665 marqueurs gliaux, 41873923 six+cinq, 17484879 activité jéjunale ex vivo, 35569815 humain/animal et cellules interstitielles distinctes. Pas de transit qualifié.

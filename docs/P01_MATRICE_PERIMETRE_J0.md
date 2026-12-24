@@ -819,3 +819,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 20 h Paris — cortex cingulaires, nerfs et ganglions
 
 50 nouvelles fiches, cinq liaisons et V0127–129, [registre](P01_REGISTRE_J0_PRESUBICULUM_CINGULAIRE_NERFS_GANGLIONS.tsv), carte §91. H311 f102–103 59/60 (+59 dont neuf réemplois, une rubrique sans C). TH08 : 3610 colonnes C +160 compagnon =3770/4196 (426 sans C). Compagnon général 4801 lignes (4595 historique +206 partie 02). H309 inchangé. TA2 3198/7113. 4215 C, 375 K, 129 V, 126 registres. Collisions H2 f33/f34 contextualisées, note 133 et enveloppes conjonctives distinctes ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 20 h 30 Paris — terminaisons périphériques et réseaux entériques
+
+23 nouvelles fiches, cinq liaisons et V0130–133, [registre](P01_REGISTRE_J0_TERMINAISONS_PLEXUS_ENTERIQUES.tsv), carte §92. H311 f104–105 28/29 (+28 dont cinq réemplois, une rubrique sans C). TH08 : 3638 colonnes C +160 compagnon =3798/4196 (398 sans C). Compagnon général 4830 lignes (4595 historique +235 partie 02). H309 inchangé. TA2 3198/7113. 4238 C, 380 K, 133 V, 127 registres. Distinction commande/afférence, réseaux, classes et ICC/glie ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.

@@ -1,0 +1,16 @@
+# V0082 — Fermeture vélopharyngée, géométrie et âge
+
+CANDIDATE_NON_QUALIFIEE. Aucune implémentation.
+
+## Rattachement
+G02/G05/G13, K0272 ; C3220–C3226, C1352/C1353/C0876/C0435. Distinguer fermeture lors de phonation et de déglutition, géométrie statique et déplacement, signal de commande, débit d'air, pression et transit du bol.
+
+## Sources candidates
+- [PMID 16986991](https://pubmed.ncbi.nlm.nih.gov/16986991/) : six nourrissons sains suivis mensuellement de 2 à 6 mois, états de fermeture selon types de vocalisation. Pas de nouveau-nés, six personnes et non autant de personnes que de visites ; pas de débit absolu ni de mesure musculaire complète. 
+- [PMID 33948051](https://pubmed.ncbi.nlm.nih.gov/33948051/) : 85 enfants sains de 4–9 ans, IRM anatomique du voile et des structures avoisinantes ; taille et angle distincts de la fermeture. [PMID 27031268](https://pubmed.ncbi.nlm.nih.gov/27031268/) : 11 enfants de 4–9 ans à anatomie normale, IRM statique et dynamique lors de production de parole, changement de configuration et raccourcissement musculaire estimés ; vérifier possible partage de participants avec la précédente équipe, pas de mesure exactement à 10 ans établie. [PMID 20699337](https://pubmed.ncbi.nlm.nih.gov/20699337/) : 12 jeunes adultes et 9 enfants, géométrie au repos et durant la parole, mesure du releveur du voile ; sélectionner les paramètres mesurés plutôt qu'une échelle adulte réduite. 
+- [PMID 11879068](https://pubmed.ncbi.nlm.nih.gov/11879068/) : dix adultes sains 21–53 ans, IRM pendant repos et phonation de sons différents. [PMID 29554453](https://pubmed.ncbi.nlm.nih.gov/29554453/) : 34 adultes sains 19–33 ans, IRM dynamique confrontée à nasopharyngoscopie pour le type de fermeture, accord méthodologique distinct du débit. [PMID 27410772](https://pubmed.ncbi.nlm.nih.gov/27410772/) : 20 adultes sains et plusieurs répétitions de phonation, signal normalisé de fermeture ; pas de reconstruction de pression absolue.
+- [PMID 31451304](https://pubmed.ncbi.nlm.nih.gov/31451304/) : onze sujets sains, ciné-IRM phonation et déglutition d'eau, localisation du mouvement musculaire ; le signal IRM ne mesure pas directement une force. [PMID 30125954](https://pubmed.ncbi.nlm.nih.gov/30125954/) : 23 adultes 20–39 ans, 29 40–59 ans et 15 60–74 ans, scanner dynamique pour une déglutition de liquide épaissi définie. Chronologie de fermeture vélopharyngée et laryngée, non pression ou débit associé ; ne pas assimiler liquide épaissi et eau ni extrapoler après 80 ans.
+- [PMID 21422310](https://pubmed.ncbi.nlm.nih.gov/21422310/) : trois adultes sains et cinq jeunes présentant une insuffisance vélopharyngée ; méthode de synchronisation avec audio, ces cinq jeunes ne sont pas une référence saine. 
+
+## Contrôle à concevoir
+Utiliser le même intervalle temporel pour mouvement du voile, déplacement des parois, ouverture/fermeture du passage nasal et débit, avec séparation entre phonation et déglutition. La fermeture visible ne permet pas de déduire la pression, la force musculaire ou le débit nul. Le vieillissement n'est pas une pathologie ; vérifier les données des très grands âges avant extrapolation. Aucun âge ni mécanisme qualifié ; accès, droits et indépendance à confirmer, aucun paramètre importé.

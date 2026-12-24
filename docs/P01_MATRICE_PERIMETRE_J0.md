@@ -743,3 +743,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 10 h 30 Paris — histologie spécialisée os/jonctions/muscles et bouche
 
 49 nouvelles fiches, cinq liaisons et V0079–V0080, [registre](P01_REGISTRE_J0_JONCTIONS_TENDONS_MUQUEUSE_ORALE.tsv), carte §72. TH08 f38–40 77/77 liées et f41–42 75/75 : +28 nouvelles lignes liées dont 2 reprises anatomiques et 23 lignes existantes enrichies. TH08 total : 2536 colonnes C +159 compagnon =2695/4196 (1501 sans C) ; 3706 +25 =3731 lignes compagnon général, 26 existantes mises à jour. TA2 3198/7113 inchangé. 3219 C, 271 K, 80 V, 107 registres. Les regroupements ne doublent pas les états ; moelle gélatineuse non imposée au sain, glandes et couche glandulaire distinctes. Aucun âge ni mécanisme qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 11 h Paris — voile palatin et gencive
+
+47 nouvelles fiches, quatre liaisons et V0081–V0082, [registre](P01_REGISTRE_J0_VOILE_GENCIVE_ATTACHES.tsv), carte §73. TH08 f43–44 73/73 lignes reliées : +47 (dont réemploi C1352), une ligne existante enrichie. TH08 total : 2583 colonnes C +159 compagnon =2742/4196 (1454 sans C). Compagnon général 3778 lignes (+47, 1 mise à jour). TA2 3198/7113 inchangé. 3266 C, 275 K, 82 V, 108 registres. Attache dentaire, gencive et desmodonte distingués ; mouvement du voile non assimilé à un débit ni une fermeture par âge qualifiée. Aucun code. J0 ouvert.

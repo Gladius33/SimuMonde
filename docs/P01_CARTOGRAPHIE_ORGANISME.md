@@ -1431,3 +1431,20 @@ Relecture officielle TH08 [38](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_003
 **Preuves candidates** : [V0079 — muqueuses orales et âge](P01_V0079_MUQUEUSES_ORALES_AGE.md) G05/G09, K0270/71 ; [V0080 — tendon, ménisque et âge](P01_V0080_TENDONS_MENISQUES_AGE.md) G06/G11/G15 K0267/69. Dossier §72. Les observables et protocoles demeurent distincts ; aucune norme physiologique ou fonction qualifiée.
 
 **État courant : 3219 C (89 initial, 198 aggregate, 2932 deferred), 271 K, 80 V candidates**, 107 registres. TH08 2695/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 73. Voile palatin, gencive et attaches supra-alvéolaires
+
+Relecture TH08 officielle [43](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0043.jpg) et [44](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0044.jpg). [Registre](P01_REGISTRE_J0_VOILE_GENCIVE_ATTACHES.tsv) : 47 nouvelles fiches. [Relevé f43–44](P01_AUDIT_TH08_H304_FOLIOS043_044.tsv) : 73/73 lignes liées, +47 nouvelles lignes (46 nouvelles fiches et le réemploi anatomique C1352), une ligne existante enrichie avec C3223. Le code .00036 est repris au f43 pour la muqueuse oropharyngée du voile sans créer une seconde muqueuse générique C1225. Faces du voile, muqueuse respiratoire, plan élastique, sous-muqueuse et plan tendino-musculaire distincts ; région glandulaire C1255 conservée.
+- Note 73 renvoie à la terminologie histologique gingivale ; note 74 distingue deux lames basales de l'épithélium jonctionnel, interface dentaire et conjonctive. La gencive libre, sillon, épithéliums jonctionnel/sulculaire/oral, région attachée, jonction muco-gingivale et papilles ne sont pas des états équivalents. Les fibres supra-alvéolaires (C3255–C3266) sont des dispositions de tissu à relier au desmodonte, sans présumer une charge ou direction de transfert.
+- F44 : les 26 lignes déjà reliées, surtout territoire salivaire, ont été revues. La note 75 précise le domaine d'usage des catégories séreuses et mixtes chez l'humain, ne pas introduire deux classes glandulaires pures supplémentaires ni imposer composition ou flux à partir d'une forme de demi-lune. Les renvois .00016, .00017, .00013 restent les mêmes C1246, C1247, C1245 que f42.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0272 | C3220/C3221/C3222/C3223/C3224/C3225/C3226 ↔ C1352/C1353/C0876/C0435/C1255 | G02 / G05 / G09 / G13 | Distinguer faces, tissus élastiques et plans musculo-tendineux, sécrétion locale et commande de fermeture. Les échanges de l'air et le passage du bol sont des fonctions couplées ; mesurer déplacement, pression, perméabilité et débit séparément. |
+| K0273 | C3227/C3228/C3229/C3230/C3234/C3235 ↔ C1008/C1009/C1062 | G05 / G06 / G09 | Cartographier l'attache épithéliale à la dent et l'interface conjonctive séparément ; les deux lames basales n'ont pas la même frontière. Mesurer attache, morphométrie, renouvellement et flux local sans déduire une valeur du terme. |
+| K0274 | C3236/C3237/C3241/C3244/C3246/C3249/C3250 ↔ C3197–C3201/C1226 | G05 / G09 | Distinguer sillon, épithéliums jonctionnel/sulculaire/oral, largeur et épaisseur gingivales, papille et frontière muco-gingivale ; vérifier conditions de dentition et exposition. La profondeur de sondage n'est pas une profondeur anatomique directe. |
+| K0275 | C3255/C3256–C3266 ↔ C1009/C1008/C1001/C2948/C2949/C3229 | G05 / G06 / G09 | Distinguer orientations, attaches et regroupements supra-alvéolaires du ligament parodontal. Mesurer déformation et charge par site et stade d'éruption ; ne pas assimiler longueur de l'attache, nombre de fibres et résistance mécanique. |
+
+**Preuves candidates** : [V0081 — gencive et dentition](P01_V0081_GENCIVE_DENTITION_AGE.md) G05/G06/G09 K0273–75 ; [V0082 — fermeture vélopharyngée](P01_V0082_FERMETURE_VELOPHARYNGEE_AGE.md) G02/G05/G13 K0272. Dossier §73. Aucune valeur normative ou loi mécanique adoptée, aucun âge ni fonction qualifié.
+
+**État courant : 3266 C (89 initial, 198 aggregate, 2979 deferred), 275 K, 82 V candidates**, 108 registres. TH08 2742/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.

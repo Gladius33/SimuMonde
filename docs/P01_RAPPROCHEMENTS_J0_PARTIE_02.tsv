@@ -381,3 +381,82 @@ P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	70	H3.11.08.3.01039	109	C4374	fiche_grain_
 P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	71	H3.11.08.3.01040	109	C4375	fiche_grain_local	Fibre externe du bâtonnet ou constriction externe, repère distinct de segment externe	ciliaire-iris-retine-batonnets-f108-109
 P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	72	H3.11.08.3.01041	109	C4376	fiche_grain_local	Soma du bâtonnet, distinct des compartiments segmentaires	ciliaire-iris-retine-batonnets-f108-109
 P01_AUDIT_TH08_H311_FOLIOS108_109.tsv	73	H3.11.08.3.01042	109	C4377	fiche_grain_local	Prolongement axonal du bâtonnet, contact synaptique à identifier séparément	ciliaire-iris-retine-batonnets-f108-109
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	1	H3.11.08.3.01043	110	C4378	fiche_grain_local	Fibre interne du bâtonnet, repère axonal distinct de la fibre externe	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	2	H3.11.08.3.01044	110	C4379	fiche_grain_local	Sphérule terminale du bâtonnet, géométrie du contact	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	3	H3.11.08.3.01045	110	C4380	fiche_grain_local	Synapse invaginée dans le contexte du bâtonnet, partenaires et efficacité à mesurer	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	4	H3.11.08.3.01046	110	C4381	fiche_grain_local	Cellule photoréceptrice à cône, distincte du bâtonnet	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	5	H3.11.08.3.01047	110	C4382	fiche_grain_local	Cône rétinien, portion segmentaire distincte du soma	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	6	H3.11.08.3.01048	110	C4383	fiche_grain_local	Segment externe du cône, repère de phototransduction	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	7	H3.11.08.3.01049	110	C4384	fiche_grain_local	Disque membranaire du cône, renouvellement et continuité membranaire distincts du bâtonnet	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	8	H3.11.08.3.01050	110	C4385	fiche_grain_local	Pont de connexion du cône, géométrie distincte du segment externe	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	9	H3.11.08.3.01051	110	C4386	fiche_grain_local	Cil connecteur du cône, transport à mesurer indépendamment	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	10	H3.11.08.3.01052	110	C4387	fiche_grain_local	Espace intersegmentaire du cône, repère local	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	11	H3.11.08.3.01053	110	C4388	fiche_grain_local	Segment interne du cône, compartiment métabolique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	12	H3.11.08.3.01054	110	C4389	fiche_grain_local	Myoïde du cône, repère intracellulaire	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	13	H3.11.08.3.01055	110	C4390	fiche_grain_local	Ellipsoïde du cône, organisation mitochondriale à préciser	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	14	H3.11.08.3.01056	110	C4391	fiche_grain_local	Fibre externe ou constriction externe du cône, distincte du segment externe	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	15	H3.11.08.3.01057	110	C4392	fiche_grain_local	Soma du cône, distinct des compartiments segmentaires	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	16	H3.11.08.3.01058	110	C4393	fiche_grain_local	Prolongement axonal du cône	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	17	H3.11.08.3.01059	110	C4394	fiche_grain_local	Fibre interne du cône, contexte du prolongement axonal	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	18	H3.11.08.3.01060	110	C4395	fiche_grain_local	Pédicule terminal du cône, distinct de la sphérule du bâtonnet	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	19	H3.11.08.3.01061	110	C4397	fiche_grain_local	Type de cône L, sensibilité spectrale aux longueurs d'onde longues ; réponse spectrale et distribution à mesurer, pas une couleur unique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	20	H3.11.08.3.01062	110	C4398	fiche_grain_local	Type de cône M, sensibilité spectrale intermédiaire ; réponse spectrale et distribution à mesurer, pas une couleur unique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	21	H3.11.08.3.01063	110	C4399	fiche_grain_local	Type de cône S, sensibilité spectrale aux longueurs d'onde courtes ; réponse spectrale et distribution à mesurer, pas une couleur unique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	22	H3.11.08.3.01064	110	C4400	fiche_grain_local	Famille neuronale bipolaire de la rétine, catégorie non additive	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	23	H3.11.08.3.01065	110	C4401	fiche_grain_local	Bipolaire relié aux bâtonnets, cible synaptique à vérifier	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	24	H3.11.08.3.01066	110	C4402	fiche_grain_local	Bipolaire relié aux cônes, classe englobante	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	25	H3.11.08.3.01067	110	C4403	fiche_grain_local	Bipolaire nain du système des cônes, classe morphologique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	26	H3.11.08.3.01068	110	C4404	fiche_grain_local	Bipolaire nain à contact plat, distinguer géométrie et réponse	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	27	H3.11.08.3.01069	110	C4405	fiche_grain_local	Bipolaire nain à contact invaginant, distinguer géométrie et réponse	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	28	H3.11.08.3.01070	110	C4406	fiche_grain_local	Bipolaire associé aux cônes dits bleus, sélectivité réelle à vérifier	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	29	H3.11.08.3.01071	110	C4407	fiche_grain_local	Bipolaire diffus du système des cônes, catégorie	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	30	H3.11.08.3.01072	110	C4408	fiche_grain_local	Bipolaire géant bistratifié des cônes, distribution des contacts à instruire	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	31	H3.11.08.3.01073	110	C4409	fiche_grain_local	Bipolaire diffus non géant du système des cônes	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	32	H3.11.08.3.01074	110	C4410	fiche_grain_local	Famille des ganglionnaires rétiniens multipolaires, note 137 : plus de vingt types distingués non repris ici	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	33	H3.11.08.3.01075	110	C4411	fiche_grain_local	Ganglionnaire de type grand parasol M selon classification imprimée	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	34	H3.11.08.3.01076	110	C4412	fiche_grain_local	Ganglionnaire de type petit parasol P2 selon classification imprimée	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	35	H3.11.08.3.01077	110	C4413	fiche_grain_local	Ganglionnaire de type nain P1 selon classification imprimée	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	36	H3.11.08.3.01078	111	C4415	fiche_grain_local	Neurone horizontal type I, classification historique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	37	H3.11.08.3.01079	111	C4416	fiche_grain_local	Neurone horizontal type II, classification historique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	38	H3.11.08.3.01080	111	C4417	fiche_grain_local	Famille des neurones amacrines, catégories non additives ni exhaustives	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	39	H3.11.08.3.01081	111	C4418	fiche_grain_local	Amacrine diffus, classe de morphologie	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	40	H3.11.08.3.01082	111	C4419	fiche_grain_local	Amacrine stratifié, classe de morphologie	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	41	H3.11.08.3.01083	111	C4420	fiche_grain_local	Amacrine associé au circuit des bâtonnets, catégorie	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	42	H3.11.08.3.01084	111	C4421	fiche_grain_local	Amacrine A11 imprimé (double strate et champ étroit), nomenclature moderne à recouper	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	43	H3.11.08.3.01085	111	C4422	fiche_grain_local	Amacrine A17 à champ large, cible à vérifier	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	44	H3.11.08.3.01086	111	C4423	fiche_grain_local	Amacrine A18 dopaminergique selon libellé, ne pas généraliser à toute cellule dopaminergique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	45	H3.11.08.3.01087	111	C4424	fiche_grain_local	Amacrine associé au système des cônes, catégorie	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	46	H3.11.08.3.01088	111	C4425	fiche_grain_local	Amacrine A2 du circuit des cônes à champ étroit selon libellé, garder distinct du A11 du circuit des bâtonnets	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	47	H3.11.08.3.01089	111	C4426	fiche_grain_local	Amacrine A8 bistratifié du circuit des cônes	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	48	H3.11.08.3.01090	111	C4427	fiche_grain_local	Amacrine A13 à petit champ	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	49	H3.11.08.3.01091	111	C4428	fiche_grain_local	Amacrine A19 désigné OFF-ON, ordre de réponse à vérifier et non loi	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	50	H3.11.08.3.01092	111	C4429	fiche_grain_local	Amacrine A20 désigné ON-OFF, ordre de réponse à vérifier et non loi	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	51	H3.11.08.3.01093	111	C4430	fiche_grain_local	Amacrine A22 de champ large avec substance P, coexpression à instruire	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	52	H3.11.08.3.01094	111	C4431	fiche_grain_local	Amacrine cholinergique étoilé, descripteur moléculaire et morphologique	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	53	H3.11.08.3.01095	111	C4432	fiche_grain_local	Amacrine GABAergique, catégorie moléculaire chevauchante	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	54	H3.11.08.3.01096	111	C4433	fiche_grain_local	Amacrine glycinergique, catégorie moléculaire chevauchante	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	55	H3.11.08.3.01097	111	C4434	fiche_grain_local	Neurone interplexiforme, trajet entre couches plexiformes à vérifier	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	56	H3.11.08.3.01098	111	C4435	fiche_grain_local	Cellule gliale radiale rétinienne, correspondance Müller à contrôler	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	57	H3.11.08.3.01099	111	C4436	fiche_grain_local	Prolongement radial de la glie rétinienne, frontière et contact à mesurer	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	58	H3.11.08.4.00001	111	C4437	fiche_grain_local	Cristallin, organe optique déformable, distinguer puissance et géométrie	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	59	H3.11.08.4.00002	111	C4438	fiche_grain_local	Capsule cristallinienne, enveloppe et propriétés mécaniques	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	60	H3.11.08.4.00003	111	C4439	fiche_grain_local	Épithélium du cristallin, renouvellement et différenciation à documenter	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	61	H3.11.08.4.00004	111	C4440	fiche_grain_local	Cortex cristallinien, couche régionale distincte du noyau	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	62	H3.11.08.4.00005	111	C4441	fiche_grain_local	Noyau du cristallin, région distincte d'un noyau cellulaire	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	63	H3.11.08.4.00006	111	C4442	fiche_grain_local	Substance cristallinienne, ensemble matériel non additif	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	64	H3.11.08.4.00007	111	C4443	fiche_grain_local	Fibre du cristallin, cellule différenciée à distinguer d'une fibre de matrice	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	65	H3.11.08.4.00008	111	C4444	fiche_grain_local	Fibre centrale du cristallin, repère régional de maturation	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	66	H3.11.08.4.00009	111	C4445	fiche_grain_local	Fibre transitoire du cristallin, catégorie imprimée à arbitrer	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	67	H3.11.08.4.00010	111	C4446	fiche_grain_local	Fibre principale du cristallin, catégorie imprimée non additive	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	68	H3.11.08.4.00011	111	C2729	reprise_contextuelle	Filament de filensine déjà décrit dans H1 ; préciser présence dans fibres du cristallin sans second organite.	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	69	H3.11.08.4.00012	111	C4447	fiche_grain_local	Filament de phakinine du cristallin, distinct de la filensine et assemblage à mesurer	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	70	H3.11.08.4.00013	111	C4448	fiche_grain_local	Zonule ciliaire, liaison mécanique avec capsule du cristallin	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	71	H3.11.08.4.00014	111	C4449	fiche_grain_local	Fibre zonulaire, distinguer orientation et force individuelle	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	72	H3.11.08.4.00015	111	C4450	fiche_grain_local	Espaces zonulaires, géométrie distincte des fibres et du contenu liquide	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	73	H3.11.08.5.00001	111	C4451	fiche_grain_local	Chambres du globe, catégorie englobante non additive et non assimilée au volume vitréen	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	74	H3.11.08.5.00002	111	C4452	fiche_grain_local	Humeur aqueuse, contenu liquide partagé entre chambres, distinguer stock et flux	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	75	H3.11.08.5.00003	111	C4453	fiche_grain_local	Chambre antérieure, frontière cornée et iris, géométrie à mesurer	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	76	H3.11.08.5.00004	111	C4454	fiche_grain_local	Chambre postérieure, distincte de la cavité vitréenne	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	77	H15.02.3.01045	110	C4396	code_discordant_contextuel	Synapse invaginée du cône ; conserver le code imprimé hors chapitre, distinct de l'occurrence .01045 du bâtonnet	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	78	H3.12.02.6.01023	111	C4414	code_discordant_contextuel	Famille des neurones horizontaux rétiniens ; code hors chapitre imprimé, non assimilé à la terminaison cutanée C2204	cones-circuits-cristallin-chambres-f110-111
+P01_AUDIT_TH08_H311_FOLIOS110_111.tsv	79	H2.00.06.2.01010	111	C3122	reprise_contextuelle	Renvoi générique astrocyte protoplasmique f35 ; occurrence rétinienne à préciser, ne pas assimiler à glie radiale.	cones-circuits-cristallin-chambres-f110-111

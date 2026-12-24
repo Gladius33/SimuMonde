@@ -831,3 +831,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 21 h 30 Paris — corps ciliaire, iris, rétine et bâtonnets
 
 71 nouvelles fiches, sept liaisons et V0139–143, [registre](P01_REGISTRE_J0_CILIAIRE_IRIS_RETINE_BATONNETS.tsv), carte §94. H311 f108–109 73/73 (+73 dont deux réemplois). TH08 : 3783 colonnes C +160 compagnon =3943/4196 (253 sans C). Compagnon général 4977 lignes (4595 historique +382 partie 02). H309 inchangé. TA2 3198/7113. 4377 C, 395 K, 143 V, 129 registres. Notes 135–136, orientation, compartiments et réponses à vérifier ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 22 h Paris — cônes, réseaux rétiniens, cristallin et chambres
+
+77 nouvelles fiches, sept liaisons et V0144–149, [registre](P01_REGISTRE_J0_CONES_CIRCUITS_CRISTALLIN_CHAMBRES.tsv), carte §95. H311 f110–111 79/79 (+79 dont deux réemplois). TH08 : 3862 colonnes C +160 compagnon =4022/4196 (174 sans C). Compagnon général 5056 lignes (4595 historique +461 partie 02). H309 inchangé. TA2 3198/7113. 4454 C, 402 K, 149 V, 130 registres. Deux codes hors chapitre et note 137 conservés, aucune fonction ni âge qualifiés, aucun code. J0 ouvert.

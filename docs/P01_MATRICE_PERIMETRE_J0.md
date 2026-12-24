@@ -751,3 +751,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 11 h 30 Paris — dent et tissus minéralisés
 
 59 nouvelles fiches, quatre liaisons et V0083, [registre](P01_REGISTRE_J0_DENT_EMAIL_DENTINE_CEMENT.tsv), carte §74. TH08 f45–46 : 84/84 lignes liées (24 existantes et 60 nouvelles, dont C0908 en renvoi). TH08 total : 2643 colonnes C +159 compagnon =2802/4196 (1394 sans C). Compagnon général 3838 lignes (+60, 0 mises à jour). TA2 3198/7113 inchangé. 3325 C, 279 K, 83 V, 109 registres. La ligne .02059 reste discordante, aucune périodicité de croissance ni propriété de matériau présumée, aucun âge ni fonction qualifié. Aucun code. J0 ouvert.
+
+### 24 décembre, 12 h Paris — pulpe, desmodonte, odontogenèse et muscle lingual
+
+46 nouvelles fiches, 5 liaisons, V0084–V0085, [registre](P01_REGISTRE_J0_PULPE_DESMODONTE_ODONTOGENESE_LANGUE.tsv), carte §75. TH08 f47–48 83/83 lignes reliées, 31 existantes, 52 nouvelles (dont 6 réemplois). TH08 total : 2695 colonnes C +159 compagnon =2854/4196 (1342 sans C). Compagnon général 3890 lignes (+52, 0 mises à jour). TA2 3198/7113 inchangé. 3371 C, 284 K, 85 V, 110 registres. Les regroupements et renvois de développement ne constituent pas des tissus additionnels ; orientation, commande et pression linguales distinctes. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.

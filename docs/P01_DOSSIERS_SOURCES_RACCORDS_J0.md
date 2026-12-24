@@ -371,3 +371,9 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 
 - TH08 f45–46, relecture des [45](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0045.jpg) et [46](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0046.jpg), note 76 et discordance .02059 documentées dans carte §74 ; renvoi hydroxyapatite conservé.
 - [V0083](P01_V0083_TISSUS_DENTAIRES_AGE.md) : 2772947 140 enfants 6–14 ; 20016180 4 × 12 dents et 19148385 134 fragments ; 21411061 20 dents et 18157510 propriétés locales ; 26468987 et 35146411 4+4 dents ; 3456141 dents incluses 11–76, 2304750 111 dont 24 non vitales, comparateurs limités ; 2426387, 3777844 et 7552953 contestent la conversion directe des lignes cémentaires en âge. Aucun profil ni mécanisme qualifié.
+
+## 75. Pulpe, odontogenèse et architecture linguale
+
+- TH08 f47–48 [47](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0047.jpg), [48](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0048.jpg), notes 77/78, codes .05012/.05052 préservés. Carte §75.
+- [V0084](P01_V0084_PULPE_ODONTOGENESE_AGE.md) : 17697167, 24097047, 17917446, 24715164, 6958713, 3477214 ; stades et marqueurs dentaires prénatals. 25266855, 28371626, 12029288, 32082045, 1853181 ; morphométrie cellulaire, tissulaire et vasculaire, pas perfusion mesurée. Sélection des dents extraites et indépendance à vérifier.
+- [V0085](P01_V0085_ARCHITECTURE_LINGUALE_AGE.md) : 539473 28 fœtus, 29470649/27830322 25/42 cadavres, 14974095 deux blocs et quatre langues ; 15886960/17685446 diffusion IRM, 36054846 une pièce et un volontaire, 32031425 cinq volontaires ; 30617844 enfants 3–11, 33904143 20+20, 41740348 298 adultes 17–85. Orientations, déformation et pression observables distincts. Aucune qualification.

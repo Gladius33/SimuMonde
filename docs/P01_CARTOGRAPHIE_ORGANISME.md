@@ -1463,3 +1463,19 @@ Relecture [TH08 f45](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0045.jpg) et 
 **Preuve candidate** : [V0083 — tissus dentaires et âge](P01_V0083_TISSUS_DENTAIRES_AGE.md), G05/G06/G09/G11/G15, K0276–79. Dossier §74. Aucun âge, matériau ou mécanisme qualifié.
 
 **État courant : 3325 C (89 initial, 198 aggregate, 3038 deferred), 279 K, 83 V candidates**, 109 registres. TH08 2802/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code. J0 reste ouvert.
+
+## 75. Pulpe, desmodonte, odontogenèse et architecture linguale
+
+Relecture [TH08 f47](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0047.jpg) et [f48](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0048.jpg). [Registre](P01_REGISTRE_J0_PULPE_DESMODONTE_ODONTOGENESE_LANGUE.tsv), [relevé](P01_AUDIT_TH08_H304_FOLIOS047_048.tsv) : 83/83 lignes liées, 31 antérieures, 46 nouvelles fiches et 6 réemplois. Le tissu pulpaire, ses territoires coronaires et radiculaires, la bordure cellulaire et le plexus ne sont pas les espaces C3271–C3275. Le renvoi H3.02.00.0.01006 et le ligament parodontal sont raccordés à C1009 ; les dispositions gingivales, dento-alvéolaires et interdentaire ont des limites de recouvrement à vérifier. Notes 77–78 : endodontium, ectodontium et parodontium sont des regroupements, non des stocks additionnels. Les variantes de codes .05012 et .05052 imprimées lors de l'odontogenèse sont conservées et reliées contextuellement aux C3278/C3318, sans corriger en .02012/.02052. La cuticule et la jonction sont raccordées à C3284/C3288 sans doublon. Les 31 lignes déjà reliées du f48 (langue, bourgeons gustatifs, renvois glandulaires, tonsille, isthme) sont maintenues ; distinguer type IV et population basale, feuille et sillon papillaire, épithélium et tissu lymphoïde. Les orientations des fibres de la langue ne sont pas des muscles distincts.
+
+| Liaison | Participants / repères | Groupes | Contrôle proposé |
+|---|---|---|---|
+| K0280 | C3326–C3333 ↔ C3271/C3272/C3274/C3276/C3291/C3294 | G01 / G05 / G09 / G11 / G12 / G13 | Séparer volume pulpaire, densité et nombre de cellules par région, lumière des vaisseaux, débit et innervation. Mesurer dépôt dentinaire et perfusion séparément. |
+| K0281 | C3334–C3347 ↔ C1008/C1009/C3255/C3266/C3315/C3324 | G05 / G06 / G09 / G11 | Distinguer attaches, dispositions de fibres, débris épithéliaux et surfaces alvéolaires ; mesurer orientations et déplacement sous charge sans compter deux ligaments identiques. |
+| K0282 | C3348/C3349/C3350 ↔ C3277/C3291/C3326/C1009 | G05 / G06 / G09 | Termes de regroupement historiques, limites à documenter ; aucune masse supplémentaire pour un regroupement d'éléments déjà décrits. |
+| K0283 | C3351–C3366 ↔ C3278/C3284/C3288/C3318 | G05 / G09 / G11 / G15 | Distinguer stade morphologique, différenciation, marqueur et production de matière. Vérifier type de dent et âges gestationnels indépendants ; ne pas assimiler gaine transitoire au tissu mature. |
+| K0284 | C3367–C3371 ↔ C1311/C0537/C0550/C1221/C0435 | G02 / G05 / G06 / G12 / G13 | Mesurer la géométrie croisée, déformation, pression, mouvement de bol, commande et retour séparément ; l'orientation microscopique n'est pas la force ou le mouvement d'un muscle entier. |
+
+**Preuves candidates** : [V0084 — pulpe et odontogenèse](P01_V0084_PULPE_ODONTOGENESE_AGE.md) G01/G05/G09/G11/G12/G15, K0280/83 ; [V0085 — architecture et fonction linguales](P01_V0085_ARCHITECTURE_LINGUALE_AGE.md) G02/G05/G06/G12/G13/G15, K0284. Dossier §75.
+
+**État courant : 3371 C (89 initial, 198 aggregate, 3084 deferred), 284 K, 85 V candidates**, 110 registres. TH08 2854/4196 lignes liées, TA2 3198/7113 inchangé. Aucun code, âge ou mécanisme qualifié. J0 reste ouvert.

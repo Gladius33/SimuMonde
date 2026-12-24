@@ -1,0 +1,47 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3326	A07	C3267	tissue	Pulpe dentaire, tissu vivant contenu dans les espaces C3271, vascularisation et innervation distinctes de la cavité	TH08:H3.04.01.0.02060;TH08_folio:47	G05;G09;G01;G12	deferred	NON_EVALUE
+C3327	A07	C3326	cell	Cellule pulpaire selon catégorie histologique, sous-populations et phénotypes à distinguer	TH08:H3.04.01.0.02061;TH08_folio:47	G05;G09	deferred	NON_EVALUE
+C3328	A07	C3326	cell	Odontoblaste, cellule formatrice de dentine dont prolongement C3294 est distinct	TH08:H3.04.01.0.02062;TH08_folio:47	G05;G09;G11;G15	deferred	NON_EVALUE
+C3329	A07	C3326	tissue	Couche sous-odontoblastique, territoire cellulaire distinct de la bordure odontoblastique	TH08:H3.04.01.0.02063;TH08_folio:47	G05;G09	deferred	NON_EVALUE
+C3330	A07	C3329	structure	Réseau nerveux sous-odontoblastique, connectivité et modalité à instruire	TH08:H3.04.01.0.02064;TH08_folio:47	G05;G12;G13	deferred	NON_EVALUE
+C3331	A07	C3326	region	Pulpe coronaire, tissu situé dans la chambre C3272	TH08:H3.04.01.0.02065;TH08_folio:47	G05;G09;G01	deferred	NON_EVALUE
+C3332	A07	C3331	region	Extension pulpaire vers une cuspide, tissu distinct du relief de la chambre C3273	TH08:H3.04.01.0.02066;TH08_folio:47	G05;G09	deferred	NON_EVALUE
+C3333	A07	C3326	region	Pulpe radiculaire, territoire du tissu dans les canaux C3274	TH08:H3.04.01.0.02067;TH08_folio:47	G05;G09;G01	deferred	NON_EVALUE
+C3334	A07	C1009	tissue	Tissu conjonctif dense du desmodonte, organisation et qualité de matrice locales	TH08:H3.04.01.0.02068;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3335	A07	C1009	component	Fibre d'attache apicale, trajet et ancrage à instancier	TH08:H3.04.01.0.02069;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3336	A07	C1009	component	Fibre desmodontale orientée horizontalement, orientation relative au site	TH08:H3.04.01.0.02070;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3337	A07	C1009	component	Fibre desmodontale oblique, trajectoire et distribution à mesurer	TH08:H3.04.01.0.02071;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3338	A07	C1009	structure	Restes épithéliaux dans le desmodonte, état cellulaire et origine à documenter sans les assimiler à des déchets	TH08:H3.04.01.0.02072;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3339	A07	C1009	structure	Disposition ligamentaire gingivale, recouvrement avec C3255 à arbitrer sans addition	TH08:H3.04.01.0.02074;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3340	A07	C1009	structure	Disposition ligamentaire entre dent et alvéole, frontières avec le desmodonte à préciser	TH08:H3.04.01.0.02075;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3341	A07	C3340	component	Fibre cémento-alvéolaire, direction de liaison entre matériau radiculaire et paroi osseuse	TH08:H3.04.01.0.02076;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3342	A07	C3340	component	Fibre interradiculaire, présente selon configuration radiculaire	TH08:H3.04.01.0.02077;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3343	A07	C3340	component	Fibre interdentaire, trajet à rapprocher sans équivalence automatique de C3266	TH08:H3.04.01.0.02078;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3344	A07	C3340	tissue	Périoste alvéolaire, frontière tissulaire distincte du ligament et de la cavité	TH08:H3.04.01.0.02079;TH08_folio:47	G05;G06;G11	deferred	NON_EVALUE
+C3345	A07	C3267	compartment	Alvéole dentaire, logement osseux distinct de l'organe et de ses tissus d'attache	TH08:H3.04.01.0.02080;TH08_folio:47	G05;G06;G11	deferred	NON_EVALUE
+C3346	A07	C3345	structure	Septum entre racines d'une dent, support osseux conditionnel à la géométrie	TH08:H3.04.01.0.02081;TH08_folio:47	G05;G06;G11	deferred	NON_EVALUE
+C3347	A07	C3345	structure	Septum entre logements dentaires voisins, non septum intradentaire	TH08:H3.04.01.0.02082;TH08_folio:47	G05;G06;G11	deferred	NON_EVALUE
+C3348	A07	C3267	structure	Regroupement endodontique historique, note 77 : limites variables incluant pulpe, dentine et contexte apical selon auteurs ; non stock additionnel	TH08:H3.04.01.0.02083;TH08_folio:47	G05;G09	deferred	NON_EVALUE
+C3349	A07	C3267	structure	Regroupement ectodontique peu usité selon note 78, rattacher à l'émail sans nouveau tissu	TH08:H3.04.01.0.02084;TH08_folio:47	G05;G09	deferred	NON_EVALUE
+C3350	A07	C3267	structure	Ensemble parodontal, regroupement des tissus de soutien, non doublon du seul desmodonte	TH08:H3.04.01.0.02085;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3351	A07	C3267	process	Odontogenèse, ensemble de transitions développementales, pas une horloge uniforme	TH08:H3.04.01.0.02086;TH08_folio:47	G05;G09;G11;G15	deferred	NON_EVALUE
+C3352	A07	C3351	structure	Lame dentaire, ébauche épithéliale dont trajectoire et territoire dépendent du stade	TH08:H3.04.01.0.02087;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3353	A07	C3351	structure	Germe de dent, ensemble des compartiments en formation, distinct de la dent mature	TH08:H3.04.01.0.02088;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3354	A07	C3353	structure	Organe formateur de l'émail, compartiment du germe et non émail minéralisé	TH08:H3.04.01.0.02089;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3355	A07	C3353	state	Stade du bourgeon, repère morphologique de développement à identifier	TH08:H3.04.01.0.02090;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3356	A07	C3353	state	Stade de la cupule, repère de géométrie et différenciation, sans durée universelle	TH08:H3.04.01.0.02091;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3357	A07	C3353	state	Stade de la cloche, repère de morphologie et différenciation à dater par dent	TH08:H3.04.01.0.02092;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3358	A07	C3354	tissue	Épithélium adamantin externe, enveloppe du compartiment formateur	TH08:H3.04.01.0.02093;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3359	A07	C3354	tissue	Réticulum étoilé de l'organe adamantin, distinct de la pulpe dentaire mature C3326	TH08:H3.04.01.0.02094;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3360	A07	C3354	tissue	Couche intermédiaire de l'organe adamantin, territoire différencié à suivre	TH08:H3.04.01.0.02095;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3361	A07	C3354	tissue	Épithélium adamantin interne, interface cellulaire en développement	TH08:H3.04.01.0.02096;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
+C3362	A07	C3268	structure	Cuspide dentaire, relief coronarien formé progressivement, non tissu indépendant	TH08:H3.04.01.0.02098;TH08_folio:48	G05;G06;G15	deferred	NON_EVALUE
+C3363	A07	C3353	structure	Gaine épithéliale radiculaire, dispositif transitoire de formation de la racine	TH08:H3.04.01.0.02099;TH08_folio:48	G05;G09;G15	deferred	NON_EVALUE
+C3364	A07	C3354	tissue	Épithélium adamantin réduit ou résiduel, état lié à la maturation et à l'éruption	TH08:H3.04.01.0.02100;TH08_folio:48	G05;G09;G15	deferred	NON_EVALUE
+C3365	A07	C3353	structure	Papille dentaire du germe, territoire mésenchymateux à distinguer de la papille linguale ou gingivale	TH08:H3.04.01.0.02101;TH08_folio:48	G05;G09;G15	deferred	NON_EVALUE
+C3366	A07	C3353	structure	Follicule dentaire, compartiment périphérique du germe dont différenciation et limites restent à établir	TH08:H3.04.01.0.02102;TH08_folio:48	G05;G09;G15	deferred	NON_EVALUE
+C3367	T03	C1311	tissue	Tissu musculaire strié de la langue, architecture régionale et mélange de directions à instancier	TH08:H3.04.01.0.03024;TH08_folio:48	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C3368	T03	C3367	cell	Fibre musculaire linguale de direction longitudinale, organisation locale sans identité de muscle entier	TH08:H3.04.01.0.03025;TH08_folio:48	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C3369	T03	C3367	cell	Fibre linguale de direction transversale, orientation au sein d'un ensemble croisé	TH08:H3.04.01.0.03026;TH08_folio:48	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C3370	T03	C3367	cell	Fibre linguale de direction verticale, orientation locale et continuité à déterminer	TH08:H3.04.01.0.03027;TH08_folio:48	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C3371	T03	C3367	cell	Fibre linguale oblique, descripteur d'orientation non quatrième muscle indépendant	TH08:H3.04.01.0.03028;TH08_folio:48	G02;G05;G06;G12;G13	deferred	NON_EVALUE

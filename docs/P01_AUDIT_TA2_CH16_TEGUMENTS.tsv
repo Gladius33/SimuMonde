@@ -39,9 +39,9 @@ ta2_2_07_ch16_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 7077	59	report	C2307	Unité unguéale sans fiche dédiée ; distinguer matrice, lit, plaque et limites régionales avant de décider le grain Rapprochement proposé : Matrice productrice de plaque, territoire cellulaire distinct du lit. Raccord proposé sans identité fonctionnelle imposée.	A_REVOIR	VERIFIE_SOURCE
 7078	59	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
 7079	59	repere	-	Niveau de classement ou regroupement descriptif, sans volume ou flux propre proposé	A_REVOIR	VERIFIE_SOURCE
-7080	59	rattache	C0220	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
-7081	59	report	C0220	Annexe apocrine distincte ; ne pas lui attribuer la fonction du modèle eccrine	A_REVOIR	VERIFIE_SOURCE
-7082	59	rattache	C0221	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
+7080	59	rattache	C0220	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel Rapprochement proposé : Fiche générique déjà présente, nouvelle référence histologique.	A_REVOIR	VERIFIE_SOURCE
+7081	59	report	C0220;C2320	Annexe apocrine distincte ; ne pas lui attribuer la fonction du modèle eccrine Rapprochement proposé : Glande apocrine distincte C2320 ; C0220 antérieur conservé comme contexte de comparaison seulement.	A_REVOIR	VERIFIE_SOURCE
+7082	59	rattache	C0221	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel Rapprochement proposé : Fiche générique déjà présente, nouvelle référence histologique.	A_REVOIR	VERIFIE_SOURCE
 7083	59	rattache	C0210	Rapprochement anatomique exact avec une fiche existante ; ne change pas son état logiciel	A_REVOIR	VERIFIE_SOURCE
 7084	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE
 7085	59	report	C0210	Organisation sous-cutanée locale à vérifier ; ne pas généraliser la présence ou l’épaisseur de ses couches	A_REVOIR	VERIFIE_SOURCE

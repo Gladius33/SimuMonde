@@ -671,3 +671,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 24 décembre, 01 h 30 Paris — unité unguéale
 
 32 fiches nouvelles, 3 liaisons, [registre](P01_REGISTRE_J0_UNITE_UNGUEALE.tsv) et carte §54. TH08 .02001–28 et renvoi matriciel imprimé f121 : 29 lignes en plus avec C. H3.12 : 140/190 reliées, 50 non reliées. TH08 total : 1 673 colonnes C et 159 en compagnon H3.09, soit 1 832/4 195 (2 363 sans C). TA2 Ch16 : 54/74 positions reliées, dont 13 nouvelles (7071 contextuel) ; total 3 182/7 113, 3 931 sans C. Compagnon général 2859 lignes. 2 319 C, 183 K, 67 V, 89 registres. Ni la contribution du lit à la plaque, ni le périmètre des synonymes non résolus, ni le fonctionnement selon l'âge ne sont qualifiés. Aucun code. J0 reste ouvert.
+
+### 24 décembre, 02 h Paris — glandes cutanées
+
+20 nouvelles fiches, trois liaisons et un dossier V0068. TH08 H3.12 : 21 nouvelles lignes liées (20 .03002–21 et une ligne de renvoi composite f121;122) ; 161/190 reliées, 29 non reliées. Une ligne H3.04 f42 également reliée, soit 22 lignes TH08 en plus : 1 695 dans colonnes C et 159 en compagnon H3.09 = 1 854/4 195 (2 341 sans C). TA2 Ch16 54/74, total 3 182/7 113 inchangé ; 7081 devient explicite sans effacer le contexte C0220. Compagnon général 2884 lignes. 2 339 C, 186 K, 68 V, 90 registres. Les rubriques génériques ne sont pas comptées comme structures ; aucun code, statut fonctionnel ou profil d'âge qualifié. J0 ouvert.

@@ -53,7 +53,7 @@ H3.04.01.0.00007	42	rattachement_a_instruire		Distinguer les formes de kératini
 H3.04.01.0.00008	42	rattachement_a_instruire		Repères labiaux : séparer surfaces cutanée, de transition, muqueuse et glandes.	A_REVOIR	VERIFIE_SOURCE
 H3.04.01.0.00009	42	rattachement_a_instruire		Repères labiaux : séparer surfaces cutanée, de transition, muqueuse et glandes.	A_REVOIR	VERIFIE_SOURCE
 H3.04.01.0.00010	42	rattachement_a_instruire		Repères labiaux : séparer surfaces cutanée, de transition, muqueuse et glandes.	A_REVOIR	VERIFIE_SOURCE
-H3.04.01.0.00011	42	rattachement_a_instruire		Repères labiaux : séparer surfaces cutanée, de transition, muqueuse et glandes.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.00011	42	rattachement_a_instruire	C2339	Repères labiaux : séparer surfaces cutanée, de transition, muqueuse et glandes. Rapprochement proposé : Glande sébacée labiale libre C2339, occurrence de C2338 ; distincte des glandes salivaires labiales C1245. Renvois f121 et f122 non assimilés à cette instance.	A_REVOIR	VERIFIE_SOURCE
 H3.04.01.0.00012	42	rattachement_a_instruire		Repères labiaux : séparer surfaces cutanée, de transition, muqueuse et glandes.	A_REVOIR	VERIFIE_SOURCE
 H3.04.01.0.00013	42	rattachement_a_instruire	C1245	Repères labiaux : séparer surfaces cutanée, de transition, muqueuse et glandes. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 H3.04.01.0.00014	42	rattachement_a_instruire		Repères de la joue : séparer muqueuse, glandes, tissus musculaire et adipeux et organisation juxta-orale.	A_REVOIR	VERIFIE_SOURCE

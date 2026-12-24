@@ -14,8 +14,8 @@ C0216	T01	C0206	cell	Mélanocytes épidermiques, repère	OS5.1;TH08:H3.12.00.1.0
 C0217	T02	C0207	interface	Jonction dermo-épidermique, membrane basale	OS4.2;OS5.1;TH08:H3.12.00.1.02001	G09	initial	NON_EVALUE
 C0218	A04	C0208	compartment	Perfusion dermique locale	OS5.1	G09;G08	aggregate	NON_EVALUE
 C0219	A13	C0205	structure	Follicule pileux	TA16:7064;TH08:H3.12.00.3.01034	G09	deferred	NON_EVALUE
-C0220	A13	C0205	structure	Glande sudoripare eccrine	TA16:7080	G09;G07	deferred	NON_EVALUE
-C0221	A13	C0205	structure	Glande sébacée	TA16:7082	G09	deferred	NON_EVALUE
+C0220	A13	C0205	structure	Glande sudoripare eccrine	TA16:7080;TH08:H3.12.00.3.03009	G09;G07	deferred	NON_EVALUE
+C0221	A13	C0205	structure	Glande sébacée	TA16:7082;TH08:H3.12.00.3.03017	G09	deferred	NON_EVALUE
 C0222	A13	-	boundary	Surface extérieure de la peau, frontière de perte passive	OS5.1	G09;G03	initial	NON_EVALUE
 C0223	T01	-	interface	Polarité apicale et basolatérale, contrat commun non anatomique	OS4.2	G09	aggregate	NON_EVALUE
 C0224	T01	C0125	interface	Frontière basolatérale de l’interface absorbante intestinale	OS4.2;OS23.7	G09;G05	aggregate	NON_EVALUE

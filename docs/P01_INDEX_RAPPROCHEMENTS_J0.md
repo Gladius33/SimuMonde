@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2599 | TH08 f98–117, rubrique f121, TA2 366–2493 |
-| Total | Union des deux parties | 7194 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2616 | TH08 f98–117, rubrique f121, TA2 366–2510 |
+| Total | Union des deux parties | 7211 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -87,3 +87,5 @@ Le 25 décembre à 23 h, deux clés historiques TA2 2434/2436 sont précisées e
 Le 25 décembre à 23 h 30, 27 dispositions TA2 2449–2475 ajoutées en partie 02, dont 23 fiches (deux loges localisées) et quatre rubriques non additives. La partie historique reste intacte ; le subanconé ne devient pas un effecteur distinct obligatoire.
 
 Le 26 décembre à 00 h, 18 dispositions TA2 2476–2493 ajoutées en partie 02, toutes liées à des fiches ; trois repères localisés de loge et plans sans stock additionnel. Long palmaire et chef ulnaire du rond pronateur conditionnels. Partie historique intacte.
+
+Le 26 décembre à 00 h 30, 17 dispositions TA2 2494–2510 ajoutées en partie 02, toutes liées à des fiches ; loge postérieure et plan superficiel, extenseurs et appareil dorsal digital non additif. Connexions par rayon et sous-structures distinctes. Partie historique intacte.

@@ -72,22 +72,22 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2123	57	candidat	C6027	Longitudinal inférieur de langue, trajet longitudinal profond et continuités extrinsèques ; distinct du supérieur et des fibres génériques C3368. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2124	57	candidat	C6028	Transverse de langue, faisceaux traversant le corps lingual, distinct du descripteur microscopique C3369 et sans addition de leur masse. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2125	57	candidat	C6029	Vertical de langue, faisceaux de direction dorsoventrale, distinct du descripteur C3370 ; coactivation et déformation à mesurer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
-2126	57	repere	-	Intitulé ou groupe anatomique ; ne pas le compter comme un effecteur distinct de ses constituants.	A_REVOIR	VERIFIE_SOURCE
-2127	57	report	-	Support fibreux du voile ; pas un actionneur ajouté aux muscles ni un signal de déglutition.	A_REVOIR	VERIFIE_SOURCE
-2128	57	report	-	Voile du palais et portions musculaires associées ; distinguer fermeture vélopharyngée, autre mouvement et commande. Ne pas confondre avec la fermeture laryngée.	A_REVOIR	VERIFIE_SOURCE
-2129	57	report	-	Voile du palais et portions musculaires associées ; distinguer fermeture vélopharyngée, autre mouvement et commande. Ne pas confondre avec la fermeture laryngée.	A_REVOIR	VERIFIE_SOURCE
-2130	57	report	-	Voile du palais et portions musculaires associées ; distinguer fermeture vélopharyngée, autre mouvement et commande. Ne pas confondre avec la fermeture laryngée.	A_REVOIR	VERIFIE_SOURCE
-2131	57	report	-	Voile du palais et portions musculaires associées ; distinguer fermeture vélopharyngée, autre mouvement et commande. Ne pas confondre avec la fermeture laryngée.	A_REVOIR	VERIFIE_SOURCE
-2132	57	report	-	Voile du palais et portions musculaires associées ; distinguer fermeture vélopharyngée, autre mouvement et commande. Ne pas confondre avec la fermeture laryngée.	A_REVOIR	VERIFIE_SOURCE
-2133	57	report	-	Voile du palais et portions musculaires associées ; distinguer fermeture vélopharyngée, autre mouvement et commande. Ne pas confondre avec la fermeture laryngée.	A_REVOIR	VERIFIE_SOURCE
-2134	57	report	-	Voile du palais et portions musculaires associées ; distinguer fermeture vélopharyngée, autre mouvement et commande. Ne pas confondre avec la fermeture laryngée.	A_REVOIR	VERIFIE_SOURCE
-2135	57	repere	-	Intitulé ou groupe anatomique ; ne pas le compter comme un effecteur distinct de ses constituants.	A_REVOIR	VERIFIE_SOURCE
-2136	57	report	-	Plan fascial, structure adipeuse ou structure locale à rattacher au bon territoire. Ne pas lui prêter une contraction ou une propriété mécanique à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2137	57	report	-	Plan fascial, structure adipeuse ou structure locale à rattacher au bon territoire. Ne pas lui prêter une contraction ou une propriété mécanique à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2138	57	report	-	Plan fascial, structure adipeuse ou structure locale à rattacher au bon territoire. Ne pas lui prêter une contraction ou une propriété mécanique à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2139	57	report	-	Plan fascial, structure adipeuse ou structure locale à rattacher au bon territoire. Ne pas lui prêter une contraction ou une propriété mécanique à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2140	58	report	-	Plan fascial, structure adipeuse ou structure locale à rattacher au bon territoire. Ne pas lui prêter une contraction ou une propriété mécanique à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2141	58	report	-	Plan fascial, structure adipeuse ou structure locale à rattacher au bon territoire. Ne pas lui prêter une contraction ou une propriété mécanique à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2142	58	report	-	Plan fascial, structure adipeuse ou structure locale à rattacher au bon territoire. Ne pas lui prêter une contraction ou une propriété mécanique à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2143	58	repere	-	Intitulé ou groupe anatomique ; ne pas le compter comme un effecteur distinct de ses constituants.	A_REVOIR	VERIFIE_SOURCE
-2144	58	report	-	Bourse de glissement ; ne pas la compter comme un tendon, un muscle ou une articulation.	A_REVOIR	VERIFIE_SOURCE
+2126	57	repere	-	Collectif des muscles du voile ; ne pas créer un effecteur de plus ni sommer son volume aux parties.	A_REVOIR	VERIFIE_SOURCE
+2127	57	candidat	C6030	Aponévrose du voile, support fibreux régional raccordant notamment le tendon du tenseur à la partie antérieure du voile ; géométrie et continuité évolutives. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2128	57	candidat	C6031	Élévateur du voile, trajet formant une sangle en région médiane ; mouvement et fermeture vélopharyngée à mesurer selon la tâche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2129	57	candidat	C6032	Tenseur du voile, trajet tendineux dévié au hamulus C4845 et attaches tubaires ; tension palatine et ouverture tubaire ne sont pas une mesure unique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2130	57	candidat	C6033	Muscle de la luette, faisceaux longitudinaux intravélaires ; distinct de la luette entière C1353 et de la sangle élévatrice. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2131	57	candidat	C6034	Palatoglosse, trajet vers la langue en rapport avec l'arc C0864 ; coordination voile-langue, pas identité avec le relief muqueux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2132	57	candidat	C6035	Palatopharyngien, continuité vers paroi pharyngée en rapport avec C0865 ; séparer élévation du pharynx, rapprochement latéral et fermeture du voile. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2133	57	candidat	C6036	Faisceau antérieur du palatopharyngien ; confronter limites et attaches aux descriptions tridimensionnelles, sans doubler le muscle complet. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2134	57	candidat	C6037	Faisceau postérieur du palatopharyngien ; appellation sphinctérienne historique ne prouve ni effecteur annulaire indépendant ni fermeture autonome. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2135	57	repere	-	Collectif des fascias de la tête, sans nouvelle couche matérielle propre.	A_REVOIR	VERIFIE_SOURCE
+2136	57	candidat	C6038	Fascia massétérique, plan régional en rapport avec C6011 et continuités parotidiennes ; ne pas superposer automatiquement deux plans à la jonction. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2137	57	candidat	C6039	Fascia parotidien, plan régional d'enveloppe et voisinage neurovasculaire de C1232 ; distinguer capsule glandulaire, continuité fasciale et trajet du nerf. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2138	57	candidat	C6040	Fascia temporal, limites en rapport avec temporal C6014 ; distinguer fascia musculaire profond, fascia temporopariétal et compartiments adipeux selon les conventions. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2139	57	candidat	C6041	Lame superficielle du fascia temporal au sens de TA2 ; continuité et rapport à l'arc zygomatique à identifier, distincte du fascia temporopariétal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2140	58	candidat	C6042	Lame profonde proposée du fascia temporal ; existence comme lamelle épaisse individualisable discutée, conserver le repère sans imposer une deuxième barrière mécanique partout. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2141	58	candidat	C3215	Corps adipeux jugal : réutiliser C3215, distinct des compartiments adipeux temporaux et du stock adipeux général.	A_REVOIR	VERIFIE_SOURCE
+2142	58	candidat	C6043	Organe juxtaoral de Chievitz, amas épithélial innervé et stroma régional ; mécanoréception plausible, activité sécrétoire et rôle physiologique quantitatif non établis. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2143	58	repere	-	Collectif des bourses crâniennes, sans bourse supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2144	58	candidat	C6044	Bourse du tenseur du voile, interface de glissement entre tendon et hamulus ; présence, morphologie et friction locales à mesurer, pas un tendon supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

@@ -963,3 +963,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 14 h Paris — genou et jonction tibiofibulaire proximale
 
 [TA2 1883–1908](P01_AUDIT_TA2_CH03_GENOU.tsv), [TA2 1909–1911](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_GENOU_TIBIOFIBULA_PROXIMALE.tsv), carte §127. 29 positions relues (PDF p.48–49, notes 264–269), 29 liées à C (27 nouvelles fiches, 2 reprises ; +27 net). TA2 4449/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6663 lignes (4595 historique, 2068 partie 02). 5881 C, 602 K, 282 V candidates, 161 registres. Les 26 positions de la table genou ont été relues ; continuités, variantes et fonctions restent à arbitrer. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 14 h 30 Paris — cheville et arrière-pied
+
+[TA2 1912–1940](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_CHEVILLE_ARRIERE_PIED.tsv), carte §128. 29 positions relues (PDF p.49–50, notes 270–274), 27 liens C (25 nouvelles fiches, un collectif et une reprise ; +26 net), deux rubriques sans C. TA2 4475/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6691 lignes (4595 historique, 2096 partie 02). 5906 C, 608 K, 287 V candidates, 162 registres. Les continuités ligamentaires, les variantes, les contacts de la cheville et du tarse sont séparés sans doublage ; qualification fonctionnelle et d'âge non acquise. J0 ouvert ; aucun code.

@@ -647,3 +647,11 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0213 — Sacrum et coccyx, maturation et variations](P01_V0213_SACRUM_COCCYX_MATURATION_VARIATIONS_AGE.md) K0503/K0504 : 9530059, 40419789, 17935156, 23192732, 24343170, 28091426. Comparer centres d'ossification, segments, état de fusion, cornes, géométrie des surfaces et du canal, mobilité réelle et attaches. Les séries de squelettes et l'imagerie vivante sont distinctes et ne fixent pas un âge de fusion universel. Compléter développement prénatal et mouvement sacro-iliaque.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Squelette thoracique — C5243–C5271 et K0505–K0509
+
+- [V0214 — Géométrie de la cage et des côtes selon l'âge](P01_V0214_CAGE_COSTALE_GEOMETRIE_AGE.md) K0505/K0506/K0507/K0509 : 24917069, 28612467, 23564222, 6474391. Comparer dimensions, angles et courbures par niveau, côté et âge ; ne pas redimensionner une cage adulte pour un nouveau-né. Vérifier état sain, recoupement des échantillons, posture et phase respiratoire. Aucune mesure de débit déduite.
+- [V0215 — Maturation sternale et cartilages costaux](P01_V0215_STERNUM_CARTILAGES_MATURATION_AGE.md) K0508/K0509 : 39927708, 24310283, 31322642, 19819654. Comparer manubrium, corps, xiphoïde, état des pièces et minéralisation par étage ; distinguer maturation normale, géométrie, propriétés des tissus et mouvement. Aucun seuil d'âge universel ni loi constitutive déduite.
+- [V0216 — Déformation de cage lors de la ventilation](P01_V0216_CAGE_COSTALE_CINEMATIQUE_RESPIRATOIRE.md) K0505/K0507/K0509 : 27444750, 18384793. Associer mesures de mouvement costal et sternal, volume thoracique et mesures indépendantes ventilatoires V0020/V0054/V0212. Ne pas traiter deux positions extrêmes comme une série temporelle ni confondre volume de cage et volume d'air.
+
+Aucun import de données ou de texte source, aucune qualification.

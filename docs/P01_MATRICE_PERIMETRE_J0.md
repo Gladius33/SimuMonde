@@ -1023,3 +1023,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 21 h 30 Paris — paroi abdominale et inguinale
 
 [TA2 2355–2382](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv), [registre](P01_REGISTRE_J0_PAROI_ABDOMINALE_INGUINALE.tsv), carte §142. 28 positions relues, 26 nouvelles fiches (+26 liens nets), deux rubriques sans C. TA2 4792/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7106 lignes (4595 historique, 2511 partie 02). 6225 C, 689 K, 374 V candidates, 176 registres. Les variantes des lames, anneaux, ligne arquée, pyramidal et renforts restent explicites, sans pression ou présence forcée. J0 ouvert, aucun code. Prochaine tranche TA2 2383 et suivantes.
+
+### 25 décembre, 22 h Paris — fascias abdominaux et premières interfaces pelviennes
+
+[TA2 2383–2405](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv), [registre](P01_REGISTRE_J0_FASCIAS_ABDOMINAUX.tsv), carte §143. 23 positions relues, 12 nouvelles fiches (+10 liens nets), huit fiches pelviennes existantes précisées, trois rubriques sans C. TA2 4802/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7121 lignes (4595 historique, 2526 partie 02). 6237 C, 695 K, 382 V candidates, 177 registres. Les subdivisions fasciales, renforts conditionnels et convergences fibromusculaires restent distincts ; réflexes, pressions et âges non qualifiés. J0 ouvert, aucun code. Prochaine tranche TA2 2406 et suivantes.

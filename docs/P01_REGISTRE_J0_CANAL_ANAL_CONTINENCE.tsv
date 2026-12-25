@@ -25,14 +25,14 @@ C2144	A13	C2122	interface	Jonction du canal anal avec peau véritable, repère h
 C2145	A13	C2122	tissue	Peau anale, instance régionale cutanée	TH08:H3.04.04.1.00014	G05;G09	deferred	NON_EVALUE
 C2146	A13	C2145	structure	Glandes de la peau anale	TH08:H3.04.04.1.00015	G05;G09	deferred	NON_EVALUE
 C2147	A13	C2145	structure	Poil périanal, présence et distribution à renseigner	TH08:H3.04.04.1.00016	G09	deferred	NON_EVALUE
-C2148	A03	-	structure	Corps périnéal, zone d'attache commune	TA04:2398	G05;G06;G03	deferred	NON_EVALUE
-C2149	A03	-	structure	Septum postanal, repère de soutien	TA04:2399	G05;G06	deferred	NON_EVALUE
-C2150	A03	C2149	structure	Raphé du diaphragme pelvien	TA04:2400	G05;G06	deferred	NON_EVALUE
-C2151	A03	C2149	structure	Ligament anococcygien, repère d'attache	TA04:2401	G05;G06	deferred	NON_EVALUE
-C2152	A03	-	structure	Diaphragme pelvien, ensemble de soutien distinct du diaphragme thoracique	TA04:2402	G05;G06;G03	deferred	NON_EVALUE
-C2153	A03	C2152	structure	Muscle élévateur de l'anus, ensemble régional	TA04:2403	G05;G06;G03	deferred	NON_EVALUE
-C2154	A03	C2153	structure	Partie iliococcygienne du releveur	TA04:2404	G05;G06	deferred	NON_EVALUE
-C2155	A03	C2153	structure	Partie pubococcygienne du releveur	TA04:2405	G05;G06	deferred	NON_EVALUE
+C2148	A03	-	structure	Corps périnéal, convergence fibromusculaire médiane (note 347), pas un centre tendineux purement passif ; la liste et les attaches au releveur varient selon les études et l'âge.	TA04:2398	G05;G06;G03	deferred	NON_EVALUE
+C2149	A03	-	structure	Septum postanal, repère stratifié de soutien, note 348 : tissus et attaches musculaires, distinct du ligament anococcygien et du raphé, ne pas déduire une continuité uniforme.	TA04:2399	G05;G06	deferred	NON_EVALUE
+C2150	A03	C2149	structure	Raphé du diaphragme pelvien, repère médian des attaches des releveurs ; l'identité d'une aponévrose transversale continue est controversée, pas de tension présumée.	TA04:2400	G05;G06	deferred	NON_EVALUE
+C2151	A03	C2149	structure	Ligament anococcygien, interface stratifiée entre coccyx et canal anal, fibres musculaires lisses et striées décrites, ne pas l'assimiler à un ligament pur.	TA04:2401	G05;G06	deferred	NON_EVALUE
+C2152	A03	-	structure	Diaphragme pelvien, collectif en entonnoir des élévateurs et coccygiens (note 349), non additif aux muscles ; distinct du diaphragme thoracique et des fascias.	TA04:2402	G05;G06;G03	deferred	NON_EVALUE
+C2153	A03	C2152	structure	Élévateur de l'anus, ensemble régional à attaches pubiennes et arc tendineux (note 350), partitions et nomenclature variables, commande et pression restent à mesurer.	TA04:2403	G05;G06;G03	deferred	NON_EVALUE
+C2154	A03	C2153	structure	Ilio-coccygien, partie du releveur, organisation et attaches régionales dépendantes du développement ; distinguer du coccygien et du pubococcygien.	TA04:2404	G05;G06	deferred	NON_EVALUE
+C2155	A03	C2153	structure	Pubo-coccygien, partie du releveur, trajets et limites avec muscles puboviscéraux variables selon description ; ne pas déduire une réponse commune de toutes les fibres.	TA04:2405	G05;G06	deferred	NON_EVALUE
 C2156	A03	C2153	structure	Partie puboanale dite aussi puborectale dans TA2, délimitation à instruire	TA04:2406	G05;G06	deferred	NON_EVALUE
 C2157	A03	C2153	structure	Partie pubopérinéale du releveur	TA04:2407	G05;G06;G03	deferred	NON_EVALUE
 C2158	A03	C2153	structure	Partie puboprostatique selon anatomie masculine	TA04:2408	G03;G06;G14	deferred	NON_EVALUE

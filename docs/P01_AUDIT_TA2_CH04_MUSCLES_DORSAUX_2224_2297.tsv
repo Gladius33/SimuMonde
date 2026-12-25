@@ -1,27 +1,27 @@
 ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-2224	61	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2225	61	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2226	61	report	-	Muscle ou portion du plan superficiel ; distinguer la partie, l’effet sur la ceinture scapulaire et l’action selon les appuis.	A_REVOIR	VERIFIE_SOURCE
-2227	61	report	-	Muscle ou portion du plan superficiel ; distinguer la partie, l’effet sur la ceinture scapulaire et l’action selon les appuis.	A_REVOIR	VERIFIE_SOURCE
-2228	61	report	-	Muscle ou portion du plan superficiel ; distinguer la partie, l’effet sur la ceinture scapulaire et l’action selon les appuis.	A_REVOIR	VERIFIE_SOURCE
-2229	61	report	-	Muscle ou portion du plan superficiel ; distinguer la partie, l’effet sur la ceinture scapulaire et l’action selon les appuis.	A_REVOIR	VERIFIE_SOURCE
-2230	61	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas imposer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2231	61	report	-	Muscle ou portion du plan superficiel ; distinguer la partie, l’effet sur la ceinture scapulaire et l’action selon les appuis.	A_REVOIR	VERIFIE_SOURCE
-2232	61	report	-	Muscle ou portion du plan superficiel ; distinguer la partie, l’effet sur la ceinture scapulaire et l’action selon les appuis.	A_REVOIR	VERIFIE_SOURCE
-2233	61	report	-	Muscle ou portion du plan superficiel ; distinguer la partie, l’effet sur la ceinture scapulaire et l’action selon les appuis.	A_REVOIR	VERIFIE_SOURCE
-2234	61	report	-	Muscle ou portion du plan superficiel ; distinguer la partie, l’effet sur la ceinture scapulaire et l’action selon les appuis.	A_REVOIR	VERIFIE_SOURCE
-2235	61	report	-	Attache costale à localiser ; sa présence ne démontre ni recrutement ventilatoire ni effet mesurable sur le volume thoracique.	A_REVOIR	VERIFIE_SOURCE
-2236	61	report	-	Attache costale à localiser ; sa présence ne démontre ni recrutement ventilatoire ni effet mesurable sur le volume thoracique.	A_REVOIR	VERIFIE_SOURCE
-2237	61	report	-	Trajet intertransversaire à vérifier par étage et par côté ; ne pas assimiler une partie ventrale à un deuxième muscle entier.	A_REVOIR	VERIFIE_SOURCE
-2238	61	report	-	Trajet intertransversaire à vérifier par étage et par côté ; ne pas assimiler une partie ventrale à un deuxième muscle entier.	A_REVOIR	VERIFIE_SOURCE
-2239	61	report	-	Trajet intertransversaire à vérifier par étage et par côté ; ne pas assimiler une partie ventrale à un deuxième muscle entier.	A_REVOIR	VERIFIE_SOURCE
-2240	61	report	-	Trajet intertransversaire à vérifier par étage et par côté ; ne pas assimiler une partie ventrale à un deuxième muscle entier.	A_REVOIR	VERIFIE_SOURCE
-2241	61	report	-	Trajet intertransversaire à vérifier par étage et par côté ; ne pas assimiler une partie ventrale à un deuxième muscle entier.	A_REVOIR	VERIFIE_SOURCE
-2242	61	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2243	61	report	-	Couche ou aponévrose du fascia thoracolombaire ; distinguer transmission passive et contraction, sans attribuer une rigidité à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2244	61	report	-	Couche ou aponévrose du fascia thoracolombaire ; distinguer transmission passive et contraction, sans attribuer une rigidité à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2245	61	report	-	Couche ou aponévrose du fascia thoracolombaire ; distinguer transmission passive et contraction, sans attribuer une rigidité à partir du nom.	A_REVOIR	VERIFIE_SOURCE
-2246	61	report	-	Couche ou aponévrose du fascia thoracolombaire ; distinguer transmission passive et contraction, sans attribuer une rigidité à partir du nom.	A_REVOIR	VERIFIE_SOURCE
+2224	61	repere	-	Rubrique régionale dorsale ; ne pas créer un effecteur additionnel.	A_REVOIR	VERIFIE_SOURCE
+2225	61	repere	-	Rubrique des muscles hypaxiaux dorsaux selon TA2 ; la profondeur n'implique pas l'origine épaxiale (note 322).	A_REVOIR	VERIFIE_SOURCE
+2226	61	candidat	C6113	Trapèze, ensemble musculaire cervicothoracique à attaches sur la ceinture scapulaire ; différencier territoires et orientation réelle des faisceaux, commande selon tâche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2227	61	candidat	C6114	Partie descendante du trapèze, territoire supérieur occipito-nucal orienté vers clavicule ; ne pas assimiler direction des fibres et déplacement de la scapula. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2228	61	candidat	C6115	Partie transverse du trapèze, territoire médian vers la ceinture scapulaire ; raccourcissement et rotation dépendent des appuis et de l'activité conjointe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2229	61	candidat	C6116	Partie ascendante du trapèze, territoire inférieur vers l'épine scapulaire ; ne pas attribuer une commande indépendante fixe à la subdivision. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2230	61	report	-	Transverse de la nuque entre parenthèses : variante de présence, trajets et rapports au platysma ; PMID 27685778/20811238/7091702. Pas d'instance universelle.	A_REVOIR	VERIFIE_SOURCE
+2231	61	candidat	C6117	Grand dorsal, trajet thoracolombaire et huméral ; architecture régionale, variantes d'attache et liaison fasciale, actions selon fixation du membre. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2232	61	candidat	C6118	Grand rhomboïde, liaison axiale à la région médiale scapulaire ; distinct du petit rhomboïde avec continuités possibles, pas d'action isolée imposée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2233	61	candidat	C6119	Petit rhomboïde, territoire supérieur de la paroi dorsale vers bord médial de scapula ; différencier ses attaches et commandes de celles du grand rhomboïde. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2234	61	candidat	C6120	Élévateur de la scapula, liaison cervicale haute à l'angle supérieur scapulaire ; actions cervicale et scapulaire selon fixation et charge. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2235	61	candidat	C6121	Dentelé postérieur inférieur, faisceaux thoracolombaires à attaches costales ; rôle respiratoire non démontré par la disposition anatomique, hypothèse sensorielle à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2236	61	candidat	C6122	Dentelé postérieur supérieur, faisceaux cervicothoraciques à attaches sur côtes supérieures ; distinguer dentelé antérieur, aucune contribution ventilatoire fixée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2237	61	candidat	C6123	Intertransversaires cervicaux antérieurs, petits faisceaux intersegmentaires du territoire antérieur ; continuités avec muscles voisins et innervation par niveau à vérifier, distincts des ligaments C5697. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2238	61	candidat	C6124	Intertransversaires cervicaux postérieurs latéraux, ensemble hypaxial selon TA2 ; ne pas confondre avec l'ensemble postérieur ni imposer une voie nerveuse exclusive. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2239	61	candidat	C6125	Intertransversaires lombaires latéraux, série segmentaire distincte des médiaux épaxiaux ; parties dorsales et ventrales conditionnées par topographie et observations. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2240	61	candidat	C6126	Parties dorsales des intertransversaires lombaires latéraux, attaches postérieures locales, non synonymes du groupe médial ni d'une innervation dorsale automatique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2241	61	candidat	C6127	Parties ventrales des intertransversaires lombaires latéraux, attaches entre reliefs costiformes ; distinguer le grain de l'effecteur du muscle collectif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2242	61	candidat	C6128	Fascia thoracolombaire, ensemble régional de continuités conjonctives ; subdivision selon convention TA2 sans ajouter une quatrième couche à ses parties. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2243	61	candidat	C6129	Lame postérieure du fascia thoracolombaire, architecture et contributions aponévrotiques dépendantes du niveau ; traction et déplacement à mesurer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2244	61	candidat	C6130	Aponévrose thoracolombaire, repère de continuité fibreuse au sein du plan postérieur selon position TA2 ; préciser correspondance aux aponévroses musculaires et ne pas doubler leur matériau. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2245	61	candidat	C6131	Lame moyenne du fascia thoracolombaire, plan de séparation régional entre muscles dorsaux et paroi abdominale ; continuités latérales et maturation non uniformes. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2246	61	candidat	C6132	Lame antérieure thoracolombaire selon convention TA2, rapport au carré des lombes ; convention à trois plans non identique à la description à deux plans, pas de rigidité présumée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2247	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
 2248	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
 2249	62	report	-	Effecteur suboccipital du mouvement ou de la stabilité de la tête ; ne pas confondre mouvement de tête et rotation du globe dans K0102.	A_REVOIR	VERIFIE_SOURCE

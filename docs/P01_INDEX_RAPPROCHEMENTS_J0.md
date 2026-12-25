@@ -5,9 +5,11 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 1255 | TH08 f98–117, rubrique f121, TA2 366–1000 |
-| Total | Union des deux parties | 5850 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 1342 | TH08 f98–117, rubrique f121, TA2 366–1095 |
+| Total | Union des deux parties | 5937 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
 Les [17 rubriques TH08 sans C propre](P01_DECISIONS_RUBRIQUES_TH08_J0.tsv) ont chacune une décision explicite ; 15 entrées du compagnon général ont été affinées, une a été ajoutée, et la rubrique cardiovasculaire du compagnon H309 affinée. Le contrôle par tranche est [ici](P01_CONTROLE_DISPOSITIONS_TH08_J0.tsv). Les compteurs de rapprochement à C restent inchangés.
+
+Le 25 décembre à 05 h 30, huit rapprochements de la tranche vertébrale (TA2 1058–1066) ont été affinés en place dans la partie 01 ; 87 lignes nouvelles sont ajoutées à la partie 02.

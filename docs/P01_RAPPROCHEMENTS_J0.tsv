@@ -1,12 +1,12 @@
 fichier_source	ligne_donnees	code	folio_imprime	C_proposes	relation	motif	tranche
-P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	58	1058	-	C0492	rapprochement_propose	Famille, type, premier étage et étages inférieurs ; conserver la latéralité et les différences de niveau.	paroi_thoracique
-P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	59	1059	-	C0492	rapprochement_propose	Famille, type, premier étage et étages inférieurs ; conserver la latéralité et les différences de niveau.	paroi_thoracique
-P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	60	1060	-	C0492;C0493	rapprochement_propose	Surfaces de contact par la tête. Une surface n'est pas une articulation supplémentaire.	paroi_thoracique
-P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	61	1061	-	C0492;C0493	rapprochement_propose	Surfaces de contact par la tête. Une surface n'est pas une articulation supplémentaire.	paroi_thoracique
-P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	62	1062	-	C0492;C0494	rapprochement_propose	Surface du processus transverse, à distinguer du précédent contact.	paroi_thoracique
-P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	63	1063	-	C0492	rapprochement_propose	Famille, type, premier étage et étages inférieurs ; conserver la latéralité et les différences de niveau.	paroi_thoracique
-P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	65	1065	-	C0492	rapprochement_propose	Famille, type, premier étage et étages inférieurs ; conserver la latéralité et les différences de niveau.	paroi_thoracique
-P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	66	1066	-	C0492;C0493	rapprochement_propose	Surfaces de contact par la tête. Une surface n'est pas une articulation supplémentaire.	paroi_thoracique
+P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	58	1058	-	C0492	rapprochement_contextuel	Rubrique thoracique, rapprochement existant ; pas de solide superposé.	ta2-colonne-vertebrale-1001-1095
+P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	59	1059	-	C0492	rapprochement_contextuel	Type régional déjà inventorié ; instances selon niveau.	ta2-colonne-vertebrale-1001-1095
+P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	60	1060	-	C5209;C0492;C0493	ancrage_propose	Facette costale supérieure thoracique, composante du contact par tête costale C0493, dépend du niveau ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
+P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	61	1061	-	C5210;C0492;C0493	ancrage_propose	Facette costale inférieure thoracique, autre surface de contact par tête costale C0493, pas une articulation additionnelle ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
+P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	62	1062	-	C5211;C0492;C0494	ancrage_propose	Facette costale du processus transverse thoracique, contact tuberculaire C0494 distinct du contact de tête ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
+P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	63	1063	-	C5212;C0492	ancrage_propose	Première vertèbre thoracique T1, niveau spécifique avec forme et contacts propres, non type additionnel superposé ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
+P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	65	1065	-	C5213;C0492	ancrage_propose	Type des vertèbres thoraciques inférieures, géométrie et contacts de niveaux inférieurs à instancier ; pas de vertèbre supplémentaire ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
+P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	66	1066	-	C5214;C0492;C0493	ancrage_propose	Facette costale des vertèbres thoraciques inférieures, surface du contact par tête costale C0493 selon niveau ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
 P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	22	1380	-	C0399	contexte_contact	Condyle médial : contact fémoro-tibial, pas le tendon.	genou-cheville
 P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	25	1383	-	C0399	contexte_contact	Condyle latéral : garder le compartiment distinct.	genou-cheville
 P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	28	1386	-	C0399	contexte_contact	Versant fémoral patellaire, distinct du contact fémoro-tibial.	genou-cheville

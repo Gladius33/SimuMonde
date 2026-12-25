@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2361 | TH08 f98–117, rubrique f121, TA2 366–2205 |
-| Total | Union des deux parties | 6956 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2379 | TH08 f98–117, rubrique f121, TA2 366–2223 |
+| Total | Union des deux parties | 6974 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -63,3 +63,5 @@ Le 25 décembre à 17 h, 19 dispositions TA2 2126–2144 sont ajoutées en parti
 Le 25 décembre à 17 h 30, 31 dispositions TA2 2145–2175 sont ajoutées en partie 02, quatre rubriques et deux variantes conditionnelles sans C, 25 ancrages nouveaux. Partie 01 inchangée.
 
 Le 25 décembre à 18 h, 30 dispositions TA2 2176–2205 sont ajoutées en partie 02, deux rubriques et une variante sans C, 27 ancrages nouveaux (12 précisent les liens génériques C0034 déjà présents dans la table source mais non dans le compagnon). Partie 01 inchangée.
+
+Le 25 décembre à 18 h 30, 18 dispositions TA2 2206–2223 sont ajoutées en partie 02 : 16 ancrages nouveaux (y compris les bourses conditionnelles) et deux rubriques non additives. Partie 01 inchangée.

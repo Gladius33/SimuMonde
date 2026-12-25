@@ -1,0 +1,66 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5000	A01	C4651	structure	Os palatin, composant du palais osseux et des parois nasales, distinct du maxillaire	TA02:798	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5001	A01	C5000	region	Lame perpendiculaire du palatin, portion verticale du support nasal	TA02:799	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5002	A01	C5001	region	Face nasale de la lame perpendiculaire, frontière osseuse et non muqueuse	TA02:800	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5003	A01	C5001	region	Face maxillaire du palatin, interface de contact avec le maxillaire	TA02:801	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5004	A01	C5001	interface	Incisure sphénopalatine, contribution au foramen commun avec le sphénoïde ; distinguer incisure, ouverture et contenus	TA02:802	G02;G05;G06;G09;G15;G01;G08;G12	deferred	NON_EVALUE
+C5005	A01	C5001	region	Grand sillon palatin du palatin, forme avec C4981 le canal C4688 ; note 110 exclut le processus ptérygoïdien	TA02:803	G02;G05;G06;G09;G15;G01;G08;G12	deferred	NON_EVALUE
+C5006	A01	C5001	region	Processus pyramidal palatin, relief osseux à la jonction des régions ptérygoïdiennes	TA02:804	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5007	A01	C5006	structure	Petits canaux palatins, trajets osseux distincts du grand canal et des petits nerfs palatins, note 111	TA02:805	G02;G05;G06;G09;G15;G01;G08;G12	deferred	NON_EVALUE
+C5008	A01	C5001	region	Crête conchale du palatin, appui régional de la conque inférieure	TA02:806	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5009	A01	C5001	region	Processus maxillaire du palatin, contribution variable à la fermeture du hiatus maxillaire C4980, note 112	TA02:807	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5010	A01	C5001	region	Crête ethmoïdale du palatin, contact régional avec la conque moyenne	TA02:808	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5011	A01	C5001	region	Processus orbitaire du palatin, petite contribution au plancher de l'orbite C4705	TA02:809	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5012	A01	C5001	region	Processus sphénoïdal du palatin, relief de jonction osseuse distinct de l'os sphénoïde	TA02:810	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5013	A01	C5000	structure	Lame horizontale du palatin, composant postérieur du palais dur osseux C4687, raccord C4988	TA02:811	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5014	A01	C5013	region	Face nasale de la lame horizontale, frontière du plancher nasal	TA02:812	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5015	A01	C5013	region	Face palatine de la lame horizontale, appui du revêtement oral	TA02:813	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5016	A01	C5013	interface	Petits foramens palatins, ouvertures des trajets correspondants, nombre et contenu à vérifier	TA02:814	G02;G05;G06;G09;G15;G01;G08;G12	deferred	NON_EVALUE
+C5017	A01	C5013	region	Épine nasale postérieure, distincte de l'épine antérieure C4968, note 113	TA02:815	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5018	A01	C5013	region	Crête nasale du palatin, interface médiane avec le vomer C4954	TA02:816	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5019	A01	C5013	region	Crête palatine transverse, relief de la face inférieure dont la présence varie, note 114	TA02:817	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C5020	A01	C4651	structure	Os zygomatique, frontière osseuse orbitaire et support facial	TA02:818	G06;G09;G13;G15	deferred	NON_EVALUE
+C5021	A01	C5020	region	Face latérale du zygomatique, contour jugal distinct des muscles et de la peau, note 116	TA02:820	G06;G09;G13;G15	deferred	NON_EVALUE
+C5022	A01	C5020	region	Face temporale du zygomatique, limite de régions profondes	TA02:821	G06;G09;G13;G15	deferred	NON_EVALUE
+C5023	A01	C5020	region	Face orbitaire du zygomatique, contribution aux parois latérale et inférieure	TA02:822	G06;G09;G13;G15	deferred	NON_EVALUE
+C5024	A01	C5020	region	Processus temporal du zygomatique, raccord à C4913 sans créer une seconde arcade	TA02:823	G06;G09;G13;G15	deferred	NON_EVALUE
+C5025	A01	C5020	region	Processus frontal du zygomatique, raccord au processus zygomatique frontal C4752	TA02:824	G06;G09;G13;G15	deferred	NON_EVALUE
+C5026	A01	C5025	region	Tubercule orbitaire, relief osseux non constant à distinguer du tubercule marginal, note 117	TA02:825	G06;G09;G13;G15	deferred	NON_EVALUE
+C5027	A01	C5023	interface	Foramen zygomatico-orbitaire, entrée ou ouverture variable du trajet régional	TA02:827	G06;G09;G13;G15;G01;G08;G12	deferred	NON_EVALUE
+C5028	A01	C5021	interface	Foramen zygomaticofacial, sortie osseuse variable vers tissus de la joue	TA02:828	G06;G09;G13;G15;G01;G08;G12	deferred	NON_EVALUE
+C5029	A01	C5022	interface	Foramen zygomaticotemporal, ouverture variable vers région temporale	TA02:829	G06;G09;G13;G15;G01;G08;G12	deferred	NON_EVALUE
+C5030	A01	-	structure	Mandibule, os mobile porteur des dents inférieures, distinct de la dentition et de son articulation	TA02:835	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5031	A01	C5030	region	Corps mandibulaire, portion porteuse antérieure distincte des branches	TA02:836	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5032	A01	C5031	region	Base mandibulaire, bord inférieur du corps distinct de la partie alvéolaire	TA02:837	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5033	A01	C5032	interface	Symphyse mandibulaire, jonction développementale dont état de fusion est dépendant du stade ; pas deux os adultes autonomes	TA02:838	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5034	A01	C5032	region	Protubérance mentonnière, relief externe du corps et non mesure de fonction	TA02:840	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5035	A01	C5032	region	Tubercule mentonnier, relief adjacent à la protubérance distinct des épines internes	TA02:841	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5036	A01	C5032	region	Épine mentonnière supérieure, implantation régionale des tissus musculaires, distincte de l'inférieure	TA02:842	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5037	A01	C5032	region	Épine mentonnière inférieure, implantation régionale distincte de la supérieure	TA02:843	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5038	A01	C5032	interface	Foramen mentonnier, ouverture de sortie du trajet neurovasculaire, variable selon dentition et croissance	TA02:845	G05;G06;G11;G13;G15;G01;G08;G12	deferred	NON_EVALUE
+C5039	A01	C5032	region	Ligne oblique mandibulaire, relief de la face externe et repère de continuité avec branche	TA02:846	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5040	A01	C5032	region	Fosse digastrique, zone d'attache musculaire à différencier du ventre musculaire	TA02:847	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5041	A01	C5032	region	Ligne mylohyoïdienne, zone d'attache du plancher de la bouche, distincte du sillon neural	TA02:848	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5042	A01	C5032	region	Fovéa sublinguale, empreinte osseuse distincte de la glande sublinguale	TA02:850	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5043	A01	C5032	region	Fovéa submandibulaire, empreinte distincte de la glande salivale, note 121	TA02:851	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5044	A01	C5031	region	Partie alvéolaire mandibulaire, support remodelé avec état dentaire, distinct du corps et des dents	TA02:852	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5045	A01	C5044	region	Arc alvéolaire mandibulaire, repère collectif de forme et non arcade dentaire supplémentaire, note 122	TA02:853	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5046	A01	C5044	compartment	Alvéoles dentaires mandibulaires, spécialisation régionale du logement C3345 selon dent et stade	TA02:854	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5047	A01	C5044	structure	Septa interalvéolaires mandibulaires, cloisons entre logements voisins	TA02:855	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5048	A01	C5046	structure	Septa interradiculaires mandibulaires, cloisons entre racines d'une dent, spécialisation C3346	TA02:856	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5049	A01	C5044	region	Reliefs alvéolaires mandibulaires, saillies périphériques en regard des logements	TA02:857	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5050	A01	C5044	region	Triangle rétromolaire, repère postérieur de la partie dentée distinct de la fosse et des tissus mous	TA02:858	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5051	A01	C5044	region	Fosse rétromolaire, dépression osseuse locale distincte du triangle	TA02:859	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5052	A01	C5030	region	Branche mandibulaire, structure latéralisable portant processus et passages	TA02:860	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5053	A01	C5052	region	Angle mandibulaire, région de transition corps-branche, distinct du point gonion	TA02:861	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5054	A01	C5052	interface	Foramen alvéolaire inférieur, ouverture du canal de même territoire neurovasculaire, note 123	TA02:865	G05;G06;G11;G13;G15;G01;G08;G12	deferred	NON_EVALUE
+C5055	A01	C5054	region	Lingula mandibulaire, relief voisin du foramen, distinct du contenu neural	TA02:866	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5056	A01	C5054	structure	Canal mandibulaire, trajet intraosseux distinct du nerf et des vaisseaux alvéolaires inférieurs	TA02:867	G05;G06;G11;G13;G15;G01;G08;G12	deferred	NON_EVALUE
+C5057	A01	C5052	region	Sillon mylohyoïdien, empreinte de passage distincte de la ligne d'insertion TA02:848	TA02:868	G05;G06;G11;G13;G15;G01;G08;G12	deferred	NON_EVALUE
+C5058	A01	C5052	region	Processus coronoïde de la mandibule, support insertion du temporal distinct du condyle, note 124	TA02:869	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5059	A01	C5058	region	Crête temporale mandibulaire, repère du processus et de la branche, distinct de la crête temporale du crâne	TA02:870	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5060	A01	C5052	region	Incisure mandibulaire entre les deux processus, repère de passage et non articulation, note 125	TA02:871	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5061	A01	C5052	region	Processus condylaire, support osseux de la composante mandibulaire de l'ATM	TA02:872	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5062	A01	C5061	region	Condyle mandibulaire, tête osseuse dont interface avec disque et temporal est à distinguer	TA02:873	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5063	A01	C5061	region	Col mandibulaire, segment de support distinct de la tête	TA02:874	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5064	A01	C5063	region	Fovéa ptérygoïdienne du col, repère d'insertion musculaire distinct de la surface articulaire	TA02:875	G05;G06;G11;G13;G15	deferred	NON_EVALUE

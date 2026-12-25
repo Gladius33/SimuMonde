@@ -42,10 +42,10 @@ C1018	A02	C1015	interface	Symphyse intervertébrale, repère à instancier par n
 C1019	A02	C1018	interface	Surface articulaire intervertébrale, repère de frontière	TH08:H3.02.00.0.02011	G06	deferred	NON_EVALUE
 C1020	A02	C1018	structure	Épiphyse annulaire vertébrale, développement et âge à documenter	TH08:H3.02.00.0.02012	G06;G11	deferred	NON_EVALUE
 C1021	A02	C1018	interface	Ligne de séparation minéralisée dans le contexte intervertébral, distincte d'un front dynamique	TH08:H3.02.00.0.02014	G06;G11	deferred	NON_EVALUE
-C1022	A02	C1018	structure	Anneau fibreux du disque intervertébral, distinct du centre	TH08:H3.02.00.0.02015	G06	deferred	NON_EVALUE
+C1022	A02	C5703	structure	Anneau fibreux du disque intervertébral, distinct du centre	TH08:H3.02.00.0.02015	G06	deferred	NON_EVALUE
 C1023	A02	C1022	structure	Lame collagénique de l'anneau fibreux, orientation à préciser localement	TH08:H3.02.00.0.02016	G06	deferred	NON_EVALUE
 C1024	A02	C1023	component	Fibre collagénique de l'anneau, contexte régional distinct du ligament	TH08:H3.02.00.0.02017	G06	deferred	NON_EVALUE
 C1025	A02	C1022	cell	Fibrocyte dans l'anneau fibreux, catégorie morphologique à instruire	TH08:H3.02.00.0.02018	G06	deferred	NON_EVALUE
-C1026	A02	C1018	region	Partie centrale du disque, distincte de son constituant pulpeux	TH08:H3.02.00.0.02020	G06	deferred	NON_EVALUE
+C1026	A02	C5703	region	Partie centrale du disque, distincte de son constituant pulpeux	TH08:H3.02.00.0.02020	G06	deferred	NON_EVALUE
 C1027	A02	C1026	tissue	Noyau pulpeux, composition et hydratation à documenter selon âge	TH08:H3.02.00.0.02021	G06	deferred	NON_EVALUE
 C1028	A02	C1027	cell	Cellule notochordale plurinucléée citée pour le noyau pulpeux, présence et âge non présumés universels	TH08:H3.02.00.0.02022	G06;G11	deferred	NON_EVALUE

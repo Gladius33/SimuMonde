@@ -734,3 +734,12 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0248 — Cinématique et renforts des articulations laryngées](P01_V0248_ARTICULATIONS_LARYNX_CINEMATIQUE.md) K0561 : 9818830, 20579841, 26049882, 22252779, 20971613. Comparer mouvements relatifs, amplitude et sollicitation passive aux mesures distinctes de commande et géométrie glottique. Ex vivo et positions expérimentales ne qualifient pas un profil sain. Vérifier âge exact de la cohorte in vivo, dynamique et mesure indépendante.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Jonctions vertébrales — C5693–C5721 et K0563–K0568
+
+- [V0249 — Ligaments vertébraux, composition et déformation](P01_V0249_LIGAMENTS_RACHIS_STRUCTURE_CHARGE.md) K0564 : 3997901, 11192384, 2349823, 25448909, 14588267. Comparer longueur, section et orientation, force-déformation et relaxation dans des conditions compatibles avec la physiologie ; séparer essai destructif, état sain et pathologie. Aucune courbe de charge corporelle déduite des seules mesures ex vivo.
+- [V0250 — Disque intervertébral, hydratation et charge selon l'âge](P01_V0250_DISQUE_HYDRATATION_CHARGE_AGE.md) K0565 : 33023846, 10332795, 3983704. Bilan du volume et de l'eau par région avec limites de mesure, réponse réversible à charge et repos, maturité du disque et des interfaces. Pas de flux osmotique déduit d'un rapport de volumes seul ; rechercher mesures indépendantes et données d'âge manquantes.
+- [V0251 — Jonction sacrococcygienne et variation posturale](P01_V0251_SACROCOCCYGIEN_POSTURE_VARIATION.md) K0566 : 33767271. Comparer positions relatives, angles et limites segmentaires sans déduire la nature du joint, une force ligamentaire ni mouvement assis à partir de deux postures. Compléter étude tissulaire, mobilité régionale et âge ; note TA2 238 décrit une variation de type.
+- [V0252 — Cinématique atlanto-axoïdienne et contacts vertébraux](P01_V0252_ATLANTO_AXOIDES_FACETTES_VARIANTS.md) K0563/K0567/K0568 : 11977941, 42086233, 22906621, 20124929, 22120239, 36263349, 35189913. Comparer positions et rotations relatives des trois contacts C1–C2, facettes inférieures, et distinguer les contraintes ligamentaires des seuls déplacements. Fréquences de variantes ne sont pas universelles ; ne pas imposer le ligament occipital transverse ni la présence du ligament atlantodental. Compléter preuves uncovertebrales propres et données de maturation.
+
+Aucun import de données ou de texte source, aucune qualification.

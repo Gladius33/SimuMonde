@@ -943,3 +943,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 11 h 30 Paris — jonctions thoraciques
 
 [TA2 1708–1736](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_THORAX_DETAIL.tsv), carte §122. 29 positions relues (PDF p.42–43, notes 244–247), 23 liens C (12 nouvelles fiches, 11 reprises ; +1 net), six rubriques sans C. TA2 4299/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6489 lignes (4595 historique, 22 affinées ; 1894 partie 02). 5733 C, 572 K, 255 V candidates, 156 registres. Les contacts antérieurs et postérieurs, renforts et membranes sont séparés ; maturation du manubriosternal et variations du rebord costal explicites, sans ajout de contact universel. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 12 h Paris — ceinture pectorale, épaule et avant-bras
+
+[TA2 1737–1771](P01_AUDIT_TA2_CH03_JONCTIONS_MEMBRE_SUPERIEUR.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_CEINTURE_EPAULE_AVANT_BRAS.tsv), carte §123. 35 positions relues (PDF p.43–44, notes 248–250), 26 liens C (25 nouvelles fiches et un collectif), neuf décisions sans C. TA2 4325/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6524 lignes (4595 historique, 1929 partie 02). 5758 C, 577 K, 260 V candidates, 157 registres. Le disque sternoclaviculaire et ses espaces ne doublent pas les contacts ; continuités capsulaires, variantes scapulaires et du pont transverse huméral restent à instruire. Propositions non qualifiées, J0 ouvert ; aucun code.

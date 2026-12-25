@@ -1,39 +1,39 @@
 ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-1737	43	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1738	43	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1739	43	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1740	43	report	-	Repère fibreux de la ceinture : séparer fixation et mobilité de l’épaule.	A_REVOIR	VERIFIE_SOURCE
-1741	43	report	-	Repère fibreux de la ceinture : séparer fixation et mobilité de l’épaule.	A_REVOIR	VERIFIE_SOURCE
-1742	43	report	-	Variante conditionnelle ; ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
-1743	43	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1744	43	report	-	Interface acromioclaviculaire : distinguer contact local, disque et liaison coracoclaviculaire.	A_REVOIR	VERIFIE_SOURCE
-1745	43	report	-	Interface acromioclaviculaire : distinguer contact local, disque et liaison coracoclaviculaire.	A_REVOIR	VERIFIE_SOURCE
-1746	43	report	-	Interface acromioclaviculaire : distinguer contact local, disque et liaison coracoclaviculaire.	A_REVOIR	VERIFIE_SOURCE
-1747	43	report	-	Interface acromioclaviculaire : distinguer contact local, disque et liaison coracoclaviculaire.	A_REVOIR	VERIFIE_SOURCE
-1748	43	report	-	Interface acromioclaviculaire : distinguer contact local, disque et liaison coracoclaviculaire.	A_REVOIR	VERIFIE_SOURCE
-1749	43	report	-	Interface acromioclaviculaire : distinguer contact local, disque et liaison coracoclaviculaire.	A_REVOIR	VERIFIE_SOURCE
-1750	43	report	-	Interface sternoclaviculaire : séparer les deux cavités, le disque et les contraintes externes.	A_REVOIR	VERIFIE_SOURCE
-1751	43	report	-	Interface sternoclaviculaire : séparer les deux cavités, le disque et les contraintes externes.	A_REVOIR	VERIFIE_SOURCE
-1752	44	report	-	Interface sternoclaviculaire : séparer les deux cavités, le disque et les contraintes externes.	A_REVOIR	VERIFIE_SOURCE
-1753	44	report	-	Interface sternoclaviculaire : séparer les deux cavités, le disque et les contraintes externes.	A_REVOIR	VERIFIE_SOURCE
-1754	44	report	-	Interface sternoclaviculaire : séparer les deux cavités, le disque et les contraintes externes.	A_REVOIR	VERIFIE_SOURCE
-1755	44	report	-	Interface sternoclaviculaire : séparer les deux cavités, le disque et les contraintes externes.	A_REVOIR	VERIFIE_SOURCE
-1756	44	report	-	Interface sternoclaviculaire : séparer les deux cavités, le disque et les contraintes externes.	A_REVOIR	VERIFIE_SOURCE
-1757	44	report	-	Interface sternoclaviculaire : séparer les deux cavités, le disque et les contraintes externes.	A_REVOIR	VERIFIE_SOURCE
-1758	44	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1759	44	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1760	44	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1761	44	report	-	Lien fibreux de l’avant-bras : à distinguer des jonctions radio-ulnaires proximale et distale.	A_REVOIR	VERIFIE_SOURCE
-1762	44	report	-	Lien fibreux de l’avant-bras : à distinguer des jonctions radio-ulnaires proximale et distale.	A_REVOIR	VERIFIE_SOURCE
-1763	44	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1764	44	report	-	Interface glénohumérale : ne pas déduire une contrainte ou une stabilité de l’intitulé anatomique.	A_REVOIR	VERIFIE_SOURCE
-1765	44	report	-	Interface glénohumérale : ne pas déduire une contrainte ou une stabilité de l’intitulé anatomique.	A_REVOIR	VERIFIE_SOURCE
-1766	44	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
-1767	44	report	-	Interface glénohumérale : ne pas déduire une contrainte ou une stabilité de l’intitulé anatomique.	A_REVOIR	VERIFIE_SOURCE
-1768	44	report	-	Interface glénohumérale : ne pas déduire une contrainte ou une stabilité de l’intitulé anatomique.	A_REVOIR	VERIFIE_SOURCE
-1769	44	report	-	Interface glénohumérale : ne pas déduire une contrainte ou une stabilité de l’intitulé anatomique.	A_REVOIR	VERIFIE_SOURCE
-1770	44	report	-	Interface glénohumérale : ne pas déduire une contrainte ou une stabilité de l’intitulé anatomique.	A_REVOIR	VERIFIE_SOURCE
-1771	44	report	-	Interface glénohumérale : ne pas déduire une contrainte ou une stabilité de l’intitulé anatomique.	A_REVOIR	VERIFIE_SOURCE
+1737	43	repere	-	Regroupement régional des jonctions du membre supérieur, sans instance additionnelle.	A_REVOIR	VERIFIE_SOURCE
+1738	43	repere	-	Classe des jonctions de ceinture pectorale, note 248 : organisation de lecture et non contact.	A_REVOIR	VERIFIE_SOURCE
+1739	43	repere	-	Classe des liaisons fibreuses de la ceinture, sans duplication des ligaments.	A_REVOIR	VERIFIE_SOURCE
+1740	43	candidat	C5734	Ligament coracoacromial, pont passif entre processus coracoïde et acromion ; ne pas assimiler à un contact de la tête humérale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1741	43	candidat	C5735	Ligament transverse supérieur scapulaire, traverse l'incisure C5287 et participe aux limites du passage vasculonerveux ; géométrie variable. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1742	43	report	-	Variante inférieure transverse de la scapula, non universelle ; distinguer du ligament supérieur, étude 9814925, ne pas l'instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
+1743	43	repere	-	Classe synoviale de ceinture, contacts AC et SC distincts.	A_REVOIR	VERIFIE_SOURCE
+1744	43	candidat	C5736	Jonction acromioclaviculaire entre les surfaces C5282 et C5304, mouvement propre distinct du déplacement scapulothoracique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1745	43	candidat	C5737	Renforcement acromioclaviculaire capsulaire, continuité locale à délimiter en fonction de la direction de charge. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1746	43	candidat	C5738	Disque acromioclaviculaire, présence et étendue variables à documenter ; ne pas présumer un disque complet ni deux cavités universelles. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1747	43	candidat	C5739	Complexe ligamentaire coracoclaviculaire, deux constituants principaux sans force additionnelle autonome. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1748	43	candidat	C5740	Faisceau trapézoïde du complexe coracoclaviculaire, attache sur ligne C5307 ; géométrie et sollicitation spécifiques. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1749	43	candidat	C5741	Faisceau conoïde du complexe coracoclaviculaire, attache sur relief C5306 ; ne pas fusionner avec trapézoïde. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1750	43	candidat	C5742	Jonction sternoclaviculaire, contact de ceinture avec squelette axial ; distinguer surfaces, disque et renforts. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1751	43	candidat	C5743	Disque sternoclaviculaire, interposition dont continuité et composition peuvent varier ; pas de cloison étanche par défaut. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1752	44	candidat	C5744	Espace médial sternoclaviculaire du côté sternal, séparation dépendante de la continuité du disque. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1753	44	candidat	C5745	Espace latéral sternoclaviculaire du côté claviculaire, distinct du précédent sans ajouter une articulation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1754	44	candidat	C5746	Renforcement antérieur sternoclaviculaire, limite capsulaire régionale ; insertion et comportement à caractériser. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1755	44	candidat	C5747	Renforcement postérieur sternoclaviculaire, distinguer désignation anatomique et individuation effective du tissu capsulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1756	44	candidat	C5748	Ligament costoclaviculaire entre première côte et empreinte C5300 ; limite passive distincte du contact sternoclaviculaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1757	44	candidat	C5749	Ligament interclaviculaire, continuité supérieure entre extrémités médiales et région sternale ; ne pas dupliquer en ligament de chaque contact. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1758	44	repere	-	Ensemble des jonctions du membre libre, sans articulation supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+1759	44	repere	-	Famille fibreuse du membre libre, non additive.	A_REVOIR	VERIFIE_SOURCE
+1760	44	repere	-	Groupe radio-ulnaire fibreux ; membrane et corde oblique décrites séparément, ne pas confondre avec contacts synoviaux proximal et distal.	A_REVOIR	VERIFIE_SOURCE
+1761	44	candidat	C5750	Membrane interosseuse de l'avant-bras, continuité entre bords C5345 et C5367 ; faisceaux et charge dépendant de posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1762	44	candidat	C5751	Corde oblique de l'avant-bras, distincte de la membrane et de son faisceau oblique dorsal accessoire ; variation et nomenclature à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1763	44	repere	-	Classe synoviale du membre libre, sans duplication des contacts.	A_REVOIR	VERIFIE_SOURCE
+1764	44	candidat	C5752	Jonction glénohumérale entre tête C5309 et glène C5291 ; cartilage, capsule et labrum distincts. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1765	44	candidat	C5753	Labrum glénoïdien, rebord périphérique en continuité locale avec capsule et attaches ; déformation et mouvement à mesurer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1766	44	candidat	C5754;C5755;C5756	Ensemble des trois renforts capsulaires décrits en 1767–1769, note 250 ; pas de quatrième ligament ni présence universelle imposée.	A_REVOIR	VERIFIE_SOURCE
+1767	44	candidat	C5754	Renforcement glénohuméral supérieur de la face interne capsulaire ; anatomie régionale avant contrainte mécanique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1768	44	candidat	C5755	Renforcement glénohuméral moyen, présence, forme et continuité variables ; pas de bande universelle imposée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1769	44	candidat	C5756	Complexe glénohuméral inférieur, continuité capsulaire et sous-régions à instruire, tension dépendante de posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1770	44	candidat	C5757	Ligament coracohuméral, liaison du processus coracoïde vers région humérale ; continuité avec les tissus de l'intervalle de coiffe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1771	44	candidat	C5758	Zone de pont fibreux transverse huméral au-dessus du sillon C5314 ; individuation ligamentaire débattue, ne pas ajouter de matériau aux tendons et capsule. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 1772	44	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
 1773	44	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
 1774	44	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE

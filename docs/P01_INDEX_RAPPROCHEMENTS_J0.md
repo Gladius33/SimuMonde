@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 1511 | TH08 f98–117, rubrique f121, TA2 366–1304 |
-| Total | Union des deux parties | 6106 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 1565 | TH08 f98–117, rubrique f121, TA2 366–1358 |
+| Total | Union des deux parties | 6160 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -21,3 +21,5 @@ Le 25 décembre à 06 h 30, 38 dispositions de la ceinture pectorale TA2 1141–
 Le 25 décembre à 07 h, 69 dispositions TA2 1179–1247 sont ajoutées à la partie 02, dont une rubrique non additive et une variante sans C ; partie 01 inchangée.
 
 Le 25 décembre à 07 h 30, 57 dispositions TA2 1248–1304 sont ajoutées à la partie 02, dont sept rubriques/variante sans C ; les mesures pelviennes sont des rapprochements contextuels et non des organes supplémentaires. Partie 01 inchangée.
+
+Le 25 décembre à 08 h, 54 dispositions TA2 1305–1358 sont ajoutées à la partie 02, dont deux rubriques et une variante sans C ; partie 01 inchangée.

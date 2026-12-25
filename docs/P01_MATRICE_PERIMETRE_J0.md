@@ -911,3 +911,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 07 h 30 Paris — main et bassin osseux
 
 [TA2 1248–1304](P01_AUDIT_TA2_CH02_MAIN_BASSIN_OSSEUX.tsv), [registre](P01_REGISTRE_J0_MAIN_BASSIN_OSSEUX.tsv), carte §114. 57 positions relues (PDF p.28–29, notes 163–171), 50 liens C nouveaux (36 fiches, 14 repères de mesure contextuels), sept décisions motivées sans C. TA2 3962/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6106 lignes (4595 historique, 1511 partie 02). 5410 C, 526 K, 227 V candidates, 148 registres. Les types des os de main ne doublent pas les instances. Mesures pelviennes distinctes du volume tissulaire ; conventions de référence des diamètres ambiguës non tranchées. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 08 h Paris — ceinture pelvienne
+
+[TA2 1305–1358](P01_AUDIT_TA2_CH02_CEINTURE_PELVIENNE.tsv), [registre](P01_REGISTRE_J0_CEINTURE_PELVIENNE.tsv), carte §115. 54 positions relues (PDF p.29–31, notes 172–178), 51 liens C nouveaux, trois dispositions sans C. TA2 4013/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6160 lignes (4595 historique, 1565 partie 02). 5461 C, 532 K, 230 V candidates, 149 registres. Les trois composants de l'os coxal, leurs surfaces et reliefs sont distingués, les ouvertures osseuses ne sont pas leurs canaux tissulaires. Rectification du champ manquant dans le plan des âges V0099, sans changement de statut ni validation. Propositions non qualifiées, J0 ouvert ; aucun code.

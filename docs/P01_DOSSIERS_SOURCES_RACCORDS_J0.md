@@ -681,3 +681,13 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0227 — Repères de mesure pelvienne et plancher](P01_V0227_PELVIMETRIE_REPERES_PLANCHER.md) K0525/K0526 : 31755611, 35930006, 32567787. Définir plan, posture, points, mesure et unité pour chaque repère TA2 1285 et 1291–1304. Les termes droit, médian et interspinal requièrent un arbitrage anatomométrique explicite ; ne pas déduire fonctionnement musculaire ni issue obstétricale de dimensions seules.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Ceinture pelvienne — C5411–C5461 et K0527–K0532
+
+- [V0228 — Maturation coxale et acétabulaire](P01_V0228_ACETABULUM_COXAL_MATURATION_AGE.md) K0527/K0530 : 681376, 8370773, 29309383, 40939009, 29110047. Comparer états cartilagineux, centres d'ossification, fusion et géométrie distincts des trois composants et surface lunaire. Ne pas déduire pression, stabilité ou fonction d'un seul angle ni faire d'une date de fusion une loi universelle.
+- [V0229 — Raccords sacro-iliaques et symphyse](P01_V0229_SACROILIAQUE_SYMPHYSE_AGE.md) K0531/K0532 : 31125692, 28633151, 36565369, 34264373, 9817091. Comparer surfaces auriculaires et attaches rugueuses, largeur du joint, mobilité relative selon posture, âge et profil ; distinguer symphyse et joint sacro-iliaque. Données de mouvement indépendant de morphométrie, sans interpréter image comme douleur ou capacité fonctionnelle.
+- [V0230 — Limites et passages du bassin osseux](P01_V0230_FORAMINA_PELVIENS_PASSAGES.md) K0528/K0529 : 6610314, 36412694, 38181879, 32251810. Distinguer os, incisures, foramina complétés par tissus, canaux et contenus ; mesurer limites et continuité topologique plutôt qu'une largeur osseuse isolée. Compléter références saines par âge et mesure fonctionnelle des échanges.
+
+Contrôle de forme du plan des âges : V0099 comportait quatre colonnes au lieu de cinq. [La fiche source](P01_V0099_ARCHITECTURE_TESTICULAIRE_AGE.md) indique les neuf profils comme pistes non qualifiées. Le champ des cibles à instruire est rétabli avec les neuf profils, sans attribuer de preuve ni modifier le statut.
+
+Aucun import de données ou de texte source, aucune qualification.

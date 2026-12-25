@@ -591,3 +591,14 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0187](P01_V0187_CELLULES_ETHMOIDALES_COMMUNICATIONS_AGE.md) : 39276417, 30778427, 20863577, 21711972. Comparer groupes ethmoïdaux et connexions par côté, volume osseux, section du passage muqueux, débit et drainage. Note 105 historique et note 106 non exclusivement ethmoïdal, ne pas imposer une voie frontale/maxillaire commune. Compléter références des ostia individuels et du vieillissement.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## TA2 740–797 : conque inférieure, nez, os lacrymal et maxillaire
+
+- [TA2 Part 2, PDF p.13–15 et notes 107–109](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=13) : renvoi fosse lacrymale C4710 déjà dans l'orbite, trois ensembles de foramens alvéolaires, grand sillon maxillaire rejoint le sillon palatin pour former le grand canal palatin C4688. Réemploi C4701 du rebord inférieur.
+- [V0188](P01_V0188_CONQUE_INFERIEURE_VOIES_LACRYMALES_AGE.md) : 21743886, 34783477, 24987667, 29381609. Comparer osselets de support, surface muqueuse, conduit, position de l'orifice et flux lacrymal. Les études de géométrie ne démontrent ni le drainage effectif ni la résistance nasale, âge avancé à instruire et preuves V0170/V0171 réutilisées sans double comptage.
+- [V0189](P01_V0189_CANAUX_INFRAORBITAIRES_ALVEOLAIRES_AGE.md) : 30079491, 22801117, 25673024, 30328488, 30136829, 24036981. Mesurer géométrie du trajet osseux et sortie par stade, contenu neural et vasculaire, territoires dentaires et sinusaux. Distinguer méthodes et classifications morphologiques. Aucune conduction ni perfusion déduite des distances.
+- [V0190](P01_V0190_SINUS_MAXILLAIRE_PNEUMATISATION_AGE.md) : 27863629, 26162781, 26703070, 32919161, 15746857, 9579359. Comparer apparition, dimensions, pneumatisation et volume aérien selon modalité, côté, dentition et état de muqueuse ; pas de calendrier universel. Ostium et drainage indépendants du volume, reprendre V0174/V0187 sans double comptage.
+- [V0191](P01_V0191_CANAUX_INCISIFS_PALAIS_AGE.md) : 19538333, 26130792, 25679505, 38870101, 30597135, 37238271. Vérifier embranchements, ouvertures orale et nasales, tissu de remplissage et contenu neurovasculaire ; aucune communication aérienne libre supposée ; distinguer vieillissement et édentement. Données de développement et validation du grand canal palatin à instruire.
+- [V0192](P01_V0192_PALAIS_ARC_ALVEOLAIRE_DENTITION_AGE.md) : 28598185, 17605482, 9667140, 31814950, 21357654, 9503137, 35527034. Distinguer os alvéolaire, tissu muqueux, logements et cloisons, dentition et arc dentaire ; aucun dédoublement de volume et aucune force d'occlusion déduite de longueur. Recouper V0080–85 pour les tissus et dents, preuves de remodelage et âges avancés à compléter.
+
+Aucun import de données ou de texte source, aucune qualification.

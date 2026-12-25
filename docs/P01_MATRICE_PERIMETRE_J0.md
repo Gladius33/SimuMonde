@@ -875,3 +875,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 03 h Paris — temporal distal et ethmoïde
 
 [TA2 688–739](P01_AUDIT_TA2_CH02_TEMPORAL_DISTAL_ETHMOIDE.tsv), [registre](P01_REGISTRE_J0_TEMPORAL_DISTAL_ETHMOIDE.tsv), carte §105. 52 positions relues (PDF p.12–13 et notes 99–106), 50 liens C (49 fiches nouvelles, un réemploi C4518), 2 variantes documentées sans C propre. TA2 3523/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 589 lignes (4 595 historique, 994 partie 02). 4942 C, 465 K, 187 V candidates, 139 registres. Séparation canal facial, support tympanique, articulation temporo-mandibulaire, os ethmoïde et cavités ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 03 h 30 Paris — conque inférieure, nez, os lacrymal et maxillaire
+
+[TA2 740–797](P01_AUDIT_TA2_CH02_NEZ_OS_LACRYMAL_MAXILLAIRE.tsv), [registre](P01_REGISTRE_J0_NEZ_LACRYMAL_MAXILLAIRE.tsv), carte §106. 58 positions relues (PDF p.13–15 et notes 107–109), 58 liens C (57 fiches nouvelles, un réemploi C4701). TA2 3581/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 647 lignes (4 595 historique, 1052 partie 02). 4999 C, 473 K, 192 V candidates, 140 registres. Os et passages, sinus, palais et support dentaire distincts de leurs contenus ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.

@@ -560,3 +560,13 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0174](P01_V0174_SINUS_FRONTAL_PNEUMATISATION_AGE.md) : 21711972, 20863577, 21403576, 35527424, 16711167, 41745692. Comparer détection, présence, volume et surface selon modalité, côté, âge et état muqueux. Distinguer une cavité osseuse et sa lumière aérée, ostium, résistance et drainage ; aucun âge de début de pneumatisation universel ni flux calculé.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## TA2 552–640 : occipital et sphénoïde
+
+- [TA2 Part 2, PDF p.7–10 et notes 81–92](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=7) : repères osseux, variantes, canal optique et sillons palatovaginal/vomérovaginal ; les canaux C4691/C4692 ne sont pas redoublés, et le clivus C4681 est conservé.
+- [V0175](P01_V0175_JONCTION_CRANIOCERVICALE_FORAMEN_MAGNUM_AGE.md) : 27341342, 35818806, 31226679, 28324185. Comparer surface, diamètres, épaisseur de paroi, distance condyle–atlas et limites neurales ; recouper V0168 pour les synchondroses et vérifier l'indépendance des cohortes. Géométrie seule ne donne ni stabilité biomécanique ni flux.
+- [V0176](P01_V0176_SELLE_TURCIQUE_FOSSE_HYPOPHYSAIRE_AGE.md) : 2532828, 6601392, 27830892, 37610928, 38709033. Distinguer géométrie 2D et 3D, fosse osseuse, volume réellement occupé, tissu de l'hypophyse et signaux endocriniens. Recouper V0061 pour la glande, aucun transfert d'une mesure morphologique en sécrétion.
+- [V0177](P01_V0177_CANAUX_FORAMENS_SPHENOIDE_AGE.md) : 17613857, 34592115, 33130955, 3610040, 6486466, 37228912. Comparer ouverture, longueur, calibre minimal et état de fermeture du contour par site ; aucune date de maturation uniforme. Les structures contenues et leurs propriétés fonctionnelles demandent d'autres observations. Vérifier cohortes fœtales et post-mortem et droit d'exploitation.
+- [V0178](P01_V0178_PROCESSUS_PTERYGOIDE_HAMULUS_AGE.md) : 33828961, 40837828, 39895678, 21612951. Comparer géométrie osseuse, trajet du tendon, tension et mouvements du voile ; la morphométrie ne mesure pas l'ouverture tubaire ou le mécanisme de déglutition. Recouper V0082 et V0155 ; données prénatales et pédiatriques à instruire.
+
+Aucun import de données ou de texte source, aucune qualification.

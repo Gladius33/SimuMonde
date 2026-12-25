@@ -26,14 +26,14 @@ P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	59	1417	-	C5513;C0409	ancrage_propose	
 P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	65	1423	-	C5519;C0413	ancrage_propose	Facette de malléole médiale tibiale, surface vers talus, non articulation C0413 entière. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
 P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	68	1426	-	C5522;C0413	ancrage_propose	Surface articulaire inférieure tibiale, plafond en regard du talus. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
 P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	85	1443	-	C5539;C0413	ancrage_propose	Facette articulaire malléolaire latérale vers talus, non articulation supplémentaire. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
-P01_AUDIT_TA2_CH02_PIED.tsv	13	1458	-	C0413	contexte_contact	Relief trochléen du talus ; distinguer ses surfaces.	genou-cheville
-P01_AUDIT_TA2_CH02_PIED.tsv	14	1459	-	C0413	contexte_contact	Surface supérieure du talus ; associer au versant tibial.	genou-cheville
-P01_AUDIT_TA2_CH02_PIED.tsv	15	1460	-	C0413	contexte_contact	Surface latérale talienne ; associer au versant fibulaire.	genou-cheville
-P01_AUDIT_TA2_CH02_PIED.tsv	17	1462	-	C0413	contexte_contact	Surface médiale talienne ; associer au versant tibial.	genou-cheville
-P01_AUDIT_TA2_CH02_PIED.tsv	23	1468	-	C0411	ancrage	Calcanéus déjà ancré au registre C.	genou-cheville
-P01_AUDIT_TA2_CH02_PIED.tsv	24	1469	-	C0412	ancrage	Tubérosité déjà ancrée ; distinguer l'os du repère.	genou-cheville
-P01_AUDIT_TA2_CH02_PIED.tsv	25	1470	-	C0412	sous_partie	Processus médial ; ne pas compter une nouvelle insertion du tendon.	genou-cheville
-P01_AUDIT_TA2_CH02_PIED.tsv	26	1471	-	C0412	sous_partie	Processus latéral ; ne pas confondre avec le médial.	genou-cheville
+P01_AUDIT_TA2_CH02_PIED.tsv	13	1458	-	C5552;C0413	ancrage_propose	Trochlée talienne, surface supérieure et versants malléolaires, non articulation C0413 entière. Rapprochement documentaire, fonction non évaluée.	ta2-pied-1446-1514
+P01_AUDIT_TA2_CH02_PIED.tsv	14	1459	-	C5553;C0413	ancrage_propose	Surface supérieure du talus, composant de la trochlée en regard du plafond tibial. Rapprochement documentaire, fonction non évaluée.	ta2-pied-1446-1514
+P01_AUDIT_TA2_CH02_PIED.tsv	15	1460	-	C5554;C0413	ancrage_propose	Surface malléolaire latérale du talus, en regard de la fibula. Rapprochement documentaire, fonction non évaluée.	ta2-pied-1446-1514
+P01_AUDIT_TA2_CH02_PIED.tsv	17	1462	-	C5556;C0413	ancrage_propose	Surface malléolaire médiale du talus, en regard du tibia. Rapprochement documentaire, fonction non évaluée.	ta2-pied-1446-1514
+P01_AUDIT_TA2_CH02_PIED.tsv	23	1468	-	C0411	rapprochement_contextuel	Calcanéus déjà C0411, conserver une seule instance par côté (note 190). Rapprochement documentaire, fonction non évaluée.	ta2-pied-1446-1514
+P01_AUDIT_TA2_CH02_PIED.tsv	24	1469	-	C0412	rapprochement_contextuel	Tubérosité calcanéenne déjà C0412, garder le repère d'insertion et ses deux processus. Rapprochement documentaire, fonction non évaluée.	ta2-pied-1446-1514
+P01_AUDIT_TA2_CH02_PIED.tsv	25	1470	-	C5562;C0412	ancrage_propose	Processus médial de la tubérosité calcanéenne, repère d'attaches. Rapprochement documentaire, fonction non évaluée.	ta2-pied-1446-1514
+P01_AUDIT_TA2_CH02_PIED.tsv	26	1471	-	C5563;C0412	ancrage_propose	Processus latéral de la tubérosité calcanéenne, distinct du médial. Rapprochement documentaire, fonction non évaluée.	ta2-pied-1446-1514
 P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv	1	1096	-	C0503	rapprochement_contextuel	Cage squelettique collective C0503, distincte de sa cavité (note 147). Rapprochement documentaire, fonction non évaluée.	ta2-squelette-thoracique-1096-1140
 P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv	2	1097	-	C5243;C0503	ancrage_propose	Cavité délimitée par le squelette thoracique, enveloppe géométrique et non volume gazeux pulmonaire. Rapprochement documentaire, fonction non évaluée.	ta2-squelette-thoracique-1096-1140
 P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv	3	1098	-	C5244;C0503	ancrage_propose	Ouverture supérieure du thorax, limite cervicothoracique ; distinguer désignations cliniques de l'ouverture anatomique (note 148). Rapprochement documentaire, fonction non évaluée.	ta2-squelette-thoracique-1096-1140

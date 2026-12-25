@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 1633 | TH08 f98–117, rubrique f121, TA2 366–1445 |
-| Total | Union des deux parties | 6228 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 1694 | TH08 f98–117, rubrique f121, TA2 366–1514 |
+| Total | Union des deux parties | 6289 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -25,3 +25,5 @@ Le 25 décembre à 07 h 30, 57 dispositions TA2 1248–1304 sont ajoutées à la
 Le 25 décembre à 08 h, 54 dispositions TA2 1305–1358 sont ajoutées à la partie 02, dont deux rubriques et une variante sans C ; partie 01 inchangée.
 
 Le 25 décembre à 08 h 30, 19 clés TA2 1359–1445 sont affinées en partie 01 et 68 dispositions nouvelles ajoutées en partie 02, sans doublon ; cinq rubriques ou variantes sans C.
+
+Le 25 décembre à 09 h, huit clés TA2 1446–1514 sont affinées en partie 01 et 61 dispositions nouvelles ajoutées en partie 02, sans doublon ; six rubriques ou variante sans C.

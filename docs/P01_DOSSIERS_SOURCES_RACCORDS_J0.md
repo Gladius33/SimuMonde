@@ -700,3 +700,12 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0234 — Relations tibiofibulaires et cinématique de cheville](P01_V0234_TIBIA_FIBULA_SYNDESMOSE_MOUVEMENT.md) K0537/K0538/K0539 : 26090974, 29923758, 35097392, 40923523, 26922668. Comparer géométrie proximale/distale, mouvement relatif, posture et charge ; distinguer membrane interosseuse, syndesmose distale et joint talocrural. Les observations plantigrades et dynamiques ne sont pas interchangeables, compléter mesure de force et âge.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Os du pied — C5542–C5602 et K0540–K0545
+
+- [V0235 — Maturation du talus et du calcanéus](P01_V0235_TARSE_OSSIFICATION_MATURATION_AGE.md) K0540/K0541/K0542/K0543 : 11552659, 7697157, 26748646, 38131336. Comparer centres, morphologie et tissus en fonction de stade, distinguer apophyse et corps calcanéens ; aucune règle de fusion universelle ni équivalence entre ossification et propriétés mécaniques. Compléter données adultes et vieillissement.
+- [V0236 — Cinématique couplée de l'arrière et du médio-pied](P01_V0236_TARSE_CINEMATIQUE_CHARGE.md) K0540/K0541/K0544 : 27380141, 38491768, 35097392. Comparer mouvement relatif et géométrie des facettes talocrurales, sous-taliennes, talonaviculaires et calcanéocuboïdiennes ; distinguer positions et trajectoires, contact et force. Vérifier indépendance avec V0234 et couvrir les âges non étudiés.
+- [V0237 — Développement des appuis plantaires](P01_V0237_PIED_APPUI_VOUTES_AGE.md) K0543/K0544/K0545 : 8113378, 15125912, 20832317, 26893508. Comparer empreinte, distribution des forces, durée d'appui et évolution des dimensions : empreinte statique n'est pas morphométrie osseuse ni pression dynamique. Vérifier vitesse, masse, âge, chaussage ; pas d'âge de maturation unique, compléter adulte et personne âgée.
+- [V0238 — Variantes osseuses du pied et conditions d'instanciation](P01_V0238_PIED_VARIANTES_OS_ACCESSOIRES.md) K0542/K0545 : 32489548, 29272144, 42338228. Représenter présence/absence conditionnelle, côté et morphologie, distinguer os accessoire, sésamoïde, fusion et relief. Fréquences de différentes populations et modalités non interchangeables. Aucune valeur de fréquence appliquée à un profil sans validation.
+
+Aucun import de données ou de texte source, aucune qualification.

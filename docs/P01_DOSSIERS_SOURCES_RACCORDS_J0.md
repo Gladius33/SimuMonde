@@ -709,3 +709,11 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0238 — Variantes osseuses du pied et conditions d'instanciation](P01_V0238_PIED_VARIANTES_OS_ACCESSOIRES.md) K0542/K0545 : 32489548, 29272144, 42338228. Représenter présence/absence conditionnelle, côté et morphologie, distinguer os accessoire, sésamoïde, fusion et relief. Fréquences de différentes populations et modalités non interchangeables. Aucune valeur de fréquence appliquée à un profil sans validation.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Jonctions génériques — C5603–C5609 et K0546–K0550
+
+- [V0239 — Morphologie et maturation des jonctions non synoviales](P01_V0239_JONCTIONS_FIBREUSES_FUSION_AGE.md) K0546/K0547 : 36792821, 34705810, 29307033, 30848843, 28633151. Comparer type tissulaire, présence et état de fusion, géométrie par site et âge, séparer morphométrie de mobilité et de force. Compléter mesures des syndesmoses et gomphoses ; ne pas inférer un âge individuel.
+- [V0240 — Cavité, synoviale et liquide articulaire](P01_V0240_CAVITE_SYNOVIALE_LIQUIDE_AGE.md) K0548 : 28986634, 40314755, 1829293, 24592718, 42729729, 17340555. Comparer épaisseur tissulaire, volume et continuité cavité/récessus, concentration et échanges, friction selon substrat et charge. Ne pas déduire un flux de sécrétion de concentration ou d'image. Vérifier sources indépendantes du modèle et droits avant réutilisation.
+- [V0241 — Composants articulaires et mouvements mesurés](P01_V0241_JONCTIONS_COMPOSANTS_CINEMATIQUE.md) K0549/K0550 : 31401125, 33094419, 26422527, 35097392. Comparer classe de forme et degrés de liberté mesurés, géométrie et contacts réels, mouvement actif/passif, charge et tissu. Les études de mouvement ne démontrent ni rigidité ni distribution de charge de disque, ménisque ou labrum ; rechercher preuves tissulaires indépendantes avant qualification.
+
+Aucun import de données ou de texte source, aucune qualification.

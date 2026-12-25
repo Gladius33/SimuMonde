@@ -1,49 +1,49 @@
 ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-1515	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1516	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1517	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1518	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1519	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1520	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1521	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1522	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1523	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1524	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1525	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1526	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1527	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1528	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1529	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1530	36	report	-	Cartilage de croissance : repère d’état de développement, non supposé présent à tous les âges.	A_REVOIR	VERIFIE_SOURCE
-1531	36	report	-	Jonction non synoviale : éviter une cavité ou une loi de mobilité par défaut.	A_REVOIR	VERIFIE_SOURCE
-1532	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1533	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1534	36	report	-	Définir une frontière de volume avant de représenter la cavité ; ne pas la confondre avec son contenu.	A_REVOIR	VERIFIE_SOURCE
-1535	36	report	-	Le fluide n’est pas un volume additionnel à la cavité qui le contient ; observer les échanges séparément.	A_REVOIR	VERIFIE_SOURCE
-1536	36	report	-	Capsule et couche synoviale à distinguer du contenu cavitaire et des reliefs locaux.	A_REVOIR	VERIFIE_SOURCE
-1537	36	report	-	Capsule et couche synoviale à distinguer du contenu cavitaire et des reliefs locaux.	A_REVOIR	VERIFIE_SOURCE
-1538	36	report	-	Capsule et couche synoviale à distinguer du contenu cavitaire et des reliefs locaux.	A_REVOIR	VERIFIE_SOURCE
-1539	36	report	-	Capsule et couche synoviale à distinguer du contenu cavitaire et des reliefs locaux.	A_REVOIR	VERIFIE_SOURCE
-1540	36	report	-	Capsule et couche synoviale à distinguer du contenu cavitaire et des reliefs locaux.	A_REVOIR	VERIFIE_SOURCE
-1541	36	report	-	Structures de contact distinctes ; ne pas supposer leur présence dans toutes les articulations.	A_REVOIR	VERIFIE_SOURCE
-1542	36	report	-	Structures de contact distinctes ; ne pas supposer leur présence dans toutes les articulations.	A_REVOIR	VERIFIE_SOURCE
-1543	36	report	-	Structures de contact distinctes ; ne pas supposer leur présence dans toutes les articulations.	A_REVOIR	VERIFIE_SOURCE
-1544	36	report	-	Structures de contact distinctes ; ne pas supposer leur présence dans toutes les articulations.	A_REVOIR	VERIFIE_SOURCE
-1545	36	repere	-	Entrée générique ou de regroupement ; référencer avant d’instancier une structure régionale.	A_REVOIR	VERIFIE_SOURCE
-1546	36	report	-	Position par rapport à la capsule à documenter avant d’assigner un trajet de charge.	A_REVOIR	VERIFIE_SOURCE
-1547	36	report	-	Position par rapport à la capsule à documenter avant d’assigner un trajet de charge.	A_REVOIR	VERIFIE_SOURCE
-1548	36	report	-	Position par rapport à la capsule à documenter avant d’assigner un trajet de charge.	A_REVOIR	VERIFIE_SOURCE
-1549	37	report	-	Topologie de la cavité : vérifier sa continuité avant de proposer un compartiment distinct.	A_REVOIR	VERIFIE_SOURCE
-1550	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1551	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1552	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1553	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1554	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1555	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1556	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1557	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1558	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1559	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1560	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1561	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
-1562	37	repere	-	Classification anatomique ou de mobilité ; ne fournit ni degré de liberté exact ni loi de contrainte.	A_REVOIR	VERIFIE_SOURCE
+1515	36	repere	C3171	Rubrique jonctions : classe d'inventaire, pas une articulation supplémentaire (note 201). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1516	36	repere	C3171	Type générique jonction, à affecter à un site réel ; distinction terminologique note 202. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1517	36	repere	C1004	Classe fibreuse déjà C1004 ; structure et mobilité ne sont pas synonymes. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1518	36	repere	C1005	Syndesmose fibreuse déjà C1005, instance par territoire et tissu. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1519	36	repere	C1006	Ligament interosseux générique déjà C1006, ne pas recréer le type. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1520	36	candidat	C5603	Membrane interosseuse, type de liaison fibreuse étendue, distinct du ligament interosseux C1006 ; instances régionales et attaches à établir. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1521	36	repere	C1008;C1009	Gomphose dentoalvéolaire C1008 et tissu desmodontal C1009 distinct ; pas articulation synoviale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1522	36	interface_a_relier	C5604	Suture fibreuse, type de jonction craniofaciale à instancier entre os et à caractériser selon contact et maturation, sans articulation ajoutée au type. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1523	36	repere	C5604	Suture plane, classe de juxtaposition des bords ; pas solide ni règle de mobilité. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1524	36	repere	C5604	Suture limbique, classe géométrique de bords, distinguer chevauchement de continuité osseuse. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1525	36	repere	C5604	Suture serrée, classe de reliefs imbriqués à distinguer du contact plat. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1526	36	repere	C5604	Suture denticulée, classe géométrique à caractériser sur les bords réels, ne pas l'assimiler à l'ensemble des serrées. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1527	36	repere	C5604	Schindylèse, forme d'emboîtement de crête dans rainure, classe de suture et non articulation ajoutée. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1528	36	repere	C1010	Classe des jonctions cartilagineuses C1010. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1529	36	repere	C1011	Synchondrose primaire C1011, distinguer type et état de fusion. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1530	36	repere	C0960;C1012	Cartilage de croissance épiphysaire C0960, organisation bipolaire C1012 contexte seulement, présence et physis variables. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1531	36	repere	C1015	Symphyse C1015, jonction secondaire, espace fibrocartilagineux pas cavité synoviale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1532	36	interface_a_relier	C5605	Union osseuse ou synostose, état de continuité osseuse selon structure et maturation, distinct d'une cavité synoviale ; pas de deuxième jonction ajoutée au site. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1533	36	repere	C1029	Type de jonction synoviale C1029 (note 203), à instancier par site, distinct de classification fonctionnelle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1534	36	candidat	C5606	Cavité articulaire synoviale, espace délimité par les tissus articulaires, distinct de son contenu liquide C1052 ; compartiments régionaux selon continuité réelle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1535	36	repere	C1052	Liquide synovial C1052, contenu de cavité C5606, non volume additionnel. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1536	36	repere	C1037	Capsule articulaire C1037, enveloppe fibreuse et synoviale (note 204). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1537	36	repere	C1038	Couche fibreuse C1038, séparée de la synoviale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1538	36	repere	C1039	Couche synoviale C1039, interface tissulaire distincte du fluide et des cellules. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1539	36	repere	C1045	Repli synovial C1045 ; présence et position locales. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1540	36	repere	C1046	Villosité synoviale C1046, distincte du repli et du type cellulaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1541	36	repere	C0995;C1029	Fibrocartilage C0995 en contexte articulaire C1029 ; ne pas assimiler tout cartilage articulaire C1030 à du fibrocartilage. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1542	36	candidat	C5607	Labrum articulaire, rebord tissulaire régional distinct d'une surface osseuse ou d'un ménisque ; présence et composition à établir. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1543	36	candidat	C5608	Disque articulaire, structure interposée selon articulation, distinct du disque intervertébral C1022/C1027 et du type méniscal C1053. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1544	36	repere	C1053	Ménisque C1053, structure régionale distincte du disque (note 206), non universelle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1545	36	repere	C1001;C1029	Rubrique ligaments accessoires, instances spécifiques non additionnelles. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1546	36	repere	C1001;C1037	Ligament intracapsulaire : localisation à l'intérieur de capsule, distincte d'intrasynovial, note 207. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1547	36	repere	C1001;C1037	Ligament capsulaire : composant associé à la capsule, distinct d'un trajet libre, note 208. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1548	36	repere	C1001;C1037	Ligament extracapsulaire : localisation externe relative à enveloppe, note 209. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1549	37	candidat	C5609	Récessus articulaire, extension régionale de la cavité dont continuité doit être établie ; pas de volume indépendant par défaut. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1550	37	repere	C3171	Synarthrose, classification fonctionnelle de mobilité très limitée ; peut concerner fibrose, cartilage ou union osseuse (note 210). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1551	37	repere	C3171	Amphiarthrose, classification fonctionnelle de mobilité limitée ; pas identité avec tout tissu cartilagineux (note 211). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1552	37	repere	C3171;C1029	Diarthrose, classification fonctionnelle mobile, ne pas assimiler toutes les jonctions synoviales à la même mobilité (note 212). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1553	37	repere	C1029	Articulation simple : organisation par participants, pas loi cinématique. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1554	37	repere	C1029	Articulation composée : organisation à plusieurs composants ; ne pas multiplier les cavités sans preuve. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1555	37	repere	C1029	Articulation plane : classe de géométrie, courbure réelle à mesurer (note 213). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1556	37	repere	C1029	Rubrique articulations cylindriques ; différencier pivot et charnière sans ajouter d'objet. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1557	37	repere	C1029	Articulation trochoïde : géométrie de pivot, mouvements réels à mesurer, pas axe strictement fixe par défaut. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1558	37	repere	C1029	Ginglyme : classe de charnière, mouvements secondaires possibles à caractériser. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1559	37	repere	C1029	Articulation bicondylaire : classe à deux condyles distincte du terme ellipsoïde (note 214). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1560	37	repere	C1029	Articulation en selle : classe de courbure, surfaces et mouvement effectifs à mesurer (note 215). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1561	37	repere	C1029	Articulation ellipsoïde : classe géométrique, ambiguïté historique de condylaire (note 216). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1562	37	repere	C1029	Articulation sphéroïde/cotyloïde : classe géométrique, contact régional et limitations à mesurer (note 217). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

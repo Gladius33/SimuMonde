@@ -1,35 +1,35 @@
 ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-2145	58	repere	-	Intitulé ou groupe anatomique ; ne pas créer un second effecteur ou volume en plus des parties.	A_REVOIR	VERIFIE_SOURCE
-2146	58	repere	-	Intitulé ou groupe anatomique ; ne pas créer un second effecteur ou volume en plus des parties.	A_REVOIR	VERIFIE_SOURCE
-2147	58	report	-	Muscle superficiel ; distinguer déformation superficielle et mouvement des vertèbres cervicales.	A_REVOIR	VERIFIE_SOURCE
-2148	58	report	-	Muscle profond cervical ; distinguer mobilisation de la tête, du cou et stabilisation selon l’appui.	A_REVOIR	VERIFIE_SOURCE
-2149	58	report	-	Muscle profond cervical ; distinguer mobilisation de la tête, du cou et stabilisation selon l’appui.	A_REVOIR	VERIFIE_SOURCE
-2150	58	report	-	Muscle profond cervical ; distinguer mobilisation de la tête, du cou et stabilisation selon l’appui.	A_REVOIR	VERIFIE_SOURCE
-2151	58	report	-	Muscle profond cervical ; distinguer mobilisation de la tête, du cou et stabilisation selon l’appui.	A_REVOIR	VERIFIE_SOURCE
-2152	58	report	-	Effet cervical et contribution respiratoire à vérifier par tâche. Garder les parties et attaches séparées, sans recrutement systématique en respiration calme.	A_REVOIR	VERIFIE_SOURCE
-2153	58	report	-	Effet cervical et contribution respiratoire à vérifier par tâche. Garder les parties et attaches séparées, sans recrutement systématique en respiration calme.	A_REVOIR	VERIFIE_SOURCE
-2154	58	report	-	Effet cervical et contribution respiratoire à vérifier par tâche. Garder les parties et attaches séparées, sans recrutement systématique en respiration calme.	A_REVOIR	VERIFIE_SOURCE
-2155	58	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas imposer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2156	58	report	-	Effet cervical et contribution respiratoire à vérifier par tâche. Garder les parties et attaches séparées, sans recrutement systématique en respiration calme.	A_REVOIR	VERIFIE_SOURCE
-2157	58	report	-	Effet cervical et contribution respiratoire à vérifier par tâche. Garder les parties et attaches séparées, sans recrutement systématique en respiration calme.	A_REVOIR	VERIFIE_SOURCE
-2158	58	report	-	Effet cervical et contribution respiratoire à vérifier par tâche. Garder les parties et attaches séparées, sans recrutement systématique en respiration calme.	A_REVOIR	VERIFIE_SOURCE
-2159	58	repere	-	Intitulé ou groupe anatomique ; ne pas créer un second effecteur ou volume en plus des parties.	A_REVOIR	VERIFIE_SOURCE
-2160	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2161	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2162	58	report	-	Tendon intermédiaire ; rattacher les deux ventres à une même transmission, sans activation propre du tendon.	A_REVOIR	VERIFIE_SOURCE
-2163	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2164	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2165	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2166	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2167	58	repere	-	Intitulé ou groupe anatomique ; ne pas créer un second effecteur ou volume en plus des parties.	A_REVOIR	VERIFIE_SOURCE
-2168	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2169	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2170	58	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2171	58	report	-	Tendon intermédiaire ; rattacher les deux ventres à une même transmission, sans activation propre du tendon.	A_REVOIR	VERIFIE_SOURCE
-2172	59	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2173	59	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2174	59	report	-	Appareil hyoïdien ; vérifier déplacements et points d’appui selon la phase de déglutition, sans identifier l’action à une fermeture de la glotte.	A_REVOIR	VERIFIE_SOURCE
-2175	59	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas imposer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
+2145	58	repere	-	Territoire cervical du système musculaire, non effecteur supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2146	58	repere	-	Collectif des muscles cervicaux, sans nouvelle masse propre.	A_REVOIR	VERIFIE_SOURCE
+2147	58	candidat	C6045	Platysma, nappe musculaire superficielle à rapports cutanés et fasciaux ; continuités et croisement médian variables, ne pas confondre mouvement de peau et rachis. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2148	58	candidat	C6046	Long du cou, faisceaux prévertébraux à attaches segmentaires ; distinguer couple de flexion et stabilisation suivant l'appui. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2149	58	candidat	C6047	Long de la tête, trajet prévertébral cervical vers base occipitale ; distinct du long du cou, note 307 historique de classement. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2150	58	candidat	C6048	Droit antérieur de la tête, petit trajet atlas-occiput à distinguer du long de la tête ; ne pas supposer commande isolée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2151	58	candidat	C6049	Droit latéral de la tête, trajet processus transverse de C1 vers processus jugulaire ; voisinages neurovasculaires distincts du muscle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2152	58	candidat	C6050	Scalène antérieur, attaches cervicales et première côte C5250 ; contribution respiratoire et cervicale selon appuis et charge, voisinages vasculonerveux variables. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2153	58	candidat	C6051	Scalène moyen, attaches cervicales et première côte, partitions et trajets du plexus variables ; distinguer activité respiratoire et stabilisation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2154	58	candidat	C6052	Scalène postérieur, attaches cervicales vers deuxième côte ; ne pas déduire recrutement individuel de l'EMG collectif des scalènes. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2155	58	report	-	Scalène minime : présence et limites variables, définition musculaire à distinguer de bande fibromusculaire ou ligament ; note 308, PMID 9213042/23574846. Pas d'instance universelle.	A_REVOIR	VERIFIE_SOURCE
+2156	58	candidat	C6053	Sterno-cléido-mastoïdien, ensemble latéralisable entre sternum/clavicule et région crânienne ; chefs, appuis mobiles et tâches distincts. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2157	58	candidat	C6054	Chef sternal du sterno-cléido-mastoïdien, attache du manubrium ; ne pas ajouter un muscle autonome au collectif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2158	58	candidat	C6055	Chef claviculaire du sterno-cléido-mastoïdien, faisceaux à attaches et nombre variables ; non volume ajouté à l'ensemble. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2159	58	repere	-	Collectif supra-hyoïdien, ne pas ajouter un effecteur de groupe aux ventres et muscles.	A_REVOIR	VERIFIE_SOURCE
+2160	58	candidat	C6056	Digastrique mandibulaire, deux ventres typiques reliés par tendon intermédiaire, avec variantes ; distinguer ouverture mandibulaire et excursion hyoïdienne selon appui. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2161	58	candidat	C6057	Ventre antérieur du digastrique, attache mandibulaire C5040 et tendon ; morphologie, innervation et faisceaux accessoires à distinguer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2162	58	candidat	C6058	Tendon intermédiaire du digastrique, transmission entre ventres en relation avec l'hyoïde ; développement distinct de celui de l'omo-hyoïdien, aucune activation propre. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2163	58	candidat	C6059	Ventre postérieur du digastrique, trajet mastoïdien vers tendon intermédiaire ; commande et direction distinctes de l'antérieur. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2164	58	candidat	C6060	Stylo-hyoïdien, trajet styloïde-hyoïde et rapport variable au tendon digastrique ; distinct du ligament C5611. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2165	58	candidat	C6061	Mylo-hyoïdien, nappe du plancher buccal reliant ligne mylo-hyoïdienne C5041, raphé et hyoïde ; ne pas identifier mouvement du plancher et fermeture glottique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2166	58	candidat	C6062	Génio-hyoïdien, trajet antérieur du plancher buccal entre mandibule et hyoïde ; comparer raccourcissement et excursion selon tâche et posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2167	58	repere	-	Collectif infra-hyoïdien, sans volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+2168	58	candidat	C6063	Sterno-hyoïdien, liaison musculaire sternum-hyoïde ; contribution à stabilisation, repositionnement et coordination de déglutition à mesurer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2169	58	candidat	C6064	Omo-hyoïdien, trajet scapula-hyoïde typiquement à deux ventres et tendon ; variations de nombre, continuités et attaches. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2170	58	candidat	C6065	Ventre supérieur de l'omo-hyoïdien, trajet du tendon vers hyoïde ; partitions et fusions possibles, pas un volume supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2171	58	candidat	C6066	Tendon intermédiaire de l'omo-hyoïdien, relais passif en relation aux plans cervicaux et voisinage jugulaire ; ne pas déduire modification de débit de la seule proximité. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2172	59	candidat	C6067	Ventre inférieur de l'omo-hyoïdien, attache scapulaire typique vers tendon ; variantes claviculaires et continuités à représenter conditionnellement. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2173	59	candidat	C6068	Sterno-thyroïdien, trajet sternum-cartilage thyroïde C5137, distinct de la glande C0244 ; l'action sur le larynx dépend de phase et appuis. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2174	59	candidat	C6069	Thyro-hyoïdien, trajet cartilage thyroïde-hyoïde distinct de la membrane C5676 ; rapprocher ces supports sans imposer une direction absolue de mouvement. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2175	59	report	-	Releveur de glande thyroïde entre parenthèses : variante de composition et d'attache (fibromusculaire, parfois glandulaire) ; distinct de tissu thyroïdien et du thyro-hyoïdien. PMID 23998080/19623144/20235050. Aucun effet hormonal ou présence universelle.	A_REVOIR	VERIFIE_SOURCE
 2176	59	repere	-	Intitulé ou groupe anatomique ; ne pas créer un second effecteur ou volume en plus des parties.	A_REVOIR	VERIFIE_SOURCE
 2177	59	report	-	Repère d’insertion ou de continuité du pharynx, pas un effecteur contractile de plus.	A_REVOIR	VERIFIE_SOURCE
 2178	59	report	-	Repère d’insertion ou de continuité du pharynx, pas un effecteur contractile de plus.	A_REVOIR	VERIFIE_SOURCE

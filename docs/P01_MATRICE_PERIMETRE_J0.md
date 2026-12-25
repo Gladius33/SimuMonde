@@ -859,3 +859,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 01 h Paris — base crânienne, orbite et cavité nasale
 
 [TA2 447–502](P01_AUDIT_TA2_CH02_BASE_CRANE_ORBITE_NEZ.tsv), [registre](P01_REGISTRE_J0_BASE_CRANE_ORBITE_NEZ.tsv), carte §101. 56 positions relues (PDF p.4–6 et notes 65–74), 52 liens C (52 fiches nouvelles), 4 variantes/repères sans C motivés individuellement (3 variantes, un apex topographique). TA2 3302/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 352 lignes (4 595 historique, 757 partie 02). 4725 C, 433 K, 171 V candidates, 135 registres. Les états de la base, du canal lacrymal et de l'orbite ne sont pas des lois de flux ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 01 h 30 Paris — os pariétal et frontal
+
+[TA2 503–551](P01_AUDIT_TA2_CH02_PARIETAL_FRONTAL.tsv), [registre](P01_REGISTRE_J0_PARIETAL_FRONTAL.tsv), carte §102. 49 positions relues (PDF p.6–7 et notes 75–80), 44 liens C (43 fiches nouvelles, un réemploi C4700), 5 classes/variantes sans C motivées individuellement. TA2 3346/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 401 lignes (4 595 historique, 806 partie 02). 4768 C, 440 K, 174 V candidates, 136 registres. Bords, sutures, sorties vasculonerveuses, cavité et ouverture sinusale distingués ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.

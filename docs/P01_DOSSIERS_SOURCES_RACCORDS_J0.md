@@ -551,3 +551,12 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0171](P01_V0171_CAVITE_NASALE_GEOMETRIE_FLUX_AGE.md) : 24987667, 26365850, 16686389, 15860481, 30352446, 17882577, 37046453. Comparer atrophie ou gonflement muqueux, géométrie osseuse, volume respiratoire, pression-débit et activité ciliaire sans les confondre. Divergences entre cohortes à conserver, vérifier recouvrement et protocoles ; aucune norme universelle.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## TA2 503–551 : os pariétal et frontal
+
+- [TA2 Part 2, PDF p.6–7 et notes 75–80](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=6) : la note 76 décrit une fréquence historique des sorties supraorbitaires, que des études modernes ne retrouvent pas nécessairement ; aucun foramen obligatoire. La note 78 distingue foramen généralement borgne et veine occasionnelle. Réemploi C4700 pour la partie frontale du rebord supérieur.
+- [V0172](P01_V0172_SUTURES_VOUTE_FRONTOPARIETALE_AGE.md) : 21920859, 23348309, 29307033, 30218142, 23851769. Distinguer largeur, fermeture radiologique, type de joint et croissance ; les méthodes CT/IRM/US ne mesurent pas forcément la même limite. Recouper V0166 sans dupliquer les cohortes. Âges ultérieurs à instruire, aucune date individuelle de fusion imposée.
+- [V0173](P01_V0173_SORTIES_FRONTALES_VARIANTES_AGE.md) : 18642294, 31022132, 34793654, 12035666, 33241848. Vérifier variantes et classification, latéralité, géométrie et contenu ; la fréquence historique de la note 76 ne constitue pas un prior universel. Ne pas inférer un flux de la présence d'un orifice ; à compléter par étude directe du contenu et par âge.
+- [V0174](P01_V0174_SINUS_FRONTAL_PNEUMATISATION_AGE.md) : 21711972, 20863577, 21403576, 35527424, 16711167, 41745692. Comparer détection, présence, volume et surface selon modalité, côté, âge et état muqueux. Distinguer une cavité osseuse et sa lumière aérée, ostium, résistance et drainage ; aucun âge de début de pneumatisation universel ni flux calculé.
+
+Aucun import de données ou de texte source, aucune qualification.

@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2453 | TH08 f98–117, rubrique f121, TA2 366–2297 |
-| Total | Union des deux parties | 7048 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2459 | TH08 f98–117, rubrique f121, TA2 366–2325 |
+| Total | Union des deux parties | 7054 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -71,3 +71,5 @@ Le 25 décembre à 19 h, 23 dispositions TA2 2224–2246 sont ajoutées en parti
 Le 25 décembre à 19 h 30, 24 dispositions TA2 2247–2270 sont ajoutées en partie 02 : 18 ancrages, cinq rubriques non additives et le numéro 2259 sans libellé, conservé sans C. L'érecteur est un ensemble non additif et l'épineux de la tête reste conditionnel. Partie 01 inchangée.
 
 Le 25 décembre à 20 h, 27 dispositions TA2 2271–2297 sont ajoutées en partie 02 : 17 ancrages nouveaux (dont le collectif thoracique des rotateurs non additif), huit rubriques et deux variantes sans C. Partie 01 inchangée.
+
+Le 25 décembre à 20 h 30, 22 clés de la partie historique (TA2 2298–2325) sont affinées sur place et 6 nouvelles dispositions ajoutées en partie 02. Neuf nouvelles fiches, dont la variante sternalis appuyée par des observations humaines, sans occurrence automatique. Les portions thoraciques et fasciales ne dupliquent pas leur collectif.

@@ -580,3 +580,14 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0182](P01_V0182_AQUEDUCS_VESTIBULAIRE_COCHLEAIRE_AGE.md) : 40681309, 11074832, 16865391, 10503583, 9165342, 6437173. Distinguer trajet osseux, conduit endolymphatique, tissus de l'aqueduc cochléaire, espace périlymphatique/LCR, longueur, diamètre, angle, perméabilité et flux ; les données CT ne suffisent pas à établir un échange. Recouper V0156/V0158 et V0052/53, vérifier droits et indépendance.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## TA2 688–739 : temporal distal et ethmoïde
+
+- [TA2 Part 2, PDF p.12–13 et notes 99–106](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=12) : canal facial et corde du tympan, variantes supraméatale et conque suprême, tubercule distinct de l'éminence, continuité fissures, infundibulum et hiatus. Ne pas déduire un trajet universel des sinus de la description historique. Renvoi labyrinthe C4518 conservé.
+- [V0183](P01_V0183_CANAL_FACIAL_CANALICULES_DEVELOPPEMENT_AGE.md) : 8641676, 3566620, 27765098, 12920878, 24622021. Distinguer os, calibre neural, genou anatomique, chemin de branches et conduction ; vérifier variation par segment, modalité et âge, compléter canalicules spécifiques et recouper V0181.
+- [V0184](P01_V0184_MEAT_ACOUSTIQUE_EXTERNE_ANNEAU_AGE.md) : 40560125, 39422414, 24622021. Relier contour osseux, fixation fibreuse et géométrie du passage réel ; distinguer dimensions, état cutané, impédance et transmission de la pression. Reprendre V0153/54 et V0179, échantillons nouveau-né et prénatal à acquérir.
+- [V0185](P01_V0185_FOSSE_MANDIBULAIRE_EMINENCE_AGE.md) : 3170901, 7331873, 12071610, 22074873, 31705654. Distinguer tubercule, éminence, fosse, disque et surfaces, puis hauteur/inclinaison, position du condyle et charges ; la dentition est un facteur indépendant de l'âge. Ne pas inférer une force de la morphologie.
+- [V0186](P01_V0186_ETHMOIDE_LAME_CRIBLEE_AGE.md) : 9159357, 20413607, 11555781, 9669759, 30352446. Comparer stade osseux, épaisseur/densité, nombre et surface d'ouvertures et fibres olfactives réelles ; résultats sur sténose non concordants entre méthodes/échantillons, aucune équivalence à performance olfactive. Recouper V0135 et V0171.
+- [V0187](P01_V0187_CELLULES_ETHMOIDALES_COMMUNICATIONS_AGE.md) : 39276417, 30778427, 20863577, 21711972. Comparer groupes ethmoïdaux et connexions par côté, volume osseux, section du passage muqueux, débit et drainage. Note 105 historique et note 106 non exclusivement ethmoïdal, ne pas imposer une voie frontale/maxillaire commune. Compléter références des ostia individuels et du vieillissement.
+
+Aucun import de données ou de texte source, aucune qualification.

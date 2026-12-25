@@ -871,3 +871,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 02 h 30 Paris — temporal et portion pétreuse
 
 [TA2 641–687](P01_AUDIT_TA2_CH02_TEMPORAL_PETREUX.tsv), [registre](P01_REGISTRE_J0_TEMPORAL_PETREUX.tsv), carte §104. 47 positions relues (PDF p.10–12 et notes 93–98), 47 liens C (45 fiches nouvelles, deux rapprochements C4508/C4493). TA2 3473/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 537 lignes (4 595 historique, 942 partie 02). 4893 C, 457 K, 182 V candidates, 138 registres. Cavités aérées, trajet carotidien, canal musculo-tubaire, méat interne, aqueducs et canalicules distincts de leurs contenus ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 03 h Paris — temporal distal et ethmoïde
+
+[TA2 688–739](P01_AUDIT_TA2_CH02_TEMPORAL_DISTAL_ETHMOIDE.tsv), [registre](P01_REGISTRE_J0_TEMPORAL_DISTAL_ETHMOIDE.tsv), carte §105. 52 positions relues (PDF p.12–13 et notes 99–106), 50 liens C (49 fiches nouvelles, un réemploi C4518), 2 variantes documentées sans C propre. TA2 3523/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 589 lignes (4 595 historique, 994 partie 02). 4942 C, 465 K, 187 V candidates, 139 registres. Séparation canal facial, support tympanique, articulation temporo-mandibulaire, os ethmoïde et cavités ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.

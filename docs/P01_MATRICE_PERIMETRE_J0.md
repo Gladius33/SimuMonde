@@ -1003,3 +1003,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 19 h Paris — dorsaux hypaxiaux et fascia thoracolombaire
 
 [TA2 2224–2246](P01_AUDIT_TA2_CH04_MUSCLES_DORSAUX_2224_2297.tsv), [registre](P01_REGISTRE_J0_DORSAUX_HYPAXIAUX_FASCIA.tsv), carte §137. 23 positions relues, 20 nouvelles fiches (+20 liens nets), deux rubriques et une variante sans C. TA2 4730/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6997 lignes (4595 historique, 2402 partie 02). 6132 C, 661 K, 340 V candidates, 171 registres. Les interfaces scapulaires et fasciales, les hypothèses respiratoires des dentelés et les variantes nerveuses intertransversaires sont séparées ; aucune qualification saine ou d'âge. J0 ouvert, aucun code. Prochaine tranche TA2 2247 et suivantes.
+
+### 25 décembre, 19 h 30 Paris — suboccipitaux et érecteur du rachis
+
+[TA2 2247–2270](P01_AUDIT_TA2_CH04_MUSCLES_DORSAUX_2224_2297.tsv), [registre](P01_REGISTRE_J0_SUBOCCIPITAUX_ERECTEUR_RACHIS.tsv), carte §138. 24 positions relues, 18 nouvelles fiches (+18 liens nets), cinq rubriques et un numéro sans libellé (2259) sans C. TA2 4748/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7021 lignes (4595 historique, 2426 partie 02). 6150 C, 666 K, 347 V candidates, 172 registres. Ponts myoduraux et continuités fasciales documentés sans déduire une circulation, partitions musculaires et variations d'âge distinguées ; aucune qualification saine ou d'âge. J0 ouvert, aucun code. Prochaine tranche TA2 2271 et suivantes.

@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2402 | TH08 f98–117, rubrique f121, TA2 366–2246 |
-| Total | Union des deux parties | 6997 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2426 | TH08 f98–117, rubrique f121, TA2 366–2270 |
+| Total | Union des deux parties | 7021 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -67,3 +67,5 @@ Le 25 décembre à 18 h, 30 dispositions TA2 2176–2205 sont ajoutées en parti
 Le 25 décembre à 18 h 30, 18 dispositions TA2 2206–2223 sont ajoutées en partie 02 : 16 ancrages nouveaux (y compris les bourses conditionnelles) et deux rubriques non additives. Partie 01 inchangée.
 
 Le 25 décembre à 19 h, 23 dispositions TA2 2224–2246 sont ajoutées en partie 02 : 20 ancrages, deux rubriques non additives et une variante sans C. Le fascia thoracolombaire est un ensemble structural non additif vis-à-vis de ses portions. Partie 01 inchangée.
+
+Le 25 décembre à 19 h 30, 24 dispositions TA2 2247–2270 sont ajoutées en partie 02 : 18 ancrages, cinq rubriques non additives et le numéro 2259 sans libellé, conservé sans C. L'érecteur est un ensemble non additif et l'épineux de la tête reste conditionnel. Partie 01 inchangée.

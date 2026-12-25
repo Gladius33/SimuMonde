@@ -22,30 +22,30 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2244	61	candidat	C6130	Aponévrose thoracolombaire, repère de continuité fibreuse au sein du plan postérieur selon position TA2 ; préciser correspondance aux aponévroses musculaires et ne pas doubler leur matériau. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2245	61	candidat	C6131	Lame moyenne du fascia thoracolombaire, plan de séparation régional entre muscles dorsaux et paroi abdominale ; continuités latérales et maturation non uniformes. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2246	61	candidat	C6132	Lame antérieure thoracolombaire selon convention TA2, rapport au carré des lombes ; convention à trois plans non identique à la description à deux plans, pas de rigidité présumée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
-2247	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2248	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2249	62	report	-	Effecteur suboccipital du mouvement ou de la stabilité de la tête ; ne pas confondre mouvement de tête et rotation du globe dans K0102.	A_REVOIR	VERIFIE_SOURCE
-2250	62	report	-	Effecteur suboccipital du mouvement ou de la stabilité de la tête ; ne pas confondre mouvement de tête et rotation du globe dans K0102.	A_REVOIR	VERIFIE_SOURCE
-2251	62	report	-	Effecteur suboccipital du mouvement ou de la stabilité de la tête ; ne pas confondre mouvement de tête et rotation du globe dans K0102.	A_REVOIR	VERIFIE_SOURCE
-2252	62	report	-	Effecteur suboccipital du mouvement ou de la stabilité de la tête ; ne pas confondre mouvement de tête et rotation du globe dans K0102.	A_REVOIR	VERIFIE_SOURCE
-2253	62	report	-	Repère topographique ; ce triangle n’est ni un muscle ni un volume hydraulique propre.	A_REVOIR	VERIFIE_SOURCE
-2254	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2255	62	report	-	Enveloppe, cloison ou aponévrose du plan dorsal ; indiquer la frontière mécanique sans lui attribuer de contraction propre.	A_REVOIR	VERIFIE_SOURCE
-2256	62	report	-	Enveloppe, cloison ou aponévrose du plan dorsal ; indiquer la frontière mécanique sans lui attribuer de contraction propre.	A_REVOIR	VERIFIE_SOURCE
-2257	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2258	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
+2247	62	repere	-	Collectif des muscles épaxiaux (note 322) : classement anatomique, aucun effecteur additionnel ; variantes de rameaux selon études.	A_REVOIR	VERIFIE_SOURCE
+2248	62	repere	-	Collectif des quatre groupes suboccipitaux, ne pas sommer une masse collective.	A_REVOIR	VERIFIE_SOURCE
+2249	62	candidat	C6133	Grand droit postérieur de la tête, trajet axis-occiput ; ses rapports myoduraux et sa contribution au mouvement ou à la posture ne se déduisent pas d'une commande fixe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2250	62	candidat	C6134	Petit droit postérieur de la tête, trajet atlas-occiput distinct du grand droit ; variantes de faisceaux et pont conjonctif vers la dure-mère à vérifier sans imposer une loi de circulation du LCR. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2251	62	candidat	C6135	Oblique supérieur de la tête, trajet processus transverse de l'atlas-occiput ; contribution à la cinématique selon posture et appuis et information proprioceptive à distinguer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2252	62	candidat	C6136	Oblique inférieur de la tête, trajectoire axis-atlas sans attache crânienne directe ; rapports conjonctifs locaux et rotation relative C1–C2 à distinguer du mouvement de l'œil. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2253	62	candidat	C6137	Triangle suboccipital, repère topographique délimité par grand droit postérieur et deux obliques (note 323) ; voisinage vasculonerveux, ni effecteur ni réservoir de fluide autonome. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2254	62	candidat	C6138	Érecteur du rachis, ensemble des séries ilio-costales, longissimes et épineuses selon TA2 ; représentation agrégée non additive aux faisceaux et à leurs supports. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2255	62	candidat	C6139	Aponévrose de l'érecteur du rachis, continuité tendineuse des unités musculaires et de leurs attaches caudales ; distinguer la lame postérieure thoracolombaire C6129 sans dédoubler leur matériau. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2256	62	candidat	C6140	Cloison intermusculaire de l'érecteur du rachis, plan de séparation et glissement régional entre territoires ; correspondance avec réflexion de l'aponévrose C6139 à vérifier selon niveau. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2257	62	repere	-	Rubrique des séries longitudinales de l'érecteur ; distinguer muscles et parties, aucun effecteur additionnel.	A_REVOIR	VERIFIE_SOURCE
+2258	62	candidat	C6141	Ilio-costal lombaire, faisceaux lombaires et prolongements tendineux, distinction des territoires thoraciques selon les conventions ; ne pas assimiler une coupe latérale à un effecteur uniforme. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2259	62	repere_sans_libelle	-	Numéro présent sans libellé dans TA2 2.07, PDF p. 62, entre 2258 et 2260. Ne pas importer une définition d’une édition antérieure ni créer une structure.	A_REVOIR	VERIFIE_SOURCE_SANS_LIBELLE
-2260	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2261	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2262	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2263	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2264	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2265	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2266	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2267	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2268	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2269	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2270	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
+2260	62	candidat	C6142	Ilio-costal thoracique, trajets costaux longitudinaux, note 325 nomenclature historique ; distinguer territoire musculaire, tendon et contribution ventilatoire non présumée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2261	62	candidat	C6143	Ilio-costal cervical, trajet entre côtes supérieures et reliefs cervicaux ; action liée aux appuis, non simple prolongement de la portion thoracique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2262	62	repere	-	Rubrique des séries longitudinales de l'érecteur ; distinguer muscles et parties, aucun effecteur additionnel.	A_REVOIR	VERIFIE_SOURCE
+2263	62	candidat	C6144	Longissime thoracique, série longitudinale de faisceaux thoracolombaires à attaches étagées ; différencier portion lombaire C6145 et autres régions selon nomenclature. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2264	62	candidat	C6145	Partie lombaire du longissime thoracique, faisceaux et attaches dans le territoire lombaire ; non deuxième volume à ajouter au longissime thoracique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2265	62	candidat	C6146	Longissime cervical, trajets entre région thoracique haute et reliefs transversaires cervicaux ; distinguer des faisceaux voisins selon attaches et commande. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2266	62	candidat	C6147	Longissime de la tête, faisceaux vers région mastoïdienne depuis le rachis cervical et thoracique supérieur ; mouvement dépend de l'appui et de la posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2267	62	repere	-	Rubrique des séries longitudinales de l'érecteur ; distinguer muscles et parties, aucun effecteur additionnel.	A_REVOIR	VERIFIE_SOURCE
+2268	62	candidat	C6148	Épineux thoracique, territoire longitudinal médial entre reliefs épineux ; limites et continuités avec les muscles adjacents à déterminer par les attaches. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2269	62	candidat	C6149	Épineux cervical, territoire longitudinal médial de la région cervicale ; présence, démarcation et terminaisons variables à contrôler. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2270	62	candidat	C6150	Épineux de la tête, repère conditionnel : la note 326 le rapproche de la partie médiale du semi-épineux de la tête, parfois individualisée ; distinguer faisceau accessoire, sans doubler une masse. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2271	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
 2272	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
 2273	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE

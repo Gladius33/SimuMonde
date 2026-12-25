@@ -672,3 +672,12 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0223 — Repères osseux et mobilité nerveuse humérale](P01_V0223_SILLONS_RADIAL_ULNAIRE_TRAJETS.md) K0516 : 17543816, 17923300, 36964778, 24751533, 26894443. Comparer existence du relief, trajet, relation périoste/tissus interposés et déplacement selon posture ; un terme anatomique ne garantit pas une dépression constante. Géométrie et conduction sont des observables distinctes ; vérifier données pédiatriques et âgées.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Main et bassin osseux — C5375–C5410 et K0521–K0526
+
+- [V0224 — Développement de la main et du carpe](P01_V0224_MAIN_CARPE_MATURATION_AGE.md) K0521/K0522/K0523 : 32404657, 26637316, 17276439. Comparer centres et géométrie par os, rayon, côté et âge ; distinguer croissance, morphologie normale variable et propriétés mécaniques. Aucun modèle de main adulte redimensionné ni âge de fusion universel.
+- [V0225 — Cinématique du carpe et prise digitale](P01_V0225_CARPE_MAIN_CINEMATIQUE_PREHENSION.md) K0521/K0522/K0523 : 32734373, 19748626, 37598324, 37306769. Comparer rotation et translation entre os, position relative au radius, flexion et extension, déviation et prise ; mesurer force séparément. Ne pas généraliser pince pouce-index à tous les doigts, compléter données métacarpo-phalangiennes.
+- [V0226 — Morphologie du bassin selon âge et profil](P01_V0226_BASSIN_OSSEUX_MORPHOLOGIE_AGE.md) K0524/K0525/K0526 : 27114515, 31944202, 29354298, 21608025, 31240787. Comparer dimensions et régions osseuses, état de maturation, sexe, taille et âge ; ne pas appliquer un modèle de forme unique. Distinguer différences transversales et évolution individuelle, géométrie et capacité fonctionnelle.
+- [V0227 — Repères de mesure pelvienne et plancher](P01_V0227_PELVIMETRIE_REPERES_PLANCHER.md) K0525/K0526 : 31755611, 35930006, 32567787. Définir plan, posture, points, mesure et unité pour chaque repère TA2 1285 et 1291–1304. Les termes droit, médian et interspinal requièrent un arbitrage anatomométrique explicite ; ne pas déduire fonctionnement musculaire ni issue obstétricale de dimensions seules.
+
+Aucun import de données ou de texte source, aucune qualification.

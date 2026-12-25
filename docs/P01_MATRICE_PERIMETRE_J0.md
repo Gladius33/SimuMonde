@@ -907,3 +907,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 07 h Paris — humérus, radius et ulna
 
 [TA2 1179–1247](P01_AUDIT_TA2_CH02_BRAS_AVANT_BRAS.tsv), [registre](P01_REGISTRE_J0_BRAS_AVANT_BRAS.tsv), carte §113. 69 positions relues (PDF p.26–28, notes 158–162), 67 liens C nouveaux, deux dispositions explicites sans C (rubrique, variante). TA2 3912/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6049 lignes (4595 historique, 1454 partie 02). 5374 C, 520 K, 223 V candidates, 147 registres. Les os, surfaces, attaches et contacts restent dissociés ; maturation, rotation relative et translation, présence de reliefs vasculonerveux et conduction sont des objectifs de mesure distincts. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 07 h 30 Paris — main et bassin osseux
+
+[TA2 1248–1304](P01_AUDIT_TA2_CH02_MAIN_BASSIN_OSSEUX.tsv), [registre](P01_REGISTRE_J0_MAIN_BASSIN_OSSEUX.tsv), carte §114. 57 positions relues (PDF p.28–29, notes 163–171), 50 liens C nouveaux (36 fiches, 14 repères de mesure contextuels), sept décisions motivées sans C. TA2 3962/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6106 lignes (4595 historique, 1511 partie 02). 5410 C, 526 K, 227 V candidates, 148 registres. Les types des os de main ne doublent pas les instances. Mesures pelviennes distinctes du volume tissulaire ; conventions de référence des diamètres ambiguës non tranchées. Propositions non qualifiées, J0 ouvert ; aucun code.

@@ -46,30 +46,30 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2268	62	candidat	C6148	Épineux thoracique, territoire longitudinal médial entre reliefs épineux ; limites et continuités avec les muscles adjacents à déterminer par les attaches. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2269	62	candidat	C6149	Épineux cervical, territoire longitudinal médial de la région cervicale ; présence, démarcation et terminaisons variables à contrôler. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2270	62	candidat	C6150	Épineux de la tête, repère conditionnel : la note 326 le rapproche de la partie médiale du semi-épineux de la tête, parfois individualisée ; distinguer faisceau accessoire, sans doubler une masse. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
-2271	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2272	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2273	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2274	62	report	-	Muscle ou portion à rattacher au bon étage axial ; différencier stabilisation, mouvement et transmission, sans activer uniformément tout le rachis.	A_REVOIR	VERIFIE_SOURCE
-2275	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2276	62	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2277	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2278	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2279	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2280	63	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2281	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2282	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2283	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2284	63	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2285	63	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas imposer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2286	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2287	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2288	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2289	63	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas imposer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2290	63	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2291	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2292	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2293	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2294	63	repere	-	Groupe ou repère de famille ; ne pas créer un effecteur de plus ni sommer deux fois la contribution de ses parties.	A_REVOIR	VERIFIE_SOURCE
-2295	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2296	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
-2297	63	report	-	Effecteur ou sous-groupe profond : distinguer segment de référence et portée du trajet. Mesurer la réponse mécanique avant d’attribuer rotation ou stabilisation à un étage.	A_REVOIR	VERIFIE_SOURCE
+2271	62	repere	-	Classe spinotransversaire ; ne pas créer un effecteur en plus des splénius.	A_REVOIR	VERIFIE_SOURCE
+2272	62	repere	-	Collectif splénius ; les unités régionales sont C6151 et C6152, pas de masse additive.	A_REVOIR	VERIFIE_SOURCE
+2273	62	candidat	C6151	Splénius de la tête, trajet des reliefs épineux et ligament nuchal vers crâne ; orientation et recrutement à distinguer du longissime et du semi-épineux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2274	62	candidat	C6152	Splénius cervical, trajets vers les processus transverses cervicaux supérieurs ; ne pas lui attribuer l'activation mesurée dans le splénius de la tête sans preuve locale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2275	62	repere	-	Classe transverso-épineuse (note 327), regroupe multifides, semi-épineux et rotateurs sans nouvel effecteur.	A_REVOIR	VERIFIE_SOURCE
+2276	62	repere	-	Collectif multifides (note 328), les myotomes et subdivisions ne forment pas un muscle supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2277	63	candidat	C6153	Multifide lombaire, bandes chevauchantes à origine épineuse et terminaisons étagées ; innervation par niveau de l'origine selon la note 328, avec exceptions observées. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2278	63	candidat	C6154	Multifide thoracique, faisceaux profonds dont longueur, trajectoire et tissu tendineux diffèrent du lombaire ; ne pas appliquer une géométrie lombaire au thorax. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2279	63	candidat	C6155	Multifide cervical, faisceaux profonds à attaches vertébrales étagées ; distinguer limites avec semi-épineux et rotateurs, et innervation par segment. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2280	63	repere	-	Collectif semi-épineux, ne pas sommer l'ensemble avec ses unités.	A_REVOIR	VERIFIE_SOURCE
+2281	63	candidat	C6156	Semi-épineux thoracique, faisceaux obliques longs entre niveaux thoraciques ; distinguer extension globale, contrainte locale et rotation mesurée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2282	63	candidat	C6157	Semi-épineux cervical, série profonde entre régions thoracique et cervicale ; l'identification des faisceaux est distincte de celle du semi-épineux de la tête. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2283	63	candidat	C6158	Semi-épineux de la tête, série transverso-occipitale ; interface variable avec l'épineux de la tête C6150, éviter un double compte de fibres. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2284	63	repere	-	Classe rotateurs (note 329), les séries thoraciques et variantes restent distinguées.	A_REVOIR	VERIFIE_SOURCE
+2285	63	report	-	Rotateurs lombaires entre parenthèses : individualisation et présence variables, à vérifier par étage ; aucune instance imposée.	A_REVOIR	VERIFIE_SOURCE
+2286	63	candidat	C6159	Rotateurs thoraciques, ensemble des faisceaux longs et courts ; agrégat structural non additif aux deux sous-types. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2287	63	candidat	C6160	Rotateurs thoraciques longs, faisceaux obliques à portée de deux étages ; la géométrie ne suffit pas à déduire le couple produit. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2288	63	candidat	C6161	Rotateurs thoraciques courts, faisceaux à portée d'un étage ; densité de fuseaux et contribution mécanique à documenter séparément. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2289	63	report	-	Rotateurs cervicaux entre parenthèses : distinguer attaches et limites du multifide ; ne pas imposer une présence universelle.	A_REVOIR	VERIFIE_SOURCE
+2290	63	repere	-	Collectif interépineux ; pas de contraction additionnelle.	A_REVOIR	VERIFIE_SOURCE
+2291	63	candidat	C6162	Interépineux lombaires, séries de petits faisceaux entre reliefs épineux adjacents ; distinguer le ligament et le retour proprioceptif du tissu contractile. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2292	63	candidat	C6163	Interépineux thoraciques, petits faisceaux entre épineuses, distribution régionale à contrôler ; présence à chaque niveau non présumée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2293	63	candidat	C6164	Interépineux cervicaux, petits faisceaux intersegmentaires ; longueur, implantation et commande ne sont pas déduites des interépineux lombaires. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2294	63	repere	-	Collectif intertransversaires épaxiaux ici ; ne pas inclure les hypaxiaux déjà décrits comme un nouvel effecteur.	A_REVOIR	VERIFIE_SOURCE
+2295	63	candidat	C6165	Intertransversaires lombaires médiaux, série épaxiale séparée du groupe latéral C6125 ; branches dorsales et relations aux facettes à distinguer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2296	63	candidat	C6166	Intertransversaires thoraciques, série régionale à distinguer des élévateurs costaux et des faisceaux hypaxiaux voisins ; présence et attaches par étage à établir. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2297	63	candidat	C6167	Intertransversaires cervicaux postérieurs médiaux, territoire épaxial distinct des latéraux C6124 et des antérieurs C6123 ; ne pas confondre subdivisions et innervation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

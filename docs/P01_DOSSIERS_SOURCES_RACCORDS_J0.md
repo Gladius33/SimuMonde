@@ -743,3 +743,11 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0252 — Cinématique atlanto-axoïdienne et contacts vertébraux](P01_V0252_ATLANTO_AXOIDES_FACETTES_VARIANTS.md) K0563/K0567/K0568 : 11977941, 42086233, 22906621, 20124929, 22120239, 36263349, 35189913. Comparer positions et rotations relatives des trois contacts C1–C2, facettes inférieures, et distinguer les contraintes ligamentaires des seuls déplacements. Fréquences de variantes ne sont pas universelles ; ne pas imposer le ligament occipital transverse ni la présence du ligament atlantodental. Compléter preuves uncovertebrales propres et données de maturation.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Jonctions thoraciques — C5722–C5733 et K0569–K0572
+
+- [V0253 — Cinématique costovertebrale et renforts costotransversaires](P01_V0253_COSTOVERTEBRAL_MOUVEMENT_LIGAMENTS.md) K0569/K0570 : 24529962, 35235874, 15971215, 7899963. Comparer déplacement relatif tête/tubercule et vertèbre, variation d'orientation selon le volume pulmonaire et niveau, distinguer mesures passives de l'activité musculaire. Aucune raideur déduite des seules images ni débit gazeux déduit de mouvement.
+- [V0254 — Jonctions sternales et costochondrales selon la maturation](P01_V0254_JONCTIONS_STERNALES_MATURATION_AGE.md) K0571 : 6364977, 8870876, 39927708, 34893986, 7741279. Comparer état cartilagineux, espaces articulaires et fusion selon niveau et stade, distinguer jonction xiphisternale et manubriosternale. Ne pas imposer un seuil chronologique, ni déduire rigidité, physiologie respiratoire ou âge d'une image isolée. Vérifier réemploi de V0214–V0216.
+- [V0255 — Rebord costal, jonctions interchondrales et variation des attaches](P01_V0255_INTERCHONDRAL_REBORD_COSTAL_VARIATION.md) K0572 : 37982795, 39238097, 36121266. Documenter la présence par niveau et côté, comparer le mouvement et la transmission de charge lors de protocoles compatibles. Ne pas assimiler fréquences cadavériques à toute la population ni supposer indépendance des études d'une même équipe. Rechercher dynamique in vivo et développement.
+
+Aucun import de données ou de texte source, aucune qualification.

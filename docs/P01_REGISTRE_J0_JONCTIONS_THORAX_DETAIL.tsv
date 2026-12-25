@@ -1,0 +1,13 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5722	A02	C0493	structure	Ligament radié de la tête costale, renfort antérieur du contact de tête, distinct de la capsule et des facettes	TA03:1722	G02;G06	deferred	NON_EVALUE
+C5723	A02	C0493	structure	Ligament intra-articulaire de la tête costale, insertion et compartimentation selon la morphologie de la tête ; ne pas imposer à chaque côte	TA03:1723	G02;G06	deferred	NON_EVALUE
+C5724	A02	C0494	structure	Ligament costotransversaire, liaison du col costal au processus transverse correspondant, distinct du contact synovial	TA03:1725	G02;G06	deferred	NON_EVALUE
+C5725	A02	C0494	structure	Ligament costotransversaire supérieur, liaison avec étage vertébral supérieur ; morphologie et présence variables selon niveau	TA03:1726	G02;G06	deferred	NON_EVALUE
+C5726	A02	C0494	structure	Ligament costotransversaire latéral, renfort régional du contact tuberculaire, distinct des deux précédents	TA03:1727	G02;G06	deferred	NON_EVALUE
+C5727	A02	C1005	structure	Ligament lombocostal, liaison entre douzième côte et secteur lombaire ; ne pas créer un contact tuberculaire absent	TA03:1728	G02;G06	deferred	NON_EVALUE
+C5728	A02	C0503	interface	Foramen costotransversaire, repère de passage entre éléments régionaux, pas un volume ou un flux autonome	TA03:1729	G02;G06;G08;G12	deferred	NON_EVALUE
+C5729	A02	C0497	structure	Ligament intra-articulaire sternochondral, composant de la jonction antérieure selon niveau ; présence et séparation cavitaires à instruire	TA03:1731	G02;G06	deferred	NON_EVALUE
+C5730	A02	C0497	structure	Ligaments sternochondraux radiés, renforts antérieurs et postérieurs des raccords sternum-cartilage, sans doublement du tissu continu	TA03:1732	G02;G06	deferred	NON_EVALUE
+C5731	A02	C0491	tissue	Membrane sternale, enveloppe fibreuse de la région sternale en continuité avec les renforts, distincte du sternum osseux	TA03:1733	G02;G06	deferred	NON_EVALUE
+C5732	A02	C5270	structure	Ligaments xiphochondraux, attaches du processus xiphoïde aux cartilages costaux voisins, distinctes de la jonction xiphisternale	TA03:1734	G02;G06	deferred	NON_EVALUE
+C5733	A02	C0498	structure	Ligaments interchondraux, liaisons entre cartilages adjacents, présence et configuration dépendant des niveaux et variantes	TA03:1736	G02;G06	deferred	NON_EVALUE

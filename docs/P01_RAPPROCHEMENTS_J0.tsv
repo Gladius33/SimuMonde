@@ -76,28 +76,28 @@ P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv	44	1139	-	C0490	rapprochement_contex
 P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv	45	1140	-	C0490	rapprochement_contextuel	Cartilage costal C0490 par niveau et côté, distinguer os C0489 et contacts C0495–C0498. Rapprochement documentaire, fonction non évaluée.	ta2-squelette-thoracique-1096-1140
 P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv	4	1912	-	C0413	ancrage	Articulation déjà ancrée au registre C.	genou-cheville
 P01_AUDIT_TA2_CH03_GENOU.tsv	1	1883	-	C0399	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	3	1710	-	C0501	rapprochement_propose	Membranes distinctes, en regard des muscles C0060/61, sans les confondre.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	4	1711	-	C0502	rapprochement_propose	Membranes distinctes, en regard des muscles C0060/61, sans les confondre.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	6	1713	-	C0496	rapprochement_propose	Jonction de la première côte avec sternum, autre interface entre côte et cartilage.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	7	1714	-	C0495	rapprochement_propose	Jonction de la première côte avec sternum, autre interface entre côte et cartilage.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	9	1716	-	C0499	rapprochement_propose	Jonctions sternales caudale et supérieure distinguées.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	10	1717	-	C0500	rapprochement_propose	Jonctions sternales caudale et supérieure distinguées.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	11	1718	-	C0500	rapprochement_propose	Variante de la deuxième jonction, présence conditionnelle et pas de deuxième contact.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	14	1721	-	C0493	rapprochement_propose	Contact et contraintes ligamentaires ; aucun degré de liberté déduit.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	15	1722	-	C0493	rapprochement_propose	Contact et contraintes ligamentaires ; aucun degré de liberté déduit.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	16	1723	-	C0493	rapprochement_propose	Contact et contraintes ligamentaires ; aucun degré de liberté déduit.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	17	1724	-	C0494	rapprochement_propose	Contact, contraintes et foramen régional : le dernier ne constitue pas un contact ni un flux autonome.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	18	1725	-	C0494	rapprochement_propose	Contact, contraintes et foramen régional : le dernier ne constitue pas un contact ni un flux autonome.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	19	1726	-	C0494	rapprochement_propose	Contact, contraintes et foramen régional : le dernier ne constitue pas un contact ni un flux autonome.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	20	1727	-	C0494	rapprochement_propose	Contact, contraintes et foramen régional : le dernier ne constitue pas un contact ni un flux autonome.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	22	1729	-	C0494	rapprochement_propose	Contact, contraintes et foramen régional : le dernier ne constitue pas un contact ni un flux autonome.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	23	1730	-	C0497	rapprochement_propose	Famille synoviale et contraintes.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	24	1731	-	C0497	rapprochement_propose	Famille synoviale et contraintes.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	25	1732	-	C0497	rapprochement_propose	Famille synoviale et contraintes.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	26	1733	-	C0491	rapprochement_propose	Membrane sternale, ne pas l'assimiler à l'os.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	27	1734	-	C0491;C0490	rapprochement_propose	Raccord ligamentaire xiphoïde/cartilage ; pas de loi de raideur présumée.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	28	1735	-	C0498	rapprochement_propose	Contact et contrainte entre cartilages.	paroi_thoracique
-P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	29	1736	-	C0498	rapprochement_propose	Contact et contrainte entre cartilages.	paroi_thoracique
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	3	1710	-	C0501	reprise_contextuelle	Membrane intercostale externe passive déjà décrite, distincte du muscle C0060 et de la plèvre.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	4	1711	-	C0502	reprise_contextuelle	Membrane intercostale interne passive déjà décrite, distincte du muscle C0061.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	6	1713	-	C0496	reprise_contextuelle	Synchondrose sternochondrale de la première côte ; distincte de C0495, maturation et fusion à observer.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	7	1714	-	C0495	reprise_contextuelle	Jonctions costo-chondrales déjà recensées, distinctes des liaisons au sternum.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	9	1716	-	C0499	reprise_contextuelle	Jonction xiphisternale existante ; état tissulaire et éventuelle fusion selon âge.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	10	1717	-	C0500	reprise_contextuelle	Symphyse manubriosternale existante, distincte du repère d'angle C5268.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	11	1718	-	C0500	rapprochement_contextuel	État cartilagineux de la même jonction pendant maturation, note 246 ; aucun second contact.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	14	1721	-	C0493	reprise_contextuelle	Contact de la tête costale déjà décrit, avec nombre de facettes selon niveau.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	15	1722	-	C5722	ancrage_propose	Ligament radié de la tête costale, renfort antérieur du contact de tête, distinct de la capsule et des facettes. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	16	1723	-	C5723	ancrage_propose	Ligament intra-articulaire de la tête costale, insertion et compartimentation selon la morphologie de la tête ; ne pas imposer à chaque côte. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	17	1724	-	C0494	reprise_contextuelle	Contact du tubercule costal déjà décrit, absent aux niveaux où ce relief n'existe pas.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	18	1725	-	C5724	ancrage_propose	Ligament costotransversaire, liaison du col costal au processus transverse correspondant, distinct du contact synovial. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	19	1726	-	C5725	ancrage_propose	Ligament costotransversaire supérieur, liaison avec étage vertébral supérieur ; morphologie et présence variables selon niveau. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	20	1727	-	C5726	ancrage_propose	Ligament costotransversaire latéral, renfort régional du contact tuberculaire, distinct des deux précédents. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	22	1729	-	C5728	ancrage_propose	Foramen costotransversaire, repère de passage entre éléments régionaux, pas un volume ou un flux autonome. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	23	1730	-	C0497	reprise_contextuelle	Contacts sternochondraux synoviaux selon niveau, première côte C0496 distincte.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	24	1731	-	C5729	ancrage_propose	Ligament intra-articulaire sternochondral, composant de la jonction antérieure selon niveau ; présence et séparation cavitaires à instruire. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	25	1732	-	C5730	ancrage_propose	Ligaments sternochondraux radiés, renforts antérieurs et postérieurs des raccords sternum-cartilage, sans doublement du tissu continu. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	26	1733	-	C5731	ancrage_propose	Membrane sternale, enveloppe fibreuse de la région sternale en continuité avec les renforts, distincte du sternum osseux. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	27	1734	-	C5732	ancrage_propose	Ligaments xiphochondraux, attaches du processus xiphoïde aux cartilages costaux voisins, distinctes de la jonction xiphisternale. Fonction non évaluée.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	28	1735	-	C0498	reprise_contextuelle	Contacts interchondraux existants, configuration variable par étage.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	29	1736	-	C5733	ancrage_propose	Ligaments interchondraux, liaisons entre cartilages adjacents, présence et configuration dépendant des niveaux et variantes. Fonction non évaluée.	ta2-thorax-1708-1736
 P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv	44	2398	-	C2148	nouveau rattachement proposé	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite.	canal-anal-continence
 P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv	45	2399	-	C2149	nouveau rattachement proposé	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite.	canal-anal-continence
 P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv	46	2400	-	C2150	nouveau rattachement proposé	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite.	canal-anal-continence

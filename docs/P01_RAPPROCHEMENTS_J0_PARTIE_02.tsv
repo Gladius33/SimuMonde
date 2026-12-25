@@ -1886,3 +1886,10 @@ P01_AUDIT_TA2_CH03_JONCTIONS_COLONNE.tsv	35	1704	-	C5718	ancrage_propose	Membran
 P01_AUDIT_TA2_CH03_JONCTIONS_COLONNE.tsv	36	1705	-	C5719	ancrage_propose	Articulation atlanto-axoïdienne latérale, deux instances de contact C1–C2 ; ni contact médian ni C0–C1. Fonction non évaluée.	ta2-colonne-1670-1707
 P01_AUDIT_TA2_CH03_JONCTIONS_COLONNE.tsv	37	1706	-	C5720	ancrage_propose	Jonctions uncovertebrales cervicales, relation régionale des reliefs unciformes aux corps voisins ; présence et nature tissulaire selon âge à instruire sans imposer une cavité synoviale. Fonction non évaluée.	ta2-colonne-1670-1707
 P01_AUDIT_TA2_CH03_JONCTIONS_COLONNE.tsv	38	1707	-	C5721	ancrage_propose	Articulations zygapophysaires, contacts des facettes opposées par étage et côté, distincts de la symphyse et non simples surfaces. Fonction non évaluée.	ta2-colonne-1670-1707
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	1	1708	-	-	rubrique_non_additive	Ensemble des jonctions thoraciques ; pas de contact au-dessus des constituants.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	2	1709	-	-	rubrique_non_additive	Catégorie fibreuse, les deux membranes sont déjà décrites.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	5	1712	-	-	rubrique_non_additive	Catégorie des jonctions cartilagineuses, non additive.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	8	1715	-	-	rubrique_non_additive	Collectif des liaisons sternales cartilagineuses ; C0499/C0500 déjà distinctes.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	12	1719	-	-	rubrique_non_additive	Classe synoviale, contacts régionaux non dupliqués.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	13	1720	-	-	rubrique_non_additive	Collectif des contacts costovertebraux, tête C0493 et tubercule C0494 à distinguer.	ta2-thorax-1708-1736
+P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	21	1728	-	C5727	ancrage_propose	Ligament lombocostal, liaison entre douzième côte et secteur lombaire ; ne pas créer un contact tuberculaire absent. Fonction non évaluée.	ta2-thorax-1708-1736

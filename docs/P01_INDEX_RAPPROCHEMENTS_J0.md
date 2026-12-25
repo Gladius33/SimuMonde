@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2194 | TH08 f98–117, rubrique f121, TA2 366–2038 |
-| Total | Union des deux parties | 6789 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2243 | TH08 f98–117, rubrique f121, TA2 366–2087 |
+| Total | Union des deux parties | 6838 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -53,3 +53,5 @@ Le 25 décembre à 14 h 30, une clé historique (1912) est affinée et 28 nouvel
 Le 25 décembre à 15 h, 33 nouvelles dispositions TA2 1941–1973 sont ajoutées en partie 02, dont un collectif interphalangien vers trois types sans nouvelle instance. Partie 01 inchangée.
 
 Le 25 décembre à 15 h 30, 65 nouvelles dispositions TA2 1974–2038 sont ajoutées en partie 02, quatre rubriques sans C, 44 rapprochements contextuels et 17 ancrages nouveaux. Partie 01 inchangée.
+
+Le 25 décembre à 16 h, 49 dispositions TA2 2039–2087 sont ajoutées en partie 02, quatre rubriques sans C, deux rapprochements contextuels et 43 ancrages nouveaux. Partie 01 inchangée.

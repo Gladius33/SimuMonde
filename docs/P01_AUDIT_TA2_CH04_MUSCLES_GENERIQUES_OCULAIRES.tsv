@@ -64,17 +64,17 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2036	54	regroupe	C3187	Couche fibreuse de gaine, support local distinct du revêtement synovial. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2037	54	regroupe	C3188;C3185;C3186	Organisation synoviale de gaine et ses deux versants, ne pas doubler leur surface d'échange ou le volume de glissement. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2038	54	regroupe	C3189	Vinculum ou mésotendon nommé par TA2, rapprochement contextuel ; vérifier configuration et vascularisation locale, pas équivalence morphologique universelle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
-2039	54	repere	-	Intitulé ou repère de famille ; ne pas créer un muscle ou un compartiment au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
-2040	54	repere	-	Intitulé ou repère de famille ; ne pas créer un muscle ou un compartiment au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
-2041	54	regroupe	C0392	Repère des effecteurs du regard pour K0102 ; le regroupement ne prouve ni recrutement ni trajectoire.	A_REVOIR	VERIFIE_SOURCE
-2042	54	report	C0392	Effecteur oculaire à rattacher à K0102 ; vérifier latéralité, axe et orientation du regard sans déduire la trajectoire de son seul nom.	A_REVOIR	VERIFIE_SOURCE
-2043	54	report	C0392	Effecteur oculaire à rattacher à K0102 ; vérifier latéralité, axe et orientation du regard sans déduire la trajectoire de son seul nom.	A_REVOIR	VERIFIE_SOURCE
-2044	54	report	C0392	Effecteur oculaire à rattacher à K0102 ; vérifier latéralité, axe et orientation du regard sans déduire la trajectoire de son seul nom.	A_REVOIR	VERIFIE_SOURCE
-2045	54	report	C0392	Effecteur oculaire à rattacher à K0102 ; vérifier latéralité, axe et orientation du regard sans déduire la trajectoire de son seul nom.	A_REVOIR	VERIFIE_SOURCE
-2046	54	report	-	Ancrage, déviation ou gaine d’un trajet oculaire ; ne pas assimiler la géométrie passive à la commande C0392.	A_REVOIR	VERIFIE_SOURCE
-2047	54	report	-	Ancrage, déviation ou gaine d’un trajet oculaire ; ne pas assimiler la géométrie passive à la commande C0392.	A_REVOIR	VERIFIE_SOURCE
-2048	54	report	C0392	Effecteur oculaire à rattacher à K0102 ; vérifier latéralité, axe et orientation du regard sans déduire la trajectoire de son seul nom.	A_REVOIR	VERIFIE_SOURCE
-2049	54	report	-	Ancrage, déviation ou gaine d’un trajet oculaire ; ne pas assimiler la géométrie passive à la commande C0392.	A_REVOIR	VERIFIE_SOURCE
-2050	55	report	-	Ancrage, déviation ou gaine d’un trajet oculaire ; ne pas assimiler la géométrie passive à la commande C0392.	A_REVOIR	VERIFIE_SOURCE
-2051	55	report	C0392	Effecteur oculaire à rattacher à K0102 ; vérifier latéralité, axe et orientation du regard sans déduire la trajectoire de son seul nom.	A_REVOIR	VERIFIE_SOURCE
-2052	55	report	-	Effecteur de la paupière ; garder son mouvement distinct de la rotation du globe mesurée dans K0102.	A_REVOIR	VERIFIE_SOURCE
+2039	54	repere	-	Rubrique crânienne, pas une unité contractile supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2040	54	repere	-	Groupe des muscles de la tête : classement régional non exclusif de la fonction et des territoires cervicaux (note 293). Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2041	54	regroupe	C0392	Collectif des six muscles extrinsèques du globe par orbite ; C0392 reste le raccord de commande K0102, sans ajouter un septième effecteur. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2042	54	candidat	C5956	Droit supérieur du globe : trajet et insertion sclérale, contribution à l'orientation selon position de départ. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2043	54	candidat	C5957	Droit inférieur du globe, trajet à mesurer en trois dimensions ; contribution verticale et torsion dépendantes du regard. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2044	54	candidat	C5958	Droit médial du globe, effecteur orienté nasalement ; moment de force selon repère du globe et trajet. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2045	54	candidat	C5959	Droit latéral du globe, effecteur orienté temporalement ; distinguer géométrie, activation et abduction. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2046	54	candidat	C5960	Renfort de limitation latéral lié au droit latéral, connexion orbitale passive ou couplée à instruire, distinct du ventre contractile. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2047	54	candidat	C5961	Anneau tendineux commun de l'apex orbitaire, attaches des droits ; vérifier continuités avec gaine optique et périoste, ne pas imposer une origine identique à tous les muscles. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2048	54	candidat	C5962	Oblique supérieur du globe, trajet courbé par la trochlée ; rôle torsionnel et vertical dépendant de l'orientation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2049	54	candidat	C5963	Trochlée de l'oblique supérieur, support de déviation distinct de la fossette osseuse C4762 et du tendon. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2050	55	candidat	C5964	Gaine du tendon de l'oblique supérieur près de la trochlée, nomenclature historique bursale remplacée par gaine (note 294) ; glissement à instruire, pas une bourse supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2051	55	candidat	C5965	Oblique inférieur du globe, trajet courbe propre, croisement avec droit inférieur ; distinguer torsion, orientation et contrainte du trajet. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2052	55	candidat	C5966	Releveur strié de la paupière supérieure, distinct des six effecteurs de rotation et du muscle tarsal lisse ; mesurer ouverture et mouvement palpébral. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

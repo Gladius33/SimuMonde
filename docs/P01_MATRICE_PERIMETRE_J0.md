@@ -967,3 +967,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 14 h 30 Paris — cheville et arrière-pied
 
 [TA2 1912–1940](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_CHEVILLE_ARRIERE_PIED.tsv), carte §128. 29 positions relues (PDF p.49–50, notes 270–274), 27 liens C (25 nouvelles fiches, un collectif et une reprise ; +26 net), deux rubriques sans C. TA2 4475/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6691 lignes (4595 historique, 2096 partie 02). 5906 C, 608 K, 287 V candidates, 162 registres. Les continuités ligamentaires, les variantes, les contacts de la cheville et du tarse sont séparés sans doublage ; qualification fonctionnelle et d'âge non acquise. J0 ouvert ; aucun code.
+
+### 25 décembre, 15 h Paris — médio-pied et orteils
+
+[TA2 1941–1973](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_MEDIO_PIED_ORTEILS.tsv), carte §129. 33 positions relues (PDF p.50–52, notes 275–277), 33 liées à C (32 nouvelles fiches et un collectif ; +33 net). TA2 4508/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6724 lignes (4595 historique, 2129 partie 02). 5938 C, 615 K, 293 V candidates, 163 registres. Fin de la revue séquentielle des jonctions TA2 1515–1973 : 403/459 positions liées et 56 dispositions sans C. Les variantes anatomiques, continuités et fonctions restent à arbitrer ; J0 ouvert, aucun code.

@@ -1,0 +1,33 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5907	A02	C1029	interface	Famille de contacts cunéonaviculaires, naviculaire vers chacun des trois cunéiformes, instancier par paire sans quatrième contact	TA03:1941	G06	deferred	NON_EVALUE
+C5908	A02	C5907	structure	Renforts cunéonaviculaires dorsaux, attaches par paire osseuse, continuités avec capsule à vérifier	TA03:1942	G06	deferred	NON_EVALUE
+C5909	A02	C5907	structure	Renforts cunéonaviculaires plantaires, distinguer bandes de soutien et structures tendineuses voisines	TA03:1943	G06	deferred	NON_EVALUE
+C5910	A02	C1029	interface	Contact cunéocuboïdien, distinguer surfaces cunéiforme latéral/cuboïde et contacts tarsométatarsiens	TA03:1944	G06	deferred	NON_EVALUE
+C5911	A02	C5910	structure	Renfort interosseux cunéocuboïdien, continuité propre entre les os, distinct des renforts superficiels	TA03:1945	G06	deferred	NON_EVALUE
+C5912	A02	C5910	structure	Renfort dorsal cunéocuboïdien, étendue et continuité capsulaire à préciser	TA03:1946	G06	deferred	NON_EVALUE
+C5913	A02	C5910	structure	Renfort plantaire cunéocuboïdien, relation aux bandes plantaires voisines à établir	TA03:1947	G06	deferred	NON_EVALUE
+C5914	A02	C1029	interface	Contact cuboïdonaviculaire conditionnel : facette variable selon individu, vérifier surface et nature du contact avant instanciation	TA03:1948	G06;G11	deferred	NON_EVALUE
+C5915	A02	C5914	structure	Renfort dorsal cuboïdonaviculaire, attaches et continuité y compris lorsque facette synoviale absente à vérifier	TA03:1949	G06	deferred	NON_EVALUE
+C5916	A02	C5914	structure	Renfort plantaire cuboïdonaviculaire, distinguer connexion fibreuse et contact synovial conditionnel	TA03:1950	G06	deferred	NON_EVALUE
+C5917	A02	C1029	interface	Famille de contacts intercunéiformes entre os voisins, instancier par paire, sans contact collectif ajouté	TA03:1951	G06	deferred	NON_EVALUE
+C5918	A02	C5917	structure	Renforts intercunéiformes interosseux, distribution entre paires et continuités à vérifier	TA03:1952	G06	deferred	NON_EVALUE
+C5919	A02	C5917	structure	Renforts intercunéiformes dorsaux, orientation et nombre par paire	TA03:1953	G06	deferred	NON_EVALUE
+C5920	A02	C5917	structure	Renforts intercunéiformes plantaires, distincts des interosseux et dorsaux	TA03:1954	G06	deferred	NON_EVALUE
+C5921	A02	C1029	interface	Famille tarsométatarsienne par rayon et paire de surfaces, complexe de Lisfranc non additif aux contacts	TA03:1955	G06	deferred	NON_EVALUE
+C5922	A02	C5921	structure	Renforts dorsaux tarsométatarsiens, disposition par rayon et continuité capsulaire	TA03:1956	G06	deferred	NON_EVALUE
+C5923	A02	C5921	structure	Renforts plantaires tarsométatarsiens, relation aux attaches tendineuses et variabilité des bandes	TA03:1957	G06	deferred	NON_EVALUE
+C5924	A02	C5921	structure	Renforts interosseux cunéométatarsiens, dont bande cunéiforme médial–métatarsien II dite Lisfranc ; ne pas assimiler le groupe entier à une bande	TA03:1958	G06	deferred	NON_EVALUE
+C5925	A02	C1029	interface	Famille de contacts entre bases métatarsiennes voisines, présence des paires selon rayon ; pas de contact entre têtes	TA03:1959	G06	deferred	NON_EVALUE
+C5926	A02	C5925	structure	Renforts interosseux des bases métatarsiennes (note 275), distincts des attaches cunéométatarsiennes	TA03:1960	G06	deferred	NON_EVALUE
+C5927	A02	C5925	structure	Renforts dorsaux des bases métatarsiennes, répartition par paire	TA03:1961	G06	deferred	NON_EVALUE
+C5928	A02	C5925	structure	Renforts plantaires des bases métatarsiennes, distinguer répartition locale et soutien du complexe tarsométatarsien	TA03:1962	G06	deferred	NON_EVALUE
+C5929	A02	C5930	structure	Ligament entre les deux sésamoïdes métatarsophalangiens de l'hallux (note 276), continuité avec plaque plantaire, distinct d'un ossicule interphalangien	TA03:1963	G06	deferred	NON_EVALUE
+C5930	A02	C1029	interface	Famille métatarsophalangienne par rayon, tête métatarsienne/base phalange proximale ; hallux avec complexe sésamoïdien spécifique	TA03:1964	G06	deferred	NON_EVALUE
+C5931	A02	C5930	structure	Renforts collatéraux métatarsophalangiens, distinguer couches, attaches médiale et latérale, instancier par rayon	TA03:1965	G06	deferred	NON_EVALUE
+C5932	A02	C5930	structure	Renforts et plaques plantaires métatarsophalangiens, continuités fibrocartilagineuses et ligamentaires, complexe de l'hallux différent des rayons latéraux	TA03:1966	G06	deferred	NON_EVALUE
+C5933	A02	C5930	structure	Renfort transverse profond entre régions des têtes métatarsiennes (note 277), continuité avec plaques plantaires, distinct de la liaison interbases	TA03:1967	G06	deferred	NON_EVALUE
+C5934	A02	C1029	interface	Famille de contacts interphalangiens proximaux des orteils II–V, instancier par rayon selon configuration réelle	TA03:1969	G06	deferred	NON_EVALUE
+C5935	A02	C1029	interface	Famille de contacts interphalangiens distaux des orteils II–V lorsqu'une phalange moyenne et ce contact existent ; variante biphalangée sans contact artificiel	TA03:1970	G06;G11	deferred	NON_EVALUE
+C5936	A02	C1029	interface	Contact interphalangien unique usuel de l'hallux, distinct du métatarsophalangien ; ossicule/plaque plantaire éventuels	TA03:1971	G06;G11	deferred	NON_EVALUE
+C5937	A02	C1029	structure	Renforts collatéraux interphalangiens du pied, instancier par contact effectivement présent, jamais par simple nombre théorique d'orteils	TA03:1972	G06	deferred	NON_EVALUE
+C5938	A02	C1029	structure	Renforts et plaques plantaires interphalangiens par contact, continuités avec gaines et tendons variables, distincts des plaques métatarsophalangiennes	TA03:1973	G06	deferred	NON_EVALUE

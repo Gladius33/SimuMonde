@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2483 | TH08 f98–117, rubrique f121, TA2 366–2354 |
-| Total | Union des deux parties | 7078 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2511 | TH08 f98–117, rubrique f121, TA2 366–2382 |
+| Total | Union des deux parties | 7106 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -75,3 +75,5 @@ Le 25 décembre à 20 h, 27 dispositions TA2 2271–2297 sont ajoutées en parti
 Le 25 décembre à 20 h 30, 22 clés de la partie historique (TA2 2298–2325) sont affinées sur place et 6 nouvelles dispositions ajoutées en partie 02. Neuf nouvelles fiches, dont la variante sternalis appuyée par des observations humaines, sans occurrence automatique. Les portions thoraciques et fasciales ne dupliquent pas leur collectif.
 
 Le 25 décembre à 21 h, 5 clés de la partie historique (TA2 2326–2354) sont affinées sur place et 24 nouvelles dispositions ajoutées en partie 02. Les 23 fiches détaillent les côtés, parties, arcs, hiatus splanchniques et triangles sans effet ou masse additionnelle. Les six ancrages antérieurs restent conservés.
+
+Le 25 décembre à 21 h 30, 28 nouvelles dispositions TA2 2355–2382 ajoutées en partie 02 : 26 nouvelles fiches, deux rubriques non additives. Partie 01 inchangée. Les variations de présence, continuités et contenu des ouvertures sont explicitement conditionnelles.

@@ -1,32 +1,32 @@
 ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-2355	65	repere	-	Intitulé ou regroupement ; aucun effecteur, stock ou volume ajouté.	A_REVOIR	VERIFIE_SOURCE
-2356	65	repere	-	Intitulé ou regroupement ; aucun effecteur, stock ou volume ajouté.	A_REVOIR	VERIFIE_SOURCE
-2357	65	report	-	Muscle de la paroi abdominale ; distinguer activation, transmission de tension et déplacement. La contribution à l’expiration forcée ne vaut pas pour le repos.	A_REVOIR	VERIFIE_SOURCE
-2358	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2359	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2360	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2361	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2362	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2363	65	report	-	Muscle de la paroi abdominale ; distinguer activation, transmission de tension et déplacement. La contribution à l’expiration forcée ne vaut pas pour le repos.	A_REVOIR	VERIFIE_SOURCE
-2364	65	report	-	Muscle de la paroi abdominale ; distinguer activation, transmission de tension et déplacement. La contribution à l’expiration forcée ne vaut pas pour le repos.	A_REVOIR	VERIFIE_SOURCE
-2365	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2366	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2367	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2368	65	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2369	66	report	-	Ouverture ou trajet de la paroi ; ne pas assimiler repère anatomique à un flux ni doubler les ouvertures et leur conduit.	A_REVOIR	VERIFIE_SOURCE
-2370	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2371	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2372	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2373	66	report	-	Muscle de la paroi abdominale ; distinguer activation, transmission de tension et déplacement. La contribution à l’expiration forcée ne vaut pas pour le repos.	A_REVOIR	VERIFIE_SOURCE
-2374	66	report	-	Muscle rattaché à un trajet et à une anatomie propres ; ne pas en déduire une action commune de la paroi.	A_REVOIR	VERIFIE_SOURCE
-2375	66	report	-	Muscle de la paroi abdominale ; distinguer activation, transmission de tension et déplacement. La contribution à l’expiration forcée ne vaut pas pour le repos.	A_REVOIR	VERIFIE_SOURCE
-2376	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2377	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2378	66	report	-	Ouverture ou trajet de la paroi ; ne pas assimiler repère anatomique à un flux ni doubler les ouvertures et leur conduit.	A_REVOIR	VERIFIE_SOURCE
-2379	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2380	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
-2381	66	report	-	Ouverture ou trajet de la paroi ; ne pas assimiler repère anatomique à un flux ni doubler les ouvertures et leur conduit.	A_REVOIR	VERIFIE_SOURCE
-2382	66	report	-	Effecteur lombaire : distinguer stabilisation, mouvement et transmission aux attaches sans fixer le recrutement respiratoire.	A_REVOIR	VERIFIE_SOURCE
+2355	65	repere	-	Intitulé région abdominale ; ne pas ajouter de solide ou d'effecteur. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2356	65	repere	-	Collectif muscles abdominaux ; aucune contraction ou masse additionnelle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2357	65	candidat	C6200	Droit de l'abdomen, effecteur longitudinal pair, attaché à la paroi antérieure ; compartiments et recrutement selon tâche, respiration et appui. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2358	65	candidat	C6201	Intersections tendineuses du droit, intégrées au muscle (note 338), nombre et continuité variables ; réseau vasculaire local distinct de leur traction. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2359	65	candidat	C6202	Gaine du droit, ensemble aponévrotique non additif aux lames antérieure et postérieure ; composition variable par étage. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2360	65	candidat	C6203	Lame antérieure de la gaine du droit, plan de transmission passif ; distinguer aponevroses contributrices plutôt qu'ajouter des matériaux superposés. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2361	65	candidat	C6204	Lame postérieure de la gaine du droit, épaisseur et continuité variables vers le bas ; ne pas imposer une disparition abrupte uniforme. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2362	65	candidat	C6205	Ligne arquée de la gaine du droit, repère conditionnel de transition aponévrotique, parfois diffuse, double ou absente selon observations ; distincte de la ligne arquée iliaque C5424. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2363	65	candidat	C6206	Pyramidal abdominal, petit muscle antérieur inférieur de présence variable ; ne pas imposer d'instance ni de tension universelle de la ligne blanche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2364	65	candidat	C6207	Oblique externe de l'abdomen, effecteur et aponévrose à distinguer ; participation à la rotation et à la pression selon tâche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2365	65	candidat	C6208	Ligament inguinal, bord aponévrotique inférieur de l'oblique externe, relation aux reliefs pubien et iliaque ; support non contractile. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2366	65	candidat	C6209	Ligament lacunaire, prolongement médial de l'interface inguinale vers le pubis ; ne pas l'assimiler au ligament pectinéal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2367	65	candidat	C6210	Ligament pectinéal, renforcement le long du pecten pubien ; rapport au lacunaire, tissu et attaches distincts. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2368	65	candidat	C6211	Ligament inguinal réfléchi, faisceaux de présence et d'étendue variables vers le plan médian ; pas de présence universelle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2369	66	candidat	C6212	Anneau inguinal superficiel, ouverture du plan aponévrotique externe ; ne pas l'assimiler à l'anneau profond ni à la lumière du canal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2370	66	candidat	C6213	Pilier médial de l'anneau superficiel, bord aponévrotique à attache pubienne ; élément de la limite, pas un effecteur distinct. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2371	66	candidat	C6214	Pilier latéral de l'anneau superficiel, bord aponévrotique distinct du médial ; ne pas doubler le matériau du plan externe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2372	66	candidat	C6215	Fibres intercrurales de l'anneau superficiel, renforcement transversal variable, distinct des piliers et du muscle actif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2373	66	candidat	C6216	Oblique interne de l'abdomen, effecteur intermédiaire, aponévrose de la gaine et marge inguinale ; distinguer sa commande du transverse. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2374	66	candidat	C6217	Crémaster, effecteur conditionné par anatomie génitale et développement ; faisceaux et réflexe à traiter séparément, ne pas l'imposer à tous les profils. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2375	66	candidat	C6218	Transverse de l'abdomen, effecteur profond transversal et aponévrose ; pression intra-abdominale dépend des autres parois et de la charge. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2376	66	candidat	C6219	Faux inguinale, repère de condensation aponévrotique de la paroi postérieure ; note 340 et études distinguent tendon conjoint et ligament de Henle suivant contexte, identité non imposée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2377	66	candidat	C6220	Ligne blanche, interface médiane aponévrotique continue dont architecture, élasticité et largeur varient selon le niveau ; pas un actionneur. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2378	66	candidat	C6221	Anneau ombilical, repère de l'interface médiane dont état varie avec le développement ; ne pas assimiler aux vaisseaux ombilicaux ni présumer traversée persistante. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2379	66	candidat	C6222	Attache postérieure de la ligne blanche, renfort caudal de son ancrage ; ne pas en faire une deuxième ligne blanche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2380	66	candidat	C6223	Ligne semi-lunaire, repère latéral de transition musculo-aponévrotique et de la gaine ; distincte de la ligne arquée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2381	66	candidat	C6224	Canal inguinal, trajet régional entre deux anneaux ; limites, contenus et développement selon profil, ni compartiment de fluide autonome ni passage ouvert universel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2382	66	candidat	C6225	Carré des lombes, effecteur de la paroi postérieure, interfaces iliaque, costale et rachidienne ; portions et activité respiratoire/posturale à distinguer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2383	66	repere	-	Intitulé ou regroupement ; aucun effecteur, stock ou volume ajouté.	A_REVOIR	VERIFIE_SOURCE
 2384	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE
 2385	66	report	-	Gaine, insertion ou plan de transmission passif ; conserver le territoire et ne pas l’interpréter comme un ventre contractile.	A_REVOIR	VERIFIE_SOURCE

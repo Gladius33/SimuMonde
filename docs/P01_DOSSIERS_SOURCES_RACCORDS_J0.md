@@ -541,3 +541,13 @@ Scans [f17](https://ifaa.unifr.ch/Public/EntryPage/THH/TH_0017.jpg) à [f20](htt
 - [V0167](P01_V0167_VOUTE_DIPLOE_TABLES_AGE.md) : 16364185, 39791915, 26255873, 26914798 ; épaisseurs de tables et diploé, densité CT et épaisseur totale distinctes. Les cohortes post-mortem et cliniques ne sont pas assimilées à un échantillon sain.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## TA2 447–502 : base crânienne, orbite et cavité nasale osseuse
+
+- [TA2 Part 2, PDF p.4–6 et notes 65–74](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=4) : note 67, cartilage du foramen déchiré ; clivus composite, trois variantes conditionnelles ; ne pas transformer une jonction en passage fonctionnel.
+- [V0168](P01_V0168_BASE_CRANE_SYNCHONDROSES_AGE.md) : 34705810, 7644639, 25006899, 35656651. Distinguer centre, tissu interposé, fusion et trace persistante ; aucun âge universel (note TA2 65). Comparer populations et critères, pas une cinétique dérivée de séries transversales.
+- [V0169](P01_V0169_ORBITE_OSSEUSE_CROISSANCE_AGE.md) : 11990816, 27129093, 41758368, 26355982, 23503055. Définir limites de segmentation, volume occupé par globe et tissus, axes, profondeur et dimensions selon côté ; vérifier données adultes et très âgées ; aucune déduction de pression ou d'acuité visuelle.
+- [V0170](P01_V0170_CANAL_NASOLACRYMAL_OSSEUX_AGE.md) : 29381609, 32669001, 23584449. Comparer géométrie osseuse et lumière tissulaire en distinguant le sac, l'orifice et la voie ; mesurer drainage effectif, film et clignement séparément, recouper V0152, pas de débit inféré.
+- [V0171](P01_V0171_CAVITE_NASALE_GEOMETRIE_FLUX_AGE.md) : 24987667, 26365850, 16686389, 15860481, 30352446, 17882577, 37046453. Comparer atrophie ou gonflement muqueux, géométrie osseuse, volume respiratoire, pression-débit et activité ciliaire sans les confondre. Divergences entre cohortes à conserver, vérifier recouvrement et protocoles ; aucune norme universelle.
+
+Aucun import de données ou de texte source, aucune qualification.

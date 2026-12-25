@@ -1035,3 +1035,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 23 h Paris — fascias pelviens et fosse ischioanale
 
 [TA2 2430–2448](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv), [registre](P01_REGISTRE_J0_FASCIAS_PELVIENS_FOSSE_ISCHIOANALE.tsv), carte §145. 19 positions relues : seize nouvelles fiches (+16 liens nets), deux anciennes précisées, une rubrique sans C. Tableau abdomen-pelvis 2355–2448 : 85/94 avec C, neuf rubriques documentées. TA2 4826/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7149 lignes (4595 historique, 2554 partie 02). 6261 C, 705 K, 396 V candidates, 179 registres. Les arcs tendineux, plans et régions sont distingués ; aucune fonction, valeur de modèle ou profil d'âge déduits des libellés. J0 ouvert, aucun code. Prochaine tranche TA2 2449 et suivantes.
+
+### 25 décembre, 23 h 30 Paris — épaule et bras
+
+[TA2 2449–2475](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv), [registre](P01_REGISTRE_J0_EPAULE_BRAS_MUSCLES.tsv), carte §146. 27 positions relues : 23 nouvelles fiches (+23 liens nets), quatre rubriques sans C. TA2 4849/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7176 lignes (4595 historique, 2581 partie 02). 6284 C, 711 K, 404 V candidates, 180 registres. Les structures de transmission, loges et variantes d'individuation sont explicites ; aucun recrutement, force, fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2476 et suivantes.

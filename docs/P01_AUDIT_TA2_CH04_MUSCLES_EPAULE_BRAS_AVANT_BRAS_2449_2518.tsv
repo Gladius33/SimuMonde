@@ -1,31 +1,31 @@
 ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-2449	69	repere	-	Intitulé ou regroupement ; aucun effecteur actif ajouté à ses parties.	A_REVOIR	VERIFIE_SOURCE
-2450	69	repere	-	Intitulé ou regroupement ; aucun effecteur actif ajouté à ses parties.	A_REVOIR	VERIFIE_SOURCE
-2451	69	repere	-	Intitulé ou regroupement ; aucun effecteur actif ajouté à ses parties.	A_REVOIR	VERIFIE_SOURCE
-2452	69	report	-	Deltoïde ou portion : associer direction de traction, insertion et posture ; ne pas sommer l’activation du muscle et de ses portions.	A_REVOIR	VERIFIE_SOURCE
-2453	69	report	-	Deltoïde ou portion : associer direction de traction, insertion et posture ; ne pas sommer l’activation du muscle et de ses portions.	A_REVOIR	VERIFIE_SOURCE
-2454	69	report	-	Deltoïde ou portion : associer direction de traction, insertion et posture ; ne pas sommer l’activation du muscle et de ses portions.	A_REVOIR	VERIFIE_SOURCE
-2455	69	report	-	Deltoïde ou portion : associer direction de traction, insertion et posture ; ne pas sommer l’activation du muscle et de ses portions.	A_REVOIR	VERIFIE_SOURCE
-2456	69	repere	-	Intitulé ou regroupement ; aucun effecteur actif ajouté à ses parties.	A_REVOIR	VERIFIE_SOURCE
-2457	69	report	-	Effecteur de la coiffe : distinguer rôle dans la stabilité de l’articulation et mouvement mesuré ; pas de loi de recrutement issue de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
-2458	69	report	-	Effecteur de la coiffe : distinguer rôle dans la stabilité de l’articulation et mouvement mesuré ; pas de loi de recrutement issue de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
-2459	69	report	-	Effecteur de la coiffe : distinguer rôle dans la stabilité de l’articulation et mouvement mesuré ; pas de loi de recrutement issue de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
-2460	69	report	-	Effecteur de la coiffe : distinguer rôle dans la stabilité de l’articulation et mouvement mesuré ; pas de loi de recrutement issue de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
-2461	69	report	-	Continuité musculotendineuse de la coiffe ; ne pas la compter comme un cinquième effecteur ni confondre tendon et muscle.	A_REVOIR	VERIFIE_SOURCE
-2462	69	report	-	Effecteur scapulohuméral à conserver distinct de la coiffe ; rattachement par son trajet et ses attaches.	A_REVOIR	VERIFIE_SOURCE
-2463	69	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
-2464	69	report	-	Biceps ou partie : dissocier flexion du coude et rotation de l’avant-bras ; les deux fonctions ne deviennent pas deux muscles.	A_REVOIR	VERIFIE_SOURCE
-2465	69	report	-	Biceps ou partie : dissocier flexion du coude et rotation de l’avant-bras ; les deux fonctions ne deviennent pas deux muscles.	A_REVOIR	VERIFIE_SOURCE
-2466	69	report	-	Biceps ou partie : dissocier flexion du coude et rotation de l’avant-bras ; les deux fonctions ne deviennent pas deux muscles.	A_REVOIR	VERIFIE_SOURCE
-2467	69	report	-	Transmission tendineuse ou aponévrotique ; conserver la trajectoire mécanique par rayon sans supposer une force ni une contraction propre.	A_REVOIR	VERIFIE_SOURCE
-2468	69	report	-	Effecteur du bras ; vérifier les articulations traversées et les conditions du mouvement avant de lui attribuer une commande commune.	A_REVOIR	VERIFIE_SOURCE
-2469	69	report	-	Effecteur du bras ; vérifier les articulations traversées et les conditions du mouvement avant de lui attribuer une commande commune.	A_REVOIR	VERIFIE_SOURCE
-2470	69	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
-2471	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
-2472	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
-2473	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
-2474	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
-2475	69	report	-	Appareil postérieur du bras : distinguer têtes du triceps, transmission et mouvement du coude, sans addition à la commande du muscle parent.	A_REVOIR	VERIFIE_SOURCE
+2449	69	repere	-	Rubrique du système musculaire du membre supérieur. Aucun effecteur additionnel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2450	69	repere	-	Rubrique regroupant les muscles du membre supérieur. Aucun effecteur additionnel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2451	69	repere	-	Regroupement scapulohuméral ; effecteurs individuels décrits séparément. Aucun effecteur additionnel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2452	69	candidat	C6262	Deltoïde : effecteur scapulohuméral à plusieurs territoires selon architecture ; insertion humérale commune C5321, participation au mouvement et centrage à mesurer selon posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2453	69	candidat	C6263	Partie claviculaire du deltoïde : origine claviculaire, direction de traction dépendant de posture et rotation ; ne pas lui attribuer une commande indépendante par défaut. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2454	69	candidat	C6264	Partie acromiale du deltoïde : attaches acromiales C5281 et architecture interne à instruire, action non réductible à une direction fixe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2455	69	candidat	C6265	Partie spinale scapulaire du deltoïde : origine épineuse, orientation postérieure régionale, participation à extension et rotation selon configuration. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2456	69	repere	-	Regroupement des quatre muscles de la coiffe, distinct de l'interface musculotendineuse C6270. Aucun effecteur additionnel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2457	69	candidat	C6266	Supraépineux : trajet depuis région supraspinale vers grand tubercule, tendon de coiffe ; distinguer activation, force, bras de levier et centrage huméral. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2458	69	candidat	C6267	Infraépineux : trajet depuis fosse C5280 vers grand tubercule, directions de traction et subdivisions à vérifier selon orientation et géométrie. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2459	69	candidat	C6268	Petit rond : effecteur du bord latéral scapulaire vers région postérieure du grand tubercule, distinct de l'infraépineux et du grand rond. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2460	69	candidat	C6269	Subscapulaire : effecteur de face costale scapulaire C5274 vers petit tubercule, architecture et contributions régionales à la rotation et au maintien articulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2461	69	candidat	C6270	Coiffe musculotendineuse : continuités des quatre tendons et capsule glénohumérale selon région ; surface d'interface et transmission, pas cinquième effecteur ni masse additionnée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2462	69	candidat	C6271	Grand rond : trajet scapulohuméral inférieur distinct de la coiffe, attaches régionales et contribution à l'adduction, extension ou rotation selon posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2463	69	candidat	C6272	Loge antérieure du bras : limites fasciales et humérales, muscles, nerfs et vaisseaux à distinguer ; localisation non additive et aucun volume hydraulique fermé supposé. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2464	69	candidat	C6273	Biceps brachial : deux chefs usuels et possibilités de chefs accessoires ; traverse plusieurs interfaces, couple de flexion et de supination à mesurer séparément. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2465	69	candidat	C6274	Chef long du biceps : origine supraglénoïdienne et relation au labrum, trajet dans sillon C5314, puis tendon distal variable ; ne pas compter tendon deux fois. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2466	69	candidat	C6275	Chef court du biceps : origine coracoïdienne C5288 et rapport au coracobrachial, jonction variable au tendon distal ; contribution distincte selon posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2467	69	candidat	C6276	Aponévrose bicipitale, expansion du tendon et/ou jonction musculotendineuse vers fascia de l'avant-bras, morphologie et présence variables ; transmission passive, pas muscle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2468	69	candidat	C6277	Coracobrachial : attaches coracoïdienne et humérale, variantes de chefs et traversée du nerf musculocutané à documenter ; ne traverse pas le coude comme le biceps. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2469	69	candidat	C6278	Brachial : effecteur huméro-ulnaire, architecture profonde et superficielle décrite dans la littérature, insertion tendineuse et force à distinguer du biceps. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2470	69	candidat	C6279	Loge postérieure du bras : enveloppes et contenu du territoire tricipital ; séparer les passages neurovasculaires, pas de contraction propre de la loge. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2471	69	candidat	C6280	Triceps brachial : chefs long, latéral et médial, transmission vers olécrâne, action sur coude et pour le chef long sur épaule ; pas de somme parent plus chefs. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2472	69	candidat	C6281	Chef long du triceps : attache infraglénoïdienne C5293, passe épaule et coude, géométrie biarticulaire ; variation de couple selon angles. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2473	69	candidat	C6282	Chef latéral du triceps : origine postérieure humérale et continuité du tendon terminal ; distinguer territoire musculaire et force globale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2474	69	candidat	C6283	Chef médial profond du triceps : origine humérale postérieure et relations capsulaires, distinguer son territoire du chef latéral et des fibres C6284. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2475	69	candidat	C6284	Articulaire du coude (subanconé) : fibres profondes liées à la capsule et à l'olécrâne ; les études divergent sur l'individualisation d'un ventre distinct et sur l'action. Instance indépendante non imposée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2476	69	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
 2477	69	repere	-	Compartiment et profondeur ; séparer les régions bras et avant-bras. Un compartiment ne reçoit pas une commande motrice collective par défaut.	A_REVOIR	VERIFIE_SOURCE
 2478	69	report	-	Effecteur ou partie de rotation de l’avant-bras ; mesurer l’axe radio-ulnaire et la position du coude indépendamment de la flexion.	A_REVOIR	VERIFIE_SOURCE

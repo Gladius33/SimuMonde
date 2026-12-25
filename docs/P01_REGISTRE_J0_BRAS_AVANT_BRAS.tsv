@@ -1,0 +1,68 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5308	A01	-	structure	Humérus, os long du bras latéralisable ; croissance et géométrie propres	TA02:1180	G06;G11	deferred	NON_EVALUE
+C5309	A01	C5308	interface	Tête humérale, surface en regard de la glène C5291 ; cartilage et joint distincts	TA02:1181	G06;G11	deferred	NON_EVALUE
+C5310	A01	C5308	region	Col anatomique, limite de la tête et des reliefs tuberculaires	TA02:1182	G06	deferred	NON_EVALUE
+C5311	A01	C5308	region	Col chirurgical, transition métaphysaire vers la diaphyse, distinct du col anatomique	TA02:1183	G06	deferred	NON_EVALUE
+C5312	A01	C5308	structure	Grand tubercule huméral, relief d'attaches tendineuses et maturation propre	TA02:1184	G06;G11	deferred	NON_EVALUE
+C5313	A01	C5308	structure	Petit tubercule huméral, relief d'attache distinct du grand tubercule	TA02:1185	G06;G11	deferred	NON_EVALUE
+C5314	A01	C5308	region	Sillon intertuberculaire, trajet tendineux entre tubercules, distinct du tendon	TA02:1186	G06	deferred	NON_EVALUE
+C5315	A01	C5312	region	Crête du grand tubercule, lèvre latérale du sillon et repère d'attache	TA02:1187	G06	deferred	NON_EVALUE
+C5316	A01	C5313	region	Crête du petit tubercule, lèvre médiale du sillon et repère d'attache	TA02:1188	G06	deferred	NON_EVALUE
+C5317	A01	C5308	structure	Corps huméral, diaphyse longue dont forme et matériau sont à caractériser	TA02:1189	G06;G11	deferred	NON_EVALUE
+C5318	A01	C5317	region	Face antéromédiale de la diaphyse humérale, surface d'attaches	TA02:1190	G06	deferred	NON_EVALUE
+C5319	A01	C5317	region	Bord antérieur huméral, limite entre faces	TA02:1191	G06	deferred	NON_EVALUE
+C5320	A01	C5317	region	Face antérolatérale humérale, surface distincte de l'antéromédiale	TA02:1192	G06	deferred	NON_EVALUE
+C5321	A01	C5320	structure	Tubérosité deltoïdienne humérale, insertion distincte du tubercule scapulaire C5277	TA02:1193	G06	deferred	NON_EVALUE
+C5322	A01	C5317	region	Bord latéral huméral, limite diaphysaire	TA02:1194	G06	deferred	NON_EVALUE
+C5323	A01	C5322	region	Crête supracondylaire latérale, relief distal du bord latéral	TA02:1195	G06	deferred	NON_EVALUE
+C5324	A01	C5317	region	Face postérieure humérale, territoire du sillon radial	TA02:1196	G06	deferred	NON_EVALUE
+C5325	A01	C5324	region	Repère dit sillon du nerf radial (note 158), dépression osseuse non constante ; distinguer trajet nerveux, périoste et tissu interposé	TA02:1197	G06	deferred	NON_EVALUE
+C5326	A01	C5317	region	Bord médial huméral, limite diaphysaire distincte du latéral	TA02:1198	G06	deferred	NON_EVALUE
+C5327	A01	C5326	region	Crête supracondylaire médiale, relief distal du bord médial	TA02:1199	G06	deferred	NON_EVALUE
+C5328	A01	C5308	structure	Condyle huméral au sens collectif de l'extrémité distale (note 159), sans masse additionnelle	TA02:1201	G06;G11	deferred	NON_EVALUE
+C5329	A01	C5328	interface	Capitulum huméral, surface distale vers la tête du radius, distinct de la tête humérale (note 160)	TA02:1202	G06	deferred	NON_EVALUE
+C5330	A01	C5328	interface	Trochlée humérale, surface en regard de l'incisure trochléaire de l'ulna	TA02:1203	G06	deferred	NON_EVALUE
+C5331	A01	C5328	region	Fosse olécrânienne, dépression postérieure recevant le relief ulnaire selon mouvement	TA02:1204	G06	deferred	NON_EVALUE
+C5332	A01	C5328	region	Fosse coronoïdienne humérale, dépression antérieure en regard du processus ulnaire	TA02:1205	G06	deferred	NON_EVALUE
+C5333	A01	C5328	region	Fosse radiale humérale, dépression antérieure en regard de la tête du radius	TA02:1206	G06	deferred	NON_EVALUE
+C5334	A01	C5308	structure	Épicondyle médial, relief d'attaches distinct de la surface trochléaire	TA02:1207	G06;G11	deferred	NON_EVALUE
+C5335	A01	C5334	region	Sillon ulnaire sur le versant médial, repère de trajet du nerf et non conduit autonome	TA02:1208	G06	deferred	NON_EVALUE
+C5336	A01	C5308	structure	Épicondyle latéral, relief d'attaches distinct du capitulum	TA02:1209	G06;G11	deferred	NON_EVALUE
+C5337	A01	-	structure	Radius, os pair de l'avant-bras, couplé à l'ulna et au carpe	TA02:1210	G06;G11	deferred	NON_EVALUE
+C5338	A01	C5337	structure	Tête radiale proximale, support de la fovéa et de la circonférence	TA02:1211	G06;G11	deferred	NON_EVALUE
+C5339	A01	C5338	interface	Fovéa articulaire de la tête radiale, en regard du capitulum huméral	TA02:1212	G06	deferred	NON_EVALUE
+C5340	A01	C5338	interface	Circonférence articulaire radiale, vers incisure radiale ulnaire et ligament annulaire	TA02:1213	G06	deferred	NON_EVALUE
+C5341	A01	C5337	region	Col radial, transition tête–corps distincte de la surface articulaire	TA02:1214	G06	deferred	NON_EVALUE
+C5342	A01	C5337	structure	Corps radial, diaphyse à trois faces et trois bords (note 161)	TA02:1215	G06;G11	deferred	NON_EVALUE
+C5343	A01	C5342	structure	Tubérosité radiale, attache du tendon bicipital et non tendon	TA02:1216	G06	deferred	NON_EVALUE
+C5344	A01	C5342	region	Face antérieure du radius, distincte des faces postérieure et latérale	TA02:1217	G06	deferred	NON_EVALUE
+C5345	A01	C5342	region	Bord interosseux radial, repère d'attache de membrane, non membrane	TA02:1218	G06	deferred	NON_EVALUE
+C5346	A01	C5342	region	Face postérieure radiale, territoire d'attaches	TA02:1219	G06	deferred	NON_EVALUE
+C5347	A01	C5342	region	Bord postérieur radial, limite entre faces	TA02:1220	G06	deferred	NON_EVALUE
+C5348	A01	C5342	region	Face latérale radiale, distincte des faces antérieure et postérieure	TA02:1221	G06	deferred	NON_EVALUE
+C5349	A01	C5348	structure	Tubérosité pronatrice, relief d'insertion sur face latérale	TA02:1222	G06	deferred	NON_EVALUE
+C5350	A01	C5342	region	Bord antérieur radial, limite diaphysaire	TA02:1223	G06	deferred	NON_EVALUE
+C5351	A01	C5350	region	Crête suprastyloïdienne, relief distal du bord antérieur	TA02:1224	G06	deferred	NON_EVALUE
+C5352	A01	C5337	structure	Processus styloïde radial distal, repère d'attaches et maturation	TA02:1225	G06;G11	deferred	NON_EVALUE
+C5353	A01	C5337	structure	Tubercule dorsal du radius, relief de guidage tendineux	TA02:1226	G06	deferred	NON_EVALUE
+C5354	A01	C5337	region	Sillons des tendons extenseurs, repères osseux distaux distincts des gaines et tendons	TA02:1227	G06	deferred	NON_EVALUE
+C5355	A01	C5337	interface	Incisure ulnaire du radius distal, surface en regard de la tête ulnaire	TA02:1228	G06	deferred	NON_EVALUE
+C5356	A01	C5337	interface	Surface articulaire carpienne radiale, contact proximal du carpe à instruire	TA02:1229	G06	deferred	NON_EVALUE
+C5357	A01	-	structure	Ulna, os pair de l'avant-bras, distinct du radius par géométrie et croissance	TA02:1230	G06;G11	deferred	NON_EVALUE
+C5358	A01	C5357	structure	Olécrâne, relief proximal d'attache tricipitale et limite de l'incisure trochléaire	TA02:1231	G06;G11	deferred	NON_EVALUE
+C5359	A01	C5357	structure	Processus coronoïde ulnaire, relief proximal antérieur distinct de l'olécrâne	TA02:1232	G06	deferred	NON_EVALUE
+C5360	A01	C5359	structure	Tubérosité ulnaire, relief distal du processus coronoïde et attache musculaire	TA02:1233	G06	deferred	NON_EVALUE
+C5361	A01	C5359	interface	Incisure radiale de l'ulna, surface vers circonférence de tête radiale	TA02:1234	G06	deferred	NON_EVALUE
+C5362	A01	C5357	interface	Incisure trochléaire de l'ulna, surface vers trochlée humérale	TA02:1235	G06	deferred	NON_EVALUE
+C5363	A01	C5357	structure	Tubercule sublime, relief proximal médial d'attache ligamentaire	TA02:1236	G06	deferred	NON_EVALUE
+C5364	A01	C5357	structure	Corps ulnaire, diaphyse à trois faces et trois bords (note 162)	TA02:1237	G06;G11	deferred	NON_EVALUE
+C5365	A01	C5364	region	Crête supinatrice ulnaire, relief d'attache proximale du supinateur	TA02:1238	G06	deferred	NON_EVALUE
+C5366	A01	C5364	region	Face antérieure ulnaire, surface distincte des faces postérieure et médiale	TA02:1239	G06	deferred	NON_EVALUE
+C5367	A01	C5364	region	Bord interosseux ulnaire, repère d'attache de membrane, non membrane	TA02:1240	G06	deferred	NON_EVALUE
+C5368	A01	C5364	region	Face postérieure ulnaire, territoire d'attaches	TA02:1241	G06	deferred	NON_EVALUE
+C5369	A01	C5364	region	Bord postérieur ulnaire, repère de limite entre faces	TA02:1242	G06	deferred	NON_EVALUE
+C5370	A01	C5364	region	Face médiale ulnaire, distincte de la latérale du radius	TA02:1243	G06	deferred	NON_EVALUE
+C5371	A01	C5364	region	Bord antérieur ulnaire, limite diaphysaire	TA02:1244	G06	deferred	NON_EVALUE
+C5372	A01	C5357	structure	Tête ulnaire distale, distincte de la tête radiale proximale	TA02:1245	G06;G11	deferred	NON_EVALUE
+C5373	A01	C5372	interface	Circonférence articulaire de la tête ulnaire, surface vers incisure ulnaire radiale	TA02:1246	G06	deferred	NON_EVALUE
+C5374	A01	C5357	structure	Processus styloïde ulnaire distal, repère d'attaches et maturation	TA02:1247	G06;G11	deferred	NON_EVALUE

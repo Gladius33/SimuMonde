@@ -663,3 +663,12 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0219 — Cinématique couplée de la ceinture pectorale](P01_V0219_CEINTURE_PECTORALE_CINEMATIQUE_AGE.md) K0510/K0511/K0512/K0513 : 23871318, 31401125, 38197156, 42486465, 17981379. Comparer angles et translations clavicule–thorax, scapula–clavicule et scapula–humérus, actif/passif, côté, plan et charge. Ne pas supposer rythme fixe ni déduire forces musculaires de seules orientations ; références de calibration et validation indépendantes à établir.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Bras et avant-bras — C5308–C5374 et K0515–K0520
+
+- [V0220 — Maturation de l'humérus et du coude](P01_V0220_HUMERUS_MATURATION_AGE.md) K0515/K0517/K0520 : 24450686, 34799540, 19280834, 18520285. Comparer états d'ossification, géométrie et maturation par site, population et âge ; établir indépendance des échantillons, ne pas convertir image ou âge en résistance mécanique.
+- [V0221 — Croissance différenciée du radius et de l'ulna](P01_V0221_CROISSANCE_RADIUS_ULNA_AGE.md) K0520 : 36016874, 8865039, 2060215, 3356718. Distinguer croissance longitudinale, position des physes, ossification, variations en fonction de l'âge et de la taille. Aucune extrapolation à l'adulte âgé ni règle identique pour les deux os.
+- [V0222 — Cinématique coude et avant-bras](P01_V0222_COUDE_AVANT_BRAS_CINEMATIQUE_AGE.md) K0517/K0518/K0519 : 20483515, 26422527, 38448504, 19576700, 18036849. Comparer rotations et translations relatives radius–ulna et humérus, flexion, côté, charge ; distinguer proximité géométrique des surfaces, contact effectif et contraintes. Mesurer indépendamment les interfaces distales incluant carpe et tissus, sans axe fixe universel.
+- [V0223 — Repères osseux et mobilité nerveuse humérale](P01_V0223_SILLONS_RADIAL_ULNAIRE_TRAJETS.md) K0516 : 17543816, 17923300, 36964778, 24751533, 26894443. Comparer existence du relief, trajet, relation périoste/tissus interposés et déplacement selon posture ; un terme anatomique ne garantit pas une dépression constante. Géométrie et conduction sont des observables distinctes ; vérifier données pédiatriques et âgées.
+
+Aucun import de données ou de texte source, aucune qualification.

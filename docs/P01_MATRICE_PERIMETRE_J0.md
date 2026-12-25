@@ -903,3 +903,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 06 h 30 Paris — ceinture pectorale
 
 [TA2 1141–1178](P01_AUDIT_TA2_CH02_CEINTURE_PECTORALE.tsv), [registre](P01_REGISTRE_J0_CEINTURE_PECTORALE.tsv), carte §112. 38 positions relues (PDF p.25–26, notes 152–157), 36 liens C nouveaux, deux rubriques sans C. TA2 3845/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 5980 lignes (4595 historique, 1385 partie 02). 5307 C, 514 K, 219 V candidates, 146 registres. Les os scapula/clavicule, reliefs et surfaces ne doublent pas les futures articulations ; relation avec paroi thoracique, attaches, maturation et mouvements mesurés séparément. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 07 h Paris — humérus, radius et ulna
+
+[TA2 1179–1247](P01_AUDIT_TA2_CH02_BRAS_AVANT_BRAS.tsv), [registre](P01_REGISTRE_J0_BRAS_AVANT_BRAS.tsv), carte §113. 69 positions relues (PDF p.26–28, notes 158–162), 67 liens C nouveaux, deux dispositions explicites sans C (rubrique, variante). TA2 3912/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6049 lignes (4595 historique, 1454 partie 02). 5374 C, 520 K, 223 V candidates, 147 registres. Les os, surfaces, attaches et contacts restent dissociés ; maturation, rotation relative et translation, présence de reliefs vasculonerveux et conduction sont des objectifs de mesure distincts. Propositions non qualifiées, J0 ouvert ; aucun code.

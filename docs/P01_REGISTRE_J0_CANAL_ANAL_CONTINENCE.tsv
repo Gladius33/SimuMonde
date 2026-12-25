@@ -43,8 +43,8 @@ C2162	A03	C2152	structure	Coccygien ou ischiococcygien, voisin du releveur, atta
 C2163	A03	C2133	structure	Partie sous-cutanée du sphincter anal externe, territoire fibreux et contractile distal à délimiter ; forme et continuité peuvent varier selon âge et profil.	TA04:2427	G05;G06	deferred	NON_EVALUE
 C2164	A03	C2133	structure	Partie superficielle du sphincter anal externe, faisceaux en relation avec corps périnéal et bulbospongieux ; continuité anatomique et innervation variable, ne pas compter fibres partagées deux fois.	TA04:2428	G05;G06	deferred	NON_EVALUE
 C2165	A03	C2133	structure	Partie profonde du sphincter anal externe, rapports avec releveur et puboanal/puborectal, frontières discutées ; pression globale ne permet pas de déduire force locale.	TA04:2429	G05;G06	deferred	NON_EVALUE
-C2166	A03	-	structure	Arc tendineux du muscle élévateur, repère d'attache	TA04:2434	G05;G06	deferred	NON_EVALUE
-C2167	A10	-	region	Canal pudendal, espace de trajet neurovasculaire	TA04:2436	G05;G03;G12	deferred	NON_EVALUE
+C2166	A03	-	structure	Arc tendineux du releveur, origine musculaire entre pubis et paroi latérale dans le fascia obturateur (note 360), hauteur variable ; distinct de l'arc du fascia pelvien C6252 même si des segments se rejoignent.	TA04:2434	G05;G06	deferred	NON_EVALUE
+C2167	A10	-	region	Canal pudendal, trajet neurovasculaire dans le territoire de la fascia obturatrice ; parois et dédoublements discutés, distinguer nerf, vaisseaux et tissu lâche, ne pas déduire une pression du trajet.	TA04:2436	G05;G03;G12	deferred	NON_EVALUE
 C2168	A04	-	vessel	Artère anorectale moyenne, existence et origine variables	TA12:4338	G05;G16	deferred	NON_EVALUE
 C2169	A04	C0281	vessel	Artère pudendale interne, trajet artériel pelvien	TA12:4341	G05;G03;G16	deferred	NON_EVALUE
 C2170	A04	C2169	vessel	Artère anorectale inférieure, trajet régional	TA12:4342	G05;G16	deferred	NON_EVALUE

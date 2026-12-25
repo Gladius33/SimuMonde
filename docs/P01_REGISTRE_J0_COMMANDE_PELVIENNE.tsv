@@ -7,5 +7,5 @@ C0450	A10	-	structure	Plexus hypogastrique inférieur	TA14:6715	G12;G03	deferred
 C0451	A10	-	structure	Plexus vésical	TA14:6719	G12;G03	deferred	NON_EVALUE
 C0452	A10	-	structure	Nerf pudendal, repère périphérique	TA14:6554	G12;G03	deferred	NON_EVALUE
 C0453	A08	C0085	structure	Détrusor de la vessie	TA08:3413	G03;G12	deferred	NON_EVALUE
-C0454	A03	C0086	structure	Sphincter urétral externe masculin	TA04:2421;TA08:3454	G03;G12	deferred	NON_EVALUE
-C0455	A03	C0086	structure	Ensemble sphinctérien urétral externe féminin	TA04:2422	G03;G12	deferred	NON_EVALUE
+C0454	A03	C0086	structure	Sphincter urétral externe masculin, effecteur en continuité longitudinale au voisinage prostatique et membrane périnéale ; distinguer urètre, prostate et plancher pelvien.	TA04:2421;TA08:3454	G03;G12	deferred	NON_EVALUE
+C0455	A03	C0086	structure	Ensemble sphinctérien urétral externe féminin, continuum strié selon les descriptions ; préciser composantes compresseur C6244 et urétrovaginale C6245 sans additionner la masse du collectif.	TA04:2422	G03;G12	deferred	NON_EVALUE

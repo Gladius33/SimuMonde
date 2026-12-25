@@ -10,7 +10,7 @@ C2129	A07	C2122	region	Pecten anal, repère topographique TA2 distinct de la dé
 C2130	A07	C2122	region	Ligne anocutanée selon TA2, limite topographique	TA05:3017	G05;G09	deferred	NON_EVALUE
 C2131	A07	C2122	tissue	Sphincter anal interne, muscle lisse régional	TA05:3018	G05;G12	deferred	NON_EVALUE
 C2132	A07	C2122	region	Sillon intersphinctérien, repère entre plans	TA05:3019	G05	deferred	NON_EVALUE
-C2133	A03	C2122	structure	Sphincter anal externe, effecteur strié	TA05:3020;TA04:2426	G05;G06;G12	deferred	NON_EVALUE
+C2133	A03	C2122	structure	Sphincter anal externe, effecteur strié, subdivisions sous-cutanée, superficielle et profonde ; distinguer sphincter interne lisse, muscles contigus et pression totale.	TA05:3020;TA04:2426	G05;G06;G12	deferred	NON_EVALUE
 C2134	A03	C2122	structure	Muscle corrugateur de la peau anale	TA05:3021	G05;G06	deferred	NON_EVALUE
 C2135	A07	C2122	interface	Anus, frontière terminale vers extérieur	TA05:3022	G05	deferred	NON_EVALUE
 C2136	A07	C2122	tissue	Muqueuse du canal anal, région à typer	TH08:H3.04.04.1.00002	G05;G09	deferred	NON_EVALUE
@@ -33,16 +33,16 @@ C2152	A03	-	structure	Diaphragme pelvien, collectif en entonnoir des élévateur
 C2153	A03	C2152	structure	Élévateur de l'anus, ensemble régional à attaches pubiennes et arc tendineux (note 350), partitions et nomenclature variables, commande et pression restent à mesurer.	TA04:2403	G05;G06;G03	deferred	NON_EVALUE
 C2154	A03	C2153	structure	Ilio-coccygien, partie du releveur, organisation et attaches régionales dépendantes du développement ; distinguer du coccygien et du pubococcygien.	TA04:2404	G05;G06	deferred	NON_EVALUE
 C2155	A03	C2153	structure	Pubo-coccygien, partie du releveur, trajets et limites avec muscles puboviscéraux variables selon description ; ne pas déduire une réponse commune de toutes les fibres.	TA04:2405	G05;G06	deferred	NON_EVALUE
-C2156	A03	C2153	structure	Partie puboanale dite aussi puborectale dans TA2, délimitation à instruire	TA04:2406	G05;G06	deferred	NON_EVALUE
-C2157	A03	C2153	structure	Partie pubopérinéale du releveur	TA04:2407	G05;G06;G03	deferred	NON_EVALUE
-C2158	A03	C2153	structure	Partie puboprostatique selon anatomie masculine	TA04:2408	G03;G06;G14	deferred	NON_EVALUE
-C2159	A03	C2153	structure	Partie pubovaginale selon anatomie féminine	TA04:2409	G03;G06;G14	deferred	NON_EVALUE
-C2160	A03	C2152	interface	Hiatus urogénital du diaphragme pelvien	TA04:2410	G03;G06;G14	deferred	NON_EVALUE
-C2161	A03	C2152	interface	Hiatus anorectal du diaphragme pelvien	TA04:2411	G05;G06	deferred	NON_EVALUE
-C2162	A03	C2152	structure	Muscle coccygien	TA04:2412	G05;G06	deferred	NON_EVALUE
-C2163	A03	C2133	structure	Partie sous-cutanée du sphincter anal externe	TA04:2427	G05;G06	deferred	NON_EVALUE
-C2164	A03	C2133	structure	Partie superficielle du sphincter anal externe	TA04:2428	G05;G06	deferred	NON_EVALUE
-C2165	A03	C2133	structure	Partie profonde du sphincter anal externe	TA04:2429	G05;G06	deferred	NON_EVALUE
+C2156	A03	C2153	structure	Puboanal, synonyme puborectal dans TA2 ; les descriptions morphologiques utilisant deux unités distinctes puboanal et puborectal sont à conserver sans assimilation automatique ni deuxième masse imposée.	TA04:2406	G05;G06	deferred	NON_EVALUE
+C2157	A03	C2153	structure	Pubopérinéal du releveur, attaches au corps périnéal et voisinage de l'urètre ; géométrie et continuité propres à l'anatomie du profil.	TA04:2407	G05;G06;G03	deferred	NON_EVALUE
+C2158	A03	C2153	structure	Puboprostatique selon anatomie masculine TA2, territoire du releveur voisin de la prostate ; ne pas confondre avec ligaments puboprostatiques ou sphincter urétral.	TA04:2408	G03;G06;G14	deferred	NON_EVALUE
+C2159	A03	C2153	structure	Pubovaginal selon anatomie féminine TA2, portion en rapport avec la paroi vaginale ; ne pas supposer une version identique du puboprostatique.	TA04:2409	G03;G06;G14	deferred	NON_EVALUE
+C2160	A03	C2152	interface	Hiatus urogénital, repère de passage du diaphragme pelvien, forme et occupants dépendants de l'anatomie ; ne pas déduire une lumière commune ni un débit.	TA04:2410	G03;G06;G14	deferred	NON_EVALUE
+C2161	A03	C2152	interface	Hiatus anorectal du diaphragme pelvien, passage de l'anorectum distinct du hiatus urogénital ; géométrie et fermeture fonctionnelle à mesurer.	TA04:2411	G05;G06	deferred	NON_EVALUE
+C2162	A03	C2152	structure	Coccygien ou ischiococcygien, voisin du releveur, attaches ischiatiques et sacrococcygiennes (note 351), développement et territoire nerveux distincts.	TA04:2412	G05;G06	deferred	NON_EVALUE
+C2163	A03	C2133	structure	Partie sous-cutanée du sphincter anal externe, territoire fibreux et contractile distal à délimiter ; forme et continuité peuvent varier selon âge et profil.	TA04:2427	G05;G06	deferred	NON_EVALUE
+C2164	A03	C2133	structure	Partie superficielle du sphincter anal externe, faisceaux en relation avec corps périnéal et bulbospongieux ; continuité anatomique et innervation variable, ne pas compter fibres partagées deux fois.	TA04:2428	G05;G06	deferred	NON_EVALUE
+C2165	A03	C2133	structure	Partie profonde du sphincter anal externe, rapports avec releveur et puboanal/puborectal, frontières discutées ; pression globale ne permet pas de déduire force locale.	TA04:2429	G05;G06	deferred	NON_EVALUE
 C2166	A03	-	structure	Arc tendineux du muscle élévateur, repère d'attache	TA04:2434	G05;G06	deferred	NON_EVALUE
 C2167	A10	-	region	Canal pudendal, espace de trajet neurovasculaire	TA04:2436	G05;G03;G12	deferred	NON_EVALUE
 C2168	A04	-	vessel	Artère anorectale moyenne, existence et origine variables	TA12:4338	G05;G16	deferred	NON_EVALUE

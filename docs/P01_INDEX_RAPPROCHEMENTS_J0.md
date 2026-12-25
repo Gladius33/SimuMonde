@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2526 | TH08 f98–117, rubrique f121, TA2 366–2405 |
-| Total | Union des deux parties | 7121 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2537 | TH08 f98–117, rubrique f121, TA2 366–2429 |
+| Total | Union des deux parties | 7132 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -79,3 +79,5 @@ Le 25 décembre à 21 h, 5 clés de la partie historique (TA2 2326–2354) sont 
 Le 25 décembre à 21 h 30, 28 nouvelles dispositions TA2 2355–2382 ajoutées en partie 02 : 26 nouvelles fiches, deux rubriques non additives. Partie 01 inchangée. Les variations de présence, continuités et contenu des ouvertures sont explicitement conditionnelles.
 
 Le 25 décembre à 22 h, 8 clés de la partie historique (TA2 2398–2405) sont affinées sur place et 15 nouvelles dispositions ajoutées en partie 02. Douze fiches fasciales nouvelles, huit fiches pelviennes antérieures enrichies sans changer leur identité ni leur statut, trois rubriques non additives.
+
+Le 25 décembre à 22 h 30, 13 clés de la partie historique (TA2 2406–2429) sont affinées sur place et 11 nouvelles dispositions ajoutées en partie 02. Huit nouvelles fiches, treize fiches préexistantes précisées, trois rubriques non additives. Le transverse profond reste une entrée contestée, aucune instance obligatoire.

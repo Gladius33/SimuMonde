@@ -1,0 +1,44 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5117	A01	C4487	region	Épine de l'hélix, relief de l'armature cartilagineuse distinct du revêtement cutané	TA02:952	G06;G08;G13;G15	deferred	NON_EVALUE
+C5118	A01	C4487	region	Queue de l'hélix, terminaison du support cartilagineux en regard de la région lobulaire ; non lobule	TA02:953	G06;G08;G13;G15	deferred	NON_EVALUE
+C5119	A01	C4487	region	Isthme auriculaire cartilagineux, zone étroite de continuité du support	TA02:954	G06;G08;G13;G15	deferred	NON_EVALUE
+C5120	A01	C4487	region	Incisure terminale du pavillon, discontinuité de contour du cartilage ; non orifice du conduit	TA02:955	G06;G08;G13;G15	deferred	NON_EVALUE
+C5121	A01	C4487	region	Fissure antitrago-hélicine, repère de séparation locale du support	TA02:956	G06;G08;G13;G15	deferred	NON_EVALUE
+C5122	A01	C4487	region	Sillon de la branche de l'hélix, repère du relief et de la forme pavillonnaire	TA02:957	G06;G08;G13;G15	deferred	NON_EVALUE
+C5123	A01	C4485	structure	Cartilage du conduit acoustique externe, support de la partie latérale distinct du méat osseux C4901 et de la lumière	TA02:958	G06;G08;G13;G15	deferred	NON_EVALUE
+C5124	A01	C5123	region	Incisure du cartilage du conduit externe, discontinuité de support à distinguer d'un orifice de passage de l'air	TA02:959	G06;G08;G13;G15	deferred	NON_EVALUE
+C5125	A01	C5123	region	Lame tragale, portion de support cartilagineux du voisinage du conduit ; non tragus entier	TA02:960	G06;G08;G13;G15	deferred	NON_EVALUE
+C5126	A01	C4516	region	Lame médiale du cartilage de la trompe auditive, composante de support et non voie supplémentaire	TA02:962	G06;G08;G09;G13;G15	deferred	NON_EVALUE
+C5127	A01	C4516	region	Lame latérale du cartilage de la trompe auditive, composante distincte de la lame médiale et de la lumière	TA02:963	G06;G08;G09;G13;G15	deferred	NON_EVALUE
+C5128	A01	C1358	structure	Cartilage épiglottique, support élastique distinct de l'épiglotte entière et des deux revêtements C1359/C1360	TA02:965	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5129	A01	C5128	region	Pétiole de l'épiglotte, portion basale d'attache distincte du mouvement complet de bascule	TA02:966	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5130	A01	C0034	structure	Cartilage thyroïde du larynx, armature de support distincte de la glande endocrine C0244 ; maturation régionale à décrire	TA02:967	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5131	A01	C5130	region	Proéminence laryngée, relief antérieur de la jonction des lames, distinct de la lumière et de la voix	TA02:968	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5132	A01	C5130	region	Incisure thyroïdienne supérieure du cartilage, repère de contour supérieur	TA02:969	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5133	A01	C5130	region	Incisure thyroïdienne inférieure du cartilage, repère de contour inférieur distinct du supérieur	TA02:970	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5134	A01	C5130	region	Lame du cartilage thyroïde, composant latéralisable sans fixation d'angle ni ossification par défaut	TA02:971	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5135	A01	C5134	region	Tubercule supérieur de la lame thyroïdienne, relief d'attache régionale	TA02:972	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5136	A01	C5134	region	Tubercule inférieur de la lame thyroïdienne, relief distinct du supérieur	TA02:973	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5137	A01	C5134	region	Ligne oblique du cartilage thyroïde, zone d'attache musculaire à distinguer de l'activation	TA02:974	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5138	A01	C5134	region	Corne supérieure thyroïdienne, support de liaison au voisinage de l'hyoïde, non os hyoïde C5065	TA02:975	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5139	A01	C5134	interface	Corne inférieure thyroïdienne, composant de la jonction cricothyroïdienne ; distinguer la corne et sa surface de contact	TA02:976	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5140	A01	C0034	structure	Cartilage cricoïde, armature laryngée annulaire distincte de la lumière et des cartilages trachéaux	TA02:978	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5141	A01	C5140	region	Arc du cricoïde, partie antérieure de l'anneau cartilagineux	TA02:979	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5142	A01	C5140	region	Lame du cricoïde, composante postérieure de support des articulations des aryténoïdes	TA02:980	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5143	A01	C5142	interface	Surface aryténoïdienne du cricoïde, interface d'appui distincte de la surface opposée de l'aryténoïde	TA02:981	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5144	A01	C5140	interface	Surface thyroïdienne du cricoïde, contrepartie de la corne inférieure thyroïdienne, non articulation autonome	TA02:982	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5145	A01	C0034	structure	Cartilage aryténoïde, pièce latéralisable de réglage mécanique des plis vocaux ; position et charges à mesurer	TA02:983	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5146	A01	C5145	region	Base de l'aryténoïde, support de la surface articulaire et des processus	TA02:984	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5147	A01	C5146	interface	Surface articulaire de l'aryténoïde, contrepartie de la surface du cricoïde TA02:981	TA02:985	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5148	A01	C5146	region	Processus vocal de l'aryténoïde, attache du ligament vocal et repère de mouvement distinct de la totalité du pli	TA02:986	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5149	A01	C5146	region	Processus musculaire de l'aryténoïde, zone de transmission des forces musculaires, non actionneur autonome	TA02:987	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5150	A01	C5145	region	Face antérolatérale de l'aryténoïde, contour distinct de son aire articulaire	TA02:988	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5151	A01	C5150	region	Crête arquée de l'aryténoïde, relief de la face antérolatérale	TA02:989	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5152	A01	C5150	region	Colliculus de l'aryténoïde, relief de la face antérolatérale, distinct des colliculi nerveux	TA02:990	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5153	A01	C5150	region	Fovéa oblongue de l'aryténoïde, dépression régionale	TA02:991	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5154	A01	C5150	region	Fovéa triangulaire de l'aryténoïde, dépression distincte de la fovéa oblongue	TA02:992	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5155	A01	C5145	region	Face médiale de l'aryténoïde, bord régional de la lumière glottique sans section imposée	TA02:993	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5156	A01	C5145	region	Face postérieure de l'aryténoïde, relief en relation avec les attaches postérieures	TA02:994	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5157	A01	C5145	region	Apex de l'aryténoïde, sommet distinct du cartilage corniculé	TA02:995	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5158	A01	C0034	structure	Cartilage corniculé, petit support au sommet de l'aryténoïde, distinct de celui-ci	TA02:997	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE
+C5159	A01	C0034	structure	Cartilage cunéiforme, petit support du pli aryépiglottique, distinct de l'aryténoïde et du corniculé, note 129	TA02:998	G01;G02;G05;G06;G09;G12;G15	deferred	NON_EVALUE

@@ -655,3 +655,11 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0216 — Déformation de cage lors de la ventilation](P01_V0216_CAGE_COSTALE_CINEMATIQUE_RESPIRATOIRE.md) K0505/K0507/K0509 : 27444750, 18384793. Associer mesures de mouvement costal et sternal, volume thoracique et mesures indépendantes ventilatoires V0020/V0054/V0212. Ne pas traiter deux positions extrêmes comme une série temporelle ni confondre volume de cage et volume d'air.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Ceinture pectorale — C5272–C5307 et K0510–K0514
+
+- [V0217 — Maturation scapulaire, glénoïde et acromion](P01_V0217_SCAPULA_GLENOIDE_MATURATION_AGE.md) K0511/K0512/K0514 : 24986651, 31901390, 8865036, 26321557. Comparer géométrie, centres et états de fusion distincts du coracoïde, acromion et glénoïde. Ne pas déduire une stabilité articulaire ni un âge individuel de fusion d'une image morphologique.
+- [V0218 — Croissance et maturation de la clavicule](P01_V0218_CLAVICULE_CROISSANCE_MATURATION_AGE.md) K0513/K0514 : 19934713, 33380970, 27015321. Comparer longueur, courbure, état d'ossification et dispersion selon âge, taille et côté ; distinguer suivi longitudinal et différence entre cohortes. Ne pas assimiler longueur radiographique à résistance.
+- [V0219 — Cinématique couplée de la ceinture pectorale](P01_V0219_CEINTURE_PECTORALE_CINEMATIQUE_AGE.md) K0510/K0511/K0512/K0513 : 23871318, 31401125, 38197156, 42486465, 17981379. Comparer angles et translations clavicule–thorax, scapula–clavicule et scapula–humérus, actif/passif, côté, plan et charge. Ne pas supposer rythme fixe ni déduire forces musculaires de seules orientations ; références de calibration et validation indépendantes à établir.
+
+Aucun import de données ou de texte source, aucune qualification.

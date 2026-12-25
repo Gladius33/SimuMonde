@@ -1,0 +1,37 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5272	A01	-	structure	Scapula, os pair mobile en regard de la paroi thoracique ; distinguer surfaces, contacts et mouvement	TA02:1143	G06;G11	deferred	NON_EVALUE
+C5273	A01	C5272	region	Face costale de la scapula, surface antérieure orientée vers la paroi, sans articulation synoviale ajoutée	TA02:1144	G06	deferred	NON_EVALUE
+C5274	A01	C5273	region	Fosse subscapulaire, territoire de l'attache musculaire et non muscle	TA02:1145	G06	deferred	NON_EVALUE
+C5275	A01	C5272	region	Face postérieure de la scapula, surface de repérage des fosses et de l'épine	TA02:1146	G06	deferred	NON_EVALUE
+C5276	A01	C5275	structure	Épine scapulaire, relief de séparation des fosses et d'attache ; continue vers acromion	TA02:1147	G06	deferred	NON_EVALUE
+C5277	A01	C5276	structure	Tubercule deltoïdien de l'épine, relief d'attache du deltoïde	TA02:1148	G06	deferred	NON_EVALUE
+C5278	A01	C5276	region	Incisure spinoglénoïdienne entre base de l'épine et processus glénoïde, distincte de l'incisure supérieure (note 152)	TA02:1149	G06	deferred	NON_EVALUE
+C5279	A01	C5275	region	Fosse supraépineuse au-dessus de l'épine, territoire d'attache distinct du muscle	TA02:1150	G06	deferred	NON_EVALUE
+C5280	A01	C5275	region	Fosse infraépineuse au-dessous de l'épine, territoire d'attache distinct du muscle	TA02:1151	G06	deferred	NON_EVALUE
+C5281	A01	C5276	structure	Acromion, prolongement latéral de l'épine, maturation des centres d'ossification propre	TA02:1152	G06;G11	deferred	NON_EVALUE
+C5282	A01	C5281	interface	Facette claviculaire de l'acromion, surface de la future jonction acromioclaviculaire et non contact supplémentaire	TA02:1153	G06	deferred	NON_EVALUE
+C5283	A01	C5281	region	Angle acromial, repère à la transition entre acromion et épine (note 153)	TA02:1154	G06	deferred	NON_EVALUE
+C5284	A01	C5272	region	Bord médial de la scapula, repère orienté vers rachis (note 154), distinct des attaches	TA02:1155	G06	deferred	NON_EVALUE
+C5285	A01	C5272	region	Angle supérieur scapulaire, repère topographique distinct du bord (note 155)	TA02:1156	G06	deferred	NON_EVALUE
+C5286	A01	C5272	region	Bord supérieur scapulaire, limite osseuse contenant l'incisure supérieure	TA02:1157	G06	deferred	NON_EVALUE
+C5287	A01	C5286	region	Incisure scapulaire supérieure, trajet vasculonerveux à instruire, distincte de l'incisure spinoglénoïdienne	TA02:1158	G06	deferred	NON_EVALUE
+C5288	A01	C5272	structure	Processus coracoïde, relief d'attaches et maturation à distinguer du processus glénoïde	TA02:1159	G06;G11	deferred	NON_EVALUE
+C5289	A01	C5272	region	Angle latéral scapulaire, région articulaire, pas une articulation supplémentaire	TA02:1160	G06	deferred	NON_EVALUE
+C5290	A01	C5289	structure	Processus glénoïde de la scapula, support de la surface articulaire	TA02:1161	G06;G11	deferred	NON_EVALUE
+C5291	A01	C5290	interface	Fosse glénoïde, surface de contact huméral distincte du labrum, cartilage et capsule	TA02:1162	G06	deferred	NON_EVALUE
+C5292	A01	C5290	structure	Tubercule supraglénoïdien, repère d'attache tendineuse et non tendon	TA02:1163	G06	deferred	NON_EVALUE
+C5293	A01	C5290	structure	Tubercule infraglénoïdien, repère d'attache tendineuse distinct du précédent	TA02:1164	G06	deferred	NON_EVALUE
+C5294	A01	C5272	region	Col scapulaire, transition entre corps et région glénoïde	TA02:1165	G06	deferred	NON_EVALUE
+C5295	A01	C5272	region	Bord latéral de la scapula, repère de la région axillaire	TA02:1166	G06	deferred	NON_EVALUE
+C5296	A01	C5272	region	Angle inférieur scapulaire, repère de géométrie suivi lors des mouvements	TA02:1167	G06	deferred	NON_EVALUE
+C5297	A01	-	structure	Clavicule, os pair assurant une continuité mécanique sternum–scapula ; développement propre	TA02:1168	G06;G11	deferred	NON_EVALUE
+C5298	A01	C5297	structure	Extrémité sternale de la clavicule, distinguer maturation et contact	TA02:1169	G06;G11	deferred	NON_EVALUE
+C5299	A01	C5298	interface	Surface articulaire sternale de clavicule, en regard de l'incisure C5266 ; ne pas créer un contact distinct	TA02:1170	G06	deferred	NON_EVALUE
+C5300	A01	C5298	region	Empreinte du ligament costoclaviculaire, relief d'attache et non ligament (note 156)	TA02:1171	G06	deferred	NON_EVALUE
+C5301	A01	C5297	structure	Corps claviculaire, courbure et section variables avec maturation et côté	TA02:1172	G06;G11	deferred	NON_EVALUE
+C5302	A01	C5301	region	Sillon du muscle subclavier, repère osseux d'attache, pas un conduit vasculaire	TA02:1173	G06	deferred	NON_EVALUE
+C5303	A01	C5297	structure	Extrémité acromiale de la clavicule, distincte de la surface articulaire	TA02:1174	G06	deferred	NON_EVALUE
+C5304	A01	C5303	interface	Surface articulaire acromiale claviculaire en regard de la facette de l'acromion 1153	TA02:1175	G06	deferred	NON_EVALUE
+C5305	A01	C5303	region	Empreinte ligamentaire coracoclaviculaire, ensemble des reliefs conoïde et trapézoïde (note 157), sans attache additionnelle	TA02:1176	G06	deferred	NON_EVALUE
+C5306	A01	C5305	structure	Tubercule conoïde, repère du faisceau conoïde, distinct du ligament	TA02:1177	G06	deferred	NON_EVALUE
+C5307	A01	C5305	region	Ligne trapézoïde, repère du faisceau trapézoïde, distinct du ligament	TA02:1178	G06	deferred	NON_EVALUE

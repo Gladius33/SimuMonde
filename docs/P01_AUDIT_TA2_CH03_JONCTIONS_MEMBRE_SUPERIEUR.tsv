@@ -34,36 +34,36 @@ ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 1769	44	candidat	C5756	Complexe glénohuméral inférieur, continuité capsulaire et sous-régions à instruire, tension dépendante de posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 1770	44	candidat	C5757	Ligament coracohuméral, liaison du processus coracoïde vers région humérale ; continuité avec les tissus de l'intervalle de coiffe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 1771	44	candidat	C5758	Zone de pont fibreux transverse huméral au-dessus du sillon C5314 ; individuation ligamentaire débattue, ne pas ajouter de matériau aux tendons et capsule. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
-1772	44	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1773	44	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1774	44	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1775	44	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1776	45	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1777	45	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1778	45	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1779	45	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1780	45	report	-	Coude : définir quels contacts et quelles contraintes réalisent flexion et rotation ; ne pas additionner le tout et ses parties.	A_REVOIR	VERIFIE_SOURCE
-1781	45	report	-	Radio-ulnaire distale : séparer le disque, les contraintes et la mobilité de l’articulation radiocarpienne.	A_REVOIR	VERIFIE_SOURCE
-1782	45	report	-	Radio-ulnaire distale : séparer le disque, les contraintes et la mobilité de l’articulation radiocarpienne.	A_REVOIR	VERIFIE_SOURCE
-1783	45	report	-	Radio-ulnaire distale : séparer le disque, les contraintes et la mobilité de l’articulation radiocarpienne.	A_REVOIR	VERIFIE_SOURCE
-1784	45	report	-	Radio-ulnaire distale : séparer le disque, les contraintes et la mobilité de l’articulation radiocarpienne.	A_REVOIR	VERIFIE_SOURCE
-1785	45	report	-	Radio-ulnaire distale : séparer le disque, les contraintes et la mobilité de l’articulation radiocarpienne.	A_REVOIR	VERIFIE_SOURCE
-1786	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1787	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1788	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1789	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1790	45	report	-	Variante conditionnelle ; ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
-1791	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1792	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1793	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1794	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1795	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1796	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1797	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1798	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1799	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1800	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
-1801	45	report	-	Contrainte du poignet : préserver la face et l’insertion ; ne pas appliquer un axe commun au carpe.	A_REVOIR	VERIFIE_SOURCE
+1772	44	candidat	C5759	Complexe du coude, trois contacts dans une enveloppe articulaire commune ; repère non additif, aucune quatrième articulation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1773	44	candidat	C5760	Contact huméro-ulnaire entre trochlée C5330 et incisure C5362 ; ne pas assimiler aux deux autres contacts du complexe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1774	44	candidat	C5761	Contact huméro-radial entre capitulum C5329 et fovéa radiale C5339 ; surface de contact variable selon posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1775	44	candidat	C5762	Contact radio-ulnaire proximal entre circonférence C5340 et incisure C5361 ; coordonné mais distinct du distal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1776	45	candidat	C5763	Renforcement collatéral ulnaire du coude, complexe médial dont portions et tensions varient selon posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1777	45	candidat	C5764	Renforcement collatéral radial du coude, distinguer son propre territoire du complexe latéral et de sa continuité annulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1778	45	candidat	C5765	Ligament annulaire radial, enveloppe fibreuse autour de la tête radiale fixée à l'ulna ; distinguer contact cartilagineux et membrane. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1779	45	candidat	C5766	Ligament carré, renfort entre bord inférieur de l'incisure radiale ulnaire et col du radius (note 252), distinct de l'annulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1780	45	candidat	C5767	Récessus sacciforme du coude en continuité avec la cavité proximale ; pas un volume synovial additionnel par défaut. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1781	45	candidat	C5768	Jonction radio-ulnaire distale entre incisure C5355 et circonférence C5373, couplée à la proximale par l'avant-bras. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1782	45	candidat	C5769	Disque articulaire radio-ulnaire distal, partie du complexe fibrocartilagineux triangulaire et non le complexe entier ; sépare interfaces régionales selon continuité. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1783	45	candidat	C5770	Récessus sacciforme distal radio-ulnaire, extension de cavité ; distinguer de celui du coude. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1784	45	candidat	C5771	Renforcement radio-ulnaire dorsal distal, distinguer portions profondes et superficielles et continuité du disque. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1785	45	candidat	C5772	Renforcement radio-ulnaire palmaire distal, distinct du dorsal ; géométrie et mise en tension dépendantes de la rotation et charge. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1786	45	candidat	C5773	Jonction radiocarpienne entre le radius distal, le disque et les surfaces de rangée proximale selon posture ; ne pas créer un contact osseux ulna–carpe universel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1787	45	candidat	C5774	Renforcement radiocarpien dorsal, attaches régionales et orientations à distinguer du renforcement intercarpien dorsal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1788	45	candidat	C5775	Ensemble ligamentaire radiocarpien palmaire, zone de continuité capsulaire ; décrire composants sans cumuler leurs forces et masses. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1789	45	candidat	C5776	Renforcement radioscaphocapitatum, liaison palmaire radius–scaphoïde–capitatum ; variation des attaches à instruire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1790	45	report	-	Variante radiocapitatum parenthésée, à distinguer de radioscaphocapitatum (1790 contre 1789) malgré synonymie citée ; ne pas instancier un trajet supplémentaire sans preuve.	A_REVOIR	VERIFIE_SOURCE
+1791	45	candidat	C5777	Ligament radiolunaire long, trajet palmaire vers lunatum ; distinguer du court et des dénominations étendues au triquétrum. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1792	45	candidat	C5778	Ligament radiolunaire court, liaison palmaire de trajet distinct du long ; continuités avec complexe triangulaire à établir. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1793	45	candidat	C5779	Faisceau radioscapholunaire, unité anatomique dont composition vasculonerveuse et rôle mécanique propres restent à caractériser. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1794	45	candidat	C5780	Renforcement ulnocarpien dorsal, continuités dorsales à délimiter avec capsule et complexe radio-ulnaire distal, sans contact osseux direct imposé. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1795	45	candidat	C5781	Ensemble ulnocarpien palmaire, repère de continuité de plusieurs faisceaux ; distinguer leurs insertions et ne pas cumuler un ensemble et ses parties. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1796	45	candidat	C5782	Faisceau ulnocapitatum, liaison vers capitatum, origine et continuités avec ligaments adjacents à établir. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1797	45	candidat	C5783	Faisceau ulnolunaire, liaison vers lunatum, continuité avec renforcement radio-ulnaire palmaire à distinguer du disque. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1798	45	candidat	C5784	Faisceau ulnotriquétral, liaison du secteur ulnaire au triquétrum ; distinguer le terme palmaire du renforcement dorsal et vérifier nomenclature collatérale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1799	45	candidat	C5785	Faisceau ulnopisiforme, liaison vers pisiforme ; distinguer les prolongements tendineux attachés au pisiforme. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1800	45	candidat	C5784	TA2 mentionne ulnotriquetral comme synonyme anglais du collatéral ulnaire, sans garantir identité exacte avec 1798. Raccord contextuel à arbitrer selon attaches et histologie ; pas de seconde force ni nouvelle structure imposée.	A_REVOIR	VERIFIE_SOURCE
+1801	45	candidat	C5786	Renforcement collatéral radial du poignet, du secteur styloïdien radial vers carpe ; indépendance fonctionnelle à documenter, non collatéral du coude. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 1802	45	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
 1803	45	repere	-	Entrée collective : ne pas ajouter de contact ou de contrainte au-dessus des constituants.	A_REVOIR	VERIFIE_SOURCE
 1804	45	report	-	Interfaces du carpe : localiser le contact et la face du ligament avant proposition de grain.	A_REVOIR	VERIFIE_SOURCE

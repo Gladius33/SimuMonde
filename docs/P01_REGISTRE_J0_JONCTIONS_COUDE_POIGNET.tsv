@@ -1,0 +1,29 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5759	A02	C1029	interface	Complexe du coude, trois contacts dans une enveloppe articulaire commune ; repère non additif, aucune quatrième articulation	TA03:1772	G06	deferred	NON_EVALUE
+C5760	A02	C5759	interface	Contact huméro-ulnaire entre trochlée C5330 et incisure C5362 ; ne pas assimiler aux deux autres contacts du complexe	TA03:1773	G06	deferred	NON_EVALUE
+C5761	A02	C5759	interface	Contact huméro-radial entre capitulum C5329 et fovéa radiale C5339 ; surface de contact variable selon posture	TA03:1774	G06	deferred	NON_EVALUE
+C5762	A02	C5759	interface	Contact radio-ulnaire proximal entre circonférence C5340 et incisure C5361 ; coordonné mais distinct du distal	TA03:1775	G06	deferred	NON_EVALUE
+C5763	A02	C5759	structure	Renforcement collatéral ulnaire du coude, complexe médial dont portions et tensions varient selon posture	TA03:1776	G06	deferred	NON_EVALUE
+C5764	A02	C5759	structure	Renforcement collatéral radial du coude, distinguer son propre territoire du complexe latéral et de sa continuité annulaire	TA03:1777	G06	deferred	NON_EVALUE
+C5765	A02	C5762	structure	Ligament annulaire radial, enveloppe fibreuse autour de la tête radiale fixée à l'ulna ; distinguer contact cartilagineux et membrane	TA03:1778	G06	deferred	NON_EVALUE
+C5766	A02	C5762	structure	Ligament carré, renfort entre bord inférieur de l'incisure radiale ulnaire et col du radius (note 252), distinct de l'annulaire	TA03:1779	G06	deferred	NON_EVALUE
+C5767	A02	C5759	region	Récessus sacciforme du coude en continuité avec la cavité proximale ; pas un volume synovial additionnel par défaut	TA03:1780	G06;G08	deferred	NON_EVALUE
+C5768	A02	C1029	interface	Jonction radio-ulnaire distale entre incisure C5355 et circonférence C5373, couplée à la proximale par l'avant-bras	TA03:1781	G06	deferred	NON_EVALUE
+C5769	A02	C5768	structure	Disque articulaire radio-ulnaire distal, partie du complexe fibrocartilagineux triangulaire et non le complexe entier ; sépare interfaces régionales selon continuité	TA03:1782	G06	deferred	NON_EVALUE
+C5770	A02	C5768	region	Récessus sacciforme distal radio-ulnaire, extension de cavité ; distinguer de celui du coude	TA03:1783	G06;G08	deferred	NON_EVALUE
+C5771	A02	C5768	structure	Renforcement radio-ulnaire dorsal distal, distinguer portions profondes et superficielles et continuité du disque	TA03:1784	G06	deferred	NON_EVALUE
+C5772	A02	C5768	structure	Renforcement radio-ulnaire palmaire distal, distinct du dorsal ; géométrie et mise en tension dépendantes de la rotation et charge	TA03:1785	G06	deferred	NON_EVALUE
+C5773	A02	C1029	interface	Jonction radiocarpienne entre le radius distal, le disque et les surfaces de rangée proximale selon posture ; ne pas créer un contact osseux ulna–carpe universel	TA03:1786	G06	deferred	NON_EVALUE
+C5774	A02	C5773	structure	Renforcement radiocarpien dorsal, attaches régionales et orientations à distinguer du renforcement intercarpien dorsal	TA03:1787	G06	deferred	NON_EVALUE
+C5775	A02	C5773	structure	Ensemble ligamentaire radiocarpien palmaire, zone de continuité capsulaire ; décrire composants sans cumuler leurs forces et masses	TA03:1788	G06	deferred	NON_EVALUE
+C5776	A02	C5775	structure	Renforcement radioscaphocapitatum, liaison palmaire radius–scaphoïde–capitatum ; variation des attaches à instruire	TA03:1789	G06	deferred	NON_EVALUE
+C5777	A02	C5775	structure	Ligament radiolunaire long, trajet palmaire vers lunatum ; distinguer du court et des dénominations étendues au triquétrum	TA03:1791	G06	deferred	NON_EVALUE
+C5778	A02	C5775	structure	Ligament radiolunaire court, liaison palmaire de trajet distinct du long ; continuités avec complexe triangulaire à établir	TA03:1792	G06	deferred	NON_EVALUE
+C5779	A02	C5775	structure	Faisceau radioscapholunaire, unité anatomique dont composition vasculonerveuse et rôle mécanique propres restent à caractériser	TA03:1793	G06;G08;G12	deferred	NON_EVALUE
+C5780	A02	C5773	structure	Renforcement ulnocarpien dorsal, continuités dorsales à délimiter avec capsule et complexe radio-ulnaire distal, sans contact osseux direct imposé	TA03:1794	G06	deferred	NON_EVALUE
+C5781	A02	C5773	structure	Ensemble ulnocarpien palmaire, repère de continuité de plusieurs faisceaux ; distinguer leurs insertions et ne pas cumuler un ensemble et ses parties	TA03:1795	G06	deferred	NON_EVALUE
+C5782	A02	C5781	structure	Faisceau ulnocapitatum, liaison vers capitatum, origine et continuités avec ligaments adjacents à établir	TA03:1796	G06	deferred	NON_EVALUE
+C5783	A02	C5781	structure	Faisceau ulnolunaire, liaison vers lunatum, continuité avec renforcement radio-ulnaire palmaire à distinguer du disque	TA03:1797	G06	deferred	NON_EVALUE
+C5784	A02	C5781	structure	Faisceau ulnotriquétral, liaison du secteur ulnaire au triquétrum ; distinguer le terme palmaire du renforcement dorsal et vérifier nomenclature collatérale	TA03:1798	G06	deferred	NON_EVALUE
+C5785	A02	C5781	structure	Faisceau ulnopisiforme, liaison vers pisiforme ; distinguer les prolongements tendineux attachés au pisiforme	TA03:1799	G06	deferred	NON_EVALUE
+C5786	A02	C5773	structure	Renforcement collatéral radial du poignet, du secteur styloïdien radial vers carpe ; indépendance fonctionnelle à documenter, non collatéral du coude	TA03:1801	G06	deferred	NON_EVALUE

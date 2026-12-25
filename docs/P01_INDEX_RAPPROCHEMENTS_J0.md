@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2040 | TH08 f98–117, rubrique f121, TA2 366–1882 |
-| Total | Union des deux parties | 6635 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2068 | TH08 f98–117, rubrique f121, TA2 366–1911 |
+| Total | Union des deux parties | 6663 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -45,3 +45,5 @@ Le 25 décembre à 12 h 30, 30 dispositions TA2 1772–1801 sont ajoutées en pa
 Le 25 décembre à 13 h, 43 dispositions TA2 1802–1844 sont ajoutées en partie 02, dont cinq rubriques sans C. Partie 01 inchangée.
 
 Le 25 décembre à 13 h 30, 38 dispositions TA2 1845–1882 sont ajoutées en partie 02, dont huit rubriques sans C. Partie 01 inchangée.
+
+Le 25 décembre à 14 h, 1 clé historique et 28 nouvelles dispositions TA2 1883–1911 (partie 02) sont affinées ou ajoutées. 1894 est contextuel vers le repli C5863, pas une deuxième structure.

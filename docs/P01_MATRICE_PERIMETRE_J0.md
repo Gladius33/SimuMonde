@@ -959,3 +959,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 13 h 30 Paris — ceinture pelvienne, syndesmose et hanche
 
 [TA2 1845–1882](P01_AUDIT_TA2_CH03_CEINTURE_PELVIENNE_HANCHE.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_PELVIS_HANCHE_TIBIOFIBULA.tsv), carte §126. 38 positions relues (PDF p.47–48, notes 257–263), 30 liens C nouveaux, huit rubriques non additives sans C. TA2 4422/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6635 lignes (4595 historique, 2040 partie 02). 5854 C, 595 K, 276 V candidates, 160 registres. Contacts, limites de passages, cartilage de maturation, continuités des faisceaux et variantes de la syndesmose préservés sans double comptage. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 14 h Paris — genou et jonction tibiofibulaire proximale
+
+[TA2 1883–1908](P01_AUDIT_TA2_CH03_GENOU.tsv), [TA2 1909–1911](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_GENOU_TIBIOFIBULA_PROXIMALE.tsv), carte §127. 29 positions relues (PDF p.48–49, notes 264–269), 29 liées à C (27 nouvelles fiches, 2 reprises ; +27 net). TA2 4449/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6663 lignes (4595 historique, 2068 partie 02). 5881 C, 602 K, 282 V candidates, 161 registres. Les 26 positions de la table genou ont été relues ; continuités, variantes et fonctions restent à arbitrer. Propositions non qualifiées, J0 ouvert ; aucun code.

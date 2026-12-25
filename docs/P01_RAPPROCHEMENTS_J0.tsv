@@ -75,7 +75,7 @@ P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv	41	1136	-	C5271;C0491;C0496;C0497	an
 P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv	44	1139	-	C0490	rapprochement_contextuel	Rubrique cartilages costaux C0490, pas de pièce supplémentaire. Rapprochement documentaire, fonction non évaluée.	ta2-squelette-thoracique-1096-1140
 P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv	45	1140	-	C0490	rapprochement_contextuel	Cartilage costal C0490 par niveau et côté, distinguer os C0489 et contacts C0495–C0498. Rapprochement documentaire, fonction non évaluée.	ta2-squelette-thoracique-1096-1140
 P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv	4	1912	-	C0413	ancrage	Articulation déjà ancrée au registre C.	genou-cheville
-P01_AUDIT_TA2_CH03_GENOU.tsv	1	1883	-	C0399	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH03_GENOU.tsv	1	1883	-	C0399	source_registre_C	Repère du complexe du genou déjà enregistré ; interfaces de contact et forces à distinguer. Fonction non évaluée.	ta2-genou-1883-1911
 P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	3	1710	-	C0501	reprise_contextuelle	Membrane intercostale externe passive déjà décrite, distincte du muscle C0060 et de la plèvre.	ta2-thorax-1708-1736
 P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	4	1711	-	C0502	reprise_contextuelle	Membrane intercostale interne passive déjà décrite, distincte du muscle C0061.	ta2-thorax-1708-1736
 P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv	6	1713	-	C0496	reprise_contextuelle	Synchondrose sternochondrale de la première côte ; distincte de C0495, maturation et fusion à observer.	ta2-thorax-1708-1736

@@ -1,7 +1,7 @@
 ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-1909	49	report	-	Articulation tibiofibulaire proximale distincte du genou et de la syndesmose distale ; fiche dédiée à revoir.	A_REVOIR	VERIFIE_SOURCE
-1910	49	report	-	Rattacher la stabilisation à l’articulation tibiofibulaire proximale plutôt qu’au genou modélisé.	A_REVOIR	VERIFIE_SOURCE
-1911	49	report	-	Rattacher la stabilisation à l’articulation tibiofibulaire proximale plutôt qu’au genou modélisé.	A_REVOIR	VERIFIE_SOURCE
+1909	49	candidat	C5879	Contact tibiofibulaire proximal entre C5507 et C5525, indépendant du contact fémorotibial ; communication synoviale éventuelle à vérifier Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1910	49	candidat	C5880	Renforcement antérieur de la tête fibulaire, continuité possible avec tendon du biceps fémoral, pas de force additionnelle sans arbitrage Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1911	49	candidat	C5881	Renforcement postérieur de la tête fibulaire, distinguer capsule de la jonction proximale et renfort distal C5843 Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 1912	49	report	C0413	Repère talocrural : séparer le mouvement relatif jambe–talus du mouvement entre les os du pied. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 1913	49	report	-	Distinguer faisceaux de cheville et parents ; ne pas additionner une loi agrégée à ses sous-parties.	A_REVOIR	VERIFIE_SOURCE
 1914	49	report	-	Distinguer faisceaux de cheville et parents ; ne pas additionner une loi agrégée à ses sous-parties.	A_REVOIR	VERIFIE_SOURCE

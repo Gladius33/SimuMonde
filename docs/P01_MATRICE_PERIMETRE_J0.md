@@ -915,3 +915,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 08 h Paris — ceinture pelvienne
 
 [TA2 1305–1358](P01_AUDIT_TA2_CH02_CEINTURE_PELVIENNE.tsv), [registre](P01_REGISTRE_J0_CEINTURE_PELVIENNE.tsv), carte §115. 54 positions relues (PDF p.29–31, notes 172–178), 51 liens C nouveaux, trois dispositions sans C. TA2 4013/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6160 lignes (4595 historique, 1565 partie 02). 5461 C, 532 K, 230 V candidates, 149 registres. Les trois composants de l'os coxal, leurs surfaces et reliefs sont distingués, les ouvertures osseuses ne sont pas leurs canaux tissulaires. Rectification du champ manquant dans le plan des âges V0099, sans changement de statut ni validation. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 08 h 30 Paris — cuisse, genou et jambe
+
+[TA2 1359–1445](P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv), [registre](P01_REGISTRE_J0_CUISSE_GENOU_JAMBE.tsv), carte §116. 87 positions relues (PDF p.31–33, notes 179–187), 82 liens C (80 nouvelles fiches et deux reprises ; +63 liens nets), cinq décisions sans C. TA2 4076/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6228 lignes (4595 historique, 19 affinées, 1633 partie 02). 5541 C, 539 K, 234 V candidates, 150 registres. Les anciennes fiches du genou et de l'appareil extenseur gardent leurs IDs, surfaces et attaches restent distinctes des articulations ; aucun modèle de mouvement présumé. Propositions non qualifiées, J0 ouvert ; aucun code.

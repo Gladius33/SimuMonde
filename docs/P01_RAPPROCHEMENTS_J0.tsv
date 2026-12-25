@@ -7,25 +7,25 @@ P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	62	1062	-	C5211;C0492;C0494	ancrage_pr
 P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	63	1063	-	C5212;C0492	ancrage_propose	Première vertèbre thoracique T1, niveau spécifique avec forme et contacts propres, non type additionnel superposé ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
 P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	65	1065	-	C5213;C0492	ancrage_propose	Type des vertèbres thoraciques inférieures, géométrie et contacts de niveaux inférieurs à instancier ; pas de vertèbre supplémentaire ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
 P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv	66	1066	-	C5214;C0492;C0493	ancrage_propose	Facette costale des vertèbres thoraciques inférieures, surface du contact par tête costale C0493 selon niveau ; rapprochement à contrôler, fonction non évaluée.	ta2-colonne-vertebrale-1001-1095
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	22	1380	-	C0399	contexte_contact	Condyle médial : contact fémoro-tibial, pas le tendon.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	25	1383	-	C0399	contexte_contact	Condyle latéral : garder le compartiment distinct.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	28	1386	-	C0399	contexte_contact	Versant fémoral patellaire, distinct du contact fémoro-tibial.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	32	1390	-	C0396	ancrage	Repère osseux déjà ancré au registre C.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	33	1391	-	C0396	sous_partie	Base osseuse ; ne pas créer un solide supplémentaire.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	34	1392	-	C0396	sous_partie	Sommet osseux ; ne pas confondre avec le ligament.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	35	1393	-	C0396;C0399	contexte_contact	Versant patellaire du contact, distinct de la face antérieure.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	36	1394	-	C0396	sous_partie	Face antérieure ; pas une surface de contact fémoral.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	40	1398	-	C0399	contexte_contact	Plateau : ensemble topographique, ne pas sommer aux surfaces.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	41	1399	-	C0399	contexte_contact	Regroupement des versants supérieurs ; pas un contact supplémentaire.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	42	1400	-	C0399	contexte_contact	Versant médial tibial ; préserver sa distinction.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	43	1401	-	C0399	contexte_contact	Versant latéral tibial ; préserver sa distinction.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	50	1408	-	C0399	contexte_contact	Condyle médial tibial ; ne pas assimiler tout le volume au contact.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	51	1409	-	C0399	contexte_contact	Condyle latéral tibial ; ne pas assimiler tout le volume au contact.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	55	1413	-	C0398	ancrage	Insertion tibiale déjà ancrée au registre C.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	59	1417	-	C0409	contexte_attache	Repère tibial du soléaire ; ne qualifie pas toute son origine.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	65	1423	-	C0413	contexte_contact	Versant médial de la mortaise.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	68	1426	-	C0413	contexte_contact	Versant supérieur du contact tibia–talus.	genou-cheville
-P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	85	1443	-	C0413	contexte_contact	Versant fibulaire latéral.	genou-cheville
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	22	1380	-	C5481;C0399	ancrage_propose	Condyle médial fémoral, composant distal porteur de surface articulaire, non articulation C0399. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	25	1383	-	C5484;C0399	ancrage_propose	Condyle latéral fémoral, composant distal distinct du médial. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	28	1386	-	C5487;C0399	ancrage_propose	Surface patellaire fémorale, en regard de la surface articulaire de la patella C0396. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	32	1390	-	C0396	rapprochement_contextuel	Patella déjà C0396, repère osseux de transmission ; conserver l'instance par côté et ses nouvelles sous-parties. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	33	1391	-	C5490;C0396	ancrage_propose	Base de la patella, bord supérieur et repère de transmission du tendon C0395. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	34	1392	-	C5491;C0396	ancrage_propose	Apex patellaire, extrémité inférieure vers ligament C0397. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	35	1393	-	C5492;C0396;C0399	ancrage_propose	Surface articulaire patellaire, face postérieure en regard de la surface fémorale, non deuxième genou. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	36	1394	-	C5493;C0396	ancrage_propose	Face antérieure patellaire, distincte de la surface articulaire. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	40	1398	-	C5495;C0399	ancrage_propose	Plateau tibial, région proximale comprenant surfaces et aire intercondylaire, non surface entière de contact. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	41	1399	-	C5496;C0399	ancrage_propose	Surfaces articulaires supérieures tibiales, ensemble des deux surfaces, non contact en plus des composantes. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	42	1400	-	C5497;C0399	ancrage_propose	Surface articulaire supérieure du condyle médial tibial, interface propre avec ménisque et fémur. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	43	1401	-	C5498;C0399	ancrage_propose	Surface articulaire supérieure du condyle latéral tibial, interface propre. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	50	1408	-	C5505;C0399	ancrage_propose	Condyle médial tibial, composant proximal distinct de sa surface C5497. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	51	1409	-	C5506;C0399	ancrage_propose	Condyle latéral tibial, composant proximal distinct de la surface supérieure. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	55	1413	-	C0398	rapprochement_contextuel	Tubérosité tibiale déjà C0398, attache du ligament patellaire C0397, pas de nouveau relief. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	59	1417	-	C5513;C0409	ancrage_propose	Ligne du soléaire tibiale, repère d'attache C0409 (note 183). Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	65	1423	-	C5519;C0413	ancrage_propose	Facette de malléole médiale tibiale, surface vers talus, non articulation C0413 entière. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	68	1426	-	C5522;C0413	ancrage_propose	Surface articulaire inférieure tibiale, plafond en regard du talus. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
+P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv	85	1443	-	C5539;C0413	ancrage_propose	Facette articulaire malléolaire latérale vers talus, non articulation supplémentaire. Rapprochement documentaire, fonction non évaluée.	ta2-cuisse-genou-jambe-1359-1445
 P01_AUDIT_TA2_CH02_PIED.tsv	13	1458	-	C0413	contexte_contact	Relief trochléen du talus ; distinguer ses surfaces.	genou-cheville
 P01_AUDIT_TA2_CH02_PIED.tsv	14	1459	-	C0413	contexte_contact	Surface supérieure du talus ; associer au versant tibial.	genou-cheville
 P01_AUDIT_TA2_CH02_PIED.tsv	15	1460	-	C0413	contexte_contact	Surface latérale talienne ; associer au versant fibulaire.	genou-cheville

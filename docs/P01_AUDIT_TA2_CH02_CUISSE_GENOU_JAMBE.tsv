@@ -1,88 +1,88 @@
 ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-1359	31	repere	-	Entrée collective : ne pas ajouter de solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
-1360	31	candidat	-	Os entier candidat à une représentation mécanique ; liaisons et maturation à documenter séparément.	A_REVOIR	VERIFIE_SOURCE
-1361	31	interface_a_relier	-	Relier à la zone porteuse du cotyle ; ne pas assimiler toute la tête à un contact permanent.	A_REVOIR	VERIFIE_SOURCE
-1362	31	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1363	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1364	31	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1365	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1366	31	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1367	31	report	-	Variante signalée par la nomenclature : ne pas ajouter une instance par défaut.	A_REVOIR	VERIFIE_SOURCE
-1368	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1369	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1370	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1371	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1372	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1373	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1374	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1375	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1376	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1377	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1378	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1379	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1380	31	interface_a_relier	C0399	Genou fémoro-tibial : distinguer compartiments et surfaces de contact, sans compter le plateau comme un os indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1381	31	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1382	31	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1383	31	interface_a_relier	C0399	Genou fémoro-tibial : distinguer compartiments et surfaces de contact, sans compter le plateau comme un os indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1384	31	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1385	31	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1386	31	interface_a_relier	C0399	Contact fémoro-patellaire séparé du contact fémoro-tibial ; rapprocher les deux surfaces du même contact. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1387	32	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1388	32	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1389	32	repere	-	Entrée collective : ne pas ajouter de solide au-dessus de ses constituants.	A_REVOIR	VERIFIE_SOURCE
-1390	32	candidat	C0396	Os entier candidat à une représentation mécanique ; liaisons et maturation à documenter séparément. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1391	32	report	C0396	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1392	32	report	C0396	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1393	32	interface_a_relier	C0396;C0399	Contact fémoro-patellaire séparé du contact fémoro-tibial ; rapprocher les deux surfaces du même contact. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1394	32	report	C0396	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1395	32	report	-	Variante signalée par la nomenclature : ne pas ajouter une instance par défaut.	A_REVOIR	VERIFIE_SOURCE
-1396	32	report	-	Variante signalée par la nomenclature : ne pas ajouter une instance par défaut.	A_REVOIR	VERIFIE_SOURCE
-1397	32	candidat	-	Os entier candidat à une représentation mécanique ; liaisons et maturation à documenter séparément.	A_REVOIR	VERIFIE_SOURCE
-1398	32	interface_a_relier	C0399	Genou fémoro-tibial : distinguer compartiments et surfaces de contact, sans compter le plateau comme un os indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1399	32	interface_a_relier	C0399	Genou fémoro-tibial : distinguer compartiments et surfaces de contact, sans compter le plateau comme un os indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1400	32	interface_a_relier	C0399	Genou fémoro-tibial : distinguer compartiments et surfaces de contact, sans compter le plateau comme un os indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1401	32	interface_a_relier	C0399	Genou fémoro-tibial : distinguer compartiments et surfaces de contact, sans compter le plateau comme un os indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1402	32	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1403	32	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1404	32	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1405	32	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1406	32	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1407	32	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1408	32	interface_a_relier	C0399	Genou fémoro-tibial : distinguer compartiments et surfaces de contact, sans compter le plateau comme un os indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1409	32	interface_a_relier	C0399	Genou fémoro-tibial : distinguer compartiments et surfaces de contact, sans compter le plateau comme un os indépendant. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1410	32	interface_a_relier	-	Rapprocher les deux surfaces tibio-fibulaires proximales ; ne pas les confondre avec la syndesmose distale.	A_REVOIR	VERIFIE_SOURCE
-1411	32	report	-	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome.	A_REVOIR	VERIFIE_SOURCE
-1412	32	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1413	32	report	C0398	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1414	32	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1415	32	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1416	32	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1417	32	report	C0409	Repère d’attache ou de guidage à rapprocher des tissus mous ; ne pas le compter comme contact porteur autonome. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1418	32	interface_a_relier	-	Relier les deux repères de la membrane interosseuse à une seule liaison documentée.	A_REVOIR	VERIFIE_SOURCE
-1419	32	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1420	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1421	33	interface_a_relier	-	Distinguer relief malléolaire et surface de contact de la cheville ; aucune articulation ajoutée automatiquement.	A_REVOIR	VERIFIE_SOURCE
-1422	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1423	33	interface_a_relier	C0413	Distinguer relief malléolaire et surface de contact de la cheville ; aucune articulation ajoutée automatiquement. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1424	33	interface_a_relier	-	Distinguer relief malléolaire et surface de contact de la cheville ; aucune articulation ajoutée automatiquement.	A_REVOIR	VERIFIE_SOURCE
-1425	33	interface_a_relier	-	Repère de la liaison tibio-fibulaire distale ; distinguer la stabilité de la mortaise du contact avec le talus.	A_REVOIR	VERIFIE_SOURCE
-1426	33	interface_a_relier	C0413	Distinguer relief malléolaire et surface de contact de la cheville ; aucune articulation ajoutée automatiquement. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1427	33	candidat	-	Os entier candidat à une représentation mécanique ; liaisons et maturation à documenter séparément.	A_REVOIR	VERIFIE_SOURCE
-1428	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1429	33	interface_a_relier	-	Rapprocher les deux surfaces tibio-fibulaires proximales ; ne pas les confondre avec la syndesmose distale.	A_REVOIR	VERIFIE_SOURCE
-1430	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1431	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1432	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1433	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1434	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1435	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1436	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1437	33	interface_a_relier	-	Relier les deux repères de la membrane interosseuse à une seule liaison documentée.	A_REVOIR	VERIFIE_SOURCE
-1438	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1439	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1440	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1441	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1442	33	interface_a_relier	-	Distinguer relief malléolaire et surface de contact de la cheville ; aucune articulation ajoutée automatiquement.	A_REVOIR	VERIFIE_SOURCE
-1443	33	interface_a_relier	C0413	Distinguer relief malléolaire et surface de contact de la cheville ; aucune articulation ajoutée automatiquement. Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-1444	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
-1445	33	report	-	Repère morphologique local à conserver ; pas d’objet mécanique supplémentaire sans preuve de son rôle.	A_REVOIR	VERIFIE_SOURCE
+1359	31	repere	-	Rubrique os libres du membre inférieur, pas d'os supplémentaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1360	31	candidat	C5462	Fémur, os long de chaque cuisse ; croissance et matériau propres (note 179). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1361	31	interface_a_relier	C5463	Tête fémorale, surface en regard de la surface lunaire C5416, cartilage et contact distincts. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1362	31	candidat	C5464	Fovéa de tête fémorale, repère d'attache du ligament de la tête, non ligament. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1363	31	candidat	C5465	Col fémoral, transition tête–corps, géométrie et orientation selon âge. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1364	31	candidat	C5466	Grand trochanter, relief proximal d'attaches et maturation apophysaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1365	31	candidat	C5467	Fosse trochantérique, dépression médiale du grand trochanter. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1366	31	candidat	C5468	Petit trochanter, relief proximal distinct du grand, insertion à instruire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1367	31	report	-	Troisième trochanter entre parenthèses, variante conditionnelle distincte de tubérosité glutéale, aucune instance par défaut. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1368	31	candidat	C5469	Ligne intertrochantérique, repère antérieur entre trochanters. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1369	31	candidat	C5470	Crête intertrochantérique, repère postérieur distinct de la ligne. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1370	31	candidat	C5471	Tubercule du carré fémoral, relief d'attache sur crête. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1371	31	candidat	C5472	Corps fémoral, diaphyse et géométrie de section selon charge et âge. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1372	31	candidat	C5473	Ligne âpre, relief d'attaches postérieur, non muscle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1373	31	candidat	C5474	Lèvre latérale de ligne âpre, repère d'attache distinct de la médiale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1374	31	candidat	C5475	Lèvre médiale de ligne âpre, repère d'attache distinct de la latérale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1375	31	candidat	C5476	Ligne pectinée fémorale, repère proximal distinct du pecten pubien C5457. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1376	31	candidat	C5477	Tubérosité glutéale du fémur, repère d'attaches distinct de la variante troisième trochanter. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1377	31	candidat	C5478	Face poplitée fémorale, repère postérieur distal distinct de la fosse poplitée tissulaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1378	31	candidat	C5479	Ligne supracondylaire médiale, relief de transition distal. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1379	31	candidat	C5480	Ligne supracondylaire latérale, relief distinct de la médiale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1380	31	candidat	C5481;C0399	Condyle médial fémoral, composant distal porteur de surface articulaire, non articulation C0399. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1381	31	candidat	C5482	Épicondyle médial fémoral, relief d'attaches distinct de la surface condylaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1382	31	candidat	C5483	Tubercule de l'adducteur, relief d'attache médial. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1383	31	candidat	C5484;C0399	Condyle latéral fémoral, composant distal distinct du médial. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1384	31	candidat	C5485	Épicondyle latéral fémoral, relief d'attaches distinct du condyle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1385	31	candidat	C5486	Sillon poplité fémoral, repère du tendon du poplité, non muscle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1386	31	interface_a_relier	C5487;C0399	Surface patellaire fémorale, en regard de la surface articulaire de la patella C0396. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1387	32	candidat	C5488	Fosse intercondylaire fémorale, dépression entre condyles, distincte du ligament et de l'aire tibiale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1388	32	candidat	C5489	Ligne intercondylaire fémorale, limite supérieure de la fosse. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1389	32	repere	-	Rubrique des sésamoïdes du genou, pas d'os additionnel au-delà des instances relevées. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1390	32	candidat	C0396	Patella déjà C0396, repère osseux de transmission ; conserver l'instance par côté et ses nouvelles sous-parties. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1391	32	candidat	C5490;C0396	Base de la patella, bord supérieur et repère de transmission du tendon C0395. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1392	32	candidat	C5491;C0396	Apex patellaire, extrémité inférieure vers ligament C0397. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1393	32	interface_a_relier	C5492;C0396;C0399	Surface articulaire patellaire, face postérieure en regard de la surface fémorale, non deuxième genou. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1394	32	candidat	C5493;C0396	Face antérieure patellaire, distincte de la surface articulaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1395	32	report	-	Fabella entre parenthèses, sésamoïde conditionnel ; présence à établir. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1396	32	report	-	Cyamella entre parenthèses, sésamoïde conditionnel ; présence à établir. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1397	32	candidat	C5494	Tibia, os long pair de jambe, couplé au fémur et à la fibula. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1398	32	candidat	C5495;C0399	Plateau tibial, région proximale comprenant surfaces et aire intercondylaire, non surface entière de contact. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1399	32	interface_a_relier	C5496;C0399	Surfaces articulaires supérieures tibiales, ensemble des deux surfaces, non contact en plus des composantes. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1400	32	interface_a_relier	C5497;C0399	Surface articulaire supérieure du condyle médial tibial, interface propre avec ménisque et fémur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1401	32	interface_a_relier	C5498;C0399	Surface articulaire supérieure du condyle latéral tibial, interface propre. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1402	32	candidat	C5499	Aire intercondylaire tibiale, repère d'attaches entre surfaces (note 180), distincte de fosse fémorale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1403	32	candidat	C5500	Aire intercondylaire antérieure, territoire d'attache distinct du postérieur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1404	32	candidat	C5501	Aire intercondylaire postérieure, territoire d'attache distinct de l'antérieur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1405	32	candidat	C5502	Éminence intercondylaire tibiale, relief entre surfaces ; maturation spécifique. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1406	32	candidat	C5503	Tubercule intercondylaire médial, composant de l'éminence. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1407	32	candidat	C5504	Tubercule intercondylaire latéral, composant distinct. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1408	32	candidat	C5505;C0399	Condyle médial tibial, composant proximal distinct de sa surface C5497. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1409	32	candidat	C5506;C0399	Condyle latéral tibial, composant proximal distinct de la surface supérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1410	32	interface_a_relier	C5507	Facette fibulaire tibiale, surface postéro-inférieure du condyle latéral vers tête fibulaire (note 181). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1411	32	candidat	C5508	Tubercule du tractus iliotibial, repère d'attache distinct du tractus. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1412	32	candidat	C5509	Corps tibial, diaphyse et bords à distinguer (note 182). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1413	32	report	C0398	Tubérosité tibiale déjà C0398, attache du ligament patellaire C0397, pas de nouveau relief. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1414	32	candidat	C5510	Face médiale du tibia, surface diaphysaire distincte de l'articulation. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1415	32	candidat	C5511	Bord médial tibial, limite entre faces. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1416	32	candidat	C5512	Face postérieure tibiale, territoire de ligne du soléaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1417	32	candidat	C5513;C0409	Ligne du soléaire tibiale, repère d'attache C0409 (note 183). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1418	32	candidat	C5514	Bord interosseux tibial, repère d'attache de membrane, non articulation. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1419	32	candidat	C5515	Face latérale tibiale, surface diaphysaire distincte des deux autres. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1420	33	candidat	C5516	Bord antérieur tibial, relief distinct du bord interosseux (note 182). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1421	33	candidat	C5517	Malléole médiale, relief distal tibial distinct de facette et fibula. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1422	33	candidat	C5518	Sillon malléolaire tibial, repère de trajet tendineux, non tendon. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1423	33	interface_a_relier	C5519;C0413	Facette de malléole médiale tibiale, surface vers talus, non articulation C0413 entière. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1424	33	candidat	C5520	Malléole postérieure, relief distal postérieur tibial (note 184), non os séparé. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1425	33	interface_a_relier	C5521	Incisure fibulaire du tibia distal, surface de syndesmose à instruire, distincte de la facette proximale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1426	33	interface_a_relier	C5522;C0413	Surface articulaire inférieure tibiale, plafond en regard du talus. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1427	33	candidat	C5523	Fibula, os pair latéral de jambe, géométrie et maturation distinctes du tibia. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1428	33	candidat	C5524	Tête fibulaire proximale, support de la facette articulaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1429	33	interface_a_relier	C5525	Facette de la tête fibulaire en regard de la facette tibiale proximale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1430	33	candidat	C5526	Apex de tête fibulaire, relief proximal d'attaches distinct de facette. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1431	33	candidat	C5527	Col fibulaire, transition tête–corps, trajet nerveux voisin distinct. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1432	33	candidat	C5528	Corps fibulaire, diaphyse à faces et reliefs (note 185). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1433	33	candidat	C5529	Face latérale fibulaire, territoire d'attaches musculaires. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1434	33	candidat	C5530	Bord antérieur fibulaire, limite de faces. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1435	33	candidat	C5531	Face médiale fibulaire, subdivisée par crête interosseuse. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1436	33	candidat	C5532	Face antéromédiale de la fibula, distincte de la postéromédiale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1437	33	candidat	C5533	Crête interosseuse fibulaire, repère d'attache de membrane ; située sur face médiale (note 185). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1438	33	candidat	C5534	Face postéromédiale de la fibula, distincte de l'antéromédiale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1439	33	candidat	C5535	Bord médial fibulaire, distinct de la crête interosseuse ; descriptions d'attaches de la note 186 à recouper. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1440	33	candidat	C5536	Face postérieure fibulaire, distincte de la médiale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1441	33	candidat	C5537	Bord postérieur fibulaire, distinct du médial. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1442	33	candidat	C5538	Malléole latérale fibulaire, extrémité distale distincte du tibia. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1443	33	interface_a_relier	C5539;C0413	Facette articulaire malléolaire latérale vers talus, non articulation supplémentaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1444	33	candidat	C5540	Fosse malléolaire latérale, dépression médiale derrière la facette (note 187). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1445	33	candidat	C5541	Sillon malléolaire fibulaire, repère du trajet tendineux, non tendon. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

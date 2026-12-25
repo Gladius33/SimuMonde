@@ -691,3 +691,12 @@ Aucun import de données ou de texte source, aucune qualification.
 Contrôle de forme du plan des âges : V0099 comportait quatre colonnes au lieu de cinq. [La fiche source](P01_V0099_ARCHITECTURE_TESTICULAIRE_AGE.md) indique les neuf profils comme pistes non qualifiées. Le champ des cibles à instruire est rétabli avec les neuf profils, sans attribuer de preuve ni modifier le statut.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Cuisse, genou et jambe — C5462–C5541 et K0533–K0539
+
+- [V0231 — Développement et morphologie fémoraux](P01_V0231_FEMUR_MORPHOLOGIE_MATURATION_AGE.md) K0533/K0534 : 34599355, 25156205, 29707056, 16963108. Mesurer tête, col, trochanters et corps en distinguant dimensions, orientation, tissus et charge réelle. Ne pas déduire forces ni résistance de seules dimensions ; compléter données adultes âgées et croissance longitudinale.
+- [V0232 — Maturation osseuse autour du genou](P01_V0232_GENOU_OSSIFICATION_AGE.md) K0534/K0535/K0536/K0538 : 29462038, 38131336, 26090974. Comparer centres et fusion par os et site, notamment éminence et tubérosité tibiale, patella et malléoles. Distinguer état morphologique, capacité de charge et cinématique ; ne pas assimiler âge osseux et âge physiologique.
+- [V0233 — Couplage fémur, tibia et patella en mouvement](P01_V0233_GENOU_COUPLAGE_FEMUR_TIBIA_PATELLA.md) K0534/K0535/K0536 : 33094419, 36608361, 30680795, 18067400. Comparer six degrés de liberté mesurés, déplacement de patella et condyles, phases de marche et flexion en charge ou non ; distinguer géométrie, contact et force musculaire. Vérifier indépendance et précision, pas de cinématique imposée par angle unique.
+- [V0234 — Relations tibiofibulaires et cinématique de cheville](P01_V0234_TIBIA_FIBULA_SYNDESMOSE_MOUVEMENT.md) K0537/K0538/K0539 : 26090974, 29923758, 35097392, 40923523, 26922668. Comparer géométrie proximale/distale, mouvement relatif, posture et charge ; distinguer membrane interosseuse, syndesmose distale et joint talocrural. Les observations plantigrades et dynamiques ne sont pas interchangeables, compléter mesure de force et âge.
+
+Aucun import de données ou de texte source, aucune qualification.

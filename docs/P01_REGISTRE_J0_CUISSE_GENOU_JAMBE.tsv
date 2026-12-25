@@ -1,0 +1,81 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5462	A01	-	structure	Fémur, os long de chaque cuisse ; croissance et matériau propres (note 179)	TA02:1360	G06;G11	deferred	NON_EVALUE
+C5463	A01	C5462	interface	Tête fémorale, surface en regard de la surface lunaire C5416, cartilage et contact distincts	TA02:1361	G06;G11	deferred	NON_EVALUE
+C5464	A01	C5463	region	Fovéa de tête fémorale, repère d'attache du ligament de la tête, non ligament	TA02:1362	G06	deferred	NON_EVALUE
+C5465	A01	C5462	region	Col fémoral, transition tête–corps, géométrie et orientation selon âge	TA02:1363	G06;G11	deferred	NON_EVALUE
+C5466	A01	C5462	structure	Grand trochanter, relief proximal d'attaches et maturation apophysaire	TA02:1364	G06;G11	deferred	NON_EVALUE
+C5467	A01	C5466	region	Fosse trochantérique, dépression médiale du grand trochanter	TA02:1365	G06	deferred	NON_EVALUE
+C5468	A01	C5462	structure	Petit trochanter, relief proximal distinct du grand, insertion à instruire	TA02:1366	G06;G11	deferred	NON_EVALUE
+C5469	A01	C5462	region	Ligne intertrochantérique, repère antérieur entre trochanters	TA02:1368	G06	deferred	NON_EVALUE
+C5470	A01	C5462	region	Crête intertrochantérique, repère postérieur distinct de la ligne	TA02:1369	G06	deferred	NON_EVALUE
+C5471	A01	C5470	structure	Tubercule du carré fémoral, relief d'attache sur crête	TA02:1370	G06	deferred	NON_EVALUE
+C5472	A01	C5462	structure	Corps fémoral, diaphyse et géométrie de section selon charge et âge	TA02:1371	G06;G11	deferred	NON_EVALUE
+C5473	A01	C5472	region	Ligne âpre, relief d'attaches postérieur, non muscle	TA02:1372	G06	deferred	NON_EVALUE
+C5474	A01	C5473	region	Lèvre latérale de ligne âpre, repère d'attache distinct de la médiale	TA02:1373	G06	deferred	NON_EVALUE
+C5475	A01	C5473	region	Lèvre médiale de ligne âpre, repère d'attache distinct de la latérale	TA02:1374	G06	deferred	NON_EVALUE
+C5476	A01	C5472	region	Ligne pectinée fémorale, repère proximal distinct du pecten pubien C5457	TA02:1375	G06	deferred	NON_EVALUE
+C5477	A01	C5472	structure	Tubérosité glutéale du fémur, repère d'attaches distinct de la variante troisième trochanter	TA02:1376	G06	deferred	NON_EVALUE
+C5478	A01	C5472	region	Face poplitée fémorale, repère postérieur distal distinct de la fosse poplitée tissulaire	TA02:1377	G06	deferred	NON_EVALUE
+C5479	A01	C5472	region	Ligne supracondylaire médiale, relief de transition distal	TA02:1378	G06	deferred	NON_EVALUE
+C5480	A01	C5472	region	Ligne supracondylaire latérale, relief distinct de la médiale	TA02:1379	G06	deferred	NON_EVALUE
+C5481	A01	C5462	structure	Condyle médial fémoral, composant distal porteur de surface articulaire, non articulation C0399	TA02:1380	G06;G11	deferred	NON_EVALUE
+C5482	A01	C5481	structure	Épicondyle médial fémoral, relief d'attaches distinct de la surface condylaire	TA02:1381	G06	deferred	NON_EVALUE
+C5483	A01	C5482	structure	Tubercule de l'adducteur, relief d'attache médial	TA02:1382	G06	deferred	NON_EVALUE
+C5484	A01	C5462	structure	Condyle latéral fémoral, composant distal distinct du médial	TA02:1383	G06;G11	deferred	NON_EVALUE
+C5485	A01	C5484	structure	Épicondyle latéral fémoral, relief d'attaches distinct du condyle	TA02:1384	G06	deferred	NON_EVALUE
+C5486	A01	C5484	region	Sillon poplité fémoral, repère du tendon du poplité, non muscle	TA02:1385	G06	deferred	NON_EVALUE
+C5487	A01	C5462	interface	Surface patellaire fémorale, en regard de la surface articulaire de la patella C0396	TA02:1386	G06	deferred	NON_EVALUE
+C5488	A01	C5462	region	Fosse intercondylaire fémorale, dépression entre condyles, distincte du ligament et de l'aire tibiale	TA02:1387	G06	deferred	NON_EVALUE
+C5489	A01	C5462	region	Ligne intercondylaire fémorale, limite supérieure de la fosse	TA02:1388	G06	deferred	NON_EVALUE
+C5490	A01	C0396	region	Base de la patella, bord supérieur et repère de transmission du tendon C0395	TA02:1391	G06	deferred	NON_EVALUE
+C5491	A01	C0396	region	Apex patellaire, extrémité inférieure vers ligament C0397	TA02:1392	G06	deferred	NON_EVALUE
+C5492	A01	C0396	interface	Surface articulaire patellaire, face postérieure en regard de la surface fémorale, non deuxième genou	TA02:1393	G06	deferred	NON_EVALUE
+C5493	A01	C0396	region	Face antérieure patellaire, distincte de la surface articulaire	TA02:1394	G06	deferred	NON_EVALUE
+C5494	A01	-	structure	Tibia, os long pair de jambe, couplé au fémur et à la fibula	TA02:1397	G06;G11	deferred	NON_EVALUE
+C5495	A01	C5494	region	Plateau tibial, région proximale comprenant surfaces et aire intercondylaire, non surface entière de contact	TA02:1398	G06	deferred	NON_EVALUE
+C5496	A01	C5495	interface	Surfaces articulaires supérieures tibiales, ensemble des deux surfaces, non contact en plus des composantes	TA02:1399	G06	deferred	NON_EVALUE
+C5497	A01	C5496	interface	Surface articulaire supérieure du condyle médial tibial, interface propre avec ménisque et fémur	TA02:1400	G06	deferred	NON_EVALUE
+C5498	A01	C5496	interface	Surface articulaire supérieure du condyle latéral tibial, interface propre	TA02:1401	G06	deferred	NON_EVALUE
+C5499	A01	C5495	region	Aire intercondylaire tibiale, repère d'attaches entre surfaces (note 180), distincte de fosse fémorale	TA02:1402	G06	deferred	NON_EVALUE
+C5500	A01	C5499	region	Aire intercondylaire antérieure, territoire d'attache distinct du postérieur	TA02:1403	G06	deferred	NON_EVALUE
+C5501	A01	C5499	region	Aire intercondylaire postérieure, territoire d'attache distinct de l'antérieur	TA02:1404	G06	deferred	NON_EVALUE
+C5502	A01	C5499	structure	Éminence intercondylaire tibiale, relief entre surfaces ; maturation spécifique	TA02:1405	G06;G11	deferred	NON_EVALUE
+C5503	A01	C5502	structure	Tubercule intercondylaire médial, composant de l'éminence	TA02:1406	G06	deferred	NON_EVALUE
+C5504	A01	C5502	structure	Tubercule intercondylaire latéral, composant distinct	TA02:1407	G06	deferred	NON_EVALUE
+C5505	A01	C5494	structure	Condyle médial tibial, composant proximal distinct de sa surface C5497	TA02:1408	G06;G11	deferred	NON_EVALUE
+C5506	A01	C5494	structure	Condyle latéral tibial, composant proximal distinct de la surface supérieure	TA02:1409	G06;G11	deferred	NON_EVALUE
+C5507	A01	C5506	interface	Facette fibulaire tibiale, surface postéro-inférieure du condyle latéral vers tête fibulaire (note 181)	TA02:1410	G06	deferred	NON_EVALUE
+C5508	A01	C5506	structure	Tubercule du tractus iliotibial, repère d'attache distinct du tractus	TA02:1411	G06	deferred	NON_EVALUE
+C5509	A01	C5494	structure	Corps tibial, diaphyse et bords à distinguer (note 182)	TA02:1412	G06;G11	deferred	NON_EVALUE
+C5510	A01	C5509	region	Face médiale du tibia, surface diaphysaire distincte de l'articulation	TA02:1414	G06	deferred	NON_EVALUE
+C5511	A01	C5509	region	Bord médial tibial, limite entre faces	TA02:1415	G06	deferred	NON_EVALUE
+C5512	A01	C5509	region	Face postérieure tibiale, territoire de ligne du soléaire	TA02:1416	G06	deferred	NON_EVALUE
+C5513	A01	C5512	region	Ligne du soléaire tibiale, repère d'attache C0409 (note 183)	TA02:1417	G06	deferred	NON_EVALUE
+C5514	A01	C5509	region	Bord interosseux tibial, repère d'attache de membrane, non articulation	TA02:1418	G06	deferred	NON_EVALUE
+C5515	A01	C5509	region	Face latérale tibiale, surface diaphysaire distincte des deux autres	TA02:1419	G06	deferred	NON_EVALUE
+C5516	A01	C5509	region	Bord antérieur tibial, relief distinct du bord interosseux (note 182)	TA02:1420	G06	deferred	NON_EVALUE
+C5517	A01	C5494	structure	Malléole médiale, relief distal tibial distinct de facette et fibula	TA02:1421	G06;G11	deferred	NON_EVALUE
+C5518	A01	C5517	region	Sillon malléolaire tibial, repère de trajet tendineux, non tendon	TA02:1422	G06	deferred	NON_EVALUE
+C5519	A01	C5517	interface	Facette de malléole médiale tibiale, surface vers talus, non articulation C0413 entière	TA02:1423	G06	deferred	NON_EVALUE
+C5520	A01	C5494	structure	Malléole postérieure, relief distal postérieur tibial (note 184), non os séparé	TA02:1424	G06	deferred	NON_EVALUE
+C5521	A01	C5494	interface	Incisure fibulaire du tibia distal, surface de syndesmose à instruire, distincte de la facette proximale	TA02:1425	G06	deferred	NON_EVALUE
+C5522	A01	C5494	interface	Surface articulaire inférieure tibiale, plafond en regard du talus	TA02:1426	G06	deferred	NON_EVALUE
+C5523	A01	-	structure	Fibula, os pair latéral de jambe, géométrie et maturation distinctes du tibia	TA02:1427	G06;G11	deferred	NON_EVALUE
+C5524	A01	C5523	structure	Tête fibulaire proximale, support de la facette articulaire	TA02:1428	G06;G11	deferred	NON_EVALUE
+C5525	A01	C5524	interface	Facette de la tête fibulaire en regard de la facette tibiale proximale	TA02:1429	G06	deferred	NON_EVALUE
+C5526	A01	C5524	structure	Apex de tête fibulaire, relief proximal d'attaches distinct de facette	TA02:1430	G06	deferred	NON_EVALUE
+C5527	A01	C5523	region	Col fibulaire, transition tête–corps, trajet nerveux voisin distinct	TA02:1431	G06	deferred	NON_EVALUE
+C5528	A01	C5523	structure	Corps fibulaire, diaphyse à faces et reliefs (note 185)	TA02:1432	G06;G11	deferred	NON_EVALUE
+C5529	A01	C5528	region	Face latérale fibulaire, territoire d'attaches musculaires	TA02:1433	G06	deferred	NON_EVALUE
+C5530	A01	C5528	region	Bord antérieur fibulaire, limite de faces	TA02:1434	G06	deferred	NON_EVALUE
+C5531	A01	C5528	region	Face médiale fibulaire, subdivisée par crête interosseuse	TA02:1435	G06	deferred	NON_EVALUE
+C5532	A01	C5531	region	Face antéromédiale de la fibula, distincte de la postéromédiale	TA02:1436	G06	deferred	NON_EVALUE
+C5533	A01	C5531	region	Crête interosseuse fibulaire, repère d'attache de membrane ; située sur face médiale (note 185)	TA02:1437	G06	deferred	NON_EVALUE
+C5534	A01	C5531	region	Face postéromédiale de la fibula, distincte de l'antéromédiale	TA02:1438	G06	deferred	NON_EVALUE
+C5535	A01	C5528	region	Bord médial fibulaire, distinct de la crête interosseuse ; descriptions d'attaches de la note 186 à recouper	TA02:1439	G06	deferred	NON_EVALUE
+C5536	A01	C5528	region	Face postérieure fibulaire, distincte de la médiale	TA02:1440	G06	deferred	NON_EVALUE
+C5537	A01	C5528	region	Bord postérieur fibulaire, distinct du médial	TA02:1441	G06	deferred	NON_EVALUE
+C5538	A01	C5523	structure	Malléole latérale fibulaire, extrémité distale distincte du tibia	TA02:1442	G06;G11	deferred	NON_EVALUE
+C5539	A01	C5538	interface	Facette articulaire malléolaire latérale vers talus, non articulation supplémentaire	TA02:1443	G06	deferred	NON_EVALUE
+C5540	A01	C5538	region	Fosse malléolaire latérale, dépression médiale derrière la facette (note 187)	TA02:1444	G06	deferred	NON_EVALUE
+C5541	A01	C5538	region	Sillon malléolaire fibulaire, repère du trajet tendineux, non tendon	TA02:1445	G06	deferred	NON_EVALUE

@@ -955,3 +955,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 13 h Paris — jonctions de la main
 
 [TA2 1802–1844](P01_AUDIT_TA2_CH03_JONCTIONS_MEMBRE_SUPERIEUR.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_MAIN.tsv), carte §125. 43 positions relues (PDF p.45–47, notes 253–256), 38 liens C nouveaux, cinq rubriques non additives sans C. La table 1737–1844 a été parcourue intégralement : 93/108 positions avec C et 15 rubriques/variantes sans C. TA2 4392/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6597 lignes (4595 historique, 2002 partie 02). 5824 C, 588 K, 270 V candidates, 159 registres. Les familles de contacts et renforts sont distinctes de leurs instances ; l'identité des portions continues et les variations d'âge restent à vérifier. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 13 h 30 Paris — ceinture pelvienne, syndesmose et hanche
+
+[TA2 1845–1882](P01_AUDIT_TA2_CH03_CEINTURE_PELVIENNE_HANCHE.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_PELVIS_HANCHE_TIBIOFIBULA.tsv), carte §126. 38 positions relues (PDF p.47–48, notes 257–263), 30 liens C nouveaux, huit rubriques non additives sans C. TA2 4422/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6635 lignes (4595 historique, 2040 partie 02). 5854 C, 595 K, 276 V candidates, 160 registres. Contacts, limites de passages, cartilage de maturation, continuités des faisceaux et variantes de la syndesmose préservés sans double comptage. Propositions non qualifiées, J0 ouvert ; aucun code.

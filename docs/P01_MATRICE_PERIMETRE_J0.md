@@ -1039,3 +1039,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 23 h 30 Paris — épaule et bras
 
 [TA2 2449–2475](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv), [registre](P01_REGISTRE_J0_EPAULE_BRAS_MUSCLES.tsv), carte §146. 27 positions relues : 23 nouvelles fiches (+23 liens nets), quatre rubriques sans C. TA2 4849/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7176 lignes (4595 historique, 2581 partie 02). 6284 C, 711 K, 404 V candidates, 180 registres. Les structures de transmission, loges et variantes d'individuation sont explicites ; aucun recrutement, force, fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2476 et suivantes.
+
+### 26 décembre, 00 h Paris — avant-bras antérieur
+
+[TA2 2476–2493](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv), [registre](P01_REGISTRE_J0_AVANT_BRAS_ANTERIEUR.tsv), carte §147. 18 positions relues : 18 nouvelles fiches (+18 liens nets). TA2 4867/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7194 lignes (4595 historique, 2599 partie 02). 6302 C, 717 K, 412 V candidates, 181 registres. Les variables de présence, espaces, transmission et indépendance des rayons sont distinguées ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2494 et suivantes.

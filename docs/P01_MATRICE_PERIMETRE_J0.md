@@ -931,3 +931,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 10 h Paris — jonctions crâniennes et osselets
 
 [TA2 1563–1648](P01_AUDIT_TA2_CH03_JONCTIONS_CRANIENNES.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_CRANIENNES.tsv), carte §119. 86 positions relues (PDF p.37–39, notes 218–227), 69 liens C (66 nouvelles fiches, trois reprises), 17 dispositions sans C. TA2 4248/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6423 lignes (4595 historique, 1828 partie 02). 5675 C, 558 K, 245 V candidates, 153 registres. Les sutures et synchondroses sont des jonctions distinctes des surfaces osseuses ; les osselets, contacts de chaîne, platine, ligaments, ATM et cavités sont séparés. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 10 h 30 Paris — jonctions laryngées
+
+[TA2 1649–1669](P01_AUDIT_TA2_CH03_JONCTIONS_LARYNX.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_LARYNX.tsv), carte §120. 21 positions relues (PDF p.40, notes 228–233), 18 liens C (17 nouvelles fiches, un ancien raccord contextuel), trois dispositions sans C. TA2 4265/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6444 lignes (4595 historique, 1849 partie 02). 5692 C, 562 K, 248 V candidates, 154 registres. Les zones de la membrane fibroélastique préservent leur continuité et leur différence de fonction ; la maturation du ligament vocal reste explicitement incertaine selon les méthodes histologiques. Propositions non qualifiées, J0 ouvert ; aucun code.

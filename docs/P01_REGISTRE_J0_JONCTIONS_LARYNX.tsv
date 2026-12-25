@@ -1,0 +1,18 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5676	A02	C0034	structure	Membrane thyrohyoïdienne, continuité entre os hyoïde et cartilage thyroïde, avec renforts localisés	TA03:1651	G02;G05;G06	deferred	NON_EVALUE
+C5677	A02	C5676	region	Renfort thyrohyoïdien médian de la membrane, à distinguer du déplacement relatif des armatures	TA03:1652	G02;G05;G06	deferred	NON_EVALUE
+C5678	A02	C5676	region	Renfort thyrohyoïdien latéral, structure latéralisable entre les cornes	TA03:1653	G02;G05;G06	deferred	NON_EVALUE
+C5679	A02	C1358	structure	Ligament thyroépiglottique, ancrage du pétiole épiglottique au cartilage thyroïde	TA03:1655	G02;G05;G06	deferred	NON_EVALUE
+C5680	A02	C1358	structure	Ligament hyoépiglottique, liaison de l'épiglotte à l'hyoïde distincte de l'ancrage thyroïdien	TA03:1656	G02;G05;G06	deferred	NON_EVALUE
+C5681	A02	C0034	tissue	Membrane fibroélastique laryngée, ensemble sous-muqueux avec territoires supérieurs et inférieurs continus ; pas de stock doublé	TA03:1657	G01;G02;G05;G06;G09	deferred	NON_EVALUE
+C5682	A02	C5681	region	Membrane quadrangulaire, territoire supérieur entre relief aryépiglottique et bord vestibulaire	TA03:1658	G02;G05;G06;G09	deferred	NON_EVALUE
+C5683	A02	C5682	region	Ligament vestibulaire, renfort du bord inférieur de la membrane quadrangulaire, distinct du pli vestibulaire complet	TA03:1659	G02;G05;G06;G09	deferred	NON_EVALUE
+C5684	A02	C5681	region	Cône élastique, territoire inférieur de la membrane fibroélastique continu avec les renforts médian et vocal	TA03:1660	G01;G02;G06;G09	deferred	NON_EVALUE
+C5685	A02	C5684	region	Ligament vocal, bord élastique supérieur du cône, distinct du pli vocal et de son muscle ; organisation selon âge à arbitrer	TA03:1661	G01;G02;G06;G09;G15	deferred	NON_EVALUE
+C5686	A02	C5684	region	Renfort cricothyroïdien médian, portion continue du cône et non ligament mécanique indépendant ajouté	TA03:1662	G01;G02;G06;G09	deferred	NON_EVALUE
+C5687	A02	C0034	interface	Ligament cricotrachéal, jonction entre cricoïde et trachée, distinct de la lumière aérienne	TA03:1663	G01;G02;G06	deferred	NON_EVALUE
+C5688	A02	C1029	interface	Articulation cricothyroïdienne, contact latéralisable entre corne inférieure thyroïdienne et cricoïde	TA03:1665	G02;G06;G13	deferred	NON_EVALUE
+C5689	A02	C5688	structure	Ligament cératocricoïdien, renfort de la jonction cricothyroïdienne ; distinguer ses portions et la capsule	TA03:1666	G02;G06;G13	deferred	NON_EVALUE
+C5690	A02	C1029	interface	Articulation cricoaryténoïdienne, contact latéralisable entre surfaces du cricoïde et de l'aryténoïde	TA03:1667	G01;G02;G06;G13	deferred	NON_EVALUE
+C5691	A02	C5690	structure	Ligament cricoaryténoïdien, renfort postérieur de la jonction ; dissocier contrainte passive et force musculaire	TA03:1668	G01;G02;G06;G13	deferred	NON_EVALUE
+C5692	A02	C0034	interface	Ligament cricopharyngien, attache du voisinage cricoïde-pharynx distincte du muscle et de l'attache crico-œsophagienne	TA03:1669	G02;G05;G06	deferred	NON_EVALUE

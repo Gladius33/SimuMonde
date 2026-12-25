@@ -726,3 +726,11 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0245 — Transmission mécanique des jonctions ossiculaires](P01_V0245_OSSELETS_JONCTIONS_TRANSMISSION.md) K0551/K0558 : 29960477, 23928510, 36821982, 11240990. Comparer amplitude, phase et déplacement à plusieurs fréquences en séparant mouvement des trois os, joints, platine et membranes. Ex vivo ne vaut pas profil sain par âge ; rechercher mesure indépendante in vivo et paramètres des tissus. Aucun signal sonore ou modèle implanté.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Jonctions laryngées — C5676–C5692 et K0559–K0562
+
+- [V0246 — Cinématique hyoïde–épiglotte et déglutition](P01_V0246_HYOIDE_EPIGLOTTE_DEGLUTITION_AGE.md) K0559/K0562 : 20068282, 11592295, 27883179. Mesurer déplacement relatif des armatures, angle et temps du passage du bolus, fermeture aérienne et réouverture ; l'imagerie seule ne mesure pas force de chaque ligament. Les références déjà présentes dans V0199 ne sont pas indépendantes si réutilisées.
+- [V0247 — Organisation tissulaire des plis et ligament vocal selon l'âge](P01_V0247_LIGAMENT_VOCAL_MATURATION_AGE.md) K0560 : 11089998, 19930519, 17076102, 11800365, 22921299. Séparer présence de fibres, différenciation morphologique du ligament, épaisseur de couches et propriétés mécaniques. Discordance prénatale/néonatale explicite : aucune date universelle ni absence imposée ; comparer définitions et méthodes des études. Ne pas traiter couplage tissulaire comme signal acoustique validé.
+- [V0248 — Cinématique et renforts des articulations laryngées](P01_V0248_ARTICULATIONS_LARYNX_CINEMATIQUE.md) K0561 : 9818830, 20579841, 26049882, 22252779, 20971613. Comparer mouvements relatifs, amplitude et sollicitation passive aux mesures distinctes de commande et géométrie glottique. Ex vivo et positions expérimentales ne qualifient pas un profil sain. Vérifier âge exact de la cohorte in vivo, dynamique et mesure indépendante.
+
+Aucun import de données ou de texte source, aucune qualification.

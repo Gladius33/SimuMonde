@@ -570,3 +570,13 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0178](P01_V0178_PROCESSUS_PTERYGOIDE_HAMULUS_AGE.md) : 33828961, 40837828, 39895678, 21612951. Comparer géométrie osseuse, trajet du tendon, tension et mouvements du voile ; la morphométrie ne mesure pas l'ouverture tubaire ou le mécanisme de déglutition. Recouper V0082 et V0155 ; données prénatales et pédiatriques à instruire.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## TA2 641–687 : temporal et portion pétreuse
+
+- [TA2 Part 2, PDF p.10–12 et notes 93–98](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=10) : grammaire des parties du temporal, cavités, trajets, limites et renvois. Rapprocher semi-canal tubaire C4508 et cavité tympanique C4493 sans dupliquer les volumes. Différencier hiatus pétreux, voie faciale et canalicule tympanique inférieur (note 98).
+- [V0179](P01_V0179_MASTOIDE_PNEUMATISATION_CAISSE_AGE.md) : 39422414, 37442589, 22253118, 15349696, 39344435, 10748822. Distinguer présence des cavités, expansion radiale, volume total, surface, aération, échange gazeux et pression ; vérifier indépendance des échantillons, reprendre V0154/155 sans convertir la géométrie en débit.
+- [V0180](P01_V0180_CANAL_CAROTIDIEN_DEVELOPPEMENT_AGE.md) : 34162766, 20515332, 40000530. Comparer apparition des parois, forme et diamètre osseux selon âge, artère et lumière réelles séparément ; le foramen émissaire et le canal carotidien ne sont pas un même trajet. Aucune évaluation clinique individuelle.
+- [V0181](P01_V0181_MEAT_ACOUSTIQUE_INTERNE_AGE.md) : 15903205, 41264009, 23329967, 25959404, 22374919, 21296431. Comparer porus, canal, fond, canal nerveux cochléaire, diamètres et surfaces des nerfs, puis latences et réponse auditive sur mesures indépendantes. Les mesures morphologiques ne démontrent pas la conduction ; recouper V0156/62/63.
+- [V0182](P01_V0182_AQUEDUCS_VESTIBULAIRE_COCHLEAIRE_AGE.md) : 40681309, 11074832, 16865391, 10503583, 9165342, 6437173. Distinguer trajet osseux, conduit endolymphatique, tissus de l'aqueduc cochléaire, espace périlymphatique/LCR, longueur, diamètre, angle, perméabilité et flux ; les données CT ne suffisent pas à établir un échange. Recouper V0156/V0158 et V0052/53, vérifier droits et indépendance.
+
+Aucun import de données ou de texte source, aucune qualification.

@@ -867,3 +867,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 25 décembre, 02 h Paris — occipital et sphénoïde
 
 [TA2 552–640](P01_AUDIT_TA2_CH02_OCCIPITAL_SPHENOIDE.tsv), [registre](P01_REGISTRE_J0_OCCIPITAL_SPHENOIDE.tsv), carte §103. 89 positions relues (PDF p.7–10 et notes 81–92), 80 liens C (80 fiches nouvelles), 9 variantes sans C motivées individuellement. TA2 3426/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 490 lignes (4 595 historique, 895 partie 02). 4848 C, 449 K, 178 V candidates, 137 registres. Jonction cranio-cervicale, selle, sinus, passages orbitaires, canaux et structures ptérygoïdes distincts de leurs contenus et fonctions ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 02 h 30 Paris — temporal et portion pétreuse
+
+[TA2 641–687](P01_AUDIT_TA2_CH02_TEMPORAL_PETREUX.tsv), [registre](P01_REGISTRE_J0_TEMPORAL_PETREUX.tsv), carte §104. 47 positions relues (PDF p.10–12 et notes 93–98), 47 liens C (45 fiches nouvelles, deux rapprochements C4508/C4493). TA2 3473/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 537 lignes (4 595 historique, 942 partie 02). 4893 C, 457 K, 182 V candidates, 138 registres. Cavités aérées, trajet carotidien, canal musculo-tubaire, méat interne, aqueducs et canalicules distincts de leurs contenus ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.

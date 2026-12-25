@@ -30,36 +30,36 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2173	59	candidat	C6068	Sterno-thyroïdien, trajet sternum-cartilage thyroïde C5137, distinct de la glande C0244 ; l'action sur le larynx dépend de phase et appuis. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2174	59	candidat	C6069	Thyro-hyoïdien, trajet cartilage thyroïde-hyoïde distinct de la membrane C5676 ; rapprocher ces supports sans imposer une direction absolue de mouvement. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2175	59	report	-	Releveur de glande thyroïde entre parenthèses : variante de composition et d'attache (fibromusculaire, parfois glandulaire) ; distinct de tissu thyroïdien et du thyro-hyoïdien. PMID 23998080/19623144/20235050. Aucun effet hormonal ou présence universelle.	A_REVOIR	VERIFIE_SOURCE
-2176	59	repere	-	Intitulé ou groupe anatomique ; ne pas créer un second effecteur ou volume en plus des parties.	A_REVOIR	VERIFIE_SOURCE
-2177	59	report	-	Repère d’insertion ou de continuité du pharynx, pas un effecteur contractile de plus.	A_REVOIR	VERIFIE_SOURCE
-2178	59	report	-	Repère d’insertion ou de continuité du pharynx, pas un effecteur contractile de plus.	A_REVOIR	VERIFIE_SOURCE
-2179	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2180	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2181	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2182	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2183	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2184	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2185	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2186	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2187	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2188	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2189	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2190	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2191	59	report	-	Effecteur pharyngé ou partie ; distinguer propulsions et élévations par phase de déglutition, sans attribuer un effet glottique au seul nom.	A_REVOIR	VERIFIE_SOURCE
-2192	59	repere	-	Intitulé ou groupe anatomique ; ne pas créer un second effecteur ou volume en plus des parties.	A_REVOIR	VERIFIE_SOURCE
-2193	59	report	C0034	Structure laryngée ; distinguer partie musculaire, tension des plis et ouverture de la voie aérienne. Aucune commande ou loi mécanique déduite de l’index.	A_REVOIR	VERIFIE_SOURCE
-2194	59	report	C0034	Structure laryngée ; distinguer partie musculaire, tension des plis et ouverture de la voie aérienne. Aucune commande ou loi mécanique déduite de l’index.	A_REVOIR	VERIFIE_SOURCE
-2195	59	report	C0034	Structure laryngée ; distinguer partie musculaire, tension des plis et ouverture de la voie aérienne. Aucune commande ou loi mécanique déduite de l’index.	A_REVOIR	VERIFIE_SOURCE
-2196	59	report	C0034	Effecteur cricoaryténoïdien à distinguer de son voisin : vérifier ouverture ou fermeture au niveau glottique par tâche, pas seulement la présence du muscle.	A_REVOIR	VERIFIE_SOURCE
-2197	59	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas imposer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2198	59	report	C0034	Effecteur cricoaryténoïdien à distinguer de son voisin : vérifier ouverture ou fermeture au niveau glottique par tâche, pas seulement la présence du muscle.	A_REVOIR	VERIFIE_SOURCE
-2199	59	report	C0034	Structure laryngée ; distinguer partie musculaire, tension des plis et ouverture de la voie aérienne. Aucune commande ou loi mécanique déduite de l’index.	A_REVOIR	VERIFIE_SOURCE
-2200	60	report	C0034	Structure laryngée ; distinguer partie musculaire, tension des plis et ouverture de la voie aérienne. Aucune commande ou loi mécanique déduite de l’index.	A_REVOIR	VERIFIE_SOURCE
-2201	60	report	C0034	Composante supraglottique à distinguer d’un changement d’ouverture glottique ; fermeture du vestibule et déglutition à vérifier sur des signaux séparés.	A_REVOIR	VERIFIE_SOURCE
-2202	60	report	C0034	Structure laryngée ; distinguer partie musculaire, tension des plis et ouverture de la voie aérienne. Aucune commande ou loi mécanique déduite de l’index.	A_REVOIR	VERIFIE_SOURCE
-2203	60	report	C0034	Structure laryngée ; distinguer partie musculaire, tension des plis et ouverture de la voie aérienne. Aucune commande ou loi mécanique déduite de l’index.	A_REVOIR	VERIFIE_SOURCE
-2204	60	report	C0034	Composante supraglottique à distinguer d’un changement d’ouverture glottique ; fermeture du vestibule et déglutition à vérifier sur des signaux séparés.	A_REVOIR	VERIFIE_SOURCE
-2205	60	report	C0034	Structure laryngée ; distinguer partie musculaire, tension des plis et ouverture de la voie aérienne. Aucune commande ou loi mécanique déduite de l’index.	A_REVOIR	VERIFIE_SOURCE
+2176	59	repere	-	Collectif des muscles pharyngés ; ensemble tissulaire déjà décrit C0870, aucune nouvelle masse additionnelle.	A_REVOIR	VERIFIE_SOURCE
+2177	59	candidat	C6070	Raphé pharyngien, convergence postérieure d'attaches des constricteurs ; continuité et présence segmentaire à vérifier, non muscle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2178	59	candidat	C6071	Raphé ptérygomandibulaire, frontière buccinateur-constricteur ; note 312 exclut un véritable ligament, l'individualisation du raphé est variable et parfois absente. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2179	59	candidat	C6072	Constricteur supérieur du pharynx, faisceaux de paroi et attaches régionales ; subdivisions et continuités avec les autres constricteurs, pas volume ajouté aux parties. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2180	59	candidat	C6073	Partie ptérygopharyngienne du constricteur supérieur, attaches régionales ptérygoïdiennes ; séparer direction des fibres et fermeture du voile. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2181	59	candidat	C6074	Partie buccopharyngienne du constricteur supérieur, interface avec buccinateur C5997 et raphé C6071 conditionnelle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2182	59	candidat	C6075	Partie mylopharyngienne du constricteur supérieur, rapport mandibulaire et plancher buccal ; distinguer attache et action. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2183	59	candidat	C6076	Partie glossopharyngienne du constricteur supérieur, continuité vers langue ; distincte du nerf glossopharyngien et des muscles linguaux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2184	59	candidat	C6077	Constricteur moyen, faisceaux depuis territoire hyoïdien et ligament stylohyoïdien ; chevauchements et attaches variables. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2185	59	candidat	C6078	Partie chondropharyngienne du constricteur moyen, territoire de petite corne hyoïdienne ; ne pas assimiler aux partitions expérimentales sans vérifier attaches. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2186	59	candidat	C6079	Partie cératopharyngienne du constricteur moyen, territoire de grande corne hyoïdienne ; contributions et interdigitation à mesurer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2187	59	candidat	C6080	Constricteur inférieur, ensemble de portions thyro- et cricopharyngiennes selon TA2 ; non synonyme du sphincter supérieur œsophagien complet. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2188	59	candidat	C6081	Partie thyropharyngienne, attaches cartilagineuses thyroïdiennes, propulsion et continuité pharyngée selon la phase ; distincte du thyrohyoïdien. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2189	59	candidat	C6082	Partie cricopharyngienne ou cricopharyngien, territoire du sphincter supérieur œsophagien ; relaxation, traction et pression du bol distinctes. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2190	59	candidat	C6083	Stylopharyngien, trajet styloïde vers paroi et cartilage laryngé ; déplacements et innervation glossopharyngienne distincts des constricteurs. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2191	59	candidat	C6084	Salpingopharyngien, trajet depuis région tubaire vers paroi pharyngée ; distinguer muscle et pli salpingopharyngien C0880. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2192	59	repere	-	Collectif des muscles laryngés, sans actionneur ajouté aux muscles et parties.	A_REVOIR	VERIFIE_SOURCE
+2193	59	candidat	C6085	Cricothyroïdien, effecteur sur articulation cricothyroïdienne C5688 ; distinguer réglage tension/longueur, activation respiratoire et fréquence acoustique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2194	59	candidat	C6086	Partie droite du cricothyroïdien, repère de trajet et attaches ; la subdivision publiée en trois ventres reste à rapprocher. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2195	59	candidat	C6087	Partie oblique du cricothyroïdien, orientation et action dépendantes des appuis et de la tâche ; volume inclus dans le muscle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2196	59	candidat	C6088	Cricoaryténoïdien postérieur, trajet lame cricoïde-processus musculaire ; abduction glottique et partitions neuromusculaires à vérifier en mouvement. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2197	59	report	-	Cératocricoïdien entre parenthèses : variante musculaire décrite séparément du ligament C5689 et du cricoaryténoïdien postérieur. PMID 2394026/19306315 ; aucune instance universelle ni fonction automatique.	A_REVOIR	VERIFIE_SOURCE
+2198	59	candidat	C6089	Cricoaryténoïdien latéral, trajet distinct du postérieur vers processus musculaire ; adduction et stabilisation dépendent de géométrie articulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2199	59	candidat	C6090	Thyroaryténoïdien, ensemble des fibres entre thyroïde et aryténoïde ; partitions et effets sur contact, tension et longueur non uniformes. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2200	60	candidat	C6091	Partie externe du thyroaryténoïdien, territoire latéral distinct du vocalis, sans doubler volume ni commande. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2201	60	candidat	C6092	Partie thyroépiglottique du thyroaryténoïdien, prolongement supraglottique ; nomenclature des faisceaux ventriculaires à arbitrer par trajet, pas fermeture glottique présumée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2202	60	candidat	C6093	Muscle vocal ou vocalis, territoire médial du thyroaryténoïdien au voisinage du ligament vocal C5685 ; distinct de la muqueuse vibrante et du pli entier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2203	60	candidat	C6094	Aryténoïdien oblique, faisceaux croisés de la région postérieure ; distinguer rapprochement aryténoïdien et prolongements supraglottiques. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2204	60	candidat	C6095	Partie aryépiglottique de l'aryténoïdien oblique, prolongement vers pli aryépiglottique ; passage vestibulaire distinct de la glotte. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2205	60	candidat	C6096	Aryténoïdien transverse, faisceaux reliant faces postérieures des aryténoïdes ; ne pas l'instancier comme deux muscles indépendants par simple symétrie. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
 2206	60	repere	-	Intitulé ou groupe anatomique ; ne pas créer un second effecteur ou volume en plus des parties.	A_REVOIR	VERIFIE_SOURCE
 2207	60	report	-	Plan, limite ou espace cervical ; préciser les frontières sans créer un actionneur ou attribuer une communication entre volumes.	A_REVOIR	VERIFIE_SOURCE
 2208	60	report	-	Plan, limite ou espace cervical ; préciser les frontières sans créer un actionneur ou attribuer une communication entre volumes.	A_REVOIR	VERIFIE_SOURCE

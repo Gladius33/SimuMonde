@@ -717,3 +717,12 @@ Aucun import de données ou de texte source, aucune qualification.
 - [V0241 — Composants articulaires et mouvements mesurés](P01_V0241_JONCTIONS_COMPOSANTS_CINEMATIQUE.md) K0549/K0550 : 31401125, 33094419, 26422527, 35097392. Comparer classe de forme et degrés de liberté mesurés, géométrie et contacts réels, mouvement actif/passif, charge et tissu. Les études de mouvement ne démontrent ni rigidité ni distribution de charge de disque, ménisque ou labrum ; rechercher preuves tissulaires indépendantes avant qualification.
 
 Aucun import de données ou de texte source, aucune qualification.
+
+## Jonctions crâniennes et osselets — C5610–C5675 et K0551–K0558
+
+- [V0242 — Sutures craniofaciales et synchondroses selon l'âge](P01_V0242_SUTURES_CRANIOFACIALES_SYNCHONDROSES_AGE.md) K0552/K0553/K0554 : 34705810, 33229996, 41702541, 41254355, 22621250. Comparer largeur, segmentation et fermeture par site, distinguer suture fibreuse, synchondrose et état fusionné ; ne pas déduire âge ou rigidité d'une seule image. Les mesures d'âge antérieures sont réemployées, pas indépendantes.
+- [V0243 — Articulation temporomandibulaire et disque](P01_V0243_ATM_DISQUE_CINEMATIQUE.md) K0551/K0555/K0556 : 20079305, 16040913, 12324796, 9720088. Comparer déplacement du condyle et du disque, compartiments supérieur/inférieur, angles et ouverture bilatérale. Ne pas traiter une image de position comme débit synovial ou force de morsure ; compléter mesures indépendantes des tissus et des articulations dentaires.
+- [V0244 — Jonction atlanto-occipitale et mouvement cervical](P01_V0244_ATLANTO_OCCIPITAL_MOUVEMENT_AGE.md) K0557 : 29052813, 36715785, 35764470, 17038953. Distinguer rotations/translation C0–C1, C1–C2 et reste du cou, posture et géométrie des membranes ; comparer données par âge et non amplitude globale assimilée à un étage. Compléter développement et mesures tissulaires.
+- [V0245 — Transmission mécanique des jonctions ossiculaires](P01_V0245_OSSELETS_JONCTIONS_TRANSMISSION.md) K0551/K0558 : 29960477, 23928510, 36821982, 11240990. Comparer amplitude, phase et déplacement à plusieurs fréquences en séparant mouvement des trois os, joints, platine et membranes. Ex vivo ne vaut pas profil sain par âge ; rechercher mesure indépendante in vivo et paramètres des tissus. Aucun signal sonore ou modèle implanté.
+
+Aucun import de données ou de texte source, aucune qualification.

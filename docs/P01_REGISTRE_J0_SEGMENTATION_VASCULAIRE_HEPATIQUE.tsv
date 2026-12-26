@@ -6,10 +6,10 @@ C1801	A07	C0139	region	Lobe carré, repère morphologique	TA05:3052	G05;G16	defe
 C1802	A07	C0139	region	Lobe caudé, repère morphologique	TA05:3053	G05;G16	deferred	NON_EVALUE
 C1803	A07	C1802	structure	Prolongement papillaire du lobe caudé	TA05:3054	G05;G16	deferred	NON_EVALUE
 C1804	A07	C1802	structure	Prolongement caudé du lobe caudé	TA05:3055	G05;G16	deferred	NON_EVALUE
-C1805	A07	C0139	structure	Hile hépatique, voisinage des conduits	TA05:3033	G05;G16	deferred	NON_EVALUE
-C1806	A07	C0139	structure	Fissure portale principale, repère de segmentation	TA05:3034	G05;G16	deferred	NON_EVALUE
-C1807	A07	C0139	structure	Fissure portale droite	TA05:3036	G05;G16	deferred	NON_EVALUE
-C1808	A07	C0139	structure	Fissure ombilicale	TA05:3037	G05;G16	deferred	NON_EVALUE
+C1805	A07	C0139	structure	Hile hépatique, zone d'entrée afflux portal et artériel et sortie biliaire, voisinage lymphatique et nerveux ; nombre et disposition des branches variables. Distinguer de sortie des veines hépatiques dans la cave.	TA05:3033	G05;G08;G12;G15;G16	deferred	NON_EVALUE
+C1806	A07	C0139	structure	Fissure portale principale, plan segmentaire oblique décrit note 452, entre parties fonctionnelles gauche et droite ; repères vésicule/cave et trajet veineux variables, pas une cloison ni coïncidence avec lobes de surface.	TA05:3034	G05;G15;G16	deferred	NON_EVALUE
+C1807	A07	C0139	structure	Fissure portale droite, repère de séparation divisions médiale et latérale droites selon note 452 ; plan variable par ramification portale, pas une cloison anatomique obligatoire.	TA05:3036	G05;G15;G16	deferred	NON_EVALUE
+C1808	A07	C0139	structure	Fissure ombilicale, repère de séparation divisions latérale et médiale gauches selon note 452 ; distinguer plan segmentaire et sillon du ligament rond.	TA05:3037	G05;G15;G16	deferred	NON_EVALUE
 C1809	A07	C0139	region	Partie fonctionnelle gauche du foie	TA05:3066	G05;G16	deferred	NON_EVALUE
 C1810	A07	C1809	region	Division latérale gauche	TA05:3067	G05;G16	deferred	NON_EVALUE
 C1811	A07	C1810	region	Segment II, territoire latéral gauche postérieur	TA05:3068	G05;G16	deferred	NON_EVALUE

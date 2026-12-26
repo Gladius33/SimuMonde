@@ -785,3 +785,19 @@ V0783	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confron
 V0784	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer position, appareil et distribution, gradient négatif possible chez témoins, aucune norme clinique.	CANDIDATE_NON_QUALIFIEE
 V0785	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer biais, reproductibilité et conditions ; pas de fusion des plages sans étalonnage.	CANDIDATE_NON_QUALIFIEE
 V0786	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer protocoles et cohortes ; pas d'effet causal attribué à origine ou âge seul.	CANDIDATE_NON_QUALIFIEE
+V0787	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer âge, méthode, constitution ; ne pas convertir volume en fonction.	CANDIDATE_NON_QUALIFIEE
+V0788	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer volume et débit, vérifier hypothèse et dispersion ; pas de loi de déclin obligatoire.	CANDIDATE_NON_QUALIFIEE
+V0789	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer méthodes et populations, pas de perfusion locale dérivée du débit total.	CANDIDATE_NON_QUALIFIEE
+V0790	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer amplitude et phase ; pas de translation uniforme de tout le foie.	CANDIDATE_NON_QUALIFIEE
+V0791	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer déplacement et artefacts d'imagerie, pas de pression de contact calculée.	CANDIDATE_NON_QUALIFIEE
+V0792	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter définition macroscopique et strates ; ne pas présumer tissu séreux totalement absent.	CANDIDATE_NON_QUALIFIEE
+V0793	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer couche, adhérence et espacement observé pré/post préparation ; pas de cavité.	CANDIDATE_NON_QUALIFIEE
+V0794	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer composition, limites et variabilité ; aucune fonction vasculaire déduite de présence.	CANDIDATE_NON_QUALIFIEE
+V0795	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer fréquence selon échantillon et conventions, ne pas imposer une anatomie modale.	CANDIDATE_NON_QUALIFIEE
+V0796	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter branches, direction des flux et limites d'imagerie, pas de débit dérivé de trajet.	CANDIDATE_NON_QUALIFIEE
+V0797	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer numérotation et plans, pas de fissures assimilées à cloisons.	CANDIDATE_NON_QUALIFIEE
+V0798	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter règles et anatomie réelle, pas de répartition de débit sans mesure.	CANDIDATE_NON_QUALIFIEE
+V0799	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer variation externe et territoire fonctionnel ; vérifier échantillons et critères.	CANDIDATE_NON_QUALIFIEE
+V0800	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Raccord d'âge à V0031/V0032 ; les données adultes ne prouvent pas la fermeture fœtale ni chronologie du ligament rond.	CANDIDATE_NON_QUALIFIEE
+V0801	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer repère, morphologie et variabilité selon méthode ; pas de rapport mécanique quantifié.	CANDIDATE_NON_QUALIFIEE
+V0802	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer surface, replis et espace, ne pas inférer communication ou flux à partir de proximité.	CANDIDATE_NON_QUALIFIEE

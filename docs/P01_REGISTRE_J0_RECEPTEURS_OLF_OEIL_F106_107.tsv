@@ -18,7 +18,7 @@ C4254	T01	-	tissue	Revêtement sensoriel générique ; modalité et territoire �
 C4255	T01	C4254	cell	Cellule épithéliale sensorielle, ne pas confondre avec catégorie neurosensorielle générique	TH08:H3.11.06.0.00020[f106]	G09;G12;G13	deferred	NON_EVALUE
 C4256	T01	C4254	cell	Cellule de soutien du revêtement sensoriel générique, code discordant hors chapitre ; pas de rapprochement à Sertoli	TH08:H3.04.01.0.02123[f106]	G09;G12;G13	deferred	NON_EVALUE
 C4257	A11	-	structure	Territoire périphérique de l'olfaction, distinct du bulbe central	TH08:H3.11.07.0.00001[f106]	G12;G13	deferred	NON_EVALUE
-C4258	A11	C4257	tissue	Muqueuse olfactive ; renvoi imprimé discordant avec f57, relation par libellé à vérifier	TH08:H3.05.00.0.01005[f106]	G09;G12;G13	deferred	NON_EVALUE
+C4258	A11	C4257	tissue	Muqueuse olfactive, partie du revêtement nasal C6744 selon TA2 ; distribution irrégulière par région et âge, distincte de l'épithélium C4259 et du toit C6748. Renvoi imprimé TH08 discordant maintenu, rapprochement par libellé et non par identité de code.	TH08:H3.05.00.0.01005[f106];TA06:3163;PMID:1627295	G09;G12;G13	deferred	NON_EVALUE
 C4259	T01	C4258	tissue	Revêtement épithélial olfactif spécialisé	TH08:H3.11.07.0.01001[f106]	G09;G12;G13	deferred	NON_EVALUE
 C4260	T01	C4259	cell	Précurseur de la lignée olfactive ; distinguer état et flux de différenciation	TH08:H3.11.07.0.01002[f106]	G09;G12;G13;G15	deferred	NON_EVALUE
 C4261	T04	C4259	cell	Neurone sensoriel olfactif, distinct des cellules bulbaires	TH08:H3.11.07.0.01003[f106]	G12;G13	deferred	NON_EVALUE

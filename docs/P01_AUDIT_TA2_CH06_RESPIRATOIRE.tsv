@@ -19,18 +19,18 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3150	candidat	C6731;C4939	Bulle ethmoïdale recouverte, relief dont support C4939 et espace pneumatique éventuel ne constituent pas une cellule systématiquement close ; limites et communications à observer individuellement. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
 3151	candidat	C6732;C4943	Conque inférieure recouverte, région associant os C4943 et muqueuse vascularisée ; distinguer épaisseur médiale et latérale, état de congestion, variation du calibre aérien. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
 3152	candidat	C6733	Plexus caverneux des conques, réseaux vasculaires régionaux comportant espaces veineux et tissus associés ; distinguer région et état de remplissage, ne pas ajouter un stock à chaque niveau d'agrégation. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
-3153	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3154	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3155	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3156	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3157	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3158	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3159	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3160	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3161	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3162	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3163	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3164	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
+3153	candidat	C6739;C4942	Hiatus semi-lunaire revêtu, ouverture entre bulle C6731 et bord muqueux du processus unciforme C4940, prolongée vers infundibulum selon note 461 ; distinguer repère osseux C4942, calibre et trajet réel.	A_REVOIR	VERIFIE_SOURCE
+3154	candidat	C6740	Trajet frontonasal, communication du sinus frontal vers cavité nasale dont configuration dépend des attaches et cellules ; terme de nomenclature, aucun conduit tubulaire constant présumé.	A_REVOIR	VERIFIE_SOURCE
+3155	candidat	C6741;C4941	Infundibulum ethmoïdal bordé de muqueuse, passage régional en rapport avec hiatus C6739 et support C4941 ; continuités avec ostia à observer, pas de réservoir gazeux indépendant.	A_REVOIR	VERIFIE_SOURCE
+3156	candidat	C6742;C4980	Ouverture maxillaire naturelle du côté nasal ; distinguer hiatus osseux C4980, trajet antronasal et éventuelle ouverture accessoire C6750 ; position et perméabilité à établir.	A_REVOIR	VERIFIE_SOURCE
+3157	candidat	C6743;C4720	Orifice muqueux distal du conduit nasolacrymal, de forme et position variables dans le méat inférieur ; distinct de l'ouverture osseuse C4720 et du pli éventuel C6751.	A_REVOIR	VERIFIE_SOURCE
+3158	candidat	C6744	Revêtement et chorion de la cavité nasale, agrégat régional comprenant plusieurs phénotypes épithéliaux et territoires ; les stocks des sous-régions ne s'ajoutent pas au total.	A_REVOIR	VERIFIE_SOURCE
+3159	candidat	C6745	Territoire vestibulaire de revêtement nasal en continuité avec la peau, transition vers les revêtements internes ; ne pas assimiler peau, poils C2285 et muqueuse respiratoire.	A_REVOIR	VERIFIE_SOURCE
+3160	candidat	C6746	Territoire respiratoire de la muqueuse nasale, mosaïque régionale de revêtements et tissus, instances des phénotypes C0226–C0228 selon observations et âge ; aucun battement uniforme.	A_REVOIR	VERIFIE_SOURCE
+3161	candidat	C6747	Glandes nasales, regroupement des unités sécrétoires régionales ; distinguer séreuse, muqueuse et séromuqueuse, cellules caliciformes de surface et glandes olfactives C4270 ; aucune sécrétion déduite du nombre.	A_REVOIR	VERIFIE_SOURCE
+3162	candidat	C6748	Toit de la cavité nasale revêtu, limite régionale à distinguer du support crânien C4715/C4926, des trajets des filets olfactifs et de la distribution effective de muqueuse sensorielle.	A_REVOIR	VERIFIE_SOURCE
+3163	candidat	C4258	Muqueuse olfactive C4258 réemployée, région sensorielle à distribution non uniforme selon âge et individu ; ne pas ajouter de couche ni substituer le renvoi TH08 discordant.	A_REVOIR	VERIFIE_SOURCE
+3164	candidat	C6749;C4812	Ostium sphénoïdal naturel revêtu, interface de communication du sinus avec région sphénoethmoïdale, distincte de l'ouverture osseuse C4812 et du repère C4722 ; géométrie variable selon pneumatisation.	A_REVOIR	VERIFIE_SOURCE
 3165	rattache	C0033	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3166	differe	C0033	Passage ou subdivision de la lumière ; distinguer géométrie locale et cavité entière	A_REVOIR	VERIFIE_SOURCE
 3167	differe	C0033	Passage ou subdivision de la lumière ; distinguer géométrie locale et cavité entière	A_REVOIR	VERIFIE_SOURCE

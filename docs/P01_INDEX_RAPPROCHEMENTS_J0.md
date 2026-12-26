@@ -138,3 +138,5 @@ Le 26 décembre à 11 h 30, quinze positions TA2 2886–2900 et seize lignes de 
 Le 26 décembre à 12 h, douze positions TA2 2901–2912 et douze dispositions historiques 01a ont été affinées en place. Les renvois C0124 contextuels dans la table audit et les ancrages de détail dans le compagnon restent distincts. Aucun ajout de ligne (7480). Les quatre fiches ICC gastriques n'ajoutent pas de position TA2. Aucun profil qualifié.
 
 Le 26 décembre à 12 h 30, douze positions TA2 2913–2924 et douze dispositions historiques 01a ont été affinées en place. TA2917 reste repère documentaire non arbitré C1982, TA2923 contexte C1987 sans stock distinct. Quatre nouvelles fiches de détail hors numéro TA2, aucune nouvelle ligne compagnon (7480). Aucun profil qualifié.
+
+Le 26 décembre à 13 h, huit dispositions TA2 2925–2932 ont été affinées en place dans l'historique 01a. Canal gastrique conservé en rapprochement contextuel C1990, phénomène de transport préférentiel distinct du repère anatomique. Deux fiches de détail hors numéro TA2, aucune nouvelle ligne compagnon (7480). Table 2855–2932 intégralement relue ; aucun profil qualifié.

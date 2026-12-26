@@ -21,14 +21,14 @@ C1985	A07	C0124	region	Cardia, région anatomique proximale de l'estomac ; ne pa
 C1986	A07	C1985	interface	Orifice cardial, frontière luminale anatomique œsophage-estomac distincte de la zone de pression C1966, hiatus C0523 et jonction épithéliale ; ouverture, pression et transit à observer séparément.	TA05:2921	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C1987	A07	C0124	region	Fundus gastrique, région crâniale et bombée de l'organe ; rôle d'accommodation et rapports de voisinage, volume régional non additionnel à C2021, limites variables selon état et méthode.	TA05:2922	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C1988	A07	C0124	region	Incisure cardiale ou angle de His, repère géométrique entre l'œsophage et le fundus dont la forme varie entre sujets ; ne pas convertir cet angle seul en mécanisme antireflux ni en sphincter.	TA05:2924	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
-C1989	A07	C0124	region	Corps gastrique	TA05:2925	G05	deferred	NON_EVALUE
-C1990	A07	C0124	region	Canal gastrique, repère de cheminement sans conduit séparé présumé	TA05:2926	G05	deferred	NON_EVALUE
-C1991	A07	C0124	region	Partie pylorique de l'estomac	TA05:2927	G05	deferred	NON_EVALUE
-C1992	A07	C1991	region	Antre pylorique	TA05:2928	G05	deferred	NON_EVALUE
-C1993	A07	C1991	region	Canal pylorique, région distale	TA05:2929	G05	deferred	NON_EVALUE
-C1994	A07	C1991	region	Pylore, région de transition gastroduodénale	TA05:2930	G05	deferred	NON_EVALUE
-C1995	A07	C1994	tissue	Muscle sphinctérien pylorique distinct de l'orifice	TA05:2931	G05	deferred	NON_EVALUE
-C1996	A07	C1994	interface	Orifice pylorique, frontière luminale distale	TA05:2932	G05	deferred	NON_EVALUE
+C1989	A07	C0124	region	Corps gastrique, région comprise entre fundus et partie distale ; distinguer géométrie, répartition glandulaire et déplacement du contenu C2021 selon repas et posture, sans ajouter un réservoir au volume gastrique.	TA05:2925	G05;G06;G09;G13;G15	deferred	NON_EVALUE
+C1990	A07	C0124	region	Canal gastrique, repère anatomique de cheminement le long de la petite courbure ; le phénomène de passage préférentiel Magenstrasse est une dynamique de contenu, parfois centrale dans les images, non un conduit clos fixe ni un trajet obligatoire. Distinguer nomenclature et observation de transport.	TA05:2926	G05;G06;G13;G15	deferred	NON_EVALUE
+C1991	A07	C0124	region	Partie pylorique de l'estomac, territoire distal subdivisé en antre C1992 et canal C1993 ; ne pas sommer stocks régionaux et agrégat, préciser limites de segmentation et état de remplissage.	TA05:2927	G05;G06;G13;G15	deferred	NON_EVALUE
+C1992	A07	C1991	region	Antre pylorique, région distale de brassage et déformation ; distinguer onde électrique, déplacement de paroi, occlusion, pression et mélange. Une contraction antrale ne garantit pas un flux sortant.	TA05:2928	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1993	A07	C1991	region	Canal pylorique, segment distal de transition entre antre et orifice ; géométrie dépendant de l'état moteur, distinct du canal gastrique C1990 et du muscle sphinctérien C1995. Ne pas imposer un volume séparé sans convention.	TA05:2929	G05;G06;G13;G15	deferred	NON_EVALUE
+C1994	A07	C1991	region	Pylore, région de transition gastroduodénale comportant la frontière C1996 et le dispositif musculaire C1995 ; mouvement pylorique, tonus, pression et transport à mesurer séparément, ouverture n'implique pas écoulement antérograde.	TA05:2930	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1995	A07	C1994	tissue	Muscle sphinctérien pylorique, épaississement et faisceaux de différentes orientations ; continuités avec musculeuse gastrique et duodénale, C6607/C6608. Architecture locale documentée sans déduire une loi de commande ou faire de l'orifice un muscle.	TA05:2931	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1996	A07	C1994	interface	Orifice pylorique, frontière luminale entre estomac et duodénum ; ouverture et section variables, transport antérograde ou rétrograde possible, distinguer aire, gradient de pression et flux net. Un seul bilan de transit signé.	TA05:2932	G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C1997	A07	C1979	tissue	Épithélium cylindrique simple de la muqueuse gastrique	TH08:H3.04.02.1.00022	G05;G09	deferred	NON_EVALUE
 C1998	A07	C1997	cell	Population mucosécrétrice superficielle gastrique	TH08:H3.04.02.1.00023	G05;G09	deferred	NON_EVALUE
 C1999	A07	C1984	structure	Famille glandulaire cardiale de l'estomac, distincte de C1955	TH08:H3.04.02.1.00024	G05	deferred	NON_EVALUE

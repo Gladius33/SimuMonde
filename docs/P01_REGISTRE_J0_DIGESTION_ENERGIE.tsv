@@ -1,13 +1,13 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C0124	A07	-	organ	Estomac (gaster, note 430) : organe gastrique, réservoir et transit vers le duodénum, lumière C2021, paroi et territoires régionaux non additifs ; volume d'aliment, sécrétions, gaz et volume géométrique distincts.	TA05:2901;TH08:H3.04.02.1.00019	G05;G06;G12;G13;G15	aggregate	NON_EVALUE
-C0125	A07	-	organ	Intestin grêle, repère anatomique	TA05:2933;TH08:H3.04.03.0.00001	G05	aggregate	NON_EVALUE
+C0125	A07	-	organ	Intestin grêle, agrégat anatomique comprenant duodénum, jéjunum et iléon ; continuité luminale C0130, paroi et territoires régionaux non additifs. Note 435 : couches communes réutilisées par région, pas de duplication d'agrégat. Longueur, diamètre, remplissage, surface et transit distincts.	TA05:2933;TH08:H3.04.03.0.00001	G05;G06;G08;G09;G12;G13;G15	aggregate	NON_EVALUE
 C0126	A07	C0125	region	Duodénum	TA05:2944;TH08:H3.04.03.0.00030	G05	initial	NON_EVALUE
 C0127	A07	C0125	region	Jéjunum	TA05:2958;TH08:H3.04.03.0.00033	G05	initial	NON_EVALUE
 C0128	A07	C0125	region	Iléon	TA05:2959;TH08:H3.04.03.0.00034	G05	initial	NON_EVALUE
 C0129	A07	-	organ	Gros intestin, repère anatomique	TA05:2963;TH08:H3.04.04.0.00001	G05;G03	aggregate	NON_EVALUE
 C0130	A07	C0125	compartment	Lumière digestive du grêle, segmentée	OS23.7	G05	initial	NON_EVALUE
-C0131	A07	C0125	structure	Villosités intestinales	TA05:2941;TH08:H3.04.03.0.00003	G05	aggregate	NON_EVALUE
-C0132	A07	C0125	structure	Cryptes intestinales	TA05:2942;TH08:H3.04.03.0.00015	G05;G09	deferred	NON_EVALUE
+C0131	A07	C0125	structure	Villosités intestinales, reliefs de muqueuse avec épithélium et chorion C2049, réseau sanguin C0135 et lymphatique C0136 ; distinguer hauteur, largeur, microvillosités C0134, surface, perfusion, renouvellement et flux absorbé.	TA05:2941;TH08:H3.04.03.0.00003	G05;G08;G09;G13;G15;G16	aggregate	NON_EVALUE
+C0132	A07	C0125	structure	Cryptes du grêle, invaginations épithéliales vers chorion, population et états de différenciation à distinguer du relief villositaire ; longueur, bifurcation, prolifération, migration et sécrétion sont mesures différentes, ne pas déduire une cinétique de la seule morphologie.	TA05:2942;TH08:H3.04.03.0.00015	G05;G07;G09;G13;G15	deferred	NON_EVALUE
 C0133	A07	C0131	cell	Entérocytes absorbants du grêle	OS23.7	G05	initial	NON_EVALUE
 C0134	A07	C0133	interface	Bordure en brosse, interface côté lumière	OS23.7	G05	aggregate	NON_EVALUE
 C0135	A04	C0131	compartment	Lit capillaire des villosités	OS23.7	G05	initial	NON_EVALUE

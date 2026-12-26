@@ -33,25 +33,25 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2700	77	candidat	C6520	Septum fémoral : repère fibreux de la fermeture proximale, relation au tissu extrapéritonéal et aux lymphatiques à vérifier ; pas de clapet actif ni cloison hermétique.	A_REVOIR	VERIFIE_SOURCE
 2701	77	candidat	C6521	Triangle fémoral : région sous-inguinale entre sartorius et long adducteur, plancher iliopsoas-pectiné et fascia de couverture ; contenu nerveux, vasculaire et lymphatique non additif.	A_REVOIR	VERIFIE_SOURCE
 2702	77	candidat	C6522	Hiatus saphène : ouverture du fascia lata associée au trajet terminal de la grande saphène (note 394) ; distinguer fascia criblé, bords, passage veineux et drainage lymphatique.	A_REVOIR	VERIFIE_SOURCE
-2703	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2704	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2705	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2706	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2707	77	report	-	Plan fascial ou séparation de jambe ; rattacher au niveau et à la loge plutôt que présumer une frontière étanche ou une commande commune.	A_REVOIR	VERIFIE_SOURCE
-2708	77	report	-	Plan fascial ou séparation de jambe ; rattacher au niveau et à la loge plutôt que présumer une frontière étanche ou une commande commune.	A_REVOIR	VERIFIE_SOURCE
-2709	77	report	-	Plan fascial ou séparation de jambe ; rattacher au niveau et à la loge plutôt que présumer une frontière étanche ou une commande commune.	A_REVOIR	VERIFIE_SOURCE
-2710	77	report	-	Plan fascial ou séparation de jambe ; rattacher au niveau et à la loge plutôt que présumer une frontière étanche ou une commande commune.	A_REVOIR	VERIFIE_SOURCE
-2711	77	report	-	Plan fascial ou séparation de jambe ; rattacher au niveau et à la loge plutôt que présumer une frontière étanche ou une commande commune.	A_REVOIR	VERIFIE_SOURCE
-2712	77	report	-	Rétinaculum régional : retenir le tendon près de son trajet sans l’assimiler à l’organe qui le mobilise.	A_REVOIR	VERIFIE_SOURCE
-2713	78	report	-	Rétinaculum régional : retenir le tendon près de son trajet sans l’assimiler à l’organe qui le mobilise.	A_REVOIR	VERIFIE_SOURCE
-2714	78	report	-	Rétinaculum régional : retenir le tendon près de son trajet sans l’assimiler à l’organe qui le mobilise.	A_REVOIR	VERIFIE_SOURCE
-2715	78	report	-	Rétinaculum régional : retenir le tendon près de son trajet sans l’assimiler à l’organe qui le mobilise.	A_REVOIR	VERIFIE_SOURCE
-2716	78	report	-	Rétinaculum régional : retenir le tendon près de son trajet sans l’assimiler à l’organe qui le mobilise.	A_REVOIR	VERIFIE_SOURCE
-2717	78	report	-	Plan fibreux dorsal ou plantaire ; préciser la direction de transmission et l’appui sans extrapoler une raideur depuis le nom.	A_REVOIR	VERIFIE_SOURCE
-2718	78	report	-	Plan fibreux dorsal ou plantaire ; préciser la direction de transmission et l’appui sans extrapoler une raideur depuis le nom.	A_REVOIR	VERIFIE_SOURCE
-2719	78	report	-	Plan fibreux dorsal ou plantaire ; préciser la direction de transmission et l’appui sans extrapoler une raideur depuis le nom.	A_REVOIR	VERIFIE_SOURCE
-2720	78	report	-	Plan fibreux dorsal ou plantaire ; préciser la direction de transmission et l’appui sans extrapoler une raideur depuis le nom.	A_REVOIR	VERIFIE_SOURCE
-2721	78	report	-	Plan fibreux dorsal ou plantaire ; préciser la direction de transmission et l’appui sans extrapoler une raideur depuis le nom.	A_REVOIR	VERIFIE_SOURCE
+2703	77	candidat	C6523	Bord falciforme du hiatus saphène : limite arquée du fascia lata, repère des attaches et rapports de la grande saphène ; non ligament autonome ni calibre veineux.	A_REVOIR	VERIFIE_SOURCE
+2704	77	candidat	C6524	Corne supérieure du bord falciforme : prolongement proximal de la limite fasciale ; préciser continuité inguinale et présence morphologique sans créer un autre matériau.	A_REVOIR	VERIFIE_SOURCE
+2705	77	candidat	C6525	Corne inférieure du bord falciforme : prolongement distal de la limite du hiatus ; distinguer relation au fascia et trajet de la grande saphène, géométrie à instruire.	A_REVOIR	VERIFIE_SOURCE
+2706	77	candidat	C6526	Fascia criblé du hiatus saphène : couverture perforée traversée par trajets vasculaires et lymphatiques ; distinguer ganglions superficiels dans les fenestrations et profondeur propre.	A_REVOIR	VERIFIE_SOURCE
+2707	77	candidat	C6527	Fascia poplité : plan de couverture de la région postérieure du genou, relations au fascia de jambe et à la terminaison variable de la petite saphène ; aucun obstacle hermétique.	A_REVOIR	VERIFIE_SOURCE
+2708	77	candidat	C6528	Fascia crural : enveloppe profonde de jambe subdivisée par septa et renforcements distaux ; distinguer plan musculaire et couche membraneuse sous-cutanée, collectif non additif.	A_REVOIR	VERIFIE_SOURCE
+2709	77	candidat	C6529	Septum intermusculaire antérieur de jambe : séparation entre loges antérieure et latérale, traversée variable du nerf fibulaire superficiel ; ne pas imposer son trajet.	A_REVOIR	VERIFIE_SOURCE
+2710	77	candidat	C6530	Septum intermusculaire postérieur de jambe : séparation de la loge latérale et du territoire postérieur, attaches fibulaires et rapports des perforantes à préciser ; pas de stock propre.	A_REVOIR	VERIFIE_SOURCE
+2711	77	candidat	C6531	Septum intermusculaire transverse de jambe : plan séparant les compartiments postérieurs superficiel et profond (note 395), distinct de la cloison postérieure ; variations au croisement des tendons.	A_REVOIR	VERIFIE_SOURCE
+2712	77	candidat	C6532	Rétinaculum supérieur des extenseurs de cheville : renforcement distal antérieur du fascia crural, limites graduelles et sites d'attache variables ; maintien du trajet tendineux non actif.	A_REVOIR	VERIFIE_SOURCE
+2713	78	candidat	C6533	Rétinaculum inférieur des extenseurs de cheville : faisceaux de formes et attaches variables, ne pas imposer la forme en Y ; distinguer continuité du fascia dorsal et gaines.	A_REVOIR	VERIFIE_SOURCE
+2714	78	candidat	C6534	Rétinaculum des fléchisseurs de cheville : plan fibreux médial entre reliefs malléolaire et calcanéen, rapport à tendons et trajets vasculonerveux ; distinct des gaines et ligaments talocalcanéens.	A_REVOIR	VERIFIE_SOURCE
+2715	78	candidat	C6535	Rétinaculum fibulaire supérieur : maintien des tendons fibulaires derrière malléole latérale, attaches et variations ; distingué du rétinaculum distal et de la gaine synoviale.	A_REVOIR	VERIFIE_SOURCE
+2716	78	candidat	C6536	Rétinaculum fibulaire inférieur : renforcement latéral distal en rapport avec trajets tendineux du long et court fibulaires, limites et continuités à vérifier ; pas de force active.	A_REVOIR	VERIFIE_SOURCE
+2717	78	candidat	C6537	Fascia dorsal du pied : plan de couverture des extenseurs et régions intermétatarsiennes, continuité vers rétinaculum et plan plantaire ; distinguer expansion digitale et peau.	A_REVOIR	VERIFIE_SOURCE
+2718	78	candidat	C6538	Aponévrose plantaire : complexe fibreux à portions longitudinale et transversales, rapports aux gaines, septa et appui ; distinguer tension passive de contribution des muscles intrinsèques.	A_REVOIR	VERIFIE_SOURCE
+2719	78	candidat	C6539	Ligament calcanéométatarsien : portion latérale de l'aponévrose plantaire selon note 396, non masse additionnelle et distinct du ligament plantaire long ; ne pas assimiler à bande profonde variable.	A_REVOIR	VERIFIE_SOURCE
+2720	78	candidat	C6540	Faisceaux transversaux de l'aponévrose plantaire : orientations et continuités du plan propre, distincts du ligament transverse superficiel et du profond, collectif non additif.	A_REVOIR	VERIFIE_SOURCE
+2721	78	candidat	C6541	Ligament transverse métatarsien superficiel : renforcement du fascia superficiel sous les têtes métatarsiennes (note 397), distinct des faisceaux de l'aponévrose C6540 et du ligament profond C5933.	A_REVOIR	VERIFIE_SOURCE
 2722	78	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
 2723	78	report	-	Bourse de hanche, de cuisse ou péri-patellaire ; distinguer position relative, tendon et articulation sans supposer communication ou glissement mesuré.	A_REVOIR	VERIFIE_SOURCE
 2724	78	report	-	Bourse de hanche, de cuisse ou péri-patellaire ; distinguer position relative, tendon et articulation sans supposer communication ou glissement mesuré.	A_REVOIR	VERIFIE_SOURCE

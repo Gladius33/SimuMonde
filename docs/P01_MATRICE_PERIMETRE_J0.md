@@ -1167,3 +1167,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 15 h 30 Paris — carrefour iléocæcal et appendice
 
 [TA2 2970–2980](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [jonction et appendice](P01_REGISTRE_J0_JONCTION_ILEOCAECALE_APPENDICE.tsv), carte §178. Onze positions, onze fiches précisées, six nouvelles, neuf liaisons et dix-sept dossiers candidats. Table 2933–3022 : 90/90 positions raccordées, revue détaillée jusqu'à 2980 seulement. Membrane de Jackson conditionnelle. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6636 C, 934 K, 737 V candidates, 212 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2981 et suivantes.
+
+### 26 décembre, 16 h Paris — régions coliques et musculeuse
+
+[TA2 2981–2997](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [musculeuse colique](P01_REGISTRE_J0_COLO_MUSCULEUSE_ET_HAUSTRES.tsv), carte §179. Dix-sept positions, dix-sept fiches précisées, sept nouvelles, neuf liaisons et dix-huit dossiers candidats. Table 2933–3022 : 90/90 positions raccordées, revue détaillée jusqu'à 2997 seulement. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6643 C, 943 K, 755 V candidates, 213 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2998 et suivantes.

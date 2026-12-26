@@ -736,3 +736,21 @@ V0734	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Disting
 V0735	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer sélection opératoire, diamètre/longueur et maturation immunitaire ; aucune courbe générale.	CANDIDATE_NON_QUALIFIEE
 V0736	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter critères, sélection et pathologies, distinguer fibrose et maturation normale.	CANDIDATE_NON_QUALIFIEE
 V0737	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Contrôler définition, occurrence et limites d'échantillon ; origine et effet sur mobilité restent à instruire, aucune fréquence universelle.	CANDIDATE_NON_QUALIFIEE
+V0738	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer longueur, fixation, mobilité et préparation, pas de mobilité déduite de longueur.	CANDIDATE_NON_QUALIFIEE
+V0739	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier définition et système de coordonnées, pas d'équations importées.	CANDIDATE_NON_QUALIFIEE
+V0740	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer colon préparé/distendu et géométrie physiologique, vérifier segmentation et variabilité.	CANDIDATE_NON_QUALIFIEE
+V0741	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter méthodes et groupes, ne pas interpoler nouveau-né/adulte sans données.	CANDIDATE_NON_QUALIFIEE
+V0742	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer mêmes segments, distension, sélection et évolution individuelle ; pas de loi par décennie imposée.	CANDIDATE_NON_QUALIFIEE
+V0743	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer localisation, pression, fréquence et géométrie ; ne pas identifier automatiquement mouvement de contenu.	CANDIDATE_NON_QUALIFIEE
+V0744	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer groupe sain, état basal, stimulus, déformation, pression et déplacement du contenu.	CANDIDATE_NON_QUALIFIEE
+V0745	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer région, repas, technique et fenêtre ; pas de transposition d'un site à tous les segments.	CANDIDATE_NON_QUALIFIEE
+V0746	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier fréquence, timing et propagation ainsi que contenu ; pression haute non nécessaire à tout mouvement.	CANDIDATE_NON_QUALIFIEE
+V0747	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confirmer nombre, topographie, dimensions et pédicule dans cohortes non pathologiques, aucune fonction démontrée.	CANDIDATE_NON_QUALIFIEE
+V0748	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Isoler spécimens humains, localiser les secteurs, ne pas transposer les autres espèces.	CANDIDATE_NON_QUALIFIEE
+V0749	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Mesurer épaisseur de chaque couche selon secteur, pas de force active déduite.	CANDIDATE_NON_QUALIFIEE
+V0750	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer région et grain, vérifier fonction électrique/mécanique indépendamment.	CANDIDATE_NON_QUALIFIEE
+V0751	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Ne pas assimiler contact morphologique à couplage mesuré, contrôler sélection et spécificité du marqueur.	CANDIDATE_NON_QUALIFIEE
+V0752	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer densité, géométrie et échantillonnage, pas de fréquence de commande déduite.	CANDIDATE_NON_QUALIFIEE
+V0753	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer orientation, longueur et conditions préparatoires, pas de conversion directe en motricité in vivo.	CANDIDATE_NON_QUALIFIEE
+V0754	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer nombre, volume, mort cellulaire et régénération, ne pas imposer vitesse de déclin.	CANDIDATE_NON_QUALIFIEE
+V0755	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer identité cellulaire et contacts, rôle régulateur proposé non démontré quantitativement.	CANDIDATE_NON_QUALIFIEE

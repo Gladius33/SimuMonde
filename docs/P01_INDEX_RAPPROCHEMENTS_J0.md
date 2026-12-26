@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2745 | TH08 f98–117, rubrique f121, TA2 366–2642 |
-| Total | Union des deux parties | 7340 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2758 | TH08 f98–117, rubrique f121, TA2 366–2655 |
+| Total | Union des deux parties | 7353 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -103,3 +103,5 @@ Le 26 décembre à 03 h, 18 dispositions TA2 2591–2608 ajoutées en partie 02 
 Le 26 décembre à 03 h 30, trois clés historiques (2613, 2621, 2622) affinées en place et quinze dispositions TA2 2609–2626 ajoutées en partie 02. Seize nouvelles fiches dont une hors numérotation TA2 pour le tenseur du vaste intermédiaire ; neuf liens nets. Les deux loges sont spatiales, sans stock autonome. Le collectif quadriceps est non additif.
 
 Le 26 décembre à 04 h, seize dispositions TA2 2627–2642 ajoutées en partie 02, toutes liées à de nouvelles fiches. Le repère adducteur minime reste conditionnel et partie du grand adducteur selon note 385, sans instance indépendante. Les collectifs et la loge spatiale ne s'ajoutent pas à leurs parties. Partie historique intacte.
+
+Le 26 décembre à 04 h 30, treize dispositions TA2 2643–2655 ajoutées en partie 02, toutes liées à de nouvelles fiches. Quatre repères spatiaux, troisième fibulaire conditionnel et expansion digitale distincte de la main. Partie historique intacte.

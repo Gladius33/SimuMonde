@@ -1075,3 +1075,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 04 h Paris — adducteurs et ischiojambiers
 
 [TA2 2627–2642](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_ADDUCTEURS_ISCHIOJAMBIERS.tsv), carte §155. Seize positions relues : seize nouvelles fiches (+16 liens nets). TA2 4991/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7340 lignes (4595 historique, 2745 partie 02). 6456 C, 769 K, 479 V candidates, 189 registres. Parties du grand adducteur, passage vasculaire et architectures distinctes des ischiojambiers ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2643 et suivantes.
+
+### 26 décembre, 04 h 30 Paris — jambe antérieure et latérale
+
+[TA2 2643–2655](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_JAMBE_ANTERIEURE_LATERALE.tsv), carte §156. Treize positions relues : treize nouvelles fiches (+13 liens nets), dont quatre repères spatiaux. TA2 5004/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7353 lignes (4595 historique, 2758 partie 02). 6469 C, 775 K, 487 V candidates, 190 registres. Variantes du troisième fibulaire et insertions distales distinctes, aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2656 et suivantes.

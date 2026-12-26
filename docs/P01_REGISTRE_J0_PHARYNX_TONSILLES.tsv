@@ -1,7 +1,7 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C0849	A12	C0763	structure	Tonsille linguale : territoire lymphoïde basal en arrière des reliefs gustatifs, cryptes C0850 et voisinage glandulaire distincts ; variations prénatales et d'âge à mesurer sans déduire une activité immunitaire des dimensions.	TA13:5179;TA05:2830;TH08:H3.04.01.0.03022	G09;G05	deferred	NON_EVALUE
 C0850	A12	C0849	structure	Cryptes de la tonsille linguale, distinctes des sillons gustatifs	TA13:5180;TH08:H3.04.01.0.03023	G09	deferred	NON_EVALUE
-C0851	A12	C0763	structure	Tonsille palatine, instance territoriale gauche ou droite à paramétrer	TA13:5181;TA05:2853;TH08:H3.04.01.0.04003	G09	deferred	NON_EVALUE
+C0851	A12	C0763	structure	Tonsille palatine : organe lymphoépithélial par côté entre arcs, distinct du logement, de la capsule et des cryptes ; développement prénatal et remaniements par âge à instruire, volume non mesure directe de défense.	TA13:5181;TA05:2853;TH08:H3.04.01.0.04003	G09	deferred	NON_EVALUE
 C0852	A12	C0851	structure	Capsule de la tonsille palatine, distincte de la capsule ganglionnaire	TA13:5182;TH08:H3.04.01.0.04008	G09	deferred	NON_EVALUE
 C0853	A12	C0851	interface	Orifices des cryptes palatines, repère de surface	TA13:5183;TH08:H3.04.01.0.04004	G09	deferred	NON_EVALUE
 C0854	A12	C0851	structure	Cryptes palatines, reliefs épithéliaux et lumière locale à distinguer	TA13:5184;TH08:H3.04.01.0.04005	G09	deferred	NON_EVALUE
@@ -12,12 +12,12 @@ C0858	A12	C0763	structure	Tonsille tubaire, territoire voisin de l'ouverture de 
 C0859	A12	C0858	structure	Cryptes décrites de la tonsille tubaire	TA13:5190	G09	deferred	NON_EVALUE
 C0860	A12	C0851	structure	Follicule lymphoïde palatin, instance régionale du repère C0712	TH08:H3.04.01.0.04006	G09	deferred	NON_EVALUE
 C0861	A12	C0851	tissue	Épithélium associé au follicule palatin, distinct du follicule et des cellules M	TH08:H3.04.01.0.04007	G09	deferred	NON_EVALUE
-C0862	A07	-	region	Gosier, région de transition bucco-pharyngée	TA05:2845;TH08:H3.04.01.0.04001	G05;G02	deferred	NON_EVALUE
-C0863	A07	C0862	interface	Isthme du gosier, ouverture de transition sans deuxième stock de bol	TA05:2846	G05;G02	deferred	NON_EVALUE
-C0864	A07	C0862	structure	Arc palatoglosse, relief antérieur de la région	TA05:2847	G05	deferred	NON_EVALUE
-C0865	A07	C0862	structure	Arc palatopharyngien, relief postérieur de la région	TA05:2849	G05	deferred	NON_EVALUE
-C0866	A07	C0862	region	Fosse tonsillaire palatine, territoire distinct du tissu tonsillaire	TA05:2851	G05;G09	deferred	NON_EVALUE
-C0867	A07	C0866	region	Fosse supratonsillaire, partie située au-dessus de la tonsille et non fissure intratonsillaire	TA05:2852	G09	deferred	NON_EVALUE
+C0862	A07	-	region	Gosier : zone bucco-pharyngée comprenant les territoires latéraux de logement tonsillaire et le voile au toit de l'isthme (note 419) ; région non additive, distincte du passage lui-même.	TA05:2845;TH08:H3.04.01.0.04001	G05;G02	deferred	NON_EVALUE
+C0863	A07	C0862	interface	Isthme du gosier, ouverture de transition entre cavité orale et pharynx ; section et perméabilité dynamique selon langue, voile et arcs, distinct de la fermeture nasopharyngée ou glottique.	TA05:2846	G05;G02	deferred	NON_EVALUE
+C0864	A07	C0862	structure	Arc palatoglosse antérieur : relief muqueux sur trajet musculaire C6034, frontière latérale antérieure du territoire tonsillaire ; mouvement et contraction du muscle ne sont pas synonymes.	TA05:2847	G05	deferred	NON_EVALUE
+C0865	A07	C0862	structure	Arc palatopharyngien postérieur : relief muqueux en regard de C6035, délimite la zone tonsillaire ; ne pas assimiler à l'ensemble du muscle ni à la crête pharyngée C0884.	TA05:2849	G05	deferred	NON_EVALUE
+C0866	A07	C0862	region	Fosse tonsillaire : territoire latéral de logement dont configuration dépend des reliefs et du volume tonsillaire (note 422) ; distinguer espace résiduel, tissu tonsillaire et cryptes. Pas de lumière constante.	TA05:2851	G05;G09	deferred	NON_EVALUE
+C0867	A07	C0866	region	Fosse supratonsillaire : espace au-dessus de la tonsille, bord supérieur associé au pli semi-lunaire décrit (note 423) ; distinct d'une grande crypte intratonsillaire, présence et limites à relever.	TA05:2852	G09	deferred	NON_EVALUE
 C0868	A07	C0862	tissue	Revêtement pavimenteux stratifié non kératinisé du gosier décrit dans TH08	TH08:H3.04.01.0.04002	G05;G09	deferred	NON_EVALUE
 C0869	A07	-	organ	Pharynx, organe partagé entre plusieurs trajets, sans stock en double	TA05:2855;TH08:H3.04.01.1.00001	G01;G02;G05;G15	deferred	NON_EVALUE
 C0870	A07	C0869	tissue	Couche musculaire pharyngée, repère d'ensemble des muscles régionaux	TA05:2856;TH08:H3.04.01.1.00005;TH08:H3.04.01.1.00016	G02;G05	deferred	NON_EVALUE

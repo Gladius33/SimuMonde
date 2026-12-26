@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6592	T02	C1311	structure	Septum lingual médian, structure fibreuse interne d'insertion et de repérage, séparée du sillon de surface ; les plans paramédians et continuités ne forment pas des compartiments étanches.	TA05:2842;PMID:6704705;PMID:539473	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6593	T02	C1311	structure	Aponévrose linguale sous-muqueuse, support fibreux régional et interfaces d'insertion myotendineuse ou conjonctive ; épaisseur et présence variables, distincte de l'aponévrose palatine. Relations au septum à arbitrer selon définition.	TA05:2843;PMID:35137396	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE

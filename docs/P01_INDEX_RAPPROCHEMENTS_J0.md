@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2882 | TH08 f98–117, rubrique f121, TA2 366–2836 |
-| Total | Union des trois fichiers | 7477 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2885 | TH08 f98–117, rubrique f121, TA2 366–2854 |
+| Total | Union des trois fichiers | 7480 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -126,3 +126,5 @@ Le 26 décembre à 08 h 30, seize clés historiques TA2 2774–2797 ont été af
 Le 26 décembre à 09 h, vingt clés historiques TA2 2798–2817 ont été affinées en place. Afin de prévenir le dépassement de la taille du fichier original, l'historique est scindé explicitement après sa 4 000e ligne de données : **ordre de lecture 01a, 01b, 02**. Les 4 595 clés historiques et leurs valeurs sont conservées exactement, sauf les 20 affinements explicitement décidés ci-dessus ; contrôle de concaténation effectué. La partie 02, ses 2 880 lignes et le total 7 475 ne changent pas. Les trois nouvelles fiches de détail (prolongement facial, conduit accessoire, territoire rétromolaire) ne créent pas de nouvelles positions TA2.
 
 Le 26 décembre à 09 h 30, 17 dispositions TA2 2818–2836 déjà présentes ont été affinées en place et 2 ajoutées en partie 02. Les dents sont un renvoi collectif, le parodonte contient quatre composantes distinctes et le trajet thyréoglosse est séparé en structure transitoire et vestige local variable. Le total est 7477 lignes ; pas de doublon ajouté.
+
+Le 26 décembre à 10 h, 15 dispositions TA2 2837–2854 déjà présentes ont été affinées en place et 3 ajoutées en partie 02. Les renvois musculaires ne créent pas d'effecteurs ; le septum et l'aponévrose linguale ont deux fiches distinctes. Les plis triangulaire et semi-lunaire restent des variantes documentaires sans C propre, faute d'arbitrage suffisant. Table 2772–2854 relue intégralement, 79/83 avec C et quatre autres dispositions. Total 7480 lignes ; aucune qualification.

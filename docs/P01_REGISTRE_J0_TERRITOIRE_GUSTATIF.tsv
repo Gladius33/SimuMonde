@@ -14,14 +14,14 @@ C1322	A07	C1311	region	Bord latéral lingual, repère de contact avec arcades et
 C1323	A07	C1311	region	Face inférieure linguale, surface muqueuse ventrale avec plis et attaches, distincte du plancher oral et non un compartiment.	TA05:2833	G05;G13	deferred	NON_EVALUE
 C1324	A07	C1323	region	Pli fimbrié : relief variable de la face ventrale, distinct du frein médian et du pli sublingual C1229 ; fréquence et rôle mécanique propres non établis.	TA05:2834	G05;G13	deferred	NON_EVALUE
 C1325	A07	C1323	structure	Frein lingual médian, pli mobilisable de muqueuse et fascia du plancher, proche des conduits et des branches nerveuses. Morphologie au repos ne suffit pas à définir limitation fonctionnelle ou pathologie.	TA05:2836	G05;G13	deferred	NON_EVALUE
-C1326	A07	C1312	structure	Papilles linguales, catégorie de reliefs muqueux	TA05:2837;TH08:H3.04.01.0.03003	G05;G13	deferred	NON_EVALUE
-C1327	A07	C1326	structure	Papille filiforme, repère de relief distinct des récepteurs gustatifs	TA05:2838;TH08:H3.04.01.0.03004	G05;G13	deferred	NON_EVALUE
-C1328	A07	C1326	structure	Papille fongiforme, structure locale à distinguer de ses bourgeons	TA05:2839;TH08:H3.04.01.0.03005	G05;G13	deferred	NON_EVALUE
-C1329	A07	C1326	structure	Papille foliée, relief et organisation locale à décrire	TA05:2841;TH08:H3.04.01.0.03006	G05;G13	deferred	NON_EVALUE
+C1326	A07	C1312	structure	Papilles linguales, catégorie de reliefs muqueux régionaux dont géométrie, couche superficielle et support conjonctif diffèrent ; pas de masse ou de transduction supplémentaire du parent.	TA05:2837;TH08:H3.04.01.0.03003	G05;G13	deferred	NON_EVALUE
+C1327	A07	C1326	structure	Papille filiforme : relief dorsal dont revêtement et cohésion diffèrent entre faces ; distinguer géométrie, contact mécanique et propriétés de surface, sans lui attribuer les bourgeons gustatifs des autres types.	TA05:2838;TH08:H3.04.01.0.03004	G05;G13	deferred	NON_EVALUE
+C1328	A07	C1326	structure	Papille fongiforme : relief dispersé dans le champ dorsal antérieur ; densité par surface, nombre de papilles et nombre de bourgeons par papille sont des mesures distinctes et variables.	TA05:2839;TH08:H3.04.01.0.03005	G05;G13	deferred	NON_EVALUE
+C1329	A07	C1326	structure	Papille foliée : territoire latéro-postérieur avec feuilles C1330 et sillons C1331, support et bourgeons associés ; nombre, géométrie, maturité et distribution cellulaire non interchangeables avec papilles vallées.	TA05:2841;TH08:H3.04.01.0.03006	G05;G13	deferred	NON_EVALUE
 C1330	A07	C1329	region	Feuillet de papille foliée, relief local	TH08:H3.04.01.0.03007	G05;G13	deferred	NON_EVALUE
 C1331	A07	C1329	region	Sillon de papille foliée, accès local au milieu oral	TH08:H3.04.01.0.03008	G05;G13	deferred	NON_EVALUE
 C1332	A07	C1329	tissue	Support conjonctif dense sous le contexte papillaire du folio 48	TH08:H3.04.01.0.03009	G05;G13	deferred	NON_EVALUE
-C1333	A07	C1326	structure	Papille circumvallée, relief de la région linguale concernée	TA05:2840;TH08:H3.04.01.0.03010	G05;G13	deferred	NON_EVALUE
+C1333	A07	C1326	structure	Papille vallée/circumvallée, située en avant du sillon terminal ; corps, bourrelet C1334, sillon C1335, bourgeons et sécrétion locale à distinguer. Le nombre de reliefs ne détermine pas seul la sensibilité.	TA05:2840;TH08:H3.04.01.0.03010	G05;G13	deferred	NON_EVALUE
 C1334	A07	C1333	region	Bourrelet de papille circumvallée, relief distinct du sillon	TH08:H3.04.01.0.03011	G05;G13	deferred	NON_EVALUE
 C1335	A07	C1333	region	Sillon péri-papillaire circumvallé, trajet d'accès local	TH08:H3.04.01.0.03012	G05;G13	deferred	NON_EVALUE
 C1336	A11	-	structure	Appareil gustatif, agrégat fonctionnel non additif et non limité à la langue	TA15:7036;TH08:H3.11.10.0.00001	G13;G12;G05	deferred	NON_EVALUE

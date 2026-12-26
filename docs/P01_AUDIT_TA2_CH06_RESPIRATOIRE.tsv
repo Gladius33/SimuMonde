@@ -42,14 +42,14 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3173	candidat	C6761;C4721	Méat commun, couloir adjacent au septum entre celui-ci et les conques sur la hauteur de la cavité (note 464) ; distinguer C4721 osseux et volumes des autres méats, définir frontières numériques non superposées avant bilan.	A_REVOIR	VERIFIE_SOURCE
 3174	candidat	C6762;C4723	Méat nasopharyngé, prolongement postérieur de la cavité nasale vers le pharynx sous le corps sphénoïdal selon note 465 ; distinct du cadre C4723, des choanes C6763 et du nasopharynx C0876.	A_REVOIR	VERIFIE_SOURCE
 3175	candidat	C6763;C4724	Choane tissulaire postérieure par côté, section de passage vers le nasopharynx ; cadre osseux C4724, dimensions au cours de la croissance et perméabilité à distinguer du débit et de la fermeture vélopharyngée.	A_REVOIR	VERIFIE_SOURCE
-3176	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
-3177	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
-3178	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
-3179	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
-3180	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
-3181	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
-3182	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
-3183	differe	C0033	Structures paranasales ; ne pas assimiler leur volume à la voie conductrice principale	A_REVOIR	VERIFIE_SOURCE
+3176	candidat	C6766	Sinus paranasaux, regroupement des cavités et revêtements maxillaires, sphénoïdaux, frontaux et ethmoïdaux ; présence, nombre et latéralité variables, aucun volume ajouté à leurs composants ni à la cavité principale C0033.	A_REVOIR	VERIFIE_SOURCE
+3177	candidat	C6767;C4982	Sinus maxillaire avec son revêtement, cavité et contenu dont le volume dépend de pneumatisation, dentition et état muqueux ; cadre C4982, communications naturelles C6742 et éventuelles C6750 distinctes du volume.	A_REVOIR	VERIFIE_SOURCE
+3178	candidat	C6768;C4811	Sinus sphénoïdal revêtu, cavité dont apparition, septation et extension varient avec âge et côté ; distinguer C4811 osseux, ouverture C6749 et voisinages neurovasculaires, aucun calibre déduit du volume.	A_REVOIR	VERIFIE_SOURCE
+3179	candidat	C6769;C4766	Sinus frontal revêtu, espace dont présence et asymétrie sont conditionnées par maturation et individu ; cadre C4766 et voie frontonasale C6740 distincts, absence éventuelle non stock d'air nul arbitrairement substitué à une cavité présente.	A_REVOIR	VERIFIE_SOURCE
+3180	candidat	C6770;C4932	Ensemble des cavités ethmoïdales et leurs revêtements, distinct des cellules biologiques et du cadre C4932 ; agrégat des territoires C6771–C6773, pas de nombre ni stock supplémentaire fixé (note 466).	A_REVOIR	VERIFIE_SOURCE
+3181	candidat	C6771;C4933	Groupe ethmoïdal antérieur revêtu ; relation avec C4933 et région du méat moyen à individualiser, notamment relief/cellule agger C6726/C6734. Ne pas imposer de parcours unique.	A_REVOIR	VERIFIE_SOURCE
+3182	candidat	C6772;C4934	Groupe ethmoïdal moyen de la nomenclature TA2 (note 466), rapproché de C4934 ; les classifications anatomocliniques en deux secteurs ne sont pas un découpage trois secteurs équivalent. Bulle C6731 et cellules éventuelles à distinguer, pas de cavité indépendante obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3183	candidat	C6773;C4935	Groupe ethmoïdal postérieur revêtu ; cadre C4935, drainage selon individu et côté vers région de la conque supérieure ou suprême, variantes d'extension distinctes du sinus sphénoïdal.	A_REVOIR	VERIFIE_SOURCE
 3184	rattache	C0034	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3185	differe	C0034;C1357	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3186	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE

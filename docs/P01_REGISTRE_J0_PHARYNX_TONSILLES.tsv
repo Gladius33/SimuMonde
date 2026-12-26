@@ -5,10 +5,10 @@ C0851	A12	C0763	structure	Tonsille palatine : organe lymphoépithélial par côt
 C0852	A12	C0851	structure	Capsule de la tonsille palatine, distincte de la capsule ganglionnaire	TA13:5182;TH08:H3.04.01.0.04008	G09	deferred	NON_EVALUE
 C0853	A12	C0851	interface	Orifices des cryptes palatines, repère de surface	TA13:5183;TH08:H3.04.01.0.04004	G09	deferred	NON_EVALUE
 C0854	A12	C0851	structure	Cryptes palatines, reliefs épithéliaux et lumière locale à distinguer	TA13:5184;TH08:H3.04.01.0.04005	G09	deferred	NON_EVALUE
-C0855	A12	C0763	structure	Tonsille pharyngée, territoire du toit nasopharyngé	TA13:5186;TA05:2865;TH08:H3.04.01.1.00011	G09;G01	deferred	NON_EVALUE
+C0855	A12	C0763	structure	Tonsille pharyngée : tissu lymphoïde du toit et de la paroi supérieure, reliefs et cryptes variables ; comparer dimensions avec lumière nasopharyngée et âge, sans assimiler volume, obstruction et fonction immunitaire.	TA13:5186;TA05:2865;TH08:H3.04.01.1.00011	G09;G01	deferred	NON_EVALUE
 C0856	A12	C0855	interface	Orifices décrits de la tonsille pharyngée, morphologie à instruire localement	TA13:5187	G09	deferred	NON_EVALUE
 C0857	A12	C0855	structure	Cryptes décrites de la tonsille pharyngée, ne pas imposer le modèle palatin	TA13:5188	G09	deferred	NON_EVALUE
-C0858	A12	C0763	structure	Tonsille tubaire, territoire voisin de l'ouverture de la trompe auditive	TA13:5189;TA05:2872;TH08:H3.04.01.1.00012	G09;G13	deferred	NON_EVALUE
+C0858	A12	C0763	structure	Tonsille tubaire : tissu lymphoïde régional continu ou discontinu autour de l'ouverture, extension aux parois tubaires variable selon âge ; distinct du cartilage, des glandes et du torus.	TA13:5189;TA05:2872;TH08:H3.04.01.1.00012	G09;G13	deferred	NON_EVALUE
 C0859	A12	C0858	structure	Cryptes décrites de la tonsille tubaire	TA13:5190	G09	deferred	NON_EVALUE
 C0860	A12	C0851	structure	Follicule lymphoïde palatin, instance régionale du repère C0712	TH08:H3.04.01.0.04006	G09	deferred	NON_EVALUE
 C0861	A12	C0851	tissue	Épithélium associé au follicule palatin, distinct du follicule et des cellules M	TH08:H3.04.01.0.04007	G09	deferred	NON_EVALUE
@@ -19,22 +19,22 @@ C0865	A07	C0862	structure	Arc palatopharyngien postérieur : relief muqueux en r
 C0866	A07	C0862	region	Fosse tonsillaire : territoire latéral de logement dont configuration dépend des reliefs et du volume tonsillaire (note 422) ; distinguer espace résiduel, tissu tonsillaire et cryptes. Pas de lumière constante.	TA05:2851	G05;G09	deferred	NON_EVALUE
 C0867	A07	C0866	region	Fosse supratonsillaire : espace au-dessus de la tonsille, bord supérieur associé au pli semi-lunaire décrit (note 423) ; distinct d'une grande crypte intratonsillaire, présence et limites à relever.	TA05:2852	G09	deferred	NON_EVALUE
 C0868	A07	C0862	tissue	Revêtement pavimenteux stratifié non kératinisé du gosier décrit dans TH08	TH08:H3.04.01.0.04002	G05;G09	deferred	NON_EVALUE
-C0869	A07	-	organ	Pharynx, organe partagé entre plusieurs trajets, sans stock en double	TA05:2855;TH08:H3.04.01.1.00001	G01;G02;G05;G15	deferred	NON_EVALUE
-C0870	A07	C0869	tissue	Couche musculaire pharyngée, repère d'ensemble des muscles régionaux	TA05:2856;TH08:H3.04.01.1.00005;TH08:H3.04.01.1.00016	G02;G05	deferred	NON_EVALUE
-C0871	A07	C0869	tissue	Sous-muqueuse pharyngée, séparée du revêtement et du contenu	TA05:2857;TH08:H3.04.01.1.00003	G05;G09	deferred	NON_EVALUE
-C0872	A07	C0869	structure	Fascia pharyngobasilaire, support et non effecteur autonome	TA05:2858	G05	deferred	NON_EVALUE
-C0873	A07	C0869	tissue	Muqueuse pharyngée, ensemble à distinguer de ses revêtements régionaux	TA05:2859;TH08:H3.04.01.1.00002	G05;G09	deferred	NON_EVALUE
-C0874	A07	C0869	structure	Glandes pharyngées, repère de tissu sécrétoire distinct de ses produits	TA05:2860;TH08:H3.04.01.1.00004	G05;G09	deferred	NON_EVALUE
-C0875	A07	C0869	compartment	Lumière pharyngée, frontière de passage et non nouveau stock global	TA05:2861	G01;G02;G05	deferred	NON_EVALUE
-C0876	A07	C0869	region	Nasopharynx, secteur supérieur du pharynx	TA05:2862;TH08:H3.04.01.1.00009	G01;G02;G09	deferred	NON_EVALUE
-C0877	A07	C0876	region	Voûte pharyngée, limite régionale	TA05:2863	G01;G09	deferred	NON_EVALUE
-C0878	A07	C0876	interface	Orifice pharyngé de la trompe auditive, à raccorder au groupe sensoriel sans trajet pulmonaire	TA05:2867	G13;G09	deferred	NON_EVALUE
-C0879	A07	C0876	structure	Relief tubaire, distinct de la tonsille tubaire	TA05:2868	G13;G09	deferred	NON_EVALUE
-C0880	A07	C0879	structure	Pli salpingopharyngien, relief de voisinage tubaire	TA05:2869	G13;G05	deferred	NON_EVALUE
-C0881	A07	C0879	structure	Pli salpingopalatin, relief distinct du précédent	TA05:2870	G13;G05	deferred	NON_EVALUE
-C0882	A07	C0876	structure	Relief de l'élévateur, repère de paroi et non muscle isolé	TA05:2871	G05	deferred	NON_EVALUE
-C0883	A07	C0876	region	Récessus pharyngé latéral, topographie distincte d'une conduite	TA05:2873	G05;G09	deferred	NON_EVALUE
-C0884	A07	C0876	structure	Crête palatopharyngienne, état de relief à documenter	TA05:2874	G05	deferred	NON_EVALUE
+C0869	A07	-	organ	Pharynx, organe partagé entre voies aérienne et digestive, régions nasale, orale et laryngée ; distinguer paroi, lumière dynamique, passages et frontières selon tâche.	TA05:2855;TH08:H3.04.01.1.00001	G01;G02;G05;G15	deferred	NON_EVALUE
+C0870	A07	C0869	tissue	Couche musculaire pharyngée : renvoi au chapitre musculaire. Regroupe constricteurs et faisceaux longitudinaux déjà recensés, continuités avec langue et voile ; ne pas supposer deux couches cylindriques homogènes ni masse additive.	TA05:2856;TH08:H3.04.01.1.00005;TH08:H3.04.01.1.00016	G02;G05	deferred	NON_EVALUE
+C0871	A07	C0869	tissue	Sous-muqueuse pharyngée, tissu de paroi sous revêtement, continuités conjonctives, glandes et réseaux locaux. Épaisseur et composition selon région, distinctes du contenu luminal.	TA05:2857;TH08:H3.04.01.1.00003	G05;G09	deferred	NON_EVALUE
+C0872	A07	C0869	structure	Fascia pharyngobasilaire, support interne de paroi et attache craniale, rapports aux muscles vélaires et à la trompe auditive ; distinguer fascia buccopharyngien externe et tissu musculaire.	TA05:2858	G05	deferred	NON_EVALUE
+C0873	A07	C0869	tissue	Muqueuse pharyngée, revêtement mosaïque selon territoire : cilié respiratoire, pavimenteux et transitionnel observés dans nasopharynx. Critères morphologiques et transport local à mesurer séparément.	TA05:2859;TH08:H3.04.01.1.00002	G05;G09	deferred	NON_EVALUE
+C0874	A07	C0869	structure	Glandes pharyngées, ensemble sécrétoire régional : distinguer glandes de paroi, glandes tubaires C4515 et limites des conglomérats dits tubariaux. Classification salivaire débattue ; ne pas ajouter un nouvel organe ou doubler un flux.	TA05:2860;TH08:H3.04.01.1.00004	G05;G09	deferred	NON_EVALUE
+C0875	A07	C0869	compartment	Lumière pharyngée, espace commun déformable selon région et tâche ; définir interfaces, débit d'air, trajet du bol et volume de contenu, sans double inventaire avec les subdivisions.	TA05:2861	G01;G02;G05	deferred	NON_EVALUE
+C0876	A07	C0869	region	Nasopharynx, segment supérieur entre choanes et voile, abouchements tubaires latéraux et tonsille du toit ; géométrie et perméabilité variables selon âge et fermeture vélopharyngée.	TA05:2862;TH08:H3.04.01.1.00009	G01;G02;G09	deferred	NON_EVALUE
+C0877	A07	C0876	region	Voûte du nasopharynx, frontière supérieure en rapport avec base crânienne et tonsille C0855 ; hypophyse pharyngée possible C6594 distincte de la masse lymphoïde.	TA05:2863	G01;G09	deferred	NON_EVALUE
+C0878	A07	C0876	interface	Orifice pharyngé de la trompe auditive : frontière latéralisable avec conduit C4507, à distinguer du relief cartilagineux. Perméabilité intermittente à observer, pas sortie digestive ou trajet pulmonaire.	TA05:2867	G13;G09	deferred	NON_EVALUE
+C0879	A07	C0876	structure	Torus tubarius, relief muqueux/cartilagineux associé à l'extrémité pharyngée ; distinguer ouvertures C0878, cartilage C4516, tissus glandulaires et lymphoïdes voisins. Déplacement local ne prouve pas ventilation.	TA05:2868	G13;G09	deferred	NON_EVALUE
+C0880	A07	C0879	structure	Pli salpingopharyngien, relief descendant en voisinage tubaire et du trajet du muscle C6084, non identité avec muscle ni conduit. Mouvement dynamique relatif au torus à observer.	TA05:2869	G13;G05	deferred	NON_EVALUE
+C0881	A07	C0879	structure	Pli salpingopalatin, relief de voisinage entre région tubaire et voile ; description nomenclaturale, limites et configuration à relever séparément du pli salpingopharyngien et du relief de l'élévateur. Rôle propre non démontré.	TA05:2870	G13;G05	deferred	NON_EVALUE
+C0882	A07	C0876	structure	Torus levatorius : relief de muqueuse couvrant le muscle élévateur C6031 selon note 425 ; distinguer géométrie en surface, mouvement et commande du muscle, pas structure contractile propre.	TA05:2871	G05	deferred	NON_EVALUE
+C0883	A07	C0876	region	Récessus de Rosenmüller : espace latéral en arrière de la trompe cartilagineuse selon note 426, distinct du sillon plus caudal derrière le pli salpingopharyngien ; profondeur individuelle, pas une conduite indépendante.	TA05:2873	G05;G09	deferred	NON_EVALUE
+C0884	A07	C0876	structure	Crête palatopharyngienne dite de Passavant : relief dynamique de paroi postérieure et parfois latérale, variable selon tâche et sujet ; non identique à tout déplacement antérieur de la paroi ni à un muscle annulaire démontré.	TA05:2874	G05	deferred	NON_EVALUE
 C0885	A07	C0435	region	Vallécule épiglottique, repère d'espace local	TA05:2876	G05;G02	deferred	NON_EVALUE
 C0886	A07	C0435	structure	Pli glossoépiglottique médian, relief distinct de l'épiglotte	TA05:2877	G05	deferred	NON_EVALUE
 C0887	A07	C0435	structure	Pli glossoépiglottique latéral, instance latéralisable	TA05:2878	G05	deferred	NON_EVALUE

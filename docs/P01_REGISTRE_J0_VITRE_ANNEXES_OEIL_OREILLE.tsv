@@ -59,7 +59,7 @@ C4511	T01	C4510	cell	Cellule ciliée de la partie osseuse tubaire, ne pas impose
 C4512	A11	C4507	region	Partie cartilagineuse de la trompe auditive, ouverture mécanique à contrôler	TH08:H3.11.09.2.03006[f113]	G13	deferred	NON_EVALUE
 C4513	T01	C4512	tissue	Épithélium pseudostratifié de la région cartilagineuse	TH08:H3.11.09.2.03007[f113]	G09;G13	deferred	NON_EVALUE
 C4514	T01	C4513	cell	Cellule ciliée dans le contexte cartilagineux tubaire ; code hors chapitre imprimé distinct de .2.03005 partie osseuse	TH08:H3.15.03.2.03005[f113]	G09;G13	deferred	NON_EVALUE
-C4515	A11	C4512	structure	Glande tubaire, quantité et composition du mucus à mesurer	TH08:H3.11.09.2.03008[f113]	G09;G13	deferred	NON_EVALUE
+C4515	A11	C4512	structure	Glande tubaire, territoire sécrétoire de la trompe et de son extrémité nasopharyngée selon région ; distinguer glandes de paroi C0874, unité histologique et conglomérat d'imagerie. Nature salivaire ou respiratoire débattue, aucun flux additionnel déduit.	TH08:H3.11.09.2.03008[f113]	G09;G13	deferred	NON_EVALUE
 C4516	T02	C4512	tissue	Cartilage de la trompe auditive, architecture et contrainte à distinguer de lumière	TH08:H3.11.09.2.03009[f113]	G06;G13	deferred	NON_EVALUE
 C4517	A11	C4484	region	Oreille interne, territoires cochléaire et vestibulaire distincts	TH08:H3.11.09.3.00001[f113]	G13	deferred	NON_EVALUE
 C4518	A11	C4517	structure	Labyrinthe osseux otique, distinct du labyrinthe membraneux vestibulaire C0386	TH08:H3.11.09.3.01001[f113]	G13	deferred	NON_EVALUE

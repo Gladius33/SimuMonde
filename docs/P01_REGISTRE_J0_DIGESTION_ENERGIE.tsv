@@ -23,9 +23,9 @@ C0144	A07	C0139	structure	Canalicules biliaires et conduits proximaux	OS23.6	G05
 C0145	A07	-	organ	Vésicule biliaire : organe de stockage transitoire et transformation du contenu biliaire ; volume net, entrées, sorties et transfert épithélial sont distincts. Note 453 terminologique, pas de segmentation fonctionnelle déduite.	OS23.6;TA05:3081;TH08:H3.04.06.0.00001	G05	initial	NON_EVALUE
 C0146	A07	C1747	structure	Cholédoque, conduit biliaire terminal à partir du raccord cystico-hépatique vers duodénum ; quatre portions topographiques selon note 455, lumière continue non quatre stocks.	OS23.6;TA05:3103;TH08:H3.04.06.0.00013	G05	aggregate	NON_EVALUE
 C0147	A07	-	organ	Pancréas commun, parenchyme exocrine et endocrine distribués dans les mêmes régions anatomiques, volumes et composition tissulaire distincts ; aucun ajout de masse pour les repères tête, col, corps et queue.	OS23.6;TA05:3114;TH08:H3.04.07.0.00001	G05	aggregate	NON_EVALUE
-C0148	A07	C1698	tissue	Acini pancréatiques exocrines	OS23.6;TH08:H3.04.07.0.00005	G05	aggregate	NON_EVALUE
-C0149	A07	C1698	structure	Canaux exocrines pancréatiques	OS23.6	G05	aggregate	NON_EVALUE
-C0150	A09	C1655	tissue	Îlots endocrines du pancréas	OS24.5	G05	aggregate	NON_EVALUE
+C0148	A07	C1698	tissue	Acini exocrines, unités glandulaires organisées en lobules ; distinguer production enzymatique, sortie luminale et milieu interstitiel vascularisé.	OS23.6;TH08:H3.04.07.0.00005	G05	aggregate	NON_EVALUE
+C0149	A07	C1698	structure	Réseau canalaire exocrine pancréatique, conduits intercalaires, intra/interlobulaires et voies terminales de topologie variable ; bicarbonate, eau, enzymes et sécrétions endocrines ne sont pas le même flux.	OS23.6	G05	aggregate	NON_EVALUE
+C0150	A09	C1655	tissue	Îlots endocrines du pancréas, agrégats cellulaires vascularisés distribués dans les régions glandulaires ; composition et géométrie varient selon taille, âge et donneur. Les signaux circulants ne sont pas un flux canalaire.	OS24.5;TA05:3128	G05	aggregate	NON_EVALUE
 C0151	A09	C0150	signal	Insuline circulante	OS24.5	G05	initial	NON_EVALUE
 C0152	A09	C0150	signal	Glucagon circulant	OS24.5	G05	initial	NON_EVALUE
 C0153	A07	C0143	state	Réserve de glycogène hépatique	OS24.5	G05	initial	NON_EVALUE

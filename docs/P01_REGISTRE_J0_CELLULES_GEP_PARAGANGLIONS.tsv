@@ -1,8 +1,8 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1655	A09	C0147	region	Composante endocrine du pancréas, distincte du repère des îlots C0150	TH08:H3.04.07.0.00017	G05;G12	deferred	NON_EVALUE
-C1656	A09	C1551	cell	Cellule alpha, repère de population à distinguer du glucagon C0152	TH08:H3.04.02.0.00025	G05;G12	deferred	NON_EVALUE
-C1657	A09	C1551	cell	Cellule bêta, repère de population à distinguer de l’insuline C0151	TH08:H3.04.02.0.00026	G05;G12	deferred	NON_EVALUE
-C1658	A09	C1551	cell	Cellule delta de la famille gastro-entéro-pancréatique	TH08:H3.04.02.0.00027	G05;G12	deferred	NON_EVALUE
+C1655	A09	C0147	region	Composante endocrine du pancréas, ensemble non additif incluant les îlots C0150 et leurs populations ; distinguer organisation, masse endocrine, sécrétion et transport circulant.	TH08:H3.04.07.0.00017	G05;G12	deferred	NON_EVALUE
+C1656	A09	C1551	cell	Cellule alpha, population endocrine notamment des îlots ; glucagon C0152 distinct, contacts cellulaires et réponse au glucose dépendants du contexte ; pas de position périphérique uniforme imposée.	TH08:H3.04.02.0.00025	G05;G12	deferred	NON_EVALUE
+C1657	A09	C1551	cell	Cellule bêta, population des îlots ; insuline C0151 distincte, réponse et masse cellulaire selon stade et contacts locaux ; pas de configuration murine transposée.	TH08:H3.04.02.0.00026	G05;G12	deferred	NON_EVALUE
+C1658	A09	C1551	cell	Cellule delta de la famille gastro-entéro-pancréatique, repère à somatostatine incluant la population insulaire ; mesurer distribution et influence paracrine sans attribuer un effet uniforme.	TH08:H3.04.02.0.00027	G05;G12	deferred	NON_EVALUE
 C1659	A09	C1551	cell	Cellule D1, catégorie associée au VIP dans TH08, présence locale à vérifier	TH08:H3.04.02.0.00028	G05;G12	deferred	NON_EVALUE
 C1660	A09	C1551	cell	Cellule EC de la famille gastro-entéro-pancréatique	TH08:H3.04.02.0.00029	G05;G12	deferred	NON_EVALUE
 C1661	A09	C1551	cell	Cellule ECL à histamine, catégorie distincte de EC	TH08:H3.04.02.0.00030	G05;G12	deferred	NON_EVALUE
@@ -10,7 +10,7 @@ C1662	A09	C1551	cell	Cellule G à gastrine, catégorie générique	TH08:H3.04.02
 C1663	A09	C1551	cell	Cellule I à cholécystokinine, catégorie générique	TH08:H3.04.02.0.00032	G05;G12	deferred	NON_EVALUE
 C1664	A09	C1551	cell	Cellule K, repère associé au GIP	TH08:H3.04.02.0.00033	G05;G12	deferred	NON_EVALUE
 C1665	A09	C1551	cell	Cellule L, repère associé au GLP-1	TH08:H3.04.02.0.00034	G05;G12	deferred	NON_EVALUE
-C1666	A09	C1551	cell	Cellule PP, repère associé au polypeptide pancréatique	TH08:H3.04.02.0.00035	G05;G12	deferred	NON_EVALUE
+C1666	A09	C1551	cell	Cellule PP, repère associé au polypeptide pancréatique, distribution régionale et développement à distinguer d'un territoire anatomique fixe.	TH08:H3.04.02.0.00035	G05;G12	deferred	NON_EVALUE
 C1667	A09	C1551	cell	Cellule PYY, catégorie de TH08, chevauchement avec L à instruire	TH08:H3.04.02.0.00036	G05;G12	deferred	NON_EVALUE
 C1668	A09	C1551	cell	Cellule S, repère associé à la sécrétine	TH08:H3.04.02.0.00037	G05;G12	deferred	NON_EVALUE
 C1669	A09	C1551	cell	Cellule associée à la ghréline, catégorie générique	TH08:H3.04.02.0.00038	G05;G12	deferred	NON_EVALUE

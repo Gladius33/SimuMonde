@@ -18,8 +18,8 @@ C2037	A07	C0126	interface	Flexure duodénojéjunale, interface de continuité du
 C2038	A07	C0126	region	Pars tecta duodeni, repère de couverture dont définitions divergent : couverture par racines mésocolique/mésentérique et plans de coalescence dans étude humaine historique, autre définition distale intrapéritonéale dans TAH en cours. Conserver en report documentaire ; aucune étendue, stock ou identité imposée.	TA05:2953	G05;G13;G15	deferred	NON_EVALUE
 C2039	A07	C2028	structure	Pli longitudinal duodénal, relief muqueux régional associé au voisinage papillaire ; ne pas assimiler aux replis internes des conduits biliaire/pancréatique ni déduire trajet ou perméabilité de ceux-ci ; relation topographique à mesurer.	TA05:2954	G05;G09;G13;G15	deferred	NON_EVALUE
 C2040	A07	C0126	structure	Glandes duodénales sous-muqueuses de Brunner, répartition régionale et maturation ; distinguer glande, cellule C2061, conduits C6618 et produit luminal C6619. Expression mucine/peptides et flux de bicarbonate de muqueuse entière ne suffisent pas à attribuer un débit spécifique à la glande.	TA05:2957;TH08:H3.04.03.0.00031	G04;G05;G07;G09;G12;G13;G15	deferred	NON_EVALUE
-C2041	A07	C0128	structure	Agrégats lymphoïdes iléaux, repères régionaux de plaques	TA05:2960	G05;G09	deferred	NON_EVALUE
-C2042	A07	C0128	region	Territoire iléal terminal	TA05:2961	G05	deferred	NON_EVALUE
+C2041	A07	C0128	structure	Plaques lymphoïdes agrégées iléales, organisation de plusieurs follicules et tissu interfolliculaire, répartie de façon variable notamment distale ; C2055 et C2056 décrivent des localisations muqueuse et sous-muqueuse, non trois stocks. Épithélium spécialisé C6622 et cellules M C0700 distincts ; maturation et densité selon âge.	TA05:2960	G05;G08;G09;G13;G15	deferred	NON_EVALUE
+C2042	A07	C0128	region	Territoire iléal terminal, région distale sans longueur universelle : dépendance à la définition d'échantillonnage, plaques C2041, transition musculaire C2120 et orifice anatomique distincts. Distinguer motricité, échanges et frontière de transit.	TA05:2961	G05;G06;G08;G09;G12;G13;G15	deferred	NON_EVALUE
 C2043	A07	C2028	tissue	Épithélium cylindrique simple du grêle, catégorie locale	TH08:H3.04.03.0.00005	G05;G09	deferred	NON_EVALUE
 C2044	A07	C2043	cell	Entérocyte du grêle, catégorie incluant des états différenciés non identiques	TH08:H3.04.03.0.00006	G05	deferred	NON_EVALUE
 C2045	A07	C2044	interface	Glycocalyx entérocytaire, distinct du glycocalyx vasculaire	TH08:H3.04.03.0.00007	G05;G09	deferred	NON_EVALUE
@@ -31,9 +31,9 @@ C2050	A07	C2049	cell	Myocyte lisse de villosité, distinct des myocytes de paroi
 C2051	A07	C0225	cell	Cellule caliciforme décrite en contexte de crypte	TH08:H3.04.03.0.00016	G05;G09	deferred	NON_EVALUE
 C2052	A07	C0132	cell	Cellule de Paneth en contexte cryptique, distribution régionale à vérifier	TH08:H3.04.03.0.00017	G05;G09	deferred	NON_EVALUE
 C2053	A07	C2028	tissue	Musculaire muqueuse du grêle	TH08:H3.04.03.0.00018	G05	deferred	NON_EVALUE
-C2054	A07	C2028	structure	Nodule lymphoïde solitaire du grêle, repère local	TH08:H3.04.03.0.00019	G05;G09	deferred	NON_EVALUE
-C2055	A07	C2028	structure	Agrégats lymphoïdes muqueux du grêle, catégorie régionale	TH08:H3.04.03.0.00020	G05;G09	deferred	NON_EVALUE
-C2056	A07	C2027	structure	Agrégat lymphoïde sous-muqueux du grêle, localisation à distinguer	TH08:H3.04.03.0.00022	G05;G09	deferred	NON_EVALUE
+C2054	A07	C2028	structure	Nodule lymphoïde solitaire du grêle, distinct d'une plaque à plusieurs follicules et d'une villosité infiltrée C6623 ; identifier architecture et cellule, sans transposer les catégories murines.	TH08:H3.04.03.0.00019	G05;G09;G13;G15	deferred	NON_EVALUE
+C2055	A07	C2028	structure	Agrégats lymphoïdes muqueux du grêle, localisation régionale dans chorion ; peut correspondre à un secteur d'une plaque C2041, relation de recouvrement à vérifier, pas un stock immunitaire additionnel.	TH08:H3.04.03.0.00020	G05;G08;G09;G13;G15	deferred	NON_EVALUE
+C2056	A07	C2027	structure	Agrégat lymphoïde sous-muqueux du grêle, localisation distincte du chorion mais possibilité de continuité avec C2055 dans une même plaque C2041 ; ne pas doubler cellules ni flux.	TH08:H3.04.03.0.00022	G05;G08;G09;G13;G15	deferred	NON_EVALUE
 C2057	A07	C2026	cell	Myocyte lisse intestinal circulaire interne	TH08:H3.04.03.0.00024	G05	deferred	NON_EVALUE
 C2058	A07	C2025	cell	Myocyte lisse intestinal longitudinal externe	TH08:H3.04.03.0.00025	G05	deferred	NON_EVALUE
 C2059	A07	C2022	tissue	Chorion de la séreuse du grêle	TH08:H3.04.03.0.00028	G05	deferred	NON_EVALUE

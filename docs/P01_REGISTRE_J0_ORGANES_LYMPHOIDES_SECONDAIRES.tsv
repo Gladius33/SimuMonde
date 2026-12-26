@@ -15,7 +15,7 @@ C0724	A12	C0720	tissue	Tissu lymphoïde associé aux muqueuses, repère généri
 C0725	A12	C0720	tissue	Tissu lymphoïde naso-associé, repère de territoire	TH08:H3.10.03.0.03006	G01;G09	deferred	NON_EVALUE
 C0726	A12	C0720	tissue	Tissu lymphoïde associé aux voies urinaires, présence saine non postulée systématique	TH08:H3.10.03.0.03007	G03;G09	deferred	NON_EVALUE
 C0727	A12	C0720	tissue	Tissu lymphoïde associé à la conjonctive, repère territorial	TH08:H3.10.03.0.03008	G09;G13	deferred	NON_EVALUE
-C0728	A12	C0720	cell	Cellule épithéliale associée au follicule, repère FAE de TH08, équivalence avec C0700 à préciser	TH08:H3.10.03.0.03010	G09	deferred	NON_EVALUE
+C0728	A12	C0720	cell	Cellule épithéliale associée au follicule, repère FAE de TH08 ; ne pas confondre catégorie de cellule avec revêtement tissulaire C6622 ni l'assimiler à toute cellule M C0700. Équivalence précise du terme à instruire.	TH08:H3.10.03.0.03010	G05;G09;G13;G15	deferred	NON_EVALUE
 C0729	A12	C0166	compartment	Espace sinusien sous-capsulaire du ganglion, selon organisation locale	TH08:H3.10.03.0.04003	G08;G09	deferred	NON_EVALUE
 C0730	A12	C0169	region	Secteur nodulaire du cortex ganglionnaire	TH08:H3.10.03.0.04007	G09	deferred	NON_EVALUE
 C0731	A12	C0169	region	Secteur diffus du cortex ganglionnaire	TH08:H3.10.03.0.04008	G09	deferred	NON_EVALUE

@@ -62,22 +62,22 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3193	candidat	C6787	Pli aryépiglottique, unité revêtue de chaque côté entre épiglotte et région aryténoïdienne, comprenant supports cartilagineux, tissu conjonctif, glandes et prolongements musculaires ; distinct de chacun de ses composants et de la lumière de l'entrée.	A_REVOIR	VERIFIE_SOURCE
 3194	candidat	C6788	Tubercule corniculé, relief superficiel du pli en regard du cartilage corniculé C5158, distinct de celui-ci et du sommet aryténoïdien C5157 ; repère de position et non stock cartilagineux supplémentaire.	A_REVOIR	VERIFIE_SOURCE
 3195	candidat	C6789	Tubercule cunéiforme, relief superficiel du pli en regard du cartilage cunéiforme C5159 ; distinct du relief corniculé C6788, de l'armature et de l'ouverture laryngée.	A_REVOIR	VERIFIE_SOURCE
-3196	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
-3197	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
-3198	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
-3199	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
-3200	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
-3201	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3202	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3203	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3204	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3205	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3206	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3207	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3208	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3209	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3210	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
-3211	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3196	candidat	C6797;C5683	Pli vestibulaire, repli revêtu latéralisable supérieur au pli vocal, contenant le renfort C5683 et des tissus variables ; note 467 conserve le nom vestibulaire pour le bord de la fente. Ne pas assimiler à un muscle autonome ni au pli vocal.	A_REVOIR	VERIFIE_SOURCE
+3197	candidat	C6798	Glotte, ensemble de l'appareil des plis vocaux et de leur ouverture selon note 468 ; distinguer lèvres vocales, fente C6808 et régions glottiques sans ajouter un volume ou un second organe phonatoire.	A_REVOIR	VERIFIE_SOURCE
+3198	candidat	C6799;C6812	Pli vocal, repli muqueux décrit par la note 469, distinct de la lèvre vocale entière C6812, du ligament C5685 et du muscle C6093. La nomenclature courante peut employer le même terme pour l'ensemble : préciser le grain de mesure.	A_REVOIR	VERIFIE_SOURCE
+3199	rattache	C5681	Membrane fibroélastique laryngée, ensemble sous-muqueux avec territoires supérieurs et inférieurs continus ; réemploi TA06:3199 du chapitre 3, non nouveau tissu, pas de stock doublé.	A_REVOIR	VERIFIE_SOURCE
+3200	candidat	C6800	Pli interaryténoïdien, repli revêtu de la région postérieure reliant les territoires aryténoïdiens ; ne pas assimiler au muscle transverse C6096, à l'incisure C6803 ni à la fente glottique postérieure.	A_REVOIR	VERIFIE_SOURCE
+3201	candidat	C6801	Cavité laryngée, lumière en continuité du pharynx à la trachée, partitionner avant de sommer volumes vestibulaire, glottique et infraglottique ; rapports avec ventricules et saccules distincts des tissus de paroi et de la masse de l'organe.	A_REVOIR	VERIFIE_SOURCE
+3202	candidat	C6802	Entrée laryngée, ouverture entre pharynx et vestibule, à limites épiglottique, aryépiglottiques et postérieures ; section, contact et protection variables avec posture et tâche, distinctes de la rima vestibuli et de la fente glottique.	A_REVOIR	VERIFIE_SOURCE
+3203	candidat	C6803	Incisure interaryténoïdienne, repère postérieur entre les reliefs des deux aryténoïdes au niveau de l'entrée ; distincte du pli interaryténoïdien C6800 et de la composante intercartilagineuse de la fente.	A_REVOIR	VERIFIE_SOURCE
+3204	candidat	C6804	Vestibule laryngé, espace proximal entre entrée et fente des plis vestibulaires ; distinguer supraglottis au sens large, cavité totale, espaces adipeux paroi et limites mobiles.	A_REVOIR	VERIFIE_SOURCE
+3205	candidat	C6805	Fente vestibulaire, ouverture entre plis vestibulaires C6797 selon note 467 ; à distinguer de l'entrée laryngée et de la fente glottique C6808, aire et contact dépendants de la tâche.	A_REVOIR	VERIFIE_SOURCE
+3206	candidat	C6806	Ventricule laryngé, récessus latéral entre les plis vestibulaire et vocal, latéralisable et en continuité avec saccule ; géométrie, lumière et revêtement glandulaire à préciser, non ventricule cérébral ou cavité indépendante du total.	A_REVOIR	VERIFIE_SOURCE
+3207	candidat	C6807	Saccule laryngé, prolongement supérieur en cul-de-sac du ventricule, de dimensions variables, distinct du récessus principal et de l'espace paraglottique tissulaire ; pas de laryngocèle ni compartiment d'air ouvert présumé.	A_REVOIR	VERIFIE_SOURCE
+3208	candidat	C6808	Fente glottique (rima glottidis), passage délimité par plis et surfaces aryténoïdiennes, distinct de l'ensemble glotte C6798 selon note 470 ; aire, longueur et contact doivent être mesurés sous tâche et âge définis.	A_REVOIR	VERIFIE_SOURCE
+3209	candidat	C6809	Partie intermembraneuse de la fente glottique, portion antérieure entre les replis vocaux, distincte de la portion cartilagineuse ; partition de l'ouverture selon repères anatomiques, aucune part de débit universelle.	A_REVOIR	VERIFIE_SOURCE
+3210	candidat	C6810	Partie intercartilagineuse postérieure de la fente glottique entre aryténoïdes, distincte de l'incisure d'entrée et du pli interaryténoïdien ; dimensions relatives varient avec âge, pose et convention de mesure.	A_REVOIR	VERIFIE_SOURCE
+3211	candidat	C6811	Cavité infraglottique, lumière laryngée en dessous de la fente glottique jusqu'à la limite avec la trachée (note 471), distincte de l'anneau cricoïde C5140 et du conduit trachéal ; section, forme et longueur variables selon stade et plan de mesure.	A_REVOIR	VERIFIE_SOURCE
 3212	repere	C0035;C0038;C0039	Arbre entier : pas de flux ajouté à ses branches	A_REVOIR	VERIFIE_SOURCE
 3213	rattache	C0035	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3214	agrege	C0035	Sous-région trachéale agrégée, pas de stock supplémentaire	A_REVOIR	VERIFIE_SOURCE

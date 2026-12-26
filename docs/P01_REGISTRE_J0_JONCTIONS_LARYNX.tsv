@@ -4,7 +4,7 @@ C5677	A02	C5676	region	Renfort thyrohyoïdien médian de la membrane, à disting
 C5678	A02	C5676	region	Renfort thyrohyoïdien latéral, structure latéralisable entre les cornes	TA03:1653	G02;G05;G06	deferred	NON_EVALUE
 C5679	A02	C1358	structure	Ligament thyroépiglottique, ancrage du pétiole épiglottique au cartilage thyroïde	TA03:1655	G02;G05;G06	deferred	NON_EVALUE
 C5680	A02	C1358	structure	Ligament hyoépiglottique, liaison de l'épiglotte à l'hyoïde distincte de l'ancrage thyroïdien	TA03:1656	G02;G05;G06	deferred	NON_EVALUE
-C5681	A02	C0034	tissue	Membrane fibroélastique laryngée, ensemble sous-muqueux avec territoires supérieurs et inférieurs continus ; pas de stock doublé	TA03:1657	G01;G02;G05;G06;G09	deferred	NON_EVALUE
+C5681	A02	C0034	tissue	Membrane fibroélastique laryngée, ensemble sous-muqueux avec territoires supérieurs et inférieurs continus ; réemploi TA06:3199 du chapitre 3, non nouveau tissu, pas de stock doublé.	TA03:1657;TA06:3199	G01;G02;G05;G06;G09	deferred	NON_EVALUE
 C5682	A02	C5681	region	Membrane quadrangulaire, territoire supérieur entre relief aryépiglottique et bord vestibulaire	TA03:1658	G02;G05;G06;G09	deferred	NON_EVALUE
 C5683	A02	C5682	region	Ligament vestibulaire, renfort du bord inférieur de la membrane quadrangulaire, distinct du pli vestibulaire complet	TA03:1659	G02;G05;G06;G09	deferred	NON_EVALUE
 C5684	A02	C5681	region	Cône élastique, territoire inférieur de la membrane fibroélastique continu avec les renforts médian et vocal	TA03:1660	G01;G02;G06;G09	deferred	NON_EVALUE

@@ -1,11 +1,11 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1798	A07	C0139	region	Lobe droit morphologique du foie	TA05:3049	G05;G16	deferred	NON_EVALUE
-C1799	A07	C0139	region	Lobe gauche morphologique du foie	TA05:3050	G05;G16	deferred	NON_EVALUE
-C1800	A07	C1799	structure	Appendice fibreux du lobe gauche	TA05:3051	G05;G16	deferred	NON_EVALUE
-C1801	A07	C0139	region	Lobe carré, repère morphologique	TA05:3052	G05;G16	deferred	NON_EVALUE
-C1802	A07	C0139	region	Lobe caudé, repère morphologique	TA05:3053	G05;G16	deferred	NON_EVALUE
-C1803	A07	C1802	structure	Prolongement papillaire du lobe caudé	TA05:3054	G05;G16	deferred	NON_EVALUE
-C1804	A07	C1802	structure	Prolongement caudé du lobe caudé	TA05:3055	G05;G16	deferred	NON_EVALUE
+C1798	A07	C0139	region	Lobe droit morphologique, volume descriptif à partir de repères de surface ; note 450 : pas égal à partie fonctionnelle droite C1817, ni stock additionnel.	TA05:3049	G05;G15;G16	deferred	NON_EVALUE
+C1799	A07	C0139	region	Lobe gauche morphologique, limites externes et rapports variables ; note 450 : ne pas assimiler à partie fonctionnelle gauche C1809.	TA05:3050	G05;G15;G16	deferred	NON_EVALUE
+C1800	A07	C1799	structure	Appendice fibreux du lobe gauche, prolongement variable voisin du ligament triangulaire ; vestiges biliaires et vaisseaux décrits, pas un ligament pur ni lobe fonctionnel.	TA05:3051	G05;G06;G08;G15;G16	deferred	NON_EVALUE
+C1801	A07	C0139	region	Lobe carré morphologique, variations de forme et présence ; ne pas assimiler au segment IV ni à un territoire indépendant de perfusion.	TA05:3052	G05;G15;G16	deferred	NON_EVALUE
+C1802	A07	C0139	region	Lobe caudé morphologique, voisinage cave, hile et ligament veineux ; distinguer partie postérieure fonctionnelle C1815/segment I et variations de drainage.	TA05:3053	G05;G08;G15;G16	deferred	NON_EVALUE
+C1803	A07	C1802	structure	Prolongement papillaire du lobe caudé, aspect et projection variables, peut sembler séparé en imagerie ; pas de lobe autonome ni fréquence universelle.	TA05:3054	G05;G15;G16	deferred	NON_EVALUE
+C1804	A07	C1802	structure	Prolongement caudé, zone de continuité variable avec lobe droit ; géométrie et drainage à comparer, sans doubler le parenchyme.	TA05:3055	G05;G15;G16	deferred	NON_EVALUE
 C1805	A07	C0139	structure	Hile hépatique, zone d'entrée afflux portal et artériel et sortie biliaire, voisinage lymphatique et nerveux ; nombre et disposition des branches variables. Distinguer de sortie des veines hépatiques dans la cave.	TA05:3033	G05;G08;G12;G15;G16	deferred	NON_EVALUE
 C1806	A07	C0139	structure	Fissure portale principale, plan segmentaire oblique décrit note 452, entre parties fonctionnelles gauche et droite ; repères vésicule/cave et trajet veineux variables, pas une cloison ni coïncidence avec lobes de surface.	TA05:3034	G05;G15;G16	deferred	NON_EVALUE
 C1807	A07	C0139	structure	Fissure portale droite, repère de séparation divisions médiale et latérale droites selon note 452 ; plan variable par ramification portale, pas une cloison anatomique obligatoire.	TA05:3036	G05;G15;G16	deferred	NON_EVALUE

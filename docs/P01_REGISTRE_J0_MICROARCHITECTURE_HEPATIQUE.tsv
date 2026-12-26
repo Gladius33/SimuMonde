@@ -1,8 +1,8 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1763	A07	C0139	tissue	Capsule fibreuse hépatique	TH08:H3.04.05.0.00002;TA05:3058	G05	deferred	NON_EVALUE
-C1764	A07	C0139	tissue	Capsule fibreuse périvasculaire hépatique, distincte de l'enveloppe externe	TH08:H3.04.05.0.00003;TA05:3059	G05;G16	deferred	NON_EVALUE
-C1765	A07	C0139	structure	Organisation pariétale du parenchyme hépatique, repère muralium	TH08:H3.04.05.0.00004	G05;G16	deferred	NON_EVALUE
-C1766	A07	C1765	structure	Travée hépatocytaire, repère d'organisation tissulaire	TH08:H3.04.05.0.00005	G05;G16	deferred	NON_EVALUE
+C1763	A07	C0139	tissue	Capsule fibreuse périphérique hépatique, matrice et propriétés mécaniques régionales ; homonymie Glisson avec C1764, pas d'identité de couche ni absence de continuités locales.	TH08:H3.04.05.0.00002;TA05:3058	G05;G06;G08;G15;G16	deferred	NON_EVALUE
+C1764	A07	C0139	tissue	Gaine fibreuse périvasculaire portobiliaire, note 451 conserve ancien nom Glisson ; distincte de capsule périphérique C1763 malgré contacts et continuités décrits ; distinguer gaine des vaisseaux de drainage.	TH08:H3.04.05.0.00003;TA05:3059	G05;G06;G08;G15;G16	deferred	NON_EVALUE
+C1765	A07	C0139	structure	Organisation pariétale du parenchyme hépatique, réseau de travées et interfaces sinusoïdales et biliaires ; géométrie tridimensionnelle non déduite d'une coupe polygonale.	TH08:H3.04.05.0.00004	G05;G07;G08;G15;G16	deferred	NON_EVALUE
+C1766	A07	C1765	structure	Travées hépatocytaires, structures cellulaires en réseau, polarité et contacts à distinguer des lumières sinusoidales et canaliculaires ; pas d'hexagone uniforme.	TH08:H3.04.05.0.00005	G05;G07;G08;G15;G16	deferred	NON_EVALUE
 C1767	A07	C0139	cell	Cellule ovale hépatique, catégorie histologique dont l'occurrence saine et le destin restent à préciser	TH08:H3.04.05.0.00007	G05;G15	deferred	NON_EVALUE
 C1768	A07	C0139	cell	Précurseur d'origine médullaire cité en contexte hépatique, occurrence saine à instruire	TH08:H3.04.05.0.00008	G05;G10;G15	deferred	NON_EVALUE
 C1769	A07	C0144	structure	Canalicule biliaire, frontière entre hépatocytes	TH08:H3.04.05.0.00009	G05	deferred	NON_EVALUE
@@ -13,24 +13,24 @@ C1773	A04	C0141	vessel	Sinusoïde hépatique local, instance de l'agrégat sangu
 C1774	A07	C0139	cell	Population hépatique NK dite pit cell, à distinguer du macrophage	TH08:H3.04.05.0.00015	G09;G05	deferred	NON_EVALUE
 C1775	A07	C0195	cell	Macrophage résident stellaire hépatique, repère Kupffer	TH08:H3.04.05.0.00016	G09;G10;G05	deferred	NON_EVALUE
 C1776	A07	C0139	structure	Lame hépatique limitante, frontière du territoire portal	TH08:H3.04.05.0.00017	G05;G16	deferred	NON_EVALUE
-C1777	A07	C0139	region	Espace portal hépatique, territoire composite	TH08:H3.04.05.0.00018	G05;G16	deferred	NON_EVALUE
+C1777	A07	C0139	region	Espace portal hépatique, territoire de matrice entourant branches porte, artérielle, voies biliaires, capillaires et lymphatiques, avec cellules et nerfs ; distinguer espace périportal C1778 et triade comme repère.	TH08:H3.04.05.0.00018	G05;G08;G12;G15;G16	deferred	NON_EVALUE
 C1778	A07	C0139	region	Espace périportal, à distinguer de l'espace portal propre	TH08:H3.04.05.0.00019	G05;G16	deferred	NON_EVALUE
 C1779	A07	C0144	structure	Ductule biliaire, jonction proximale à préciser	TH08:H3.04.05.0.00020	G05	deferred	NON_EVALUE
-C1780	A07	C1777	structure	Triade hépatique, repère de voisinage des conduits et vaisseaux	TH08:H3.04.05.0.00021;TA05:3061[contexte]	G05;G16	deferred	NON_EVALUE
-C1781	A04	C0140	vessel	Artère interlobulaire hépatique	TH08:H3.04.05.0.00022;TA05:3062	G05;G16	deferred	NON_EVALUE
-C1782	A04	C0138	vessel	Veine interlobulaire hépatique, branche porte	TH08:H3.04.05.0.00023;TA05:3063	G05;G16	deferred	NON_EVALUE
-C1783	A07	C0144	structure	Canal biliaire interlobulaire hépatique	TH08:H3.04.05.0.00024;TA05:3064	G05	deferred	NON_EVALUE
+C1780	A07	C1777	structure	Triade hépatique, repère portobiliaire de voisinage artère/veine porte/conduit biliaire ; pas une lumière commune ni inventaire exclusif de l'espace portal C1777.	TH08:H3.04.05.0.00021;TA05:3061[contexte]	G05;G08;G12;G15;G16	deferred	NON_EVALUE
+C1781	A04	C0140	vessel	Artère interlobulaire hépatique, composante de l'afflux C0140, ramifications parenchymateuses et péribiliaires distinctes, pas de débit unique déduit de calibre.	TH08:H3.04.05.0.00022;TA05:3062	G05;G08;G15;G16	deferred	NON_EVALUE
+C1782	A04	C0138	vessel	Veine interlobulaire hépatique, branche porte C0138, afflux vers réseaux sinusoïdaux ; distinguer drainage veineux C0142 et éventuelles connexions péribiliaires.	TH08:H3.04.05.0.00023;TA05:3063	G05;G08;G15;G16	deferred	NON_EVALUE
+C1783	A07	C0144	structure	Canal biliaire interlobulaire, conduit d'évacuation depuis ductules vers branches biliaires, distinct du flux sanguin voisin ; ne pas sommer réseau proximal et segments.	TH08:H3.04.05.0.00024;TA05:3064	G05;G08;G15;G16	deferred	NON_EVALUE
 C1784	A04	C1777	vessel	Capillaire interlobulaire hépatique, repère local	TH08:H3.04.05.0.00025	G05;G08;G16	deferred	NON_EVALUE
-C1785	A04	C1777	structure	Plexus capillaire péribiliaire, réseau nourricier	TH08:H3.04.05.0.00026	G05;G08;G16	deferred	NON_EVALUE
-C1786	A12	C1777	vessel	Vaisseau lymphatique péribiliaire, voisinage distinct de la lumière biliaire	TH08:H3.04.05.0.00027	G05;G08	deferred	NON_EVALUE
-C1787	A07	C0139	region	Lobule hépatique classique, découpage non additif	TH08:H3.04.05.0.00028;TA05:3060[contexte]	G05;G16	deferred	NON_EVALUE
-C1788	A07	C1787	region	Zone centrale du lobule, repère de zonation III	TH08:H3.04.05.0.00029	G05;G16	deferred	NON_EVALUE
-C1789	A07	C1787	region	Zone intermédiaire du lobule, repère de zonation II	TH08:H3.04.05.0.00030	G05;G16	deferred	NON_EVALUE
-C1790	A07	C1787	region	Zone périphérique du lobule, repère de zonation I	TH08:H3.04.05.0.00031	G05;G16	deferred	NON_EVALUE
+C1785	A04	C1777	structure	Plexus capillaire péribiliaire, réseau nourricier issu de branches artérielles, rapports portaux et sinusoïdaux documentés ; architecture et flux restent distincts.	TH08:H3.04.05.0.00026	G05;G08;G15;G16	deferred	NON_EVALUE
+C1786	A12	C1777	vessel	Vaisseau lymphatique péribiliaire, réseau distinct de conduits biliaires et sanguins ; identification par marqueurs combinés et topologie, flux non déduit de densité.	TH08:H3.04.05.0.00027	G05;G08;G09;G15	deferred	NON_EVALUE
+C1787	A07	C0139	region	Lobule hépatique classique, découpage autour du drainage central et territoires portaux, géométries 3D variables ; distinct des acinus et lobules portaux comme vues non additives du même tissu.	TH08:H3.04.05.0.00028;TA05:3060[contexte]	G05;G07;G08;G15;G16	deferred	NON_EVALUE
+C1788	A07	C1787	region	Zone centrale du lobule, repère III près du drainage, gradients moléculaires variables et non compartiment homogène ; comparer transcriptome, protéines, flux et oxygène.	TH08:H3.04.05.0.00029	G05;G07;G08;G15;G16	deferred	NON_EVALUE
+C1789	A07	C1787	region	Zone intermédiaire du lobule, repère II, continuité de gradients et configurations vasculaires, pas de seuil universel.	TH08:H3.04.05.0.00030	G05;G07;G08;G15;G16	deferred	NON_EVALUE
+C1790	A07	C1787	region	Zone périphérique porto-centrale du lobule, repère I, gradients moléculaires et physiologiques à mesurer ; pas de frontière fixe ni loi d'expression imposée.	TH08:H3.04.05.0.00031	G05;G07;G08;G15;G16	deferred	NON_EVALUE
 C1791	A04	C0138	vessel	Veine périlobulaire hépatique, repère septal	TH08:H3.04.05.0.00032	G05;G16	deferred	NON_EVALUE
-C1792	A04	C0142	vessel	Veine centrale hépatique, frontière de drainage	TH08:H3.04.05.0.00033;TA05:3065	G05;G16	deferred	NON_EVALUE
+C1792	A04	C0142	vessel	Veine centrale hépatique, drainage des sinusoïdes vers réseau sublobulaire et veines hépatiques ; topologie 3D variable et nombre de tributaires non fixes.	TH08:H3.04.05.0.00033;TA05:3065	G05;G08;G15;G16	deferred	NON_EVALUE
 C1793	A04	C0142	vessel	Veine sublobulaire hépatique, raccord de drainage à préciser	TH08:H3.04.05.0.00034	G05;G16	deferred	NON_EVALUE
-C1794	A07	C0139	region	Acinus hépatique, autre découpage spatial et fonctionnel du même parenchyme	TH08:H3.04.05.0.00035	G05;G16	deferred	NON_EVALUE
-C1795	A07	C0139	region	Lobule portal, découpage orienté par territoire biliaire	TH08:H3.04.05.0.00036	G05;G16	deferred	NON_EVALUE
-C1796	A07	C0139	tissue	Séreuse hépatique, couverture régionale à distinguer de la capsule fibreuse	TA05:3056	G05	deferred	NON_EVALUE
-C1797	A07	C0139	tissue	Couche sous-séreuse hépatique, occurrence territoriale	TA05:3057	G05	deferred	NON_EVALUE
+C1794	A07	C0139	region	Acinus hépatique, vue par territoires perfusés et gradients du même tissu que C1787 ; pas de volume ou population supplémentaire, limites conceptuelles et géométrie à confronter.	TH08:H3.04.05.0.00035	G05;G07;G08;G15;G16	deferred	NON_EVALUE
+C1795	A07	C0139	region	Lobule portal, vue orientée par drainage biliaire d'un même parenchyme, non additive à lobule classique et acinus.	TH08:H3.04.05.0.00036	G05;G08;G15;G16	deferred	NON_EVALUE
+C1796	A07	C0139	tissue	Séreuse hépatique, couverture régionale à distinguer de capsule fibreuse C1763 et plans fusionnés de zone nue ; ne pas imposer séreuse libre partout.	TA05:3056	G05;G08;G15	deferred	NON_EVALUE
+C1797	A07	C0139	tissue	Sous-séreuse hépatique, couche conjonctive de soutien sous revêtement, occurrence et épaisseur régionales ; distinguer capsule fibreuse et lame rétrohépatique.	TA05:3057	G05;G06;G08;G15	deferred	NON_EVALUE

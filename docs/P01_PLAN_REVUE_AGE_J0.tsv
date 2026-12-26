@@ -801,3 +801,22 @@ V0799	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Disting
 V0800	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Raccord d'âge à V0031/V0032 ; les données adultes ne prouvent pas la fermeture fœtale ni chronologie du ligament rond.	CANDIDATE_NON_QUALIFIEE
 V0801	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer repère, morphologie et variabilité selon méthode ; pas de rapport mécanique quantifié.	CANDIDATE_NON_QUALIFIEE
 V0802	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer surface, replis et espace, ne pas inférer communication ou flux à partir de proximité.	CANDIDATE_NON_QUALIFIEE
+V0803	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer critères, pas de répartition de débit ni identité avec segments.	CANDIDATE_NON_QUALIFIEE
+V0804	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer sélection, méthode et morphologie, pas de fréquence universelle.	CANDIDATE_NON_QUALIFIEE
+V0805	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer conduits et territoire de drainage ; débit et âge non qualifiés.	CANDIDATE_NON_QUALIFIEE
+V0806	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer relief, ligament, conduits et vascularisation ; continuité fonctionnelle non démontrée.	CANDIDATE_NON_QUALIFIEE
+V0807	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter identité et continuités, ne pas déduire une frontière unique de l'homonyme Glisson.	CANDIDATE_NON_QUALIFIEE
+V0808	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer orientation, région, conservation et protocole, pas de valeur in vivo extrapolée.	CANDIDATE_NON_QUALIFIEE
+V0809	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter échelles et chargements à V0808, pas de paramètre importé.	CANDIDATE_NON_QUALIFIEE
+V0810	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer modèle de partition à lobule classique sans compter deux parenchymes.	CANDIDATE_NON_QUALIFIEE
+V0811	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer segmentation, géométrie et provenance, aucune loi de flux ou âge qualifié.	CANDIDATE_NON_QUALIFIEE
+V0812	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Extraire référence saine, âges et conditions ; expression ne mesure pas flux.	CANDIDATE_NON_QUALIFIEE
+V0813	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer groupes, vérifier références/droits et indépendance, pas d'extrapolation à enfant ou âgé.	CANDIDATE_NON_QUALIFIEE
+V0814	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer protéines et transcrits avec populations et état de tissu explicites, pas d'activité métabolique déduite.	CANDIDATE_NON_QUALIFIEE
+V0815	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter topologie à mesures de perfusion, un sujet ne suffit pas à normalité générale.	CANDIDATE_NON_QUALIFIEE
+V0816	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer témoins, identité cellulaire et continuité ; pas de débit inféré.	CANDIDATE_NON_QUALIFIEE
+V0817	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer calibre et sites, vérifier sens et flux, pas d'indépendance artificielle.	CANDIDATE_NON_QUALIFIEE
+V0818	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer stades, population et marqueurs, pas de mécanisme causal imposé.	CANDIDATE_NON_QUALIFIEE
+V0819	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer stade et structure, marqueur ne démontre ni flux ni fonction d'âge.	CANDIDATE_NON_QUALIFIEE
+V0820	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier données humaines séparément, ne pas importer physiologie animale.	CANDIDATE_NON_QUALIFIEE
+V0821	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer identité par panels et trajet, pas de flux lymphatique déduit.	CANDIDATE_NON_QUALIFIEE

@@ -39,7 +39,7 @@ C4710	A01	C4707	region	Fosse du sac lacrymal, support osseux distinct du sac, de
 C4711	A01	C4694	interface	Fissure orbitaire supérieure, trajet géométrique et contenus vasculonerveux séparés	TA02:488	G01;G08;G12;G13	deferred	NON_EVALUE
 C4712	A01	C4694	interface	Fissure orbitaire inférieure, passage distinct de la supérieure en relation notamment avec les régions infratemporale/ptérygopalatine	TA02:489	G01;G08;G12;G13	deferred	NON_EVALUE
 C4713	A01	C4710	structure	Canal nasolacrymal osseux, support autour du conduit tissulaire, distinguer calibre anatomique et perméabilité du conduit	TA02:490	G06;G08;G09;G13	deferred	NON_EVALUE
-C4714	A01	C4651	region	Portion osseuse de la cloison du nez, distincte du cartilage, de la muqueuse et du plan médian	TA02:491	G02;G06;G09	deferred	NON_EVALUE
+C4714	A01	C6718	region	Portion osseuse de la cloison nasale, assemblage notamment vomer et lame perpendiculaire ethmoïdale, distincte du cartilage, de la partie membraneuse, du revêtement et du plan médian ; pas de masse ajoutée aux os.	TA02:491;TA06:3140	G02;G06;G09	deferred	NON_EVALUE
 C4715	A01	C4651	region	Cavité nasale délimitée par le crâne osseux, repère géométrique distinct du lumen respiratoire fonctionnel C0033	TA02:492	G01;G02;G06;G09;G13	deferred	NON_EVALUE
 C4716	A01	C4715	interface	Ouverture piriforme osseuse antérieure, distincte des narines et de la valve nasale tissulaire	TA02:493	G01;G02;G06	deferred	NON_EVALUE
 C4717	A01	C4715	region	Méat nasal osseux supérieur, espace régional à rapprocher du passage aérien muqueux, sans deuxième stock d'air	TA02:494	G01;G02;G09;G13	deferred	NON_EVALUE

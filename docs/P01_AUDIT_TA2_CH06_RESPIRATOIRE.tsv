@@ -1,14 +1,14 @@
 ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-3133	repere	-	Cadre de l’appareil, pas de compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3134	repere	C0033	Région nasale, distincte de la lumière	A_REVOIR	VERIFIE_SOURCE
-3135	differe	C0033	Enveloppe ou support septal ; pas une voie de flux additionnelle	A_REVOIR	VERIFIE_SOURCE
-3136	differe	C0033	Enveloppe ou support septal ; pas une voie de flux additionnelle	A_REVOIR	VERIFIE_SOURCE
-3137	differe	C0033	Enveloppe ou support septal ; pas une voie de flux additionnelle	A_REVOIR	VERIFIE_SOURCE
-3138	differe	C0033	Enveloppe ou support septal ; pas une voie de flux additionnelle	A_REVOIR	VERIFIE_SOURCE
-3139	differe	C0033	Enveloppe ou support septal ; pas une voie de flux additionnelle	A_REVOIR	VERIFIE_SOURCE
-3140	differe	C0033	Enveloppe ou support septal ; pas une voie de flux additionnelle	A_REVOIR	VERIFIE_SOURCE
-3141	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
-3142	differe	C0033	Entrée entre parenthèses ; vérifier la variante et son périmètre	A_REVOIR	VERIFIE_SOURCE
+3133	repere	-	Rubrique de l'appareil respiratoire, regroupement non additif des organes et interfaces ; aucune fiche de stock supplémentaire. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3134	candidat	C6716	Nez, ensemble morphologique réunissant portion externe et cavités, supports et revêtement ; distinguer géométrie externe, volume respiratoire et fonctions sensorielles sans stock supplémentaire. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3135	candidat	C6717	Nez externe, territoire tégumento-ostéocartilagineux dont géométrie varie avec croissance, âge et sexe ; référence de région TA01 à rapprocher ultérieurement, non lumière ni deuxième organe. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3136	candidat	C5107;C5111;C5112;C5113;C5116	Renvoi collectif au squelette TA02, les supports cartilagineux déjà identifiés ne sont pas un nouveau cartilage ou une lumière. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3137	candidat	C6718	Septum nasal, frontière entre cavités nasales, assemblage osseux, cartilagineux et membraneux recouvert de tissus ; forme, épaisseur et asymétrie variables, pas une barrière étanche indépendante du revêtement. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3138	candidat	C5109	Partie membraneuse/mobile du septum nasal, territoire conjonctivo-cutanéo-muqueux entre bord caudal du cartilage septal et région columellaire ; synonymie TA2 avec columella, mais séparation clinique entre membrane et columelle entière. Distincte des branches médiales C5108. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3139	candidat	C5113	Cartilage de la cloison nasale, support septal distinct de C4714 (partie osseuse), C5109 (membraneuse), vomer C4954 et lame perpendiculaire C4930 ; proportions variables selon l'âge. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3140	candidat	C4714	Portion osseuse de la cloison nasale, assemblage notamment vomer et lame perpendiculaire ethmoïdale, distincte du cartilage, de la partie membraneuse, du revêtement et du plan médian ; pas de masse ajoutée aux os. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3141	candidat	C6719	Organe voméronasal humain, structure sous-muqueuse antéro-inférieure de la cloison, présence et identification dépendantes de la méthode ; distinct de cartilage C5116 et dépressions de surface ; fonction sensorielle non attestée par l'anatomie seule. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3142	candidat	C6720;C6721	Conduit épithélial embryonnaire C6720, persistance variable et parfois perméable C6721 ; distinct du trajet osseux C4990 ; aucune communication aérienne normale imposée. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
 3143	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
 3144	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE
 3145	differe	C0033	Topographie ou spécialisation nasale à individualiser avant toute preuve régionale	A_REVOIR	VERIFIE_SOURCE

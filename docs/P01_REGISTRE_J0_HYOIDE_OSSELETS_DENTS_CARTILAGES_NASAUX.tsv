@@ -43,11 +43,11 @@ C5105	A01	C3268	region	Cuspide dentaire, relief de la couronne ; distinct des pr
 C5106	A01	C3270	region	Apex radiculaire, extrémité de racine distincte du foramen apical C3276 et de l'état de formation	TA02:928	G05;G06;G09;G11;G15	deferred	NON_EVALUE
 C5107	A01	-	structure	Grand cartilage alaire, support déformable latéralisable, non lumière ni valve complète	TA02:940	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
 C5108	A01	C5107	region	Branche médiale du grand cartilage alaire, contribution à la région columellaire	TA02:941	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
-C5109	A01	C5108	region	Partie mobile du septum nasal, territoire composite en rapport avec les branches médiales ; ne pas assimiler au seul cartilage septal	TA02:942	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5109	A01	C6718	region	Partie membraneuse/mobile du septum nasal, territoire conjonctivo-cutanéo-muqueux entre bord caudal du cartilage septal et région columellaire ; synonymie TA2 avec columella, mais séparation clinique entre membrane et columelle entière. Distincte des branches médiales C5108.	TA02:942;TA06:3138	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
 C5110	A01	C5107	region	Branche latérale du grand cartilage alaire, appui mobile de la paroi nasale	TA02:943	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
 C5111	A01	-	structure	Petits cartilages alaires, ensemble régional de supports variables ; instancier selon morphologie	TA02:944	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
 C5112	A01	-	structure	Cartilages nasaux accessoires, supports inconstants du tissu mou ; présence et nombre conditionnels	TA02:945	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
-C5113	A01	-	structure	Cartilage septal nasal, composant de la cloison distinct du vomer C4954 et de la lame perpendiculaire C4930	TA02:946	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5113	A01	C6718	structure	Cartilage de la cloison nasale, support septal distinct de C4714 (partie osseuse), C5109 (membraneuse), vomer C4954 et lame perpendiculaire C4930 ; proportions variables selon l'âge.	TA02:946;TA06:3139	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
 C5114	A01	C5113	region	Processus latéral du cartilage septal nasal, support de paroi et relation à la région valvaire	TA02:947	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
 C5115	A01	C5113	region	Processus postérieur du cartilage septal, suit la lame perpendiculaire et les limites vomériennes, note 128 ; longueur non imposée	TA02:948	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
-C5116	A01	-	structure	Cartilage voméronasal, repère local de support dont présence et morphologie sont à vérifier ; aucune fonction chimiosensorielle déduite	TA02:949	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5116	A01	-	structure	Cartilage voméronasal, repère local de support distinct de l'organe voméronasal C6719 et de son ouverture éventuelle ; présence et morphologie à vérifier, aucune fonction chimiosensorielle déduite.	TA02:949	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE

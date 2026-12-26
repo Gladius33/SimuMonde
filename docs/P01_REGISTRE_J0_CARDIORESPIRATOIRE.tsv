@@ -31,7 +31,7 @@ C0029	A04	-	compartment	Réseau vasculaire systémique agrégé	OS20	G01	initial
 C0030	A04	-	vessel	Artère coronaire droite	TA12:4131	G01	deferred	NON_EVALUE
 C0031	A04	-	vessel	Artère coronaire gauche	TA12:4142	G01	deferred	NON_EVALUE
 C0032	A04	-	vessel	Sinus coronaire	TA12:4158	G01	deferred	NON_EVALUE
-C0033	A06	-	structure	Cavités nasales	TA06:3165	G01	aggregate	NON_EVALUE
+C0033	A06	C6716	structure	Cavités nasales, espace aérien et interfaces tissulaires à distinguer du nez entier, du cadre osseux C4715 et du septum C6718 ; pas une deuxième masse du nez.	TA06:3165	G01	aggregate	NON_EVALUE
 C0034	A06	-	structure	Larynx	TA06:3184	G01	aggregate	NON_EVALUE
 C0035	A06	-	structure	Trachée	TA06:3213	G01	aggregate	NON_EVALUE
 C0036	A06	-	organ	Poumon droit	TA06:3283	G01	aggregate	NON_EVALUE

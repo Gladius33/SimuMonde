@@ -1,23 +1,23 @@
 ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-2669	76	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
-2670	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2671	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2672	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2673	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2674	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2675	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2676	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2677	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2678	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2679	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2680	76	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas attribuer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2681	76	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas attribuer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2682	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2683	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2684	76	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2685	77	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2686	77	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
-2687	77	report	-	Effecteur intrinsèque ou partie du pied : distinguer le rayon, l’articulation et le contact au sol ; ne pas assimiler réponse du pied et couple global de cheville.	A_REVOIR	VERIFIE_SOURCE
+2669	76	repere	-	Rubrique des muscles du pied, distincte des effecteurs régionaux et extrinsèques, pas d'instance ajoutée.	A_REVOIR	VERIFIE_SOURCE
+2670	76	candidat	C6482	Court extenseur de l'hallux : effecteur dorsal intrinsèque vers base phalange proximale, relation au long extenseur et à court extenseur des orteils ; pas de bande centrale imposée.	A_REVOIR	VERIFIE_SOURCE
+2671	76	candidat	C6483	Court extenseur des orteils : effecteur dorsal intrinsèque, tendons rejoignant appareil dorsal de rayons latéraux variables, distinguer du long extenseur C6459.	A_REVOIR	VERIFIE_SOURCE
+2672	76	candidat	C6484	Abducteur de l'hallux : effecteur plantaire médial, insertion au complexe médial sésamoïdien et proximal phalangien, effet sur voûte dépendant de posture et charge.	A_REVOIR	VERIFIE_SOURCE
+2673	76	candidat	C6485	Court fléchisseur de l'hallux : ensemble des parties médiale et latérale en relation avec sésamoïdes, gaine du long fléchisseur et plaque plantaire, non additif.	A_REVOIR	VERIFIE_SOURCE
+2674	76	candidat	C6486	Chef médial du court fléchisseur hallucis : trajet vers complexe sésamoïdien médial ; continuité avec abducteur et plaque plantaire, individuations variables.	A_REVOIR	VERIFIE_SOURCE
+2675	76	candidat	C6487	Chef latéral du court fléchisseur hallucis : trajet vers complexe sésamoïdien latéral ; continuité avec adducteur, mouvement selon articulation et charge.	A_REVOIR	VERIFIE_SOURCE
+2676	76	candidat	C6488	Adducteur de l'hallux : ensemble des chefs oblique et transverse, leurs attaches et contributions différentes, pas de masse ajoutée.	A_REVOIR	VERIFIE_SOURCE
+2677	76	candidat	C6489	Chef oblique adducteur de l'hallux : direction oblique depuis bases métatarsiennes et structures plantaires vers sésamoïde latéral, variantes d'attache ; distinguer traction et moment.	A_REVOIR	VERIFIE_SOURCE
+2678	76	candidat	C6490	Chef transverse adducteur de l'hallux : attaches dans région métatarsophalangienne latérale et ligaments transverses vers complexe latéral du premier rayon ; non force du parent ajoutée.	A_REVOIR	VERIFIE_SOURCE
+2679	76	candidat	C6491	Abducteur du petit orteil : effecteur plantaire latéral depuis région calcanéenne, aponévrose et septum vers phalange proximale V ; attaches et branches variables.	A_REVOIR	VERIFIE_SOURCE
+2680	76	report	-	Abducteur du cinquième métatarsien conditionnel ; PMID 10352349 décrit des faisceaux anormaux vers base/tubérosité V, identité d'un ventre distinct à arbitrer ; pas de C propre.	A_REVOIR	VERIFIE_SOURCE
+2681	76	report	-	Opposant du petit orteil conditionnel : distinction des fibres du court fléchisseur et insertion métatarsienne à vérifier sur données primaires du pied, pas d'assimilation à l'opposant de la main.	A_REVOIR	VERIFIE_SOURCE
+2682	76	candidat	C6492	Court fléchisseur du petit orteil : effecteur intrinsèque du rayon V vers phalange proximale, attaches aux plans plantaires et variants, ne pas confondre avec long fléchisseur.	A_REVOIR	VERIFIE_SOURCE
+2683	76	candidat	C6493	Court fléchisseur des orteils : effecteur plantaire superficiel vers phalanges moyennes des rayons II–V, passage du tendon long par séparation distale ; contribution du V parfois absente.	A_REVOIR	VERIFIE_SOURCE
+2684	76	candidat	C6494	Carré plantaire, fléchisseur accessoire au sens note 391 : origines calcanéennes et ligamentaires, nombre de chefs et attaches sur tendon long variables ; distinct du fléchisseur accessoire long de jambe.	A_REVOIR	VERIFIE_SOURCE
+2685	77	candidat	C6495	Lombricaux du pied : collectif I–IV, origine liée aux tendons du long fléchisseur et insertion à l'appareil dorsal, configurations et maturation variables ; non additif.	A_REVOIR	VERIFIE_SOURCE
+2686	77	candidat	C6496	Interosseux dorsaux du pied : collectif I–IV, trajets entre métatarsiens vers phalange proximale et appareil dorsal, axe du deuxième orteil ; non interosseux de main.	A_REVOIR	VERIFIE_SOURCE
+2687	77	candidat	C6497	Interosseux plantaires du pied : collectif I–III, rapports plantaires aux métatarsiens III–V, adductions relatives au deuxième rayon et couplage dorsal, non additif.	A_REVOIR	VERIFIE_SOURCE
 2688	77	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
 2689	77	report	-	Fascia, tractus ou cloison de cuisse ; garder sa contribution passive distincte des muscles qui s’y insèrent.	A_REVOIR	VERIFIE_SOURCE
 2690	77	report	-	Fascia, tractus ou cloison de cuisse ; garder sa contribution passive distincte des muscles qui s’y insèrent.	A_REVOIR	VERIFIE_SOURCE

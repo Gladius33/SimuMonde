@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2767 | TH08 f98–117, rubrique f121, TA2 366–2668 |
-| Total | Union des deux parties | 7362 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2786 | TH08 f98–117, rubrique f121, TA2 366–2687 |
+| Total | Union des deux parties | 7381 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -107,3 +107,5 @@ Le 26 décembre à 04 h, seize dispositions TA2 2627–2642 ajoutées en partie 
 Le 26 décembre à 04 h 30, treize dispositions TA2 2643–2655 ajoutées en partie 02, toutes liées à de nouvelles fiches. Quatre repères spatiaux, troisième fibulaire conditionnel et expansion digitale distincte de la main. Partie historique intacte.
 
 Le 26 décembre à 05 h, quatre clés historiques (2656, 2657, 2660, 2662) affinées en place et neuf dispositions TA2 2658–2668 ajoutées en partie 02. Douze fiches nouvelles, dont trois sous-tendons du tendon calcanéen hors numérotation TA2. Sept liens nets. Table 2591–2668 relue sur toutes ses positions : 74 avec C, quatre rubriques sans C.
+
+Le 26 décembre à 05 h 30, 19 dispositions TA2 2669–2687 ajoutées en partie 02, 16 avec C, une rubrique et deux variantes sans C. 27 nouvelles fiches, dont onze subdivisions des collectifs lombricaux et interosseux sans ajout de positions TA2. Partie historique intacte.

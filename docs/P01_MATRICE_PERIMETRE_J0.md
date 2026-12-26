@@ -1083,3 +1083,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 05 h Paris — triceps sural et loge profonde
 
 [TA2 2656–2668](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_TRICEPS_LOGE_PROFONDE.tsv), carte §157. Treize positions relues : douze nouvelles fiches (trois hors TA2), quatre anciennes précisées, sept liens nets. Table 2591–2668 entièrement relue, 74/78 raccordées et quatre rubriques non additives. TA2 5011/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7362 lignes (4595 historique, 2767 partie 02). 6481 C, 782 K, 496 V candidates, 191 registres. Sous-tendons, mobilité, charge et couplage musculoveineux distincts, aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2669 et suivantes.
+
+### 26 décembre, 05 h 30 Paris — muscles intrinsèques du pied
+
+[TA2 2669–2687](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_INTRINSEQUES_PIED.tsv), carte §158. Dix-neuf positions relues, seize raccordées (+16 liens nets), une rubrique et deux variantes sans C. 27 nouvelles fiches dont onze subdivisions des collectifs. TA2 5027/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7381 lignes (4595 historique, 2786 partie 02). 6508 C, 789 K, 505 V candidates, 192 registres. Coopération par rayon, variants, sésamoïdes et voûte distingués ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2688 et suivantes.

@@ -1099,3 +1099,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 07 h Paris — bourses de hanche et genou proximal
 
 [TA2 2722–2738](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_BOURSES_HANCHE_GENOU_PROXIMAL.tsv), carte §161. Dix-sept positions relues, quinze nouvelles fiches (+15 liens nets), une rubrique et une variante sans C. TA2 5075/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7432 lignes (4595 historique, 2837 partie 02). 6556 C, 806 K, 529 V candidates, 195 registres. Les bourses et leurs collectifs, nomenclatures concurrentes et communications variables restent distincts ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2739 et suivantes.
+
+### 26 décembre, 07 h 30 Paris — bourses du genou distal, cheville et talon
+
+[TA2 2739–2753](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_BOURSES_GENOU_CHEVILLE_TALON.tsv), carte §162. Quinze positions relues, quinze nouvelles fiches (+15 liens nets). TA2 5090/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7447 lignes (4595 historique, 2852 partie 02). 6571 C, 813 K, 538 V candidates, 196 registres. Les récessus et leurs communications, bourses et cavités acquises restent distincts ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2754 et suivantes.

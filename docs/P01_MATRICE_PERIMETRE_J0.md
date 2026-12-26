@@ -1171,3 +1171,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 16 h Paris — régions coliques et musculeuse
 
 [TA2 2981–2997](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [musculeuse colique](P01_REGISTRE_J0_COLO_MUSCULEUSE_ET_HAUSTRES.tsv), carte §179. Dix-sept positions, dix-sept fiches précisées, sept nouvelles, neuf liaisons et dix-huit dossiers candidats. Table 2933–3022 : 90/90 positions raccordées, revue détaillée jusqu'à 2997 seulement. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6643 C, 943 K, 755 V candidates, 213 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2998 et suivantes.
+
+### 26 décembre, 16 h 30 Paris — rectum, distension et musculeuse
+
+[TA2 2998–3008](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [interfaces rectales](P01_REGISTRE_J0_RECTUM_INTERFACES_ICC.tsv), carte §180. Onze positions et fiches précisées, quatre nouvelles, sept liaisons et quatorze dossiers candidats. Table 2933–3022 : 90/90 positions raccordées, revue détaillée jusqu'à 3008 seulement. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6647 C, 950 K, 769 V candidates, 214 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3009–3022.

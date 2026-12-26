@@ -754,3 +754,17 @@ V0752	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Compare
 V0753	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer orientation, longueur et conditions préparatoires, pas de conversion directe en motricité in vivo.	CANDIDATE_NON_QUALIFIEE
 V0754	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer nombre, volume, mort cellulaire et régénération, ne pas imposer vitesse de déclin.	CANDIDATE_NON_QUALIFIEE
 V0755	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer identité cellulaire et contacts, rôle régulateur proposé non démontré quantitativement.	CANDIDATE_NON_QUALIFIEE
+V0756	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer limites de segmentation et architecture, pas de fonction mesurée par dissection.	CANDIDATE_NON_QUALIFIEE
+V0757	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer morphométrie et pression indépendamment ; présence universelle et fermeture active non établies.	CANDIDATE_NON_QUALIFIEE
+V0758	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer forme, volume et rapports extérieurs ; pas de courbure obligatoire ni effet d'âge dérivé.	CANDIDATE_NON_QUALIFIEE
+V0759	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer surfaces et conditions de mesure, petit effectif et limites d'âge.	CANDIDATE_NON_QUALIFIEE
+V0760	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Mesurer nombre, implantation, relief et progression du contenu ; ne pas assimiler le pli à une valve active.	CANDIDATE_NON_QUALIFIEE
+V0761	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer capacité, rigidité et perception selon protocole.	CANDIDATE_NON_QUALIFIEE
+V0762	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter les deux régions avec protocoles identiques ; ne pas confondre pression et débit.	CANDIDATE_NON_QUALIFIEE
+V0763	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Extraire seulement témoins, âges et conditions ; pas de profil complet de 10 ans.	CANDIDATE_NON_QUALIFIEE
+V0764	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer âge, sexe, dispersion et protocole ; pas de loi de vieillissement à partir de deux groupes.	CANDIDATE_NON_QUALIFIEE
+V0765	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer propriétés passives et actives selon région, préparation et orientation ; pas de transfert direct in vivo.	CANDIDATE_NON_QUALIFIEE
+V0766	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer activité régionale, section, pression et repas ; ne pas reconstruire débit à partir de contraction.	CANDIDATE_NON_QUALIFIEE
+V0767	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Contrôler sélection, marqueurs, couches et sites ; pas de physiologie saine démontrée par prélèvement.	CANDIDATE_NON_QUALIFIEE
+V0768	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer méthode et éventuel recouvrement des cohortes avec V0767 ; ne pas inférer fréquence électrique.	CANDIDATE_NON_QUALIFIEE
+V0769	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer marqueurs et identité, indépendance des échantillons ; aucune preuve de fonction électrique quantitative.	CANDIDATE_NON_QUALIFIEE

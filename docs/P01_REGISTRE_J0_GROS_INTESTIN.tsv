@@ -32,17 +32,17 @@ C2091	A07	C2090	structure	Bandelette mésocolique, repère longitudinal identifi
 C2092	A07	C2090	structure	Bandelette omentale, repère longitudinal associé aux rapports omentaux régionaux ; appartient à C2089, distinguer bande musculaire, attache et appendices graisseux, pas de muscle autonome.	TA05:2995	G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C2093	A07	C2090	structure	Bandelette libre, repère longitudinal distinct des deux autres par rapports topographiques ; appartient à C2089, largeur, orientation et terminaison à vérifier selon niveau.	TA05:2996	G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C2094	A07	C2088	tissue	Couche circulaire colique, myocytes à orientation locale dominante et sous-plan interne spécialisé décrit notamment à droite C6638 ; lamelle et réseau nerveux C6639, ICC C6640 distincts. Pression et raccourcissement non équivalents.	TA05:2997	G05;G06;G12;G13;G15	deferred	NON_EVALUE
-C2095	A07	C0129	region	Rectum, territoire distal du gros intestin	TA05:2998;TH08:H3.04.04.0.00026	G05	deferred	NON_EVALUE
-C2096	A07	C2095	region	Flexure sacrée du rectum	TA05:2999	G05	deferred	NON_EVALUE
-C2097	A07	C2095	region	Famille des flexures latérales rectales	TA05:3000	G05	deferred	NON_EVALUE
-C2098	A07	C2097	region	Flexure rectale latérale supérieure	TA05:3001	G05	deferred	NON_EVALUE
-C2099	A07	C2097	region	Flexure rectale latérale intermédiaire	TA05:3002	G05	deferred	NON_EVALUE
-C2100	A07	C2097	region	Flexure rectale latérale inférieure	TA05:3003	G05	deferred	NON_EVALUE
-C2101	A07	C2095	structure	Plis transversaux du rectum, repères variables	TA05:3004	G05	deferred	NON_EVALUE
-C2102	A07	C2095	region	Ampoule rectale, région dont capacité et distension restent à mesurer	TA05:3005	G05	deferred	NON_EVALUE
-C2103	A07	C2095	tissue	Musculeuse régionale du rectum	TA05:3006	G05	deferred	NON_EVALUE
-C2104	A07	C2103	tissue	Couche musculaire longitudinale rectale	TA05:3007	G05	deferred	NON_EVALUE
-C2105	A07	C2103	tissue	Couche musculaire circulaire rectale	TA05:3008	G05	deferred	NON_EVALUE
+C2095	A07	C0129	region	Rectum, territoire distal du gros intestin entre transition rectosigmoïdienne et jonction anorectale ; limites opératoires à expliciter, géométrie et remplissage variables. Note 443 terminologique seulement.	TA05:2998;TH08:H3.04.04.0.00026	G03;G05;G06;G08;G12;G13;G15	deferred	NON_EVALUE
+C2096	A07	C2095	region	Flexure sacrée du rectum, courbure sagittale rapportée au sacrum, géométrie dépendant du remplissage et de la définition des limites.	TA05:2999	G05;G06;G13;G15	deferred	NON_EVALUE
+C2097	A07	C2095	region	Famille de flexures latérales rectales, repères géométriques variables ; nombre, côté et amplitude à observer, sans imposer trois courbes.	TA05:3000	G05;G06;G13;G15	deferred	NON_EVALUE
+C2098	A07	C2097	region	Flexure latérale supérieure rectale, orientation droite dans nomenclature historique, existence et côté individuels à instruire.	TA05:3001	G05;G06;G13;G15	deferred	NON_EVALUE
+C2099	A07	C2097	region	Flexure latérale intermédiaire, orientation gauche dans nomenclature historique, distincte du pli muqueux moyen ; présence et amplitude à instruire.	TA05:3002	G05;G06;G13;G15	deferred	NON_EVALUE
+C2100	A07	C2097	region	Flexure latérale inférieure, orientation droite dans nomenclature historique ; distinguer géométrie de lumière et repère anorectal.	TA05:3003	G05;G06;G13;G15	deferred	NON_EVALUE
+C2101	A07	C2095	structure	Plis transversaux rectaux dits de Houston ; pli moyen dit de Kohlrausch, nombre et localisation variables ; composition musculaire rapportée, pas de valve unidirectionnelle démontrée ni confusion avec valvules anales.	TA05:3004	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C2102	A07	C2095	region	Ampoule rectale, région distensible du même lumen C2119 ; séparer géométrie, volume présent, capacité, compliance et sensation. Pas de stock additionnel ni de seuil universel.	TA05:3005	G03;G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C2103	A07	C2095	tissue	Musculeuse rectale, couches longitudinale et circulaire, continuité et transitions régionales ; comparer architecture, activité électrique et tension mécanique séparément.	TA05:3006	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C2104	A07	C2103	tissue	Couche longitudinale rectale, continuité avec muscle colique et interconnexions locales décrites ; distinguer myocytes C2116 et orientation de contrainte, pas de bandelettes indépendantes.	TA05:3007	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C2105	A07	C2103	tissue	Couche circulaire rectale, distincte du sphincter interne C2131 malgré continuité distale ; distinguer composition, épaisseur, tension et activation, sans équivalence pression/force.	TA05:3008	G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C2106	A07	C2066	tissue	Épithélium cylindrique simple du gros intestin mature, population de surface et de crypte, cellules caliciformes, colonocytes et cellules en touffe C6630 ; ne pas transposer l'organisation fœtale ni attribuer une perméabilité à la seule jonction morphologique.	TH08:H3.04.04.0.00003	G03;G05;G09;G13;G15	deferred	NON_EVALUE
 C2107	A07	C2106	cell	Colonocyte, catégorie épithéliale colique	TH08:H3.04.04.0.00004	G05;G03	deferred	NON_EVALUE
 C2108	A07	C2107	cell	Colonocyte de surface luminale	TH08:H3.04.04.0.00005	G05;G03	deferred	NON_EVALUE

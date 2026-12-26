@@ -136,3 +136,5 @@ Le 26 décembre à 11 h, onze dispositions TA2 2875–2885 ont été affinées e
 Le 26 décembre à 11 h 30, quinze positions TA2 2886–2900 et seize lignes de dispositions historiques 01a ont été affinées en place. Les deux dispositions 2886, repérage C1915 et rubrique non additive, sont conservées. Aucun ajout de ligne (7480). Les deux nouvelles fiches de détail C6597/C6598 n'ajoutent pas de position TA2. Aucun profil qualifié.
 
 Le 26 décembre à 12 h, douze positions TA2 2901–2912 et douze dispositions historiques 01a ont été affinées en place. Les renvois C0124 contextuels dans la table audit et les ancrages de détail dans le compagnon restent distincts. Aucun ajout de ligne (7480). Les quatre fiches ICC gastriques n'ajoutent pas de position TA2. Aucun profil qualifié.
+
+Le 26 décembre à 12 h 30, douze positions TA2 2913–2924 et douze dispositions historiques 01a ont été affinées en place. TA2917 reste repère documentaire non arbitré C1982, TA2923 contexte C1987 sans stock distinct. Quatre nouvelles fiches de détail hors numéro TA2, aucune nouvelle ligne compagnon (7480). Aucun profil qualifié.

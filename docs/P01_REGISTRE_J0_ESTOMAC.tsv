@@ -10,17 +10,17 @@ C1974	A07	C0124	tissue	Musculeuse gastrique externe, orientations longitudinale 
 C1975	A07	C1974	tissue	Plan musculaire longitudinal externe, faisceaux non uniformes et connexions régionales avec fibres circulaires ; distinguer orientation locale, raccourcissement et activation distribuée.	TA05:2910	G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C1976	A07	C1974	tissue	Plan musculaire circulaire, organisation et épaisseur de myocytes variant selon région ; contraction de paroi et propagation électrique non synonymes, continuités vers cardia et pylore à instruire.	TA05:2911	G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C1977	A07	C1974	tissue	Fibres obliques gastriques, orientation et faisceaux régionaux, connexions aux fibres circulaires notamment près de la jonction cardiale ; pas de troisième nappe complète imposée à toute la paroi.	TA05:2912	G05;G06;G12;G13;G15	deferred	NON_EVALUE
-C1978	A07	C0124	tissue	Sous-muqueuse gastrique	TA05:2913;TH08:H3.04.02.1.00041	G05	deferred	NON_EVALUE
-C1979	A07	C0124	tissue	Muqueuse gastrique	TA05:2914;TH08:H3.04.02.1.00020	G05;G09	deferred	NON_EVALUE
-C1980	A07	C1979	structure	Plis gastriques, relief variable avec le volume	TA05:2915	G05	deferred	NON_EVALUE
-C1981	A07	C1979	region	Aires de surface de la muqueuse gastrique	TA05:2916	G05	deferred	NON_EVALUE
-C1982	A07	C1979	structure	Reliefs villiformes gastriques distincts des villosités intestinales	TA05:2917	G05	deferred	NON_EVALUE
-C1983	A07	C1979	structure	Fovéoles gastriques, invaginations du revêtement	TA05:2918;TH08:H3.04.02.1.00021	G05	deferred	NON_EVALUE
-C1984	A07	C1979	structure	Ensemble régional des glandes gastriques	TA05:2919	G05	deferred	NON_EVALUE
-C1985	A07	C0124	region	Territoire cardial gastrique, distinct de la zone de pression œsophagienne	TA05:2920	G05	deferred	NON_EVALUE
-C1986	A07	C1985	interface	Orifice cardial anatomique, frontière œsophage-estomac	TA05:2921	G05	deferred	NON_EVALUE
-C1987	A07	C0124	region	Fundus gastrique, volume régional non additionnel	TA05:2922	G05	deferred	NON_EVALUE
-C1988	A07	C0124	region	Incisure cardiale, repère géométrique	TA05:2924	G05	deferred	NON_EVALUE
+C1978	A07	C0124	tissue	Sous-muqueuse gastrique, plan conjonctif entre musculaire muqueuse C2015 et musculeuse C1974 ; support de vaisseaux et réseaux nerveux, participation aux plis, sans assimilation à chorion ou couche acoustique.	TA05:2913;TH08:H3.04.02.1.00041	G05;G08;G09;G12;G13;G15	deferred	NON_EVALUE
+C1979	A07	C0124	tissue	Muqueuse gastrique, épithélium cylindrique C1997, chorion C2013, musculaire muqueuse C2015 et glandes ; distinguer cellules, sécrétions, gel adhérent C6603 et mucus luminal C6604, pH local et lumière.	TA05:2914;TH08:H3.04.02.1.00020	G05;G08;G09;G12;G13;G15	deferred	NON_EVALUE
+C1980	A07	C1979	structure	Plis gastriques (rugae), relief macroscopique de muqueuse et sous-muqueuse dont la géométrie varie avec distension ; distincts des aires et fovéoles microscopiques ; aucune loi de disparition universelle.	TA05:2915	G05;G06;G13;G15	deferred	NON_EVALUE
+C1981	A07	C1979	region	Aires gastriques, reliefs de groupes glandulaires selon note 433, microrelief distingué des rugae et des fovéoles individuelles ; dimensions dépendantes du territoire et des conditions de mesure.	TA05:2916	G05;G09;G13;G15	deferred	NON_EVALUE
+C1982	A07	C1979	structure	Plicae villosae, terme de microrelief gastrique TA2 conservé comme repère documentaire ; correspondance histologique précise et distribution en muqueuse saine restent à arbitrer. Ne pas assimiler aux villosités intestinales, à des microvillosités cellulaires ou à une métaplasie.	TA05:2917	G05;G09;G13	deferred	NON_EVALUE
+C1983	A07	C1979	structure	Fovéoles gastriques, invaginations du revêtement débouchant vers la lumière, continuités avec conduits glandulaires ; distinguer fovéole, glandes sous-jacentes, microreliefs et débit des sécrétions.	TA05:2918;TH08:H3.04.02.1.00021	G05;G09;G13;G15	deferred	NON_EVALUE
+C1984	A07	C1979	structure	Famille des glandes gastriques, catégories cardiale C1999, propre C2001 et pylorique C2011, distributions mixtes possibles ; distinguer architecture, identité cellulaire, activité sécrétoire et produits, sans somme en double.	TA05:2919	G05;G07;G09;G12;G13;G15	deferred	NON_EVALUE
+C1985	A07	C0124	region	Cardia, région anatomique proximale de l'estomac ; ne pas identifier automatiquement à l'étendue histologique des glandes cardiales, jonction squamo-columnaire ou sphincter inférieur C1966. Définition et occurrence de muqueuse cardiale débattues.	TA05:2920	G02;G05;G06;G09;G12;G13;G15	deferred	NON_EVALUE
+C1986	A07	C1985	interface	Orifice cardial, frontière luminale anatomique œsophage-estomac distincte de la zone de pression C1966, hiatus C0523 et jonction épithéliale ; ouverture, pression et transit à observer séparément.	TA05:2921	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1987	A07	C0124	region	Fundus gastrique, région crâniale et bombée de l'organe ; rôle d'accommodation et rapports de voisinage, volume régional non additionnel à C2021, limites variables selon état et méthode.	TA05:2922	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1988	A07	C0124	region	Incisure cardiale ou angle de His, repère géométrique entre l'œsophage et le fundus dont la forme varie entre sujets ; ne pas convertir cet angle seul en mécanisme antireflux ni en sphincter.	TA05:2924	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C1989	A07	C0124	region	Corps gastrique	TA05:2925	G05	deferred	NON_EVALUE
 C1990	A07	C0124	region	Canal gastrique, repère de cheminement sans conduit séparé présumé	TA05:2926	G05	deferred	NON_EVALUE
 C1991	A07	C0124	region	Partie pylorique de l'estomac	TA05:2927	G05	deferred	NON_EVALUE

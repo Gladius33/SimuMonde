@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2650 | TH08 f98–117, rubrique f121, TA2 366–2544 |
-| Total | Union des deux parties | 7245 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2674 | TH08 f98–117, rubrique f121, TA2 366–2568 |
+| Total | Union des deux parties | 7269 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -93,3 +93,5 @@ Le 26 décembre à 00 h 30, 17 dispositions TA2 2494–2510 ajoutées en partie 
 Le 26 décembre à 01 h, 18 dispositions TA2 2511–2528 ajoutées en partie 02, dont 17 fiches et une rubrique non additive. Table 2449–2518 relue sur toutes ses positions : 66 avec C et quatre rubriques. Partie historique intacte ; les chefs du supinateur et du court fléchisseur du pouce restent soumis à délimitation, et les variantes tendineuses sont explicites.
 
 Le 26 décembre à 01 h 30, 16 dispositions TA2 2529–2544 ajoutées en partie 02 : quinze positions avec C et une rubrique. Les onze identifiants individuels précisent trois collectifs sans ajouter de positions TA2, total 26 nouvelles fiches. Partie historique intacte. L'interosseux du pouce reste conditionnel et distinct dans la documentation du chef profond du court fléchisseur, sans double instanciation.
+
+Le 26 décembre à 02 h, 24 dispositions TA2 2545–2568 ajoutées en partie 02 : 20 fiches, une rubrique et trois variantes conditionnelles sans C. Partie historique intacte. Distinction des limites des canaux et des bourses confluentes ; pas de double stock, ni communication, ni âge imposés.

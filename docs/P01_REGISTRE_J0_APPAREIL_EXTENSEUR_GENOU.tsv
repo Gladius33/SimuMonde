@@ -1,8 +1,8 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0394	A03	-	structure	Quadriceps fémoral, repère contractile agrégé	TA04:2613	G06;G13	aggregate	NON_EVALUE
-C0395	A03	C0394	structure	Tendon proximal à la patella dans l’appareil extenseur	TA04:2621	G06;G13	aggregate	NON_EVALUE
+C0394	A03	-	structure	Quadriceps agrégé : droit et vastes identifiés séparément, ne pas sommer force ou masse du collectif et des parties.	TA04:2613	G06;G13	aggregate	NON_EVALUE
+C0395	A03	C0394	structure	Tendon du quadriceps vers la patella, architecture laminaire et convergence variables ; distinct du ligament axial distal, aucune activation propre.	TA04:2621	G06;G13	aggregate	NON_EVALUE
 C0396	A01	-	structure	Patella, repère osseux de transmission	TA02:1390	G06;G13	aggregate	NON_EVALUE
-C0397	A02	-	structure	Ligament patellaire, transmission distale vers le tibia	TA04:2622	G06;G13	aggregate	NON_EVALUE
+C0397	A02	-	structure	Ligament patellaire, transmission de l'apex patellaire vers tubérosité tibiale ; distinguer matériau, rétinacula et tendon du quadriceps.	TA04:2622	G06;G13	aggregate	NON_EVALUE
 C0398	A01	-	structure	Tubérosité tibiale, repère d’insertion	TA02:1413	G06	deferred	NON_EVALUE
 C0399	A02	-	interface	Articulation du genou, repère d’angle et de couple	TA03:1883	G06;G13	aggregate	NON_EVALUE
 C0400	A10	-	structure	Nerf fémoral, repère périphérique mixte	TA14:6522	G06;G13	aggregate	NON_EVALUE

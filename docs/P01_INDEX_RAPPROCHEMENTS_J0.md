@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2714 | TH08 f98–117, rubrique f121, TA2 366–2608 |
-| Total | Union des deux parties | 7309 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2729 | TH08 f98–117, rubrique f121, TA2 366–2626 |
+| Total | Union des deux parties | 7324 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -99,3 +99,5 @@ Le 26 décembre à 02 h, 24 dispositions TA2 2545–2568 ajoutées en partie 02 
 Le 26 décembre à 02 h 30, 22 dispositions TA2 2569–2590 ajoutées en partie 02 : 16 positions avec C et six rubriques. 28 fiches nouvelles, dont douze subdivisions des poulies. La table 2519–2590 est relue en entier (60 liens C, trois variantes et neuf rubriques sans C). Partie historique intacte ; aucun réseau synovial commun imposé.
 
 Le 26 décembre à 03 h, 18 dispositions TA2 2591–2608 ajoutées en partie 02 : 14 fiches et quatre rubriques. Les muscles iliaque et psoas majeur sont distincts des fascias C6228–C6230 ; le psoas mineur reste conditionnel. Partie historique intacte.
+
+Le 26 décembre à 03 h 30, trois clés historiques (2613, 2621, 2622) affinées en place et quinze dispositions TA2 2609–2626 ajoutées en partie 02. Seize nouvelles fiches dont une hors numérotation TA2 pour le tenseur du vaste intermédiaire ; neuf liens nets. Les deux loges sont spatiales, sans stock autonome. Le collectif quadriceps est non additif.

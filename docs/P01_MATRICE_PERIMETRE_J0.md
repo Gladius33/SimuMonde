@@ -1067,3 +1067,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 03 h Paris — hanche et glutéaux
 
 [TA2 2591–2608](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_HANCHE_GLUTEAUX.tsv), carte §153. 18 positions relues, 14 fiches nouvelles (+14 liens nets), quatre rubriques. TA2 4966/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7309 lignes (4595 historique, 2714 partie 02). 6424 C, 757 K, 463 V candidates, 187 registres. Les muscles et leurs fascias, les variantes et la convergence tendineuse sont distingués ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2609 et suivantes.
+
+### 26 décembre, 03 h 30 Paris — cuisse antérieure et appareil extenseur
+
+[TA2 2609–2626](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_CUISSE_ANTERIEURE_EXTENSEUR.tsv), carte §154. 18 positions relues, 16 nouvelles fiches (une hors TA2), trois fiches existantes précisées, neuf liens nets. TA2 4975/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7324 lignes (4595 historique, 2729 partie 02). 6440 C, 763 K, 470 V candidates, 188 registres. Les variantes, loges spatiales et continuités tendineuses restent distinctes ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2627 et suivantes.

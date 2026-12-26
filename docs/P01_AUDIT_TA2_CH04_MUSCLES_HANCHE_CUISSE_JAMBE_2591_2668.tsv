@@ -17,24 +17,24 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2606	74	candidat	C6422	Jumeau supérieur : effecteur court depuis région de l'épine ischiatique rejoignant tendon obturateur interne, recrutement et transmission à distinguer.	A_REVOIR	VERIFIE_SOURCE
 2607	74	candidat	C6423	Jumeau inférieur : effecteur depuis territoire de tubérosité ischiatique rejoignant tendon obturateur interne ; indépendance anatomique à vérifier.	A_REVOIR	VERIFIE_SOURCE
 2608	74	candidat	C6424	Carré fémoral : trajet de l'ischium vers crête intertrochantérienne, notamment C5471 ; moment de rotation et compression selon pose.	A_REVOIR	VERIFIE_SOURCE
-2609	74	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
-2610	74	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2611	74	report	-	Passage anatomique avec contenu à préciser ; ne pas compter un flux de membre en plus de celui du trajet qu’il contient.	A_REVOIR	VERIFIE_SOURCE
-2612	74	report	-	Confluence tendineuse de la patte d’oie ; ne pas l’attribuer au même trajet que l’appareil extenseur de la patella.	A_REVOIR	VERIFIE_SOURCE
-2613	74	rattache	C0394	Quadriceps agrégé : comparer activation et couple K0104 sans la sommer avec celle des chefs.	A_REVOIR	VERIFIE_SOURCE
-2614	74	report	C0394	Composant ou partie agrégée du quadriceps ; renseigner sa distribution propre avant de modéliser une activation distincte.	A_REVOIR	VERIFIE_SOURCE
-2615	74	report	C0394	Composant ou partie agrégée du quadriceps ; renseigner sa distribution propre avant de modéliser une activation distincte.	A_REVOIR	VERIFIE_SOURCE
-2616	74	report	C0394	Composant ou partie agrégée du quadriceps ; renseigner sa distribution propre avant de modéliser une activation distincte.	A_REVOIR	VERIFIE_SOURCE
-2617	74	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas attribuer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2618	74	report	C0394	Composant ou partie agrégée du quadriceps ; renseigner sa distribution propre avant de modéliser une activation distincte.	A_REVOIR	VERIFIE_SOURCE
-2619	74	report	C0394	Composant ou partie agrégée du quadriceps ; renseigner sa distribution propre avant de modéliser une activation distincte.	A_REVOIR	VERIFIE_SOURCE
-2620	74	report	C0394	Composant ou partie agrégée du quadriceps ; renseigner sa distribution propre avant de modéliser une activation distincte.	A_REVOIR	VERIFIE_SOURCE
-2621	74	rattache	C0395	Transmission proximale vers la patella, distincte du ligament patellaire distal et sans activation propre.	A_REVOIR	VERIFIE_SOURCE
-2622	74	rattache	C0397	Transmission de la patella vers le tibia, distincte du tendon proximal et du repère osseux.	A_REVOIR	VERIFIE_SOURCE
-2623	74	report	-	Contrainte adjacente de la patella ou effecteur articulaire, à distinguer du trajet direct tendon–os–ligament de K0104.	A_REVOIR	VERIFIE_SOURCE
-2624	74	report	-	Contrainte adjacente de la patella ou effecteur articulaire, à distinguer du trajet direct tendon–os–ligament de K0104.	A_REVOIR	VERIFIE_SOURCE
-2625	74	report	-	Contrainte adjacente de la patella ou effecteur articulaire, à distinguer du trajet direct tendon–os–ligament de K0104.	A_REVOIR	VERIFIE_SOURCE
-2626	74	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
+2609	74	candidat	C6425	Loge antérieure de cuisse : espace régional limité par plans fasciaux et septa, contenant les effecteurs et trajets vasculonerveux ; pas de stock ajouté à ses occupants.	A_REVOIR	VERIFIE_SOURCE
+2610	74	candidat	C6426	Sartorius : trajet oblique de l'épine iliaque antérosupérieure à l'insertion tibiale médiale, franchit hanche et genou ; variantes distales conditionnelles.	A_REVOIR	VERIFIE_SOURCE
+2611	74	candidat	C6427	Canal des adducteurs : passage intermusculaire sous le sartorius, distinguer limites, membrane, vaisseaux et trajet du nerf saphène ; sortie nerveuse variable.	A_REVOIR	VERIFIE_SOURCE
+2612	74	candidat	C6428	Patte d'oie : région d'insertion tibiale conjointe du sartorius, gracile et semitendineux (note 382), disposition de couches et connexions variables ; distincte de la bourse et du ligament patellaire.	A_REVOIR	VERIFIE_SOURCE
+2613	74	rattache	C0394	Quadriceps agrégé : droit et vastes identifiés séparément, ne pas sommer force ou masse du collectif et des parties.	A_REVOIR	VERIFIE_SOURCE
+2614	74	candidat	C6429	Droit fémoral : effecteur biarticulaire hanche-genou, architecture proximale à plusieurs attaches ; pas d'activation ajoutée au quadriceps agrégé.	A_REVOIR	VERIFIE_SOURCE
+2615	74	candidat	C6430	Chef direct du droit fémoral : attache proximale sur épine iliaque antéro-inférieure, trajet et continuité tendineuse à distinguer du chef réfléchi.	A_REVOIR	VERIFIE_SOURCE
+2616	74	candidat	C6431	Chef réfléchi du droit fémoral : attache supra-acétabulaire C5423, géométrie et continuité avec tendon commun à préciser.	A_REVOIR	VERIFIE_SOURCE
+2617	74	candidat	C6432	Troisième chef du droit fémoral conditionnel, note 383 : attache antérieure trochantérienne et rapports capsulaires, présence variable ; fonction distincte non démontrée.	A_REVOIR	VERIFIE_SOURCE
+2618	74	candidat	C6433	Vaste latéral : effecteur fémoropatellaire latéral, portions et continuité aponévrotique variables, pas de force imposée par son aire.	A_REVOIR	VERIFIE_SOURCE
+2619	74	candidat	C6434	Vaste intermédiaire : effecteur profond, origine fémorale variable, transmission tendineuse à distinguer du droit et du tenseur intermédiaire.	A_REVOIR	VERIFIE_SOURCE
+2620	74	candidat	C6435	Vaste médial : effecteur médial, orientations fasciculaires et continuités avec tendon et rétinaculum à décrire, sans supposer compartiments indépendants.	A_REVOIR	VERIFIE_SOURCE
+2621	74	rattache	C0395	Tendon du quadriceps vers la patella, architecture laminaire et convergence variables ; distinct du ligament axial distal, aucune activation propre.	A_REVOIR	VERIFIE_SOURCE
+2622	74	rattache	C0397	Ligament patellaire, transmission de l'apex patellaire vers tubérosité tibiale ; distinguer matériau, rétinacula et tendon du quadriceps.	A_REVOIR	VERIFIE_SOURCE
+2623	74	candidat	C6436	Rétinaculum patellaire médial : continuités fasciales et capsulaires, séparer couches et ligament fémoropatellaire médial, non ligament axial C0397.	A_REVOIR	VERIFIE_SOURCE
+2624	74	candidat	C6437	Rétinaculum patellaire latéral : continuités fascia lata, aponévrose du vaste latéral et capsule ; pas d'effecteur actif ni rigidité constante.	A_REVOIR	VERIFIE_SOURCE
+2625	74	candidat	C6438	Muscle articulaire du genou : faisceaux distaux du fémur liés à la bourse suprapatellaire et capsule, individuations variables ; rôle de rétraction à vérifier.	A_REVOIR	VERIFIE_SOURCE
+2626	74	candidat	C6439	Loge médiale de cuisse : espace régional des adducteurs, interfaces vasculonerveuses et septales à cartographier ; aucune masse supplémentaire.	A_REVOIR	VERIFIE_SOURCE
 2627	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
 2628	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
 2629	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE

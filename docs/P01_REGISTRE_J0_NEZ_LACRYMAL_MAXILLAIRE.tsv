@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C4943	A01	C4651	structure	Conque nasale inférieure, os latéralisable distinct de l'ethmoïde et de ses conques C4937/C4938 ; support du revêtement et limite du méat C4719	TA02:740	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C4943	A01	C4651	structure	Conque nasale inférieure, os latéralisable distinct de l'ethmoïde et des conques supérieure et moyenne ; support du territoire tissulaire C6732 et limite du méat C4719, pas de masse ajoutée.	TA02:740	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
 C4944	A01	C4943	region	Processus lacrymal de la conque inférieure, contribution à la limite du trajet nasolacrymal, distinct du canal et du conduit tissulaire	TA02:741	G06;G08;G09;G13	deferred	NON_EVALUE
 C4945	A01	C4943	region	Processus maxillaire de la conque inférieure, face d'appui régionale contribuant à la limite de l'ouverture maxillaire, non lumière	TA02:742	G02;G06;G09	deferred	NON_EVALUE
 C4946	A01	C4943	region	Processus ethmoïdal de la conque inférieure, repère de jonction osseuse distinct du processus unciforme ethmoïdal C4940	TA02:743	G02;G06;G09	deferred	NON_EVALUE

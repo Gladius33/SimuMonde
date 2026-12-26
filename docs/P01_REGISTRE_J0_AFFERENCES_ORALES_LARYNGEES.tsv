@@ -6,10 +6,10 @@ C1353	A07	C1352	structure	Luette du voile, relief tissulaire médian distinct du
 C1354	A07	C1350	region	Raphé palatin : repère médian longitudinal de surface ; ne pas identifier automatiquement à la suture palatine osseuse C5646 ni à une bande contractile.	TA05:2782	G05	deferred	NON_EVALUE
 C1355	A07	C1351	region	Plis transversaux du palais dur, relief muqueux dont positions et dimensions varient avec la croissance ; non papilles gustatives ni géométrie fixe.	TA05:2783	G05;G13	deferred	NON_EVALUE
 C1356	A07	C1351	region	Papille incisive : relief de muqueuse en avant des plis palatins, voisinage du repère osseux C4690 sans identité ni lumière commune ; distincte des papilles linguales et gingivales.	TA05:2784	G05;G13	deferred	NON_EVALUE
-C1357	A06	C0034	tissue	Muqueuse du larynx, repère régional à subdiviser	TA06:3185	G01;G02;G13	deferred	NON_EVALUE
-C1358	A06	C0034	structure	Épiglotte, structure distincte de la lumière laryngée	TA06:3190	G01;G02;G05;G13	deferred	NON_EVALUE
-C1359	A06	C1358	region	Surface orale de l'épiglotte, revêtement à caractériser	PMID:17696894	G02;G05;G13	deferred	NON_EVALUE
-C1360	A06	C1358	region	Surface laryngée de l'épiglotte, territoire sensoriel à caractériser	PMID:10029195;PMID:17696894	G02;G13	deferred	NON_EVALUE
+C1357	A06	C0034	tissue	Muqueuse du larynx, revêtements et chorion régionaux hétérogènes selon site et âge, distingués du tissu sous-jacent et de la lumière ; les zones ciliées/pavimenteuses ne se réduisent pas à une frontière fixe.	TA06:3185;PMID:3377398;PMID:12092497	G01;G02;G13	deferred	NON_EVALUE
+C1358	A06	C0034	structure	Épiglotte entière, armature C5128, revêtements C1359/C1360, attaches C5679/C5680 et tubercule C6785 ; distinguer déplacements, déformation, contacts et fermeture de l'entrée, aucune bascule active isolée imposée.	TA06:3190	G01;G02;G05;G13	deferred	NON_EVALUE
+C1359	A06	C1358	region	Surface orale de l'épiglotte, revêtement à caractériser selon région et âge, distinct de la face laryngée et des limites du bol ; tissu sensoriel non déduit du seul revêtement.	PMID:17696894	G02;G05;G13	deferred	NON_EVALUE
+C1360	A06	C1358	region	Surface laryngée de l'épiglotte, territoire sensoriel et mosaïque épithéliale ; description pédiatrique pavimenteuse non kératinisée à préserver face à la description respiratoire classique, aucune distribution uniforme imposée.	PMID:10029195;PMID:17696894;PMID:12092497	G02;G13	deferred	NON_EVALUE
 C1361	A10	-	structure	Nerf trijumeau (V), divisions et racines à différencier	TA14:6192	G12;G13	deferred	NON_EVALUE
 C1362	A10	C1361	structure	Racine sensitive du trijumeau	TA14:6193;TNA2017:2776	G12;G13	deferred	NON_EVALUE
 C1363	A10	C1361	structure	Ganglion trigéminal, distinct du ganglion géniculé	TA14:6194;TNA2017:2777	G12;G13	deferred	NON_EVALUE

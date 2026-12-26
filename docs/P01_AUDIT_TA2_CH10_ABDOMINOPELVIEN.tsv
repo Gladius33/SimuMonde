@@ -81,9 +81,9 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3778	repere	C0234	Famille de replis postérieurs, sans stockage	A_REVOIR	VERIFIE_SOURCE
 3779	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
 3780	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3781	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3782	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3783	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3781	differe	C0234;C6614	Muscle suspenseur du duodénum (Treitz), repère de soutien distinct du pli péritonéal et du fascia de fixation ; continuités et composition musculaire variables, configuration anatomique documentée sans fonction motrice présumée.	A_REVOIR	VERIFIE_SOURCE
+3782	differe	C0234;C6615	Partie phrénicocœliaque du muscle suspenseur, délimitation et composition discutées ; repère TA2 de continuité crâniale, pas un effecteur strié uniforme présumé.	A_REVOIR	VERIFIE_SOURCE
+3783	differe	C0234;C6616	Partie cœliacoduodénale du muscle suspenseur, repère de continuité distale vers troisième/quatrième portions et flexure ; variations d'insertion et de tissu, pas de traction imposée.	A_REVOIR	VERIFIE_SOURCE
 3784	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
 3785	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
 3786	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE

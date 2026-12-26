@@ -23,5 +23,5 @@ C1718	A07	C0147	region	Col du pancréas	TA05:3118	G05	deferred	NON_EVALUE
 C1719	A07	C0147	region	Corps du pancréas	TA05:3119	G05	deferred	NON_EVALUE
 C1720	A07	C0147	region	Queue du pancréas	TA05:3127	G05	deferred	NON_EVALUE
 C1721	A07	C1710	structure	Sphincter du canal pancréatique, distinct du sphincter ampullaire	TA05:3130	G05	deferred	NON_EVALUE
-C1722	A07	C0126	interface	Papille duodénale majeure, débouché topographique	TA05:2955	G05	deferred	NON_EVALUE
-C1723	A07	C0126	interface	Papille duodénale mineure, débouché conditionnel du canal accessoire	TA05:2956	G05	deferred	NON_EVALUE
+C1722	A07	C0126	interface	Papille majeure du duodénum, relief et interface de débouché du système biliopancréatique ; confluence C1713 conditionnelle, ouverture commune ou séparée selon anatomie. Le relief n'est pas l'ampoule ni le sphincter ; distinguer confluence, lumière et flux signé.	TA05:2955	G04;G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1723	A07	C0126	interface	Papille mineure du duodénum, relief variable associé à débouché du canal accessoire C1711 ; présence, continuité et perméabilité distinctes, tissu pancréatique local C6620 conditionnel, pas de sphincter distinct présumé ni débit en double.	TA05:2956	G04;G05;G06;G12;G13;G15	deferred	NON_EVALUE

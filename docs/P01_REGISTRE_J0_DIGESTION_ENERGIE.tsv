@@ -21,7 +21,7 @@ C0142	A04	C0139	vessel	Retour des veines hépatiques	OS23.6	G05;G16	aggregate	NO
 C0143	A07	C0139	cell	Hépatocytes	OS23.6;TH08:H3.04.05.0.00006	G05;G16	initial	NON_EVALUE
 C0144	A07	C0139	structure	Canalicules biliaires et conduits proximaux	OS23.6	G05	aggregate	NON_EVALUE
 C0145	A07	-	organ	Vésicule biliaire : organe de stockage transitoire et transformation du contenu biliaire ; volume net, entrées, sorties et transfert épithélial sont distincts. Note 453 terminologique, pas de segmentation fonctionnelle déduite.	OS23.6;TA05:3081;TH08:H3.04.06.0.00001	G05	initial	NON_EVALUE
-C0146	A07	-	vessel	Conduit biliaire terminal	OS23.6;TA05:3103;TH08:H3.04.06.0.00013	G05	aggregate	NON_EVALUE
+C0146	A07	C1747	structure	Cholédoque, conduit biliaire terminal à partir du raccord cystico-hépatique vers duodénum ; quatre portions topographiques selon note 455, lumière continue non quatre stocks.	OS23.6;TA05:3103;TH08:H3.04.06.0.00013	G05	aggregate	NON_EVALUE
 C0147	A07	-	organ	Pancréas, repère commun	OS23.6;TA05:3114;TH08:H3.04.07.0.00001	G05	aggregate	NON_EVALUE
 C0148	A07	C1698	tissue	Acini pancréatiques exocrines	OS23.6;TH08:H3.04.07.0.00005	G05	aggregate	NON_EVALUE
 C0149	A07	C1698	structure	Canaux exocrines pancréatiques	OS23.6	G05	aggregate	NON_EVALUE

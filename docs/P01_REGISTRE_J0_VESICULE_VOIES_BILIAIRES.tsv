@@ -10,12 +10,12 @@ C1731	A07	C0145	region	Col vésiculaire en continuité avec infundibulum et cond
 C1732	A07	C1731	structure	Glandes muqueuses du col, architecture et sécrétion à caractériser ; ne pas assimiler aux glandes métaplasiques hors col.	TH08:H3.04.06.0.00010	G05	deferred	NON_EVALUE
 C1733	A07	C1747	structure	Conduit cystique, raccord de la vésicule au réseau biliaire ; géométrie, longueur, insertion et voies alternatives variables, flux bidirectionnels possibles selon cycle ; pas de clapet unidirectionnel ni fermeture déduite.	TH08:H3.04.06.0.00011;TA05:3101	G05	deferred	NON_EVALUE
 C1734	A07	C1733	structure	Pli muqueux cystique dit spiral ou de Heister : relief variable, parfois oblique ou absent selon dissections, non hélice uniforme ; aucune preuve suffisante d'un sphincter ou clapet autonome.	TH08:H3.04.06.0.00012;TA05:3102	G05	deferred	NON_EVALUE
-C1735	A07	C0146	tissue	Muqueuse du conduit biliaire terminal	TH08:H3.04.06.0.00014	G05	deferred	NON_EVALUE
-C1736	A07	C1735	tissue	Épithélium prismatique du conduit biliaire terminal	TH08:H3.04.06.0.00015	G05	deferred	NON_EVALUE
-C1737	A07	C0146	structure	Glande du conduit biliaire terminal	TH08:H3.04.06.0.00016;TA05:3113	G05	deferred	NON_EVALUE
-C1738	A07	C0146	tissue	Couche musculaire du conduit biliaire terminal	TH08:H3.04.06.0.00017	G05	deferred	NON_EVALUE
-C1739	A07	C0146	structure	Sphincter propre du conduit biliaire terminal	TH08:H3.04.06.0.00018;TA05:3107	G05	deferred	NON_EVALUE
-C1740	A07	C0146	tissue	Séreuse dans le contexte du conduit biliaire terminal, distribution à préciser	TH08:H3.04.06.0.00019	G05	deferred	NON_EVALUE
+C1735	A07	C0146	tissue	Muqueuse cholédocienne, revêtement et conjonctif sous-jacent avec glandes ; distinguer transport transépithélial et transit dans lumière.	TH08:H3.04.06.0.00014	G05	deferred	NON_EVALUE
+C1736	A07	C1735	tissue	Épithélium prismatique du cholédoque, localisation de cholangiocytes extra-hépatiques ; marqueurs et transport à mesurer selon région, conditions in vitro distinctes.	TH08:H3.04.06.0.00015	G05	deferred	NON_EVALUE
+C1737	A07	C0146	structure	Glandes du cholédoque : microstructures péribiliaires communiquant avec lumière, sécrétion et renouvellement épithélial à caractériser ; distinction des glandes vésiculaires du col et glandes duodénales.	TH08:H3.04.06.0.00016;TA05:3113	G05	deferred	NON_EVALUE
+C1738	A07	C0146	tissue	Composante musculaire du conduit biliaire terminal, fibres dispersées dans paroi fibreuse hors masse sphinctérienne ; distinction couches musculaires intestinales et zones de pression.	TH08:H3.04.06.0.00017	G05	deferred	NON_EVALUE
+C1739	A07	C0146	structure	Complexe sphinctérien biliaire terminal : masse musculaire circonscrite au débouché, distinguer composants TA2 C1760/61, sphincter ampullaire et pancréatique ; absence de correspondance imposée aux zones manométriques.	TH08:H3.04.06.0.00018;TA05:3107	G05	deferred	NON_EVALUE
+C1740	A07	C0146	tissue	Séreuse dans le contexte du conduit biliaire terminal, couverture régionale à contrôler distincte de l'adventice et de la couche duodénale ; pas de séreuse sur tout le trajet.	TH08:H3.04.06.0.00019	G05	deferred	NON_EVALUE
 C1741	A07	-	cell	Cellule épithéliale en touffe, catégorie digestive ; présence régionale à instruire	TH08:H3.04.02.0.00039	G05	deferred	NON_EVALUE
 C1742	A07	-	cell	Cholangiocyte, catégorie épithéliale des voies biliaires intra ou extra-hépatiques	TH08:H3.04.05.0.00011	G05	deferred	NON_EVALUE
 C1743	A07	C0145	region	Infundibulum vésiculaire, région de transition vers col ; géométrie et continuité luminale variables, ne pas déduire une poche constante ou une valve autonome.	TA05:3083	G05	deferred	NON_EVALUE
@@ -32,9 +32,9 @@ C1753	A07	C1747	structure	Branche latérale biliaire gauche, repère des territo
 C1754	A07	C1747	structure	Branche médiale biliaire gauche, repère du territoire IV ; raccord et nombre de sous-branches à documenter, non synonyme du lobe carré externe.	TA05:3098	G05	deferred	NON_EVALUE
 C1755	A07	C0144	structure	Conduit caudé droit : repère de collecte dans le territoire postérieur, drainage et branche de destination variables ; ne pas imposer un conduit unique ou continuité au canal hépatique droit.	TA05:3099	G05	deferred	NON_EVALUE
 C1756	A07	C0144	structure	Conduit caudé gauche : repère de collecte dans le territoire postérieur, nombre et destination variables ; distinguer portion Spiegel, paracave et prolongement de C1816.	TA05:3100	G05	deferred	NON_EVALUE
-C1757	A07	C0146	region	Portion supraduodénale du conduit biliaire terminal	TA05:3104	G05	deferred	NON_EVALUE
-C1758	A07	C0146	region	Portion rétroduodénale du conduit biliaire terminal	TA05:3105	G05	deferred	NON_EVALUE
-C1759	A07	C0146	region	Portion pancréatique du conduit biliaire terminal, hors lumière pancréatique	TA05:3106	G05	deferred	NON_EVALUE
-C1760	A07	C1739	structure	Composante supérieure du sphincter biliaire, délimitation à revoir	TA05:3108	G05	deferred	NON_EVALUE
-C1761	A07	C1739	structure	Composante inférieure du sphincter biliaire, délimitation à revoir	TA05:3109	G05	deferred	NON_EVALUE
-C1762	A07	C0146	region	Portion intramurale du conduit biliaire terminal	TA05:3110	G05	deferred	NON_EVALUE
+C1757	A07	C0146	region	Portion supraduodénale du cholédoque, rapport au pédicule hépatique et duodénum ; longueur, calibre et continuité à observer, pas de débit attribué par position.	TA05:3104	G05	deferred	NON_EVALUE
+C1758	A07	C0146	region	Portion rétroduodénale du cholédoque, trajet postérieur à l'intestin proximal ; distinguer partie intramurale, limites topographiques variables.	TA05:3105	G05	deferred	NON_EVALUE
+C1759	A07	C0146	region	Portion pancréatique du cholédoque, inclusion ou couverture par parenchyme pancréatique variable ; lumière biliaire distincte des conduits exocrines jusqu'à confluence éventuelle.	TA05:3106	G05	deferred	NON_EVALUE
+C1760	A07	C1739	structure	Composante supérieure du sphincter biliaire, repère TA2 ; individualisation anatomique controversée (PMID:8060047), ne pas supposer anneau autonome ni commande indépendante.	TA05:3108	G05	deferred	NON_EVALUE
+C1761	A07	C1739	structure	Composante inférieure du sphincter biliaire, repère TA2 ; limites et continuité musculaire à contrôler, étude de dissections sans preuve de subdivisions étanches.	TA05:3109	G05	deferred	NON_EVALUE
+C1762	A07	C0146	region	Portion intramurale du cholédoque dans la paroi duodénale, trajet et interface musculaire variables ; distinguer lumière, paroi et zone de pression.	TA05:3110	G05	deferred	NON_EVALUE

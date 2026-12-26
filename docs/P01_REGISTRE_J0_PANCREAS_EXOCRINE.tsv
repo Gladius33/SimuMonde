@@ -13,10 +13,10 @@ C1708	A07	C1707	cell	Cellule basale du conduit excréteur pancréatique, repère
 C1709	A07	C1707	cell	Cellule principale du conduit excréteur pancréatique, repère histologique	TH08:H3.04.07.0.00014	G05	deferred	NON_EVALUE
 C1710	A07	C0149	structure	Canal pancréatique principal	TH08:H3.04.07.0.00015;TA05:3129	G05	deferred	NON_EVALUE
 C1711	A07	C0149	structure	Canal pancréatique accessoire, perméabilité et débouché variables	TH08:H3.04.07.0.00016;TA05:3131	G05	deferred	NON_EVALUE
-C1712	A07	C0146	tissue	Adventice dans le territoire biliaire terminal	TH08:H3.04.06.0.00020	G05	deferred	NON_EVALUE
-C1713	A07	-	structure	Ampoule hépatopancréatique, confluence conditionnelle distincte du conduit biliaire	TH08:H3.04.06.0.00021;TA05:3111	G05	deferred	NON_EVALUE
-C1714	A07	C1713	tissue	Muqueuse ampullaire, revêtement local	TH08:H3.04.06.0.00022	G05	deferred	NON_EVALUE
-C1715	A07	C1713	structure	Sphincter de l'ampoule hépatopancréatique	TH08:H3.04.06.0.00023;TA05:3112	G05	deferred	NON_EVALUE
+C1712	A07	C0146	tissue	Adventice dans le territoire biliaire terminal, interface conjonctive externe régionale ; distinguer couverture séreuse C1740 et paroi de l'intestin.	TH08:H3.04.06.0.00020	G05	deferred	NON_EVALUE
+C1713	A07	-	structure	Ampoule hépatopancréatique, dilatation terminale de confluence conditionnelle, dans la papille majeure selon forme habituelle (note 457) ; distinguer canal commun non dilaté, confluence courte et débouchés séparés.	TH08:H3.04.06.0.00021;TA05:3111	G05	deferred	NON_EVALUE
+C1714	A07	C1713	tissue	Muqueuse ampullaire, revêtement local distinct de la muqueuse duodénale et des deux apports en amont ; continuité et replis à observer.	TH08:H3.04.06.0.00022	G05	deferred	NON_EVALUE
+C1715	A07	C1713	structure	Sphincter ampullaire, composante musculaire autour de la confluence ampullaire lorsqu'elle existe ; Oddi employé aussi pour le complexe global, donc ne pas doubler activité et force du sphincter global.	TH08:H3.04.06.0.00023;TA05:3112	G05	deferred	NON_EVALUE
 C1716	A07	C0147	region	Tête du pancréas, territoire morphologique	TA05:3115	G05	deferred	NON_EVALUE
 C1717	A07	C1716	region	Processus unciné pancréatique	TA05:3116	G05	deferred	NON_EVALUE
 C1718	A07	C0147	region	Col du pancréas	TA05:3118	G05	deferred	NON_EVALUE

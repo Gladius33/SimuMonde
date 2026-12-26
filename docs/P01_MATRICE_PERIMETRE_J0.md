@@ -1199,3 +1199,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 19 h 30 Paris — confluences biliaires et conduit cystique
 
 [TA2 3091–3102](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [variantes biliaires](P01_REGISTRE_J0_VARIANTES_BILIAIRES_CYSTIQUE.tsv), carte §186. Douze positions et fiches affinées, quatre nouvelles, six liaisons et quinze dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3102. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6698 C, 991 K, 861 V candidates, 220 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3103 et suivantes.
+
+### 26 décembre, 20 h Paris — cholédoque et complexe sphinctérien
+
+[TA2 3103–3113](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [confluence et sphincters](P01_REGISTRE_J0_CHOLEDOCHE_CONFLUENCE_SPHINCTERS.tsv), carte §187. Onze positions, dix-sept fiches affinées dont six histologiques, cinq nouvelles, six liaisons et seize dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3113. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6703 C, 997 K, 877 V candidates, 221 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3114 et suivantes.

@@ -6,8 +6,8 @@ C3223	A07	C3222	tissue	Muqueuse du versant oropharyngé du voile ; code généri
 C3224	T02	C3223	tissue	Couche élastique du voile palatin, matériau et géométrie régionale sans compliance imposée	TH08:H3.04.01.0.00037	G02;G05;G09;G13	deferred	NON_EVALUE
 C3225	A07	C3222	tissue	Sous-muqueuse du voile palatin, tissu distinct du revêtement et de l'espace pharyngé	TH08:H3.04.01.0.00038	G02;G05;G09;G13	deferred	NON_EVALUE
 C3226	A03	C1352	tissue	Plan musculo-tendineux du voile, distinguer fibres actives, composants passifs et commande de fermeture	TH08:H3.04.01.0.00040	G02;G05;G09;G13	deferred	NON_EVALUE
-C3227	A07	C1225	structure	Gencive, complexe régional d'interface autour des dents, distinct du desmodonte et des composants de la dent	TH08:H3.04.01.0.00041	G05;G06;G09	deferred	NON_EVALUE
-C3228	A07	C3227	region	Gencive libre marginale, territoire autour du collet, distinct de la partie fixée	TH08:H3.04.01.0.00042	G05;G06;G09	deferred	NON_EVALUE
+C3227	A07	C1225	structure	Gencive, ensemble tissulaire régional d'interface autour des dents (note 409), distinct du desmodonte et inclus dans le parodonte ; distinguer portions libres et fixées.	TH08:H3.04.01.0.00041;TA05:2790	G05;G06;G09	deferred	NON_EVALUE
+C3228	A07	C3227	region	Gencive libre marginale, territoire autour du collet, distinct de la partie fixée et du seul bord libre C3240 ; TA2 rapproche ces termes sans identité de grain.	TH08:H3.04.01.0.00042;TA05:2791	G05;G06;G09	deferred	NON_EVALUE
 C3229	A07	C3227	interface	Jonction dento-gingivale, délimiter attache épithéliale et autres attaches parodontales	TH08:H3.04.01.0.00043	G05;G06;G09	deferred	NON_EVALUE
 C3230	T01	C3229	tissue	Épithélium jonctionnel au contact dentaire, distinguer interface interne et limite externe, note 74	TH08:H3.04.01.0.00044	G05;G06;G09	deferred	NON_EVALUE
 C3231	T01	C3230	tissue	Épithélium jonctionnel stratifié non kératinisé, contexte particulier du type C1120	TH08:H3.04.01.0.00045	G05;G09	deferred	NON_EVALUE
@@ -15,11 +15,11 @@ C3232	T01	C3230	region	Couche basale jonctionnelle, territoire de cellules et re
 C3233	T01	C3230	region	Couche suprabasale jonctionnelle, distincte de celle des autres épithéliums buccaux	TH08:H3.04.01.0.00047	G05;G09	deferred	NON_EVALUE
 C3234	T01	C3230	interface	Lame basale interne ou superficielle entre épithélium jonctionnel et dent, note 74 ; ne pas assimiler à la lame basale externe	TH08:H3.04.01.0.00048	G05;G06;G09	deferred	NON_EVALUE
 C3235	T01	C3230	interface	Lame basale profonde du versant conjonctif de l'épithélium jonctionnel, distincte de l'interface dentaire	TH08:H3.04.01.0.00049	G05;G06;G09	deferred	NON_EVALUE
-C3236	A07	C3228	compartment	Sillon gingival, espace périphérique en regard de la dent, distinct du tissu et de la profondeur mesurée par sonde	TH08:H3.04.01.0.00050	G05;G06;G09	deferred	NON_EVALUE
+C3236	A07	C3228	compartment	Sillon gingival : espace entre dent et versant sulculaire, limite épithéliale et profondeur observée sous sonde distinctes ; éviter une profondeur universelle.	TH08:H3.04.01.0.00050;TA05:2793	G05;G06;G09	deferred	NON_EVALUE
 C3237	T01	C3236	tissue	Épithélium du versant sulculaire, limite vivante du sillon distincte de l'attache à la dent	TH08:H3.04.01.0.00051	G05;G09	deferred	NON_EVALUE
 C3238	T01	C3237	observable	État de revêtement sulculaire non kératinisé selon territoire et condition	TH08:H3.04.01.0.00052	G05;G09	deferred	NON_EVALUE
 C3239	T01	C3237	observable	État de revêtement sulculaire parakératinisé, ne pas imposer à tout sillon	TH08:H3.04.01.0.00053	G05;G09	deferred	NON_EVALUE
-C3240	A07	C3228	region	Bord libre gingival, repère géométrique distinct du volume de gencive libre	TH08:H3.04.01.0.00054	G05;G06;G09	deferred	NON_EVALUE
+C3240	A07	C3228	region	Bord libre gingival, repère géométrique de la marge, distinct du volume de gencive libre C3228 ; la terminologie TA2 les rapproche sans imposer l'identité.	TH08:H3.04.01.0.00054;TA05:2791	G05;G06;G09	deferred	NON_EVALUE
 C3241	T01	C3228	tissue	Épithélium gingival oral, face buccale externe distincte des épithéliums sulculaire et jonctionnel	TH08:H3.04.01.0.00055	G05;G09	deferred	NON_EVALUE
 C3242	T01	C3241	observable	État parakératinisé du revêtement gingival oral, présence régionale à contrôler	TH08:H3.04.01.0.00056	G05;G09	deferred	NON_EVALUE
 C3243	T01	C3241	observable	État kératinisé du revêtement gingival oral, présence régionale à contrôler	TH08:H3.04.01.0.00057	G05;G09	deferred	NON_EVALUE
@@ -29,7 +29,7 @@ C3246	T01	C3244	tissue	Épithélium du territoire gingival fixé, distinct de la
 C3247	T01	C3246	observable	État kératinisé de l'épithélium gingival fixé, distinct du grade de kératinisation oral général	TH08:H3.04.01.0.00061	G05;G09	deferred	NON_EVALUE
 C3248	T01	C3246	observable	État parakératinisé de l'épithélium gingival fixé, occurrence à préciser	TH08:H3.04.01.0.00062	G05;G09	deferred	NON_EVALUE
 C3249	A07	C3227	boundary	Jonction muco-gingivale, frontière entre territoire fixé et muqueuse alvéolaire de revêtement ; distinguer position et largeur	TH08:H3.04.01.0.00063	G05;G06;G09	deferred	NON_EVALUE
-C3250	A07	C3227	structure	Papille gingivale entre dents adjacentes, anatomie régionale non papille sensorielle de langue	TH08:H3.04.01.0.00064	G05;G06;G09	deferred	NON_EVALUE
+C3250	A07	C3227	structure	Papille gingivale interproximale entre dents adjacentes : relief distinct du bord libre, géométrie liée aux contacts et crête osseuse ; morphologie non indicateur unique de santé.	TH08:H3.04.01.0.00064;TA05:2792	G05;G06;G09	deferred	NON_EVALUE
 C3251	A07	C3250	region	Partie vestibulaire de la papille gingivale, distincte du versant lingual	TH08:H3.04.01.0.00065	G05;G06;G09	deferred	NON_EVALUE
 C3252	A07	C3250	region	Col interdentaire reliant versants papillaires, géométrie dépendant des contacts dentaires	TH08:H3.04.01.0.00066	G05;G06;G09	deferred	NON_EVALUE
 C3253	A07	C3250	region	Partie linguale de la papille interdentaire, repère spatial à instancier	TH08:H3.04.01.0.00067	G05;G06;G09	deferred	NON_EVALUE

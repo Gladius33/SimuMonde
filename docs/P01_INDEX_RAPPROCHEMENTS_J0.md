@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2870 | TH08 f98–117, rubrique f121, TA2 366–2771 |
-| Total | Union des deux parties | 7465 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2880 | TH08 f98–117, rubrique f121, TA2 366–2797 |
+| Total | Union des deux parties | 7475 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -119,3 +119,5 @@ Le 26 décembre à 07 h, 17 dispositions TA2 2722–2738 ajoutées en partie 02 
 Le 26 décembre à 07 h 30, quinze dispositions TA2 2739–2753 ajoutées en partie 02, toutes liées à de nouvelles fiches. Le récessus subpoplité est un prolongement du genou et non une bourse autonome ; distinctions et communications postérieures restent à vérifier, et les bourses malléolaires acquises ne sont pas imposées à tous les profils. Partie historique intacte.
 
 Le 26 décembre à 08 h, dix-huit dispositions TA2 2754–2771 ajoutées en partie 02 : treize fiches et cinq rubriques. TA2771, initialement classé repère, désigne bien des mésotendons/vincula et reçoit une fiche ; la gaine commune des fibulaires ne constitue pas deux stocks et les poulies des orteils ne reprennent pas automatiquement celles des doigts. Partie historique intacte. Revue séquentielle des 798 positions du chapitre musculaire achevée : 707 avec C, 91 autres dispositions ; pas de qualification fonctionnelle.
+
+Le 26 décembre à 08 h 30, seize clés historiques TA2 2774–2797 ont été affinées en place ; dix dispositions nouvelles sont ajoutées en partie 02, dont huit raccords (six positions reliées à des fiches histologiques existantes et deux freins labiaux nouveaux), deux rubriques non additives. Le bord gingival et le territoire marginal conservent leurs deux grains ; aucune duplication de tissu. Les 23 fiches existantes ont été précisées sans changer leur statut.

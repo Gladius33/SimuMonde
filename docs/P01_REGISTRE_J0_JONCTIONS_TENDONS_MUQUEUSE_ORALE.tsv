@@ -30,12 +30,12 @@ C3198	A07	C1225	tissue	Muqueuse masticatoire, inclut notamment territoires palat
 C3199	T01	C1225	tissue	Épithélium oral pavimenteux stratifié non kératinisé, rubrique et reprise labiale au même folio ; instance régionale du type C1120	TH08:H3.04.01.0.00005	G05;G09	deferred	NON_EVALUE
 C3200	T01	C1225	tissue	Revêtement oral stratifié à parakératinisation, état de différenciation distinct, note 72 ; ne pas assimiler à une lésion	TH08:H3.04.01.0.00006	G05;G09	deferred	NON_EVALUE
 C3201	T01	C1225	tissue	Revêtement oral stratifié kératinisé, distinguer grades et territoires et type général C1125	TH08:H3.04.01.0.00007	G05;G09	deferred	NON_EVALUE
-C3202	A07	C1220	structure	Lèvres, territoires anatomiques de fermeture orale à instancier par côté et étage	TH08:H3.04.01.0.00008	G05;G09;G13	deferred	NON_EVALUE
+C3202	A07	C1220	structure	Lèvres supérieure et inférieure, renvoi TA2 chapitre 1 ; continuité cutanée, vermillon et muqueuse, fermeture selon la tâche et non selon la simple position mandibulaire.	TH08:H3.04.01.0.00008;TA05:2775	G05;G09;G13	deferred	NON_EVALUE
 C3203	A07	C3202	region	Partie cutanée de la lèvre, continuité avec peau distincte de la muqueuse	TH08:H3.04.01.0.00009	G05;G09	deferred	NON_EVALUE
 C3204	A07	C3202	region	Zone de transition labiale ou vermillon, différenciation de surface spécifique	TH08:H3.04.01.0.00010	G05;G09	deferred	NON_EVALUE
 C3205	A07	C3202	region	Partie muqueuse labiale, territoire interne contenant revêtement et glandes	TH08:H3.04.01.0.00012	G05;G09	deferred	NON_EVALUE
 C3206	A07	C1220	structure	Joue, territoire de paroi buccale distinct de sa seule muqueuse	TH08:H3.04.01.0.00014	G05;G09;G13	deferred	NON_EVALUE
-C3207	A07	C3206	tissue	Muqueuse de revêtement jugale, occurrence régionale de la catégorie C3197	TH08:H3.04.01.0.00015	G05;G09	deferred	NON_EVALUE
+C3207	A07	C3206	tissue	Muqueuse de revêtement jugale, occurrence régionale de C3197 ; TA2 2776 désigne sa surface interne, relation de repérage plutôt qu'identité de grain.	TH08:H3.04.01.0.00015;TA05:2776	G05;G09	deferred	NON_EVALUE
 C3208	A03	C3206	tissue	Couche musculaire striée de la joue, distinguer commande et déformation de la muqueuse	TH08:H3.04.01.0.00018	G05;G06;G13	deferred	NON_EVALUE
 C3209	A07	C3206	structure	Organe juxta-oral, organisation locale distincte de glandes salivaires ; fonction à établir	TH08:H3.04.01.0.00019	G05;G09;G13	deferred	NON_EVALUE
 C3210	A07	C3209	tissue	Parenchyme axial de l'organe juxta-oral, type cellulaire et rôle à déterminer	TH08:H3.04.01.0.00020	G09;G13	deferred	NON_EVALUE

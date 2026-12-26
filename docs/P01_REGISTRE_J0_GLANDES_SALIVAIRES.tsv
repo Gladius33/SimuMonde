@@ -1,14 +1,14 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1220	A07	-	region	Bouche, repère anatomique englobant à distinguer de sa lumière et de la fente d'ouverture	TA05:2774;TH08:H3.04.01.0.00001	G05;G09	deferred	NON_EVALUE
-C1221	A07	C1220	compartment	Cavité buccale, espace délimité par les parois	TA05:2794;TH08:H3.04.01.0.00002	G05	deferred	NON_EVALUE
-C1222	A07	C1221	interface	Fente buccale, frontière avec le milieu extérieur	TA05:2795	G05	deferred	NON_EVALUE
-C1223	A07	C1221	region	Vestibule oral, subdivision de la cavité, pas un volume à ajouter	TA05:2796	G05	deferred	NON_EVALUE
-C1224	A07	C1221	region	Cavité buccale propre, subdivision distincte du vestibule	TA05:2797	G05	deferred	NON_EVALUE
-C1225	A07	C1220	tissue	Muqueuse orale, ensemble tissulaire à différencier selon territoire	TA05:2785;TH08:H3.04.01.0.00036;TH08_folio:42	G05;G09	deferred	NON_EVALUE
+C1220	A07	-	region	Bouche comme région englobante, distincte de la lumière C1221 et de la fente d'ouverture C1222 ; ne pas assimiler stoma à la seule frontière d'ouverture.	TA05:2774;TH08:H3.04.01.0.00001	G05;G09	deferred	NON_EVALUE
+C1221	A07	C1220	compartment	Cavité buccale : lumière délimitée par les parois, terme de note 410 ; bilan de contenu entre vestibule et cavité propre, pas de réservoir parent additionnel.	TA05:2794;TH08:H3.04.01.0.00002	G05	deferred	NON_EVALUE
+C1222	A07	C1221	interface	Fente orale : frontière entre milieu extérieur et cavité, ouverture et fermeture dynamique des lèvres ; pas un volume propre.	TA05:2795	G05	deferred	NON_EVALUE
+C1223	A07	C1221	region	Vestibule oral entre arcades et lèvres/joues, communication avec la cavité propre et arrivée parotidienne ; bilan de salive et contenu non indépendant du parent.	TA05:2796	G05	deferred	NON_EVALUE
+C1224	A07	C1221	region	Cavité buccale propre à l'intérieur des arcades, langue et plancher distincts du contenu, passage oro-pharyngé et échange vers vestibule selon tâche.	TA05:2797	G05	deferred	NON_EVALUE
+C1225	A07	C1220	tissue	Muqueuse orale, ensemble régional : revêtements masticatoire, souple et spécialisé, perméabilité et épaisseur distinctes par site ; aucune loi commune imposée.	TA05:2785;TH08:H3.04.01.0.00036;TH08_folio:42	G05;G09	deferred	NON_EVALUE
 C1226	A07	C1221	fluid	Salive contenue dans la cavité buccale, mélange distinct de chaque apport glandulaire	V0057;PMID:35165473	G05;G09;G03	deferred	NON_EVALUE
-C1227	A07	C1223	interface	Papille du conduit parotidien, repère de sortie sur la joue	TA05:2777	G05	deferred	NON_EVALUE
-C1228	A07	C1224	interface	Caroncule sublinguale, repère des ouvertures glandulaires sur le plancher	TA05:2788	G05	deferred	NON_EVALUE
-C1229	A07	C1224	region	Pli sublingual, zone de la muqueuse distincte des conduits	TA05:2789	G05;G09	deferred	NON_EVALUE
+C1227	A07	C1223	interface	Papille parotidienne selon note 406 : marque de l'orifice du conduit sur la face muqueuse de la joue ; position par rapport aux molaires variable et clairance locale à mesurer séparément.	TA05:2777	G05	deferred	NON_EVALUE
+C1228	A07	C1224	interface	Caroncule sublinguale : repère de sortie de Wharton et du canal majeur sublingual selon configurations ; orifices indépendants, connexion ou absence du conduit majeur possibles.	TA05:2788	G05	deferred	NON_EVALUE
+C1229	A07	C1224	region	Pli sublingual : relief muqueux du plancher, rapports aux sorties des conduits mineurs C1241 ; distinguer pli, orifice et conduit.	TA05:2789	G05;G09	deferred	NON_EVALUE
 C1230	A07	C1144	structure	Ensemble des glandes salivaires, famille de repérage régionale	TA05:2798;TH08:H3.04.01.0.01001	G05;G12	deferred	NON_EVALUE
 C1231	A07	C1230	structure	Glandes salivaires majeures, groupe de repérage non additif	TA05:2799;TH08:H3.04.01.0.01002	G05;G12	deferred	NON_EVALUE
 C1232	A07	C1231	organ	Glande parotidienne, instance à distinguer par côté	TA05:2800;TH08:H3.04.01.0.01003	G05;G12	deferred	NON_EVALUE

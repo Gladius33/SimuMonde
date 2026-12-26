@@ -1,11 +1,11 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1350	A07	C1220	structure	Palais, ensemble régional formant une paroi orale	TA05:2778	G05;G13	deferred	NON_EVALUE
-C1351	A07	C1350	structure	Palais dur, territoire distinct du voile	TA05:2779	G05;G13	deferred	NON_EVALUE
-C1352	A07	C1350	structure	Palais mou ou voile, territoire mobile distinct du palais dur	TA05:2780	G05;G13;G02	deferred	NON_EVALUE
-C1353	A07	C1352	structure	Luette du voile palatin	TA05:2781	G05;G02	deferred	NON_EVALUE
-C1354	A07	C1350	region	Raphé du palais, repère longitudinal	TA05:2782	G05	deferred	NON_EVALUE
-C1355	A07	C1351	region	Reliefs transversaux palatins, à distinguer du territoire gustatif	TA05:2783	G05;G13	deferred	NON_EVALUE
-C1356	A07	C1351	region	Papille incisive du palais, distincte des papilles de langue	TA05:2784	G05;G13	deferred	NON_EVALUE
+C1350	A07	C1220	structure	Palais, ensemble régional de la paroi supérieure orale, distinguant support dur et voile mobile ; non additif à ses parties.	TA05:2778	G05;G13	deferred	NON_EVALUE
+C1351	A07	C1350	structure	Palais dur : support osseux C4687 et tissus de couverture C3216–C3219 distincts du repère osseux seul (note 407). Morphologie, épaisseur et rigidité à instruire séparément.	TA05:2779	G05;G13	deferred	NON_EVALUE
+C1352	A07	C1350	structure	Palais mou ou voile (note 408), paroi mobile à deux faces C3220/C3222 et plans actifs/passifs distincts ; fermeture vélopharyngée et déglutition dépendent de la tâche.	TA05:2780	G05;G13;G02	deferred	NON_EVALUE
+C1353	A07	C1352	structure	Luette du voile, relief tissulaire médian distinct du seul muscle C6033 ; déformation, continuité et mouvement à observer.	TA05:2781	G05;G02	deferred	NON_EVALUE
+C1354	A07	C1350	region	Raphé palatin : repère médian longitudinal de surface ; ne pas identifier automatiquement à la suture palatine osseuse C5646 ni à une bande contractile.	TA05:2782	G05	deferred	NON_EVALUE
+C1355	A07	C1351	region	Plis transversaux du palais dur, relief muqueux dont positions et dimensions varient avec la croissance ; non papilles gustatives ni géométrie fixe.	TA05:2783	G05;G13	deferred	NON_EVALUE
+C1356	A07	C1351	region	Papille incisive : relief de muqueuse en avant des plis palatins, voisinage du repère osseux C4690 sans identité ni lumière commune ; distincte des papilles linguales et gingivales.	TA05:2784	G05;G13	deferred	NON_EVALUE
 C1357	A06	C0034	tissue	Muqueuse du larynx, repère régional à subdiviser	TA06:3185	G01;G02;G13	deferred	NON_EVALUE
 C1358	A06	C0034	structure	Épiglotte, structure distincte de la lumière laryngée	TA06:3190	G01;G02;G05;G13	deferred	NON_EVALUE
 C1359	A06	C1358	region	Surface orale de l'épiglotte, revêtement à caractériser	PMID:17696894	G02;G05;G13	deferred	NON_EVALUE

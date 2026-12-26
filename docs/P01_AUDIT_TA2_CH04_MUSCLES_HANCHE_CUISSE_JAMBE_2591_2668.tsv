@@ -35,22 +35,22 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2624	74	candidat	C6437	Rétinaculum patellaire latéral : continuités fascia lata, aponévrose du vaste latéral et capsule ; pas d'effecteur actif ni rigidité constante.	A_REVOIR	VERIFIE_SOURCE
 2625	74	candidat	C6438	Muscle articulaire du genou : faisceaux distaux du fémur liés à la bourse suprapatellaire et capsule, individuations variables ; rôle de rétraction à vérifier.	A_REVOIR	VERIFIE_SOURCE
 2626	74	candidat	C6439	Loge médiale de cuisse : espace régional des adducteurs, interfaces vasculonerveuses et septales à cartographier ; aucune masse supplémentaire.	A_REVOIR	VERIFIE_SOURCE
-2627	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2628	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2629	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2630	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2631	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2632	75	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas attribuer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2633	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2634	75	report	-	Passage anatomique avec contenu à préciser ; ne pas compter un flux de membre en plus de celui du trajet qu’il contient.	A_REVOIR	VERIFIE_SOURCE
-2635	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2636	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2637	75	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
-2638	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2639	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2640	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2641	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
-2642	75	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
+2627	75	candidat	C6441	Pectiné : trajet du pecten pubien C5457 vers la ligne pectinée fémorale C5476, charnière entre régions antérieure et médiale ; variations de couches et innervation.	A_REVOIR	VERIFIE_SOURCE
+2628	75	candidat	C6442	Long adducteur : trajet pubofémoral et insertion sur ligne âpre, influence de la position de hanche et de l'appui ; distinguer branches et aponévrose.	A_REVOIR	VERIFIE_SOURCE
+2629	75	candidat	C6443	Court adducteur : plan profond du long, attaches proximales pubiennes et fémorales, innervation variable par branches obturatrices.	A_REVOIR	VERIFIE_SOURCE
+2630	75	candidat	C6444	Grand adducteur : ensemble de portions à architecture, attaches et innervation diverses, non additif vis-à-vis des parties (note 384).	A_REVOIR	VERIFIE_SOURCE
+2631	75	candidat	C6445	Portion adductrice du grand adducteur : attaches ischiopubiennes et sur fémur, sous-régions et double distribution nerveuse à distinguer ; ne pas supposer innervation exclusive.	A_REVOIR	VERIFIE_SOURCE
+2632	75	candidat	C6446	Adducteur minime, repère conditionnel des fibres supérieures du grand adducteur selon note 385 ; individuation discutée par les études, aucune masse ni effecteur indépendant ajouté.	A_REVOIR	VERIFIE_SOURCE
+2633	75	candidat	C6447	Portion ischiocondylaire du grand adducteur : trajet de tubérosité ischiatique C5446 au tubercule adducteur C5483 ; contribution à extension de hanche, distincte de portion adductrice.	A_REVOIR	VERIFIE_SOURCE
+2634	75	candidat	C6448	Hiatus des adducteurs : orifice distal reliant canal C6427 à région poplitée, passage vasculaire ; forme, limites et déformation variables, ne pas ajouter un flux aux vaisseaux.	A_REVOIR	VERIFIE_SOURCE
+2635	75	candidat	C6449	Gracile : effecteur biarticulaire de la région pubienne à insertion médiale tibiale par patte d'oie C6428 ; distinguer activation, tendon et branches vasculaires.	A_REVOIR	VERIFIE_SOURCE
+2636	75	candidat	C6450	Obturateur externe : trajet depuis face externe du territoire obturateur vers fosse trochantérienne C5467, rotateur selon pose, distinct de l'obturateur interne C6421.	A_REVOIR	VERIFIE_SOURCE
+2637	75	candidat	C6451	Loge postérieure de cuisse : espace régional contenant les muscles ischiojambiers et des trajets vasculonerveux ; pas de stock supplémentaire aux occupants.	A_REVOIR	VERIFIE_SOURCE
+2638	75	candidat	C6452	Biceps fémoral : ensemble des chefs long et court, transmission distale partiellement commune vers tête fibulaire C5524 ; non additif vis-à-vis des chefs.	A_REVOIR	VERIFIE_SOURCE
+2639	75	candidat	C6453	Chef long du biceps fémoral : biarticulaire depuis tubérosité ischiatique ; rapports variables avec semitendineux et ligament sacrotubéral C5827, architecture dépendant du niveau.	A_REVOIR	VERIFIE_SOURCE
+2640	75	candidat	C6454	Chef court du biceps fémoral : attache fémorale et trajet vers insertion distale, franchit genou mais non hanche ; innervation à distinguer du chef long.	A_REVOIR	VERIFIE_SOURCE
+2641	75	candidat	C6455	Semitendineux : biarticulaire depuis tubérosité ischiatique jusqu'à patte d'oie C6428, inscription tendineuse fréquente mais non obligatoire ; relation variable au chef long.	A_REVOIR	VERIFIE_SOURCE
+2642	75	candidat	C6456	Semimembraneux : biarticulaire, large attache ischiatique et insertion tibiale postéromédiale avec expansions, architecture et longueur tendineuse distinctes du semitendineux.	A_REVOIR	VERIFIE_SOURCE
 2643	75	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
 2644	75	report	-	Effecteur de la cheville ou du pied : distinguer trajet vers le pied et fonction locale ; le compartiment ne démontre ni couple ni phase active.	A_REVOIR	VERIFIE_SOURCE
 2645	75	report	-	Effecteur de la cheville ou du pied : distinguer trajet vers le pied et fonction locale ; le compartiment ne démontre ni couple ni phase active.	A_REVOIR	VERIFIE_SOURCE

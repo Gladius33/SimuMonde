@@ -1071,3 +1071,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 03 h 30 Paris — cuisse antérieure et appareil extenseur
 
 [TA2 2609–2626](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_CUISSE_ANTERIEURE_EXTENSEUR.tsv), carte §154. 18 positions relues, 16 nouvelles fiches (une hors TA2), trois fiches existantes précisées, neuf liens nets. TA2 4975/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7324 lignes (4595 historique, 2729 partie 02). 6440 C, 763 K, 470 V candidates, 188 registres. Les variantes, loges spatiales et continuités tendineuses restent distinctes ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2627 et suivantes.
+
+### 26 décembre, 04 h Paris — adducteurs et ischiojambiers
+
+[TA2 2627–2642](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_ADDUCTEURS_ISCHIOJAMBIERS.tsv), carte §155. Seize positions relues : seize nouvelles fiches (+16 liens nets). TA2 4991/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7340 lignes (4595 historique, 2745 partie 02). 6456 C, 769 K, 479 V candidates, 189 registres. Parties du grand adducteur, passage vasculaire et architectures distinctes des ischiojambiers ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2643 et suivantes.

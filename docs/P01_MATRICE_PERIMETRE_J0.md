@@ -1187,3 +1187,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 18 h Paris — lobes, capsules et microarchitecture hépatiques
 
 [TA2 3049–3065](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [capsules et microvascularisation](P01_REGISTRE_J0_CAPSULE_LOBULE_MICROVASCULARISATION_HEPATIQUE.tsv), carte §183. Dix-sept positions, vingt-sept fiches affinées et huit nouvelles, neuf liaisons et dix-neuf dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3065. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6685 C, 975 K, 821 V candidates, 217 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3066 et suivantes.
+
+### 26 décembre, 18 h 30 Paris — segmentation fonctionnelle hépatique
+
+[TA2 3066–3080](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [territoires caudés](P01_REGISTRE_J0_TERRITOIRES_CAUDES.tsv), carte §184. Quinze positions, quinze fiches affinées, trois nouvelles, quatre liaisons et onze dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3080. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6688 C, 979 K, 832 V candidates, 218 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3081 et suivantes.

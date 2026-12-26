@@ -10,21 +10,21 @@ C1805	A07	C0139	structure	Hile hépatique, zone d'entrée afflux portal et arté
 C1806	A07	C0139	structure	Fissure portale principale, plan segmentaire oblique décrit note 452, entre parties fonctionnelles gauche et droite ; repères vésicule/cave et trajet veineux variables, pas une cloison ni coïncidence avec lobes de surface.	TA05:3034	G05;G15;G16	deferred	NON_EVALUE
 C1807	A07	C0139	structure	Fissure portale droite, repère de séparation divisions médiale et latérale droites selon note 452 ; plan variable par ramification portale, pas une cloison anatomique obligatoire.	TA05:3036	G05;G15;G16	deferred	NON_EVALUE
 C1808	A07	C0139	structure	Fissure ombilicale, repère de séparation divisions latérale et médiale gauches selon note 452 ; distinguer plan segmentaire et sillon du ligament rond.	TA05:3037	G05;G15;G16	deferred	NON_EVALUE
-C1809	A07	C0139	region	Partie fonctionnelle gauche du foie	TA05:3066	G05;G16	deferred	NON_EVALUE
-C1810	A07	C1809	region	Division latérale gauche	TA05:3067	G05;G16	deferred	NON_EVALUE
-C1811	A07	C1810	region	Segment II, territoire latéral gauche postérieur	TA05:3068	G05;G16	deferred	NON_EVALUE
-C1812	A07	C1810	region	Segment III, territoire latéral gauche antérieur	TA05:3069	G05;G16	deferred	NON_EVALUE
-C1813	A07	C1809	region	Division médiale gauche	TA05:3070	G05;G16	deferred	NON_EVALUE
-C1814	A07	C1813	region	Segment IV, territoire médial gauche	TA05:3071	G05;G16	deferred	NON_EVALUE
-C1815	A07	C0139	region	Partie postérieure fonctionnelle du foie	TA05:3072	G05;G16	deferred	NON_EVALUE
-C1816	A07	C1815	region	Segment I, territoire postérieur	TA05:3073	G05;G16	deferred	NON_EVALUE
-C1817	A07	C0139	region	Partie fonctionnelle droite du foie	TA05:3074	G05;G16	deferred	NON_EVALUE
-C1818	A07	C1817	region	Division médiale droite	TA05:3075	G05;G16	deferred	NON_EVALUE
-C1819	A07	C1818	region	Segment V, territoire médial droit antérieur	TA05:3076	G05;G16	deferred	NON_EVALUE
-C1820	A07	C1818	region	Segment VIII, territoire médial droit postérieur	TA05:3077	G05;G16	deferred	NON_EVALUE
-C1821	A07	C1817	region	Division latérale droite	TA05:3078	G05;G16	deferred	NON_EVALUE
-C1822	A07	C1821	region	Segment VI, territoire latéral droit antérieur	TA05:3079	G05;G16	deferred	NON_EVALUE
-C1823	A07	C1821	region	Segment VII, territoire latéral droit postérieur	TA05:3080	G05;G16	deferred	NON_EVALUE
+C1809	A07	C0139	region	Partie fonctionnelle gauche : ensemble II–IV, affectation selon réseau portobiliaire et non lobe morphologique gauche C1799 ; ne pas sommer agrégat et segments.	TA05:3066	G05;G16	aggregate	NON_EVALUE
+C1810	A07	C1809	region	Division latérale gauche : ensemble II et III, frontière ombilicale topologique variable ; ne pas présumer un plan plat.	TA05:3067	G05;G16	aggregate	NON_EVALUE
+C1811	A07	C1810	region	Segment II : territoire postérieur de division latérale gauche, branches portales individualisées ; direction de drainage veineux distincte de l'apport.	TA05:3068	G05;G16	deferred	NON_EVALUE
+C1812	A07	C1810	region	Segment III : territoire antérieur de division latérale gauche, branches portales individualisées ; limites et drainage à comparer à l'imagerie.	TA05:3069	G05;G16	deferred	NON_EVALUE
+C1813	A07	C1809	region	Division médiale gauche : ensemble du segment IV selon note 452 ; regroupement non additif, distinct du lobe carré de surface.	TA05:3070	G05;G16	aggregate	NON_EVALUE
+C1814	A07	C1813	region	Segment IV : territoire médial gauche ; drainage par tributaires variables et apport artériel parfois issu de la droite, aucune fraction de perfusion universelle.	TA05:3071	G05;G16	deferred	NON_EVALUE
+C1815	A07	C0139	region	Partie postérieure fonctionnelle : agrégat du segment I dans TA2, pas un deuxième stock ; délimitation selon branches portales caudées et non relief externe seul.	TA05:3072	G05;G16	aggregate	NON_EVALUE
+C1816	A07	C1815	region	Segment I : territoire postérieur, sous-régions caudées de schémas divergents ; drainage direct cave ou veines hépatiques et connexions biliaires variables.	TA05:3073	G05;G16	deferred	NON_EVALUE
+C1817	A07	C0139	region	Partie fonctionnelle droite : ensemble V–VIII, repère fissure portale principale ; ne pas confondre avec lobe externe droit.	TA05:3074	G05;G16	aggregate	NON_EVALUE
+C1818	A07	C1817	region	Division médiale droite : territoires V et VIII selon TA2 ; d'autres schémas de ramification sont publiés, conserver concordance plutôt que doubler le tissu.	TA05:3075	G05;G16	aggregate	NON_EVALUE
+C1819	A07	C1818	region	Segment V : territoire médial droit antérieur au sens TA2 ; drainage veineux intermédiaire ou accessoire variable, pas frontière veineuse imposée.	TA05:3076	G05;G16	deferred	NON_EVALUE
+C1820	A07	C1818	region	Segment VIII : territoire médial droit postérieur au sens TA2 ; forme et extension cranio-latérale variables, plans non nécessairement plats.	TA05:3077	G05;G16	deferred	NON_EVALUE
+C1821	A07	C1817	region	Division latérale droite : territoires VI et VII ; branchement portal et orientation distincts d'un simple découpage sur la surface.	TA05:3078	G05;G16	aggregate	NON_EVALUE
+C1822	A07	C1821	region	Segment VI : territoire latéral droit antérieur au sens TA2 ; afflux et veines courtes/accessoires à relever séparément.	TA05:3079	G05;G16	deferred	NON_EVALUE
+C1823	A07	C1821	region	Segment VII : territoire latéral droit postérieur au sens TA2 ; frontière avec VIII et drainage variables, pas de répartition de débit déduite.	TA05:3080	G05;G16	deferred	NON_EVALUE
 C1824	A04	-	vessel	Artère gastrique gauche, origine variable	TA12:4212	G05;G16	deferred	NON_EVALUE
 C1825	A04	-	vessel	Artère hépatique commune, trajet avant distribution	TA12:4214	G05;G16	deferred	NON_EVALUE
 C1826	A04	-	vessel	Artère gastroduodénale, origine variable	TA12:4215	G05;G16	deferred	NON_EVALUE

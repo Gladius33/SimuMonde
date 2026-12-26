@@ -1175,3 +1175,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 16 h 30 Paris — rectum, distension et musculeuse
 
 [TA2 2998–3008](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [interfaces rectales](P01_REGISTRE_J0_RECTUM_INTERFACES_ICC.tsv), carte §180. Onze positions et fiches précisées, quatre nouvelles, sept liaisons et quatorze dossiers candidats. Table 2933–3022 : 90/90 positions raccordées, revue détaillée jusqu'à 3008 seulement. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6647 C, 950 K, 769 V candidates, 214 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3009–3022.
+
+### 26 décembre, 17 h Paris — canal anal, continence et maturation
+
+[TA2 3009–3022](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [interfaces et glandes](P01_REGISTRE_J0_ANAL_MICROARCHITECTURE_ET_GLANDES.tsv), carte §181. Quatorze positions, vingt et une fiches affinées dont sept histologiques, sept nouvelles, huit liaisons et dix-sept dossiers candidats. Table 2933–3022 : 90/90 positions raccordées et revue séquentielle achevée, qualification scientifique ouverte. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6654 C, 958 K, 786 V candidates, 215 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3023 et suivantes (foie).

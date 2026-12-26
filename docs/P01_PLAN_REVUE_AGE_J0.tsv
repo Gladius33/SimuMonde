@@ -768,3 +768,20 @@ V0766	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Compare
 V0767	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Contrôler sélection, marqueurs, couches et sites ; pas de physiologie saine démontrée par prélèvement.	CANDIDATE_NON_QUALIFIEE
 V0768	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer méthode et éventuel recouvrement des cohortes avec V0767 ; ne pas inférer fréquence électrique.	CANDIDATE_NON_QUALIFIEE
 V0769	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer marqueurs et identité, indépendance des échantillons ; aucune preuve de fonction électrique quantitative.	CANDIDATE_NON_QUALIFIEE
+V0770	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer état de remplissage, posture et déplacement, pas de seuil général.	CANDIDATE_NON_QUALIFIEE
+V0771	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer méthode et segmentation, pas de fonction déduite d'une image au repos.	CANDIDATE_NON_QUALIFIEE
+V0772	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter reliefs et microstructure, limites de cohortes ; pas de flux.	CANDIDATE_NON_QUALIFIEE
+V0773	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Dossier documentaire à confronter à étude primaire quantitative ; note 444 historique sans fréquence actuelle.	CANDIDATE_NON_QUALIFIEE
+V0774	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter critères régionaux et limites, sélectionner tissus non pathologiques.	CANDIDATE_NON_QUALIFIEE
+V0775	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer âge, type cellulaire et localisation ; pas de causalité de différenciation déduite de marqueurs.	CANDIDATE_NON_QUALIFIEE
+V0776	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer anatomie, identité et secretion ; pas de valeur endocrine ni débit assigné.	CANDIDATE_NON_QUALIFIEE
+V0777	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer plans anatomiques et imagerie ; aucune force calculée.	CANDIDATE_NON_QUALIFIEE
+V0778	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter répartition par âge, sexe, et mesures comparables.	CANDIDATE_NON_QUALIFIEE
+V0779	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier identité et continuité des plans ; pas de rôle mécanique déduit.	CANDIDATE_NON_QUALIFIEE
+V0780	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer aux séries contradictoires, âge et population ; ne pas imposer l'une des interprétations.	CANDIDATE_NON_QUALIFIEE
+V0781	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer secteurs et continuité, extension circumférentielle non établie ; aucune cavité à débit déduit.	CANDIDATE_NON_QUALIFIEE
+V0782	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer âge gestationnel, mesure et morphologie, pas d'interpolation jusqu'à enfance.	CANDIDATE_NON_QUALIFIEE
+V0783	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter groupes et méthode sans extrapoler dimensions anatomiques ou seuil individuel.	CANDIDATE_NON_QUALIFIEE
+V0784	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer position, appareil et distribution, gradient négatif possible chez témoins, aucune norme clinique.	CANDIDATE_NON_QUALIFIEE
+V0785	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer biais, reproductibilité et conditions ; pas de fusion des plages sans étalonnage.	CANDIDATE_NON_QUALIFIEE
+V0786	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer protocoles et cohortes ; pas d'effet causal attribué à origine ou âge seul.	CANDIDATE_NON_QUALIFIEE

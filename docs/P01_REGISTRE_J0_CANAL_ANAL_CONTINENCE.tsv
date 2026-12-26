@@ -1,27 +1,27 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C2122	A07	-	region	Canal anal, territoire anatomique terminal	TA05:3009;TH08:H3.04.04.1.00001	G05	deferred	NON_EVALUE
-C2123	A07	C2122	region	Flexure anorectale, géométrie variable	TA05:3010	G05;G06	deferred	NON_EVALUE
-C2124	A07	C2122	interface	Jonction entre rectum et canal anal	TA05:3011;TH08:H3.04.04.1.00005	G05	deferred	NON_EVALUE
-C2125	A07	C2122	structure	Colonnes anales, repère de relief muqueux	TA05:3012	G05	deferred	NON_EVALUE
-C2126	A07	C2122	structure	Sinus anaux, invaginations distinctes des cryptes coliques	TA05:3013;TH08:H3.04.04.1.00009	G05	deferred	NON_EVALUE
-C2127	A07	C2122	structure	Replis anaux dits valvules, distincts des effecteurs sphinctériens	TA05:3014	G05	deferred	NON_EVALUE
-C2128	A07	C2122	region	Ligne pectinée, repère de limite régionale	TA05:3015;TH08:H3.04.04.1.00011	G05;G09	deferred	NON_EVALUE
-C2129	A07	C2122	region	Pecten anal, repère topographique TA2 distinct de la définition histologique à vérifier	TA05:3016	G05;G09	deferred	NON_EVALUE
-C2130	A07	C2122	region	Ligne anocutanée selon TA2, limite topographique	TA05:3017	G05;G09	deferred	NON_EVALUE
-C2131	A07	C2122	tissue	Sphincter anal interne, muscle lisse régional	TA05:3018	G05;G12	deferred	NON_EVALUE
-C2132	A07	C2122	region	Sillon intersphinctérien, repère entre plans	TA05:3019	G05	deferred	NON_EVALUE
-C2133	A03	C2122	structure	Sphincter anal externe, effecteur strié, subdivisions sous-cutanée, superficielle et profonde ; distinguer sphincter interne lisse, muscles contigus et pression totale.	TA05:3020;TA04:2426	G05;G06;G12	deferred	NON_EVALUE
-C2134	A03	C2122	structure	Muscle corrugateur de la peau anale	TA05:3021	G05;G06	deferred	NON_EVALUE
-C2135	A07	C2122	interface	Anus, frontière terminale vers extérieur	TA05:3022	G05	deferred	NON_EVALUE
-C2136	A07	C2122	tissue	Muqueuse du canal anal, région à typer	TH08:H3.04.04.1.00002	G05;G09	deferred	NON_EVALUE
+C2122	A07	C0129	region	Canal anal, territoire terminal entre jonction anorectale et orifice cutané ; longueur anatomique et zone manométrique de haute pression distinctes, note 444 historique. Continuité du contenu C2119, pas de stock supplémentaire.	TA05:3009;TH08:H3.04.04.1.00001	G05;G06;G08;G09;G12;G13;G15	deferred	NON_EVALUE
+C2123	A07	C2122	region	Flexure anorectale, angle sagittal dépendant de posture, remplissage, mouvement et plancher pelvien ; distinguer géométrie et commande.	TA05:3010	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C2124	A07	C2122	interface	Jonction anorectale, limite topographique entre rectum et canal ; distinguer jonction épithéliale et limite musculaire selon méthode.	TA05:3011;TH08:H3.04.04.1.00005	G05;G06;G09;G13;G15	deferred	NON_EVALUE
+C2125	A07	C2122	structure	Colonnes anales, reliefs longitudinaux de muqueuse ; nombre et disposition variables, lien topographique avec valvules C2127 et sinus C2126, non identiques aux plis rectaux C2101.	TA05:3012	G05;G09;G13;G15	deferred	NON_EVALUE
+C2126	A07	C2122	structure	Sinus anaux, dépressions entre colonnes et valvules distinctes des cryptes glandulaires coliques ; rapport aux conduits glandulaires à préciser, pas de débit sécrétoire déduit.	TA05:3013;TH08:H3.04.04.1.00009	G05;G09;G13;G15	deferred	NON_EVALUE
+C2127	A07	C2122	structure	Valvules anales, replis inférieurs des sinus et colonnes ; note 444 historique, nombre variable, distinctes des plis rectaux C2101 et des sphincters actifs.	TA05:3014	G05;G09;G13;G15	deferred	NON_EVALUE
+C2128	A07	C2122	region	Ligne pectinée, repère topographique des valvules et bases des colonnes ; ne pas superposer automatiquement limites épithéliales, territoires nerveux et drainage.	TA05:3015;TH08:H3.04.04.1.00011	G05;G08;G09;G12;G13;G15	deferred	NON_EVALUE
+C2129	A07	C2122	region	Pecten anal, région appelée transitionnelle dans TA2, bornes anatomiques à distinguer de la zone épithéliale transitionnelle C2141 et des marqueurs locaux ; pas d'équivalence forcée.	TA05:3016	G05;G09;G13;G15	deferred	NON_EVALUE
+C2130	A07	C2122	region	Ligne anocutanée, repère TA2 dit blanc de Hilton ; position par rapport aux couches et jonction cutanée C2144 à vérifier, pas de limite histologique imposée.	TA05:3017	G05;G09;G13;G15	deferred	NON_EVALUE
+C2131	A07	C2122	tissue	Sphincter anal interne, plan de muscle lisse en continuité avec circulaire rectale ; différencier tonus, relaxation réflexe et contributions voisines à pression luminale.	TA05:3018	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C2132	A07	C2122	region	Sillon intersphinctérien, repère de surface ou de plan distal ; distinguer région conjonctivo-musculaire intersphinctérienne C6648–6651, pas de cavité indépendante.	TA05:3019	G05;G06;G08;G13;G15	deferred	NON_EVALUE
+C2133	A03	C2122	structure	Sphincter anal externe, effecteur strié ; subdivisions C2163–2165 déjà recensées, morphologie et frontières variables ; distinguer puborectal C2156, sphincter interne C2131 et pression totale.	TA05:3020;TA04:2426	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C2134	A03	C2122	structure	Corrugateur cutané anal, prolongements distaux décrits de couche longitudinale, désaccord sur contribution musculaire et septale ; préserver structure TA2 sans muscle autonome supplémentaire imposé.	TA05:3021	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C2135	A07	C2122	interface	Anus, orifice terminal vers extérieur, distinct du canal et de la peau ; note 445 terminologique seulement, ouverture et fermeture sont états à mesurer.	TA05:3022	G05;G06;G09;G12;G13;G15	deferred	NON_EVALUE
+C2136	A07	C2122	tissue	Muqueuse du canal anal, territoires épithéliaux variables selon limites macroscopiques et histologiques ; distinguer revêtement, stroma et glandes.	TH08:H3.04.04.1.00002	G05;G09;G13;G15	deferred	NON_EVALUE
 C2137	A07	C2122	tissue	Sous-muqueuse du canal anal	TH08:H3.04.04.1.00003	G05;G08	deferred	NON_EVALUE
 C2138	A04	C2137	vessel	Plexus vasculaire sous-muqueux anal, contexte histologique	TH08:H3.04.04.1.00004	G05;G08;G16	deferred	NON_EVALUE
-C2139	A07	C2136	region	Zone à revêtement colorectal du canal anal	TH08:H3.04.04.1.00006	G05;G09	deferred	NON_EVALUE
-C2140	A07	C2136	region	Ligne supratransitionnelle décrite en histologie	TH08:H3.04.04.1.00007	G05;G09	deferred	NON_EVALUE
-C2141	A07	C2136	region	Zone épithéliale anale transitionnelle, définition histologique TH08	TH08:H3.04.04.1.00008	G05;G09	deferred	NON_EVALUE
-C2142	A07	C2122	structure	Glande anale, disposition régionale à décrire	TH08:H3.04.04.1.00010	G05;G09	deferred	NON_EVALUE
-C2143	A07	C2136	region	Zone malpighienne du canal anal, distincte du revêtement cutané	TH08:H3.04.04.1.00012	G05;G09	deferred	NON_EVALUE
-C2144	A13	C2122	interface	Jonction du canal anal avec peau véritable, repère histologique	TH08:H3.04.04.1.00013	G05;G09	deferred	NON_EVALUE
+C2139	A07	C2136	region	Zone à revêtement colorectal, épithélium proximal ; limites et continuité distale dépendent du critère histologique.	TH08:H3.04.04.1.00006	G05;G09;G15	deferred	NON_EVALUE
+C2140	A07	C2136	region	Ligne supratransitionnelle histologique, repère de transition vers zone C2141 ; ne pas confondre avec ligne pectinée C2128.	TH08:H3.04.04.1.00007	G05;G09;G15	deferred	NON_EVALUE
+C2141	A07	C2136	region	Zone épithéliale anale transitionnelle, composition hétérogène et limites variables ; distinguer pecten TA2 C2129 et proposition de zone anorectale C6654.	TH08:H3.04.04.1.00008	G05;G09;G15	deferred	NON_EVALUE
+C2142	A07	C2122	structure	Glandes anales, structures sécrétoires avec profondeur variable et conduits C6652, cellules myoépithéliales C6653 ; ne pas confondre avec glandes cutanées C2146.	TH08:H3.04.04.1.00010	G05;G09;G13;G15	deferred	NON_EVALUE
+C2143	A07	C2136	region	Zone malpighienne du canal, revêtement stratifié distinct de peau annexée ; limites histologiques et kératinisation à documenter.	TH08:H3.04.04.1.00012	G05;G09;G15	deferred	NON_EVALUE
+C2144	A13	C2122	interface	Jonction vers peau véritable, repère histologique distinct de simple ligne anocutanée C2130 ; vérifier annexes et critères.	TH08:H3.04.04.1.00013	G05;G09;G15	deferred	NON_EVALUE
 C2145	A13	C2122	tissue	Peau anale, instance régionale cutanée	TH08:H3.04.04.1.00014	G05;G09	deferred	NON_EVALUE
 C2146	A13	C2145	structure	Glandes de la peau anale	TH08:H3.04.04.1.00015	G05;G09	deferred	NON_EVALUE
 C2147	A13	C2145	structure	Poil périanal, présence et distribution à renseigner	TH08:H3.04.04.1.00016	G09	deferred	NON_EVALUE

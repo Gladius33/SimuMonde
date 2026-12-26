@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2820 | TH08 f98–117, rubrique f121, TA2 366–2721 |
-| Total | Union des deux parties | 7415 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2837 | TH08 f98–117, rubrique f121, TA2 366–2738 |
+| Total | Union des deux parties | 7432 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -113,3 +113,5 @@ Le 26 décembre à 05 h 30, 19 dispositions TA2 2669–2687 ajoutées en partie 
 Le 26 décembre à 06 h, quinze dispositions TA2 2688–2702 ajoutées en partie 02 : 14 fiches et une rubrique. Les limites du canal fémoral restent discutées ; gaine, anneau, septum, lacunes et hiatus ne sont pas des lumières annexes. Partie historique intacte.
 
 Le 26 décembre à 06 h 30, dix-neuf dispositions TA2 2703–2721 ajoutées en partie 02, toutes liées à de nouvelles fiches. Le ligament calcanéométatarsien est une portion latérale selon note 396, distincte de la bande profonde conditionnelle ; les transverses superficiel, profond et aponévrotique restent distincts. Partie historique intacte.
+
+Le 26 décembre à 07 h, 17 dispositions TA2 2722–2738 ajoutées en partie 02 : 15 fiches, une rubrique et une variante sans C. Les bourses trochantériques et de l'obturateur interne présentent des recouvrements terminologiques à arbitrer ; TA2737 est maintenu sans C propre, à la suite d'une discordance avec 61 dissections. Partie historique intacte.

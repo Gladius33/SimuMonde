@@ -1095,3 +1095,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 06 h 30 Paris — fascias de jambe, rétinacula et aponévrose plantaire
 
 [TA2 2703–2721](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_FASCIAS_JAMBE_PIED_RETINACULA.tsv), carte §160. Dix-neuf positions relues, dix-neuf nouvelles fiches (+19 liens nets). TA2 5060/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7415 lignes (4595 historique, 2820 partie 02). 6541 C, 800 K, 521 V candidates, 194 registres. Les plans superficiels et profonds, maintien tendineux et contribution active en appui sont distincts ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2722 et suivantes.
+
+### 26 décembre, 07 h Paris — bourses de hanche et genou proximal
+
+[TA2 2722–2738](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_BOURSES_HANCHE_GENOU_PROXIMAL.tsv), carte §161. Dix-sept positions relues, quinze nouvelles fiches (+15 liens nets), une rubrique et une variante sans C. TA2 5075/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7432 lignes (4595 historique, 2837 partie 02). 6556 C, 806 K, 529 V candidates, 195 registres. Les bourses et leurs collectifs, nomenclatures concurrentes et communications variables restent distincts ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2739 et suivantes.

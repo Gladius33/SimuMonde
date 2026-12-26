@@ -719,3 +719,20 @@ V0717	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Compare
 V0718	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Décrire états de différenciation et localisation, sans importer une courbe d'âge ou fixer un âge de transition universel.	CANDIDATE_NON_QUALIFIEE
 V0719	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter morphologie, marqueurs et stade, sans déduire fonction motrice mature.	CANDIDATE_NON_QUALIFIEE
 V0720	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier marqueurs, distribution et effet de sélection ; pas de causalité neuromodulatrice déduite.	CANDIDATE_NON_QUALIFIEE
+V0721	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer stade, géométrie, morphologie et couches, sans passer automatiquement à une forme adulte.	CANDIDATE_NON_QUALIFIEE
+V0722	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter indépendamment topographie, contraction et flux ; pas de sphincter universel déduit d'une série.	CANDIDATE_NON_QUALIFIEE
+V0723	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer modalité, position, morphotype et visibilité ; pas de géométrie unique ni fermeture inférée.	CANDIDATE_NON_QUALIFIEE
+V0724	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer préparation et configuration in vivo, espacement et dimensions ; pas de présence uniforme.	CANDIDATE_NON_QUALIFIEE
+V0725	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier géométrie, âge et histologie, sans inférer pression tonique.	CANDIDATE_NON_QUALIFIEE
+V0726	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer topologie et comportement ex vivo puis in vivo ; ne pas transformer une pression expérimentale en seuil normal.	CANDIDATE_NON_QUALIFIEE
+V0727	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer flux et timing, ne pas attribuer toute pression au mécanisme de fermeture.	CANDIDATE_NON_QUALIFIEE
+V0728	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer dispositifs, interventions antérieures, état de repas et localisation ; ne pas inférer une loi unique pour personne saine.	CANDIDATE_NON_QUALIFIEE
+V0729	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer distribution, origine des artères, échantillonnage et absence de mesure perfusion ; pas de distribution générale.	CANDIDATE_NON_QUALIFIEE
+V0730	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer support, connexions vasculaires et débit, approche anatomique seulement.	CANDIDATE_NON_QUALIFIEE
+V0731	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer visualisation et contenu avec communication réelle ; pas de seuil diagnostique ou flux déduit.	CANDIDATE_NON_QUALIFIEE
+V0732	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier occurrence, insertion et dimensions selon stade, mesurer perméabilité indépendamment. Dossier essentiellement anatomique.	CANDIDATE_NON_QUALIFIEE
+V0733	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer critères, stade et indépendance, pas de calendrier universel.	CANDIDATE_NON_QUALIFIEE
+V0734	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer morphologie, identité cellulaire et transfert mesuré directement.	CANDIDATE_NON_QUALIFIEE
+V0735	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer sélection opératoire, diamètre/longueur et maturation immunitaire ; aucune courbe générale.	CANDIDATE_NON_QUALIFIEE
+V0736	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter critères, sélection et pathologies, distinguer fibrose et maturation normale.	CANDIDATE_NON_QUALIFIEE
+V0737	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Contrôler définition, occurrence et limites d'échantillon ; origine et effet sur mobilité restent à instruire, aucune fréquence universelle.	CANDIDATE_NON_QUALIFIEE

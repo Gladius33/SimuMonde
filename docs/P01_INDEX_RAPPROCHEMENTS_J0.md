@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2951 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
-| Total | Union des trois fichiers | 7546 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2961 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
+| Total | Union des trois fichiers | 7556 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -156,3 +156,5 @@ Le 26 décembre à 21 h 30, dix dispositions TA2 3133–3142 sont ajoutées en p
 Le 26 décembre à 22 h, dix ancrages détaillés TA2 3143–3152 sont ajoutés en partie 02, positions déjà raccordées. Total 7534 lignes (4000 + 595 + 2939). Aucun profil qualifié.
 
 Le 26 décembre à 22 h 30, douze ancrages TA2 3153–3164 sont détaillés en partie 02, positions déjà liées. Total 7546 lignes (4000 historique 01a + 595 historique 01b + 2951 partie 02). Aucun profil qualifié.
+
+Le 26 décembre à 23 h, un raccord historique (3165) est affiné et dix nouveaux ancrages TA2 3166–3175 sont ajoutés en partie 02, positions déjà liées. Total 7556 lignes (4000 historique 01a + 595 historique 01b + 2961 partie 02). Aucun profil qualifié.

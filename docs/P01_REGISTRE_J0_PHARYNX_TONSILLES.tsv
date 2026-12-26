@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0849	A12	C0763	structure	Tonsille linguale, territoire à la racine de la langue	TA13:5179;TA05:2830;TH08:H3.04.01.0.03022	G09;G05	deferred	NON_EVALUE
+C0849	A12	C0763	structure	Tonsille linguale : territoire lymphoïde basal en arrière des reliefs gustatifs, cryptes C0850 et voisinage glandulaire distincts ; variations prénatales et d'âge à mesurer sans déduire une activité immunitaire des dimensions.	TA13:5179;TA05:2830;TH08:H3.04.01.0.03022	G09;G05	deferred	NON_EVALUE
 C0850	A12	C0849	structure	Cryptes de la tonsille linguale, distinctes des sillons gustatifs	TA13:5180;TH08:H3.04.01.0.03023	G09	deferred	NON_EVALUE
 C0851	A12	C0763	structure	Tonsille palatine, instance territoriale gauche ou droite à paramétrer	TA13:5181;TA05:2853;TH08:H3.04.01.0.04003	G09	deferred	NON_EVALUE
 C0852	A12	C0851	structure	Capsule de la tonsille palatine, distincte de la capsule ganglionnaire	TA13:5182;TH08:H3.04.01.0.04008	G09	deferred	NON_EVALUE

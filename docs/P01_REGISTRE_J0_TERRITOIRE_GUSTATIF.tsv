@@ -1,19 +1,19 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1311	A07	C1220	organ	Langue, organe distinct de la lumière buccale	TA05:2820;TH08:H3.04.01.0.03001	G05;G13	deferred	NON_EVALUE
-C1312	A07	C1311	tissue	Muqueuse linguale, région à subdiviser selon surface	TA05:2835;TH08:H3.04.01.0.03002	G05;G13	deferred	NON_EVALUE
-C1313	A07	C1311	region	Corps de la langue, repère anatomique non additif	TA05:2821	G05;G13	deferred	NON_EVALUE
-C1314	A07	C1311	region	Racine de la langue, repère anatomique non additif	TA05:2822	G05;G13	deferred	NON_EVALUE
-C1315	A07	C1311	region	Pointe de la langue	TA05:2823	G05;G13	deferred	NON_EVALUE
-C1316	A07	C1311	region	Dos de la langue, surface à distinguer du volume	TA05:2824	G05;G13	deferred	NON_EVALUE
-C1317	A07	C1316	region	Territoire lingual présulcal	TA05:2825	G05;G13	deferred	NON_EVALUE
-C1318	A07	C1316	region	Sillon terminal lingual, limite de repérage	TA05:2826	G05;G13	deferred	NON_EVALUE
-C1319	A07	C1316	region	Territoire lingual postsulcal	TA05:2827	G05;G13	deferred	NON_EVALUE
-C1320	A07	C1316	region	Foramen caecum de la langue, repère de surface	TA05:2828	G05;G13	deferred	NON_EVALUE
-C1321	A07	C1316	region	Sillon médian lingual	TA05:2831	G05;G13	deferred	NON_EVALUE
-C1322	A07	C1311	region	Bord latéral de la langue	TA05:2832	G05;G13	deferred	NON_EVALUE
-C1323	A07	C1311	region	Surface ventrale de la langue	TA05:2833	G05;G13	deferred	NON_EVALUE
-C1324	A07	C1323	region	Pli fimbrié lingual	TA05:2834	G05;G13	deferred	NON_EVALUE
-C1325	A07	C1323	structure	Frein lingual, attache distincte du conduit salivaire	TA05:2836	G05;G13	deferred	NON_EVALUE
+C1311	A07	C1220	organ	Langue, organe déformable avec muscles intrinsèques/extrinsèques, muqueuse, glandes et tissus lymphoïdes ; distinguer géométrie, déplacement, pression et lumière orale.	TA05:2820;TH08:H3.04.01.0.03001	G05;G13	deferred	NON_EVALUE
+C1312	A07	C1311	tissue	Muqueuse linguale : enveloppe à caractériser selon région dorsale, latérale et ventrale, papilles, glandes et interface lymphoïde ; ne pas appliquer un revêtement commun homogène.	TA05:2835;TH08:H3.04.01.0.03002	G05;G13	deferred	NON_EVALUE
+C1313	A07	C1311	region	Corps lingual, région mobile du volume de l'organe ; repérage des déformations et contacts selon tâche, sans volume additionnel.	TA05:2821	G05;G13	deferred	NON_EVALUE
+C1314	A07	C1311	region	Racine linguale, région profonde en rapport avec plancher, hyoïde et pharynx ; ne pas réduire à la seule surface postsulcale ni identifier à la tonsille.	TA05:2822	G05;G13	deferred	NON_EVALUE
+C1315	A07	C1311	region	Pointe linguale : extrémité de l'organe, position et contact variables selon parole, mastication et déglutition, non effecteur indépendant.	TA05:2823	G05;G13	deferred	NON_EVALUE
+C1316	A07	C1311	region	Dos lingual, surface portant reliefs et champs muqueux régionaux ; distinguer déformation de surface du déplacement interne.	TA05:2824	G05;G13	deferred	NON_EVALUE
+C1317	A07	C1316	region	Terrain dorsal antérieur au sillon terminal (note 415), repère de subdivision de la surface ; ne pas présumer une proportion de volume fixe.	TA05:2825	G05;G13	deferred	NON_EVALUE
+C1318	A07	C1316	region	Sillon terminal : frontière topographique des champs dorsaux selon note 416 ; rangée des papilles vallées située en avant, non identique à la frontière. Géométrie individuelle à relever.	TA05:2826	G05;G13	deferred	NON_EVALUE
+C1319	A07	C1316	region	Terrain dorsal postérieur au sillon terminal (note 417), relation à la racine, aux glandes et au tissu lymphoïde ; pas un réservoir distinct.	TA05:2827	G05;G13	deferred	NON_EVALUE
+C1320	A07	C1316	region	Foramen caecum : repère apical du sillon terminal, dépression variable liée au développement (note 418) ; vestige local possible C6591, non trajet perméable constant vers thyroïde.	TA05:2828	G05;G13	deferred	NON_EVALUE
+C1321	A07	C1316	region	Sillon médian dorsal, relief de surface ; ne pas le confondre avec septum interne ou frontière de deux volumes isolés.	TA05:2831	G05;G13	deferred	NON_EVALUE
+C1322	A07	C1311	region	Bord latéral lingual, repère de contact avec arcades et parois ; géométrie dépend de posture et déformation, latéralité à conserver.	TA05:2832	G05;G13	deferred	NON_EVALUE
+C1323	A07	C1311	region	Face inférieure linguale, surface muqueuse ventrale avec plis et attaches, distincte du plancher oral et non un compartiment.	TA05:2833	G05;G13	deferred	NON_EVALUE
+C1324	A07	C1323	region	Pli fimbrié : relief variable de la face ventrale, distinct du frein médian et du pli sublingual C1229 ; fréquence et rôle mécanique propres non établis.	TA05:2834	G05;G13	deferred	NON_EVALUE
+C1325	A07	C1323	structure	Frein lingual médian, pli mobilisable de muqueuse et fascia du plancher, proche des conduits et des branches nerveuses. Morphologie au repos ne suffit pas à définir limitation fonctionnelle ou pathologie.	TA05:2836	G05;G13	deferred	NON_EVALUE
 C1326	A07	C1312	structure	Papilles linguales, catégorie de reliefs muqueux	TA05:2837;TH08:H3.04.01.0.03003	G05;G13	deferred	NON_EVALUE
 C1327	A07	C1326	structure	Papille filiforme, repère de relief distinct des récepteurs gustatifs	TA05:2838;TH08:H3.04.01.0.03004	G05;G13	deferred	NON_EVALUE
 C1328	A07	C1326	structure	Papille fongiforme, structure locale à distinguer de ses bourgeons	TA05:2839;TH08:H3.04.01.0.03005	G05;G13	deferred	NON_EVALUE

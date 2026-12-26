@@ -23,7 +23,7 @@ C3346	A07	C3345	structure	Septum entre racines d'une dent, support osseux condit
 C3347	A07	C3345	structure	Septum entre logements dentaires voisins, non septum intradentaire	TH08:H3.04.01.0.02082;TH08_folio:47	G05;G06;G11	deferred	NON_EVALUE
 C3348	A07	C3267	structure	Regroupement endodontique historique, note 77 : limites variables incluant pulpe, dentine et contexte apical selon auteurs ; non stock additionnel	TH08:H3.04.01.0.02083;TH08_folio:47	G05;G09	deferred	NON_EVALUE
 C3349	A07	C3267	structure	Regroupement ectodontique peu usité selon note 78, rattacher à l'émail sans nouveau tissu	TH08:H3.04.01.0.02084;TH08_folio:47	G05;G09	deferred	NON_EVALUE
-C3350	A07	C3267	structure	Ensemble parodontal, regroupement des tissus de soutien, non doublon du seul desmodonte	TH08:H3.04.01.0.02085;TH08_folio:47	G05;G06;G09	deferred	NON_EVALUE
+C3350	A07	C3267	structure	Parodonte au sens de la note 414 : ligament C1009, cément C3315, gencive C3227 et os alvéolaire C4993/C5044. Distinguer ensemble tissulaire, gomphose C1008 et logement C3345 ; transmission de charge et remodelage à observer.	TH08:H3.04.01.0.02085;TH08_folio:47;TA05:2819	G05;G06;G09	deferred	NON_EVALUE
 C3351	A07	C3267	process	Odontogenèse, ensemble de transitions développementales, pas une horloge uniforme	TH08:H3.04.01.0.02086;TH08_folio:47	G05;G09;G11;G15	deferred	NON_EVALUE
 C3352	A07	C3351	structure	Lame dentaire, ébauche épithéliale dont trajectoire et territoire dépendent du stade	TH08:H3.04.01.0.02087;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE
 C3353	A07	C3351	structure	Germe de dent, ensemble des compartiments en formation, distinct de la dent mature	TH08:H3.04.01.0.02088;TH08_folio:47	G05;G09;G15	deferred	NON_EVALUE

@@ -1,12 +1,13 @@
 # Index des rapprochements J0
 
-Pour garder les fichiers documentaires lisibles et transportables, le compagnon général est désormais réparti en parties numérotées (corrections versionnées en place, nouvelles tranches ajoutées en fin de dernière partie), à concaténer **sans leurs en-têtes répétés**, dans l'ordre ci-dessous. Le fichier historique conserve les quatre rubriques sans C du f94–95 ; 27 rapprochements du f114 ont été affinés en place le 24 décembre à 23 h, puis 21 rapprochements f116–117 à 23 h 30. Au 25 décembre à 00 h, 10 décisions de rubriques historiques ont été précisées en place. Les numéros de ligne désignent les lignes de données du fichier source, pas leur position dans le compagnon. Les identifiants C stables et les valeurs de relation ne changent pas. Une ligne avec '-' reste une décision documentaire, pas une fonction implémentée.
+Pour garder les fichiers documentaires lisibles et transportables, le compagnon général est désormais réparti en parties numérotées (corrections versionnées en place, nouvelles tranches ajoutées en fin de dernière partie), à concaténer **sans leurs en-têtes répétés**, dans l'ordre ci-dessous. L'historique (désormais 01a puis 01b) conserve les quatre rubriques sans C du f94–95 ; 27 rapprochements du f114 ont été affinés en place le 24 décembre à 23 h, puis 21 rapprochements f116–117 à 23 h 30. Au 25 décembre à 00 h, 10 décisions de rubriques historiques ont été précisées en place. Les numéros de ligne désignent les lignes de données du fichier source, pas leur position dans le compagnon. Les identifiants C stables et les valeurs de relation ne changent pas. Une ligne avec '-' reste une décision documentaire, pas une fonction implémentée.
 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
-| 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
+| 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
+| 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
 | 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2880 | TH08 f98–117, rubrique f121, TA2 366–2797 |
-| Total | Union des deux parties | 7475 | Pas de doublon créé par la scission |
+| Total | Union des trois fichiers | 7475 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -121,3 +122,5 @@ Le 26 décembre à 07 h 30, quinze dispositions TA2 2739–2753 ajoutées en par
 Le 26 décembre à 08 h, dix-huit dispositions TA2 2754–2771 ajoutées en partie 02 : treize fiches et cinq rubriques. TA2771, initialement classé repère, désigne bien des mésotendons/vincula et reçoit une fiche ; la gaine commune des fibulaires ne constitue pas deux stocks et les poulies des orteils ne reprennent pas automatiquement celles des doigts. Partie historique intacte. Revue séquentielle des 798 positions du chapitre musculaire achevée : 707 avec C, 91 autres dispositions ; pas de qualification fonctionnelle.
 
 Le 26 décembre à 08 h 30, seize clés historiques TA2 2774–2797 ont été affinées en place ; dix dispositions nouvelles sont ajoutées en partie 02, dont huit raccords (six positions reliées à des fiches histologiques existantes et deux freins labiaux nouveaux), deux rubriques non additives. Le bord gingival et le territoire marginal conservent leurs deux grains ; aucune duplication de tissu. Les 23 fiches existantes ont été précisées sans changer leur statut.
+
+Le 26 décembre à 09 h, vingt clés historiques TA2 2798–2817 ont été affinées en place. Afin de prévenir le dépassement de la taille du fichier original, l'historique est scindé explicitement après sa 4 000e ligne de données : **ordre de lecture 01a, 01b, 02**. Les 4 595 clés historiques et leurs valeurs sont conservées exactement, sauf les 20 affinements explicitement décidés ci-dessus ; contrôle de concaténation effectué. La partie 02, ses 2 880 lignes et le total 7 475 ne changent pas. Les trois nouvelles fiches de détail (prolongement facial, conduit accessoire, territoire rétromolaire) ne créent pas de nouvelles positions TA2.

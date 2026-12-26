@@ -84,21 +84,21 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2751	79	candidat	C6569	Bourse sous-tendineuse du tibial antérieur : repère au voisinage de l'insertion distale vers cunéiforme médial, distinct de la gaine synoviale ; occurrence à instruire, variations d'attache.	A_REVOIR	VERIFIE_SOURCE
 2752	79	candidat	C6570	Bourse sous-cutanée calcanéenne : repère de glissement entre peau et région achilléenne postérieure, distinct de la rétrocalcanéenne profonde ; visibilité échographique ne prouve pas présence ou absence.	A_REVOIR	VERIFIE_SOURCE
 2753	79	candidat	C6571	Bourse sous-tendineuse calcanéenne : cavité rétrocalcanéenne devant le tendon C0410 (note 405), relations au relief calcanéen et tissu graisseux de Kager variables avec la pose ; distincte de la sous-cutanée.	A_REVOIR	VERIFIE_SOURCE
-2754	79	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
-2755	79	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
-2756	79	report	-	Gaine d’un tendon ou d’un regroupement ; vérifier le versant, le trajet et le contenu avant de relier des volumes ou des interfaces.	A_REVOIR	VERIFIE_SOURCE
-2757	79	report	-	Gaine d’un tendon ou d’un regroupement ; vérifier le versant, le trajet et le contenu avant de relier des volumes ou des interfaces.	A_REVOIR	VERIFIE_SOURCE
-2758	79	report	-	Gaine d’un tendon ou d’un regroupement ; vérifier le versant, le trajet et le contenu avant de relier des volumes ou des interfaces.	A_REVOIR	VERIFIE_SOURCE
-2759	79	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
-2760	79	report	-	Gaine d’un tendon ou d’un regroupement ; vérifier le versant, le trajet et le contenu avant de relier des volumes ou des interfaces.	A_REVOIR	VERIFIE_SOURCE
-2761	79	report	-	Gaine d’un tendon ou d’un regroupement ; vérifier le versant, le trajet et le contenu avant de relier des volumes ou des interfaces.	A_REVOIR	VERIFIE_SOURCE
-2762	79	report	-	Gaine d’un tendon ou d’un regroupement ; vérifier le versant, le trajet et le contenu avant de relier des volumes ou des interfaces.	A_REVOIR	VERIFIE_SOURCE
-2763	80	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
-2764	80	report	-	Gaine d’un tendon ou d’un regroupement ; vérifier le versant, le trajet et le contenu avant de relier des volumes ou des interfaces.	A_REVOIR	VERIFIE_SOURCE
-2765	80	report	-	Gaine d’un tendon ou d’un regroupement ; vérifier le versant, le trajet et le contenu avant de relier des volumes ou des interfaces.	A_REVOIR	VERIFIE_SOURCE
-2766	80	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
-2767	80	report	-	Gaine fibreuse ou synoviale et renfort digital ; distinguer structure passive, tendon contenu et articulation mobilisée.	A_REVOIR	VERIFIE_SOURCE
-2768	80	report	-	Gaine fibreuse ou synoviale et renfort digital ; distinguer structure passive, tendon contenu et articulation mobilisée.	A_REVOIR	VERIFIE_SOURCE
-2769	80	report	-	Gaine fibreuse ou synoviale et renfort digital ; distinguer structure passive, tendon contenu et articulation mobilisée.	A_REVOIR	VERIFIE_SOURCE
-2770	80	report	-	Gaine fibreuse ou synoviale et renfort digital ; distinguer structure passive, tendon contenu et articulation mobilisée.	A_REVOIR	VERIFIE_SOURCE
-2771	80	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
+2754	79	repere	-	Collectif des gaines du membre inférieur, non additif aux gaines régionales et individuelles ; pas de lumière globale.	A_REVOIR	VERIFIE_SOURCE
+2755	79	repere	-	Collectif des gaines tarsales antérieures, distinguer chaque tendon et sa gaine sans ajouter un espace commun.	A_REVOIR	VERIFIE_SOURCE
+2756	79	candidat	C6572	Gaine du tibial antérieur : enveloppe synoviale sur le trajet antérieur de la cheville, distincte du tendon C6458, des rétinacula extenseurs et de la bourse terminale C6569 ; limites réelles à mesurer.	A_REVOIR	VERIFIE_SOURCE
+2757	79	candidat	C6573	Gaine du long extenseur de l'hallux : enveloppe autour du tendon C6464 au tarse antérieur ; ne pas étendre automatiquement la lumière aux attaches et bandes accessoires du tendon.	A_REVOIR	VERIFIE_SOURCE
+2758	79	candidat	C6574	Gaine du long extenseur des orteils : enveloppe du trajet antérieur des tendons C6459, géométrie collective puis distale à établir ; ne pas confondre avec les gaines des fléchisseurs digitaux.	A_REVOIR	VERIFIE_SOURCE
+2759	79	repere	-	Collectif des gaines tarsales médiales, communications conditionnelles à documenter séparément des trajets.	A_REVOIR	VERIFIE_SOURCE
+2760	79	candidat	C6575	Gaine du long fléchisseur des orteils au tarse médial : interface du trajet C6477 ; distinguer la partie digitale et les communications synoviales variables avec la gaine du fléchisseur de l'hallux.	A_REVOIR	VERIFIE_SOURCE
+2761	79	candidat	C6576	Gaine du tibial postérieur : enveloppe rétromalléolaire puis inframalléolaire du tendon C6476 ; le segment distal peut relever d'un paratendon, ne pas déduire une lumière continue du seul signal liquidien.	A_REVOIR	VERIFIE_SOURCE
+2762	79	candidat	C6577	Gaine du long fléchisseur de l'hallux au tarse médial : interface du tendon C6478, communications possibles avec l'articulation talocrurale, le sous-talien ou la gaine du long fléchisseur des orteils ; pas de communication imposée.	A_REVOIR	VERIFIE_SOURCE
+2763	80	repere	-	Collectif des gaines tarsales fibulaires, non additif à la gaine commune et à la gaine plantaire.	A_REVOIR	VERIFIE_SOURCE
+2764	80	candidat	C6578	Gaine commune des tendons fibulaires : segment rétromalléolaire commun aux C6466 et C6467, distinguer la séparation distale des gaines et les rétinacula C6535/C6536 ; pas de double stock au segment commun.	A_REVOIR	VERIFIE_SOURCE
+2765	80	candidat	C6579	Gaine plantaire du long fibulaire : interface du trajet plantaire C6466 au cuboïde et au-delà, à distinguer du segment commun proximal et de la cavité péronéo-cuboïdienne dont une série décrit l'indépendance.	A_REVOIR	VERIFIE_SOURCE
+2766	80	repere	-	Collectif des gaines des orteils, dont les composantes fibreuses et synoviales se recouvrent ; aucun contenant supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2767	80	candidat	C6580	Gaines fibreuses des orteils : renforts passifs sur les trajets des fléchisseurs digitaux, avec subdivisions annulaires et cruciformes ; distinguer parois et tendon, particularités hallux et rayons latéraux.	A_REVOIR	VERIFIE_SOURCE
+2768	80	candidat	C6581	Portions annulaires des gaines fibreuses digitales : catégorie anatomique A1–A5 de TA2, nombre et visibilité à vérifier par rayon ; quatre anneaux latéraux et trois à l'hallux décrits en échographie, A5 observé en IRM de très haut champ, non imposé à chaque orteil.	A_REVOIR	VERIFIE_SOURCE
+2769	80	candidat	C6582	Portions cruciformes des gaines fibreuses digitales : renforts entre segments annulaires (TA2 C1–C3) ; orientation, occurrence et identification par orteil à documenter, sans reprendre les paramètres des doigts de la main.	A_REVOIR	VERIFIE_SOURCE
+2770	80	candidat	C6583	Gaines synoviales des orteils : enveloppes de glissement des tendons fléchisseurs digitaux ; limites proximales et distales et continuités avec la gaine tarsale à vérifier séparément de la paroi fibreuse.	A_REVOIR	VERIFIE_SOURCE
+2771	80	candidat	C6584	Mésotendons et vincula du pied : repères de connexion entre tendon et enveloppe pouvant porter des vaisseaux, notamment fibulaires ; nombre et trajet spécifiques aux rayons non établis, ne pas transposer les vincula de la main.	A_REVOIR	VERIFIE_SOURCE

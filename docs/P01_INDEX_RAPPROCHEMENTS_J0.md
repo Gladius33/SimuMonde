@@ -5,8 +5,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | Partie | Fichier | Lignes de données | Périmètre |
 |---|---|---:|---|
 | 01 | [Historique](P01_RAPPROCHEMENTS_J0.tsv) | 4595 | Rapprochements existants jusqu'à TH08 f96–97 ; conserve les 4595 lignes, avec affinements versionnés en place |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2852 | TH08 f98–117, rubrique f121, TA2 366–2753 |
-| Total | Union des deux parties | 7447 | Pas de doublon créé par la scission |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2870 | TH08 f98–117, rubrique f121, TA2 366–2771 |
+| Total | Union des deux parties | 7465 | Pas de doublon créé par la scission |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -117,3 +117,5 @@ Le 26 décembre à 06 h 30, dix-neuf dispositions TA2 2703–2721 ajoutées en p
 Le 26 décembre à 07 h, 17 dispositions TA2 2722–2738 ajoutées en partie 02 : 15 fiches, une rubrique et une variante sans C. Les bourses trochantériques et de l'obturateur interne présentent des recouvrements terminologiques à arbitrer ; TA2737 est maintenu sans C propre, à la suite d'une discordance avec 61 dissections. Partie historique intacte.
 
 Le 26 décembre à 07 h 30, quinze dispositions TA2 2739–2753 ajoutées en partie 02, toutes liées à de nouvelles fiches. Le récessus subpoplité est un prolongement du genou et non une bourse autonome ; distinctions et communications postérieures restent à vérifier, et les bourses malléolaires acquises ne sont pas imposées à tous les profils. Partie historique intacte.
+
+Le 26 décembre à 08 h, dix-huit dispositions TA2 2754–2771 ajoutées en partie 02 : treize fiches et cinq rubriques. TA2771, initialement classé repère, désigne bien des mésotendons/vincula et reçoit une fiche ; la gaine commune des fibulaires ne constitue pas deux stocks et les poulies des orteils ne reprennent pas automatiquement celles des doigts. Partie historique intacte. Revue séquentielle des 798 positions du chapitre musculaire achevée : 707 avec C, 91 autres dispositions ; pas de qualification fonctionnelle.

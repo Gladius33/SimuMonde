@@ -1159,3 +1159,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 14 h 30 Paris — jéjunum et iléon
 
 [TA2 2958–2962](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [plaques et variante](P01_REGISTRE_J0_PLAQUES_ILEALES_VARIANTE_MECKEL.tsv), carte §176. Cinq positions, huit fiches affinées, trois nouvelles, sept liaisons et quatorze dossiers candidats. Table 2933–3022 : 89/90 positions raccordées, revue détaillée jusqu'à 2962 seulement. Diverticule de Meckel conditionnel, pas de présence universelle. TA2 5121/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6623 C, 916 K, 705 V candidates, 210 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2963 et suivantes.
+
+### 26 décembre, 15 h Paris — couches et interfaces du gros intestin
+
+[TA2 2963–2969](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [interfaces coliques](P01_REGISTRE_J0_INTERFACES_PAROI_COLIQUE.tsv), carte §177. Sept positions, neuf fiches précisées, sept nouvelles, neuf liaisons et quinze dossiers candidats. Table 2933–3022 : 89/90 positions raccordées, revue détaillée jusqu'à 2969 seulement. TA2 5121/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6630 C, 925 K, 720 V candidates, 211 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2970 et suivantes.

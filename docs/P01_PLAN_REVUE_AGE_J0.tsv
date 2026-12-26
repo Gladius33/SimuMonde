@@ -704,3 +704,18 @@ V0702	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Contrô
 V0703	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer présence, implantation, dimensions et biais de sélection, sans incidence universelle.	CANDIDATE_NON_QUALIFIEE
 V0704	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer variante anatomique conditionnelle et développement normal ; pas de fréquence adulte déduite.	CANDIDATE_NON_QUALIFIEE
 V0705	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer conduit embryonnaire, vestige, perméabilité et vaisseaux ; contrôler référentiel TE2 ultérieurement sans supposer continuité.	CANDIDATE_NON_QUALIFIEE
+V0706	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Distinguer couverture pariétale, fascia et plan obtenu par mobilisation ; pas de déduction de mobilité saine.	CANDIDATE_NON_QUALIFIEE
+V0707	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer stade, région, définition de fusion et diversité anatomique ; pas de règle uniforme.	CANDIDATE_NON_QUALIFIEE
+V0708	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter méthodes, préparation et état de distension ; aucune force de contraction déduite.	CANDIDATE_NON_QUALIFIEE
+V0709	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer modalité, diamètre et état de remplissage ; pas de seuil clinique ni épaisseur constante.	CANDIDATE_NON_QUALIFIEE
+V0710	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter organisation et mécanique mesurée séparément ; aucune élasticité inférée de diamètre fibrillaire.	CANDIDATE_NON_QUALIFIEE
+V0711	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer topologie régionale puis perfusion et transfert indépendamment ; présence d'un réseau ne qualifie pas réserve de débit.	CANDIDATE_NON_QUALIFIEE
+V0712	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier concentration, longueur, débit et bilan de chaque soluté, sans extrapolation aux autres âges.	CANDIDATE_NON_QUALIFIEE
+V0713	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Identifier les groupes non pathologiques, distinguer structures et mesure directe de perméabilité.	CANDIDATE_NON_QUALIFIEE
+V0714	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer fractions et méthodes ex vivo, ne pas inférer flux ou dimensions in vivo.	CANDIDATE_NON_QUALIFIEE
+V0715	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier état tissulaire, régions et sélection ; aucune extrapolation continue.	CANDIDATE_NON_QUALIFIEE
+V0716	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Séparer échantillons, morphométrie, index mitotique et taux de renouvellement ; pas de déduction de cinétique.	CANDIDATE_NON_QUALIFIEE
+V0717	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Comparer avec mesures 3D et groupes d'âge, ne pas généraliser à tout le côlon.	CANDIDATE_NON_QUALIFIEE
+V0718	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Décrire états de différenciation et localisation, sans importer une courbe d'âge ou fixer un âge de transition universel.	CANDIDATE_NON_QUALIFIEE
+V0719	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Confronter morphologie, marqueurs et stade, sans déduire fonction motrice mature.	CANDIDATE_NON_QUALIFIEE
+V0720	—	AGE-00;AGE-01;AGE-02;AGE-03;AGE-04;AGE-05;AGE-06;AGE-07;AGE-08	Vérifier marqueurs, distribution et effet de sélection ; pas de causalité neuromodulatrice déduite.	CANDIDATE_NON_QUALIFIEE

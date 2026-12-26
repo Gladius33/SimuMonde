@@ -1,0 +1,5 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6599	A07	C1938	cell	Cellules interstitielles de Cajal gastriques, famille régionale de phénotypes et réseaux ; distinguer localisation, marqueur et fonction électrique mesurée, sous-types non additionnels au total.	PMID:2790731;PMID:15375758;PMID:35037698	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6600	A07	C6599	cell	ICC associées au plan myentérique gastrique, réseau au voisinage des couches musculaires ; contacts et distribution selon région, non synonyme du neurone du plexus.	PMID:2790731;PMID:15375758	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6601	A07	C6599	cell	ICC intramusculaires gastriques, réseaux dans les faisceaux de musculeuse selon la couche et le secteur ; ne pas sommer avec la catégorie parentale ni attribuer un couplage individuel sans preuve.	PMID:2790731;PMID:35037698	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6602	A07	C6599	cell	ICC du versant sous-muqueux de la musculeuse antrale, réseau régional décrit ultrastructuralement ; ne pas généraliser à toute la sous-muqueuse ou tout l'estomac.	PMID:2790731	G05;G06;G12;G13;G15	deferred	NON_EVALUE

@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0124	A07	-	organ	Estomac	TA05:2901;TH08:H3.04.02.1.00019	G05	aggregate	NON_EVALUE
+C0124	A07	-	organ	Estomac (gaster, note 430) : organe gastrique, réservoir et transit vers le duodénum, lumière C2021, paroi et territoires régionaux non additifs ; volume d'aliment, sécrétions, gaz et volume géométrique distincts.	TA05:2901;TH08:H3.04.02.1.00019	G05;G06;G12;G13;G15	aggregate	NON_EVALUE
 C0125	A07	-	organ	Intestin grêle, repère anatomique	TA05:2933;TH08:H3.04.03.0.00001	G05	aggregate	NON_EVALUE
 C0126	A07	C0125	region	Duodénum	TA05:2944;TH08:H3.04.03.0.00030	G05	initial	NON_EVALUE
 C0127	A07	C0125	region	Jéjunum	TA05:2958;TH08:H3.04.03.0.00033	G05	initial	NON_EVALUE

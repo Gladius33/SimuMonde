@@ -1,15 +1,15 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1967	A07	C0124	region	Face antérieure gastrique, repère de surface	TA05:2902	G05	deferred	NON_EVALUE
-C1968	A07	C0124	region	Face postérieure gastrique, repère de surface	TA05:2903	G05	deferred	NON_EVALUE
-C1969	A07	C0124	region	Grande courbure gastrique, bord géométrique	TA05:2904	G05	deferred	NON_EVALUE
-C1970	A07	C0124	region	Petite courbure gastrique, bord géométrique	TA05:2905	G05	deferred	NON_EVALUE
-C1971	A07	C1970	region	Incisure angulaire de l'estomac	TA05:2906	G05	deferred	NON_EVALUE
-C1972	A07	C0124	tissue	Séreuse gastrique régionale	TA05:2907;TH08:H3.04.02.1.00046	G05	deferred	NON_EVALUE
-C1973	A07	C0124	tissue	Sous-séreuse gastrique régionale	TA05:2908;TH08:H3.04.02.1.00047	G05	deferred	NON_EVALUE
-C1974	A07	C0124	tissue	Musculeuse de l'estomac	TA05:2909;TH08:H3.04.02.1.00042	G05	deferred	NON_EVALUE
-C1975	A07	C1974	tissue	Couche musculaire gastrique longitudinale	TA05:2910	G05	deferred	NON_EVALUE
-C1976	A07	C1974	tissue	Couche musculaire gastrique circulaire	TA05:2911	G05	deferred	NON_EVALUE
-C1977	A07	C1974	tissue	Fibres obliques de la musculeuse gastrique	TA05:2912	G05	deferred	NON_EVALUE
+C1967	A07	C0124	region	Face antérieure gastrique, surface régionale dont orientation ventro-crâniale dépend de la géométrie, de la posture et du remplissage ; pas de paroi indépendante ni de coefficient de contraction uniforme.	TA05:2902	G05;G06;G13;G15	deferred	NON_EVALUE
+C1968	A07	C0124	region	Face postérieure gastrique, surface dorsocaudale de référence ; rapports avec plans voisins et déplacement de la paroi variables, sans assimilation à une couche histologique.	TA05:2903	G05;G06;G13;G15	deferred	NON_EVALUE
+C1969	A07	C0124	region	Grande courbure, bord convexe et référence spatiale de trajet ; les réseaux vasculaires, orientations musculaires et signaux électriques régionaux doivent être localisés séparément, sans conduite luminale additionnelle.	TA05:2904	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1970	A07	C0124	region	Petite courbure, bord concave de référence distinct de la lumière et de l'incisure C1971 ; géométrie variable selon remplissage, continuités musculaires et attaches à documenter.	TA05:2905	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1971	A07	C1970	region	Incisure angulaire de la petite courbure, repère radiographique décrit par note 431 en position debout avec baryte ; position et valeur de frontière anatomique versus fonctionnelle à distinguer.	TA05:2906	G05;G13;G15	deferred	NON_EVALUE
+C1972	A07	C0124	tissue	Séreuse gastrique, mésothélium C2020 et tissu de soutien C2019 ; étendue régionale, réflexions péritonéales et interfaces à documenter, non couche mécanique indépendante par défaut.	TA05:2907;TH08:H3.04.02.1.00046	G05;G08;G13;G15	deferred	NON_EVALUE
+C1973	A07	C0124	tissue	Sous-séreuse gastrique (note 432), tissu conjonctif sous la séreuse, composition et épaisseur régionales variables ; distinguer graisse sous-séreuse et interfaces d'imagerie.	TA05:2908;TH08:H3.04.02.1.00047	G05;G08;G13;G15	deferred	NON_EVALUE
+C1974	A07	C0124	tissue	Musculeuse gastrique externe, orientations longitudinale C1975, circulaire C1976 et oblique C1977 localement entremêlées ; distincte de la musculaire muqueuse C2015 et des réseaux nerveux ou interstitiels.	TA05:2909;TH08:H3.04.02.1.00042	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1975	A07	C1974	tissue	Plan musculaire longitudinal externe, faisceaux non uniformes et connexions régionales avec fibres circulaires ; distinguer orientation locale, raccourcissement et activation distribuée.	TA05:2910	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1976	A07	C1974	tissue	Plan musculaire circulaire, organisation et épaisseur de myocytes variant selon région ; contraction de paroi et propagation électrique non synonymes, continuités vers cardia et pylore à instruire.	TA05:2911	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1977	A07	C1974	tissue	Fibres obliques gastriques, orientation et faisceaux régionaux, connexions aux fibres circulaires notamment près de la jonction cardiale ; pas de troisième nappe complète imposée à toute la paroi.	TA05:2912	G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C1978	A07	C0124	tissue	Sous-muqueuse gastrique	TA05:2913;TH08:H3.04.02.1.00041	G05	deferred	NON_EVALUE
 C1979	A07	C0124	tissue	Muqueuse gastrique	TA05:2914;TH08:H3.04.02.1.00020	G05;G09	deferred	NON_EVALUE
 C1980	A07	C1979	structure	Plis gastriques, relief variable avec le volume	TA05:2915	G05	deferred	NON_EVALUE

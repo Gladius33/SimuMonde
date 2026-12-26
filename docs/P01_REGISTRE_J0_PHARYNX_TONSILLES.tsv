@@ -35,16 +35,16 @@ C0881	A07	C0879	structure	Pli salpingopalatin, relief de voisinage entre région
 C0882	A07	C0876	structure	Torus levatorius : relief de muqueuse couvrant le muscle élévateur C6031 selon note 425 ; distinguer géométrie en surface, mouvement et commande du muscle, pas structure contractile propre.	TA05:2871	G05	deferred	NON_EVALUE
 C0883	A07	C0876	region	Récessus de Rosenmüller : espace latéral en arrière de la trompe cartilagineuse selon note 426, distinct du sillon plus caudal derrière le pli salpingopharyngien ; profondeur individuelle, pas une conduite indépendante.	TA05:2873	G05;G09	deferred	NON_EVALUE
 C0884	A07	C0876	structure	Crête palatopharyngienne dite de Passavant : relief dynamique de paroi postérieure et parfois latérale, variable selon tâche et sujet ; non identique à tout déplacement antérieur de la paroi ni à un muscle annulaire démontré.	TA05:2874	G05	deferred	NON_EVALUE
-C0885	A07	C0435	region	Vallécule épiglottique, repère d'espace local	TA05:2876	G05;G02	deferred	NON_EVALUE
-C0886	A07	C0435	structure	Pli glossoépiglottique médian, relief distinct de l'épiglotte	TA05:2877	G05	deferred	NON_EVALUE
-C0887	A07	C0435	structure	Pli glossoépiglottique latéral, instance latéralisable	TA05:2878	G05	deferred	NON_EVALUE
-C0888	A07	C0869	region	Laryngopharynx, secteur inférieur partagé, non assimilé au larynx	TA05:2879;TH08:H3.04.01.1.00015	G01;G02;G05	deferred	NON_EVALUE
-C0889	A07	C0888	region	Récessus piriforme, topographie du secteur inférieur	TA05:2880	G05	deferred	NON_EVALUE
-C0890	A07	C0888	structure	Pli muqueux voisin du nerf laryngé supérieur C0467, distinct du nerf	TA05:2881	G05;G12	deferred	NON_EVALUE
-C0891	A07	C0888	interface	Rétrécissement pharyngo-œsophagien, repère anatomique sans loi sphinctérienne	TA05:2882	G05;G15	deferred	NON_EVALUE
-C0892	A07	-	compartment	Espace péripharyngé, distinct de la lumière pharyngée	TA05:2883	G08;G05	deferred	NON_EVALUE
-C0893	A07	-	compartment	Espace rétropharyngé, frontière anatomique à préciser	TA05:2884	G08;G05	deferred	NON_EVALUE
-C0894	A07	-	compartment	Espace parapharyngé, région latérale distincte de la lumière	TA05:2885	G08;G05	deferred	NON_EVALUE
+C0885	A07	C0435	region	Vallécule épiglottique, dépression muqueuse entre base linguale et épiglotte ; paire latéralisable séparée par le pli médian, géométrie et contenu transitoire distincts ; note 427 ne crée pas un second territoire laryngé.	TA05:2876	G02;G05;G13	deferred	NON_EVALUE
+C0886	A07	C0435	structure	Pli glossoépiglottique médian, relief muqueux séparant les vallécules, distinct du ligament hyoépiglottique profond C5680 et de l'épiglotte C1358.	TA05:2877	G02;G05;G06	deferred	NON_EVALUE
+C0887	A07	C0435	structure	Pli glossoépiglottique latéral, relief de limite latérale ; continuité fasciale avec des insertions du stylopharyngien décrite sur cadavres, sans loi de déplacement universelle.	TA05:2878	G02;G05;G06;G13	deferred	NON_EVALUE
+C0888	A07	C0869	region	Laryngopharynx ou hypopharynx, territoire caudal partagé distinct de la lumière du larynx ; trajet du bol et voie aérienne à suivre en fonction de la fermeture et de la phase respiratoire.	TA05:2879;TH08:H3.04.01.1.00015	G01;G02;G05;G13;G15	deferred	NON_EVALUE
+C0889	A07	C0888	region	Récessus piriforme, dépression latérale du laryngopharynx ; transit ou résidu du bol possibles selon tâche, pas de réservoir fermé ni de voie aérienne indépendante.	TA05:2880	G02;G05;G13;G15	deferred	NON_EVALUE
+C0890	A07	C0888	structure	Pli du nerf laryngé supérieur, relief muqueux distinct de C0467 et de ses rameaux submuqueux ; ne pas assimiler sa géométrie aux territoires sensitifs ou à une voie motrice.	TA05:2881	G02;G05;G12;G13	deferred	NON_EVALUE
+C0891	A07	C0888	interface	Rétrécissement pharyngo-œsophagien (entrée de l'œsophage, bouche de Killian), repère de lumière distinct de la déhiscence de Killian et du complexe sphinctérien dynamique ; pression, relaxation et ouverture distinctes.	TA05:2882	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C0892	A07	-	compartment	Ensemble topographique péripharyngé hors lumière ; représentation des régions voisines sans addition de leur volume ni cloison universelle.	TA05:2883	G05;G08;G13	deferred	NON_EVALUE
+C0893	A07	C0892	compartment	Espace rétropharyngé antérieur au fascia alaire C6107 dans les descriptions consultées, distinct de l'espace postérieur C6596 ; étendue et continuités variables selon méthode et niveau.	TA05:2884	G05;G06;G08;G09;G13;G15	deferred	NON_EVALUE
+C0894	A07	C0892	compartment	Espace parapharyngé, territoire latéral avec subdivisions et limites variables selon niveau et écoles de nomenclature ; distinguer graisse, glandes, nerfs, vaisseaux et fascias sans volume additif.	TA05:2885	G05;G06;G08;G09;G12;G13;G15	deferred	NON_EVALUE
 C0895	A07	C0870	cell	Fibre musculaire pharyngée orientée longitudinalement, repère régional	TH08:H3.04.01.1.00007	G05	deferred	NON_EVALUE
 C0896	A07	C0870	cell	Fibre des constricteurs pharyngés, repère régional sans loi de force	TH08:H3.04.01.1.00008	G05	deferred	NON_EVALUE
 C0897	A07	C0873	tissue	Revêtement respiratoire décrit dans le nasopharynx, instance régionale du repère C0226	TH08:H3.04.01.1.00010	G01;G02;G09	deferred	NON_EVALUE

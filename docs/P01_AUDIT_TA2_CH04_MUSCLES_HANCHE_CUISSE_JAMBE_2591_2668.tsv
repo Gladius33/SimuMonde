@@ -1,22 +1,22 @@
 ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-2591	74	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
-2592	74	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
-2593	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2594	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2595	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2596	74	report	-	Entrée entre parenthèses dans la source ; occurrence à préciser et à ne pas attribuer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
-2597	74	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
-2598	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2599	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2600	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2601	74	report	-	Transmission aponévrotique du plan glutéal, distincte d’un effecteur actif.	A_REVOIR	VERIFIE_SOURCE
-2602	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2603	74	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
-2604	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2605	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2606	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2607	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
-2608	74	report	-	Effecteur ou partie de la hanche : différencier rotation, déplacement et stabilisation du bassin selon appui et posture.	A_REVOIR	VERIFIE_SOURCE
+2591	74	repere	-	Titre du système musculaire inférieur, pas d'effecteur supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2592	74	repere	-	Collectif des muscles du membre inférieur, non additif.	A_REVOIR	VERIFIE_SOURCE
+2593	74	candidat	C6411	Iliopsoas : collectif des ventres iliaque et psoas majeur, tendon commun non obligatoire, non additif.	A_REVOIR	VERIFIE_SOURCE
+2594	74	candidat	C6412	Iliaque : ventre dans fosse iliaque, contribution à flexion de hanche, architecture tendineuse variable ; distinct du fascia C6230.	A_REVOIR	VERIFIE_SOURCE
+2595	74	candidat	C6413	Psoas majeur : attaches lombaires et fémorales, flexion et stabilisation dépendantes de la posture ; distinct du fascia C6229.	A_REVOIR	VERIFIE_SOURCE
+2596	74	candidat	C6414	Psoas mineur conditionnel : ventre et tendon inconstants, attaches fasciales et pelviennes variables ; ne pas supposer flexion directe de hanche.	A_REVOIR	VERIFIE_SOURCE
+2597	74	repere	-	Rubrique glutéale superficielle, pas de force additionnelle.	A_REVOIR	VERIFIE_SOURCE
+2598	74	candidat	C6415	Grand glutéal : extension et rotation selon pose, insertion fémorale et continuité avec fascia lata à distinguer.	A_REVOIR	VERIFIE_SOURCE
+2599	74	candidat	C6416	Moyen glutéal : stabilisation dynamique en appui et abduction, orientation et recrutement régionaux variables.	A_REVOIR	VERIFIE_SOURCE
+2600	74	candidat	C6417	Petit glutéal : attaches trochantérienne et capsulaire, portions antérieure et postérieure à distinguer selon architecture et tâche.	A_REVOIR	VERIFIE_SOURCE
+2601	74	candidat	C6418	Aponévrose glutéale : plan fibreux lié au moyen glutéal, transmission et continuité fasciale à caractériser, non effecteur actif.	A_REVOIR	VERIFIE_SOURCE
+2602	74	candidat	C6419	Tenseur du fascia lata : effecteur en continuité avec tractus iliotibial, distinguer tension fasciale et mouvement articulaire.	A_REVOIR	VERIFIE_SOURCE
+2603	74	repere	-	Rubrique glutéale profonde, distincte des trajets et tendon conjoint.	A_REVOIR	VERIFIE_SOURCE
+2604	74	candidat	C6420	Piriforme : effecteur sacral vers grand trochanter par grande ouverture ischiatique ; distinct du fascia C6250.	A_REVOIR	VERIFIE_SOURCE
+2605	74	candidat	C6421	Obturateur interne : ventre pelvien et tendon réfléchi par petite ouverture ischiatique ; distinct du fascia C6247, tendon conjoint variable.	A_REVOIR	VERIFIE_SOURCE
+2606	74	candidat	C6422	Jumeau supérieur : effecteur court depuis région de l'épine ischiatique rejoignant tendon obturateur interne, recrutement et transmission à distinguer.	A_REVOIR	VERIFIE_SOURCE
+2607	74	candidat	C6423	Jumeau inférieur : effecteur depuis territoire de tubérosité ischiatique rejoignant tendon obturateur interne ; indépendance anatomique à vérifier.	A_REVOIR	VERIFIE_SOURCE
+2608	74	candidat	C6424	Carré fémoral : trajet de l'ischium vers crête intertrochantérienne, notamment C5471 ; moment de rotation et compression selon pose.	A_REVOIR	VERIFIE_SOURCE
 2609	74	repere	-	Intitulé ou compartiment. Pas de volume ou de commande supplémentaire du seul fait du regroupement.	A_REVOIR	VERIFIE_SOURCE
 2610	74	report	-	Effecteur ou partie de la cuisse : distinguer attaches, articulations franchies et mouvement par phase d’appui ; ne pas imposer une loi commune par loge.	A_REVOIR	VERIFIE_SOURCE
 2611	74	report	-	Passage anatomique avec contenu à préciser ; ne pas compter un flux de membre en plus de celui du trajet qu’il contient.	A_REVOIR	VERIFIE_SOURCE

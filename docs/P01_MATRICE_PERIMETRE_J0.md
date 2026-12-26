@@ -1063,3 +1063,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 02 h 30 Paris — gaines tendineuses et poulies digitales
 
 [TA2 2569–2590](P01_AUDIT_TA2_CH04_MUSCLES_MAIN_ET_GLISSEMENT_2519_2590.tsv), [registre](P01_REGISTRE_J0_GAINES_POIGNET_DIGITALES.tsv), carte §152. 22 positions relues : 16 raccordées (+16 liens nets), six rubriques. 28 nouvelles fiches dont douze subdivisions ; table 2519–2590 relue en entier, 60/72 avec C, trois variantes et neuf rubriques documentées. TA2 4952/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7291 lignes (4595 historique, 2696 partie 02). 6410 C, 752 K, 456 V candidates, 186 registres. Les gaines, renforts, communications et vascularisation restent distincts ; aucune fonction ou âge qualifiés. J0 ouvert, aucun code. Prochaine tranche TA2 2591 et suivantes.
+
+### 26 décembre, 03 h Paris — hanche et glutéaux
+
+[TA2 2591–2608](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_HANCHE_GLUTEAUX.tsv), carte §153. 18 positions relues, 14 fiches nouvelles (+14 liens nets), quatre rubriques. TA2 4966/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7309 lignes (4595 historique, 2714 partie 02). 6424 C, 757 K, 463 V candidates, 187 registres. Les muscles et leurs fascias, les variantes et la convergence tendineuse sont distingués ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2609 et suivantes.

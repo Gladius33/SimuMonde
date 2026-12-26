@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1915	A07	-	structure	Canal digestif, repère longitudinal du laryngopharynx à l'anus	TH08:H3.04.02.0.00001;TA05:2886	G05	deferred	NON_EVALUE
+C1915	A07	-	structure	Canal digestif, agrégat longitudinal laryngopharynx–anus pour ce classement ; interface oropharyngée déjà cartographiée, ne pas sommer l'ensemble avec ses portions ni assimiler toute lumière pharyngée au canal.	TH08:H3.04.02.0.00001;TA05:2886	G05;G15	deferred	NON_EVALUE
 C1916	A07	C1915	tissue	Muqueuse du canal digestif, catégorie régionale instanciable	TH08:H3.04.02.0.00002	G05;G09	deferred	NON_EVALUE
 C1917	A07	C1916	tissue	Couche épithéliale digestive, type à renseigner localement	TH08:H3.04.02.0.00003	G05;G09	deferred	NON_EVALUE
 C1918	A07	C1916	tissue	Chorion muqueux digestif, territoire de soutien	TH08:H3.04.02.0.00004	G05;G08;G09	deferred	NON_EVALUE
@@ -23,19 +23,19 @@ C1935	A07	C1915	tissue	Séreuse digestive, localisation à renseigner	TH08:H3.04
 C1936	A07	C1935	tissue	Chorion propre de la séreuse digestive	TH08:H3.04.02.0.00022	G05	deferred	NON_EVALUE
 C1937	A07	C1935	tissue	Mésothélium séreux digestif, instance régionale	TH08:H3.04.02.0.00023	G05;G08	deferred	NON_EVALUE
 C1938	A07	-	cell	Cellule interstitielle entérique de coordination électrique, repère ICC à typer	TH08:H3.04.02.0.00040	G05;G12	deferred	NON_EVALUE
-C1939	A07	C0436	tissue	Adventice œsophagienne, enveloppe régionale	TA05:2888;TH08:H3.04.02.1.00018	G05	deferred	NON_EVALUE
-C1940	A07	C0436	tissue	Musculeuse œsophagienne, organisation selon niveau	TA05:2889;TH08:H3.04.02.1.00014	G05	deferred	NON_EVALUE
-C1941	A07	C1940	structure	Attache tendineuse crico-œsophagienne, distincte du muscle	TA05:2890	G05;G06	deferred	NON_EVALUE
-C1942	A07	C0436	tissue	Sous-muqueuse œsophagienne	TA05:2891;TH08:H3.04.02.1.00009	G05	deferred	NON_EVALUE
-C1943	A07	C0436	tissue	Muqueuse œsophagienne	TA05:2892;TH08:H3.04.02.1.00002	G05;G09	deferred	NON_EVALUE
-C1944	A07	C0436	structure	Famille glandulaire œsophagienne, population régionale variable	TA05:2893;TH08:H3.04.02.1.00005	G05	deferred	NON_EVALUE
-C1945	A07	C0436	region	Segment cervical de l'œsophage	TA05:2894	G05	deferred	NON_EVALUE
-C1946	A07	C0436	region	Segment thoracique de l'œsophage	TA05:2895	G05	deferred	NON_EVALUE
-C1947	A07	C1946	interface	Rétrécissement broncho-aortique œsophagien, repère de voisinage	TA05:2896	G05;G01;G02	deferred	NON_EVALUE
-C1948	A07	C0436	interface	Rétrécissement œsophagien diaphragmatique, distinct de l'orifice musculaire C0523	TA05:2897	G05;G02	deferred	NON_EVALUE
-C1949	A07	C0436	region	Segment abdominal de l'œsophage	TA05:2898	G05	deferred	NON_EVALUE
-C1950	A07	C1949	tissue	Séreuse régionale de l'œsophage, étendue à renseigner	TA05:2899	G05	deferred	NON_EVALUE
-C1951	A07	C1949	tissue	Sous-séreuse régionale de l'œsophage	TA05:2900	G05	deferred	NON_EVALUE
+C1939	A07	C0436	tissue	Adventice œsophagienne, enveloppe conjonctive de voisinage hors revêtement séreux régional ; décrire interface médiastinale sans ajouter une séreuse sur tout le trajet.	TA05:2888;TH08:H3.04.02.1.00018	G05;G08;G13;G15	deferred	NON_EVALUE
+C1940	A07	C0436	tissue	Musculeuse œsophagienne, plans interne circulaire et externe longitudinal ; muscles striés et lisses coexistent dans une zone de transition C6597, limites non fixées par tiers ; distincte de la musculaire muqueuse C1956.	TA05:2889;TH08:H3.04.02.1.00014	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1941	A07	C1940	structure	Tendon crico-œsophagien : attache des fibres longitudinales à la face postérieure de la lame cricoïdienne selon note 429 ; continuités avec bandes tendineuses variables à vérifier, distinct du cricopharyngien et du sphincter entier.	TA05:2890	G02;G05;G06;G13	deferred	NON_EVALUE
+C1942	A07	C0436	tissue	Sous-muqueuse œsophagienne, plan conjonctif contenant glandes propres C1957, vaisseaux et structures nerveuses ; distinguer de la lamina propria et du plan intermusculaire.	TA05:2891;TH08:H3.04.02.1.00009	G05;G08;G09;G12;G13	deferred	NON_EVALUE
+C1943	A07	C0436	tissue	Muqueuse œsophagienne : revêtement malpighien non kératinisé C1952, chorion et musculaire muqueuse C1956 ; barrière et renouvellement à mesurer séparément des sécrétions et de la musculeuse.	TA05:2892;TH08:H3.04.02.1.00002	G05;G09;G13;G15	deferred	NON_EVALUE
+C1944	A07	C0436	structure	Famille glandulaire œsophagienne, distinguer groupes muqueux supérieur C1954 et distal C1955, glandes sous-muqueuses C1957 et leurs conduits C6598 ; distribution variable, pas de cumul avec les sous-types ni de débit déduit d'un marqueur.	TA05:2893;TH08:H3.04.02.1.00005	G05;G09;G13;G15	deferred	NON_EVALUE
+C1945	A07	C0436	region	Segment cervical, de la jonction pharyngo-œsophagienne à l'entrée thoracique ; rapports trachéaux et fasciaux, longueur et déplacement en fonction du développement et de la posture.	TA05:2894	G02;G05;G06;G13;G15	deferred	NON_EVALUE
+C1946	A07	C0436	region	Segment thoracique, du défilé supérieur au hiatus diaphragmatique ; voisinages médiastinaux, trajet et calibre dynamique distincts de la colonne d'air au repos.	TA05:2895	G01;G02;G05;G13;G15	deferred	NON_EVALUE
+C1947	A07	C1946	interface	Rétrécissement broncho-aortique, repère de voisinage de la crosse aortique C0266 et de la bronche gauche C0039 ; épaississement musculaire régional proposé dans une étude, fonction sphinctérienne autonome non démontrée.	TA05:2896	G01;G02;G05;G06;G13;G15	deferred	NON_EVALUE
+C1948	A07	C0436	interface	Rétrécissement diaphragmatique de l'œsophage, distinct du hiatus C0523, des piliers et du sphincter inférieur C1966 ; contributions liées à respiration, pression et distension à dissocier.	TA05:2897	G02;G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C1949	A07	C0436	region	Segment abdominal entre hiatus et jonction gastrique, longueur et rapports soumis aux déplacements ; continuité musculaire avec cardia sans assimilation du segment à la zone de pression inférieure.	TA05:2898	G02;G05;G06;G13;G15	deferred	NON_EVALUE
+C1950	A07	C1949	tissue	Séreuse œsophagienne régionale selon TA2, rattachée au segment abdominal ; étendue et surfaces exactes à vérifier, ne pas appliquer un revêtement mésothélial uniforme à toutes les faces ou à tous les segments.	TA05:2899	G05;G08;G13;G15	deferred	NON_EVALUE
+C1951	A07	C1949	tissue	Sous-séreuse œsophagienne régionale, plan de soutien sous C1950 là où présent ; matrice, épaisseur et continuité avec adventice non mesurées dans les sources revues.	TA05:2900	G05;G08;G13;G15	deferred	NON_EVALUE
 C1952	A07	C1943	tissue	Revêtement malpighien non kératinisé œsophagien	TH08:H3.04.02.1.00003	G05;G09	deferred	NON_EVALUE
 C1953	A07	C1952	cell	Cellule dendritiforme de l'épithélium œsophagien, identité à préciser	TH08:H3.04.02.1.00004	G05;G09	deferred	NON_EVALUE
 C1954	A07	C1944	structure	Glande œsophagienne supérieure, catégorie de présence variable	TH08:H3.04.02.1.00006	G05	deferred	NON_EVALUE

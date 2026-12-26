@@ -132,3 +132,5 @@ Le 26 décembre à 10 h, 15 dispositions TA2 2837–2854 déjà présentes ont �
 Le 26 décembre à 10 h 30, vingt dispositions TA2 2855–2874 ont été affinées en place dans l'historique, dont deux raccords nouveaux (hypophyse et bourse pharyngées) sur clés existantes. Aucun ajout de ligne : total 7480. La glande tubaire est un repère existant, non une nouvelle glande salivaire imposée ; désaccord taxonomique explicite. Aucun profil qualifié.
 
 Le 26 décembre à 11 h, onze dispositions TA2 2875–2885 ont été affinées en place dans l'historique 01a. Aucun changement de clé ou ajout de ligne (7480). C6596 individualise le compartiment postérieur au fascia alaire hors position TA2, sans assimiler les deux espaces. Aucun profil qualifié.
+
+Le 26 décembre à 11 h 30, quinze positions TA2 2886–2900 et seize lignes de dispositions historiques 01a ont été affinées en place. Les deux dispositions 2886, repérage C1915 et rubrique non additive, sont conservées. Aucun ajout de ligne (7480). Les deux nouvelles fiches de détail C6597/C6598 n'ajoutent pas de position TA2. Aucun profil qualifié.

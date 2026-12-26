@@ -1079,3 +1079,7 @@ Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [re
 ### 26 décembre, 04 h 30 Paris — jambe antérieure et latérale
 
 [TA2 2643–2655](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_JAMBE_ANTERIEURE_LATERALE.tsv), carte §156. Treize positions relues : treize nouvelles fiches (+13 liens nets), dont quatre repères spatiaux. TA2 5004/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7353 lignes (4595 historique, 2758 partie 02). 6469 C, 775 K, 487 V candidates, 190 registres. Variantes du troisième fibulaire et insertions distales distinctes, aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2656 et suivantes.
+
+### 26 décembre, 05 h Paris — triceps sural et loge profonde
+
+[TA2 2656–2668](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_TRICEPS_LOGE_PROFONDE.tsv), carte §157. Treize positions relues : douze nouvelles fiches (trois hors TA2), quatre anciennes précisées, sept liens nets. Table 2591–2668 entièrement relue, 74/78 raccordées et quatre rubriques non additives. TA2 5011/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7362 lignes (4595 historique, 2767 partie 02). 6481 C, 782 K, 496 V candidates, 191 registres. Sous-tendons, mobilité, charge et couplage musculoveineux distincts, aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2669 et suivantes.

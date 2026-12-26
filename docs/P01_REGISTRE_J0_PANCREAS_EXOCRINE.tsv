@@ -17,11 +17,11 @@ C1712	A07	C0146	tissue	Adventice dans le territoire biliaire terminal, interface
 C1713	A07	-	structure	Ampoule hépatopancréatique, dilatation terminale de confluence conditionnelle, dans la papille majeure selon forme habituelle (note 457) ; distinguer canal commun non dilaté, confluence courte et débouchés séparés.	TH08:H3.04.06.0.00021;TA05:3111	G05	deferred	NON_EVALUE
 C1714	A07	C1713	tissue	Muqueuse ampullaire, revêtement local distinct de la muqueuse duodénale et des deux apports en amont ; continuité et replis à observer.	TH08:H3.04.06.0.00022	G05	deferred	NON_EVALUE
 C1715	A07	C1713	structure	Sphincter ampullaire, composante musculaire autour de la confluence ampullaire lorsqu'elle existe ; Oddi employé aussi pour le complexe global, donc ne pas doubler activité et force du sphincter global.	TH08:H3.04.06.0.00023;TA05:3112	G05	deferred	NON_EVALUE
-C1716	A07	C0147	region	Tête du pancréas, territoire morphologique	TA05:3115	G05	deferred	NON_EVALUE
-C1717	A07	C1716	region	Processus unciné pancréatique	TA05:3116	G05	deferred	NON_EVALUE
-C1718	A07	C0147	region	Col du pancréas	TA05:3118	G05	deferred	NON_EVALUE
-C1719	A07	C0147	region	Corps du pancréas	TA05:3119	G05	deferred	NON_EVALUE
-C1720	A07	C0147	region	Queue du pancréas	TA05:3127	G05	deferred	NON_EVALUE
+C1716	A07	C0147	region	Tête du pancréas, territoire morphologique au contact de la courbe duodénale et des voies biliaires ; limites avec col selon repère d'imagerie, non frontière entre fonctions endocrine et exocrine.	TA05:3115	G05	deferred	NON_EVALUE
+C1717	A07	C1716	region	Processus unciné pancréatique, prolongement de la tête de configuration variable par rapport aux vaisseaux mésentériques supérieurs ; distinguer présence, calibre, trajet et tissu fonctionnel, sans imposer une forme.	TA05:3116	G05	deferred	NON_EVALUE
+C1718	A07	C0147	region	Col pancréatique, transition morphologique proche de la confluence veineuse portale et mésentérique ; largeur et limites selon plan de mesure, ne pas assimiler à une jonction de deux organes.	TA05:3118	G05	deferred	NON_EVALUE
+C1719	A07	C0147	region	Corps du pancréas, région entre col et queue, rapports viscéraux et vasculaires variables ; faces et bords sont repères non additifs, pas de répartition uniforme imposée des îlots.	TA05:3119	G05	deferred	NON_EVALUE
+C1720	A07	C0147	region	Queue du pancréas, territoire distal en rapport avec la rate ; forme et distance au hile variables, densité insulaire régionale à distinguer du débit sécrétoire et de la masse totale.	TA05:3127	G05	deferred	NON_EVALUE
 C1721	A07	C1710	structure	Sphincter du canal pancréatique, distinct du sphincter ampullaire	TA05:3130	G05	deferred	NON_EVALUE
 C1722	A07	C0126	interface	Papille majeure du duodénum, relief et interface de débouché du système biliopancréatique ; confluence C1713 conditionnelle, ouverture commune ou séparée selon anatomie. Le relief n'est pas l'ampoule ni le sphincter ; distinguer confluence, lumière et flux signé.	TA05:2955	G04;G05;G06;G12;G13;G15	deferred	NON_EVALUE
 C1723	A07	C0126	interface	Papille mineure du duodénum, relief variable associé à débouché du canal accessoire C1711 ; présence, continuité et perméabilité distinctes, tissu pancréatique local C6620 conditionnel, pas de sphincter distinct présumé ni débit en double.	TA05:2956	G04;G05;G06;G12;G13;G15	deferred	NON_EVALUE

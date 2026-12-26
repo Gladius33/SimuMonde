@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2909 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
-| Total | Union des trois fichiers | 7504 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2917 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
+| Total | Union des trois fichiers | 7512 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -146,3 +146,5 @@ Le 26 décembre à 13 h 30, onze dispositions TA2 2933–2943 ont été affinée
 Le 26 décembre à 14 h, seize dispositions historiques pour TA2 2944–2957 affinées (deux contextes préexistants pour chacune des papilles, conservés). Trois lignes nouvelles en partie 02 pour TA3781–3783, liens directs au support duodénal en plus du contexte C0234 dans table abdominopelvienne. 7483 lignes, 4000 + 595 + 2888 ; aucun raccord net TA2 car ces trois positions étaient déjà liées. Aucun profil qualifié.
 
 Le 26 décembre à 17 h 30, cinq clés historiques sont affinées et 21 nouvelles dispositions TA2 3023–3048 ajoutées en partie 02. Les positions étaient déjà liées contextuellement à C0139 ; aucun gain net TA2.
+
+Le 26 décembre à 20 h 30, six clés historiques TA2 3114–3127 sont affinées et huit nouveaux ancrages détaillés ajoutés en partie 02. Les 14 positions étaient déjà liées à une fiche en contexte ; aucun gain net TA2. Total 7512 lignes (4000 + 595 + 2917). Aucun profil qualifié.

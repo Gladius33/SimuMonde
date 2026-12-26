@@ -8,8 +8,8 @@ C1729	A07	C1726	structure	Plis muqueux vésiculaires : reliefs variables avec g�
 C1730	A07	C1726	structure	Crypte de muqueuse vésiculaire : niche épithéliale proposée pour cellules progénitrices, à distinguer de glandes péribiliaires et d'invaginations pathologiques traversant le muscle.	TH08:H3.04.06.0.00008	G05	deferred	NON_EVALUE
 C1731	A07	C0145	region	Col vésiculaire en continuité avec infundibulum et conduit cystique, région glandulaire C1732 ; géométrie locale distincte de résistance hydraulique effective.	TH08:H3.04.06.0.00009;TA05:3085	G05	deferred	NON_EVALUE
 C1732	A07	C1731	structure	Glandes muqueuses du col, architecture et sécrétion à caractériser ; ne pas assimiler aux glandes métaplasiques hors col.	TH08:H3.04.06.0.00010	G05	deferred	NON_EVALUE
-C1733	A07	C1747	structure	Conduit cystique, raccord variable	TH08:H3.04.06.0.00011;TA05:3101	G05	deferred	NON_EVALUE
-C1734	A07	C1733	structure	Pli muqueux cystique, disposition variable	TH08:H3.04.06.0.00012;TA05:3102	G05	deferred	NON_EVALUE
+C1733	A07	C1747	structure	Conduit cystique, raccord de la vésicule au réseau biliaire ; géométrie, longueur, insertion et voies alternatives variables, flux bidirectionnels possibles selon cycle ; pas de clapet unidirectionnel ni fermeture déduite.	TH08:H3.04.06.0.00011;TA05:3101	G05	deferred	NON_EVALUE
+C1734	A07	C1733	structure	Pli muqueux cystique dit spiral ou de Heister : relief variable, parfois oblique ou absent selon dissections, non hélice uniforme ; aucune preuve suffisante d'un sphincter ou clapet autonome.	TH08:H3.04.06.0.00012;TA05:3102	G05	deferred	NON_EVALUE
 C1735	A07	C0146	tissue	Muqueuse du conduit biliaire terminal	TH08:H3.04.06.0.00014	G05	deferred	NON_EVALUE
 C1736	A07	C1735	tissue	Épithélium prismatique du conduit biliaire terminal	TH08:H3.04.06.0.00015	G05	deferred	NON_EVALUE
 C1737	A07	C0146	structure	Glande du conduit biliaire terminal	TH08:H3.04.06.0.00016;TA05:3113	G05	deferred	NON_EVALUE
@@ -22,16 +22,16 @@ C1743	A07	C0145	region	Infundibulum vésiculaire, région de transition vers col
 C1744	A07	C0145	tissue	Séreuse vésiculaire sur la face péritonéalisée ; ne pas l'étendre au lit hépatique contigu, où la couche conjonctive externe aborde le foie.	TA05:3086	G05	deferred	NON_EVALUE
 C1745	A07	C0145	tissue	Couche conjonctive externe vésiculaire, dite sous-séreuse ; stratification interne/externe et distinction selon face péritonéale ou hépatique, pas de sous-muqueuse.	TA05:3087	G05	deferred	NON_EVALUE
 C1746	A07	C0145	tissue	Musculeuse propre vésiculaire, faisceaux lisses entrecoupés de conjonctif ; pas de muscularis mucosae distincte, géométrie non assimilée aux couches intestinales.	TA05:3088	G05	deferred	NON_EVALUE
-C1747	A07	-	structure	Réseau des conduits biliaires extra-hépatiques, catégorie topologique	TA05:3091	G05	deferred	NON_EVALUE
-C1748	A07	C1747	structure	Canal hépatique commun, raccord variable	TA05:3092	G05	deferred	NON_EVALUE
-C1749	A07	C1747	structure	Canal hépatique droit, confluence à préciser	TA05:3093	G05	deferred	NON_EVALUE
-C1750	A07	C1747	structure	Branche antérieure du territoire hépatique droit	TA05:3094	G05	deferred	NON_EVALUE
-C1751	A07	C1747	structure	Branche postérieure du territoire hépatique droit	TA05:3095	G05	deferred	NON_EVALUE
-C1752	A07	C1747	structure	Canal hépatique gauche, confluence à préciser	TA05:3096	G05	deferred	NON_EVALUE
-C1753	A07	C1747	structure	Branche latérale du territoire hépatique gauche	TA05:3097	G05	deferred	NON_EVALUE
-C1754	A07	C1747	structure	Branche médiale du territoire hépatique gauche	TA05:3098	G05	deferred	NON_EVALUE
-C1755	A07	C0144	structure	Conduit droit du lobe caudé, destination variable	TA05:3099	G05	deferred	NON_EVALUE
-C1756	A07	C0144	structure	Conduit gauche du lobe caudé, destination variable	TA05:3100	G05	deferred	NON_EVALUE
+C1747	A07	-	structure	Réseau biliaire extra-hépatique, agrégat topologique des conduits et interfaces de confluence, non stock additionnel ; la limite intra/extra-hépatique de branches à spécifier.	TA05:3091	G05	aggregate	NON_EVALUE
+C1748	A07	C1747	structure	Canal hépatique commun, tronc situé entre confluence hépatique et raccord cystique lorsqu'ils existent sous cette forme ; triple confluence ou branches séparées possibles, note 454 terminologique.	TA05:3092	G05	deferred	NON_EVALUE
+C1749	A07	C1747	structure	Canal hépatique droit, collecteur des branches territoriales droites dans la topologie habituelle ; branche postérieure ou antérieure pouvant rejoindre ailleurs, pas de tronc droit obligatoire.	TA05:3093	G05	deferred	NON_EVALUE
+C1750	A07	C1747	structure	Branche biliaire antérieure droite, référence aux territoires V/VIII dans la partition conventionnelle ; trajet et confluence à individualiser, distinct des apports vasculaires.	TA05:3094	G05	deferred	NON_EVALUE
+C1751	A07	C1747	structure	Branche biliaire postérieure droite, référence aux territoires VI/VII dans la partition conventionnelle ; raccord gauche, hépatique commun ou cystique documenté, sans nouvelle branche imposée.	TA05:3095	G05	deferred	NON_EVALUE
+C1752	A07	C1747	structure	Canal hépatique gauche, collecteur variable des secteurs gauches, reçoit parfois une branche droite ; distinguer drainage réel et nom morphologique du territoire.	TA05:3096	G05	deferred	NON_EVALUE
+C1753	A07	C1747	structure	Branche latérale biliaire gauche, repère des territoires II/III ; confluence et subdivisions à observer, ne pas déduire topologie du seul arbre portal.	TA05:3097	G05	deferred	NON_EVALUE
+C1754	A07	C1747	structure	Branche médiale biliaire gauche, repère du territoire IV ; raccord et nombre de sous-branches à documenter, non synonyme du lobe carré externe.	TA05:3098	G05	deferred	NON_EVALUE
+C1755	A07	C0144	structure	Conduit caudé droit : repère de collecte dans le territoire postérieur, drainage et branche de destination variables ; ne pas imposer un conduit unique ou continuité au canal hépatique droit.	TA05:3099	G05	deferred	NON_EVALUE
+C1756	A07	C0144	structure	Conduit caudé gauche : repère de collecte dans le territoire postérieur, nombre et destination variables ; distinguer portion Spiegel, paracave et prolongement de C1816.	TA05:3100	G05	deferred	NON_EVALUE
 C1757	A07	C0146	region	Portion supraduodénale du conduit biliaire terminal	TA05:3104	G05	deferred	NON_EVALUE
 C1758	A07	C0146	region	Portion rétroduodénale du conduit biliaire terminal	TA05:3105	G05	deferred	NON_EVALUE
 C1759	A07	C0146	region	Portion pancréatique du conduit biliaire terminal, hors lumière pancréatique	TA05:3106	G05	deferred	NON_EVALUE

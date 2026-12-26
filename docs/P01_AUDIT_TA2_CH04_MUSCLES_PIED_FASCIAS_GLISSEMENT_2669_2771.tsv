@@ -18,21 +18,21 @@ ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	s
 2685	77	candidat	C6495	Lombricaux du pied : collectif I–IV, origine liée aux tendons du long fléchisseur et insertion à l'appareil dorsal, configurations et maturation variables ; non additif.	A_REVOIR	VERIFIE_SOURCE
 2686	77	candidat	C6496	Interosseux dorsaux du pied : collectif I–IV, trajets entre métatarsiens vers phalange proximale et appareil dorsal, axe du deuxième orteil ; non interosseux de main.	A_REVOIR	VERIFIE_SOURCE
 2687	77	candidat	C6497	Interosseux plantaires du pied : collectif I–III, rapports plantaires aux métatarsiens III–V, adductions relatives au deuxième rayon et couplage dorsal, non additif.	A_REVOIR	VERIFIE_SOURCE
-2688	77	repere	-	Intitulé ou regroupement de structures ; aucun effecteur actif ni espace ajouté à ses instances.	A_REVOIR	VERIFIE_SOURCE
-2689	77	report	-	Fascia, tractus ou cloison de cuisse ; garder sa contribution passive distincte des muscles qui s’y insèrent.	A_REVOIR	VERIFIE_SOURCE
-2690	77	report	-	Fascia, tractus ou cloison de cuisse ; garder sa contribution passive distincte des muscles qui s’y insèrent.	A_REVOIR	VERIFIE_SOURCE
-2691	77	report	-	Fascia, tractus ou cloison de cuisse ; garder sa contribution passive distincte des muscles qui s’y insèrent.	A_REVOIR	VERIFIE_SOURCE
-2692	77	report	-	Fascia, tractus ou cloison de cuisse ; garder sa contribution passive distincte des muscles qui s’y insèrent.	A_REVOIR	VERIFIE_SOURCE
-2693	77	report	-	Fascia, tractus ou cloison de cuisse ; garder sa contribution passive distincte des muscles qui s’y insèrent.	A_REVOIR	VERIFIE_SOURCE
-2694	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2695	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2696	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2697	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2698	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2699	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2700	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2701	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
-2702	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
+2688	77	repere	-	Rubrique de fascias du membre inférieur, non additive aux enveloppes et subdivisions.	A_REVOIR	VERIFIE_SOURCE
+2689	77	candidat	C6509	Fascia lata : enveloppe profonde de cuisse, épaisseur régionale et liens aux septa et au tractus latéral ; ne pas sommer l'enveloppe et ses portions.	A_REVOIR	VERIFIE_SOURCE
+2690	77	candidat	C6510	Tractus iliotibial : renforcement latéral longitudinal en continuité avec tenseur et grand glutéal ; propriétés dépendantes du site, de la pose et de l'anthropométrie.	A_REVOIR	VERIFIE_SOURCE
+2691	77	candidat	C6511	Septum intermusculaire latéral de cuisse : cloison liée au tractus et au fémur, limites des loges antérieure et postérieure ; transmission passive distincte des effecteurs.	A_REVOIR	VERIFIE_SOURCE
+2692	77	candidat	C6512	Septum intermusculaire médial de cuisse : cloison de limite entre territoires antérieur et médial, attaches et continuités à préciser par niveau ; aucune étanchéité présumée.	A_REVOIR	VERIFIE_SOURCE
+2693	77	candidat	C6513	Membrane vastoadductrice : connexion fibreuse entre vaste médial et grand adducteur (note 392), toit distal du canal selon certaines descriptions ; distinguer fascia proximal mince et membrane.	A_REVOIR	VERIFIE_SOURCE
+2694	77	candidat	C6514	Lacune musculaire sous-inguinale : passage latéral de l'iliopsoas et du nerf fémoral, distinct de la lacune vasculaire ; contenu et limites, aucun flux autonome.	A_REVOIR	VERIFIE_SOURCE
+2695	77	candidat	C6515	Arc iliopectiné : renforcement fascial séparant les lacunes musculaire et vasculaire (note 393) ; attaches sur le relief iliopectiné et rapports vasculaires variables.	A_REVOIR	VERIFIE_SOURCE
+2696	77	candidat	C6516	Lacune vasculaire sous-inguinale : espace médial à l'arc iliopectiné, contenant les passages vasculaires et lymphatiques ; distinguer enveloppe et lumières propres.	A_REVOIR	VERIFIE_SOURCE
+2697	77	candidat	C6517	Gaine fémorale : enveloppe fasciale des vaisseaux au passage sous-inguinal ; nerf fémoral hors gaine, continuités pariétales à caractériser, non paroi vasculaire.	A_REVOIR	VERIFIE_SOURCE
+2698	77	candidat	C6518	Canal fémoral : espace médial aux vaisseaux dans la région de la gaine, définition de sa limite distale discutée ; ne pas confondre avec canal des adducteurs ni lumière veineuse.	A_REVOIR	VERIFIE_SOURCE
+2699	77	candidat	C6519	Anneau fémoral : ouverture proximale du canal fémoral, dimensions et rapports au ligament lacunaire, au pubis et à la veine ; distinct de l'anneau inguinal.	A_REVOIR	VERIFIE_SOURCE
+2700	77	candidat	C6520	Septum fémoral : repère fibreux de la fermeture proximale, relation au tissu extrapéritonéal et aux lymphatiques à vérifier ; pas de clapet actif ni cloison hermétique.	A_REVOIR	VERIFIE_SOURCE
+2701	77	candidat	C6521	Triangle fémoral : région sous-inguinale entre sartorius et long adducteur, plancher iliopsoas-pectiné et fascia de couverture ; contenu nerveux, vasculaire et lymphatique non additif.	A_REVOIR	VERIFIE_SOURCE
+2702	77	candidat	C6522	Hiatus saphène : ouverture du fascia lata associée au trajet terminal de la grande saphène (note 394) ; distinguer fascia criblé, bords, passage veineux et drainage lymphatique.	A_REVOIR	VERIFIE_SOURCE
 2703	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
 2704	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE
 2705	77	report	-	Repère inguino-fémoral : distinguer lacune, passage, enveloppe et contenu. La topographie ne crée ni débit supplémentaire ni voie motrice.	A_REVOIR	VERIFIE_SOURCE

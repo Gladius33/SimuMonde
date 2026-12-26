@@ -1,0 +1,75 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.11.03.6.01063	100	renvoi_interne	C4087	Réemploi contextuel de C4087 au f100 dans le bulbe ; aucun nouveau type cellulaire ni identité moléculaire supposée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01065	100	renvoi_interne	C4089	Réemploi contextuel de C4089 au f100 dans le bulbe ; aucun nouveau type cellulaire ni identité moléculaire supposée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01070	100	ancrage_propose	C4094	Cellule en touffe, position moyenne dans le bulbe. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01071	100	ancrage_propose	C4095	Cellule en touffe, position externe dans le bulbe. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01072	100	ancrage_propose	C4096	Cellule en touffe, position interne dans le bulbe. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01073	100	ancrage_propose	C4097	Cellule granulaire amacrine, classe morphologique bulbaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01074	100	ancrage_propose	C4098	Cellule près du glomérule olfactif, identité et contact à distinguer. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01075	100	ancrage_propose	C4099	Neurone bulbaire défini par axone court, classe non additive. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01076	100	ancrage_propose	C4100	Classe à axone court superficielle, territoire bulbaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01077	100	ancrage_propose	C4101	Classe à axone court profonde, territoire bulbaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01078	100	ancrage_propose	C4102	Couche externe des fibres afférentes olfactives. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01079	100	ancrage_propose	C4103	Couche contenant les glomérules bulbaires. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01080	100	ancrage_propose	C4104	Glomérule olfactif, unité locale de contacts et non population indépendante. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01081	100	ancrage_propose	C4105	Couche plexiforme extérieure au niveau bulbaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01082	100	ancrage_propose	C4106	Couche où se trouvent les corps des neurones mitraux. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01083	100	ancrage_propose	C4107	Couche plexiforme intérieure au niveau bulbaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01084	100	ancrage_propose	C4108	Couche granulaire du bulbe, distincte du cortex cérébelleux. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01085	100	ancrage_propose	C4109	Tubercule de la région olfactive, repère territorial. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01086	100	ancrage_propose	C4110	Couche moléculaire du tubercule olfactif. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01087	100	ancrage_propose	C4111	Couche à forte densité cellulaire dans le tubercule olfactif. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01088	100	ancrage_propose	C4112	Couche polymorphe dans le tubercule olfactif. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01089	100	ancrage_propose	C4113	Îlot cellulaire du tubercule, nombre et identité à vérifier. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01090	100	ancrage_propose	C4114	Territoire rétrobulbaire, distinct du bulbe proprement dit. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01091	100	ancrage_propose	C4115	Couche moléculaire rétrobulbaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01092	100	ancrage_propose	C4116	Couche dense rétrobulbaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01093	100	ancrage_propose	C4117	Couche polymorphe rétrobulbaire, présence parenthétique à vérifier. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01094	100	ancrage_propose	C4118	Description histologique du cortex périamygdalien, non second territoire anatomique. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01095	100	ancrage_propose	C4119	Couche moléculaire du cortex périamygdalien. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01096	100	ancrage_propose	C4120	Couche dense du cortex périamygdalien. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01097	100	ancrage_propose	C4121	Couche polymorphe du cortex périamygdalien. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01098	100	ancrage_propose	C4122	Regroupement périseptal et diagonal, frontières à préciser. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01099	100	ancrage_propose	C4123	Couche moléculaire dans le territoire périseptal et diagonal. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01100	100	ancrage_propose	C4124	Couche cellulaire dans le territoire périseptal et diagonal. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01101	100	ancrage_propose	C4125	Territoire prépiriforme, correspondance moderne à arbitrer. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01102	100	ancrage_propose	C4126	Couche moléculaire prépiriforme. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01103	100	ancrage_propose	C4127	Couche dense prépiriforme. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01104	100	ancrage_propose	C4128	Couche polymorphe prépiriforme. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01105	101	ancrage_propose	C4129	Région paléocorticale autour du claustrum, sans identité au claustrum. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01106	101	ancrage_propose	C4130	Couche moléculaire périclaustrale. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01107	101	ancrage_propose	C4131	Couche dense périclaustrale. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01108	101	ancrage_propose	C4132	Couche de séparation périclaustrale. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01109	101	ancrage_propose	C4133	Couche polymorphe périclaustrale. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01110	101	ancrage_propose	C4134	Organisation stratifiée du gyrus denté, regroupement non additif. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01111	101	ancrage_propose	C4135	Couche moléculaire du gyrus denté. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01112	101	ancrage_propose	C4136	Couche granulaire du gyrus denté. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01113	101	ancrage_propose	C4137	Couche polymorphe du gyrus denté, hile selon nomenclature. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01114	101	ancrage_propose	C4138	Hippocampe propre ou corne d'Ammon, distinct du gyrus denté. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01115	101	ancrage_propose	C4139	Couche moléculaire de l'hippocampe propre. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01116	101	ancrage_propose	C4140	Sous-couche eumoléculaire de la couche précédente. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01117	101	ancrage_propose	C4141	Sous-couche lacunaire de la couche moléculaire hippocampique. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01118	101	ancrage_propose	C4142	Collatérales axonales hippocampiques, trajet à déterminer. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01119	101	ancrage_propose	C4143	Sous-couche radiée hippocampique, position et limites à vérifier. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01120	101	ancrage_propose	C4144	Sous-couche claire hippocampique, distincte de la radiée. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01121	101	ancrage_propose	C4145	Fibre moussue du territoire hippocampique, non fibre cérébelleuse. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01122	101	ancrage_propose	C4146	Couche des cellules pyramidales dans l'hippocampe propre. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01123	101	ancrage_propose	C4147	Couche oriens de l'hippocampe propre. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01124	101	ancrage_propose	C4148	Subiculum, interface régionale de la formation hippocampique. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01125	101	ancrage_propose	C4149	Couche moléculaire du subiculum. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01126	101	ancrage_propose	C4150	Couche pyramidale du subiculum. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01127	101	ancrage_propose	C4151	Couche polymorphe du subiculum. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01128	101	ancrage_propose	C4152	Trajet traversant décrit près du subiculum, voie perforante à vérifier. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01129	101	ancrage_propose	C4153	Alveus de l'hippocampe, couche de fibres. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01130	101	ancrage_propose	C4154	Commissure du fornix, repère de trajet distinct de l'alveus. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01131	101	ancrage_propose	C4155	Faisceaux dorsaux commissuraux, qualification comparative à vérifier. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.6.01132	101	ancrage_propose	C4156	Faisceaux ventraux commissuraux, qualification comparative à vérifier. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00001	101	ancrage_propose	C4157	Cortex entorhinal, interface régionale non assimilée à tout allocortex. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00002	101	ancrage_propose	C4158	Couche moléculaire du cortex entorhinal. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00003	101	ancrage_propose	C4159	Couche à cellules étoilées entorhinales. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00004	101	ancrage_propose	C4160	Couche pyramidale dans le cortex entorhinal. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00005	101	ancrage_propose	C4161	Première sous-couche de séparation entorhinale, repère imprimé .00005. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00006	101	ancrage_propose	C4162	Couche entorhinale magnocellulaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00007	101	ancrage_propose	C4163	Seconde sous-couche de séparation entorhinale, repère imprimé .00007. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00008	101	ancrage_propose	C4164	Couche entorhinale parvocellulaire. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+H3.11.03.7.00009	101	ancrage_propose	C4165	Couche polymorphe du cortex entorhinal. Repère descriptif, fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE

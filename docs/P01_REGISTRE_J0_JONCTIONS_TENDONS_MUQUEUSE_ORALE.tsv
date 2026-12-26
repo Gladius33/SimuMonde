@@ -1,0 +1,50 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3171	A02	-	observable	Catégorie des jonctions anatomiques, regroupe les classes fibreuse, cartilagineuse et synoviale ; pas une articulation supplémentaire	TH08:H3.02.00.0.00001	G06	deferred	NON_EVALUE
+C3172	A02	C1053	structure	Canal cartilagineux cité dans le contexte méniscal ; vérifier territoire et stade de développement, ne pas l'imposer au cartilage adulte	TH08:H3.02.00.0.03030	G06;G11;G15	deferred	NON_EVALUE
+C3173	A01	C0844	observable	Moelle à aspect gélatineux, état morphologique à instruire, non profil physiologique sain par défaut et non synonyme du tissu gélatineux C2971	TH08:H3.01.00.0.00005	G10;G11	deferred	NON_EVALUE
+C3174	A03	-	observable	Catégorie des muscles en tant qu'organes et unités régionales, distincte du tissu strié générique C0524	TH08:H3.03.00.0.00001	G02;G06;G13	deferred	NON_EVALUE
+C3175	A03	C0531	structure	Feuillet interne de l'enveloppe du fuseau neuromusculaire, géométrie locale	TH08:H3.03.00.0.00010	G06;G13	deferred	NON_EVALUE
+C3176	A03	C0531	structure	Feuillet externe de l'enveloppe du fuseau, distinct du feuillet interne	TH08:H3.03.00.0.00011	G06;G13	deferred	NON_EVALUE
+C3177	A03	C0530	compartment	Espace autour des fibres intrafusales, volume à distinguer du contenu des fibres	TH08:H3.03.00.0.00015	G06;G13	deferred	NON_EVALUE
+C3178	A03	C0538	component	Microfibrille à l'interface muscle-tendon, composition et orientation à instruire	TH08:H3.03.00.0.00019	G02;G06	deferred	NON_EVALUE
+C3179	A03	C0539	structure	Faisceau tendineux, niveau intermédiaire d'organisation, ne pas additionner au tendon	TH08:H3.03.00.0.00021	G06	deferred	NON_EVALUE
+C3180	A03	C0539	component	Fibre du tendon, matériau et orientation distincts du faisceau	TH08:H3.03.00.0.00022	G06	deferred	NON_EVALUE
+C3181	A03	C0539	cell	Cellule tendineuse générique, états et renouvellement à déterminer	TH08:H3.03.00.0.00023	G06;G09	deferred	NON_EVALUE
+C3182	A03	C0539	tissue	Endotendon, tissu de soutien entre éléments tendineux	TH08:H3.03.00.0.00025	G06;G08	deferred	NON_EVALUE
+C3183	A03	C0539	tissue	Paratendon ou péritendon au sens de la source, enveloppe à caractériser selon site	TH08:H3.03.00.0.00026	G06;G08	deferred	NON_EVALUE
+C3184	A03	C0539	tissue	Épitendon, revêtement externe du tendon, distinct de la gaine synoviale	TH08:H3.03.00.0.00027	G06;G08	deferred	NON_EVALUE
+C3185	A03	C0541	region	Partie pariétale de gaine tendineuse, distincte de la partie au contact du tendon	TH08:H3.03.00.0.00029	G06	deferred	NON_EVALUE
+C3186	A03	C0541	region	Partie tendineuse de la gaine, territoire de contact à documenter	TH08:H3.03.00.0.00030	G06	deferred	NON_EVALUE
+C3187	A03	C0541	tissue	Couche fibreuse de la gaine, matériau et géométrie à distinguer	TH08:H3.03.00.0.00031	G06	deferred	NON_EVALUE
+C3188	A03	C0541	tissue	Couche synoviale de la gaine, interface de glissement et échange à mesurer	TH08:H3.03.00.0.00032	G06;G08	deferred	NON_EVALUE
+C3189	A03	C0541	structure	Mésotendon, repli ou liaison locale, présence et vascularisation à déterminer par territoire	TH08:H3.03.00.0.00033	G06;G08	deferred	NON_EVALUE
+C3190	A03	C0542	observable	Enthèse fibrocartilagineuse, catégorie de l'insertion terminale, zones et gradients à instruire	TH08:H3.03.00.0.00035	G06;G11	deferred	NON_EVALUE
+C3191	A03	C0542	observable	Enthèse fibreuse, catégorie distincte sans rigidité uniforme	TH08:H3.03.00.0.00036	G06	deferred	NON_EVALUE
+C3192	A03	C0542	observable	Enthèse osseuse, rapport os-tendon à documenter par site	TH08:H3.03.00.0.00037	G06;G11	deferred	NON_EVALUE
+C3193	A03	C0542	observable	Enthèse périostée, rapport avec le périoste distinct de l'os lui-même	TH08:H3.03.00.0.00038	G06;G11	deferred	NON_EVALUE
+C3194	A03	C0543	tissue	Couche fibreuse de la bourse synoviale, niveau matériel	TH08:H3.03.00.0.00040	G06	deferred	NON_EVALUE
+C3195	A03	C0543	tissue	Couche synoviale de la bourse, limite d'échange et glissement	TH08:H3.03.00.0.00041	G06;G08	deferred	NON_EVALUE
+C3196	A07	-	observable	Rubrique du système digestif, ensemble d'organes et interfaces à relier sans stock supplémentaire	TH08:H3.04.00.0.00001	G05;G09;G16	deferred	NON_EVALUE
+C3197	A07	C1225	tissue	Muqueuse buccale de revêtement, distincte de la muqueuse masticatoire et des territoires spécialisés	TH08:H3.04.01.0.00003	G05;G09	deferred	NON_EVALUE
+C3198	A07	C1225	tissue	Muqueuse masticatoire, inclut notamment territoires palatin dur et gingival, propriétés à déterminer localement	TH08:H3.04.01.0.00004	G05;G06;G09	deferred	NON_EVALUE
+C3199	T01	C1225	tissue	Épithélium oral pavimenteux stratifié non kératinisé, rubrique et reprise labiale au même folio ; instance régionale du type C1120	TH08:H3.04.01.0.00005	G05;G09	deferred	NON_EVALUE
+C3200	T01	C1225	tissue	Revêtement oral stratifié à parakératinisation, état de différenciation distinct, note 72 ; ne pas assimiler à une lésion	TH08:H3.04.01.0.00006	G05;G09	deferred	NON_EVALUE
+C3201	T01	C1225	tissue	Revêtement oral stratifié kératinisé, distinguer grades et territoires et type général C1125	TH08:H3.04.01.0.00007	G05;G09	deferred	NON_EVALUE
+C3202	A07	C1220	structure	Lèvres supérieure et inférieure, renvoi TA2 chapitre 1 ; continuité cutanée, vermillon et muqueuse, fermeture selon la tâche et non selon la simple position mandibulaire.	TH08:H3.04.01.0.00008;TA05:2775	G05;G09;G13	deferred	NON_EVALUE
+C3203	A07	C3202	region	Partie cutanée de la lèvre, continuité avec peau distincte de la muqueuse	TH08:H3.04.01.0.00009	G05;G09	deferred	NON_EVALUE
+C3204	A07	C3202	region	Zone de transition labiale ou vermillon, différenciation de surface spécifique	TH08:H3.04.01.0.00010	G05;G09	deferred	NON_EVALUE
+C3205	A07	C3202	region	Partie muqueuse labiale, territoire interne contenant revêtement et glandes	TH08:H3.04.01.0.00012	G05;G09	deferred	NON_EVALUE
+C3206	A07	C1220	structure	Joue, territoire de paroi buccale distinct de sa seule muqueuse	TH08:H3.04.01.0.00014	G05;G09;G13	deferred	NON_EVALUE
+C3207	A07	C3206	tissue	Muqueuse de revêtement jugale, occurrence régionale de C3197 ; TA2 2776 désigne sa surface interne, relation de repérage plutôt qu'identité de grain.	TH08:H3.04.01.0.00015;TA05:2776	G05;G09	deferred	NON_EVALUE
+C3208	A03	C3206	tissue	Couche musculaire striée de la joue, distinguer commande et déformation de la muqueuse	TH08:H3.04.01.0.00018	G05;G06;G13	deferred	NON_EVALUE
+C3209	A07	C3206	structure	Organe juxta-oral, organisation locale distincte de glandes salivaires ; fonction à établir	TH08:H3.04.01.0.00019	G05;G09;G13	deferred	NON_EVALUE
+C3210	A07	C3209	tissue	Parenchyme axial de l'organe juxta-oral, type cellulaire et rôle à déterminer	TH08:H3.04.01.0.00020	G09;G13	deferred	NON_EVALUE
+C3211	A07	C3209	tissue	Enveloppe fibreuse interne de l'organe juxta-oral, distinction topologique	TH08:H3.04.01.0.00021	G09;G13	deferred	NON_EVALUE
+C3212	A07	C3209	tissue	Couche nerveuse de l'organe juxta-oral, présence de structures nerveuses sans fonction sensorielle imposée	TH08:H3.04.01.0.00022	G09;G13	deferred	NON_EVALUE
+C3213	A07	C3209	tissue	Enveloppe fibreuse externe de l'organe juxta-oral, distincte de la couche interne	TH08:H3.04.01.0.00023	G09;G13	deferred	NON_EVALUE
+C3214	T02	C3206	region	Zone de tissu adipeux jugal, territoire régional à distinguer de l'organe juxta-oral et du stock générique C2973	TH08:H3.04.01.0.00024	G05;G09	deferred	NON_EVALUE
+C3215	A07	C3206	structure	Corps adipeux jugal, structure localisée à distinguer de toute zone adipeuse de la joue	TH08:H3.04.01.0.00025	G05;G09;G06	deferred	NON_EVALUE
+C3216	A07	C1351	tissue	Muqueuse du palais dur, occurrence régionale de muqueuse masticatoire ; distinguer épithélium et tissu sous-jacent	TH08:H3.04.01.0.00028	G05;G06;G09	deferred	NON_EVALUE
+C3217	T02	C3216	region	Zone fibreuse de la muqueuse palatine dure, composition et attaches à déterminer localement	TH08:H3.04.01.0.00029	G05;G06;G09	deferred	NON_EVALUE
+C3218	T02	C3216	region	Zone adipeuse palatine distincte du stock adipeux générique	TH08:H3.04.01.0.00030	G05;G09	deferred	NON_EVALUE
+C3219	A07	C3216	region	Couche glandulaire du palais dur, territoire contenant des glandes dont C1254, pas synonyme d'une glande	TH08:H3.04.01.0.00031	G05;G09	deferred	NON_EVALUE

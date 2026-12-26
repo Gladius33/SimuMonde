@@ -1,0 +1,38 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1406	A10	C1283	structure	Extrémité rostrale du complexe solitaire, noyau ovale décrit dans le contexte pontique	TNA2017:1224	G12;G13	deferred	NON_EVALUE
+C1407	A10	-	region	Diencéphale, ensemble régional de repérage non additif	TA14:5661	G12;G13	deferred	NON_EVALUE
+C1408	A10	C1407	structure	Thalamus dorsal, ensemble nucléaire à distinguer du préthalamus	TA14:5678	G12;G13	deferred	NON_EVALUE
+C1409	A10	C1408	structure	Groupe des noyaux thalamiques médiaux	TA14:5680	G12;G13	deferred	NON_EVALUE
+C1410	A10	C1409	structure	Noyau médiodorsal thalamique, distinct du noyau ventropostéromédial	TA14:5681	G12;G13	deferred	NON_EVALUE
+C1411	A10	C1408	structure	Groupe des noyaux ventraux du thalamus	TA14:5687	G12;G13	deferred	NON_EVALUE
+C1412	A10	C1411	structure	Complexe ventropostérieur thalamique, ensemble régional non additif	TA14:5691;TNA2017:1837	G12;G13	deferred	NON_EVALUE
+C1413	A10	C1412	structure	Noyau ventropostérolatéral thalamique, territoire à distinguer de VPM	TA14:5692;TNA2017:1838	G12;G13	deferred	NON_EVALUE
+C1414	A10	C1413	region	Partie antérieure du noyau ventropostérolatéral	TNA2017:1839	G12;G13	deferred	NON_EVALUE
+C1415	A10	C1413	region	Partie postérieure du noyau ventropostérolatéral	TNA2017:1840	G12;G13	deferred	NON_EVALUE
+C1416	A10	C1412	structure	Noyau ventropostéromédial thalamique, territoires à subdiviser	TA14:5693;TNA2017:1841	G12;G13	deferred	NON_EVALUE
+C1417	A10	C1416	region	Partie parvocellulaire du ventropostéromédial thalamique, repère candidat gustatif	TNA2017:1842	G12;G13	deferred	NON_EVALUE
+C1418	A10	C1412	structure	Noyau ventropostérieur inférieur du thalamus, distinct de VPMpc	TA14:5694;TNA2017:1843	G12;G13	deferred	NON_EVALUE
+C1419	A10	-	region	Lobe frontal du télencéphale, repère macroscopique	TA14:5445;TNA2017:2009	G12;G13	deferred	NON_EVALUE
+C1420	A10	C1419	region	Opercule frontal, repère gyral non assimilé à un champ gustatif exclusif	TA14:5446;TNA2017:2012	G12;G13	deferred	NON_EVALUE
+C1421	A10	C1419	region	Gyrus frontal inférieur, ensemble de subdivisions à distinguer	TA14:5447;TNA2017:2013	G12;G13	deferred	NON_EVALUE
+C1422	A10	C1421	region	Partie operculaire du gyrus frontal inférieur, distincte du territoire operculaire entier	TA14:5452;TNA2017:2016	G12;G13	deferred	NON_EVALUE
+C1423	A10	C1419	region	Gyrus précentral, relief cortical à distinguer d'une activité motrice mesurée	TA14:5458;TNA2017:2026	G06;G12;G13	deferred	NON_EVALUE
+C1424	A10	-	region	Lobe pariétal du télencéphale, repère macroscopique	TA14:5467;TNA2017:2033	G12;G13	deferred	NON_EVALUE
+C1425	A10	C1424	region	Opercule pariétal, repère distinct de l'opercule frontal selon TA2	TA14:5468	G12;G13	deferred	NON_EVALUE
+C1426	A10	C1424	region	Gyrus postcentral, relief distinct des voies ascendantes	TA14:5469;TNA2017:2034	G12;G13	deferred	NON_EVALUE
+C1427	A10	-	region	Lobe temporal du télencéphale, repère macroscopique	TA14:5488	G12;G13	deferred	NON_EVALUE
+C1428	A10	C1427	region	Opercule temporal, territoire voisin de l'insula	TA14:5490	G12;G13	deferred	NON_EVALUE
+C1429	A10	-	region	Insula, territoire cortical et repère macroscopique	TA14:5502;TNA2017:2279	G12;G13	deferred	NON_EVALUE
+C1430	A10	C1429	region	Sillon circulaire insulaire, frontière topographique	TA14:5444	G12;G13	deferred	NON_EVALUE
+C1431	A10	C1429	region	Seuil de l'insula, relief de transition distinct d'une limite cytoarchitectonique	TA14:5503	G12;G13	deferred	NON_EVALUE
+C1432	A10	C1429	region	Gyri courts de l'insula, ensemble de reliefs	TA14:5504	G12;G13	deferred	NON_EVALUE
+C1433	A10	C1429	region	Sillon central de l'insula, séparation topographique	TA14:5505	G12;G13	deferred	NON_EVALUE
+C1434	A10	C1429	region	Gyrus long de l'insula dans TA2, variations de segmentation à préciser	TA14:5506	G12;G13	deferred	NON_EVALUE
+C1435	A10	C1429	tissue	Cortex insulaire agranulaire, catégorie cytoarchitectonique	TNA2017:2280	G12;G13	deferred	NON_EVALUE
+C1436	A10	C1429	tissue	Cortex insulaire dysgranulaire, catégorie cytoarchitectonique	TNA2017:2283	G12;G13	deferred	NON_EVALUE
+C1437	A10	C1429	tissue	Cortex insulaire granulaire, catégorie cytoarchitectonique	TNA2017:2284	G12;G13	deferred	NON_EVALUE
+C1438	A10	C1435	cell	Neurone de projection du contexte insulaire agranulaire, cibles à documenter	TNA2017:2281	G12;G13	deferred	NON_EVALUE
+C1439	A10	C1435	cell	Grand neurone bipolaire de Von Economo en contexte insulaire, fonction non imputée	TNA2017:2282	G12;G13	deferred	NON_EVALUE
+C1440	A10	-	region	Claustrum, structure adjacente distincte du cortex insulaire	TA14:5535;TNA2017:2276	G12;G13	deferred	NON_EVALUE
+C1441	A10	-	region	Gyrus cingulaire, relief de contexte pour les réponses évaluatives	TA14:5513	G12;G13	deferred	NON_EVALUE
+C1442	A10	C1419	region	Gyri orbitaux frontaux, repères morphologiques distincts des champs orbitofrontaux fonctionnels	TA14:5464	G12;G13	deferred	NON_EVALUE

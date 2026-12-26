@@ -1,0 +1,8 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5603	A02	C1005	structure	Membrane interosseuse, type de liaison fibreuse étendue, distinct du ligament interosseux C1006 ; instances régionales et attaches à établir	TA03:1520	G06	deferred	NON_EVALUE
+C5604	A02	C1004	interface	Suture fibreuse, type de jonction craniofaciale à instancier entre os et à caractériser selon contact et maturation, sans articulation ajoutée au type	TA03:1522	G06;G11	deferred	NON_EVALUE
+C5605	A02	C3171	interface	Union osseuse ou synostose, état de continuité osseuse selon structure et maturation, distinct d'une cavité synoviale ; pas de deuxième jonction ajoutée au site	TA03:1532	G06;G11	deferred	NON_EVALUE
+C5606	A02	C1029	compartment	Cavité articulaire synoviale, espace délimité par les tissus articulaires, distinct de son contenu liquide C1052 ; compartiments régionaux selon continuité réelle	TA03:1534	G06;G08	deferred	NON_EVALUE
+C5607	A02	C1029	structure	Labrum articulaire, rebord tissulaire régional distinct d'une surface osseuse ou d'un ménisque ; présence et composition à établir	TA03:1542	G06	deferred	NON_EVALUE
+C5608	A02	C1029	structure	Disque articulaire, structure interposée selon articulation, distinct du disque intervertébral C1022/C1027 et du type méniscal C1053	TA03:1543	G06	deferred	NON_EVALUE
+C5609	A02	C5606	region	Récessus articulaire, extension régionale de la cavité dont continuité doit être établie ; pas de volume indépendant par défaut	TA03:1549	G06;G08	deferred	NON_EVALUE

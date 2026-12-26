@@ -1,0 +1,4 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0424	A05	C0054	component	Phosphate inorganique circulant	PMID:39601886;PMID:37850343	G11	deferred	NON_EVALUE
+C0425	A08	C0120	component	Phosphate du recueil urinaire	PMID:39601886;PMID:37850343	G03;G11	deferred	NON_EVALUE
+C0426	A16	C0054	signal	FGF23 circulant intact, distinct du signal de dosage C-terminal	PMID:39601886;PMID:37850343	G03;G11	deferred	NON_EVALUE

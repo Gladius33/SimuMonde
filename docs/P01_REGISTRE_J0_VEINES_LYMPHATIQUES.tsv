@@ -1,0 +1,29 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0644	A04	C0254	vessel	Veinule postcapillaire, distincte du segment capillaire aval	TH08:H3.09.02.0.03007	G01;G08;G09	deferred	NON_EVALUE
+C0645	A04	C0254	vessel	Veinule à endothélium haut, territoire et passage cellulaire à préciser	TH08:H3.09.02.0.03008	G08;G09	deferred	NON_EVALUE
+C0646	A04	C0254	vessel	Veinule collectrice, selon topologie locale	TH08:H3.09.02.0.03009	G01;G08	deferred	NON_EVALUE
+C0647	A04	C0254	vessel	Veinule à organisation musculaire, propriétés à caractériser	TH08:H3.09.02.0.03010	G01;G08	deferred	NON_EVALUE
+C0648	A04	-	vessel	Veine, catégorie générique sans volume ajouté	TH08:H3.09.02.0.03012	G01;G08	deferred	NON_EVALUE
+C0649	A04	C0258	structure	Feuillet de valvule veineuse, distinct de la lumière	TH08:H3.09.02.0.03015	G08	deferred	NON_EVALUE
+C0650	A04	C0258	compartment	Sinus local associé à une valvule veineuse, non second stock autonome	TH08:H3.09.02.0.03016	G08	deferred	NON_EVALUE
+C0651	A04	C0257	tissue	Soutien sous-endothélial de paroi veineuse	TH08:H3.09.02.0.03017	G01;G08	deferred	NON_EVALUE
+C0652	A04	-	component	Réseau élastique de paroi veineuse, distinct de l'artériolaire	TH08:H3.09.02.0.03018	G01;G08	deferred	NON_EVALUE
+C0653	A04	C0648	vessel	Type veineux musculaire, selon territoire	TH08:H3.09.02.0.03021	G01;G08	deferred	NON_EVALUE
+C0654	A04	C0648	vessel	Type veineux trabéculaire, selon territoire	TH08:H3.09.02.0.03022	G01;G08	deferred	NON_EVALUE
+C0655	A04	-	vessel	Sinus veineux, repère anatomique générique	TH08:H3.09.02.0.03024	G01;G08	deferred	NON_EVALUE
+C0656	A04	C0648	vessel	Veine caverneuse, selon topologie régionale	TH08:H3.09.02.0.03025	G01;G08	deferred	NON_EVALUE
+C0657	A04	-	structure	Plexus veineux, regroupement topologique	TH08:H3.09.02.0.03026	G01;G08	deferred	NON_EVALUE
+C0658	A04	C0259	vessel	Configuration simple d'anastomose artériolo-veinulaire	TH08:H3.09.02.0.04002	G07;G08	deferred	NON_EVALUE
+C0659	A04	C0259	vessel	Configuration gloméruliforme de liaison artériolo-veinulaire, distincte du glomérule rénal	TH08:H3.09.02.0.04003	G07;G08	deferred	NON_EVALUE
+C0660	A04	C0259	vessel	Portion artérielle d'une anastomose, non apport sanguin supplémentaire	TH08:H3.09.02.0.04004	G07;G08	deferred	NON_EVALUE
+C0661	A04	C0259	vessel	Portion veineuse d'une anastomose, non sortie indépendante ajoutée	TH08:H3.09.02.0.04005	G07;G08	deferred	NON_EVALUE
+C0662	A12	C0161	component	Filament d'ancrage du capillaire lymphatique, extérieur et paroi à distinguer	TH08:H3.09.02.0.05006	G08	deferred	NON_EVALUE
+C0663	A12	-	vessel	Type fibreux de collecteur lymphatique, selon territoire	TH08:H3.09.02.0.05008	G08	deferred	NON_EVALUE
+C0664	A12	-	vessel	Type musculaire de vaisseau lymphatique, selon territoire	TH08:H3.09.02.0.05011	G08	deferred	NON_EVALUE
+C0665	A12	C0663	tissue	Couche fibreuse du collecteur lymphatique	TH08:H3.09.02.0.05010	G08	deferred	NON_EVALUE
+C0666	A12	-	tissue	Soutien sous-endothélial de paroi lymphatique	TH08:H3.09.02.0.05014	G08	deferred	NON_EVALUE
+C0667	A12	C0165	structure	Feuillet de valvule lymphatique, distinct de la valvule veineuse	TH08:H3.09.02.0.05016	G08	deferred	NON_EVALUE
+C0668	A12	C0165	compartment	Sinus valvulaire lymphatique, non second stock autonome	TH08:H3.09.02.0.05017	G08	deferred	NON_EVALUE
+C0669	A12	-	structure	Plexus lymphatique, regroupement de voies	TH08:H3.09.02.0.05020	G08	deferred	NON_EVALUE
+C0670	A12	-	vessel	Vaisseau lymphatique associé à la paroi d'un vaisseau sanguin	TH08:H3.09.02.0.06002	G08	deferred	NON_EVALUE
+C0671	A04	-	vessel	Petit vaisseau sanguin nourricier de paroi vasculaire, selon territoire	TH08:H3.09.02.0.06003	G01;G08	deferred	NON_EVALUE

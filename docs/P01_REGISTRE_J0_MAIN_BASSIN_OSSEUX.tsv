@@ -1,0 +1,37 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5375	A01	-	structure	Scaphoïde du carpe, rangée proximale ; distinct du naviculaire du pied (note 164)	TA02:1250	G06;G11	deferred	NON_EVALUE
+C5376	A01	C5375	structure	Tubercule du scaphoïde carpien, relief palmaire d'attaches	TA02:1251	G06	deferred	NON_EVALUE
+C5377	A01	-	structure	Lunatum, os de la rangée proximale, contacts radio-carpien et intercarpiens à instruire	TA02:1252	G06;G11	deferred	NON_EVALUE
+C5378	A01	-	structure	Triquétrum, os proximal distinct du pisiforme	TA02:1253	G06;G11	deferred	NON_EVALUE
+C5379	A01	-	structure	Pisiforme, élément osseux de la rangée proximale dans le tendon fléchisseur ulnaire ; statut sesamoïde discuté (note 165), une seule instance	TA02:1254	G06;G11	deferred	NON_EVALUE
+C5380	A01	-	structure	Trapèze, os distal en regard du premier métacarpien, distinct du trapézoïde (note 166)	TA02:1255	G06;G11	deferred	NON_EVALUE
+C5381	A01	C5380	structure	Tubercule du trapèze, relief palmaire d'attaches	TA02:1256	G06	deferred	NON_EVALUE
+C5382	A01	-	structure	Trapézoïde, os distal distinct du trapèze (note 167)	TA02:1257	G06;G11	deferred	NON_EVALUE
+C5383	A01	-	structure	Capitatum, os central de la rangée distale, contacts multiples à distinguer	TA02:1258	G06;G11	deferred	NON_EVALUE
+C5384	A01	-	structure	Hamatum, os distal du versant ulnaire	TA02:1259	G06;G11	deferred	NON_EVALUE
+C5385	A01	C5384	structure	Hamulus de l'hamatum, relief palmaire et non os séparé	TA02:1260	G06	deferred	NON_EVALUE
+C5386	A01	-	region	Gouttière carpienne, repère osseux des limites du tunnel carpien ; distinct du canal complet, du rétinaculum et des contenus	TA02:1261	G06	deferred	NON_EVALUE
+C5387	A01	-	structure	Type métacarpien, instances par rayon I–V et côté, maturation et géométrie propres	TA02:1265	G06;G11	deferred	NON_EVALUE
+C5388	A01	C5387	interface	Base métacarpienne, région proximale en regard du carpe, surfaces selon rayon	TA02:1266	G06	deferred	NON_EVALUE
+C5389	A01	C5387	structure	Corps métacarpien, diaphyse et section variables par rayon	TA02:1267	G06;G11	deferred	NON_EVALUE
+C5390	A01	C5387	interface	Tête métacarpienne, surface distale vers la phalange proximale	TA02:1268	G06	deferred	NON_EVALUE
+C5391	A01	C5387	structure	Troisième métacarpien, spécialisation du rayon III et non sixième instance	TA02:1269	G06;G11	deferred	NON_EVALUE
+C5392	A01	C5391	structure	Processus styloïde du troisième métacarpien, relief proximal distinct de la styloïde radiale	TA02:1270	G06	deferred	NON_EVALUE
+C5393	A01	-	structure	Type phalange de main, instance par doigt, niveau et côté ; ne pas instancier un type abstrait	TA02:1272	G06;G11	deferred	NON_EVALUE
+C5394	A01	C5393	interface	Base phalangienne de main, extrémité proximale selon niveau	TA02:1273	G06	deferred	NON_EVALUE
+C5395	A01	C5393	structure	Corps phalangien, partie diaphysaire distincte de base et tête	TA02:1274	G06;G11	deferred	NON_EVALUE
+C5396	A01	C5393	interface	Tête phalangienne, extrémité distale selon niveau ; contact seulement lorsqu'il existe	TA02:1275	G06	deferred	NON_EVALUE
+C5397	A01	C5396	interface	Trochlée de phalange proximale ou moyenne, surface spécialisée de la tête (note 169) ; pas de trochlée distale imposée	TA02:1276	G06	deferred	NON_EVALUE
+C5398	A01	C5393	structure	Phalange proximale de main, type par doigt et côté	TA02:1277	G06;G11	deferred	NON_EVALUE
+C5399	A01	C5393	structure	Phalange moyenne de main, type des doigts II–V ; absente au pouce usuel	TA02:1278	G06;G11	deferred	NON_EVALUE
+C5400	A01	C5393	structure	Phalange distale de main, type terminale par doigt et côté	TA02:1279	G06;G11	deferred	NON_EVALUE
+C5401	A01	C5400	structure	Tubérosité distale phalangienne, relief rugueux terminal palmaire distinct de l'ongle (note 170)	TA02:1280	G06	deferred	NON_EVALUE
+C5402	A01	-	structure	Sésamoïdes de main, occurrences conditionnelles selon rayon et profil ; éviter le double comptage du pisiforme	TA02:1281	G06;G11	deferred	NON_EVALUE
+C5403	A01	-	region	Bassin osseux, assemblage des os coxaux et sacrum/coccyx, sans solide superposé ni confusion avec cadre pelvien C0232	TA02:1282	G06;G03;G05;G14	deferred	NON_EVALUE
+C5404	A01	C5403	region	Cavité du bassin osseux, enveloppe géométrique distincte des volumes viscéraux et tissus	TA02:1283	G06;G03;G05;G14	deferred	NON_EVALUE
+C5405	A01	C5403	region	Arc pubien, limite antérieure inférieure et repère de l'angle sous-pubien	TA02:1284	G06;G03;G05;G14	deferred	NON_EVALUE
+C5406	A01	C5404	region	Grand bassin au-dessus du détroit supérieur, région non additive	TA02:1286	G06;G03;G05;G14	deferred	NON_EVALUE
+C5407	A01	C5404	region	Petit bassin sous le détroit supérieur, région dont les limites osseuses et tissus diffèrent	TA02:1287	G06;G03;G05;G14	deferred	NON_EVALUE
+C5408	A01	C5403	region	Ligne terminale, repère osseux de la limite du détroit supérieur, distinct de sa surface	TA02:1288	G06;G03;G05;G14	deferred	NON_EVALUE
+C5409	A01	C5404	region	Ouverture supérieure du petit bassin, limite entre grand et petit bassin	TA02:1289	G06;G03;G05;G14	deferred	NON_EVALUE
+C5410	A01	C5404	region	Ouverture inférieure du petit bassin, limite osseuse et ligamentaire dont le plancher tissulaire reste distinct	TA02:1290	G06;G03;G05;G14	deferred	NON_EVALUE

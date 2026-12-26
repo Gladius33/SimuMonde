@@ -1,0 +1,44 @@
+code_th08	folio_imprime	decision_proposee	motif_original	statut_decision
+H3.09.02.0.00008	87	innervation	Distinguer innervation autour d’une artère ou d’une veine des cellules de la paroi.	A_REVOIR
+H3.09.02.0.00009	87	innervation	Distinguer innervation autour d’une artère ou d’une veine des cellules de la paroi.	A_REVOIR
+H3.09.02.0.01001	87	repere	Entrées du réseau artériel et du vaisseau : ne pas ajouter un segment en plus de ses instances.	A_REVOIR
+H3.09.02.0.01002	87	repere	Entrées du réseau artériel et du vaisseau : ne pas ajouter un segment en plus de ses instances.	A_REVOIR
+H3.09.02.0.01003	87	paroi	Séparer couches, membranes et bord luminal sans compter un débit par couche.	A_REVOIR
+H3.09.02.0.01004	87	paroi	Séparer couches, membranes et bord luminal sans compter un débit par couche.	A_REVOIR
+H3.09.02.0.01005	87	paroi	Séparer couches, membranes et bord luminal sans compter un débit par couche.	A_REVOIR
+H3.09.02.0.01006	87	paroi	Séparer couches, membranes et bord luminal sans compter un débit par couche.	A_REVOIR
+H3.09.02.0.01007	87	paroi	Séparer couches, membranes et bord luminal sans compter un débit par couche.	A_REVOIR
+H3.09.02.0.01008	87	paroi	Séparer couches, membranes et bord luminal sans compter un débit par couche.	A_REVOIR
+H3.09.02.0.01009	87	paroi	Séparer couches, membranes et bord luminal sans compter un débit par couche.	A_REVOIR
+H3.09.02.0.01010	87	type	Type artériel ou repère de sa paroi : documenter le site et la mesure avant d’attribuer des propriétés.	A_REVOIR
+H3.09.02.0.01011	87	type	Type artériel ou repère de sa paroi : documenter le site et la mesure avant d’attribuer des propriétés.	A_REVOIR
+H3.09.02.0.01012	87	type	Type artériel ou repère de sa paroi : documenter le site et la mesure avant d’attribuer des propriétés.	A_REVOIR
+H3.09.02.0.01013	87	type	Type artériel ou repère de sa paroi : documenter le site et la mesure avant d’attribuer des propriétés.	A_REVOIR
+H3.09.02.0.01014	87	type	Type artériel ou repère de sa paroi : documenter le site et la mesure avant d’attribuer des propriétés.	A_REVOIR
+H3.09.02.0.01015	87	repere	Réseau : préciser ses segments indépendamment du regroupement.	A_REVOIR
+H3.09.02.0.01016	87	interface_a_relier	Relier au repère carotidien ; distinguer géométrie locale et signal barorécepteur.	A_REVOIR
+H3.09.02.0.01017	87	paroi	Distinguer l’artériole et ses couches ; ne pas déduire une résistance à partir du nom.	A_REVOIR
+H3.09.02.0.01018	87	paroi	Distinguer l’artériole et ses couches ; ne pas déduire une résistance à partir du nom.	A_REVOIR
+H3.09.02.0.01019	87	paroi	Distinguer l’artériole et ses couches ; ne pas déduire une résistance à partir du nom.	A_REVOIR
+H3.09.02.0.01020	87	paroi	Distinguer l’artériole et ses couches ; ne pas déduire une résistance à partir du nom.	A_REVOIR
+H3.09.02.0.01021	87	paroi	Distinguer l’artériole et ses couches ; ne pas déduire une résistance à partir du nom.	A_REVOIR
+H3.09.02.0.01022	87	interface_a_relier	Distinguer segment, contrainte locale et réseau ; revoir la présence et le rôle selon le lit vasculaire.	A_REVOIR
+H3.09.02.0.01023	87	interface_a_relier	Distinguer segment, contrainte locale et réseau ; revoir la présence et le rôle selon le lit vasculaire.	A_REVOIR
+H3.09.02.0.01024	87	interface_a_relier	Distinguer segment, contrainte locale et réseau ; revoir la présence et le rôle selon le lit vasculaire.	A_REVOIR
+H3.09.02.0.02001	87	repere	Capillaire générique : éviter de le doubler avec ses instances.	A_REVOIR
+H3.09.02.0.02002	87	barriere	Types de revêtement : ne pas déduire une perméabilité ni la généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.02003	87	barriere	Types de revêtement : ne pas déduire une perméabilité ni la généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.02004	87	barriere	Types de revêtement : ne pas déduire une perméabilité ni la généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.02005	87	barriere	Types de revêtement : ne pas déduire une perméabilité ni la généraliser à tous les tissus.	A_REVOIR
+H3.09.02.0.02006	87	cellule	Distinguer cellules de soutien et revêtement endothélial.	A_REVOIR
+H3.09.02.0.02007	87	cellule	Distinguer cellules de soutien et revêtement endothélial.	A_REVOIR
+H3.09.02.0.02008	87	interface_a_relier	Associer forme ou portion du lit capillaire à la topologie locale, sans imposer une chaîne universelle.	A_REVOIR
+H3.09.02.0.02009	87	interface_a_relier	Associer forme ou portion du lit capillaire à la topologie locale, sans imposer une chaîne universelle.	A_REVOIR
+H3.09.02.0.02010	87	interface_a_relier	Associer forme ou portion du lit capillaire à la topologie locale, sans imposer une chaîne universelle.	A_REVOIR
+H3.09.02.0.02011	87	interface_a_relier	Associer forme ou portion du lit capillaire à la topologie locale, sans imposer une chaîne universelle.	A_REVOIR
+H3.09.02.0.02012	87	interface_a_relier	Associer forme ou portion du lit capillaire à la topologie locale, sans imposer une chaîne universelle.	A_REVOIR
+H3.09.02.0.02013	87	barriere	Distinguer passage intercellulaire et espace vasculaire ; ne pas déduire d’échange net.	A_REVOIR
+H3.09.02.0.02014	87	barriere	Distinguer passage intercellulaire et espace vasculaire ; ne pas déduire d’échange net.	A_REVOIR
+H3.09.02.0.02015	87	repere	Distinguer réseau existant et bourgeon ; la nomenclature ne fournit aucune dynamique.	A_REVOIR
+H3.09.02.0.02016	87	repere	Distinguer réseau existant et bourgeon ; la nomenclature ne fournit aucune dynamique.	A_REVOIR
+H2.00.05.1.00002	87	renvoi	Renvoi au muscle lisse général ; ne pas ajouter une couche histologique en plus.	A_REVOIR

@@ -1,0 +1,28 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5855	A02	C0399	interface	Portion fémoropatellaire du genou : contact C5487/C5492 et glissement de la patella dans l’appareil extenseur, non articulation autonome en plus de C0399 (note 264)	TA03:1884	G06;G13	deferred	NON_EVALUE
+C5856	A02	C0399	structure	Ménisque latéral, fibrocartilage du compartiment latéral, cornes et attaches à délimiter localement, distinct du modèle générique C1053	TA03:1885	G06	deferred	NON_EVALUE
+C5857	A02	C5856	structure	Attache méniscofémorale antérieure au croisé postérieur ; présence variable, ne pas supposer deux faisceaux constants (note 265)	TA03:1886	G06	deferred	NON_EVALUE
+C5858	A02	C5856	structure	Attache méniscofémorale postérieure au croisé postérieur, présence et recouvrement à vérifier séparément	TA03:1887	G06	deferred	NON_EVALUE
+C5859	A02	C0399	structure	Ménisque médial, fibrocartilage du compartiment médial, géométrie et continuité capsulaire spécifiques	TA03:1888	G06	deferred	NON_EVALUE
+C5860	A02	C0399	structure	Renforcement transverse antérieur entre ménisques, présence et attaches variables, ne pas le confondre avec croisés	TA03:1889	G06	deferred	NON_EVALUE
+C5861	A02	C0399	structure	Ligament croisé antérieur, attaches fémorale et tibiale distinctes, orientation et allongement selon pose ; pas de ressort unique imposé	TA03:1890	G06	deferred	NON_EVALUE
+C5862	A02	C0399	structure	Ligament croisé postérieur, géométrie et déformation par faisceau distinctes du croisé antérieur	TA03:1891	G06	deferred	NON_EVALUE
+C5863	A02	C0399	region	Repli synovial infrapatellaire, morphologie et continuité avec tissu adipeux variables ; aucune contrainte ligamentaire indépendante présumée	TA03:1892	G06	deferred	NON_EVALUE
+C5864	A02	C0399	region	Replis alaires synoviaux de part et d’autre de la région infrapatellaire ; différencier repli, graisse et cavité	TA03:1893	G06	deferred	NON_EVALUE
+C5865	A02	C0399	structure	Collatéral fibulaire, attache du fémur vers tête fibulaire ; distinct des renforts capsulaires continus	TA03:1895	G06	deferred	NON_EVALUE
+C5866	A02	C0399	structure	Complexe collatéral tibial, repère collectif dont portions superficielles et profondes ne s’ajoutent pas à la loi du parent	TA03:1896	G06	deferred	NON_EVALUE
+C5867	A02	C5866	region	Portion superficielle du collatéral tibial, continuités et attaches selon niveau et pose	TA03:1897	G06	deferred	NON_EVALUE
+C5868	A02	C5866	region	Portion profonde du collatéral tibial, relations méniscales à séparer du ligament méniscotibial et de la capsule	TA03:1898	G06	deferred	NON_EVALUE
+C5869	A02	C0399	structure	Renfort poplité oblique de la capsule postérieure, continuité tendineuse à instruire, distinct du poplité arqué	TA03:1899	G06	deferred	NON_EVALUE
+C5870	A02	C0399	structure	Renfort poplité arqué de la région postérolatérale, portions et présence variables ; identité avec bandes voisines à arbitrer	TA03:1900	G06	deferred	NON_EVALUE
+C5871	A02	C5856	structure	Ancrage méniscotibial latéral, bord méniscal vers tibia ; continuité régionale et interruptions au hiatus à établir	TA03:1901	G06	deferred	NON_EVALUE
+C5872	A02	C5859	structure	Ancrage méniscotibial médial, distinguer attache tibiale de la capsule et des fibres du collatéral profond	TA03:1902	G06	deferred	NON_EVALUE
+C5873	A02	C5855	structure	Renfort patellofémoral médial, rattachement à la patella et au fémur, continuité musculotendineuse à délimiter	TA03:1903	G06	deferred	NON_EVALUE
+C5874	A02	C5855	structure	Connexion méniscopatellaire, attache régionale à distinguer du ligament patellaire de transmission C0397	TA03:1904	G06	deferred	NON_EVALUE
+C5875	A02	C5855	structure	Renfort patellotibial, distinguer du ligament patellaire axial C0397 et de la connexion méniscopatellaire	TA03:1905	G06	deferred	NON_EVALUE
+C5876	A02	C0399	structure	Bande poplitéofibulaire, nomenclature et continuité avec tendon du poplité débattues ; pas de matériau indépendant présumé	TA03:1906	G06	deferred	NON_EVALUE
+C5877	A02	C0399	structure	Bande fabellofibulaire conditionnelle, présence de fabella et variantes de continuité à documenter avant instanciation	TA03:1907	G06	deferred	NON_EVALUE
+C5878	T02	C0399	tissue	Coussinet adipeux infrapatellaire, volume et déformation selon position et contraction ; distinct du liquide synovial et des tendons	TA03:1908	G06;G08;G12	deferred	NON_EVALUE
+C5879	A02	C1029	interface	Contact tibiofibulaire proximal entre C5507 et C5525, indépendant du contact fémorotibial ; communication synoviale éventuelle à vérifier	TA03:1909	G06	deferred	NON_EVALUE
+C5880	A02	C5879	structure	Renforcement antérieur de la tête fibulaire, continuité possible avec tendon du biceps fémoral, pas de force additionnelle sans arbitrage	TA03:1910	G06	deferred	NON_EVALUE
+C5881	A02	C5879	structure	Renforcement postérieur de la tête fibulaire, distinguer capsule de la jonction proximale et renfort distal C5843	TA03:1911	G06	deferred	NON_EVALUE

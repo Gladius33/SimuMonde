@@ -1,0 +1,29 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0544	T03	-	cell	Cellule musculaire générique, types spécialisés séparés	TH08:H2.00.05.0.00002	G01;G02;G06	deferred	NON_EVALUE
+C0545	T03	C0544	interface	Membrane de cellule musculaire, distincte du contenu	TH08:H2.00.05.0.00003	G01;G02;G06	deferred	NON_EVALUE
+C0546	T03	C0544	compartment	Contenu cytoplasmique d'une cellule musculaire	TH08:H2.00.05.0.00004	G01;G02;G06	deferred	NON_EVALUE
+C0547	T03	C0544	component	Réticulum intracellulaire spécialisé, organisation selon type musculaire	TH08:H2.00.05.0.00005	G01;G02;G06	deferred	NON_EVALUE
+C0548	T03	C0544	component	Filament de l'appareil contractile, catégorie générique	TH08:H2.00.05.0.00006	G01;G02;G06	deferred	NON_EVALUE
+C0549	T03	C0544	component	Organisation fibrillaire contractile, selon type cellulaire	TH08:H2.00.05.0.00007	G01;G02;G06	deferred	NON_EVALUE
+C0550	T03	C0549	component	Unité répétée contractile du muscle strié, subdivisions à distinguer	TH08:H2.00.05.0.00008	G01;G02;G06	deferred	NON_EVALUE
+C0551	T03	-	component	Familles de protéines des filaments, repère de catalogue sans stock global	TH08:H2.00.05.0.00009	G01;G02;G06	deferred	NON_EVALUE
+C0552	T03	C0548	component	Filament épais apparenté à la myosine, composition selon tissu	TH08:H2.00.05.1.00005	G01;G02;G06	deferred	NON_EVALUE
+C0553	T03	C0548	component	Filament mince à base d'actine, non actine libre	TH08:H1.00.01.3.01013[f29,renvoi_imprime_discordant];TH08:H2.00.01.3.01013[f30,renvoi_imprime_discordant];TH08:H1.00.01.3.02013[f10,contexte_actinique]	G01;G02;G06	deferred	NON_EVALUE
+C0554	T03	C0545	component	Familles protéiques associées à la membrane, inventaire distinct de la membrane	TH08:H2.00.05.0.00027	G01;G02;G06	deferred	NON_EVALUE
+C0555	T03	-	tissue	Tissu musculaire lisse, territoires et commande à distinguer	TH08:H2.00.05.1.00001	G01;G02;G03;G05;G14	deferred	NON_EVALUE
+C0556	T03	C0555	cell	Cellule contractile lisse, distincte des fibres striées	TH08:H2.00.05.1.00002	G01;G02;G03;G05;G14	deferred	NON_EVALUE
+C0557	T02	C0556	interface	Enveloppe basale du myocyte lisse, repère local	TH08:H2.00.05.1.00003	G01;G02;G03;G05	deferred	NON_EVALUE
+C0558	T03	C0556	component	Ancrage contractile au sein du cytoplasme lisse	TH08:H2.00.05.1.00006	G01;G02;G03;G05	deferred	NON_EVALUE
+C0559	T03	C0556	component	Ancrage contractile lié à la membrane du myocyte lisse	TH08:H2.00.05.1.00007	G01;G02;G03;G05	deferred	NON_EVALUE
+C0560	T03	C0556	component	Petite invagination membranaire, rôle et types à instruire	TH08:H1.00.01.3.01102[f29,renvoi_imprime_discordant];TH08:H1.00.01.3.01099[f9,contexte_caveola]	G01;G02;G03;G05	deferred	NON_EVALUE
+C0561	T03	-	interface	Contact communicant intercellulaire, distinct de la synapse motrice	TH08:H2.00.05.1.00008	G01;G02;G03;G05;G14	deferred	NON_EVALUE
+C0562	T03	C0555	tissue	Organisation lisse unitaire, sous-type à vérifier par territoire	TH08:H2.00.05.1.00009	G01;G02;G03;G05;G14	deferred	NON_EVALUE
+C0563	T03	C0555	tissue	Organisation lisse multiunitaire, sous-type à vérifier par territoire	TH08:H2.00.05.1.00010	G01;G02;G03;G05;G14	deferred	NON_EVALUE
+C0564	T03	C0524	tissue	Muscle strié squelettique, catégorie régionale réutilisable	TH08:H2.00.05.2.00002	G02;G06	deferred	NON_EVALUE
+C0565	T03	C0524	tissue	Muscle strié viscéral non cardiaque, catégorie distincte	TH08:H2.00.05.2.00005	G02;G05	deferred	NON_EVALUE
+C0566	T03	C0545	interface	Site périphérique de transmission et soutien sarcomérique	TH08:H2.00.05.2.01013	G02;G06	deferred	NON_EVALUE
+C0567	T03	C0545	component	Tubule transverse du myocyte strié non cardiaque	TH08:H2.00.05.2.01018	G02;G06	deferred	NON_EVALUE
+C0568	T03	C0547	component	Citerne terminale du réticulum non cardiaque	TH08:H2.00.05.2.01017	G02;G06	deferred	NON_EVALUE
+C0569	T03	C0529	structure	Organisation en triade des éléments membranaires et réticulaires	TH08:H2.00.05.2.01019	G02;G06	deferred	NON_EVALUE
+C0570	T03	-	cell	Cellule satellite du muscle strié non cardiaque, réserve cellulaire à caractériser	TH08:H2.00.05.2.01020	G02;G06	deferred	NON_EVALUE
+C0571	T03	-	cell	Précurseur de la lignée myogène, distinct de la cellule contractile mature	TH08:H2.00.01.0.00009	G01;G02;G06;G15	deferred	NON_EVALUE

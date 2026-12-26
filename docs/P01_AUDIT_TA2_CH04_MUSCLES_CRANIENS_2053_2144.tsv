@@ -1,0 +1,93 @@
+ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+2053	55	repere	-	Rubrique des muscles superficiels de tête, pas un effecteur de plus. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2054	55	candidat	C5967	Complexe épicrânien, agrégation des composants occipitofrontal, temporopariétal et aponévrose ; pas de masse ou activation supplémentaire au collectif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2055	55	candidat	C5968	Occipitofrontal, association de deux ventres et de leurs continuités aponévrotiques ; ne pas sommer l'ensemble avec ses ventres. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2056	55	candidat	C5969	Ventre frontal de l'occipitofrontal, action sur peau frontale et sourcil, distinct d'une structure osseuse. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2057	55	candidat	C5970	Ventre occipital de l'occipitofrontal, traction du scalp via aponévrose ; coordonner plutôt que supposer activation identique au frontal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2058	55	candidat	C5971	Temporopariétal, composante superficielle latérale, continuités avec région auriculaire à instruire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2059	55	candidat	C5972	Aponévrose épicrânienne, plan de transmission entre ventres et territoires superficiels ; non contractile par défaut. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2060	55	repere	-	Rubrique des muscles de la face, frontières avec les autres groupes régionales et non exclusives. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2061	55	candidat	C5973	Procerus, muscle de la racine nasale et de la glabelle ; mesurer mouvement cutané sans déduire une obstruction nasale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2062	55	candidat	C5974	Nasal, ensemble de portions transverse et alaire ; ne pas ajouter un troisième effecteur au total des portions. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2063	55	candidat	C5975	Portion transverse du nasal, attaches et déformation selon tâche ; le nom historique de compresseur ne prouve pas une réduction de calibre (note 297). Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2064	55	candidat	C5976	Portion alaire du nasal, géométrie de l'aile et contribution à l'ouverture selon tâche ; distinguer action locale et débit. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2065	55	candidat	C5977	Abaisseur du septum nasal, continuités labiales possibles ; distinguer glissement cutané, mouvement du septum et passage aérien. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2066	55	candidat	C5978	Orbiculaire de l'œil, effecteur de fermeture palpébrale, portions palpébrale et orbitale non additionnées au muscle entier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2067	55	regroupe	C4467	Partie palpébrale de l'orbiculaire déjà décrite en TH08 ; conserver C4467 et rattacher au collectif orbiculaire C5978 sans doubler l'effecteur. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2068	55	candidat	C5979	Faisceau ciliaire marginal de l'orbiculaire (Riolan), près du bord palpébral ; à distinguer du muscle ciliaire intraoculaire C4314. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2069	55	candidat	C5980	Partie palpébrale profonde (Horner), trajet derrière région du sac lacrymal selon note 298, couplage aux voies de drainage sans supposer pression uniforme. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2070	55	candidat	C5981	Portion orbitaire de l'orbiculaire, contour palpébral externe ; recrutement et fermeture selon tâche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2071	55	candidat	C5982	Corrugateur du sourcil, trajet interdigitant avec les plans voisins ; contribution au mouvement sourcilier selon tâche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2072	55	candidat	C5983	Abaisseur du sourcil, limites et variations individualisées ; ne pas l'assimiler au corrugateur ou à l'orbiculaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2073	55	candidat	C5984	Orbiculaire des lèvres, réseau de fibres et continuités commissurales ; distinguer ouverture de bouche et fermeture mandibulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2074	55	candidat	C5985	Portion marginale de l'orbiculaire des lèvres ; géométrie et déformation du bord labial. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2075	56	candidat	C5986	Portion labiale de l'orbiculaire, distribution des fibres distincte du bord marginal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2076	56	candidat	C5987	Abaisseur de l'angle de la bouche, insertion commissurale, déplacement à mesurer selon coactivation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2077	56	candidat	C5988	Transverse du menton, présence et continuité entre côtés à vérifier ; pas de muscle indépendant par défaut si fusion. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2078	56	candidat	C5989	Risorius, trajet latéral vers commissure, variations de présence et d'attache à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2079	56	candidat	C5990	Grand zygomatique, trajet vers commissure labiale et modiolus ; variation de faisceaux à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2080	56	candidat	C5991	Petit zygomatique, trajet vers lèvre supérieure, distinct du grand et des anciens regroupements. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2081	56	candidat	C5992	Releveur de lèvre supérieure, territoire infraorbitaire ; distinguer de l'élévateur nasolabial. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2082	56	candidat	C5993	Releveur nasolabial, trajet labial et nasal ; ne pas ajouter le regroupement historique quadratus labii superioris aux muscles décrits. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2083	56	candidat	C5994	Abaisseur de lèvre inférieure, trajet vers lèvre et continuité avec les muscles voisins ; distinguer de l'abaisseur de commissure. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2084	56	candidat	C5995	Releveur de commissure labiale, trajet profond vers l'angle de bouche ; distinguer de l'élévation de lèvre supérieure seule. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2085	56	candidat	C5996	Modiolus de l'angle oral, convergence de fibres et continuités commissurales ; pas un actionneur contractile séparé ni le modiolus cochléaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2086	56	candidat	C5997	Buccinateur, muscle de la paroi jugale en continuité vers la commissure et les lèvres ; différencier pression du bol et fermeture mandibulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2087	56	candidat	C5998	Mentonnier, effet local sur peau du menton et lèvre inférieure, distinguer du transverse du menton. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2088	56	repere	-	Groupe des muscles extrinsèques du pavillon, pas un effecteur additionnel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2089	56	candidat	C5999	Auriculaire antérieur, trajet superficiel vers le pavillon ; distinguer activation et déplacement visible. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2090	56	candidat	C6000	Auriculaire supérieur, trajet vers bord supérieur du pavillon ; relation au temporopariétal C5971 à vérifier sans imposer leur fusion. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2091	56	candidat	C6001	Auriculaire postérieur, attaches entre pavillon et région mastoïdienne ; contribution au mouvement selon tâche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2092	56	repere	-	Groupe des muscles intrinsèques du pavillon, pas de masse supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2093	56	candidat	C6002	Grand muscle de l'hélix, trajet local sur la région antérieure du relief ; présence, orientation et action à documenter. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2094	56	candidat	C6003	Petit muscle de l'hélix, trajet régional distinct du grand ; ne pas supposer commande isolée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2095	56	candidat	C6004	Muscle tragique, trajet au niveau du tragus ; mesurer déformation locale sans déduire une modulation acoustique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2096	56	report	-	Muscle de l'incisure terminale, entrée entre parenthèses : conserver le repère de variante, présence et autonomie non établies ; aucune instance imposée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2097	56	candidat	C6005	Muscle pyramidal du pavillon, faisceau nommé ; vérifier présence et continuité avec muscles adjacents. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2098	56	candidat	C6006	Muscle antitragique, trajet du relief antitragique, distinct du tragique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2099	56	candidat	C6007	Muscle transverse du pavillon, faisceaux de la face postérieure ; distinguer activité associée au regard et mouvement du pavillon. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2100	56	candidat	C6008	Muscle oblique du pavillon, trajet postérieur à mesurer distinct du transverse ; continuités et présence à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2101	56	repere	-	Groupe des effecteurs des osselets ; deux muscles distincts, pas de troisième effecteur. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2102	56	candidat	C6009	Tenseur du tympan, trajet dans son semi-canal C4864 vers marteau ; innervation et action mécanique distinctes du stapédien. Ne pas déduire contraction du seul signal d'impédance. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2103	56	candidat	C6010	Stapédien, muscle attaché à l'étrier ; commande réflexe et mouvement ossiculaire à distinguer du tenseur du tympan. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2104	57	repere	-	Groupe masticateur, catalogue non additif ; les muscles de la langue, du plancher buccal et de la face contribuent aussi à la fonction. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2105	57	candidat	C6011	Masséter, muscle en rapport avec arcade zygomatique et mandibule ; parties décrites non additionnées à son volume agrégé. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2106	57	candidat	C6012	Partie superficielle du masséter, orientation et attaches propres ; architecture lamellaire réelle et recrutement par tâche à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2107	57	candidat	C6013	Partie profonde du masséter, orientation et attaches profondes ; ne pas réduire toute la région à une subdivision bipartite fixe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2108	57	candidat	C6014	Temporal, trajet en éventail vers processus coronoïde ; différencier portions fonctionnelles selon mouvement et direction des fibres. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2109	57	candidat	C6015	Ptérygoïdien latéral, trajet vers complexe condyle-disque ; architecture et commande par territoires non réduites à deux effecteurs indépendants. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2110	57	candidat	C6016	Chef supérieur du ptérygoïdien latéral, attaches discales et osseuses variables ; ne pas lui attribuer exclusivement fermeture ou fixation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2111	57	candidat	C6017	Chef inférieur du ptérygoïdien latéral, rapports avec col mandibulaire ; activation à comparer avec chef supérieur lors de tâches contrôlées. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2112	57	report	-	Ptérygoïdien propre accessoire (note 305), observé dans trois des 66 demi-têtes de l'étude PMID 11424206 ; présence conditionnelle, aucune instance ni activation universelle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2113	57	candidat	C6018	Ptérygoïdien médial, trajet vers face médiale de l'angle mandibulaire ; phases et forces selon tâche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2114	57	candidat	C6019	Chef profond du ptérygoïdien médial, ancrages et orientation par territoire ; ne pas ajouter le volume au muscle entier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2115	57	candidat	C6020	Chef superficiel du ptérygoïdien médial, trajet et continuité avec profond ; commande et contribution indépendantes à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2116	57	repere	-	Rubrique musculature de la langue, C1311 organe et C3367 tissu existants ; aucune masse supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2117	57	candidat	C6021	Génioglosse, faisceaux extrinsèques issus de la mandibule vers différents territoires linguaux, continuités avec hyoïde ; la protrusion ne décrit pas toutes les tâches. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2118	57	candidat	C6022	Hyoglosse, trajet de l'os hyoïde à la langue, subdivisions et recouvrements à établir ; ne pas le supposer homogène. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2119	57	candidat	C6023	Chondroglosse, trajet depuis petite corne hyoïdienne vers la langue, fibres et distinction du hyoglosse documentées mais autonomie variable selon découpage ; présence et calibre à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2120	57	candidat	C6024	Cératoglosse, faisceaux provenant de la grande corne hyoïdienne ; rapprochement avec portion du hyoglosse à arbitrer selon source, ne pas compter séparément la masse commune. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2121	57	candidat	C6025	Styloglosse, trajet du processus styloïde vers territoires latéraux de langue ; continuité avec autres orientations de fibres. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2122	57	candidat	C6026	Longitudinal supérieur de langue, organisation macroscopique superficielle distincte des fibres longitudinales génériques C3368 ; mouvement et forme à mesurer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2123	57	candidat	C6027	Longitudinal inférieur de langue, trajet longitudinal profond et continuités extrinsèques ; distinct du supérieur et des fibres génériques C3368. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2124	57	candidat	C6028	Transverse de langue, faisceaux traversant le corps lingual, distinct du descripteur microscopique C3369 et sans addition de leur masse. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2125	57	candidat	C6029	Vertical de langue, faisceaux de direction dorsoventrale, distinct du descripteur C3370 ; coactivation et déformation à mesurer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2126	57	repere	-	Collectif des muscles du voile ; ne pas créer un effecteur de plus ni sommer son volume aux parties.	A_REVOIR	VERIFIE_SOURCE
+2127	57	candidat	C6030	Aponévrose du voile, support fibreux régional raccordant notamment le tendon du tenseur à la partie antérieure du voile ; géométrie et continuité évolutives. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2128	57	candidat	C6031	Élévateur du voile, trajet formant une sangle en région médiane ; mouvement et fermeture vélopharyngée à mesurer selon la tâche. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2129	57	candidat	C6032	Tenseur du voile, trajet tendineux dévié au hamulus C4845 et attaches tubaires ; tension palatine et ouverture tubaire ne sont pas une mesure unique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2130	57	candidat	C6033	Muscle de la luette, faisceaux longitudinaux intravélaires ; distinct de la luette entière C1353 et de la sangle élévatrice. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2131	57	candidat	C6034	Palatoglosse, trajet vers la langue en rapport avec l'arc C0864 ; coordination voile-langue, pas identité avec le relief muqueux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2132	57	candidat	C6035	Palatopharyngien, continuité vers paroi pharyngée en rapport avec C0865 ; séparer élévation du pharynx, rapprochement latéral et fermeture du voile. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2133	57	candidat	C6036	Faisceau antérieur du palatopharyngien ; confronter limites et attaches aux descriptions tridimensionnelles, sans doubler le muscle complet. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2134	57	candidat	C6037	Faisceau postérieur du palatopharyngien ; appellation sphinctérienne historique ne prouve ni effecteur annulaire indépendant ni fermeture autonome. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2135	57	repere	-	Collectif des fascias de la tête, sans nouvelle couche matérielle propre.	A_REVOIR	VERIFIE_SOURCE
+2136	57	candidat	C6038	Fascia massétérique, plan régional en rapport avec C6011 et continuités parotidiennes ; ne pas superposer automatiquement deux plans à la jonction. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2137	57	candidat	C6039	Fascia parotidien, plan régional d'enveloppe et voisinage neurovasculaire de C1232 ; distinguer capsule glandulaire, continuité fasciale et trajet du nerf. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2138	57	candidat	C6040	Fascia temporal, limites en rapport avec temporal C6014 ; distinguer fascia musculaire profond, fascia temporopariétal et compartiments adipeux selon les conventions. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2139	57	candidat	C6041	Lame superficielle du fascia temporal au sens de TA2 ; continuité et rapport à l'arc zygomatique à identifier, distincte du fascia temporopariétal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2140	58	candidat	C6042	Lame profonde proposée du fascia temporal ; existence comme lamelle épaisse individualisable discutée, conserver le repère sans imposer une deuxième barrière mécanique partout. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2141	58	candidat	C3215	Corps adipeux jugal : réutiliser C3215, distinct des compartiments adipeux temporaux et du stock adipeux général.	A_REVOIR	VERIFIE_SOURCE
+2142	58	candidat	C6043	Organe juxtaoral de Chievitz, amas épithélial innervé et stroma régional ; mécanoréception plausible, activité sécrétoire et rôle physiologique quantitatif non établis. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2143	58	repere	-	Collectif des bourses crâniennes, sans bourse supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2144	58	candidat	C6044	Bourse du tenseur du voile, interface de glissement entre tendon et hamulus ; présence, morphologie et friction locales à mesurer, pas un tendon supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,81 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4769	A01	C4651	structure	Os occipital, constituant de la base et de la voûte, parties et maturation distinctes	TA02:552	G06;G11;G12;G15	deferred	NON_EVALUE
+C4770	A01	C4769	interface	Foramen magnum, ouverture osseuse cranio-cervicale, distincte du contenu du canal neural, des méninges et des vaisseaux	TA02:553	G01;G06;G08;G12;G15	deferred	NON_EVALUE
+C4771	A01	C4769	region	Partie basilaire de l'occipital, constituant du clivus C4681 selon maturation, distinct du corps sphénoïdal	TA02:554	G06;G11;G12;G15	deferred	NON_EVALUE
+C4772	A01	C4771	region	Tubercule pharyngien, repère régional d'attache distinct du tissu pharyngien	TA02:555	G05;G06	deferred	NON_EVALUE
+C4773	A01	C4769	region	Partie latérale de l'occipital, repère latéralisable portant les contacts cranio-cervicaux	TA02:556	G06;G11;G12;G15	deferred	NON_EVALUE
+C4774	A01	C4773	interface	Condyle occipital, surface de contact envers l'atlas ; ne pas créer une articulation en plus de la jonction crâne–colonne	TA02:557	G06;G11;G13;G15	deferred	NON_EVALUE
+C4775	A01	C4773	structure	Canal condylaire, trajet osseux éventuellement émissaire, présence et contenu variables, distinct du canal hypoglosse	TA02:558	G01;G08;G12	deferred	NON_EVALUE
+C4776	A01	C4773	structure	Canal hypoglosse, trajet osseux distinct du nerf et de la conduction	TA02:559	G01;G08;G12;G13	deferred	NON_EVALUE
+C4777	A01	C4773	region	Fosse condylaire, dépression osseuse distincte du condyle et de son canal	TA02:560	G06;G12	deferred	NON_EVALUE
+C4778	A01	C4773	region	Tubercule jugulaire de l'occipital, relief osseux distinct du foramen et du contenu veineux	TA02:561	G06;G12	deferred	NON_EVALUE
+C4779	A01	C4773	interface	Incisure jugulaire occipitale, contribue au foramen jugulaire C4685 sans être une deuxième ouverture	TA02:562	G01;G08;G12	deferred	NON_EVALUE
+C4780	A01	C4773	region	Processus jugulaire occipital, limite géométrique de la région jugulaire	TA02:563	G06;G12	deferred	NON_EVALUE
+C4781	A01	C4779	region	Processus intrajugulaire occipital, subdivision osseuse locale à contrôler avec le contour du foramen	TA02:564	G06;G08;G12	deferred	NON_EVALUE
+C4782	A01	C4769	region	Écaille de l'occipital, partie osseuse de la voûte, non masse additionnelle	TA02:565	G06;G11;G12;G15	deferred	NON_EVALUE
+C4783	A01	C4782	interface	Bord mastoïdien de l'occipital, contrepartie de la limite temporale, jonction à instruire par âge	TA02:566	G06;G11;G15	deferred	NON_EVALUE
+C4784	A01	C4782	interface	Bord lambdoïde de l'occipital, en regard des pariétaux C4726 ; une suture par jonction	TA02:567	G06;G11;G15	deferred	NON_EVALUE
+C4785	A01	C4782	region	Protubérance occipitale externe, relief osseux support du repère inion TA02:420, pas identité avec le point de mesure	TA02:568	G06;G13	deferred	NON_EVALUE
+C4786	A01	C4782	region	Ligne nuchale suprême, repère d'attache régionale distinct des autres lignes et de la force des tissus mous	TA02:570	G06;G13	deferred	NON_EVALUE
+C4787	A01	C4782	region	Ligne nuchale supérieure, repère d'attache régionale distinct des autres lignes et de la force des tissus mous	TA02:571	G06;G13	deferred	NON_EVALUE
+C4788	A01	C4782	region	Ligne nuchale inférieure, repère d'attache régionale distinct des autres lignes et de la force des tissus mous	TA02:572	G06;G13	deferred	NON_EVALUE
+C4789	A01	C4782	region	Plan occipital, surface régionale de l'écaille, distinct de la matière osseuse et d'un plan de coordonnées arbitraire	TA02:573	G06;G12	deferred	NON_EVALUE
+C4790	A01	C4782	region	Éminence cruciforme, relief interne organisant des limites entre territoires, distinct des sinus	TA02:574	G06;G08;G12	deferred	NON_EVALUE
+C4791	A01	C4790	region	Protubérance occipitale interne, relief local distinct de la confluence veineuse C0339	TA02:575	G06;G08;G12	deferred	NON_EVALUE
+C4792	A01	C4782	region	Sillon occipital du sinus transverse, empreinte osseuse distincte de C0338 et de son débit	TA02:577	G01;G08;G12	deferred	NON_EVALUE
+C4793	A01	C4782	region	Sillon du sinus occipital, empreinte distincte de la lumière veineuse et de la crête	TA02:578	G01;G08;G12	deferred	NON_EVALUE
+C4794	A01	C4782	region	Sillon du sinus marginal, relief en bord du foramen magnum, distinct de sa lumière et des connexions vasculaires	TA02:579	G01;G08;G12	deferred	NON_EVALUE
+C4795	A01	C4782	region	Fosse cérébrale de l'occipital, territoire osseux de la face interne, distinct du cerveau	TA02:581	G06;G12	deferred	NON_EVALUE
+C4796	A01	C4782	region	Fosse cérébelleuse de l'occipital, territoire osseux distinct du cervelet et de la fosse crânienne postérieure entière C4680	TA02:582	G06;G12	deferred	NON_EVALUE
+C4797	A01	C4651	structure	Os sphénoïde, constituant de la base et de l'orbite ; corps, ailes et processus à distinguer	TA02:584	G06;G11;G12;G13;G15	deferred	NON_EVALUE
+C4798	A01	C4797	region	Corps sphénoïdal, partie centrale, contribution au clivus C4681 sans dupliquer ce repère (note 82)	TA02:585	G06;G11;G12;G15	deferred	NON_EVALUE
+C4799	A01	C4798	region	Jugum sphénoïdal, surface supérieure antérieure distincte des structures neurales qui la bordent	TA02:586	G06;G12;G13	deferred	NON_EVALUE
+C4800	A01	C4799	region	Limbus sphénoïdal, relief limitant le jugum, distinct du limbe cornéen	TA02:587	G06;G12;G13	deferred	NON_EVALUE
+C4801	A01	C4798	region	Sillon chiasmatique osseux, frontière géométrique distincte du chiasma optique et de ses fibres	TA02:588	G06;G12;G13	deferred	NON_EVALUE
+C4802	A01	C4798	region	Selle turcique, ensemble de reliefs et fosse du sphénoïde, non volume de l'hypophyse C0238	TA02:589	G06;G07;G11;G12;G15	deferred	NON_EVALUE
+C4803	A01	C4802	region	Tubercule de la selle, relief antérieur distinct de la région hypophysaire	TA02:590	G06;G12	deferred	NON_EVALUE
+C4804	A01	C4802	region	Fosse hypophysaire, logement osseux distinct du volume et des tissus de l'hypophyse	TA02:592	G06;G07;G12;G14;G15	deferred	NON_EVALUE
+C4805	A01	C4802	region	Dos de la selle, limite postérieure osseuse distincte du clivus et des méninges	TA02:594	G06;G12	deferred	NON_EVALUE
+C4806	A01	C4805	region	Processus clinoïde postérieur, relief du dos de la selle à localiser par côté	TA02:595	G06;G12;G13	deferred	NON_EVALUE
+C4807	A01	C4798	region	Sillon carotidien du corps sphénoïdal, empreinte osseuse distincte de la carotide interne C0291	TA02:596	G01;G08;G12	deferred	NON_EVALUE
+C4808	A01	C4798	region	Lingula sphénoïdale, relief latéral près du sillon carotidien, distinct du vaisseau	TA02:597	G06;G08;G12	deferred	NON_EVALUE
+C4809	A01	C4798	region	Crête sphénoïdale, relief médian antérieur en relation avec la cloison osseuse, non lame autonome	TA02:598	G02;G06;G09	deferred	NON_EVALUE
+C4810	A01	C4798	region	Rostre sphénoïdal, portion inférieure médiane distincte du vomer et du canal vomérorostral C4693	TA02:599	G02;G06;G09	deferred	NON_EVALUE
+C4811	A01	C4798	compartment	Sinus osseux sphénoïdal, espace de pneumatisation variable ; séparer géométrie osseuse, muqueuse et lumière fonctionnelle	TA02:600	G01;G02;G06;G09;G15	deferred	NON_EVALUE
+C4812	A01	C4811	interface	Ouverture osseuse du sinus sphénoïdal, distincte du calibre ostial fonctionnel et du récessus C4722	TA02:601	G01;G02;G08;G09	deferred	NON_EVALUE
+C4813	A01	C4798	interface	Cloison entre sinus sphénoïdaux, paroi variable ; ne pas présumer deux cavités symétriques	TA02:602	G02;G06;G09;G15	deferred	NON_EVALUE
+C4814	A01	C4798	structure	Conque sphénoïdale osseuse, repère de paroi distinct des cornets nasaux et du revêtement muqueux	TA02:603	G02;G06;G09;G15	deferred	NON_EVALUE
+C4815	A01	C4797	region	Petite aile du sphénoïde, support de la base antérieure et de l'orbite (note 83), non organe indépendant	TA02:604	G06;G12;G13;G15	deferred	NON_EVALUE
+C4816	A01	C4815	structure	Canal optique, court canal osseux plutôt qu'un simple orifice (note 84), distinct du nerf et de l'axe ophtalmique C0292	TA02:605	G01;G08;G12;G13;G15	deferred	NON_EVALUE
+C4817	A01	C4815	region	Tubercule infra-optique, repère d'attache tendineuse sur la barre entre canal optique et fissure orbitaire supérieure C4711 (note 85)	TA02:606	G06;G13	deferred	NON_EVALUE
+C4818	A01	C4815	region	Processus clinoïde antérieur, relief de la petite aile distinct du postérieur	TA02:607	G06;G12;G13	deferred	NON_EVALUE
+C4819	A01	C4815	region	Crête alaire de la petite aile, repère osseux de limite à localiser, distinct d'une structure neurovasculaire	TA02:609	G06;G12;G13	deferred	NON_EVALUE
+C4820	A01	C4797	region	Grande aile du sphénoïde, support de la base et des frontières faciales, non masse additionnelle	TA02:610	G06;G11;G12;G13;G15	deferred	NON_EVALUE
+C4821	A01	C4820	region	Face cérébrale de la grande aile, limite de la fosse crânienne moyenne ; le repère n'est pas le contenu adjacent	TA02:611	G06;G12	deferred	NON_EVALUE
+C4822	A01	C4820	region	Face temporale de la grande aile, limite de la fosse temporale C4654 ; le repère n'est pas le contenu adjacent	TA02:612	G06;G12	deferred	NON_EVALUE
+C4823	A01	C4820	region	Face infratemporale de la grande aile, limite de la fosse infratemporale C4656 ; le repère n'est pas le contenu adjacent	TA02:613	G06;G12	deferred	NON_EVALUE
+C4824	A01	C4820	region	Crête infratemporale, limite séparant domaines temporaux et ptérygoïdiens, note 86	TA02:614	G06;G12	deferred	NON_EVALUE
+C4825	A01	C4820	region	Face maxillaire de la grande aile, face appartenant au sphénoïde, note 87, non au maxillaire ; le repère n'est pas le contenu adjacent	TA02:615	G06;G12;G13	deferred	NON_EVALUE
+C4826	A01	C4820	region	Face orbitaire de la grande aile, portion régionale d'une paroi orbitaire ; le repère n'est pas le contenu adjacent	TA02:616	G06;G13	deferred	NON_EVALUE
+C4827	A01	C4820	interface	Bord zygomatique de la grande aile, jonction avec zygomatique ; une interface de contact à définir par stade, pas une nouvelle suture	TA02:617	G06;G11;G15	deferred	NON_EVALUE
+C4828	A01	C4820	interface	Bord frontal de la grande aile, jonction avec frontal C4742 ; une interface de contact à définir par stade, pas une nouvelle suture	TA02:618	G06;G11;G15	deferred	NON_EVALUE
+C4829	A01	C4820	interface	Bord pariétal de la grande aile, jonction avec pariétal C4726 ; une interface de contact à définir par stade, pas une nouvelle suture	TA02:619	G06;G11;G15	deferred	NON_EVALUE
+C4830	A01	C4820	interface	Bord squameux de la grande aile, jonction avec portion squameuse temporale ; une interface de contact à définir par stade, pas une nouvelle suture	TA02:620	G06;G11;G15	deferred	NON_EVALUE
+C4831	A01	C4820	structure	Foramen rond, canal osseux distinct du trajet de la division maxillaire du trijumeau et de son activité	TA02:621	G06;G08;G12;G13;G15	deferred	NON_EVALUE
+C4832	A01	C4820	interface	Foramen ovale sphénoïdal, ouverture osseuse pour structures notamment mandibulaires, distincte du foramen ovale cardiaque C0416	TA02:622	G06;G08;G12;G13;G15	deferred	NON_EVALUE
+C4833	A01	C4820	interface	Foramen épineux, ouverture osseuse distincte du trajet de l'artère méningée moyenne et de son débit	TA02:624	G01;G08;G12;G15	deferred	NON_EVALUE
+C4834	A01	C4820	region	Épine du sphénoïde, relief d'attaches locales, distinct du ligament ou du muscle	TA02:626	G06;G13	deferred	NON_EVALUE
+C4835	A01	C4820	region	Sillon de la trompe auditive sur sphénoïde, repère osseux distinct de la trompe tissulaire C4508/C4512 et de son ouverture	TA02:627	G06;G09;G13	deferred	NON_EVALUE
+C4836	A01	C4797	structure	Processus ptérygoïde, constituant sphénoïdal, lames et attaches distinctes	TA02:628	G05;G06;G13;G15	deferred	NON_EVALUE
+C4837	A01	C4836	structure	Lame latérale du processus ptérygoïde, support osseux distinct de son homologue médiale	TA02:629	G05;G06;G13	deferred	NON_EVALUE
+C4838	A01	C4836	structure	Lame médiale du processus ptérygoïde, support régional distinct de la lame latérale	TA02:630	G05;G06;G13	deferred	NON_EVALUE
+C4839	A01	C4836	region	Incisure ptérygoïde, repère géométrique entre lames, distinct de leur matière et d'un canal	TA02:631	G05;G06;G13	deferred	NON_EVALUE
+C4840	A01	C4836	region	Fosse ptérygoïde, région entre lames distincte de la fosse ptérygopalatine C4657 et du muscle	TA02:632	G05;G06;G13	deferred	NON_EVALUE
+C4841	A01	C4838	region	Fosse scaphoïde de la lame médiale, repère d'origine du tenseur du voile selon note 90, distinct du muscle et de son action	TA02:633	G02;G05;G06;G13	deferred	NON_EVALUE
+C4842	A01	C4836	region	Processus vaginal du sphénoïde, relief de la région ptérygoïde formant des limites de canaux articulés	TA02:634	G06;G08;G12	deferred	NON_EVALUE
+C4843	A01	C4842	region	Sillon palatovaginal du processus vaginal, contribution à la paroi du canal C4691 dans le crâne articulé (note 91), pas canal indépendant	TA02:635	G06;G08;G12	deferred	NON_EVALUE
+C4844	A01	C4842	region	Sillon vomérovaginal du processus vaginal, contribution à la paroi du canal C4692 dans le crâne articulé (note 92), pas canal indépendant	TA02:636	G06;G08;G12	deferred	NON_EVALUE
+C4845	A01	C4838	structure	Hamulus ptérygoïde, crochet osseux régional de la lame médiale, géométrie et variation à distinguer du tendon	TA02:637	G02;G05;G06;G13	deferred	NON_EVALUE
+C4846	A01	C4845	region	Sillon du hamulus ptérygoïde, repère de passage tendineux, distinct du déplacement et de la tension du voile	TA02:638	G02;G05;G06;G13	deferred	NON_EVALUE
+C4847	A01	C4836	structure	Canal ptérygoïdien, passage osseux distinct du nerf du canal C1368, des vaisseaux et de leurs signaux	TA02:639	G01;G05;G08;G12;G13	deferred	NON_EVALUE
+C4848	A01	C4836	region	Processus ptérygospineux, relief à présence et configuration régionale à contrôler ; ne pas imposer un pont ou canal osseux	TA02:640	G06;G12;G13	deferred	NON_EVALUE

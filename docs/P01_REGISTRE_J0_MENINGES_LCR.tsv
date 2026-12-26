@@ -1,0 +1,11 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0469	A10	-	structure	Dure-mère crânienne	TA14:5371	G12	deferred	NON_EVALUE
+C0470	A10	-	structure	Dure-mère spinale	TA14:5382	G12	deferred	NON_EVALUE
+C0471	A10	-	structure	Arachnoïde, repère commun aux territoires crânien et spinal	TA14:5386	G12	deferred	NON_EVALUE
+C0472	A10	-	structure	Pie-mère, enveloppe en contact avec le système nerveux central	TA14:5405	G12	deferred	NON_EVALUE
+C0473	A10	-	compartment	Espace sous-arachnoïdien, à subdiviser sans duplication de volume	TA14:5387	G08;G12	deferred	NON_EVALUE
+C0474	A10	-	fluid	Liquide cérébrospinal, contenu des espaces à distinguer	TA14:5388	G08;G12	deferred	NON_EVALUE
+C0475	A10	C0471	structure	Granulations arachnoïdiennes, territoire et interface à détailler	TA14:5389	G08;G12	deferred	NON_EVALUE
+C0476	A10	-	structure	Plexus choroïdes, repères tissulaires à détailler par ventricule	TA14:5409	G08;G12	deferred	NON_EVALUE
+C0477	A10	-	tissue	Épendyme, revêtement à décrire par territoire	TA14:5368	G12	deferred	NON_EVALUE
+C0478	A10	-	compartment	Espace épidural spinal distinct de l'espace contenant le LCR	TA14:5383	G12	deferred	NON_EVALUE

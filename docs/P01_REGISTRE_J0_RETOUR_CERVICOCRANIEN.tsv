@@ -1,0 +1,12 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0334	A04	-	vessel	Jugulaire interne, repère instanciable par côté	TA12:4800	G01;G08	aggregate	NON_EVALUE
+C0335	A04	C0334	vessel	Collecteur facial commun, connexion cervicale à préciser	TA12:4816	G01	deferred	NON_EVALUE
+C0336	A04	-	structure	Réseau des sinus duraux, repère de classement anatomique	TA12:4846	G01	aggregate	NON_EVALUE
+C0337	A04	C0336	vessel	Sinus sigmoïde, raccord veineux latéralisable	TA12:4847	G01	deferred	NON_EVALUE
+C0338	A04	C0336	vessel	Sinus transverse, trajet à décrire par côté	TA12:4849	G01	deferred	NON_EVALUE
+C0339	A04	C0336	structure	Confluence des sinus, sans volume autonome par défaut	TA12:4852	G01	deferred	NON_EVALUE
+C0340	A04	C0336	vessel	Sinus droit, repère du drainage central	TA12:4853	G01	deferred	NON_EVALUE
+C0341	A04	C0336	vessel	Sinus caverneux, repère de connexion à préciser	TA12:4860	G01	deferred	NON_EVALUE
+C0342	A04	C0238	vessel	Système porte hypophysaire, circuit local distinct du retour général	TA12:4881;TNA2017:731	G07	deferred	NON_EVALUE
+C0343	A04	-	structure	Retour veineux orbitaire, panier de repères non interchangeables	TA12:4886	G01;G13	aggregate	NON_EVALUE
+C0344	A04	-	vessel	Grande veine cérébrale, repère de retour profond	TA12:4922	G01	deferred	NON_EVALUE

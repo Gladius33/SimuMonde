@@ -1,0 +1,30 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5243	A01	C0503	region	Cavité délimitée par le squelette thoracique, enveloppe géométrique et non volume gazeux pulmonaire	TA02:1097	G02;G06	deferred	NON_EVALUE
+C5244	A01	C0503	region	Ouverture supérieure du thorax, limite cervicothoracique ; distinguer désignations cliniques de l'ouverture anatomique (note 148)	TA02:1098	G01;G02;G06;G09	deferred	NON_EVALUE
+C5245	A01	C0503	region	Ouverture inférieure du thorax, limite de la cage en regard du diaphragme ; ne pas assimiler à son orifice vasculaire	TA02:1099	G02;G06	deferred	NON_EVALUE
+C5246	A01	C0503	region	Gouttière pulmonaire du squelette thoracique, repère de forme distinct de la plèvre et du poumon	TA02:1100	G02;G06	deferred	NON_EVALUE
+C5247	A02	C0503	region	Rebord costal cartilagineux, géométrie collective sans élément mécanique ajouté aux cartilages	TA02:1101	G02;G06	deferred	NON_EVALUE
+C5248	A01	C0503	region	Angle infrasternal entre rebords costaux, mesure de géométrie et non articulation indépendante	TA02:1103	G02;G06	deferred	NON_EVALUE
+C5249	A01	C0489	structure	Première côte, type régional par côté ; géométrie et contacts propres	TA02:1107	G02;G06;G09;G11	deferred	NON_EVALUE
+C5250	A01	C5249	structure	Tubercule du scalène antérieur de la première côte, attache musculaire distincte du muscle	TA02:1108	G02;G06	deferred	NON_EVALUE
+C5251	A01	C5249	region	Sillon de l'artère subclavière, repère osseux distinct de la lumière artérielle	TA02:1109	G01;G06	deferred	NON_EVALUE
+C5252	A01	C5249	region	Sillon de la veine subclavière, distinct du précédent et de la lumière veineuse (note 149)	TA02:1110	G01;G06	deferred	NON_EVALUE
+C5253	A01	C0489	structure	Deuxième côte, type régional bilatéralisé, contacts distincts de la première	TA02:1111	G02;G06;G11	deferred	NON_EVALUE
+C5254	A01	C5253	structure	Tubérosité d'insertion du dentelé antérieur sur la deuxième côte, sans muscle ajouté	TA02:1112	G02;G06	deferred	NON_EVALUE
+C5255	A01	C0489	structure	Tête costale, extrémité postérieure ; géométrie et nombre de contacts selon niveau	TA02:1119	G02;G06;G11	deferred	NON_EVALUE
+C5256	A01	C5255	interface	Surfaces articulaires de la tête costale, distinctes de la jonction elle-même C0493	TA02:1120	G02;G06	deferred	NON_EVALUE
+C5257	A01	C5255	structure	Crête de la tête costale, relief entre facettes lorsqu'il est présent	TA02:1121	G02;G06	deferred	NON_EVALUE
+C5258	A01	C0489	structure	Col de la côte, portion de transition entre tête et corps lorsque distinct	TA02:1122	G02;G06	deferred	NON_EVALUE
+C5259	A01	C5258	structure	Crête du col costal, relief local, ne pas imposer à chaque niveau	TA02:1123	G02;G06	deferred	NON_EVALUE
+C5260	A01	C0489	structure	Corps costal, portion osseuse courbe et section variables avec étage et âge	TA02:1124	G02;G06;G11;G15	deferred	NON_EVALUE
+C5261	A01	C5260	structure	Tubercule costal, relief postérieur lorsque présent, distinct du contact C0494	TA02:1125	G02;G06	deferred	NON_EVALUE
+C5262	A01	C5261	interface	Facette articulaire du tubercule costal, surface en regard de la vertèbre, distincte de C0494	TA02:1126	G02;G06	deferred	NON_EVALUE
+C5263	A01	C5260	region	Angle de la côte, repère de courbure locale ; pas un pivot ajouté	TA02:1127	G02;G06	deferred	NON_EVALUE
+C5264	A01	C5260	region	Sillon costal, repère du trajet vasculonerveux intercostal, distinct des conduits réels	TA02:1128	G01;G06;G09	deferred	NON_EVALUE
+C5265	A01	C0491	structure	Manubrium sternal, segment supérieur dont la maturation et les contacts sont à distinguer	TA02:1130	G02;G06;G11;G15	deferred	NON_EVALUE
+C5266	A01	C5265	interface	Incisure claviculaire du manubrium, surface du contact sternoclaviculaire et non une articulation supplémentaire	TA02:1131	G06	deferred	NON_EVALUE
+C5267	A01	C5265	region	Incisure jugulaire du manubrium, repère sur l'os et non os suprasternal (note 151)	TA02:1132	G06	deferred	NON_EVALUE
+C5268	A01	C0491	region	Angle sternal, repère de géométrie autour de la jonction manubriosternale C0500	TA02:1133	G02;G06	deferred	NON_EVALUE
+C5269	A01	C0491	structure	Corps sternal, segment formé de pièces dont état d'ossification et fusion varient avec l'âge	TA02:1134	G02;G06;G11;G15	deferred	NON_EVALUE
+C5270	A01	C0491	structure	Processus xiphoïde, composant caudal variable en forme et état d'ossification ; jonction C0499 distincte	TA02:1135	G02;G06;G11;G15	deferred	NON_EVALUE
+C5271	A01	C0491	interface	Incisures costales sternales, surfaces selon niveau ; jonctions C0496 et C0497 distinctes	TA02:1136	G02;G06	deferred	NON_EVALUE

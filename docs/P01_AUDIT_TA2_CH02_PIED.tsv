@@ -1,0 +1,70 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1446	33	repere	-	Rubrique os du pied, pas de solide supplémentaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1447	33	repere	-	Rubrique des os du tarse (note 188), instanciés selon type et côté, sans os additionnel. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1448	33	candidat	C5542	Talus, os de l'arrière-pied articulé avec tibia, fibula et calcanéus ; géométrie et maturation propres. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1449	33	candidat	C5543	Tête du talus, région antérieure supportant plusieurs facettes. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1450	33	interface_a_relier	C5544	Surface naviculaire du talus, vers os naviculaire et capsule, distincte du calcanéus. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1451	33	interface_a_relier	C5545	Surface talienne en regard du ligament calcanéonaviculaire plantaire, distincte des contacts osseux. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1452	33	interface_a_relier	C5546	Surface talienne en rapport avec la portion calcanéonaviculaire du ligament bifurqué, non ligament lui-même. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1453	33	interface_a_relier	C5547	Facette calcanéenne antérieure du talus, distincte des moyenne et postérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1454	33	candidat	C5548	Col du talus, transition entre tête et corps. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1455	34	interface_a_relier	C5549	Facette calcanéenne moyenne du talus, en regard du sustentaculum. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1456	34	candidat	C5550	Sillon talien, contribution à l'espace tarsien sans lumière ajoutée séparément. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1457	34	candidat	C5551	Corps du talus, support de la trochlée et des facettes postérieures. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1458	34	interface_a_relier	C5552;C0413	Trochlée talienne, surface supérieure et versants malléolaires, non articulation C0413 entière. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1459	34	interface_a_relier	C5553;C0413	Surface supérieure du talus, composant de la trochlée en regard du plafond tibial. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1460	34	interface_a_relier	C5554;C0413	Surface malléolaire latérale du talus, en regard de la fibula. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1461	34	candidat	C5555	Processus latéral du talus, relief distinct de la malléole fibulaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1462	34	interface_a_relier	C5556;C0413	Surface malléolaire médiale du talus, en regard du tibia. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1463	34	candidat	C5557	Processus postérieur du talus, formé de reliefs médial et latéral (note 189). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1464	34	candidat	C5558	Sillon talien du tendon du long fléchisseur de l'hallux, distinct du tendon et du sillon calcanéen. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1465	34	candidat	C5559	Tubercule latéral du processus postérieur du talus, distinct de l'os trigone conditionnel. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1466	34	candidat	C5560	Tubercule médial du processus postérieur, distinct du latéral. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1467	34	interface_a_relier	C5561	Facette calcanéenne postérieure du talus, distincte de la trochlée. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1468	34	candidat	C0411	Calcanéus déjà C0411, conserver une seule instance par côté (note 190). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1469	34	report	C0412	Tubérosité calcanéenne déjà C0412, garder le repère d'insertion et ses deux processus. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1470	34	candidat	C5562;C0412	Processus médial de la tubérosité calcanéenne, repère d'attaches. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1471	34	candidat	C5563;C0412	Processus latéral de la tubérosité calcanéenne, distinct du médial. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1472	34	candidat	C5564	Tubercule calcanéen de face inférieure, relief parfois double lié au ligament plantaire long (note 191), distinct de la tubérosité. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1473	34	candidat	C5565	Sustentaculum du talus, relief médial du calcanéus (note 192), appui de facette et non os séparé. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1474	34	candidat	C5566	Sillon du long fléchisseur de l'hallux sur calcanéus, distinct du sillon talien et du tendon. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1475	34	candidat	C5567	Sillon calcanéen, contribution osseuse au sinus tarsien. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1476	34	candidat	C5568	Sinus du tarse, espace entre talus et calcanéus, limites tissulaires à préciser, non stock autonome. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1477	34	interface_a_relier	C5569	Surface articulaire talienne antérieure du calcanéus, en regard de la facette talienne antérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1478	34	interface_a_relier	C5570	Surface articulaire talienne moyenne du calcanéus, en regard de la facette talienne moyenne. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1479	34	interface_a_relier	C5571	Surface articulaire talienne postérieure calcanéenne, en regard de facette talienne postérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1480	34	candidat	C5572	Sillon calcanéen du tendon long fibulaire, repère distinct du tendon (note 193). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1481	34	candidat	C5573	Trochlée fibulaire calcanéenne, relief latéral guidant les tendons, non trochlée talienne (note 194). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1482	34	interface_a_relier	C5574	Surface cuboïdienne articulaire du calcanéus, vers cuboïde. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1483	34	candidat	C5575	Processus antérieur du calcanéus, relief vers l'avant du pied (note 195). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1484	34	candidat	C5576	Os naviculaire du tarse, distinct du scaphoïde carpien C5375 (note 196). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1485	34	candidat	C5577	Tubérosité naviculaire, repère d'attache distinct de l'os accessoire éventuel. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1486	34	candidat	C5578	Cunéiforme médial, os du tarse distinct des deux autres (note 197). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1487	35	candidat	C5579	Cunéiforme intermédiaire, os distinct du médial et du latéral. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1488	35	candidat	C5580	Cunéiforme latéral, os distinct des deux autres. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1489	35	candidat	C5581	Cuboïde, os latéral du tarse, contacts calcanéen et métatarsiens distincts. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1490	35	candidat	C5582	Sillon du tendon long fibulaire sur cuboïde, repère plantaire distinct du sillon calcanéen. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1491	35	candidat	C5583	Tubérosité du cuboïde, relief plantaire distinct du sillon. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1492	35	candidat	C5584	Processus calcanéen du cuboïde, relief postérieur soutenant l'avant du calcanéus (note 198), non processus calcanéen ajouté. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1493	35	report	-	Rubrique os accessoires du tarse, présence selon profil. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1494	35	report	-	Os trigone, variante entre parenthèses, à distinguer du tubercule latéral postérieur talien, aucune instance par défaut. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1495	35	repere	-	Métatarsiens I–V, rubrique non additive, type C5585 instancié selon rayon. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1496	35	candidat	C5585	Type métatarsien, instances par rayon I–V et côté, maturation propre. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1497	35	interface_a_relier	C5586	Base métatarsienne, région proximale en regard du tarse, contacts selon rayon. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1498	35	candidat	C5587	Corps métatarsien, diaphyse distincte de base et tête. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1499	35	interface_a_relier	C5588	Tête métatarsienne, région distale en regard de la phalange proximale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1500	35	candidat	C5589	Premier métatarsien, type spécialisé du rayon I, pas sixième instance. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1501	35	candidat	C5590	Tubérosité du premier métatarsien, relief d'attaches. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1502	35	candidat	C5591	Cinquième métatarsien, type du rayon V, distinct du premier. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1503	35	candidat	C5592	Tubérosité du cinquième métatarsien, relief d'attaches distal du tarse. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1504	35	repere	-	Rubrique phalanges du pied, types proximal/moyen/distal distincts, note 199. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1505	35	candidat	C5593	Type phalange du pied, instancié par orteil, niveau et côté ; non phalange de main. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1506	35	interface_a_relier	C5594	Base phalangienne du pied, région proximale selon niveau. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1507	35	candidat	C5595	Corps phalangien du pied, diaphyse distincte des extrémités. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1508	35	interface_a_relier	C5596	Tête phalangienne du pied, extrémité distale selon niveau. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1509	35	interface_a_relier	C5597	Trochlée phalangienne du pied, surface spécialisée des phalanges proximale/moyenne seulement (note 200). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1510	35	candidat	C5598	Phalange proximale du pied, type par orteil. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1511	35	candidat	C5599	Phalange moyenne du pied, type des orteils II–V lorsque présente, absente à l'hallux usuel. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1512	35	candidat	C5600	Phalange distale du pied, type terminale par orteil. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1513	35	candidat	C5601	Tubérosité phalangienne distale du pied, relief terminal distinct de l'ongle (note 199). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1514	35	candidat	C5602	Sésamoïdes du pied, occurrences selon rayon et profil, distincts des os accessoires. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

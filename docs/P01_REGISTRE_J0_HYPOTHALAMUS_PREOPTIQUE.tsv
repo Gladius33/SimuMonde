@@ -1,0 +1,50 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1494	A10	-	region	Aire préoptique, territoire distinct du repère hypothalamique	TA14:5710;TNA2017:1979	G07;G12;G14	deferred	NON_EVALUE
+C1495	A10	C1494	region	Noyau préoptique périventriculaire	TA14:5711;TNA2017:1983	G12	deferred	NON_EVALUE
+C1496	A10	C1494	region	Noyau préoptique médial	TA14:5712;TNA2017:1981	G12;G14	deferred	NON_EVALUE
+C1497	A10	C1494	region	Noyau préoptique latéral	TA14:5713;TNA2017:1980	G12	deferred	NON_EVALUE
+C1498	A10	C0242	region	Zone hypothalamique proche du ventricule	TA14:5715;TNA2017:1950	G12	deferred	NON_EVALUE
+C1499	A10	C0242	region	Zone hypothalamique médiale	TA14:5716;TNA2017:1951	G12	deferred	NON_EVALUE
+C1500	A10	C0242	region	Zone hypothalamique latérale	TA14:5717;TNA2017:1952	G12	deferred	NON_EVALUE
+C1501	A10	C0242	region	Région hypothalamique antérieure	TA14:5718;TNA2017:1919	G12	deferred	NON_EVALUE
+C1502	A10	C1501	region	Noyau périventriculaire hypothalamique antérieur	TA14:5719;TNA2017:1921	G12	deferred	NON_EVALUE
+C1503	A10	C1501	region	Noyau suprachiasmatique	TA14:5720;TNA2017:1923	G12;G13;G07	deferred	NON_EVALUE
+C1504	A10	C1501	region	Noyau supraoptique	TA14:5721;TNA2017:1924	G12;G03	deferred	NON_EVALUE
+C1505	A10	C1501	region	Noyau paraventriculaire de l’hypothalamus	TA14:5722;TNA2017:1922	G12;G03;G07	deferred	NON_EVALUE
+C1506	A10	C1500	region	Secteur antérieur de la zone latérale hypothalamique	TA14:5723;TNA2017:1928	G12	deferred	NON_EVALUE
+C1507	A10	C0242	region	Région hypothalamique intermédiaire dite tubérale	TA14:5724;TNA2017:1930	G12	deferred	NON_EVALUE
+C1508	A10	C1507	region	Noyau périventriculaire hypothalamique postérieur	TA14:5725;TNA2017:1934	G12	deferred	NON_EVALUE
+C1509	A10	C1507	region	Noyau arqué, dit infundibulaire	TA14:5726;TNA2017:1932	G12;G05;G14	deferred	NON_EVALUE
+C1510	A10	C1507	region	Noyau périfornical	TA14:5727;TNA2017:1938	G12	deferred	NON_EVALUE
+C1511	A10	C1507	region	Noyau dorsomédial de l’hypothalamus	TA14:5728;TNA2017:1931	G12	deferred	NON_EVALUE
+C1512	A10	C1507	region	Noyau ventromédial de l’hypothalamus	TA14:5729;TNA2017:1937	G12	deferred	NON_EVALUE
+C1513	A10	C1500	region	Secteur tubéral de la zone latérale hypothalamique	TA14:5730;TNA2017:1939	G12	deferred	NON_EVALUE
+C1514	A10	C0242	region	Région hypothalamique postérieure	TA14:5731;TNA2017:1940	G12	deferred	NON_EVALUE
+C1515	A10	C1522	region	Noyau médial du corps mamillaire	TA14:5732;TNA2017:1946	G12	deferred	NON_EVALUE
+C1516	A10	C1522	region	Noyau latéral du corps mamillaire	TA14:5733;TNA2017:1945	G12	deferred	NON_EVALUE
+C1517	A10	C1514	region	Noyau tubéromamillaire	TA14:5734;TNA2017:1944	G12	deferred	NON_EVALUE
+C1518	A10	C0242	region	Noyau tubéral latéral, repère à préciser	TA14:5735;TNA2017:1936	G12	deferred	NON_EVALUE
+C1519	A10	C1500	region	Secteur postérieur de la zone latérale hypothalamique	TA14:5736;TNA2017:1941	G12	deferred	NON_EVALUE
+C1520	A10	C0242	region	Région dorsale hypothalamique	TA14:5737	G12	deferred	NON_EVALUE
+C1521	A10	C1514	region	Noyau postérieur de l’hypothalamus	TA14:5738;TNA2017:1948	G12	deferred	NON_EVALUE
+C1522	A10	C1514	region	Corps mamillaire, repère englobant ses noyaux	TNA2017:1723	G12	deferred	NON_EVALUE
+C1523	A10	C1501	region	Noyau antérieur hypothalamique distinct de la région entière	TNA2017:1920	G12	deferred	NON_EVALUE
+C1524	A10	C1504	region	Secteur dorsolatéral supraoptique	TNA2017:1925	G12	deferred	NON_EVALUE
+C1525	A10	C1504	region	Secteur dorsomédial supraoptique	TNA2017:1926	G12	deferred	NON_EVALUE
+C1526	A10	C1504	region	Secteur ventromédial supraoptique	TNA2017:1927	G12	deferred	NON_EVALUE
+C1527	A10	C1507	region	Région rétrochiasmatique	TNA2017:1935	G12	deferred	NON_EVALUE
+C1528	A10	C1514	region	Noyau prémamillaire dorsal	TNA2017:1942	G12	deferred	NON_EVALUE
+C1529	A10	C1514	region	Noyau prémamillaire ventral	TNA2017:1943	G12	deferred	NON_EVALUE
+C1530	A10	C1514	region	Noyau supramamillaire	TNA2017:1947	G12	deferred	NON_EVALUE
+C1531	A10	C1494	region	Noyau préoptique médian selon le découpage TNA	TNA2017:1982	G12	deferred	NON_EVALUE
+C1532	A10	C1494	region	Noyau préoptique ventrolatéral	TNA2017:1984	G12	deferred	NON_EVALUE
+C1533	A10	C1494	region	Ensemble des noyaux interstitiels antérieurs	TNA2017:1985	G12	deferred	NON_EVALUE
+C1534	A10	C1494	region	Noyau dit sexuellement dimorphe, repère TNA	TNA2017:1986	G12	deferred	NON_EVALUE
+C1535	A10	C1501	cell	Population dopaminergique A14 du territoire antérieur	TNA2017:1929	G12	deferred	NON_EVALUE
+C1536	A10	C1509	cell	Population dopaminergique A12 du noyau arqué	TNA2017:1933	G12;G14	deferred	NON_EVALUE
+C1537	A10	C1494	cell	Population dopaminergique A15 préoptique	TNA2017:1987	G12	deferred	NON_EVALUE
+C1538	A10	C0242	structure	Ensemble des trajets hypothalamo-hypophysaires	TA14:5765;TNA2017:1975	G12;G03	deferred	NON_EVALUE
+C1539	A10	C1538	structure	Branche supraoptico-hypophysaire	TA14:5766;TNA2017:1977	G12;G03	deferred	NON_EVALUE
+C1540	A10	C1538	structure	Branche paraventriculo-hypophysaire	TA14:5767;TNA2017:1976	G12;G03	deferred	NON_EVALUE
+C1541	A10	-	structure	Trajet rétino-hypothalamique	TA14:5768;TNA2017:1967	G12;G13	deferred	NON_EVALUE
+C1542	A10	C0242	structure	Trajet hypothalamo-spinal, repère de trajet	TNA2017:1978	G12	deferred	NON_EVALUE

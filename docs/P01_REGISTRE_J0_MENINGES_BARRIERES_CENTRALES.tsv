@@ -1,0 +1,50 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3911	T04	C2989	region	Territoire de substance grise, composition et frontières locales à établir	TH08:H3.11.01.0.00002[f94]	G12;G13	deferred	NON_EVALUE
+C3912	T04	C2989	region	Territoire de substance blanche, faisceaux et glie sans composition fixe	TH08:H3.11.01.0.00003[f94]	G12;G13	deferred	NON_EVALUE
+C3913	T04	C3000	observable	Fibre centrale avec myéline, distinguer prolongement et enveloppe C3144	TH08:H3.11.01.0.00004[f94]	G12;G13	deferred	NON_EVALUE
+C3914	T04	C3000	observable	Fibre centrale sans myéline, localisation distincte de la cellule de Schwann périphérique	TH08:H3.11.01.0.00005[f94]	G12;G13	deferred	NON_EVALUE
+C3915	T04	-	interface	Interface sang vers parenchyme cérébral, territoire neurovasculaire et barrière endothéliale	TH08:H3.11.01.0.00006[f94]	G08;G12	deferred	NON_EVALUE
+C3916	T04	-	interface	Interface sang vers liquide cérébrospinal, séparer notamment épithélium choroïdien et parenchyme	TH08:H3.11.01.0.00007[f94]	G08;G12	deferred	NON_EVALUE
+C3917	T04	C3043	observable	Motoneurone alpha, cible musculaire extrafusale à établir par circuit	TH08:H3.11.01.0.00008[f94]	G12;G13	deferred	NON_EVALUE
+C3918	T04	C3043	observable	Motoneurone gamma, cible intrafusale à établir par circuit	TH08:H3.11.01.0.00009[f94]	G12;G13	deferred	NON_EVALUE
+C3919	T04	C3043	observable	Motoneurone viscéral dans la terminologie préganglionnaire du folio 94	TH08:H3.11.01.0.00010[f94]	G12;G13	deferred	NON_EVALUE
+C3920	T04	C2990	observable	Neurone sensoriel primaire, localisation du corps et trajet à préciser	TH08:H3.11.01.0.00011[f94]	G12;G13	deferred	NON_EVALUE
+C3921	T04	C2990	observable	Neurone de connexion commissurale, côté et destination à établir	TH08:H3.11.01.0.00012[f94]	G12;G13	deferred	NON_EVALUE
+C3922	T04	C2990	observable	Neurone de catégorie non commissurale, catégorie relative au trajet	TH08:H3.11.01.0.00013[f94]	G12;G13	deferred	NON_EVALUE
+C3923	T04	C2990	observable	Neurone de projection, cible et portée du trajet à identifier	TH08:H3.11.01.0.00014[f94]	G12;G13	deferred	NON_EVALUE
+C3924	T04	C2990	observable	Neurone d'association, territoire et partenaire du circuit à vérifier	TH08:H3.11.01.0.00015[f94]	G12;G13	deferred	NON_EVALUE
+C3925	T04	C2990	observable	Neurone somatique, effecteur ou afférence à spécifier	TH08:H3.11.01.0.00016[f94]	G12;G13	deferred	NON_EVALUE
+C3926	T04	C2990	observable	Neurone autonome, distinguer niveaux et effecteurs	TH08:H3.11.01.0.00017[f94]	G12;G13	deferred	NON_EVALUE
+C3927	T04	C2990	observable	Neurone branchial ou pharyngé selon nomenclature, territoire à préciser	TH08:H3.11.01.0.00018[f94]	G12;G13	deferred	NON_EVALUE
+C3928	T02	C2969	tissue	Conjonctif dense irrégulier dans le territoire dural	TH08:H3.11.01.1.01002[f94]	G12	deferred	NON_EVALUE
+C3929	A10	C0469	layer	Couche crânienne périostée, interface osseuse à préciser	TH08:H3.11.01.1.01004[f94]	G12	deferred	NON_EVALUE
+C3930	A10	C0469	layer	Couche méningée de la dure-mère crânienne, distincte du versant périosté	TH08:H3.11.01.1.01005[f94]	G12	deferred	NON_EVALUE
+C3931	A10	C0470	structure	Sac dural spinal, enveloppe et contenu distincts	TH08:H3.11.01.1.01007[f94]	G12	deferred	NON_EVALUE
+C3932	T02	-	layer	Fine couche de cellules limitantes durales au contact de l'arachnoïde	TH08:H3.11.01.1.01008[f94]	G08;G12	deferred	NON_EVALUE
+C3933	T04	C0471	boundary	Couche de cellules formant la barrière arachnoïdienne	TH08:H3.11.01.1.02003[f95]	G08;G12	deferred	NON_EVALUE
+C3934	A10	C0471	region	Territoire arachnoïdien crânien	TH08:H3.11.01.1.02005[f95]	G08;G12	deferred	NON_EVALUE
+C3935	A10	C0471	structure	Trabéculation arachnoïdienne dans le compartiment liquidien	TH08:H3.11.01.1.02006[f95]	G08;G12	deferred	NON_EVALUE
+C3936	T02	C3935	cell	Cellule associée à une trabécule arachnoïdienne, identité locale à préciser	TH08:H3.11.01.1.02007[f95]	G08;G12	deferred	NON_EVALUE
+C3937	A10	C0471	structure	Petite protrusion neurothéliale, distincte d'une villosité	TH08:H3.11.01.1.02008[f95]	G08;G12	deferred	NON_EVALUE
+C3938	A10	C0471	structure	Villosité arachnoïdienne, structure de projection distincte de la granulation	TH08:H3.11.01.1.02009[f95]	G08;G12	deferred	NON_EVALUE
+C3939	T02	C3938	layer	Enveloppe capsulaire de la villosité	TH08:H3.11.01.1.02010[f95]	G08;G12	deferred	NON_EVALUE
+C3940	A10	C3938	region	Domaine apical de la villosité, distinct de la capsule entière	TH08:H3.11.01.1.02011[f95]	G08;G12	deferred	NON_EVALUE
+C3941	T02	C3940	cell	Cellule de la coiffe arachnoïdienne, état à documenter	TH08:H3.11.01.1.02012[f95]	G08;G12	deferred	NON_EVALUE
+C3942	T02	C3940	layer	Couche de cellules de la coiffe, distinguer couche et cellule	TH08:H3.11.01.1.02013[f95]	G08;G12	deferred	NON_EVALUE
+C3943	T02	C3940	region	Amas de cellules de la coiffe, pas population indépendante	TH08:H3.11.01.1.02014[f95]	G08;G12	deferred	NON_EVALUE
+C3944	A10	C3938	region	Col de la villosité, continuité vers le territoire arachnoïdien	TH08:H3.11.01.1.02015[f95]	G08;G12	deferred	NON_EVALUE
+C3945	A10	C3938	region	Centre trabéculaire de la villosité, trajet liquidien à vérifier	TH08:H3.11.01.1.02016[f95]	G08;G12	deferred	NON_EVALUE
+C3946	T02	C0475	region	Repère local de plaque cellulaire de la granulation, composition à établir	TH08:H3.11.01.1.02018[f95]	G08;G12	deferred	NON_EVALUE
+C3947	T02	C0475	region	Repère local de relief cellulaire de la granulation, morphologie distincte de débit	TH08:H3.11.01.1.02019[f95]	G08;G12	deferred	NON_EVALUE
+C3948	A10	C0471	region	Territoire arachnoïdien spinal	TH08:H3.11.01.1.02020[f95]	G08;G12	deferred	NON_EVALUE
+C3949	T02	C0472	layer	Couche piale externe ou épipiale	TH08:H3.11.01.1.02022[f95]	G08;G12	deferred	NON_EVALUE
+C3950	T02	C0472	layer	Couche interne piale, distincte de l'épaisseur totale	TH08:H3.11.01.1.02023[f95]	G08;G12	deferred	NON_EVALUE
+C3951	A10	C0472	compartment	Repère d'espace subpial, ouverture et communication non imposées	TH08:H3.11.01.1.02024[f95]	G08;G12	deferred	NON_EVALUE
+C3952	A10	C0472	region	Territoire de pie-mère crânienne	TH08:H3.11.01.1.02025[f95]	G08;G12	deferred	NON_EVALUE
+C3953	A10	C0472	region	Territoire de pie-mère spinale	TH08:H3.11.01.1.02026[f95]	G08;G12	deferred	NON_EVALUE
+C3954	A10	C3953	structure	Ligament dentelé spinal, ancrages et géométrie à documenter	TH08:H3.11.01.1.02027[f95]	G12	deferred	NON_EVALUE
+C3955	T01	C0476	tissue	Épithélium choroïdien, distinguer couche polarisée et stroma vasculaire	TH08:H3.11.01.1.02029[f95]	G08;G12	deferred	NON_EVALUE
+C3956	T04	C0476	cell	Cellule épiplexale sur la surface du plexus, identité et état à documenter	TH08:H3.11.01.1.02031[f95]	G08;G12	deferred	NON_EVALUE
+C3957	T02	C0476	component	Corps d'inclusion de type psammome dans le plexus, occurrence conditionnelle non obligatoire	TH08:H3.11.01.1.02032[f95]	G08;G12	deferred	NON_EVALUE
+C3958	A10	C0476	region	Glomus choroïdien, géométrie et composition locales	TH08:H3.11.01.1.02033[f95]	G08;G12	deferred	NON_EVALUE
+C3959	A10	C0476	structure	Toile choroïdienne, support distinct de l'ensemble du plexus	TH08:H3.11.01.1.02034[f95]	G08;G12	deferred	NON_EVALUE

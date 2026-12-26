@@ -1,0 +1,80 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4525	A11	C4523	structure	Modiolus, axe osseux de la cochlée, distinct du canal qu'il contient	TH08:H3.11.09.3.01008[f114]	G13	deferred	NON_EVALUE
+C4526	A11	C4525	structure	Canal spiral du modiolus, trajet intramodiolaire à préciser	TH08:H3.11.09.3.01009[f114]	G13	deferred	NON_EVALUE
+C4527	A11	C4517	structure	Labyrinthe membraneux de l'oreille interne, ensemble vestibulaire et cochléaire	TH08:H3.11.09.3.02001[f114]	G13	deferred	NON_EVALUE
+C4528	A11	C4527	compartment	Espace endolymphatique, limites et continuité à distinguer du liquide	TH08:H3.11.09.3.02002[f114]	G08;G13	deferred	NON_EVALUE
+C4529	A11	C4528	compartment	Endolymphe, contenu liquidien distinct de la périlymphe, composition et volume à instruire	TH08:H3.11.09.3.02003[f114]	G08;G13	deferred	NON_EVALUE
+C4530	A11	C0386	cell	Cellule sensorielle ciliée vestibulaire, population locale distincte des cellules auditives	TH08:H3.11.09.3.03002[f114]	G12;G13	deferred	NON_EVALUE
+C4531	A16	C4530	structure	Kinocil vestibulaire, prolongement axonémal distinct du stéréocil	TH08:H3.11.09.3.03003[f114]	G13	deferred	NON_EVALUE
+C4532	A16	C4530	structure	Stéréocil vestibulaire, instance actinique du repère générique C2456	TH08:H3.11.09.3.03004[f114]	G13	deferred	NON_EVALUE
+C4533	A16	C4532	interface	Liens interstéréociliaires, géométrie et composition à préciser	TH08:H3.11.09.3.03005[f114]	G06;G13	deferred	NON_EVALUE
+C4534	A16	C4533	interface	Lien apical entre stéréocils, position distincte du lien latéral	TH08:H3.11.09.3.03006[f114]	G06;G13	deferred	NON_EVALUE
+C4535	A16	C4533	interface	Lien latéral entre stéréocils, cohésion distincte du couplage apical	TH08:H3.11.09.3.03007[f114]	G06;G13	deferred	NON_EVALUE
+C4536	A16	C4530	structure	Plaque cuticulaire apicale vestibulaire, ancrage mécanique à distinguer des prolongements	TH08:H3.11.09.3.03008[f114]	G06;G13	deferred	NON_EVALUE
+C4537	A11	C4530	cell	Cellule vestibulaire de type I, morphologie piriforme et identité fonctionnelle à documenter	TH08:H3.11.09.3.03009[f114]	G12;G13	deferred	NON_EVALUE
+C4538	T04	C0390	interface	Calice nerveux afférent, contact avec récepteur de type I sans présumer gain ni délai	TH08:H3.11.09.3.03010[f114]	G12;G13	deferred	NON_EVALUE
+C4539	A11	C4530	cell	Cellule vestibulaire de type II, morphologie cylindrique distincte de type I	TH08:H3.11.09.3.03011[f114]	G12;G13	deferred	NON_EVALUE
+C4540	T01	C0386	cell	Cellule de soutien vestibulaire, distincte du récepteur sensoriel	TH08:H3.11.09.3.03012[f114]	G09;G13	deferred	NON_EVALUE
+C4541	A11	C0389	region	Macule sacculaire, territoire récepteur distinct du saccule entier	TH08:H3.11.09.3.03013[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4542	A11	C0388	region	Macule utriculaire, territoire récepteur distinct de l'utricule entier	TH08:H3.11.09.3.03014[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4543	A11	C0386	structure	Membrane otoconiale des macules, localisation régionale à distinguer de ses cristaux	TH08:H3.11.09.3.03015[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4544	A11	C4543	layer	Enveloppe externe de la membrane otoconiale, épaisseur et matériau à préciser	TH08:H3.11.09.3.03016[f114]	G06;G13	deferred	NON_EVALUE
+C4545	A11	C4543	structure	Otoconie, composant minéralisé de la membrane, masse et nombre distincts	TH08:H3.11.09.3.03017[f114]	G06;G13	deferred	NON_EVALUE
+C4546	A11	C4543	layer	Couche gélatineuse interne otoconiale, transmission et viscoélasticité à instruire	TH08:H3.11.09.3.03018[f114]	G06;G13	deferred	NON_EVALUE
+C4547	A11	C0386	region	Striola, zone spécialisée du territoire maculaire, frontières et orientations locales à établir	TH08:H3.11.09.3.03019[f114]	G06;G13	deferred	NON_EVALUE
+C4548	A11	C0387	region	Crête ampullaire, territoire sensoriel dans l'ampoule, distinct du conduit entier	TH08:H3.11.09.3.03020[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4549	A11	C4548	region	Sillon ampullaire, repère de géométrie locale	TH08:H3.11.09.3.03021[f114]	G13	deferred	NON_EVALUE
+C4550	A11	C4548	structure	Cupule ampullaire, structure gélatineuse distincte de la membrane otoconiale	TH08:H3.11.09.3.03022[f114]	G06;G13	deferred	NON_EVALUE
+C4551	A11	C4548	region	Plan semi-lunaire ampullaire, transition régionale sans fonction quantitative présumée	TH08:H3.11.09.3.03023[f114]	G13	deferred	NON_EVALUE
+C4552	A11	C0386	region	Surface labyrinthique non sensorielle, territoire à distinguer des macules et crêtes	TH08:H3.11.09.3.03024[f114]	G09;G13	deferred	NON_EVALUE
+C4553	T01	C4552	tissue	Épithélium cubique simple du territoire labyrinthique non sensoriel, architecture locale	TH08:H3.11.09.3.03025[f114]	G09;G13	deferred	NON_EVALUE
+C4554	A11	C4527	structure	Sac endolymphatique, compartiment et continuité avec conduit à préciser	TH08:H3.11.09.3.03026[f114]	G08;G13	deferred	NON_EVALUE
+C4555	T01	C4554	cell	Cellule sombre du sac endolymphatique, distinction de coloration non loi de transport	TH08:H3.11.09.3.03027[f114]	G08;G09;G13	deferred	NON_EVALUE
+C4556	T01	C4554	cell	Cellule claire du sac endolymphatique, identité moléculaire à instruire	TH08:H3.11.09.3.03028[f114]	G08;G09;G13	deferred	NON_EVALUE
+C4557	T02	C4554	layer	Couche vasculaire lâche du sac, support et échanges locaux distincts	TH08:H3.11.09.3.03029[f114]	G08;G13	deferred	NON_EVALUE
+C4558	T02	C4554	layer	Couche fibreuse externe du sac endolymphatique, limites mécaniques à préciser	TH08:H3.11.09.3.03030[f114]	G06;G13	deferred	NON_EVALUE
+C4559	A11	C4527	region	Labyrinthe cochléaire membraneux, distinct du canal osseux	TH08:H3.11.09.3.04001[f114]	G13	deferred	NON_EVALUE
+C4560	A11	C4559	structure	Conduit cochléaire, parois et espace endolymphatique à distinguer	TH08:H3.11.09.3.04002[f114]	G08;G13	deferred	NON_EVALUE
+C4561	A11	C4560	region	Paroi externe du conduit cochléaire, territoire latéral distinct des membranes	TH08:H3.11.09.3.04003[f114]	G08;G13	deferred	NON_EVALUE
+C4562	T02	C4561	structure	Ligament spiral cochléaire, soutien et transport local à instruire	TH08:H3.11.09.3.04004[f114]	G06;G08;G13	deferred	NON_EVALUE
+C4563	T02	C4562	cell	Fibrocyte spiral de type I, classe régionale histologique non exhaustive	TH08:H3.11.09.3.04005[f115]	G08;G13	deferred	NON_EVALUE
+C4564	T02	C4562	cell	Fibrocyte spiral de type II, distinct de type I, localisation et transport à préciser	TH08:H3.11.09.3.04006[f115]	G08;G13	deferred	NON_EVALUE
+C4565	T02	C4562	cell	Fibrocyte spiral de type III, conserver classe imprimée sans exclure autres classes	TH08:H3.11.09.3.04007[f115]	G08;G13	deferred	NON_EVALUE
+C4566	A11	C4561	region	Strie vasculaire, territoire épithélial vascularisé, gradient ionique et fonction électrique à instruire	TH08:H3.11.09.3.04008[f115]	G08;G13	deferred	NON_EVALUE
+C4567	T01	C4566	tissue	Épithélium marginal de la strie, frontière avec endolymphe	TH08:H3.11.09.3.04009[f115]	G08;G09;G13	deferred	NON_EVALUE
+C4568	T01	C4567	cell	Cellule marginale striale, transport et polarité à documenter	TH08:H3.11.09.3.04010[f115]	G08;G09;G13	deferred	NON_EVALUE
+C4569	A11	C4566	cell	Cellule intermédiaire mélanocytaire striale, distincte de la cellule marginale	TH08:H3.11.09.3.04011[f115]	G08;G09;G13	deferred	NON_EVALUE
+C4570	A16	C4569	structure	Granule de mélanine strial, contenu pigmentaire sans flux ionique inféré	TH08:H3.11.09.3.04012[f115]	G09;G13	deferred	NON_EVALUE
+C4571	T01	C4566	cell	Cellule basale striale, barrière et jonctions à instruire	TH08:H3.11.09.3.04013[f115]	G08;G09;G13	deferred	NON_EVALUE
+C4572	A04	C4566	vessel	Plexus capillaire de la strie, géométrie distincte de perfusion et échange	TH08:H3.11.09.3.04014[f115]	G01;G08;G13	deferred	NON_EVALUE
+C4573	A11	C4561	region	Saillie spirale sur la paroi cochléaire latérale, repère anatomique	TH08:H3.11.09.3.04015[f115]	G13	deferred	NON_EVALUE
+C4574	A04	C4573	vessel	Vaisseau de la saillie spirale, trajet distinct du plexus strial	TH08:H3.11.09.3.04016[f115]	G01;G08;G13	deferred	NON_EVALUE
+C4575	A11	C4560	structure	Membrane spirale cochléaire, structure d'ensemble à différencier de ses composants	TH08:H3.11.09.3.04017[f115]	G06;G13	deferred	NON_EVALUE
+C4576	A11	C4575	region	Crête basilaire ou spirale, repère local de la membrane sans propriété mécanique présumée	TH08:H3.11.09.3.04018[f115]	G06;G13	deferred	NON_EVALUE
+C4577	A11	C4575	structure	Lame basilaire, séparation et support mécanique distincts de la lame spirale osseuse	TH08:H3.11.09.3.04019[f115]	G06;G13	deferred	NON_EVALUE
+C4578	A04	C4577	vessel	Vaisseau spiral, topologie et perfusion à établir	TH08:H3.11.09.3.04020[f115]	G01;G08;G13	deferred	NON_EVALUE
+C4579	A11	C4575	structure	Orifice nerveux spiral, passage à distinguer du neurone lui-même	TH08:H3.11.09.3.04021[f115]	G12;G13	deferred	NON_EVALUE
+C4580	A11	C4575	region	Habenula perforata, zone perforée avec passages nerveux à préciser	TH08:H3.11.09.3.04022[f115]	G12;G13	deferred	NON_EVALUE
+C4581	A11	C4575	region	Limbus spiral, territoire de soutien distinct du ligament latéral	TH08:H3.11.09.3.04023[f115]	G06;G13	deferred	NON_EVALUE
+C4582	A11	C4581	region	Lèvre tympanique du limbus, orientation locale distincte du versant vestibulaire	TH08:H3.11.09.3.04024[f115]	G13	deferred	NON_EVALUE
+C4583	A11	C4581	region	Lèvre vestibulaire du limbus cochléaire, distincte de la lèvre tympanique	TH08:H3.11.09.3.04025[f115]	G13	deferred	NON_EVALUE
+C4584	A11	C4581	structure	Dents acoustiques du limbus, reliefs et maturation à instruire	TH08:H3.11.09.3.04026[f115]	G06;G13	deferred	NON_EVALUE
+C4585	T01	C4581	cell	Cellule interdentale cochléaire, relation locale avec matrice tectoriale à préciser	TH08:H3.11.09.3.04027[f115]	G09;G13	deferred	NON_EVALUE
+C4586	A11	C4560	structure	Membrane tectoriale, matrice distincte de la lame basilaire et du liquide	TH08:H3.11.09.3.04028[f115]	G06;G13	deferred	NON_EVALUE
+C4587	A11	C4560	structure	Membrane vestibulaire cochléaire, cloison de Reissner distincte de la membrane tectoriale	TH08:H3.11.09.3.04029[f115]	G08;G13	deferred	NON_EVALUE
+C4588	T01	C4587	tissue	Épithélium pavimenteux simple de la membrane vestibulaire, territoire et polarité à préciser	TH08:H3.11.09.3.04030[f115]	G08;G09;G13	deferred	NON_EVALUE
+C4589	T02	C4587	layer	Lamina propria de la membrane vestibulaire, support distinct des revêtements	TH08:H3.11.09.3.04031[f115]	G06;G08;G13	deferred	NON_EVALUE
+C4590	T01	C4587	layer	Couche de cellules pavimenteuses orientée vers le versant vestibulaire, identité et perméabilité à établir	TH08:H3.11.09.3.04032[f115]	G08;G09;G13	deferred	NON_EVALUE
+C4591	A11	C4577	region	Organe spiral de Corti, ensemble de récepteurs et soutien, pas un effecteur isolé	TH08:H3.11.09.3.04033[f115]	G06;G12;G13	deferred	NON_EVALUE
+C4592	A11	C4591	region	Sillon spiral interne, géométrie et maturation distinctes du tunnel interne	TH08:H3.11.09.3.04034[f115]	G13	deferred	NON_EVALUE
+C4593	T01	C4591	cell	Cellule de soutien interne, type local distinct de la cellule sensorielle	TH08:H3.11.09.3.04035[f115]	G09;G13	deferred	NON_EVALUE
+C4594	T01	C4591	cell	Cellule limitante interne, frontière locale à préciser	TH08:H3.11.09.3.04036[f115]	G09;G13	deferred	NON_EVALUE
+C4595	T01	C4591	cell	Cellule du pilier interne de Corti, support mécanique régional	TH08:H3.11.09.3.04037[f115]	G06;G13	deferred	NON_EVALUE
+C4596	T01	C4591	cell	Cellule du pilier externe de Corti, distincte du pilier interne	TH08:H3.11.09.3.04038[f115]	G06;G13	deferred	NON_EVALUE
+C4597	A16	C4591	structure	Pied du pilier cochléaire, sous-structure à instancier selon type de cellule	TH08:H3.11.09.3.04039[f115]	G06;G13	deferred	NON_EVALUE
+C4598	A16	C4591	structure	Tige du pilier cochléaire, géométrie mécanique distincte du pied	TH08:H3.11.09.3.04040[f115]	G06;G13	deferred	NON_EVALUE
+C4599	A16	C4591	structure	Tête du pilier cochléaire, contact et position à préciser	TH08:H3.11.09.3.04041[f115]	G06;G13	deferred	NON_EVALUE
+C4600	A11	C4591	compartment	Tunnel interne de Corti, espace distinct des cellules qui le bordent	TH08:H3.11.09.3.04042[f115]	G06;G13	deferred	NON_EVALUE
+C4601	T01	C4591	cell	Cellule phalangienne interne, soutien régional à distinguer de l'externe	TH08:H3.11.09.3.04043[f115]	G09;G13	deferred	NON_EVALUE
+C4602	T01	C4591	cell	Cellule phalangienne externe, soutien régional distinct de l'interne	TH08:H3.11.09.3.04044[f115]	G09;G13	deferred	NON_EVALUE
+C4603	A16	C4602	structure	Prolongement phalangien, partie cellulaire distincte du soma et de son contact	TH08:H3.11.09.3.04045[f115]	G06;G13	deferred	NON_EVALUE

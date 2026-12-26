@@ -1,0 +1,73 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4094	T04	C4089	observable	Cellule en touffe, position moyenne dans le bulbe	TH08:H3.11.03.6.01070[f100]	G12;G13	deferred	NON_EVALUE
+C4095	T04	C4089	observable	Cellule en touffe, position externe dans le bulbe	TH08:H3.11.03.6.01071[f100]	G12;G13	deferred	NON_EVALUE
+C4096	T04	C4089	observable	Cellule en touffe, position interne dans le bulbe	TH08:H3.11.03.6.01072[f100]	G12;G13	deferred	NON_EVALUE
+C4097	T04	C4092	observable	Cellule granulaire amacrine, classe morphologique bulbaire	TH08:H3.11.03.6.01073[f100]	G12;G13	deferred	NON_EVALUE
+C4098	T04	C4092	observable	Cellule près du glomérule olfactif, identité et contact à distinguer	TH08:H3.11.03.6.01074[f100]	G12;G13	deferred	NON_EVALUE
+C4099	T04	C4092	observable	Neurone bulbaire défini par axone court, classe non additive	TH08:H3.11.03.6.01075[f100]	G12;G13	deferred	NON_EVALUE
+C4100	T04	C4099	observable	Classe à axone court superficielle, territoire bulbaire	TH08:H3.11.03.6.01076[f100]	G12;G13	deferred	NON_EVALUE
+C4101	T04	C4099	observable	Classe à axone court profonde, territoire bulbaire	TH08:H3.11.03.6.01077[f100]	G12;G13	deferred	NON_EVALUE
+C4102	T04	C4092	layer	Couche externe des fibres afférentes olfactives	TH08:H3.11.03.6.01078[f100]	G12;G13	deferred	NON_EVALUE
+C4103	T04	C4092	layer	Couche contenant les glomérules bulbaires	TH08:H3.11.03.6.01079[f100]	G12;G13	deferred	NON_EVALUE
+C4104	T04	C4103	structure	Glomérule olfactif, unité locale de contacts et non population indépendante	TH08:H3.11.03.6.01080[f100]	G12;G13	deferred	NON_EVALUE
+C4105	T04	C4092	layer	Couche plexiforme extérieure au niveau bulbaire	TH08:H3.11.03.6.01081[f100]	G12;G13	deferred	NON_EVALUE
+C4106	T04	C4092	layer	Couche où se trouvent les corps des neurones mitraux	TH08:H3.11.03.6.01082[f100]	G12;G13	deferred	NON_EVALUE
+C4107	T04	C4092	layer	Couche plexiforme intérieure au niveau bulbaire	TH08:H3.11.03.6.01083[f100]	G12;G13	deferred	NON_EVALUE
+C4108	T04	C4092	layer	Couche granulaire du bulbe, distincte du cortex cérébelleux	TH08:H3.11.03.6.01084[f100]	G12;G13	deferred	NON_EVALUE
+C4109	A10	C4024	region	Tubercule de la région olfactive, repère territorial	TH08:H3.11.03.6.01085[f100]	G12;G13	deferred	NON_EVALUE
+C4110	T04	C4109	layer	Couche moléculaire du tubercule olfactif	TH08:H3.11.03.6.01086[f100]	G12;G13	deferred	NON_EVALUE
+C4111	T04	C4109	layer	Couche à forte densité cellulaire dans le tubercule olfactif	TH08:H3.11.03.6.01087[f100]	G12;G13	deferred	NON_EVALUE
+C4112	T04	C4109	layer	Couche polymorphe dans le tubercule olfactif	TH08:H3.11.03.6.01088[f100]	G12;G13	deferred	NON_EVALUE
+C4113	T04	C4109	observable	Îlot cellulaire du tubercule, nombre et identité à vérifier	TH08:H3.11.03.6.01089[f100]	G12;G13	deferred	NON_EVALUE
+C4114	A10	C4024	region	Territoire rétrobulbaire, distinct du bulbe proprement dit	TH08:H3.11.03.6.01090[f100]	G12;G13	deferred	NON_EVALUE
+C4115	T04	C4114	layer	Couche moléculaire rétrobulbaire	TH08:H3.11.03.6.01091[f100]	G12;G13	deferred	NON_EVALUE
+C4116	T04	C4114	layer	Couche dense rétrobulbaire	TH08:H3.11.03.6.01092[f100]	G12;G13	deferred	NON_EVALUE
+C4117	T04	C4114	layer	Couche polymorphe rétrobulbaire, présence parenthétique à vérifier	TH08:H3.11.03.6.01093[f100]	G12;G13	deferred	NON_EVALUE
+C4118	T04	C1448	region	Description histologique du cortex périamygdalien, non second territoire anatomique	TH08:H3.11.03.6.01094[f100]	G12;G13	deferred	NON_EVALUE
+C4119	T04	C4118	layer	Couche moléculaire du cortex périamygdalien	TH08:H3.11.03.6.01095[f100]	G12;G13	deferred	NON_EVALUE
+C4120	T04	C4118	layer	Couche dense du cortex périamygdalien	TH08:H3.11.03.6.01096[f100]	G12;G13	deferred	NON_EVALUE
+C4121	T04	C4118	layer	Couche polymorphe du cortex périamygdalien	TH08:H3.11.03.6.01097[f100]	G12;G13	deferred	NON_EVALUE
+C4122	A10	C4024	region	Regroupement périseptal et diagonal, frontières à préciser	TH08:H3.11.03.6.01098[f100]	G12;G13	deferred	NON_EVALUE
+C4123	T04	C4122	layer	Couche moléculaire dans le territoire périseptal et diagonal	TH08:H3.11.03.6.01099[f100]	G12;G13	deferred	NON_EVALUE
+C4124	T04	C4122	layer	Couche cellulaire dans le territoire périseptal et diagonal	TH08:H3.11.03.6.01100[f100]	G12;G13	deferred	NON_EVALUE
+C4125	A10	C4024	region	Territoire prépiriforme, correspondance moderne à arbitrer	TH08:H3.11.03.6.01101[f100]	G12;G13	deferred	NON_EVALUE
+C4126	T04	C4125	layer	Couche moléculaire prépiriforme	TH08:H3.11.03.6.01102[f100]	G12;G13	deferred	NON_EVALUE
+C4127	T04	C4125	layer	Couche dense prépiriforme	TH08:H3.11.03.6.01103[f100]	G12;G13	deferred	NON_EVALUE
+C4128	T04	C4125	layer	Couche polymorphe prépiriforme	TH08:H3.11.03.6.01104[f100]	G12;G13	deferred	NON_EVALUE
+C4129	A10	C1440	region	Région paléocorticale autour du claustrum, sans identité au claustrum	TH08:H3.11.03.6.01105[f101]	G12;G13	deferred	NON_EVALUE
+C4130	T04	C4129	layer	Couche moléculaire périclaustrale	TH08:H3.11.03.6.01106[f101]	G12;G13	deferred	NON_EVALUE
+C4131	T04	C4129	layer	Couche dense périclaustrale	TH08:H3.11.03.6.01107[f101]	G12;G13	deferred	NON_EVALUE
+C4132	T04	C4129	layer	Couche de séparation périclaustrale	TH08:H3.11.03.6.01108[f101]	G12;G13	deferred	NON_EVALUE
+C4133	T04	C4129	layer	Couche polymorphe périclaustrale	TH08:H3.11.03.6.01109[f101]	G12;G13	deferred	NON_EVALUE
+C4134	A10	C4024	region	Organisation stratifiée du gyrus denté, regroupement non additif	TH08:H3.11.03.6.01110[f101]	G12;G13	deferred	NON_EVALUE
+C4135	T04	C4134	layer	Couche moléculaire du gyrus denté	TH08:H3.11.03.6.01111[f101]	G12;G13	deferred	NON_EVALUE
+C4136	T04	C4134	layer	Couche granulaire du gyrus denté	TH08:H3.11.03.6.01112[f101]	G12;G13	deferred	NON_EVALUE
+C4137	T04	C4134	layer	Couche polymorphe du gyrus denté, hile selon nomenclature	TH08:H3.11.03.6.01113[f101]	G12;G13	deferred	NON_EVALUE
+C4138	A10	C4024	region	Hippocampe propre ou corne d'Ammon, distinct du gyrus denté	TH08:H3.11.03.6.01114[f101]	G12;G13	deferred	NON_EVALUE
+C4139	T04	C4138	layer	Couche moléculaire de l'hippocampe propre	TH08:H3.11.03.6.01115[f101]	G12;G13	deferred	NON_EVALUE
+C4140	T04	C4139	layer	Sous-couche eumoléculaire de la couche précédente	TH08:H3.11.03.6.01116[f101]	G12;G13	deferred	NON_EVALUE
+C4141	T04	C4139	layer	Sous-couche lacunaire de la couche moléculaire hippocampique	TH08:H3.11.03.6.01117[f101]	G12;G13	deferred	NON_EVALUE
+C4142	T04	C4138	observable	Collatérales axonales hippocampiques, trajet à déterminer	TH08:H3.11.03.6.01118[f101]	G12;G13	deferred	NON_EVALUE
+C4143	T04	C4138	layer	Sous-couche radiée hippocampique, position et limites à vérifier	TH08:H3.11.03.6.01119[f101]	G12;G13	deferred	NON_EVALUE
+C4144	T04	C4138	layer	Sous-couche claire hippocampique, distincte de la radiée	TH08:H3.11.03.6.01120[f101]	G12;G13	deferred	NON_EVALUE
+C4145	T04	C4138	observable	Fibre moussue du territoire hippocampique, non fibre cérébelleuse	TH08:H3.11.03.6.01121[f101]	G12;G13	deferred	NON_EVALUE
+C4146	T04	C4138	layer	Couche des cellules pyramidales dans l'hippocampe propre	TH08:H3.11.03.6.01122[f101]	G12;G13	deferred	NON_EVALUE
+C4147	T04	C4138	layer	Couche oriens de l'hippocampe propre	TH08:H3.11.03.6.01123[f101]	G12;G13	deferred	NON_EVALUE
+C4148	A10	C4024	region	Subiculum, interface régionale de la formation hippocampique	TH08:H3.11.03.6.01124[f101]	G12;G13	deferred	NON_EVALUE
+C4149	T04	C4148	layer	Couche moléculaire du subiculum	TH08:H3.11.03.6.01125[f101]	G12;G13	deferred	NON_EVALUE
+C4150	T04	C4148	layer	Couche pyramidale du subiculum	TH08:H3.11.03.6.01126[f101]	G12;G13	deferred	NON_EVALUE
+C4151	T04	C4148	layer	Couche polymorphe du subiculum	TH08:H3.11.03.6.01127[f101]	G12;G13	deferred	NON_EVALUE
+C4152	T04	C4148	structure	Trajet traversant décrit près du subiculum, voie perforante à vérifier	TH08:H3.11.03.6.01128[f101]	G12;G13	deferred	NON_EVALUE
+C4153	T04	C4138	structure	Alveus de l'hippocampe, couche de fibres	TH08:H3.11.03.6.01129[f101]	G12;G13	deferred	NON_EVALUE
+C4154	T04	C4024	structure	Commissure du fornix, repère de trajet distinct de l'alveus	TH08:H3.11.03.6.01130[f101]	G12;G13	deferred	NON_EVALUE
+C4155	T04	C4154	observable	Faisceaux dorsaux commissuraux, qualification comparative à vérifier	TH08:H3.11.03.6.01131[f101]	G12;G13	deferred	NON_EVALUE
+C4156	T04	C4154	observable	Faisceaux ventraux commissuraux, qualification comparative à vérifier	TH08:H3.11.03.6.01132[f101]	G12;G13	deferred	NON_EVALUE
+C4157	A10	C4024	region	Cortex entorhinal, interface régionale non assimilée à tout allocortex	TH08:H3.11.03.7.00001[f101]	G12;G13	deferred	NON_EVALUE
+C4158	T04	C4157	layer	Couche moléculaire du cortex entorhinal	TH08:H3.11.03.7.00002[f101]	G12;G13	deferred	NON_EVALUE
+C4159	T04	C4157	layer	Couche à cellules étoilées entorhinales	TH08:H3.11.03.7.00003[f101]	G12;G13	deferred	NON_EVALUE
+C4160	T04	C4157	layer	Couche pyramidale dans le cortex entorhinal	TH08:H3.11.03.7.00004[f101]	G12;G13	deferred	NON_EVALUE
+C4161	T04	C4160	layer	Première sous-couche de séparation entorhinale, repère imprimé .00005	TH08:H3.11.03.7.00005[f101]	G12;G13	deferred	NON_EVALUE
+C4162	T04	C4157	layer	Couche entorhinale magnocellulaire	TH08:H3.11.03.7.00006[f101]	G12;G13	deferred	NON_EVALUE
+C4163	T04	C4162	layer	Seconde sous-couche de séparation entorhinale, repère imprimé .00007	TH08:H3.11.03.7.00007[f101]	G12;G13	deferred	NON_EVALUE
+C4164	T04	C4157	layer	Couche entorhinale parvocellulaire	TH08:H3.11.03.7.00008[f101]	G12;G13	deferred	NON_EVALUE
+C4165	T04	C4157	layer	Couche polymorphe du cortex entorhinal	TH08:H3.11.03.7.00009[f101]	G12;G13	deferred	NON_EVALUE

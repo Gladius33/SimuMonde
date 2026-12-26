@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0260	A15	-	vessel	Canal artériel pendant le développement et la transition à la naissance	TA12:4093;V0001	G01;G15;L06	deferred	NON_EVALUE
+C0261	A04	-	structure	Ligament artériel postnatal, repère sans lumière de transport	TA12:4092	G01;G15;L06	deferred	NON_EVALUE

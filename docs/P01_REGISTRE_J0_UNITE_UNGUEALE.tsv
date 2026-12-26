@@ -1,0 +1,33 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2288	A13	C0205	structure	Ongle, unité régionale à distinguer du seul produit kératinisé	TH08:H3.12.00.3.02001;TA16:7065	G09;G06	deferred	NON_EVALUE
+C2289	A13	C2288	structure	Plaque unguéale, produit stratifié distinct de son lit vivant	TH08:H3.12.00.3.02002;TA16:7066	G09;G06	deferred	NON_EVALUE
+C2290	T01	C2289	region	Couche dorsale de la plaque, organisation matérielle à caractériser	TH08:H3.12.00.3.02003	G09;G06	deferred	NON_EVALUE
+C2291	T01	C2289	region	Couche intermédiaire de la plaque, distincte de ses faces	TH08:H3.12.00.3.02004	G09;G06	deferred	NON_EVALUE
+C2292	T01	C2289	region	Couche ventrale de la plaque, face en relation avec le lit	TH08:H3.12.00.3.02005	G09;G06	deferred	NON_EVALUE
+C2293	A13	C2289	region	Lunule, région visible associée à la matrice, sans identité de volume	TH08:H3.12.00.3.02006;TA16:7067	G09	deferred	NON_EVALUE
+C2294	T01	C2288	region	Hyponychium au contact de la séparation distale plaque-lit	TH08:H3.12.00.3.02007;TA16:7073	G09	deferred	NON_EVALUE
+C2295	T01	C2288	region	Éponychium et cuticule selon vocabulaire imprimé ; épithélium vivant et produit corné à différencier	TH08:H3.12.00.3.02008;TA16:7072	G09	deferred	NON_EVALUE
+C2296	A13	C2288	region	Lit de l'ongle, territoire d'adhérence à la plaque	TH08:H3.12.00.3.02009;TA16:7074	G09;G06	deferred	NON_EVALUE
+C2297	T01	C2296	tissue	Revêtement épithélial du lit, distinct de la matrice	TH08:H3.12.00.3.02010	G09	deferred	NON_EVALUE
+C2298	T01	C2297	region	Couche basale du lit, repère régional de renouvellement	TH08:H3.12.00.3.02011	G09	deferred	NON_EVALUE
+C2299	T01	C2297	region	Couche épineuse du lit, distincte de la matrice	TH08:H3.12.00.3.02012	G09	deferred	NON_EVALUE
+C2300	T01	C2296	structure	Crête longitudinale du lit, topographie de contact	TH08:H3.12.00.3.02013	G09;G06	deferred	NON_EVALUE
+C2301	T01	C2296	structure	Sillon du lit, repère géométrique complémentaire de la crête	TH08:H3.12.00.3.02014	G09;G06	deferred	NON_EVALUE
+C2302	T02	C2296	structure	Réseau d'ancrage conjonctif du lit vers le périoste digital, note TH08 138	TH08:H3.12.00.3.02015	G09;G06	deferred	NON_EVALUE
+C2303	A13	C2288	structure	Repli unguéal, ensemble des limites régionales sans volume dupliqué	TH08:H3.12.00.3.02016;TA16:7075	G09;G06	deferred	NON_EVALUE
+C2304	A13	C2303	region	Repli latéral, instancier le côté selon le doigt ou l'orteil	TH08:H3.12.00.3.02017	G09;G06	deferred	NON_EVALUE
+C2305	A13	C2303	region	Repli proximal, distinguer son revêtement et les produits cornés	TH08:H3.12.00.3.02018	G09	deferred	NON_EVALUE
+C2306	A13	C2289	region	Racine de l'ongle, segment couvert de la plaque distinct de la matrice	TH08:H3.12.00.3.02019;TA16:7076	G09	deferred	NON_EVALUE
+C2307	T01	C2288	tissue	Matrice productrice de plaque, territoire cellulaire distinct du lit	TH08:H3.12.00.3.02020;TA16:7077	G09	deferred	NON_EVALUE
+C2308	T01	C2307	region	Sous-territoire matriciel dorsal ou proximal selon nomenclature, limites à arbitrer	TH08:H3.12.00.3.02021	G09	deferred	NON_EVALUE
+C2309	T01	C2307	region	Sous-territoire matriciel ventral ou distal selon nomenclature, limites à arbitrer	TH08:H3.12.00.3.02022	G09	deferred	NON_EVALUE
+C2310	T01	C2307	region	Couche basale matricielle, repère distinct de celui du lit	TH08:H3.12.00.3.02023	G09	deferred	NON_EVALUE
+C2311	T01	C2307	region	Couche cornée matricielle, occurrence et limites selon sous-territoire	TH08:H3.12.00.3.02024	G09	deferred	NON_EVALUE
+C2312	T01	C2307	region	Zone de kératinisation matricielle, distinguer l'orientation et la vitesse	TH08:H3.12.00.3.02025	G09	deferred	NON_EVALUE
+C2313	T01	C2312	cell	Onychocyte de la lignée unguéale, état de différenciation à documenter	TH08:H3.12.00.3.02026	G09	deferred	NON_EVALUE
+C2314	T01	C2307	structure	Crête de la matrice, distincte de la crête du lit	TH08:H3.12.00.3.02027	G09	deferred	NON_EVALUE
+C2315	T01	C2307	structure	Sillon de la matrice, distinct du sillon du lit	TH08:H3.12.00.3.02028	G09	deferred	NON_EVALUE
+C2316	T01	C2307	region	Couche épineuse matricielle, repère du renvoi imprimé f121 sans équivalence avec le lit	TH08:H3.16.00.3.02012[f121,renvoi_non_resolu]	G09	deferred	NON_EVALUE
+C2317	A13	C2289	region	Bord caché de la plaque	TA16:7068	G09;G06	deferred	NON_EVALUE
+C2318	A13	C2289	region	Bord latéral de la plaque, distinct du repli	TA16:7069	G09;G06	deferred	NON_EVALUE
+C2319	A13	C2289	region	Bord libre de la plaque, segment détaché du lit	TA16:7070	G09;G06	deferred	NON_EVALUE

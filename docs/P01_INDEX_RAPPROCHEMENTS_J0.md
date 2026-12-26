@@ -1,0 +1,164 @@
+# Index des rapprochements J0
+
+Pour garder les fichiers documentaires lisibles et transportables, le compagnon général est désormais réparti en parties numérotées (corrections versionnées en place, nouvelles tranches ajoutées en fin de dernière partie), à concaténer **sans leurs en-têtes répétés**, dans l'ordre ci-dessous. L'historique (désormais 01a puis 01b) conserve les quatre rubriques sans C du f94–95 ; 27 rapprochements du f114 ont été affinés en place le 24 décembre à 23 h, puis 21 rapprochements f116–117 à 23 h 30. Au 25 décembre à 00 h, 10 décisions de rubriques historiques ont été précisées en place. Les numéros de ligne désignent les lignes de données du fichier source, pas leur position dans le compagnon. Les identifiants C stables et les valeurs de relation ne changent pas. Une ligne avec '-' reste une décision documentaire, pas une fonction implémentée.
+
+| Partie | Fichier | Lignes de données | Périmètre |
+|---|---|---:|---|
+| 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
+| 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2978 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
+| Total | Union des trois fichiers | 7573 | Clés historiques et nouvelles dispositions conservées |
+
+Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
+
+Les [17 rubriques TH08 sans C propre](P01_DECISIONS_RUBRIQUES_TH08_J0.tsv) ont chacune une décision explicite ; 15 entrées du compagnon général ont été affinées, une a été ajoutée, et la rubrique cardiovasculaire du compagnon H309 affinée. Le contrôle par tranche est [ici](P01_CONTROLE_DISPOSITIONS_TH08_J0.tsv). Les compteurs de rapprochement à C restent inchangés.
+
+Le 25 décembre à 05 h 30, huit rapprochements de la tranche vertébrale (TA2 1058–1066) ont été affinés en place dans la partie 01 ; 87 lignes nouvelles sont ajoutées à la partie 02.
+
+Le 25 décembre à 06 h, 40 raccords TA2 1096–1140 ont été affinés en partie 01 ; cinq dispositions sans C ajoutées à la partie 02, sans création d'instance pour les variantes ou rubriques.
+
+Le 25 décembre à 06 h 30, 38 dispositions de la ceinture pectorale TA2 1141–1178 sont ajoutées à la partie 02, dont deux rubriques non additives sans C ; partie 01 inchangée.
+
+Le 25 décembre à 07 h, 69 dispositions TA2 1179–1247 sont ajoutées à la partie 02, dont une rubrique non additive et une variante sans C ; partie 01 inchangée.
+
+Le 25 décembre à 07 h 30, 57 dispositions TA2 1248–1304 sont ajoutées à la partie 02, dont sept rubriques/variante sans C ; les mesures pelviennes sont des rapprochements contextuels et non des organes supplémentaires. Partie 01 inchangée.
+
+Le 25 décembre à 08 h, 54 dispositions TA2 1305–1358 sont ajoutées à la partie 02, dont deux rubriques et une variante sans C ; partie 01 inchangée.
+
+Le 25 décembre à 08 h 30, 19 clés TA2 1359–1445 sont affinées en partie 01 et 68 dispositions nouvelles ajoutées en partie 02, sans doublon ; cinq rubriques ou variantes sans C.
+
+Le 25 décembre à 09 h, huit clés TA2 1446–1514 sont affinées en partie 01 et 61 dispositions nouvelles ajoutées en partie 02, sans doublon ; six rubriques ou variante sans C.
+
+Le 25 décembre à 09 h 30, 48 rapprochements TA2 1515–1562 ajoutés en partie 02, dont 41 contextuels vers les C existants ou classes ancrées ; partie 01 inchangée.
+
+Le 25 décembre à 10 h, 86 dispositions TA2 1563–1648 sont ajoutées en partie 02, dont 17 rubriques et variantes sans C ; partie 01 inchangée.
+
+Le 25 décembre à 10 h 30, 21 dispositions TA2 1649–1669 sont ajoutées en partie 02, dont trois rubriques non additives sans C ; partie 01 inchangée.
+
+Le 25 décembre à 11 h, 38 dispositions TA2 1670–1707 sont ajoutées en partie 02, dont quatre rubriques et une variante sans C ; partie 01 inchangée.
+
+Le 25 décembre à 11 h 30, 22 clés TA2 1708–1736 sont affinées en partie 01 ; sept nouvelles dispositions sont ajoutées en partie 02, dont six rubriques sans C.
+
+Le 25 décembre à 12 h, 35 dispositions TA2 1737–1771 sont ajoutées en partie 02, dont neuf rubriques/variante sans C ; 1766 rattache les trois renforcements sans créer une quatrième instance. Partie 01 inchangée.
+
+Le 25 décembre à 12 h 30, 30 dispositions TA2 1772–1801 sont ajoutées en partie 02, dont une variante sans C et un rapprochement contextuel 1800. Partie 01 inchangée.
+
+Le 25 décembre à 13 h, 43 dispositions TA2 1802–1844 sont ajoutées en partie 02, dont cinq rubriques sans C. Partie 01 inchangée.
+
+Le 25 décembre à 13 h 30, 38 dispositions TA2 1845–1882 sont ajoutées en partie 02, dont huit rubriques sans C. Partie 01 inchangée.
+
+Le 25 décembre à 14 h, 1 clé historique et 28 nouvelles dispositions TA2 1883–1911 (partie 02) sont affinées ou ajoutées. 1894 est contextuel vers le repli C5863, pas une deuxième structure.
+
+Le 25 décembre à 14 h 30, une clé historique (1912) est affinée et 28 nouvelles dispositions TA2 1913–1940 sont ajoutées en partie 02, deux rubriques sans C et un collectif transverse avec deux C sans nouvelle instance.
+
+Le 25 décembre à 15 h, 33 nouvelles dispositions TA2 1941–1973 sont ajoutées en partie 02, dont un collectif interphalangien vers trois types sans nouvelle instance. Partie 01 inchangée.
+
+Le 25 décembre à 15 h 30, 65 nouvelles dispositions TA2 1974–2038 sont ajoutées en partie 02, quatre rubriques sans C, 44 rapprochements contextuels et 17 ancrages nouveaux. Partie 01 inchangée.
+
+Le 25 décembre à 16 h, 49 dispositions TA2 2039–2087 sont ajoutées en partie 02, quatre rubriques sans C, deux rapprochements contextuels et 43 ancrages nouveaux. Partie 01 inchangée.
+
+Le 25 décembre à 16 h 30, 38 dispositions TA2 2088–2125 sont ajoutées en partie 02, cinq rubriques et deux variantes sans C, 31 ancrages nouveaux. Partie 01 inchangée.
+
+Le 25 décembre à 17 h, 19 dispositions TA2 2126–2144 sont ajoutées en partie 02, trois rubriques sans C, 15 ancrages nouveaux et réemploi de C3215. Partie 01 inchangée.
+
+Le 25 décembre à 17 h 30, 31 dispositions TA2 2145–2175 sont ajoutées en partie 02, quatre rubriques et deux variantes conditionnelles sans C, 25 ancrages nouveaux. Partie 01 inchangée.
+
+Le 25 décembre à 18 h, 30 dispositions TA2 2176–2205 sont ajoutées en partie 02, deux rubriques et une variante sans C, 27 ancrages nouveaux (12 précisent les liens génériques C0034 déjà présents dans la table source mais non dans le compagnon). Partie 01 inchangée.
+
+Le 25 décembre à 18 h 30, 18 dispositions TA2 2206–2223 sont ajoutées en partie 02 : 16 ancrages nouveaux (y compris les bourses conditionnelles) et deux rubriques non additives. Partie 01 inchangée.
+
+Le 25 décembre à 19 h, 23 dispositions TA2 2224–2246 sont ajoutées en partie 02 : 20 ancrages, deux rubriques non additives et une variante sans C. Le fascia thoracolombaire est un ensemble structural non additif vis-à-vis de ses portions. Partie 01 inchangée.
+
+Le 25 décembre à 19 h 30, 24 dispositions TA2 2247–2270 sont ajoutées en partie 02 : 18 ancrages, cinq rubriques non additives et le numéro 2259 sans libellé, conservé sans C. L'érecteur est un ensemble non additif et l'épineux de la tête reste conditionnel. Partie 01 inchangée.
+
+Le 25 décembre à 20 h, 27 dispositions TA2 2271–2297 sont ajoutées en partie 02 : 17 ancrages nouveaux (dont le collectif thoracique des rotateurs non additif), huit rubriques et deux variantes sans C. Partie 01 inchangée.
+
+Le 25 décembre à 20 h 30, 22 clés de la partie historique (TA2 2298–2325) sont affinées sur place et 6 nouvelles dispositions ajoutées en partie 02. Neuf nouvelles fiches, dont la variante sternalis appuyée par des observations humaines, sans occurrence automatique. Les portions thoraciques et fasciales ne dupliquent pas leur collectif.
+
+Le 25 décembre à 21 h, 5 clés de la partie historique (TA2 2326–2354) sont affinées sur place et 24 nouvelles dispositions ajoutées en partie 02. Les 23 fiches détaillent les côtés, parties, arcs, hiatus splanchniques et triangles sans effet ou masse additionnelle. Les six ancrages antérieurs restent conservés.
+
+Le 25 décembre à 21 h 30, 28 nouvelles dispositions TA2 2355–2382 ajoutées en partie 02 : 26 nouvelles fiches, deux rubriques non additives. Partie 01 inchangée. Les variations de présence, continuités et contenu des ouvertures sont explicitement conditionnelles.
+
+Le 25 décembre à 22 h, 8 clés de la partie historique (TA2 2398–2405) sont affinées sur place et 15 nouvelles dispositions ajoutées en partie 02. Douze fiches fasciales nouvelles, huit fiches pelviennes antérieures enrichies sans changer leur identité ni leur statut, trois rubriques non additives.
+
+Le 25 décembre à 22 h 30, 13 clés de la partie historique (TA2 2406–2429) sont affinées sur place et 11 nouvelles dispositions ajoutées en partie 02. Huit nouvelles fiches, treize fiches préexistantes précisées, trois rubriques non additives. Le transverse profond reste une entrée contestée, aucune instance obligatoire.
+
+Le 25 décembre à 23 h, deux clés historiques TA2 2434/2436 sont précisées et 17 nouvelles dispositions ajoutées en partie 02. La table 2355–2448 a désormais une décision relue par position (85 C, neuf sans C) ; le ligament transverse est conditionnel.
+
+Le 25 décembre à 23 h 30, 27 dispositions TA2 2449–2475 ajoutées en partie 02, dont 23 fiches (deux loges localisées) et quatre rubriques non additives. La partie historique reste intacte ; le subanconé ne devient pas un effecteur distinct obligatoire.
+
+Le 26 décembre à 00 h, 18 dispositions TA2 2476–2493 ajoutées en partie 02, toutes liées à des fiches ; trois repères localisés de loge et plans sans stock additionnel. Long palmaire et chef ulnaire du rond pronateur conditionnels. Partie historique intacte.
+
+Le 26 décembre à 00 h 30, 17 dispositions TA2 2494–2510 ajoutées en partie 02, toutes liées à des fiches ; loge postérieure et plan superficiel, extenseurs et appareil dorsal digital non additif. Connexions par rayon et sous-structures distinctes. Partie historique intacte.
+
+Le 26 décembre à 01 h, 18 dispositions TA2 2511–2528 ajoutées en partie 02, dont 17 fiches et une rubrique non additive. Table 2449–2518 relue sur toutes ses positions : 66 avec C et quatre rubriques. Partie historique intacte ; les chefs du supinateur et du court fléchisseur du pouce restent soumis à délimitation, et les variantes tendineuses sont explicites.
+
+Le 26 décembre à 01 h 30, 16 dispositions TA2 2529–2544 ajoutées en partie 02 : quinze positions avec C et une rubrique. Les onze identifiants individuels précisent trois collectifs sans ajouter de positions TA2, total 26 nouvelles fiches. Partie historique intacte. L'interosseux du pouce reste conditionnel et distinct dans la documentation du chef profond du court fléchisseur, sans double instanciation.
+
+Le 26 décembre à 02 h, 24 dispositions TA2 2545–2568 ajoutées en partie 02 : 20 fiches, une rubrique et trois variantes conditionnelles sans C. Partie historique intacte. Distinction des limites des canaux et des bourses confluentes ; pas de double stock, ni communication, ni âge imposés.
+
+Le 26 décembre à 02 h 30, 22 dispositions TA2 2569–2590 ajoutées en partie 02 : 16 positions avec C et six rubriques. 28 fiches nouvelles, dont douze subdivisions des poulies. La table 2519–2590 est relue en entier (60 liens C, trois variantes et neuf rubriques sans C). Partie historique intacte ; aucun réseau synovial commun imposé.
+
+Le 26 décembre à 03 h, 18 dispositions TA2 2591–2608 ajoutées en partie 02 : 14 fiches et quatre rubriques. Les muscles iliaque et psoas majeur sont distincts des fascias C6228–C6230 ; le psoas mineur reste conditionnel. Partie historique intacte.
+
+Le 26 décembre à 03 h 30, trois clés historiques (2613, 2621, 2622) affinées en place et quinze dispositions TA2 2609–2626 ajoutées en partie 02. Seize nouvelles fiches dont une hors numérotation TA2 pour le tenseur du vaste intermédiaire ; neuf liens nets. Les deux loges sont spatiales, sans stock autonome. Le collectif quadriceps est non additif.
+
+Le 26 décembre à 04 h, seize dispositions TA2 2627–2642 ajoutées en partie 02, toutes liées à de nouvelles fiches. Le repère adducteur minime reste conditionnel et partie du grand adducteur selon note 385, sans instance indépendante. Les collectifs et la loge spatiale ne s'ajoutent pas à leurs parties. Partie historique intacte.
+
+Le 26 décembre à 04 h 30, treize dispositions TA2 2643–2655 ajoutées en partie 02, toutes liées à de nouvelles fiches. Quatre repères spatiaux, troisième fibulaire conditionnel et expansion digitale distincte de la main. Partie historique intacte.
+
+Le 26 décembre à 05 h, quatre clés historiques (2656, 2657, 2660, 2662) affinées en place et neuf dispositions TA2 2658–2668 ajoutées en partie 02. Douze fiches nouvelles, dont trois sous-tendons du tendon calcanéen hors numérotation TA2. Sept liens nets. Table 2591–2668 relue sur toutes ses positions : 74 avec C, quatre rubriques sans C.
+
+Le 26 décembre à 05 h 30, 19 dispositions TA2 2669–2687 ajoutées en partie 02, 16 avec C, une rubrique et deux variantes sans C. 27 nouvelles fiches, dont onze subdivisions des collectifs lombricaux et interosseux sans ajout de positions TA2. Partie historique intacte.
+
+Le 26 décembre à 06 h, quinze dispositions TA2 2688–2702 ajoutées en partie 02 : 14 fiches et une rubrique. Les limites du canal fémoral restent discutées ; gaine, anneau, septum, lacunes et hiatus ne sont pas des lumières annexes. Partie historique intacte.
+
+Le 26 décembre à 06 h 30, dix-neuf dispositions TA2 2703–2721 ajoutées en partie 02, toutes liées à de nouvelles fiches. Le ligament calcanéométatarsien est une portion latérale selon note 396, distincte de la bande profonde conditionnelle ; les transverses superficiel, profond et aponévrotique restent distincts. Partie historique intacte.
+
+Le 26 décembre à 07 h, 17 dispositions TA2 2722–2738 ajoutées en partie 02 : 15 fiches, une rubrique et une variante sans C. Les bourses trochantériques et de l'obturateur interne présentent des recouvrements terminologiques à arbitrer ; TA2737 est maintenu sans C propre, à la suite d'une discordance avec 61 dissections. Partie historique intacte.
+
+Le 26 décembre à 07 h 30, quinze dispositions TA2 2739–2753 ajoutées en partie 02, toutes liées à de nouvelles fiches. Le récessus subpoplité est un prolongement du genou et non une bourse autonome ; distinctions et communications postérieures restent à vérifier, et les bourses malléolaires acquises ne sont pas imposées à tous les profils. Partie historique intacte.
+
+Le 26 décembre à 08 h, dix-huit dispositions TA2 2754–2771 ajoutées en partie 02 : treize fiches et cinq rubriques. TA2771, initialement classé repère, désigne bien des mésotendons/vincula et reçoit une fiche ; la gaine commune des fibulaires ne constitue pas deux stocks et les poulies des orteils ne reprennent pas automatiquement celles des doigts. Partie historique intacte. Revue séquentielle des 798 positions du chapitre musculaire achevée : 707 avec C, 91 autres dispositions ; pas de qualification fonctionnelle.
+
+Le 26 décembre à 08 h 30, seize clés historiques TA2 2774–2797 ont été affinées en place ; dix dispositions nouvelles sont ajoutées en partie 02, dont huit raccords (six positions reliées à des fiches histologiques existantes et deux freins labiaux nouveaux), deux rubriques non additives. Le bord gingival et le territoire marginal conservent leurs deux grains ; aucune duplication de tissu. Les 23 fiches existantes ont été précisées sans changer leur statut.
+
+Le 26 décembre à 09 h, vingt clés historiques TA2 2798–2817 ont été affinées en place. Afin de prévenir le dépassement de la taille du fichier original, l'historique est scindé explicitement après sa 4 000e ligne de données : **ordre de lecture 01a, 01b, 02**. Les 4 595 clés historiques et leurs valeurs sont conservées exactement, sauf les 20 affinements explicitement décidés ci-dessus ; contrôle de concaténation effectué. La partie 02, ses 2 880 lignes et le total 7 475 ne changent pas. Les trois nouvelles fiches de détail (prolongement facial, conduit accessoire, territoire rétromolaire) ne créent pas de nouvelles positions TA2.
+
+Le 26 décembre à 09 h 30, 17 dispositions TA2 2818–2836 déjà présentes ont été affinées en place et 2 ajoutées en partie 02. Les dents sont un renvoi collectif, le parodonte contient quatre composantes distinctes et le trajet thyréoglosse est séparé en structure transitoire et vestige local variable. Le total est 7477 lignes ; pas de doublon ajouté.
+
+Le 26 décembre à 10 h, 15 dispositions TA2 2837–2854 déjà présentes ont été affinées en place et 3 ajoutées en partie 02. Les renvois musculaires ne créent pas d'effecteurs ; le septum et l'aponévrose linguale ont deux fiches distinctes. Les plis triangulaire et semi-lunaire restent des variantes documentaires sans C propre, faute d'arbitrage suffisant. Table 2772–2854 relue intégralement, 79/83 avec C et quatre autres dispositions. Total 7480 lignes ; aucune qualification.
+
+Le 26 décembre à 10 h 30, vingt dispositions TA2 2855–2874 ont été affinées en place dans l'historique, dont deux raccords nouveaux (hypophyse et bourse pharyngées) sur clés existantes. Aucun ajout de ligne : total 7480. La glande tubaire est un repère existant, non une nouvelle glande salivaire imposée ; désaccord taxonomique explicite. Aucun profil qualifié.
+
+Le 26 décembre à 11 h, onze dispositions TA2 2875–2885 ont été affinées en place dans l'historique 01a. Aucun changement de clé ou ajout de ligne (7480). C6596 individualise le compartiment postérieur au fascia alaire hors position TA2, sans assimiler les deux espaces. Aucun profil qualifié.
+
+Le 26 décembre à 11 h 30, quinze positions TA2 2886–2900 et seize lignes de dispositions historiques 01a ont été affinées en place. Les deux dispositions 2886, repérage C1915 et rubrique non additive, sont conservées. Aucun ajout de ligne (7480). Les deux nouvelles fiches de détail C6597/C6598 n'ajoutent pas de position TA2. Aucun profil qualifié.
+
+Le 26 décembre à 12 h, douze positions TA2 2901–2912 et douze dispositions historiques 01a ont été affinées en place. Les renvois C0124 contextuels dans la table audit et les ancrages de détail dans le compagnon restent distincts. Aucun ajout de ligne (7480). Les quatre fiches ICC gastriques n'ajoutent pas de position TA2. Aucun profil qualifié.
+
+Le 26 décembre à 12 h 30, douze positions TA2 2913–2924 et douze dispositions historiques 01a ont été affinées en place. TA2917 reste repère documentaire non arbitré C1982, TA2923 contexte C1987 sans stock distinct. Quatre nouvelles fiches de détail hors numéro TA2, aucune nouvelle ligne compagnon (7480). Aucun profil qualifié.
+
+Le 26 décembre à 13 h, huit dispositions TA2 2925–2932 ont été affinées en place dans l'historique 01a. Canal gastrique conservé en rapprochement contextuel C1990, phénomène de transport préférentiel distinct du repère anatomique. Deux fiches de détail hors numéro TA2, aucune nouvelle ligne compagnon (7480). Table 2855–2932 intégralement relue ; aucun profil qualifié.
+
+Le 26 décembre à 13 h 30, onze dispositions TA2 2933–2943 ont été affinées en place dans l'historique 01a. Couches et reliefs distincts, description hélicoïdale historique non généralisée, cinq fiches de détail hors numéro TA2. Aucun ajout compagnon (7480). Aucun profil qualifié.
+
+Le 26 décembre à 14 h, seize dispositions historiques pour TA2 2944–2957 affinées (deux contextes préexistants pour chacune des papilles, conservés). Trois lignes nouvelles en partie 02 pour TA3781–3783, liens directs au support duodénal en plus du contexte C0234 dans table abdominopelvienne. 7483 lignes, 4000 + 595 + 2888 ; aucun raccord net TA2 car ces trois positions étaient déjà liées. Aucun profil qualifié.
+
+Le 26 décembre à 17 h 30, cinq clés historiques sont affinées et 21 nouvelles dispositions TA2 3023–3048 ajoutées en partie 02. Les positions étaient déjà liées contextuellement à C0139 ; aucun gain net TA2.
+
+Le 26 décembre à 20 h 30, six clés historiques TA2 3114–3127 sont affinées et huit nouveaux ancrages détaillés ajoutés en partie 02. Les 14 positions étaient déjà liées à une fiche en contexte ; aucun gain net TA2. Total 7512 lignes (4000 + 595 + 2917). Aucun profil qualifié.
+
+Le 26 décembre à 21 h, trois dispositions historiques TA2 3129–3131 sont affinées et deux nouvelles en partie 02 (3128, 3132). Le raccord proposé du tissu pancréatique accessoire C6712 ajoute une position TA2 liée, sans présumer une correspondance fonctionnelle. Total 7514 lignes (4000 + 595 + 2919). Aucun profil qualifié.
+
+Le 26 décembre à 21 h 30, dix dispositions TA2 3133–3142 sont ajoutées en partie 02, dont une rubrique sans C et neuf ancrages/rapprochements détaillés sur des positions déjà liées. Total 7524 lignes (4000 + 595 + 2929). Aucun profil qualifié.
+
+Le 26 décembre à 22 h, dix ancrages détaillés TA2 3143–3152 sont ajoutés en partie 02, positions déjà raccordées. Total 7534 lignes (4000 + 595 + 2939). Aucun profil qualifié.
+
+Le 26 décembre à 22 h 30, douze ancrages TA2 3153–3164 sont détaillés en partie 02, positions déjà liées. Total 7546 lignes (4000 historique 01a + 595 historique 01b + 2951 partie 02). Aucun profil qualifié.
+
+Le 26 décembre à 23 h, un raccord historique (3165) est affiné et dix nouveaux ancrages TA2 3166–3175 sont ajoutés en partie 02, positions déjà liées. Total 7556 lignes (4000 historique 01a + 595 historique 01b + 2961 partie 02). Aucun profil qualifié.
+
+Le 26 décembre à 23 h 30, huit ancrages détaillés TA2 3176–3183 sont ajoutés en partie 02, positions déjà liées. Total 7564 lignes (4000 historique 01a + 595 historique 01b + 2969 partie 02). Aucun profil qualifié.
+
+Le 27 décembre à 00 h, trois dispositions historiques (3184, 3185, 3190) sont affinées et neuf nouvelles lignes TA2 3186–3189 et 3191–3195 sont ajoutées en partie 02, dont trois renvois explicites aux groupes déjà cartographiés. Total 7573 lignes (4000 historique 01a + 595 historique 01b + 2978 partie 02), positions déjà liées. Aucun profil qualifié.

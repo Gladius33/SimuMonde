@@ -1,0 +1,75 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.11.06.0.00001	106	rubrique_non_additive		Classe de structures et populations distinctes, pas un récepteur générique supplémentaire. Classement RTH0012, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00002	106	fiche_grain_local	C4239	Extrémité nerveuse libre, repère morphologique sans modalité de sensation inférée	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00003	106	fiche_grain_local	C4240	Formation réceptrice sans capsule, catégorie non additive	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00004	106	renvoi_contextuel	C2203	Repère de cellule tactile ; rapprochement contextuel au complexe cutané, pas d'identité universelle hors peau.	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00005	106	fiche_grain_local	C4241	Ménisque dendritique tactile ; contact à distinguer du soma épithélial	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00006	106	fiche_grain_local	C4242	Formation sensorielle encapsulée, note 134 : inventaire non exhaustif des classes	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00007	106	fiche_grain_local	C4243	Corpuscule tactile ovoïde ; densité, localisation et afférence à mesurer	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00008	106	fiche_grain_local	C4244	Cellule gliale cunéiforme du corpuscule tactile, distincte de l'axone	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00009	106	fiche_grain_local	C4245	Formation lamellaire sensorielle ; distinguer architecture et transfert mécanique	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00010	106	fiche_grain_local	C4246	Enveloppe fibreuse du corpuscule lamellaire	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00011	106	fiche_grain_local	C4247	Compartiment périphérique du corpuscule lamellaire, enveloppe périneuriale	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00012	106	fiche_grain_local	C4248	Cellule de Schwann périphérique de la formation lamellaire	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00013	106	fiche_grain_local	C4249	Cellule de Schwann lamellaire interne, distincte de la cellule périphérique	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00014	106	fiche_grain_local	C4250	Fente intermédiaire du corpuscule, géométrie locale sans conductance déduite	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00015	106	fiche_grain_local	C4251	Dendrite centrale renflée de la formation lamellaire	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00016	106	fiche_grain_local	C4252	Saillie radiale médiane, repère ultrastructural sans fonction imposée	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00017	106	fiche_grain_local	C4253	Corpuscule fusiforme ou bulbeux, catégorie morphologique à identifier régionalement	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00018	106	renvoi_contextuel	C0530	Le fuseau est déjà décrit au f41 ; aucune seconde instance impliquée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00019	106	fiche_grain_local	C4254	Revêtement sensoriel générique ; modalité et territoire à spécifier	A_REVOIR	VERIFIE_SOURCE
+H3.11.06.0.00020	106	fiche_grain_local	C4255	Cellule épithéliale sensorielle, ne pas confondre avec catégorie neurosensorielle générique	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.00001	106	fiche_grain_local	C4257	Territoire périphérique de l'olfaction, distinct du bulbe central	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01001	106	fiche_grain_local	C4259	Revêtement épithélial olfactif spécialisé	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01002	106	fiche_grain_local	C4260	Précurseur de la lignée olfactive ; distinguer état et flux de différenciation	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01003	106	fiche_grain_local	C4261	Neurone sensoriel olfactif, distinct des cellules bulbaires	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01004	106	fiche_grain_local	C4262	Prolongement dendritique olfactif	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01005	106	fiche_grain_local	C4263	Renflement dendritique olfactif, pas le bulbe cérébral	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01006	106	fiche_grain_local	C4264	Cil sensoriel olfactif, à distinguer du battement mucociliaire	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01007	106	fiche_grain_local	C4265	Axone olfactif, afférence vers le relais bulbaire	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01008	106	fiche_grain_local	C4266	Filet olfactif regroupant des fibres ; ne pas sommer axones et faisceau	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01009	106	fiche_grain_local	C4268	Cellule basale du revêtement olfactif ; potentiel et état à distinguer du précurseur	A_REVOIR	VERIFIE_SOURCE
+H3.11.07.0.01010	106	fiche_grain_local	C4269	Glie olfactive associée aux trajets nerveux, distinction des cellules épithéliales	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.0.00001	107	rubrique_non_additive		Regroupement du globe et des annexes, pas un second globe ni un volume collectif additionné. Classement RTH0013, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.0.00002	107	fiche_grain_local	C4271	Globe oculaire ; agrégat anatomique non additionné aux enveloppes	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.0.00003	107	fiche_grain_local	C4272	Segment intraoculaire du nerf optique distinct du globe et des fibres rétiniennes	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.00001	107	fiche_grain_local	C4273	Enveloppe fibreuse externe ; sclère et cornée comme régions distinctes	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01001	107	fiche_grain_local	C4274	Sclère, charpente fibreuse régionale	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01002	107	fiche_grain_local	C4275	Plan épiscléral, interface externe	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01003	107	fiche_grain_local	C4276	Substance propre sclérale, distinguer géométrie et résistance	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01004	107	fiche_grain_local	C4277	Lame fusca sclérale en latin, traduction anglaise désignant une lame suprachoroïdienne de cornée : discordance maintenue	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01005	107	fiche_grain_local	C4278	Cellule pigmentée en contexte scléral, localisation à confirmer	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01006	107	fiche_grain_local	C4279	Lame criblée sclérale, repère de passage distinct de la conduction optique	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01007	107	fiche_grain_local	C4280	Anneau scléral, repère géométrique	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01008	107	fiche_grain_local	C4281	Sinus veineux scléral, front de drainage à distinguer du réseau sanguin	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.01009	107	fiche_grain_local	C4282	Réseau trabéculaire, trajet de drainage à mesurer distinct du sinus	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02001	107	fiche_grain_local	C4283	Cornée, ensemble stratifié dont la transparence doit être mesurée	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02002	107	fiche_grain_local	C4284	Épithélium cornéen antérieur, revêtement externe	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02003	107	fiche_grain_local	C4285	Membrane limitante antérieure distincte du stroma	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02004	107	fiche_grain_local	C4286	Stroma cornéen, architecture matricielle et hydratation distinctes	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02005	107	fiche_grain_local	C4287	Kératocyte stromal, densité et état régional	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02006	107	fiche_grain_local	C4288	Membrane limitante postérieure, distincte du revêtement postérieur	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02007	107	fiche_grain_local	C4289	Endothélium cornéen du côté chambre antérieure ; distinguer de l'endothélium vasculaire	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02008	107	fiche_grain_local	C4290	Limbe cornéoscléral, frontière et niche locale distinctes du reste de la cornée	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02009	107	fiche_grain_local	C4291	Arc lipidique périphérique, association à l'âge non suffisante pour déclarer un état sain universel	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02010	107	fiche_grain_local	C4292	Angle iridocornéen, repère de configuration de la chambre et drainage	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.1.02011	107	fiche_grain_local	C4293	Ligament pectiné, géométrie et présence humaine à contrôler, ne pas présumer un mécanisme universel	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.00001	107	fiche_grain_local	C4294	Enveloppe vasculaire du globe, distincte de l'enveloppe fibreuse	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01001	107	fiche_grain_local	C4295	Choroïde, territoire vasculaire à distinguer de rétine et sclère	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01002	107	fiche_grain_local	C4296	Mélanocyte choroïdien, population territoriale distincte	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01003	107	fiche_grain_local	C4297	Lame suprachoroïdienne, frontière externe de la choroïde	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01004	107	fiche_grain_local	C4298	Espace périchoroïdien, occurrence et volume à instruire	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01005	107	fiche_grain_local	C4299	Lame vasculaire choroïdienne, géométrie distincte de perfusion	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01006	107	fiche_grain_local	C4300	Lame choriocapillaire, densité et signal de flux non interchangeables	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01007	107	fiche_grain_local	C4301	Complexe basal choroïdien, interface composite à distinguer de ses feuillets	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01008	107	fiche_grain_local	C4302	Lame basale du côté épithélium pigmentaire	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01009	107	fiche_grain_local	C4303	Strate fibreuse interne du complexe basal	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01010	107	fiche_grain_local	C4304	Strate élastique du complexe basal	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01011	107	fiche_grain_local	C4305	Strate fibreuse externe du complexe basal	A_REVOIR	VERIFIE_SOURCE
+H3.11.08.2.01012	107	fiche_grain_local	C4306	Lame basale capillaire du complexe basal, distincte de celle pigmentaire	A_REVOIR	VERIFIE_SOURCE
+H3.03.00.0.00024	106	renvoi_contextuel	C0540	Renvoi effectivement imprimé vers organe tendineux f41, distinct du fuseau.	A_REVOIR	VERIFIE_SOURCE
+H2.00.02.0.01015	106	renvoi_contextuel	C1089	Renvoi au repère générique neuroépithélial f16.	A_REVOIR	VERIFIE_SOURCE
+H3.04.01.0.02123	106	code_discordant_contextuel	C4256;C4267	Deux occurrences distinctes au f106 (revêtement générique et olfactif) ; ne pas rattacher au sustentocyte séminifère C3675 ni normaliser le code.	A_REVOIR	VERIFIE_SOURCE
+H3.05.00.0.01005	106	renvoi_discordant_contextuel	C4258	Renvoi f106 discordant, libellé compatible avec f57 H3.05.01.0.00017 ; C0033 contextuel, aucune identité de code.	A_REVOIR	VERIFIE_SOURCE
+H3.05.00.0.00026	106	renvoi_discordant_contextuel	C4270	Renvoi f106 discordant ; f57 H3.05.01.0.00018 glande, .00026 autre muqueuse ; préserver codes imprimés.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00002	107	renvoi_contextuel	C1067	Renvoi générique au précurseur cornéen f15 ; niche limbique et renouvellement restent à instruire.	A_REVOIR	VERIFIE_SOURCE

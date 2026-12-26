@@ -1,0 +1,73 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H1.00.01.3.01080	9	rattachement_propose	C2660	Vésicule ou granule sécrétoire, catégorie et limite membranaire à préciser (note 25). Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01081	9	rattachement_propose	C2661	Porteur de sécrétion exocrine, contexte luminal et stock distincts. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01082	9	rattachement_propose	C2662	Granule muqueux, catégorie morphologique, contenu et occurrence régionale à préciser. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01083	9	rattachement_propose	C2663	Granule séreux, catégorie descriptive non composition protéique uniforme. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01084	9	rattachement_propose	C2664	Granule de contenu hétérogène, ne pas déduire une composition du seul contraste. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01085	9	rattachement_propose	C2665	Granule séromuqueux, catégorie historique à vérifier selon territoire. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01086	9	rattachement_propose	C2666	Porteur endocrine contenant hormone, distinguer synthèse, stock et libération. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01087	9	rattachement_propose	C2667	Endocytose, famille d'internalisation membranaire et du cargo, distinguer fusion et libération. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01088	9	rattachement_propose	C2668	Pinocytose, capture de milieu et solutés, non débit continu universel. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01089	9	rattachement_propose	C2669	Endocytose dépendant d'un récepteur, identité et état du récepteur à définir. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01090	9	rattachement_propose	C2670	Potocytose, concept historique de capture à petite échelle ; mécanisme et pertinence à instruire. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01091	9	rattachement_propose	C2671	Macropinocytose, distinguer formation, fermeture et traitement du compartiment. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01092	9	rattachement_propose	C2672	Phagocytose, traitement de particules et remodelage, occurrence et capacités à distinguer. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01093	9	rattachement_propose	C2673	Transcytose, transfert à travers la cellule, distinguer entrée, trajet, sortie et quantité nette. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01094	9	rattachement_propose	C2674	Macropinosome, compartment issu d'un événement de capture, non débit. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01095	9	rattachement_propose	C2675	Pinosome, porteur de contexte pinocytotique, catégorie à distinguer du contenu. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01096	9	rattachement_propose	C2676	Invagination à revêtement, distinguer état ouvert et détachement. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01097	9	rattachement_propose	C2677;C2637	Vésicule à revêtement clathrine générique, distinguer instance golgienne C2637. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01098	9	rattachement_propose	C2678	Assemblage triskélion de clathrine, distinction structure et stœchiométrie du manteau. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01099	9	rattachement_propose	C2679;C0560	Caveola membranaire générique, distincte de l'endosome et de sa propre internalisation. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01100	9	rattachement_propose	C2680	Cavéosome, terme historique remis en question; ne pas instancier un organite autonome par défaut. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01101	9	rattachement_propose	C2681	Vésicule superficielle, localisation descriptive et connexion à contrôler. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01102	9	rattachement_propose	C2682	Endosome, classe générique de compartiments de tri distincte de caveola. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01103	9	rattachement_propose	C2683	Endosome précoce, état de tri, dénomination CURL historique sans trajet unique. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01061	9	renvoi_interne	C2641	Renvoi f9 à l'endosome tardif f8 déjà défini C2641 ; pas un second compartiment.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01104	9	rattachement_propose	C2684	Endolysosome, état ou compartiment hybride à distinguer d'une fusion prouvée. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01105	9	rattachement_propose	C2685	Corps multivésiculaire, contenant plusieurs vésicules intraluminales. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01106	9	rattachement_propose	C2686	Vésicule intraluminale, distinguer membrane du compartiment et particule libérée. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01107	9	rattachement_propose	C2687	Exosome, vésicule extracellulaire d'origine endosomale à établir, pas synonyme de toute vésicule extracellulaire. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01108	9	rattachement_propose	C2688	Phagosome, compartiment de prise en charge, distinguer capture et dégradation. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01109	9	rattachement_propose	C2689	Hétérophagosome, catégorie de source du contenu à instruire. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01110	9	rattachement_propose	C2690	Autophagosome, compartiment d'acheminement distinct du produit de fusion lysosomale. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01070	9	renvoi_interne	C2650	Renvoi f9 au repère hétérophagolysosome f8 C2650 ; ni nouveau stock ni voie imposée.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01067	9	renvoi_interne	C2647	Renvoi f9 à l'autophagolysosome f8 C2647 ; pas de deuxième instance.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01111	10	rattachement_propose	C2691	Corps lamellaire lysosomal, inclusions stratifiées, ne pas assimiler aux granules lamellaires de tous tissus. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01112	10	rattachement_propose	C2651	Corps résiduel, rapprochement au télolysosome C2651 f8 ; identité de tout corps résiduel non supposée.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01113	10	rattachement_propose	C2692	Protéasome, complexe de dégradation protéique distinct du lysosome, assemblage et état à préciser. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01114	10	rattachement_propose	C2693	Vésicule cytoplasmique générique, pas stock additionnel à toutes ses occurrences. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01115	10	rattachement_propose	C2694	Vésicule de transport, repère de transfert entre compartiments, contenu et origine à tracer. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01116	10	rattachement_propose	C2695	Granule cytoplasmique, catégorie de repères microscopiques, la membrane n'est pas systématique. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01117	10	rattachement_propose	C2696	Granule pigmentaire, famille de contenus distincte du mélanosome C2205. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01118	10	rattachement_propose	C2697	Granule de ferritine, distinguer structure observée et quantification du fer stocké. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01119	10	rattachement_propose	C2698	Granule d'hémosidérine, état local de réserve de fer à distinguer de ferritine. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01120	10	rattachement_propose	C2699	Granule d'hématoïdine ou de bilirubine selon TH08, distinction chimique et contexte à instruire. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01121	10	rattachement_propose	C2700	Granule de glycogène, organisation locale de réserve et non nouveau stock global. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01122	10	rattachement_propose	C2701	Classe alpha de granule selon nomenclature, critères d'organisation et de mesure à vérifier. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01123	10	rattachement_propose	C2702	Classe bêta de granule selon nomenclature, critères et répartition selon tissu. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01124	10	rattachement_propose	C2703	Classe gamma de granule selon nomenclature, distinction et portée à instruire. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01125	10	rattachement_propose	C2704	Inclusion lipidique, catégorie de stockage local sans nouveau stock global C0155. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01126	10	rattachement_propose	C2705	Gouttelette lipidique, organisation de surface et contenu à préciser. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01127	10	rattachement_propose	C2706	Granule lipochrome, terme pigmentaire historique, composition et synonymie à arbitrer. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01128	10	rattachement_propose	C2707	Granule caroténoïde, identité chimique à confirmer par mesure. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.01129	10	rattachement_propose	C2708	Inclusion cristalloïde : descripteur d'organisation, pas une composition universelle. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02001	10	rattachement_propose	C2709	Cytosquelette, réseau d'assemblages à instancier, pas nouveau stock de protéines. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02002	10	rattachement_propose	C2710	Microtubule générique, occurrences axonémales et centriolaires distinctes. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02003	10	rattachement_propose	C2711	Tubuline : famille de protéines, distinguer molécules libres et assemblées. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02004	10	rattachement_propose	C2712	Tubulines de classe alpha, isoformes et états à préciser. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02005	10	rattachement_propose	C2713	Tubulines de classe bêta, isoformes et états à préciser. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02006	10	rattachement_propose	C2714	Tubuline gamma, rôle d'organisation distinct du dimère alpha-bêta du réseau. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02007	10	rattachement_propose	C2715	Protéines associées aux microtubules (MAP), catégorie fonctionnelle sans isoforme imposée. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02008	10	rattachement_propose	C2716	Kinésines, familles de moteurs, direction et cargo à documenter selon isoforme. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02009	10	rattachement_propose	C2717	Dynéines génériques, familles de moteurs distinctes de l'occurrence axonémale C2468. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02010	10	rattachement_propose	C2718	Centre organisateur des microtubules, fonction et localisation distinctes d'un centrosome universel. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02011	10	renvoi_interne_code_distinct	C2457	Cil, renvoi imprimé vers p3 ; repère C2457 sous .1.01014, ne pas créer un doublon.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02012	10	renvoi_a_recouper	C2475	Flagelle, renvoi imprimé vers p73, rapproché par libellé à C2475 (f3 .1.01032), source p73 à examiner séparément.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02013	10	rattachement_propose	C2719;C0553	Microfilament actinique générique, distinct du myofilament mince spécialisé C0553. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02014	10	rattachement_propose	C2720	Protéines de liaison à l'actine, classes et interactions à préciser. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02015	10	rattachement_propose	C2509	Fibre de tension : rapprochement au repère C2509 f4 .1.02033, contexte source différent sans duplication.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02016	10	rattachement_propose	C2721;C1139;C2046	Réseau terminal cytosquelettique générique, distinct des occurrences C1139/C2046. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02017	10	rattachement_propose	C2722	Protéines associées aux microfilaments, rapprochement à la classe de liaison à l'actine à arbitrer. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02018	10	rattachement_propose	C2723	Myosines, familles de moteurs et assemblages, distinctes du filament épais musculaire C0552. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE
+H1.00.01.3.02019	10	rattachement_propose	C2724	Filament intermédiaire générique, distinguer les différentes familles et occurrences comme C2192. Raccord de nomenclature proposé sans qualification.	A_REVOIR	VERIFIE_SOURCE

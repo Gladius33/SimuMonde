@@ -1,0 +1,31 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1350	A07	C1220	structure	Palais, ensemble régional de la paroi supérieure orale, distinguant support dur et voile mobile ; non additif à ses parties.	TA05:2778	G05;G13	deferred	NON_EVALUE
+C1351	A07	C1350	structure	Palais dur : support osseux C4687 et tissus de couverture C3216–C3219 distincts du repère osseux seul (note 407). Morphologie, épaisseur et rigidité à instruire séparément.	TA05:2779	G05;G13	deferred	NON_EVALUE
+C1352	A07	C1350	structure	Palais mou ou voile (note 408), paroi mobile à deux faces C3220/C3222 et plans actifs/passifs distincts ; fermeture vélopharyngée et déglutition dépendent de la tâche.	TA05:2780	G05;G13;G02	deferred	NON_EVALUE
+C1353	A07	C1352	structure	Luette du voile, relief tissulaire médian distinct du seul muscle C6033 ; déformation, continuité et mouvement à observer.	TA05:2781	G05;G02	deferred	NON_EVALUE
+C1354	A07	C1350	region	Raphé palatin : repère médian longitudinal de surface ; ne pas identifier automatiquement à la suture palatine osseuse C5646 ni à une bande contractile.	TA05:2782	G05	deferred	NON_EVALUE
+C1355	A07	C1351	region	Plis transversaux du palais dur, relief muqueux dont positions et dimensions varient avec la croissance ; non papilles gustatives ni géométrie fixe.	TA05:2783	G05;G13	deferred	NON_EVALUE
+C1356	A07	C1351	region	Papille incisive : relief de muqueuse en avant des plis palatins, voisinage du repère osseux C4690 sans identité ni lumière commune ; distincte des papilles linguales et gingivales.	TA05:2784	G05;G13	deferred	NON_EVALUE
+C1357	A06	C0034	tissue	Muqueuse du larynx, revêtements et chorion régionaux hétérogènes selon site et âge, distingués du tissu sous-jacent et de la lumière ; les zones ciliées/pavimenteuses ne se réduisent pas à une frontière fixe.	TA06:3185;PMID:3377398;PMID:12092497	G01;G02;G13	deferred	NON_EVALUE
+C1358	A06	C0034	structure	Épiglotte entière, armature C5128, revêtements C1359/C1360, attaches C5679/C5680 et tubercule C6785 ; distinguer déplacements, déformation, contacts et fermeture de l'entrée, aucune bascule active isolée imposée.	TA06:3190	G01;G02;G05;G13	deferred	NON_EVALUE
+C1359	A06	C1358	region	Surface orale de l'épiglotte, revêtement à caractériser selon région et âge, distinct de la face laryngée et des limites du bol ; tissu sensoriel non déduit du seul revêtement.	PMID:17696894	G02;G05;G13	deferred	NON_EVALUE
+C1360	A06	C1358	region	Surface laryngée de l'épiglotte, territoire sensoriel et mosaïque épithéliale ; description pédiatrique pavimenteuse non kératinisée à préserver face à la description respiratoire classique, aucune distribution uniforme imposée.	PMID:10029195;PMID:17696894;PMID:12092497	G02;G13	deferred	NON_EVALUE
+C1361	A10	-	structure	Nerf trijumeau (V), divisions et racines à différencier	TA14:6192	G12;G13	deferred	NON_EVALUE
+C1362	A10	C1361	structure	Racine sensitive du trijumeau	TA14:6193;TNA2017:2776	G12;G13	deferred	NON_EVALUE
+C1363	A10	C1361	structure	Ganglion trigéminal, distinct du ganglion géniculé	TA14:6194;TNA2017:2777	G12;G13	deferred	NON_EVALUE
+C1364	A10	C1361	structure	Division maxillaire du trijumeau (V2), modalités de fibres à distinguer	TA14:6216;TNA2017:2799	G05;G12;G13	deferred	NON_EVALUE
+C1365	A10	C1364	structure	Rameaux de communication entre V2 et ganglion ptérygopalatin	TA14:6218;TNA2017:2801	G05;G12;G13	deferred	NON_EVALUE
+C1366	A10	-	structure	Ganglion ptérygopalatin, relais autonome distinct des trajets sensitifs de passage	TA14:6665;TNA2017:3483	G05;G12;G13	deferred	NON_EVALUE
+C1367	A10	C1285	structure	Grand nerf pétreux, composantes autonomes et afférentes à différencier	TA14:6289;TNA2017:2859	G05;G12;G13	deferred	NON_EVALUE
+C1368	A10	-	structure	Nerf du canal ptérygoïdien, trajet de convergence à décrire	TA14:6290;TNA2017:2860	G05;G12;G13	deferred	NON_EVALUE
+C1369	A10	-	structure	Grand nerf palatin, trajet régional distinct des petits palatins	TA14:6224;TNA2017:3491	G05;G12;G13	deferred	NON_EVALUE
+C1370	A10	-	structure	Petits nerfs palatins, ensemble de trajets à préciser	TA14:6227;TNA2017:3493	G05;G12;G13	deferred	NON_EVALUE
+C1371	A10	C1370	structure	Nerf palatin moyen, repère de subdivision	TA14:6228	G05;G12;G13	deferred	NON_EVALUE
+C1372	A10	C1370	structure	Nerf palatin postérieur, repère de subdivision	TA14:6229	G05;G12;G13	deferred	NON_EVALUE
+C1373	A10	C1370	structure	Branches tonsillaires des petits nerfs palatins, trajet régional	TA14:6230;TNA2017:3494	G05;G12;G13	deferred	NON_EVALUE
+C1374	A10	C0463	structure	Ganglion supérieur du vague, distinct du ganglion inférieur	TA14:6333;TNA2017:2904	G02;G12;G13	deferred	NON_EVALUE
+C1375	A10	C0463	structure	Ganglion inférieur du vague, repère nodose distinct du supérieur	TA14:6336;TNA2017:2907	G02;G12;G13	deferred	NON_EVALUE
+C1376	A10	C0467	structure	Rameau interne du nerf laryngé supérieur, cibles mucosales à préciser	TA14:6341;TNA2017:2912	G02;G12;G13	deferred	NON_EVALUE
+C1377	A10	C0467	structure	Rameau externe du nerf laryngé supérieur, distinct de la voie interne	TA14:6340;TNA2017:2911	G02;G12;G13	deferred	NON_EVALUE
+C1378	A10	C0463	structure	Rameau pharyngé du vague, distinct des rameaux du glossopharyngien	TA14:6337;TNA2017:2908	G02;G05;G12	deferred	NON_EVALUE
+C1379	A10	-	structure	Plexus nerveux pharyngé, réseau régional à distinguer du plexus tympanique	TA14:6338;TNA2017:2909	G02;G05;G12	deferred	NON_EVALUE

@@ -1,0 +1,54 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0071	A08	-	organ	Rein, repère anatomique générique	TA08:3358	G03;G04	aggregate	NON_EVALUE
+C0072	A08	C0071	organ	Rein droit	TA08:3358[latéralité projet]	G03;G04	aggregate	NON_EVALUE
+C0073	A08	C0071	organ	Rein gauche	TA08:3358[latéralité projet]	G03;G04	aggregate	NON_EVALUE
+C0074	A08	C0071	region	Cortex rénal	TA08:3368	G03	aggregate	NON_EVALUE
+C0075	A08	C0071	region	Médulla rénale	TA08:3369	G03	aggregate	NON_EVALUE
+C0076	A08	C0071	structure	Hile rénal	TA08:3361	G03	deferred	NON_EVALUE
+C0077	A08	C0071	structure	Sinus rénal	TA08:3362	G03	deferred	NON_EVALUE
+C0078	A08	C0071	structure	Capsule fibreuse rénale	TA08:3367	G03	deferred	NON_EVALUE
+C0079	A08	C0075	structure	Pyramide rénale	TA08:3379	G03	deferred	NON_EVALUE
+C0080	A08	C0079	structure	Papille rénale	TA08:3381	G03	deferred	NON_EVALUE
+C0081	A08	C0071	structure	Calices rénaux mineurs	TA08:3389	G03	aggregate	NON_EVALUE
+C0082	A08	C0071	structure	Calices rénaux majeurs	TA08:3385	G03	aggregate	NON_EVALUE
+C0083	A08	C0071	structure	Bassinet	TA08:3384	G03	aggregate	NON_EVALUE
+C0084	A08	-	structure	Uretère	TA08:3394	G03	aggregate	NON_EVALUE
+C0085	A08	-	organ	Vessie	TA08:3401	G03	aggregate	NON_EVALUE
+C0086	A08	-	structure	Urètre	TA08:3425	G03	aggregate	NON_EVALUE
+C0087	A08	C0071	unit	Néphron représentatif	OS25.4	G03;G04	initial	NON_EVALUE
+C0088	A08	C0087	structure	Corpuscule rénal	OS25.4	G03	initial	NON_EVALUE
+C0089	A04	C0088	vessel	Glomérule capillaire	OS25.4	G03	initial	NON_EVALUE
+C0090	A08	C0088	structure	Capsule glomérulaire	OS25.4	G03	initial	NON_EVALUE
+C0091	A08	C0090	cell	Podocytes glomérulaires	OS25.4	G03	deferred	NON_EVALUE
+C0092	A08	C0088	interface	Barrière de filtration glomérulaire	OS25.4	G03	initial	NON_EVALUE
+C0093	A08	C0087	structure	Tubule proximal	OS25.4	G03;G04	initial	NON_EVALUE
+C0094	A08	C0087	structure	Anse du néphron	OS25.4	G03	aggregate	NON_EVALUE
+C0095	A08	C0094	structure	Branche descendante de l’anse	OS25.4	G03	aggregate	NON_EVALUE
+C0096	A08	C0094	structure	Branche ascendante de l’anse	OS25.4	G03	aggregate	NON_EVALUE
+C0097	A08	C0087	structure	Tubule distal	OS25.4	G03;G04	aggregate	NON_EVALUE
+C0098	A08	C0071	structure	Canal collecteur	OS25.4	G03;G04	initial	NON_EVALUE
+C0099	A08	C0098	cell	Cellule principale du collecteur	OS25.4	G03	deferred	NON_EVALUE
+C0100	A08	C0098	cell	Cellule intercalaire du collecteur	OS25.4;OS26.4	G04	deferred	NON_EVALUE
+C0101	A08	C0087	structure	Appareil juxtaglomérulaire	OS25.4	G03	aggregate	NON_EVALUE
+C0102	A08	C0101	structure	Macula densa	OS25.4	G03	aggregate	NON_EVALUE
+C0103	A08	C0101	cell	Cellules granulaires juxtaglomérulaires	OS25.4	G03	deferred	NON_EVALUE
+C0104	A04	C0071	vessel	Artère rénale	TA12:4269;OS25.3	G03	initial	NON_EVALUE
+C0105	A04	C0089	vessel	Artériole afférente	OS25.4	G03	initial	NON_EVALUE
+C0106	A04	C0089	vessel	Artériole efférente	OS25.4	G03	initial	NON_EVALUE
+C0107	A04	C0071	vessel	Capillaires péritubulaires	OS25.3	G03	initial	NON_EVALUE
+C0108	A04	C0075	vessel	Vaisseaux droits médullaires	OS25.3	G03	aggregate	NON_EVALUE
+C0109	A04	C0071	vessel	Veine rénale	OS25.3	G03	initial	NON_EVALUE
+C0110	A09	C0246	organ	Cortex surrénalien	OS25.8;TA11:3881;TH08:H3.08.02.6.00005	G03	aggregate	NON_EVALUE
+C0111	A09	-	signal	Aldostérone	OS25.8	G03	initial	NON_EVALUE
+C0112	A09	-	signal	Vasopressine	OS25.8	G03	initial	NON_EVALUE
+C0113	A09	C0101	signal	Rénine	OS25.4;OS25.8	G03	initial	NON_EVALUE
+C0114	A09	-	signal	Angiotensine II	OS25.8	G03	initial	NON_EVALUE
+C0115	A09	C0001	signal	Peptide natriurétique atrial	OS25.8	G03	deferred	NON_EVALUE
+C0116	A16	-	compartment	Eau interstitielle systémique agrégée	OS26.1	G03	initial	NON_EVALUE
+C0117	A16	-	compartment	Eau intracellulaire systémique agrégée	OS26.1	G03	deferred	NON_EVALUE
+C0118	A05	C0054	component	Bicarbonate plasmatique	OS26.4	G04	initial	NON_EVALUE
+C0119	A05	C0054	component	CO₂ dissous plasmatique	OS26.4	G04	initial	NON_EVALUE
+C0120	A08	C0098	compartment	Flux d’urine sortant de la frontière rénale	OS25.9	G03;G04	initial	NON_EVALUE
+C0121	A08	C0120	component	Ammonium urinaire	OS25.9;OS26.4	G04	initial	NON_EVALUE
+C0122	A08	C0120	component	Acidité titrable urinaire	OS26.4	G04	initial	NON_EVALUE
+C0123	A08	C0120	component	Bicarbonate urinaire	OS26.4	G04	initial	NON_EVALUE

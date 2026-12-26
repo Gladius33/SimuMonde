@@ -1,0 +1,162 @@
+th08_code	folio_imprime	C_proposes	nature	motif_a_ajouter
+H3.09.00.0.00001	85	-	RUBRIQUE	Regroupement du cœur, des conduits vasculaires et de leurs interfaces ; ne pas ajouter un compartiment de sang aux compartiments physiques. Classement RTH0002, aucun C propre ; repères contextuels dans le registre des rubriques.
+H3.09.01.0.00001	85	C0001	ANCRAGE	Organe, paroi et cavité distinctes.
+H3.09.01.0.01001	85	C0013	ANCRAGE	Endocarde existant.
+H3.09.01.0.01002	85	C0595;C0006;C0007;C0008;C0009	ANCRAGE_ET_CONTEXTE	Endothélium endocardique, seconde occurrence sous valve ; pas surface unique commune à toutes les valves.
+H3.09.01.0.01003	85	C0596	ANCRAGE	Couche sous-endothéliale de paroi.
+H3.09.01.0.01004	85	C0597	ANCRAGE	Couche myoélastique de paroi.
+H3.09.01.0.02001	85	C0598	ANCRAGE	Repère de tissu sous-endocardique, distinct de la lumière.
+H3.09.01.0.03001	85	C0599	ANCRAGE	Charpente fibreuse.
+H3.09.01.0.03002	85	C0599	CONTEXTE	Nature conjonctive du support, pas la charpente entière.
+H3.09.01.0.03003	85	C0599	CONTEXTE	Organisation de fibres, sans contrainte constitutive déduite.
+H3.09.01.0.04001	85	C0006;C0007;C0008;C0009	CONTEXTE	Rubrique valve générique, quatre interfaces régionales distinctes.
+H3.09.01.0.04002	85	C0614	ANCRAGE	Couche valvulaire, code différent de la paroi.
+H3.09.01.0.04003	85	C0615	ANCRAGE	Couche valvulaire myoélastique, code différent de la paroi.
+H3.09.01.0.04004	85	C0600	ANCRAGE	Repère fibreux valvulaire.
+H3.09.01.0.04005	85	C0600	CONTEXTE	Tissu de soutien, non couche entière.
+H3.09.01.0.04006	85	C0600	CONTEXTE	Organisation des fibres, pas loi de rigidité.
+H3.09.01.0.04007	85	C0601	ANCRAGE	Couche spongieuse, à distinguer de la fibreuse.
+H3.09.01.0.04008	85	C0601	CONTEXTE	Tissu lâche, pas couche ni espace libre identique.
+H3.09.01.0.05001	85	C0012	ANCRAGE	Myocarde, repère régional ; ne pas créer un deuxième tissu.
+H3.09.01.0.05002	85	C0572	ANCRAGE	Cellule cardiaque, renvoi textuel au folio 31.
+H3.09.01.0.05003	85	C0012;C0002;C0004	CONTEXTE	Myocarde des oreillettes, ne pas assimiler aux cavités.
+H3.09.01.0.05004	85	C0012;C0002;C0004	CONTEXTE	Faisceau horizontal interauriculaire ; identité avec C0594 à instruire, non présumée.
+H3.09.01.0.05005	85	C0012;C0002;C0004	CONTEXTE	Faisceaux verticaux, organisation distincte.
+H3.09.01.0.05006	85	C0012	CONTEXTE	Anneau atrioventriculaire dans la rubrique musculaire ; distinguer la charpente fibreuse.
+H3.09.01.0.05007	85	C0012;C0003;C0005	CONTEXTE	Myocarde ventriculaire, non volume cavitaire.
+H3.09.01.0.05008	85	C0012	CONTEXTE	Couche sous-épicardique, distincte de l'épicarde C0014.
+H3.09.01.0.05009	85	C0012	CONTEXTE	Couche sous-endocardique, distincte de la surface C0013.
+H2.00.05.2.02002	85	C0573	RENVOI	Même repère fibre cardiaque que f31.
+H2.00.05.2.02017	85	C0586	COLLISION_CONTEXTE	Folio 85 indique fibre conductrice ; f31 même code cellule nodale C0585. Ne pas corriger le code imprimé.
+H2.00.05.2.02018	85	C0587	COLLISION_CONTEXTE	Folio 85 indique cellule conductrice ; f31 même code fibre conductrice C0586. Garder les contextes distincts.
+H2.00.05.2.02015	85	C0584	COLLISION_CONTEXTE	Folio 85 indique cellule endocrine atriale ; f31 même code dyade C0583. Garder les contextes distincts.
+H3.09.01.0.05010	86	C0012;C0005	CONTEXTE	Couche intermédiaire du ventricule gauche, non même couche partout.
+H3.09.01.0.05011	86	C0016;C0017;C0018;C0019;C0594	CONTEXTE	Rubrique système de conduction ; ne pas instancier un trajet supplémentaire.
+H3.09.01.0.05012	86	C0016	ANCRAGE	Nœud sinoatrial.
+H3.09.01.0.05013	86	C0594	ANCRAGE	Faisceau interatrial, non autre nœud.
+H3.09.01.0.05014	86	C0017	ANCRAGE	Nœud atrioventriculaire.
+H2.00.05.2.02016	86	C0585	COLLISION_CONTEXTE	Folio 86 indique cellule nodale ; f31 même code cellule endocrine C0584. Garder les contextes distincts.
+H3.09.01.0.05015	86	C0018	ANCRAGE	Faisceau atrioventriculaire.
+H3.09.01.0.05016	86	C0018	CONTEXTE	Branche droite, contexte traçable.
+H3.09.01.0.05017	86	C0018	CONTEXTE	Rameau droit, distinct de la rubrique de branche.
+H3.09.01.0.05018	86	C0018	CONTEXTE	Branche gauche.
+H3.09.01.0.05019	86	C0018	CONTEXTE	Rameau antérieur gauche.
+H3.09.01.0.05020	86	C0018	CONTEXTE	Rameau intermédiaire gauche.
+H3.09.01.0.05021	86	C0018	CONTEXTE	Rameau postérieur gauche.
+H3.09.01.0.05022	86	C0019	ANCRAGE	Réseau terminal sous-endocardique.
+H3.09.01.0.06001	86	C0015	ANCRAGE	Péricarde existant.
+H3.09.01.0.06002	86	C0602	ANCRAGE	Portion fibreuse.
+H3.09.01.0.06003	86	C0603	ANCRAGE	Portion séreuse.
+H3.09.01.0.06004	86	C0603	CONTEXTE	Catégorie de séreuse, ne pas compter un deuxième feuillet.
+H3.09.01.0.06005	86	C0604	ANCRAGE	Mésothélium, non endothélium vasculaire.
+H3.09.01.0.06006	86	C0605	ANCRAGE	Soutien de séreuse.
+H3.09.01.0.06007	86	C0606	ANCRAGE	Couche sous-séreuse.
+H3.09.01.0.06008	86	C0607	ANCRAGE	Feuillet pariétal.
+H3.09.01.0.06009	86	C0608	ANCRAGE	Espace péricardique, non tissu ni espace pleural.
+H3.09.01.0.06010	86	C0014;C0603	ANCRAGE_ET_CONTEXTE	Feuillet viscéral/épicarde selon source, ne pas instancier une copie supplémentaire.
+H3.09.02.0.00001	86	C0029;C0161;C0165	CONTEXTE	Rubrique vaisseaux sanguins et lymphatiques, distinguer circuits.
+H3.09.02.0.00002	86	C0609	ANCRAGE	Endothélium générique, territoires conservés.
+H3.09.02.0.00003	86	C0610	ANCRAGE	Membrane basale vasculaire, non cutanée.
+H3.09.02.0.00004	86	C0612	ANCRAGE	Variante continue de membrane, pas typologie endothéliale déduite.
+H3.09.02.0.00005	86	C0613	ANCRAGE	Variante discontinue de membrane, pas perméabilité numérique.
+H3.09.02.0.00006	86	C0611	ANCRAGE	Nerf vasculaire, non débit ni plexus entier.
+H3.09.02.0.00007	86	C0616	ANCRAGE	Plexus périvasculaire, distribution et rôle à instruire.
+H3.09.02.0.00008	87	C0617	ANCRAGE	Réseau périvasculaire artériel.
+H3.09.02.0.00009	87	C0618	ANCRAGE	Réseau périvasculaire veineux distinct.
+H3.09.02.0.01001	87	C0619;C0252	CONTEXTE	Rubrique artérielle, ne pas ajouter un vaisseau collectif.
+H3.09.02.0.01002	87	C0619	ANCRAGE	Catégorie artère, instances régionales séparées.
+H3.09.02.0.01003	87	C0257	ANCRAGE	Tunique interne générique déjà présente.
+H3.09.02.0.01004	87	C0609;C0257	CONTEXTE	Revêtement dans la tunique, non l'ensemble de la tunique.
+H3.09.02.0.01005	87	C0624	ANCRAGE	Soutien sous-endothélial artériel.
+H3.09.02.0.01006	87	C0625	ANCRAGE	Membrane élastique interne.
+H3.09.02.0.01007	87	C0256	ANCRAGE	Tunique moyenne générique.
+H3.09.02.0.01008	87	C0626	ANCRAGE	Membrane élastique externe.
+H3.09.02.0.01009	87	C0255	ANCRAGE	Tunique externe générique.
+H3.09.02.0.01010	87	C0620	ANCRAGE	Type élastique, propriétés locales à vérifier.
+H3.09.02.0.01011	87	C0627	ANCRAGE	Lame élastique, distincte du type de membrane basale.
+H3.09.02.0.01012	87	C0621	ANCRAGE	Type musculaire.
+H3.09.02.0.01013	87	C0622	ANCRAGE	Type mixte.
+H3.09.02.0.01014	87	C0623	ANCRAGE	Forme anatomique, pas loi de composition.
+H3.09.02.0.01015	87	C0619;C0029	CONTEXTE	Réseau d'artères, ne pas additionner au stock des segments.
+H3.09.02.0.01016	87	C0288	ANCRAGE	Sinus carotidien, distinct de C0068 corps carotidien et nerf.
+H3.09.02.0.01017	87	C0252	ANCRAGE	Artériole générique.
+H3.09.02.0.01018	87	C0257;C0252	CONTEXTE	Couche interne artériolaire, pas présence universelle des autres couches.
+H3.09.02.0.01019	87	C0628	ANCRAGE	Réseau élastique artériolaire, non membrane distincte déduite.
+H3.09.02.0.01020	87	C0256;C0252	CONTEXTE	Couche moyenne du site artériolaire.
+H3.09.02.0.01021	87	C0255;C0252	CONTEXTE	Couche externe du site artériolaire.
+H3.09.02.0.01022	87	C0629	ANCRAGE	Segment précapillaire, pas obligatoire partout.
+H3.09.02.0.01023	87	C0630	ANCRAGE	Repère sphinctérien, à vérifier par territoire.
+H3.09.02.0.01024	87	C0252;C0029	CONTEXTE	Réseau artériolaire, ne pas compter un deuxième débit.
+H3.09.02.0.02001	87	C0253	ANCRAGE	Capillaire générique déjà répertorié.
+H3.09.02.0.02002	87	C0631	ANCRAGE	Endothélium continu, distinct de la membrane basale C0612.
+H3.09.02.0.02003	87	C0632	ANCRAGE	Endothélium fenestré, catégorie générique ; C0443 glomérulaire repère régional.
+H3.09.02.0.02004	87	C0633	ANCRAGE	Conserver type perforé imprimé distinct, relation aux autres catégories à instruire.
+H3.09.02.0.02005	87	C0634	ANCRAGE	Type discontinu distinct de la membrane basale C0613.
+H3.09.02.0.02006	87	C0635	ANCRAGE	Péricyte, pas cellule endothéliale ou myocyte lisse.
+H3.09.02.0.02007	87	C0636	ANCRAGE	Cellule adventitielle, non couche entière.
+H3.09.02.0.02008	87	C0637	ANCRAGE	Morphologie du segment, non nouveau type de débit.
+H3.09.02.0.02009	87	C0638	ANCRAGE	Portion amont locale.
+H3.09.02.0.02010	87	C0639	ANCRAGE	Portion intermédiaire locale.
+H3.09.02.0.02011	87	C0640	ANCRAGE	Portion aval locale, non veinule C0254.
+H3.09.02.0.02012	87	C0641	ANCRAGE	Sinusoïde, non tout endothélium discontinu.
+H3.09.02.0.02013	87	C0159	CONTEXTE_AMBIGU	Rapprochement de la paroi d'échange C0159, sans identité de voie. Latin intercellulaire et transcellulaire, anglais espace intercellulaire ; arbitrage ouvert. Pas de nouvelle ouverture physique inférée.
+H3.09.02.0.02014	87	C0642	ANCRAGE	Lacune caverneuse, pas passage intercellulaire générique.
+H3.09.02.0.02015	87	C0253;C0029	CONTEXTE	Réseau capillaire, pas un volume ajouté aux lits.
+H3.09.02.0.02016	87	C0643	ANCRAGE	Bourgeon endothélial, pas débit ni croissance imposée.
+H2.00.05.1.00002	87	C0556;C0256	RENVOI	Même cellule musculaire lisse que f29 ; contexte artériel, pas une couche supplémentaire.
+H3.09.02.0.03001	88	C0254;C0648	CONTEXTE	Rubrique veineuse, pas un volume collectif ajouté.
+H3.09.02.0.03002	88	C0254	ANCRAGE	Veinule générique existante.
+H3.09.02.0.03003	88	C0257;C0254	CONTEXTE	Tunique interne au site veinulaire.
+H3.09.02.0.03004	88	C0609;C0254	CONTEXTE	Revêtement endothélial local, non la voie entière.
+H3.09.02.0.03005	88	C0256;C0254	CONTEXTE	Tunique moyenne selon site.
+H3.09.02.0.03006	88	C0255;C0254	CONTEXTE	Tunique externe selon site.
+H3.09.02.0.03007	88	C0644	ANCRAGE	Veinule après capillaire, non segment capillaire C0640.
+H3.09.02.0.03008	88	C0645	ANCRAGE	Type endothélial haut, aucune loi de migration déduite.
+H3.09.02.0.03009	88	C0646	ANCRAGE	Veinule collectrice, grain local.
+H3.09.02.0.03010	88	C0647	ANCRAGE	Veinule musculaire, non paramètre de force.
+H3.09.02.0.03011	88	C0648;C0029	CONTEXTE	Réseau veineux de cette rubrique, distinguer regroupement et segments.
+H3.09.02.0.03012	88	C0648	ANCRAGE	Veine générique, pas second vaisseau régional.
+H3.09.02.0.03013	88	C0257;C0648	CONTEXTE	Tunique interne veineuse.
+H3.09.02.0.03014	88	C0258	ANCRAGE	Valvule veineuse, distincte de lymphatique.
+H3.09.02.0.03015	88	C0649	ANCRAGE	Feuillet valvulaire, non nouvelle interface de débit.
+H3.09.02.0.03016	88	C0650	ANCRAGE	Sinus associé, distinct du feuillet et du sinus veineux C0655.
+H3.09.02.0.03017	88	C0651	ANCRAGE	Soutien sous-endothélial de paroi veineuse.
+H3.09.02.0.03018	88	C0652	ANCRAGE	Réseau élastique, propriétés locales à vérifier.
+H3.09.02.0.03019	88	C0256;C0648	CONTEXTE	Tunique moyenne veineuse.
+H3.09.02.0.03020	88	C0255;C0648	CONTEXTE	Tunique externe veineuse.
+H3.09.02.0.03021	88	C0653	ANCRAGE	Type musculaire, non propriété universelle.
+H3.09.02.0.03022	88	C0654	ANCRAGE	Type trabéculaire, à instruire par site.
+H3.09.02.0.03023	88	C0648;C0029	CONTEXTE	Réseau veineux sous rubrique veine, code distinct de 03011 sans duplication physique.
+H3.09.02.0.03024	88	C0655	ANCRAGE	Sinus veineux, non sinus valvulaire.
+H3.09.02.0.03025	88	C0656	ANCRAGE	Veine caverneuse, non lacune capillaire C0642.
+H3.09.02.0.03026	88	C0657	ANCRAGE	Plexus, repère de topologie plutôt que débit indépendant.
+H3.09.02.0.04001	88	C0259	ANCRAGE	Anastomose générique existante.
+H3.09.02.0.04002	88	C0658	ANCRAGE	Configuration simple.
+H3.09.02.0.04003	88	C0659	ANCRAGE	Configuration gloméruliforme, distincte du glomérule rénal.
+H3.09.02.0.04004	88	C0660	ANCRAGE	Portion artérielle, non réseau général.
+H3.09.02.0.04005	88	C0661	ANCRAGE	Portion veineuse, continuité locale à vérifier.
+H3.09.02.0.05001	88	C0161;C0163;C0164;C0137;C0177	CONTEXTE	Rubrique voies lymphatiques, pas un stock global supplémentaire.
+H3.09.02.0.05002	88	C0158	CONTEXTE	Espace interstitiel amont ; ne pas créer un deuxième volume.
+H3.09.02.0.05003	88	C0162	ANCRAGE	Accès endothélial initial, flux non déduit.
+H3.09.02.0.05004	88	C0161;C0136	ANCRAGE_ET_CONTEXTE	Capillaire lymphatique, distinguer territoire intestinal C0136.
+H3.09.02.0.05005	88	C0609;C0161	CONTEXTE	Revêtement du capillaire lymphatique, pas type sanguin imposé.
+H3.09.02.0.05006	88	C0662	ANCRAGE	Filament d'ancrage, non valve.
+H3.09.02.0.05007	88	C0161	CONTEXTE	Réseau initial, non stock ajouté.
+H3.09.02.0.05008	88	C0663;C0163;C0164	ANCRAGE_ET_CONTEXTE	Type fibreux, pas présomption sur tous les collecteurs.
+H3.09.02.0.05009	88	C0609;C0663	CONTEXTE	Revêtement, distinct de couche fibreuse.
+H3.09.02.0.05010	88	C0665	ANCRAGE	Couche fibreuse du type collecteur.
+H3.09.02.0.05011	88	C0664	ANCRAGE	Type musculaire, distinct de catégorie fibreuse.
+H3.09.02.0.05012	89	C0257;C0664	CONTEXTE	Couche interne lymphatique, pas tuniques artérielles imposées.
+H3.09.02.0.05013	89	C0609;C0664	CONTEXTE	Revêtement lymphatique, contexte distinct.
+H3.09.02.0.05014	89	C0666	ANCRAGE	Soutien sous-endothélial lymphatique.
+H3.09.02.0.05015	89	C0165	ANCRAGE	Valvule lymphatique existante.
+H3.09.02.0.05016	89	C0667	ANCRAGE	Feuillet, distinct de la veine.
+H3.09.02.0.05017	89	C0668	ANCRAGE	Sinus valvulaire lymphatique, non stock nouveau.
+H3.09.02.0.05018	89	C0256;C0664	CONTEXTE	Couche moyenne, site lymphatique.
+H3.09.02.0.05019	89	C0255;C0664	CONTEXTE	Couche externe, site lymphatique.
+H3.09.02.0.05020	89	C0669	ANCRAGE	Plexus comme regroupement, non volume additionnel.
+H3.09.02.0.05021	89	C0173;C0174;C0175;C0178	CONTEXTE	Troncs régionaux, pas un autre tronc collectif.
+H3.09.02.0.05022	89	C0137;C0177	CONTEXTE	Conduits régionaux, configurations possibles.
+H3.09.02.0.06001	89	C0670;C0671	CONTEXTE	Rubrique vaisseaux de paroi, distinguer deux circuits.
+H3.09.02.0.06002	89	C0670	ANCRAGE	Voie lymphatique de paroi sanguine, distincte du débit sanguin.
+H3.09.02.0.06003	89	C0671	ANCRAGE	Voie sanguine de nutrition de paroi, non lumière hôte.

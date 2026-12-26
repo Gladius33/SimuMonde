@@ -1,0 +1,30 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5693	A02	C1005	structure	Membrane atlanto-axoïdienne antérieure, liaison ventrale C1–C2 distincte de la membrane C0–C1	TA03:1672	G06;G12;G13	deferred	NON_EVALUE
+C5694	A02	C1005	structure	Membrane atlanto-axoïdienne postérieure, entre arcs postérieurs C1 et C2, distincte de l'espace contenant les tissus nerveux	TA03:1673	G06;G12;G13	deferred	NON_EVALUE
+C5695	A02	C1005	structure	Ligaments interépineux, entre processus épineux voisins selon étage, distincts des renforts supraépineux	TA03:1674	G06;G13	deferred	NON_EVALUE
+C5696	A02	C1005	structure	Ligaments jaunes, liaisons interlamaires latéralisées dont épaisseur et élasticité dépendent du niveau ; limites du canal distinctes de ses contenus	TA03:1675	G06;G09;G12;G13	deferred	NON_EVALUE
+C5697	A02	C1005	structure	Ligaments intertransversaires entre processus transverses voisins, morphologie régionale à distinguer du muscle	TA03:1676	G06;G13	deferred	NON_EVALUE
+C5698	A02	C1005	structure	Ligament supraépineux, renfort longitudinal postérieur aux repères épineux ; continuité régionale à instruire	TA03:1677	G06;G13	deferred	NON_EVALUE
+C5699	A02	C1005	structure	Ligament nuchal, organisation cervicale située entre occiput et éléments postérieurs, sans addition automatique à la continuité supraépineuse	TA03:1678	G06;G13	deferred	NON_EVALUE
+C5700	A02	C1005	structure	Ligament longitudinal antérieur, tissu continu le long des faces ventrales vertébrales et disques ; rattacher par régions	TA03:1679	G06;G13	deferred	NON_EVALUE
+C5701	A02	C1005	structure	Ligament longitudinal postérieur, paroi ventrale du canal sur les corps et disques ; frontière non contenu nerveux	TA03:1680	G06;G09;G12;G13	deferred	NON_EVALUE
+C5702	A02	C1005	structure	Ligament intercornual, liaison courte et latéralisable entre cornes sacrale et coccygienne, distincte du ligament latéral	TA03:1681	G06;G13	deferred	NON_EVALUE
+C5703	A02	C1018	structure	Disque intervertébral, composant de la symphyse et non totalité de la jonction ; anneau C1022 et centre C1026 inclus sans doubler volume	TA03:1684	G06;G08;G09;G11;G15	deferred	NON_EVALUE
+C5704	A02	C1018	interface	Symphyse lombo-sacrée, contact intersomatique L5–S1 distinct des facettes postérieures et du disque en tant que composant	TA03:1687	G06;G11;G15	deferred	NON_EVALUE
+C5705	A02	C5160	interface	Jonction sacrococcygienne, interface entre sacrum et coccyx dont organisation et mobilité sont conditionnées par âge et variation individuelle	TA03:1688	G06;G11;G15	deferred	NON_EVALUE
+C5706	A02	C5705	structure	Ligament sacrococcygien postérieur superficiel, renfort dorsal distinct du plan profond	TA03:1689	G06;G13	deferred	NON_EVALUE
+C5707	A02	C5705	structure	Ligament sacrococcygien postérieur profond, plan de liaison distinct du renfort superficiel	TA03:1690	G06;G13	deferred	NON_EVALUE
+C5708	A02	C5705	structure	Ligament sacrococcygien antérieur, renfort ventral, trajectoire et propriétés à établir	TA03:1691	G06;G13	deferred	NON_EVALUE
+C5709	A02	C5705	structure	Ligament sacrococcygien latéral, renfort latéralisable à distinguer du ligament intercornual C5702	TA03:1692	G06;G13	deferred	NON_EVALUE
+C5710	A02	C1029	interface	Articulation atlanto-axoïdienne médiane, complexe de contacts de la dent avec arc antérieur et ligament transverse, distinct des deux articulations latérales	TA03:1694	G06;G12;G13	deferred	NON_EVALUE
+C5711	A02	C1005	structure	Ligaments alaires, attaches latéralisables dent–occiput ; variabilité des fibres et insertions à documenter	TA03:1695	G06;G12;G13	deferred	NON_EVALUE
+C5712	A02	C1005	structure	Ligament apical de la dent, liaison médiane au bord occipital antérieur ; présence effective et contribution mécanique à instruire	TA03:1697	G06;G12;G13	deferred	NON_EVALUE
+C5713	A02	C1005	structure	Ligament atlantodental antérieur, liaison régionale distincte de la membrane atlanto-axoïdienne ; présence conditionnelle et continuité C0–C1 possibles, note 241	TA03:1698	G06;G12;G13	deferred	NON_EVALUE
+C5714	A02	C1005	structure	Ligament cruciforme de l'atlas, ensemble du transverse et des faisceaux longitudinaux, non tissu supplémentaire	TA03:1699	G06;G12;G13	deferred	NON_EVALUE
+C5715	A02	C5714	region	Faisceau longitudinal supérieur du ligament cruciforme, portion vers l'occiput, distinct du transverse	TA03:1701	G06;G12;G13	deferred	NON_EVALUE
+C5716	A02	C5714	region	Faisceau longitudinal inférieur du ligament cruciforme, portion vers l'axis, distinct du supérieur	TA03:1702	G06;G12;G13	deferred	NON_EVALUE
+C5717	A02	C5714	region	Ligament transverse de l'atlas, composant du cruciforme au contact postérieur de la dent, insertion sur masses latérales C5194	TA03:1703	G06;G12;G13	deferred	NON_EVALUE
+C5718	A02	C1005	structure	Membrane tectoriale du rachis cervical, continuité supérieure du système longitudinal postérieur à délimiter ; distincte de la membrane cochléaire C4586	TA03:1704	G06;G09;G12;G13	deferred	NON_EVALUE
+C5719	A02	C1029	interface	Articulation atlanto-axoïdienne latérale, deux instances de contact C1–C2 ; ni contact médian ni C0–C1	TA03:1705	G06;G12;G13	deferred	NON_EVALUE
+C5720	A02	C5160	interface	Jonctions uncovertebrales cervicales, relation régionale des reliefs unciformes aux corps voisins ; présence et nature tissulaire selon âge à instruire sans imposer une cavité synoviale	TA03:1706	G06;G11;G12;G15	deferred	NON_EVALUE
+C5721	A02	C1029	interface	Articulations zygapophysaires, contacts des facettes opposées par étage et côté, distincts de la symphyse et non simples surfaces	TA03:1707	G06;G12;G13	deferred	NON_EVALUE

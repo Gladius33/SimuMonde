@@ -1,0 +1,5 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0437	A15	-	tissue	Amnios, membrane distincte du liquide amniotique	TE2:7738	G15;L06	deferred	NON_EVALUE
+C0438	A15	-	tissue	Chorion, membrane distincte de l’amnios	TE2:7739	G15;L06	deferred	NON_EVALUE
+C0439	A15	-	structure	Amniochorion, repère de l’ensemble membranaire sans stock propre	TE2:7740	G15;L06	deferred	NON_EVALUE
+C0440	A15	-	tissue	Décidua, repère tissulaire maternel distinct des membranes fœtales	TE2:7741	G15;L06	deferred	NON_EVALUE

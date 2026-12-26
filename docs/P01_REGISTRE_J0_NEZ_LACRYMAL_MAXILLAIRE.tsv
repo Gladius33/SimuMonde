@@ -1,0 +1,58 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4943	A01	C4651	structure	Conque nasale inférieure, os latéralisable distinct de l'ethmoïde et des conques supérieure et moyenne ; support du territoire tissulaire C6732 et limite du méat C4719, pas de masse ajoutée.	TA02:740	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C4944	A01	C4943	region	Processus lacrymal de la conque inférieure, contribution à la limite du trajet nasolacrymal, distinct du canal et du conduit tissulaire	TA02:741	G06;G08;G09;G13	deferred	NON_EVALUE
+C4945	A01	C4943	region	Processus maxillaire de la conque inférieure, face d'appui régionale contribuant à la limite de l'ouverture maxillaire, non lumière	TA02:742	G02;G06;G09	deferred	NON_EVALUE
+C4946	A01	C4943	region	Processus ethmoïdal de la conque inférieure, repère de jonction osseuse distinct du processus unciforme ethmoïdal C4940	TA02:743	G02;G06;G09	deferred	NON_EVALUE
+C4947	A01	C4651	structure	Os lacrymal, constituant de la paroi médiale C4707 et du voisinage du sac lacrymal C4710 ; note 107, fosse déjà classée à l'orbite	TA02:744	G06;G08;G09;G13;G15	deferred	NON_EVALUE
+C4948	A01	C4947	region	Crête lacrymale postérieure de l'os lacrymal, limite osseuse distincte de la crête antérieure maxillaire et du sac	TA02:745	G06;G08;G09;G13	deferred	NON_EVALUE
+C4949	A01	C4947	region	Sillon lacrymal sur l'os lacrymal, contribution osseuse à la fosse et au trajet de drainage déjà indexés C4710/C4713, pas second canal	TA02:746	G06;G08;G09;G13	deferred	NON_EVALUE
+C4950	A01	C4947	region	Hamulus lacrymal, relief osseux de la région lacrymale, distinct du hamulus ptérygoïdien C4845	TA02:747	G06;G08;G09;G13	deferred	NON_EVALUE
+C4951	A01	C4651	structure	Os nasal, support de la partie osseuse du nez, distinct du cartilage, de la peau et de la lumière	TA02:748	G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C4952	A01	C4951	region	Sillon ethmoïdal de l'os nasal, repère local de passage distinct de l'ethmoïde et de son contenu nerveux	TA02:749	G02;G06;G12;G13	deferred	NON_EVALUE
+C4953	A01	C4951	interface	Foramen nasal de l'os nasal, orifice local distinct de l'ouverture piriforme et des orifices du canal incisif	TA02:750	G01;G08;G12;G13	deferred	NON_EVALUE
+C4954	A01	C4651	structure	Vomer, constituant inférieur/postérieur de la cloison osseuse C4714, non cloison entière additionnelle	TA02:751	G02;G06;G09;G15	deferred	NON_EVALUE
+C4955	A01	C4954	region	Aile du vomer, relief supérieur en regard de la région du rostre sphénoïdal C4810, distinct du canal vomérorostral	TA02:752	G02;G06;G09	deferred	NON_EVALUE
+C4956	A01	C4954	region	Sillon du vomer, repère de surface et de contact distinct du trajet muqueux	TA02:753	G02;G06;G09	deferred	NON_EVALUE
+C4957	A01	C4954	region	Crête choanale du vomer, repère osseux postérieur contribuant à la limite des choanes C4724 ; ne pas assimiler à leur calibre	TA02:754	G01;G02;G06;G09	deferred	NON_EVALUE
+C4958	A01	C4954	region	Partie cunéiforme du vomer, portion osseuse distincte de l'espace respiratoire et du cartilage de cloison	TA02:755	G02;G06;G09;G15	deferred	NON_EVALUE
+C4959	A01	C4651	structure	Maxillaire, os latéralisable du massif facial, constituant des limites orbitaires, nasales et palatines et du support dentaire	TA02:756	G01;G02;G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C4960	A01	C4959	region	Corps du maxillaire, partie porteuse autour du sinus, distinct des processus et de la cavité contenue	TA02:757	G01;G02;G05;G06;G11;G15	deferred	NON_EVALUE
+C4961	A01	C4960	region	Face orbitaire du corps maxillaire, constituant du plancher C4705 et non deuxième paroi ajoutée	TA02:758	G06;G09;G13	deferred	NON_EVALUE
+C4962	A01	C4961	structure	Canal infraorbitaire, trajet osseux en relation avec sinus et plancher, distinct des vaisseaux et fibres de la division maxillaire du trijumeau C1364	TA02:759	G01;G08;G12;G13;G15	deferred	NON_EVALUE
+C4963	A01	C4961	region	Sillon infraorbitaire, portion ouverte du trajet osseux à distinguer du canal et des contenus	TA02:760	G01;G08;G12;G13	deferred	NON_EVALUE
+C4964	A01	C4960	region	Face antérieure du corps maxillaire, frontière régionale avec la face et ses tissus mous	TA02:762	G06;G09;G13	deferred	NON_EVALUE
+C4965	A01	C4964	interface	Foramen infraorbitaire, sortie osseuse du trajet infraorbitaire, distinct de la lumière vasculaire et de l'activité nerveuse	TA02:763	G01;G08;G12;G13;G15	deferred	NON_EVALUE
+C4966	A01	C4964	region	Fosse canine, dépression osseuse de la face antérieure, distincte de l'alvéole de la canine et du sinus	TA02:764	G05;G06;G13	deferred	NON_EVALUE
+C4967	A01	C4964	region	Incisure nasale du maxillaire, limite de l'ouverture osseuse antérieure C4716 ; distincte de la valve respiratoire	TA02:765	G02;G06;G09	deferred	NON_EVALUE
+C4968	A01	C4964	region	Épine nasale antérieure du maxillaire, repère médian osseux distinct de l'épine nasale du frontal C4757 et des structures cartilagineuses	TA02:766	G02;G05;G06;G15	deferred	NON_EVALUE
+C4969	A01	C4960	region	Face infratemporale du maxillaire, limite de la fosse infratemporale C4656 et du trajet ptérygopalatin	TA02:767	G05;G06;G12;G13	deferred	NON_EVALUE
+C4970	A01	C4969	region	Ensemble des foramens alvéolaires supérieurs du maxillaire, groupes antérieur, moyen et postérieur (note 108) ; aucune ouverture supplémentaire	TA02:768	G01;G05;G08;G12	deferred	NON_EVALUE
+C4971	A01	C4970	interface	Groupe des foramens alvéolaires supérieurs postérieurs, trajet osseux vers territoires dentaires ; présence, nombre et contenu à préciser par côté	TA02:769	G01;G05;G08;G12;G13	deferred	NON_EVALUE
+C4972	A01	C4970	interface	Groupe des foramens alvéolaires supérieurs moyen, trajet osseux vers territoires dentaires ; présence, nombre et contenu à préciser par côté	TA02:770	G01;G05;G08;G12;G13	deferred	NON_EVALUE
+C4973	A01	C4970	interface	Groupe des foramens alvéolaires supérieurs antérieur, trajet osseux vers territoires dentaires ; présence, nombre et contenu à préciser par côté	TA02:771	G01;G05;G08;G12;G13	deferred	NON_EVALUE
+C4974	A01	C4960	structure	Canaux alvéolaires, passages osseux neurovasculaires distincts des alvéoles dentaires et de leurs ligaments, continuité vers territoires locaux à vérifier	TA02:772	G01;G05;G08;G12;G13	deferred	NON_EVALUE
+C4975	A01	C4969	region	Tubérosité maxillaire, relief postérieur du corps en regard du territoire dentaire et des régions voisines, distinct de l'alvéole	TA02:773	G05;G06;G11;G15	deferred	NON_EVALUE
+C4976	A01	C4960	region	Face nasale du maxillaire, partie des parois de la cavité C4715, distincte de la muqueuse respiratoire	TA02:774	G01;G02;G06;G09	deferred	NON_EVALUE
+C4977	A01	C4976	region	Sillon lacrymal sur le maxillaire, contribution à la paroi du canal nasolacrymal C4713, complément du sillon de l'os lacrymal	TA02:775	G06;G08;G09;G13	deferred	NON_EVALUE
+C4978	A01	C4976	region	Crête conchale du maxillaire, repère d'attache de la conque inférieure, distincte du méat et de la lumière	TA02:776	G02;G06;G09	deferred	NON_EVALUE
+C4979	A01	C4976	interface	Bord lacrymal du maxillaire, jonction avec os lacrymal et limites du trajet, non un conduit supplémentaire	TA02:777	G06;G08;G09;G13	deferred	NON_EVALUE
+C4980	A01	C4976	interface	Hiatus osseux du maxillaire, repère de paroi vers le sinus maxillaire, distinct de l'ostium fonctionnel et de l'hiatus semi-lunaire	TA02:778	G01;G02;G08;G09;G15	deferred	NON_EVALUE
+C4981	A01	C4960	region	Grand sillon palatin du maxillaire, constitue avec celui du palatin le grand canal palatin C4688 selon note 109 ; pas un second canal ni un processus ptérygoïdien	TA02:779	G01;G05;G08;G12	deferred	NON_EVALUE
+C4982	A01	C4960	compartment	Sinus osseux maxillaire, cavité de pneumatisation variable selon développement, côté, dentition et topographie ; distinguer paroi, air, muqueuse et drainage	TA02:780	G01;G02;G06;G09;G15	deferred	NON_EVALUE
+C4983	A01	C4959	region	Processus frontal du maxillaire, constituant de la limite nasale/orbitaire médiale, distinct du frontal	TA02:781	G02;G06;G13;G15	deferred	NON_EVALUE
+C4984	A01	C4983	region	Crête lacrymale antérieure du maxillaire, relief bordant la fosse C4710, distinct de la crête lacrymale postérieure	TA02:782	G06;G08;G09;G13	deferred	NON_EVALUE
+C4985	A01	C4983	interface	Incisure lacrymale du maxillaire, repère de limite régionale du trajet, distinction avec canal et sac	TA02:783	G06;G08;G09;G13	deferred	NON_EVALUE
+C4986	A01	C4983	region	Crête ethmoïdale du maxillaire, jonction régionale à distinguer de la crête conchale et du méat moyen	TA02:784	G02;G06;G09	deferred	NON_EVALUE
+C4987	A01	C4959	region	Processus zygomatique du maxillaire, jonction osseuse avec le zygomatique ; distinct du processus zygomatique du frontal et du temporal	TA02:785	G06;G13;G15	deferred	NON_EVALUE
+C4988	A01	C4959	structure	Processus palatin du maxillaire, constituant du palais osseux C4687, non palais dur entier ni muqueuse C3216	TA02:786	G02;G05;G06;G09;G15	deferred	NON_EVALUE
+C4989	A01	C4988	region	Crête nasale du maxillaire, limite médiane du processus palatin en relation avec cloison et vomer	TA02:787	G02;G05;G06	deferred	NON_EVALUE
+C4990	A01	C4988	structure	Canaux incisifs du maxillaire, trajets osseux oro-nasaux de contenus neurovasculaires variables, pas une communication aérienne libre	TA02:788	G01;G05;G08;G12;G15	deferred	NON_EVALUE
+C4991	A01	C4988	region	Épines palatines, repères osseux locaux distincts des attaches muqueuses et du canal palatin	TA02:789	G05;G06;G09	deferred	NON_EVALUE
+C4992	A01	C4988	region	Sillons palatins du processus palatin, empreintes régionales distinctes du grand sillon sur le corps maxillaire TA02:779 et des vaisseaux	TA02:790	G01;G05;G08;G12	deferred	NON_EVALUE
+C4993	A01	C4959	region	Processus alvéolaire du maxillaire, support osseux dentaire dont présence et remodelage dépendent de la dentition, non dent ni gencive	TA02:791	G05;G06;G11;G15	deferred	NON_EVALUE
+C4994	A01	C4993	region	Arc alvéolaire du maxillaire, géométrie collective du support, distinct de l'arcade des dents et de l'occlusion	TA02:792	G05;G06;G11;G15	deferred	NON_EVALUE
+C4995	A01	C4993	compartment	Alvéoles dentaires maxillaires, ensemble régional du logement générique C3345, instancier par dent et stade sans dupliquer l'espace	TA02:793	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C4996	A01	C4993	structure	Septa interalvéolaires du maxillaire, cloisons séparant les logements de dents adjacentes, distinctes du ligament parodontal	TA02:794	G05;G06;G11;G15	deferred	NON_EVALUE
+C4997	A01	C4995	structure	Septa interradiculaires maxillaires, cloisons conditionnées par la forme des racines d'une dent, spécialisation du repère C3346	TA02:795	G05;G06;G11;G15	deferred	NON_EVALUE
+C4998	A01	C4993	region	Reliefs alvéolaires du maxillaire, saillies périphériques en regard des logements et racines, non mesure d'occlusion	TA02:796	G05;G06;G11;G15	deferred	NON_EVALUE
+C4999	A01	C4990	interface	Foramens incisifs du maxillaire, ouvertures des canaux incisifs dont nombre et topographie varient ; distinguer ouvertures nasales et orales, fosse incisive C4690 et papille C1356	TA02:797	G01;G05;G08;G12	deferred	NON_EVALUE

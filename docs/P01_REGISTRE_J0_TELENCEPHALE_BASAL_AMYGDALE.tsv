@@ -1,0 +1,52 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1443	A10	-	structure	Complexe magnocellulaire basal du télencéphale, regroupement non additif	TA14:5545	G12;G13	deferred	NON_EVALUE
+C1444	A10	C1443	structure	Noyau basal de Meynert, distinct des populations cholinergiques qui y résident	TA14:5546;TNA2017:2532	G12;G13	deferred	NON_EVALUE
+C1445	A10	-	structure	Bande diagonale, repère à distinguer du noyau et de ses populations	TA14:5547;TNA2017:2540	G12;G13	deferred	NON_EVALUE
+C1446	A10	-	structure	Ensemble des noyaux septaux	TA14:5548;TNA2017:2545	G12;G13	deferred	NON_EVALUE
+C1447	A10	-	structure	Complexe amygdalien, repère anatomique composite	TA14:5549;TNA2017:2504	G12;G13	deferred	NON_EVALUE
+C1448	A10	-	region	Cortex périamygdalien, territoire de transition distinct du complexe nucléaire	TA14:5550;TNA2017:2529	G12;G13	deferred	NON_EVALUE
+C1449	A10	C1447	structure	Groupe amygdalien basolatéral	TA14:5551;TNA2017:2505	G12;G13	deferred	NON_EVALUE
+C1450	A10	C1447	structure	Groupe amygdalien centromédial	TA14:5552;TNA2017:2510	G12;G13	deferred	NON_EVALUE
+C1451	A10	C1447	region	Territoires de transition amygdaliens, regroupement non additif	TA14:5553	G12;G13	deferred	NON_EVALUE
+C1452	A10	-	region	Partie sublenticulaire de l'amygdale étendue, distincte du noyau de la strie terminale	TA14:5554;TNA2017:2519;TNA2017:2539	G12;G13	deferred	NON_EVALUE
+C1453	A10	-	structure	Noyau du lit de la strie terminale, distinct du trajet de fibres	TA14:5555;TNA2017:2516;TNA2017:2538	G12;G13	deferred	NON_EVALUE
+C1454	A10	-	region	Pallidum ventral, territoire et frontières à documenter	TA14:5556;TNA2017:2589	G12;G13	deferred	NON_EVALUE
+C1455	A10	-	region	Striatum ventral, ensemble à ne pas additionner au noyau accumbens	TA14:5557;TNA2017:2580	G12;G13	deferred	NON_EVALUE
+C1456	A10	C1455	structure	Noyau accumbens, subdivisions à confronter à la cytoarchitecture	TA14:5558;TNA2017:2582	G12;G13	deferred	NON_EVALUE
+C1457	A10	-	structure	Noyaux basaux télencéphaliques, dénomination corpus striatum dans la TA2	TA14:5559;TNA2017:2559	G12;G13	deferred	NON_EVALUE
+C1458	A10	-	region	Striatum dorsal, repère régional de classification non additive	TA14:5560;TNA2017:2574	G12;G13	deferred	NON_EVALUE
+C1459	A10	C1458	structure	Noyau caudé, à distinguer de ses portions et du putamen	TA14:5561;TNA2017:2560;TNA2017:2575	G12;G13	deferred	NON_EVALUE
+C1460	A10	C1459	region	Tête du noyau caudé	TA14:5562;TNA2017:2561	G12;G13	deferred	NON_EVALUE
+C1461	A10	C1459	region	Corps du noyau caudé	TA14:5563;TNA2017:2562	G12;G13	deferred	NON_EVALUE
+C1462	A10	C1459	region	Queue du noyau caudé	TA14:5564;TNA2017:2563	G12;G13	deferred	NON_EVALUE
+C1463	A10	-	structure	Ponts de substance grise caudatolenticulaires, repères de continuité	TA14:5565;TNA2017:2578	G12;G13	deferred	NON_EVALUE
+C1464	A10	C1458	structure	Putamen, territoire striatal également repéré dans le noyau lentiforme	TA14:5566;TNA2017:2565;TNA2017:2579	G12;G13	deferred	NON_EVALUE
+C1465	A10	C1457	structure	Noyau lentiforme, regroupement morphologique non additif du putamen et pallidum	TA14:5567;TNA2017:2564	G12;G13	deferred	NON_EVALUE
+C1466	A10	C1465	structure	Lame médullaire latérale du noyau lentiforme	TA14:5568;TNA2017:2566	G12;G13	deferred	NON_EVALUE
+C1467	A10	C1457	structure	Globus pallidus dorsal, distinct du pallidum ventral	TA14:5569;TNA2017:2588	G12;G13	deferred	NON_EVALUE
+C1468	A10	C1467	region	Segment latéral du pallidum dorsal	TA14:5570;TNA2017:2567	G12;G13	deferred	NON_EVALUE
+C1469	A10	C1467	structure	Lame médullaire médiale séparant les territoires pallidaux	TA14:5571;TNA2017:2568	G12;G13	deferred	NON_EVALUE
+C1470	A10	C1467	region	Segment médial du pallidum dorsal	TA14:5572;TNA2017:2569	G12;G13	deferred	NON_EVALUE
+C1471	A10	-	structure	Strie terminale, trajet de substance blanche distinct du noyau du lit	TA14:5592;TNA2017:2556	G12;G13	deferred	NON_EVALUE
+C1472	A10	-	structure	Faisceau unciné cérébral, trajet associatif distinct du faisceau amygdalofuge ventral	TA14:5600	G12;G13	deferred	NON_EVALUE
+C1473	A10	C1444	cell	Population cholinergique Ch4 du noyau basal, pas le volume du noyau	TNA2017:2537	G12;G13	deferred	NON_EVALUE
+C1474	A10	C1449	structure	Noyau basolatéral amygdalien, sous-ensemble du groupe basolatéral	TNA2017:2506	G12;G13	deferred	NON_EVALUE
+C1475	A10	C1449	structure	Noyau basomédial amygdalien	TNA2017:2507	G12;G13	deferred	NON_EVALUE
+C1476	A10	C1449	structure	Noyau latéral amygdalien	TNA2017:2509	G12;G13	deferred	NON_EVALUE
+C1477	A10	C1450	structure	Noyau central amygdalien	TNA2017:2511	G12;G13	deferred	NON_EVALUE
+C1478	A10	C1450	structure	Noyau médial amygdalien	TNA2017:2512	G12;G13	deferred	NON_EVALUE
+C1479	A10	C1447	structure	Noyaux intercalés de l'amygdale	TNA2017:2513	G12;G13	deferred	NON_EVALUE
+C1480	A10	C1451	region	Aire de transition entre amygdale et claustrum	TNA2017:2508	G12;G13	deferred	NON_EVALUE
+C1481	A10	C1451	region	Aire de transition entre amygdale et striatum	TNA2017:2514	G12;G13	deferred	NON_EVALUE
+C1482	A10	-	region	Amygdale étendue, regroupement qui recoupe plusieurs territoires	TNA2017:2515	G12;G13	deferred	NON_EVALUE
+C1483	A10	C1453	region	Division latérale du noyau du lit de la strie terminale	TNA2017:2517	G12;G13	deferred	NON_EVALUE
+C1484	A10	C1453	region	Division médiale du noyau du lit de la strie terminale	TNA2017:2518	G12;G13	deferred	NON_EVALUE
+C1485	A10	-	region	Striatum au sens TNA, ensemble dorsal et ventral non assimilé à tout corpus striatum TA2	TNA2017:2573	G12;G13	deferred	NON_EVALUE
+C1486	A10	-	region	Pallidum au sens TNA, regroupement dorsal et ventral non additif	TNA2017:2587	G12;G13	deferred	NON_EVALUE
+C1487	A10	C1455	region	Fundus striati, portions ventrales du caudé et du putamen selon la note TNA	TNA2017:2581	G12;G13	deferred	NON_EVALUE
+C1488	A10	C1456	region	Partie centrale du noyau accumbens, repère candidat core	TNA2017:2583	G12;G13	deferred	NON_EVALUE
+C1489	A10	C1456	region	Partie médiale du noyau accumbens, repère candidat shell	TNA2017:2584	G12;G13	deferred	NON_EVALUE
+C1490	A10	C1459	region	Striosomes en contexte caudé, compartiments histochimiques à ne pas traiter comme noyaux indépendants	TNA2017:2576	G12;G13	deferred	NON_EVALUE
+C1491	A10	C1459	region	Matrice striatale en contexte caudé, distinguée des striosomes	TNA2017:2577	G12;G13	deferred	NON_EVALUE
+C1492	A10	-	structure	Faisceau amygdalofuge ventral, trajet distinct à comparer au faisceau unciné	TNA2017:2557	G12;G13	deferred	NON_EVALUE
+C1493	A10	-	structure	Fibres amygdalotegmentales, trajet candidat sans règle de transmission	TNA2017:2558	G12;G13	deferred	NON_EVALUE

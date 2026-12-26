@@ -1,0 +1,32 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5999	A03	C4486	structure	Auriculaire antérieur, trajet superficiel vers le pavillon ; distinguer activation et déplacement visible.	TA04:2089	G06;G12;G13	deferred	NON_EVALUE
+C6000	A03	C4486	structure	Auriculaire supérieur, trajet vers bord supérieur du pavillon ; relation au temporopariétal C5971 à vérifier sans imposer leur fusion.	TA04:2090	G06;G12;G13	deferred	NON_EVALUE
+C6001	A03	C4486	structure	Auriculaire postérieur, attaches entre pavillon et région mastoïdienne ; contribution au mouvement selon tâche.	TA04:2091	G06;G12;G13	deferred	NON_EVALUE
+C6002	A03	C4486	structure	Grand muscle de l'hélix, trajet local sur la région antérieure du relief ; présence, orientation et action à documenter.	TA04:2093	G06;G12;G13	deferred	NON_EVALUE
+C6003	A03	C4486	structure	Petit muscle de l'hélix, trajet régional distinct du grand ; ne pas supposer commande isolée.	TA04:2094	G06;G12;G13	deferred	NON_EVALUE
+C6004	A03	C4486	structure	Muscle tragique, trajet au niveau du tragus ; mesurer déformation locale sans déduire une modulation acoustique.	TA04:2095	G06;G12;G13	deferred	NON_EVALUE
+C6005	A03	C4486	structure	Muscle pyramidal du pavillon, faisceau nommé ; vérifier présence et continuité avec muscles adjacents.	TA04:2097	G06;G12;G13	deferred	NON_EVALUE
+C6006	A03	C4486	structure	Muscle antitragique, trajet du relief antitragique, distinct du tragique.	TA04:2098	G06;G12;G13	deferred	NON_EVALUE
+C6007	A03	C4486	structure	Muscle transverse du pavillon, faisceaux de la face postérieure ; distinguer activité associée au regard et mouvement du pavillon.	TA04:2099	G06;G12;G13	deferred	NON_EVALUE
+C6008	A03	C4486	structure	Muscle oblique du pavillon, trajet postérieur à mesurer distinct du transverse ; continuités et présence à vérifier.	TA04:2100	G06;G12;G13	deferred	NON_EVALUE
+C6009	A03	C4492	structure	Tenseur du tympan, trajet dans son semi-canal C4864 vers marteau ; innervation et action mécanique distinctes du stapédien. Ne pas déduire contraction du seul signal d'impédance.	TA04:2102	G06;G12;G13	deferred	NON_EVALUE
+C6010	A03	C4492	structure	Stapédien, muscle attaché à l'étrier ; commande réflexe et mouvement ossiculaire à distinguer du tenseur du tympan.	TA04:2103	G06;G12;G13	deferred	NON_EVALUE
+C6011	A03	C3174	structure	Masséter, muscle en rapport avec arcade zygomatique et mandibule ; parties décrites non additionnées à son volume agrégé.	TA04:2105	G05;G06;G12;G13	deferred	NON_EVALUE
+C6012	A03	C6011	region	Partie superficielle du masséter, orientation et attaches propres ; architecture lamellaire réelle et recrutement par tâche à vérifier.	TA04:2106	G05;G06;G12;G13	deferred	NON_EVALUE
+C6013	A03	C6011	region	Partie profonde du masséter, orientation et attaches profondes ; ne pas réduire toute la région à une subdivision bipartite fixe.	TA04:2107	G05;G06;G12;G13	deferred	NON_EVALUE
+C6014	A03	C3174	structure	Temporal, trajet en éventail vers processus coronoïde ; différencier portions fonctionnelles selon mouvement et direction des fibres.	TA04:2108	G05;G06;G12;G13	deferred	NON_EVALUE
+C6015	A03	C3174	structure	Ptérygoïdien latéral, trajet vers complexe condyle-disque ; architecture et commande par territoires non réduites à deux effecteurs indépendants.	TA04:2109	G05;G06;G12;G13	deferred	NON_EVALUE
+C6016	A03	C6015	region	Chef supérieur du ptérygoïdien latéral, attaches discales et osseuses variables ; ne pas lui attribuer exclusivement fermeture ou fixation.	TA04:2110	G05;G06;G12;G13	deferred	NON_EVALUE
+C6017	A03	C6015	region	Chef inférieur du ptérygoïdien latéral, rapports avec col mandibulaire ; activation à comparer avec chef supérieur lors de tâches contrôlées.	TA04:2111	G05;G06;G12;G13	deferred	NON_EVALUE
+C6018	A03	C3174	structure	Ptérygoïdien médial, trajet vers face médiale de l'angle mandibulaire ; phases et forces selon tâche.	TA04:2113	G05;G06;G12;G13	deferred	NON_EVALUE
+C6019	A03	C6018	region	Chef profond du ptérygoïdien médial, ancrages et orientation par territoire ; ne pas ajouter le volume au muscle entier.	TA04:2114	G05;G06;G12;G13	deferred	NON_EVALUE
+C6020	A03	C6018	region	Chef superficiel du ptérygoïdien médial, trajet et continuité avec profond ; commande et contribution indépendantes à vérifier.	TA04:2115	G05;G06;G12;G13	deferred	NON_EVALUE
+C6021	A03	C1311	structure	Génioglosse, faisceaux extrinsèques issus de la mandibule vers différents territoires linguaux, continuités avec hyoïde ; la protrusion ne décrit pas toutes les tâches.	TA04:2117	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C6022	A03	C1311	structure	Hyoglosse, trajet de l'os hyoïde à la langue, subdivisions et recouvrements à établir ; ne pas le supposer homogène.	TA04:2118	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C6023	A03	C1311	structure	Chondroglosse, trajet depuis petite corne hyoïdienne vers la langue, fibres et distinction du hyoglosse documentées mais autonomie variable selon découpage ; présence et calibre à vérifier.	TA04:2119	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C6024	A03	C6022	region	Cératoglosse, faisceaux provenant de la grande corne hyoïdienne ; rapprochement avec portion du hyoglosse à arbitrer selon source, ne pas compter séparément la masse commune.	TA04:2120	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C6025	A03	C1311	structure	Styloglosse, trajet du processus styloïde vers territoires latéraux de langue ; continuité avec autres orientations de fibres.	TA04:2121	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C6026	A03	C1311	structure	Longitudinal supérieur de langue, organisation macroscopique superficielle distincte des fibres longitudinales génériques C3368 ; mouvement et forme à mesurer.	TA04:2122	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C6027	A03	C1311	structure	Longitudinal inférieur de langue, trajet longitudinal profond et continuités extrinsèques ; distinct du supérieur et des fibres génériques C3368.	TA04:2123	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C6028	A03	C1311	structure	Transverse de langue, faisceaux traversant le corps lingual, distinct du descripteur microscopique C3369 et sans addition de leur masse.	TA04:2124	G02;G05;G06;G12;G13	deferred	NON_EVALUE
+C6029	A03	C1311	structure	Vertical de langue, faisceaux de direction dorsoventrale, distinct du descripteur C3370 ; coactivation et déformation à mesurer.	TA04:2125	G02;G05;G06;G12;G13	deferred	NON_EVALUE

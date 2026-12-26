@@ -1,0 +1,12 @@
+# V0025 — Grand âge : distinguer l’effort au-delà de 80 ans du suivi du vieillissement
+
+**Preuve candidate, AGE-08 / G01–G02.** Ce rapprochement ne qualifie aucun profil et ne comble pas le besoin d’une mesure conjointe de ventilation, débit cardiaque et échanges chez des octogénaires représentatifs.
+
+| Source primaire | Population et protocole | Vérification possible et limite |
+|---|---|---|
+| [Simar et al., DOI 10.1055/s-2004-817860](https://pubmed.ncbi.nlm.nih.gov/15726488/) | 17 adultes actifs sélectionnés, âge moyen 81,2 ans ; tests progressifs sur tapis et vélo, plus marche de six minutes. Mesures des échanges pulmonaires et de la fréquence cardiaque pendant les exercices. | Comparer les observables publiées par modalité, sans transposer les valeurs du tapis au vélo. Le résumé ne confirme ni série individuelle exploitable de ventilation minute ni mesure du débit cardiaque. La cohorte active ne constitue pas un profil normatif du grand âge. |
+| [AlGhatrif et al., DOI 10.1152/ajpheart.00665.2023](https://journals.physiology.org/doi/full/10.1152/ajpheart.00665.2023) | Cohorte longitudinale BLSA de 99 adultes sans maladie cardiovasculaire clinique, de 21 à 96 ans au départ dans l’ensemble de la cohorte. Évaluations répétées sur vélo, avec VO₂ et estimation du débit cardiaque à l’effort maximal par imagerie cardiaque synchronisée. | Contrôle d’interprétation du changement au fil des visites : une variation du VO₂ de pic ne démontre pas à elle seule une variation parallèle du débit. La plage d’âge globale n’établit ni effectif exploitable à 80–89 ans, ni courbe couplée au sein d’une séance pour AGE-08. Données individuelles annoncées sur demande, non demandées. |
+
+**Contrôle proposé.** Consigner le mode d’effort et la grandeur observée avant la comparaison. Garder séparés la réponse au cours d’un effort, l’écart selon le type d’effort, et l’évolution entre visites. La fréquence cardiaque ne remplace pas le débit, et les observables mesurées chez des groupes distincts ne forment pas un jeu de données conjoint. Comparer à [V0023](P01_V0023_EFFORT_GRADUE_VARIATIONS_AGE.md) pour cerner les lacunes, pas pour interpoler une trajectoire entre l’adulte jeune, 63–75 ans et le grand âge.
+
+**Avant qualification :** vérifier critères de sélection, effectifs des classes d’âge, séries simultanées effectivement disponibles, droits et incertitude. Aucun seuil d’acceptation, aucune donnée individuelle importée, aucun statut de fonctionnement changé.

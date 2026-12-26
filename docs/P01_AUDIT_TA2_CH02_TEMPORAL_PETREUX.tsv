@@ -1,0 +1,48 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+641	10	candidat	C4849	Temporal, os latéralisable de la base et de la voûte, distinct des organes auditifs qu'il protège ; note 93 rattache le secteur mastoïdien à la portion pétreuse ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+642	10	candidat	C4850	Partie pétreuse du temporal, support de cavités et passages, limites à préciser selon maturation ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+643	10	candidat	C4851	Bord occipital du temporal, contrepartie du bord mastoïdien occipital C4783, jonction unique selon stade ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+644	10	candidat	C4852	Processus mastoïde, relief de la partie pétreuse selon note 94, croissance et attaches à distinguer de la pneumatisation ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+645	10	interface_a_relier	C4853	Antre mastoïdien, espace aéré régional distinct de la caisse du tympan C4493 et des cellules contiguës ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+646	10	interface_a_relier	C4854	Cellules mastoïdiennes pneumatiques, compartiments osseux aérés (non cellules biologiques), volume, paroi et connexions à distinguer ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+647	10	candidat	C4855	Incisure mastoïdienne, relief d'attache distinct du muscle associé et de son effort ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+648	10	candidat	C4856	Sillon de l'artère occipitale, empreinte osseuse distincte du vaisseau et de sa lumière ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+649	10	candidat	C4857	Foramen mastoïdien, ouverture potentiellement émissaire, nombre, position et présence variables ; distinct d'une veine perméable ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+650	10	candidat	C4858	Apex pétreux, territoire d'extrémité régionale, note 95 et distinction des angles de la nomenclature historique ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+651	10	candidat	C4859	Canal carotidien osseux, trajectoire de la carotide interne C0291, distinct de la lumière artérielle et de ses échanges ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+652	10	candidat	C4860	Ouverture externe du canal carotidien, limite géométrique distincte de l'ouverture interne et du débit artériel ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+653	10	candidat	C4861	Ouverture interne du canal carotidien, limite géométrique craniale, distincte du foramen déchiré et de la lumière artérielle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+654	10	candidat	C4862	Canalicules carotico-tympaniques, trajets osseux régionaux distincts des éléments vasculonerveux qu'ils contiennent ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+655	10	interface_a_relier	C4863	Canal musculo-tubaire, ensemble osseux partitionné, pas un conduit gazeux commun supplémentaire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+656	10	interface_a_relier	C4864	Semi-canal du tenseur du tympan, logement du muscle distinct du passage tubaire et de l'action contractile ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+657	10	interface_a_relier	C4508	Semi-canal osseux de la trompe auditive, rapprochement contextuel C4508 selon note 96 ; support géométrique distinct de la lumière, du revêtement et du segment cartilagineux C4512. Ne pas dupliquer le volume.	A_REVOIR	VERIFIE_SOURCE
+658	10	interface_a_relier	C4865	Cloison du canal musculo-tubaire, frontière osseuse entre les deux semi-canaux, non membrane musculaire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+659	11	candidat	C4866	Face antérieure de la portion pétreuse, surface régionale vers la fosse moyenne, non deuxième volume de tissu ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+660	11	interface_a_relier	C4867	Tegmen tympani, toit osseux de la caisse C4493, distinct de la muqueuse et du contenu de la fosse moyenne ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+661	11	candidat	C4868	Éminence arquée, relief pétreux, ne pas l'assimiler directement au canal semi-circulaire contenu ni à la fonction vestibulaire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+662	11	candidat	C4869	Hiatus osseux du grand nerf pétreux, ouverture distincte du nerf C1367 et de la sortie du facial (note 97) ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+663	11	candidat	C4870	Sillon du grand nerf pétreux, trajet osseux distinct de son hiatus et du nerf ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+664	11	candidat	C4871	Hiatus du petit nerf pétreux, ouverture distincte du grand nerf et de la voie C1298 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+665	11	candidat	C4872	Sillon du petit nerf pétreux, repère de trajet distinct de son hiatus et de la fibre ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+666	11	candidat	C4873	Empreinte trigéminale, relief supportant une région de passage/ganglion, distincte du trijumeau C1361 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+667	11	candidat	C4874	Crête pétreuse, bord supérieur entre faces, distincte du sillon veineux qu'elle porte ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+668	11	candidat	C4875	Sillon du sinus pétreux supérieur, empreinte osseuse et non lumière veineuse, distinct du sillon inférieur C4682 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+669	11	candidat	C4876	Face postérieure de la partie pétreuse, limite régionale de la fosse postérieure, distincte du tissu nerveux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+670	11	candidat	C4877	Porus acoustique interne, ouverture craniale du méat acoustique interne, distincte du conduit externe ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+671	11	candidat	C4878	Méat acoustique interne (canal auditif interne), trajet osseux des structures neurovasculaires, non conduit acoustique externe ni nerf lui-même ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+672	11	candidat	C4879	Fosse subarquée, dépression osseuse postérieure, contenu et éventuelle continuité canalaire à préciser selon âge ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+673	11	interface_a_relier	C4880	Canalicule vestibulaire (aqueduc vestibulaire osseux), support du conduit endolymphatique, distinct de l'espace et du sac endolymphatiques ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+674	11	interface_a_relier	C4881	Ouverture du canalicule vestibulaire, repère osseux de sortie, distincte de la lumière du conduit endolymphatique ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+675	11	candidat	C4882	Bord postérieur de la partie pétreuse, limite/jonction régionale à distinguer des surfaces et du contenu ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+676	11	candidat	C4883	Incisure jugulaire temporale, contrepartie de l'incisure occipitale C4779 ; une ouverture commune C4685 sans nouvelle lumière ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+677	11	candidat	C4884	Face inférieure de la partie pétreuse, limite régionale de la base externe distincte des voies qu'elle héberge ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+678	11	candidat	C4885	Fosse jugulaire, logement osseux du bulbe veineux, distinct du foramen C4685 et de la jugulaire C0334 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+679	11	interface_a_relier	C4886	Canalicule cochléaire (aqueduc cochléaire), trajet osseux distinct du canal spiral cochléaire C4523, potentiel rapport périlymphe et LCR à vérifier, pas lumen libre universel ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+680	11	interface_a_relier	C4887	Ouverture du canalicule cochléaire, frontière osseuse externe, distincte de la perméabilité tissulaire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+681	11	candidat	C4888	Canalicule mastoïdien, passage osseux de la région jugulaire, distinct des cellules mastoïdiennes et de ses contenus nerveux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+682	11	candidat	C4889	Processus intrajugulaire temporal, relief complémentaire du processus occipital C4781, subdivise la région jugulaire sans ajouter de lumière ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+683	11	candidat	C4890	Processus styloïde du temporal, relief osseux et support d'attaches distinct des ligaments et des muscles ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+684	11	candidat	C4891	Foramen stylo-mastoïdien, sortie osseuse du trajet facial, distincte du canal facial et du nerf C1285 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+685	11	candidat	C4892	Canalicule tympanique inférieur, trajet osseux de la branche tympanique du glossopharyngien selon note 98, distinct des canalicules de la corde du tympan ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+686	11	candidat	C4893	Fossule pétreuse, dépression locale de la région inférieure, distincte du canalicule tympanique et des tissus nerveux adjacents ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+687	12	interface_a_relier	C4493	Cavité tympanique osseuse, renvoi imprimé vers l'oreille moyenne ; C4493 couvre la cavité fonctionnelle. Distinguer délimitation osseuse, muqueuse, contenu gazeux et osselets ; ne pas créer un second stock gazeux.	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,71 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4455	A11	C4451	compartment	Chambre postrême ou vitréenne, distincte de la chambre postérieure d'humeur aqueuse	TH08:H3.11.08.5.00005[f112]	G08;G09;G13	deferred	NON_EVALUE
+C4456	A11	C4455	structure	Corps vitré, matrice et liquide, non additionné au volume de sa chambre	TH08:H3.11.08.5.00006[f112]	G08;G09;G13	deferred	NON_EVALUE
+C4457	T02	C4456	cell	Hyalocyte, cellule résidente vitréenne à distinguer de microglie et autres myéloïdes	TH08:H3.11.08.5.00007[f112]	G08;G09;G10;G13	deferred	NON_EVALUE
+C4458	T02	C4456	layer	Membrane vitréenne, limite locale dont l'adhérence à la rétine doit être mesurée	TH08:H3.11.08.5.00008[f112]	G08;G09;G13	deferred	NON_EVALUE
+C4459	T02	C4456	tissue	Stroma vitréen, organisation du réseau matriciel distincte de la fraction liquide	TH08:H3.11.08.5.00009[f112]	G08;G09;G13	deferred	NON_EVALUE
+C4460	A11	C4456	compartment	Humeur vitrée, contenu hydraté à distinguer de l'humeur aqueuse	TH08:H3.11.08.5.00010[f112]	G08;G09;G13	deferred	NON_EVALUE
+C4461	A11	C4456	structure	Canal hyaloïde, repère de trajet et maturité, pas une circulation permanente supposée	TH08:H3.11.08.5.00011[f112]	G08;G13;G15	deferred	NON_EVALUE
+C4462	A11	C4271	structure	Paupières, protections mobiles et interface de surface ; région paire	TH08:H3.11.08.6.01001[f112]	G09;G13	deferred	NON_EVALUE
+C4463	T02	C4462	tissue	Derme de paupière, occurrence régionale de tissu cutané	TH08:H3.11.08.6.01002[f112]	G09;G13	deferred	NON_EVALUE
+C4464	A11	C4462	structure	Tarse palpébral, charpente fibroconjonctive à distinguer du cartilage	TH08:H3.11.08.6.01003[f112]	G09;G13	deferred	NON_EVALUE
+C4465	A13	C4462	structure	Cil palpébral (poil), distinct du cil cellulaire	TH08:H3.11.08.6.01004[f112]	G09;G13	deferred	NON_EVALUE
+C4466	A11	C4462	structure	Glande sébacée ciliaire de la paupière, distincte de glande tarsale	TH08:H3.11.08.6.01005[f112]	G09;G13	deferred	NON_EVALUE
+C4467	T03	C4462	structure	Partie palpébrale de l'orbiculaire de l'œil ; fermeture mécanique à relier au film	TH08:H3.11.08.6.01006[f112]	G06;G12;G13	deferred	NON_EVALUE
+C4468	A11	C4462	structure	Glande lacrymale accessoire, localisation et nombre variables	TH08:H3.11.08.6.01007[f112]	G09;G13	deferred	NON_EVALUE
+C4469	A11	C4462	structure	Glande sudoripare palpébrale ou ciliaire, sécrétion distincte du sébum et des larmes	TH08:H3.11.08.6.01008[f112]	G09;G13	deferred	NON_EVALUE
+C4470	A11	C4462	structure	Glande sébacée tarsale, distinguer acini, orifice et sécrétion lipidique	TH08:H3.11.08.6.01009[f112]	G09;G13	deferred	NON_EVALUE
+C4471	A11	C4271	tissue	Conjonctive, muqueuse oculaire spécialisée	TH08:H3.11.08.6.02001[f112]	G09;G13	deferred	NON_EVALUE
+C4472	A11	C4471	compartment	Film lacrymal, compartiment de surface dynamique distinct de la glande	TH08:H3.11.08.6.02002[f112]	G08;G09;G13	deferred	NON_EVALUE
+C4473	T01	C4471	tissue	Épithélium pavimenteux stratifié non kératinisé conjonctival	TH08:H3.11.08.6.02003[f112]	G09;G13	deferred	NON_EVALUE
+C4474	T01	C4473	cell	Cellule caliciforme conjonctivale, densité et sécrétion de mucine distinctes	TH08:H3.11.08.6.02004[f112]	G09;G13	deferred	NON_EVALUE
+C4475	A11	C4471	structure	Glande conjonctivale, localisation et sécrétion à préciser	TH08:H3.11.08.6.02005[f112]	G09;G13	deferred	NON_EVALUE
+C4476	T02	C4471	tissue	Plan sous-conjonctival, matrice et circulation distinctes	TH08:H3.11.08.6.02006[f112]	G08;G09;G13	deferred	NON_EVALUE
+C4477	A11	C4271	structure	Glande lacrymale principale, distincte des glandes accessoires	TH08:H3.11.08.6.03001[f112]	G09;G13	deferred	NON_EVALUE
+C4478	A11	C4477	structure	Acinus lacrymal, unité sécrétoire non additive au volume de la glande	TH08:H3.11.08.6.03002[f112]	G09;G13	deferred	NON_EVALUE
+C4479	T01	C4478	cell	Cellule sécrétrice acinaire lacrymale, débit à mesurer	TH08:H3.11.08.6.03003[f112]	G09;G13	deferred	NON_EVALUE
+C4480	T01	C4478	cell	Cellule myoépithéliale lacrymale, rôle contractile distinct de sécrétion	TH08:H3.11.08.6.03004[f112]	G06;G09;G13	deferred	NON_EVALUE
+C4481	A11	C4477	structure	Conduit intralobulaire lacrymal, sortie locale distincte du débit global	TH08:H3.11.08.6.03005[f112]	G09;G13	deferred	NON_EVALUE
+C4482	A11	C4477	structure	Conduit interlobulaire lacrymal, cheminement à établir	TH08:H3.11.08.6.03006[f112]	G09;G13	deferred	NON_EVALUE
+C4483	A11	C4477	structure	Conduit excréteur lacrymal vers surface, distinct du drainage nasolacrymal	TH08:H3.11.08.6.03007[f112]	G09;G13	deferred	NON_EVALUE
+C4484	A11	-	structure	Oreille, ensemble régional externe, moyen et interne ; repère non additif	TH08:H3.11.09.0.00001[f112]	G13	deferred	NON_EVALUE
+C4485	A11	C4484	region	Oreille externe, compartiment de réception acoustique et barrière locale	TH08:H3.11.09.1.00001[f112]	G13	deferred	NON_EVALUE
+C4486	A11	C4485	structure	Pavillon auriculaire, forme et orientation régionales	TH08:H3.11.09.1.00002[f112]	G13	deferred	NON_EVALUE
+C4487	T02	C4486	tissue	Cartilage du pavillon, matériau distinct de la peau	TH08:H3.11.09.1.00003[f112]	G06;G13	deferred	NON_EVALUE
+C4488	A11	C4485	structure	Glande cérumineuse du conduit externe, distincte de glande sébacée	TH08:H3.11.09.1.00004[f112]	G09;G13	deferred	NON_EVALUE
+C4489	T01	C4488	cell	Cellule sécrétrice cérumineuse, mécanisme et produit à préciser	TH08:H3.11.09.1.00005[f112]	G09;G13	deferred	NON_EVALUE
+C4490	A11	C4485	compartment	Cérumen, mélange exocrine et matière desquamée, pas volume glandulaire	TH08:H3.11.09.1.00006[f112]	G09;G13	deferred	NON_EVALUE
+C4491	T01	C4488	cell	Cellule myoépithéliale fusiforme, distincte de cellule sécrétrice	TH08:H3.11.09.1.00007[f112]	G06;G09;G13	deferred	NON_EVALUE
+C4492	A11	C4484	region	Oreille moyenne, territoire de transmission et d'équilibration de pression	TH08:H3.11.09.2.00001[f113]	G13	deferred	NON_EVALUE
+C4493	A11	C4492	compartment	Cavité tympanique, volume gazeux et parois distincts	TH08:H3.11.09.2.01001[f113]	G13	deferred	NON_EVALUE
+C4494	T01	C4493	tissue	Muqueuse tympanique, revêtement régional	TH08:H3.11.09.2.01002[f113]	G09;G13	deferred	NON_EVALUE
+C4495	T01	C4494	tissue	Épithélium cylindrique simple tympanique, distribution régionale	TH08:H3.11.09.2.01003[f113]	G09;G13	deferred	NON_EVALUE
+C4496	T01	C4495	cell	Cellule épithéliale ciliée tympanique, activité et direction à mesurer	TH08:H3.11.09.2.01004[f113]	G09;G13	deferred	NON_EVALUE
+C4497	T01	C4494	tissue	Épithélium pavimenteux simple tympanique, distinct de la région cylindrique	TH08:H3.11.09.2.01005[f113]	G09;G13	deferred	NON_EVALUE
+C4498	A11	C4492	interface	Membrane tympanique secondaire (fenêtre ronde), distincte de la membrane tympanique principale	TH08:H3.11.09.2.01006[f113]	G13	deferred	NON_EVALUE
+C4499	A11	C4492	interface	Membrane tympanique principale, interface entre conduit externe et cavité	TH08:H3.11.09.2.01007[f113]	G13	deferred	NON_EVALUE
+C4500	T01	C4499	layer	Strate muqueuse du tympan, face interne	TH08:H3.11.09.2.01008[f113]	G09;G13	deferred	NON_EVALUE
+C4501	T02	C4499	layer	Strate fibreuse tympanique, géométrie et module distincts	TH08:H3.11.09.2.01009[f113]	G06;G13	deferred	NON_EVALUE
+C4502	T02	C4501	observable	Fibres internes circulaires du tympan, orientation imprimée sans somme de populations	TH08:H3.11.09.2.01010[f113]	G06;G13	deferred	NON_EVALUE
+C4503	T02	C4501	observable	Fibres externes radiales du tympan, orientation imprimée distincte	TH08:H3.11.09.2.01011[f113]	G06;G13	deferred	NON_EVALUE
+C4504	T01	C4499	layer	Strate cutanée du tympan, continuité externe à préciser	TH08:H3.11.09.2.01012[f113]	G09;G13	deferred	NON_EVALUE
+C4505	T02	C4499	structure	Anneau fibrocartilagineux tympanique, fixation mécanique locale	TH08:H3.11.09.2.01013[f113]	G06;G13	deferred	NON_EVALUE
+C4506	A11	C4492	structure	Chaîne des osselets auditifs, distinguer chaque os, joint et transmission	TH08:H3.11.09.2.02001[f113]	G13	deferred	NON_EVALUE
+C4507	A11	C4492	structure	Trompe pharyngotympanique, communication et ouverture à distinguer du transport	TH08:H3.11.09.2.03001[f113]	G13	deferred	NON_EVALUE
+C4508	A11	C4507	region	Partie osseuse de la trompe auditive, frontière cartilagineuse à préciser	TH08:H3.11.09.2.03002[f113]	G13	deferred	NON_EVALUE
+C4509	T01	C4508	tissue	Muqueuse tubaire dans le contexte osseux imprimé	TH08:H3.11.09.2.03003[f113]	G09;G13	deferred	NON_EVALUE
+C4510	T01	C4509	tissue	Épithélium cylindrique simple de la partie osseuse	TH08:H3.11.09.2.03004[f113]	G09;G13	deferred	NON_EVALUE
+C4511	T01	C4510	cell	Cellule ciliée de la partie osseuse tubaire, ne pas imposer une fréquence commune	TH08:H3.11.09.2.03005[f113]	G09;G13	deferred	NON_EVALUE
+C4512	A11	C4507	region	Partie cartilagineuse de la trompe auditive, ouverture mécanique à contrôler	TH08:H3.11.09.2.03006[f113]	G13	deferred	NON_EVALUE
+C4513	T01	C4512	tissue	Épithélium pseudostratifié de la région cartilagineuse	TH08:H3.11.09.2.03007[f113]	G09;G13	deferred	NON_EVALUE
+C4514	T01	C4513	cell	Cellule ciliée dans le contexte cartilagineux tubaire ; code hors chapitre imprimé distinct de .2.03005 partie osseuse	TH08:H3.15.03.2.03005[f113]	G09;G13	deferred	NON_EVALUE
+C4515	A11	C4512	structure	Glande tubaire, territoire sécrétoire de la trompe et de son extrémité nasopharyngée selon région ; distinguer glandes de paroi C0874, unité histologique et conglomérat d'imagerie. Nature salivaire ou respiratoire débattue, aucun flux additionnel déduit.	TH08:H3.11.09.2.03008[f113]	G09;G13	deferred	NON_EVALUE
+C4516	T02	C4512	tissue	Cartilage de la trompe auditive, architecture et contrainte à distinguer de lumière	TH08:H3.11.09.2.03009[f113]	G06;G13	deferred	NON_EVALUE
+C4517	A11	C4484	region	Oreille interne, territoires cochléaire et vestibulaire distincts	TH08:H3.11.09.3.00001[f113]	G13	deferred	NON_EVALUE
+C4518	A11	C4517	structure	Labyrinthe osseux otique, distinct du labyrinthe membraneux vestibulaire C0386	TH08:H3.11.09.3.01001[f113]	G13	deferred	NON_EVALUE
+C4519	A11	C4518	compartment	Espace périlymphatique, frontière osseuse/membraneuse et contenu à distinguer	TH08:H3.11.09.3.01002[f113]	G08;G13	deferred	NON_EVALUE
+C4520	T02	C4519	tissue	Tissu réticulaire lâche périlymphatique, architecture et résistance à écoulement à vérifier	TH08:H3.11.09.3.01003[f113]	G08;G13	deferred	NON_EVALUE
+C4521	T02	C4519	structure	Trabécule périlymphatique, repère structural non débit	TH08:H3.11.09.3.01004[f113]	G08;G13	deferred	NON_EVALUE
+C4522	A11	C4519	compartment	Périlymphe, liquide distinct de l'endolymphe et du liquide cérébrospinal	TH08:H3.11.09.3.01005[f113]	G08;G13	deferred	NON_EVALUE
+C4523	A11	C4518	structure	Canal spiral de la cochlée, repère osseux distinct du conduit cochléaire membraneux	TH08:H3.11.09.3.01006[f113]	G13	deferred	NON_EVALUE
+C4524	A11	C4523	structure	Lame spirale osseuse cochléaire, support mécanique à préciser	TH08:H3.11.09.3.01007[f113]	G06;G13	deferred	NON_EVALUE

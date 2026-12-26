@@ -1,0 +1,79 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+798	15	candidat	C5000	Os palatin, composant du palais osseux et des parois nasales, distinct du maxillaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+799	15	candidat	C5001	Lame perpendiculaire du palatin, portion verticale du support nasal ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+800	15	candidat	C5002	Face nasale de la lame perpendiculaire, frontière osseuse et non muqueuse ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+801	15	candidat	C5003	Face maxillaire du palatin, interface de contact avec le maxillaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+802	15	candidat	C5004	Incisure sphénopalatine, contribution au foramen commun avec le sphénoïde ; distinguer incisure, ouverture et contenus ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+803	15	candidat	C5005	Grand sillon palatin du palatin, forme avec C4981 le canal C4688 ; note 110 exclut le processus ptérygoïdien ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+804	15	candidat	C5006	Processus pyramidal palatin, relief osseux à la jonction des régions ptérygoïdiennes ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+805	15	candidat	C5007	Petits canaux palatins, trajets osseux distincts du grand canal et des petits nerfs palatins, note 111 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+806	15	candidat	C5008	Crête conchale du palatin, appui régional de la conque inférieure ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+807	15	candidat	C5009	Processus maxillaire du palatin, contribution variable à la fermeture du hiatus maxillaire C4980, note 112 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+808	15	candidat	C5010	Crête ethmoïdale du palatin, contact régional avec la conque moyenne ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+809	15	candidat	C5011	Processus orbitaire du palatin, petite contribution au plancher de l'orbite C4705 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+810	15	candidat	C5012	Processus sphénoïdal du palatin, relief de jonction osseuse distinct de l'os sphénoïde ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+811	15	candidat	C5013	Lame horizontale du palatin, composant postérieur du palais dur osseux C4687, raccord C4988 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+812	15	candidat	C5014	Face nasale de la lame horizontale, frontière du plancher nasal ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+813	15	candidat	C5015	Face palatine de la lame horizontale, appui du revêtement oral ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+814	15	candidat	C5016	Petits foramens palatins, ouvertures des trajets correspondants, nombre et contenu à vérifier ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+815	15	candidat	C5017	Épine nasale postérieure, distincte de l'épine antérieure C4968, note 113 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+816	15	candidat	C5018	Crête nasale du palatin, interface médiane avec le vomer C4954 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+817	15	candidat	C5019	Crête palatine transverse, relief de la face inférieure dont la présence varie, note 114 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+818	15	candidat	C5020	Os zygomatique, frontière osseuse orbitaire et support facial ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+819	15	report	-	Variante bipartite de l'os zygomatique (note 115), ne pas instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
+820	15	candidat	C5021	Face latérale du zygomatique, contour jugal distinct des muscles et de la peau, note 116 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+821	15	candidat	C5022	Face temporale du zygomatique, limite de régions profondes ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+822	15	candidat	C5023	Face orbitaire du zygomatique, contribution aux parois latérale et inférieure ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+823	16	candidat	C5024	Processus temporal du zygomatique, raccord à C4913 sans créer une seconde arcade ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+824	16	candidat	C5025	Processus frontal du zygomatique, raccord au processus zygomatique frontal C4752 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+825	16	candidat	C5026	Tubercule orbitaire, relief osseux non constant à distinguer du tubercule marginal, note 117 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+826	16	report	-	Tubercule marginal conditionnel, distinct du tubercule orbitaire ; présence à vérifier.	A_REVOIR	VERIFIE_SOURCE
+827	16	candidat	C5027	Foramen zygomatico-orbitaire, entrée ou ouverture variable du trajet régional ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+828	16	candidat	C5028	Foramen zygomaticofacial, sortie osseuse variable vers tissus de la joue ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+829	16	candidat	C5029	Foramen zygomaticotemporal, ouverture variable vers région temporale ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+830	16	report	-	Rubrique collective des os accessoires, pas de solide supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+831	16	report	-	Os sutural variable, notamment sutures et fontanelles (note 118) ; instanciation selon profil.	A_REVOIR	VERIFIE_SOURCE
+832	16	report	-	Os interpariétal variable, ne pas ajouter à un occipital par défaut.	A_REVOIR	VERIFIE_SOURCE
+833	16	report	-	Prémaxillaire individualisé exceptionnel chez l'humain (note 119), distinguer développement et variante.	A_REVOIR	VERIFIE_SOURCE
+834	16	report	-	Rubrique des os extracrâniens de la tête, aucun solide supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+835	16	candidat	C5030	Mandibule, os mobile porteur des dents inférieures, distinct de la dentition et de son articulation ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+836	16	candidat	C5031	Corps mandibulaire, portion porteuse antérieure distincte des branches ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+837	16	candidat	C5032	Base mandibulaire, bord inférieur du corps distinct de la partie alvéolaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+838	16	candidat	C5033	Symphyse mandibulaire, jonction développementale dont état de fusion est dépendant du stade ; pas deux os adultes autonomes ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+839	16	report	-	Gnathion : point craniométrique, dépend d'une convention de mesure ; pas de volume autonome.	A_REVOIR	VERIFIE_SOURCE
+840	16	candidat	C5034	Protubérance mentonnière, relief externe du corps et non mesure de fonction ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+841	16	candidat	C5035	Tubercule mentonnier, relief adjacent à la protubérance distinct des épines internes ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+842	16	candidat	C5036	Épine mentonnière supérieure, implantation régionale des tissus musculaires, distincte de l'inférieure ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+843	16	candidat	C5037	Épine mentonnière inférieure, implantation régionale distincte de la supérieure ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+844	16	report	-	Genion : repère craniométrique, ne pas créer un solide.	A_REVOIR	VERIFIE_SOURCE
+845	16	candidat	C5038	Foramen mentonnier, ouverture de sortie du trajet neurovasculaire, variable selon dentition et croissance ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+846	16	candidat	C5039	Ligne oblique mandibulaire, relief de la face externe et repère de continuité avec branche ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+847	16	candidat	C5040	Fosse digastrique, zone d'attache musculaire à différencier du ventre musculaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+848	16	candidat	C5041	Ligne mylohyoïdienne, zone d'attache du plancher de la bouche, distincte du sillon neural ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+849	16	report	-	Torus mandibulaire variable du versant lingual (note 120), ne pas imposer à tous les profils.	A_REVOIR	VERIFIE_SOURCE
+850	16	candidat	C5042	Fovéa sublinguale, empreinte osseuse distincte de la glande sublinguale ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+851	16	candidat	C5043	Fovéa submandibulaire, empreinte distincte de la glande salivale, note 121 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+852	16	candidat	C5044	Partie alvéolaire mandibulaire, support remodelé avec état dentaire, distinct du corps et des dents ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+853	16	candidat	C5045	Arc alvéolaire mandibulaire, repère collectif de forme et non arcade dentaire supplémentaire, note 122 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+854	16	candidat	C5046	Alvéoles dentaires mandibulaires, spécialisation régionale du logement C3345 selon dent et stade ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+855	16	candidat	C5047	Septa interalvéolaires mandibulaires, cloisons entre logements voisins ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+856	16	candidat	C5048	Septa interradiculaires mandibulaires, cloisons entre racines d'une dent, spécialisation C3346 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+857	16	candidat	C5049	Reliefs alvéolaires mandibulaires, saillies périphériques en regard des logements ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+858	17	candidat	C5050	Triangle rétromolaire, repère postérieur de la partie dentée distinct de la fosse et des tissus mous ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+859	17	candidat	C5051	Fosse rétromolaire, dépression osseuse locale distincte du triangle ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+860	17	candidat	C5052	Branche mandibulaire, structure latéralisable portant processus et passages ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+861	17	candidat	C5053	Angle mandibulaire, région de transition corps-branche, distinct du point gonion ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+862	17	report	-	Gonion : point de mesure de la région angulaire, distinct de la région osseuse.	A_REVOIR	VERIFIE_SOURCE
+863	17	report	-	Tubérosité massétérique conditionnelle, ne pas imposer le relief ; insertion à instruire indépendamment.	A_REVOIR	VERIFIE_SOURCE
+864	17	report	-	Tubérosité ptérygoïdienne conditionnelle, ne pas imposer le relief ; insertion à instruire indépendamment.	A_REVOIR	VERIFIE_SOURCE
+865	17	candidat	C5054	Foramen alvéolaire inférieur, ouverture du canal de même territoire neurovasculaire, note 123 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+866	17	candidat	C5055	Lingula mandibulaire, relief voisin du foramen, distinct du contenu neural ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+867	17	candidat	C5056	Canal mandibulaire, trajet intraosseux distinct du nerf et des vaisseaux alvéolaires inférieurs ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+868	17	candidat	C5057	Sillon mylohyoïdien, empreinte de passage distincte de la ligne d'insertion TA02:848 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+869	17	candidat	C5058	Processus coronoïde de la mandibule, support insertion du temporal distinct du condyle, note 124 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+870	17	candidat	C5059	Crête temporale mandibulaire, repère du processus et de la branche, distinct de la crête temporale du crâne ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+871	17	candidat	C5060	Incisure mandibulaire entre les deux processus, repère de passage et non articulation, note 125 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+872	17	candidat	C5061	Processus condylaire, support osseux de la composante mandibulaire de l'ATM ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+873	17	candidat	C5062	Condyle mandibulaire, tête osseuse dont interface avec disque et temporal est à distinguer ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+874	17	candidat	C5063	Col mandibulaire, segment de support distinct de la tête ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+875	17	candidat	C5064	Fovéa ptérygoïdienne du col, repère d'insertion musculaire distinct de la surface articulaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

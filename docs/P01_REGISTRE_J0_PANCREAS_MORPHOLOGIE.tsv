@@ -1,0 +1,9 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6704	A07	C1716	boundary	Incisure pancréatique, repère de contour entre tête et prolongement inférieur en rapport avec les vaisseaux mésentériques ; profondeur et visibilité à vérifier, pas de canal ni de compartiment.	TA05:3117	G05;G06	deferred	NON_EVALUE
+C6705	A07	C1719	region	Face antérosupérieure du corps pancréatique, surface orientée vers la bourse omentale et l'estomac ; topologie et couverture à caractériser, sans volume ajouté.	TA05:3120	G05;G06	deferred	NON_EVALUE
+C6706	A07	C1719	region	Face postérieure du corps pancréatique, rapport au plan rétropéritonéal et aux vaisseaux ; distinguer interfaces conjonctives et parenchyme.	TA05:3121	G05;G06	deferred	NON_EVALUE
+C6707	A07	C1719	region	Face antéro-inférieure du corps pancréatique, rapports régionaux au mésocôlon et intestin ; limite avec les autres faces à vérifier, pas une couche distincte.	TA05:3122	G05;G06	deferred	NON_EVALUE
+C6708	A07	C1719	boundary	Bord supérieur du corps pancréatique, repère de contour voisin de trajets artériels spléniques ; ne pas assimiler le bord au vaisseau.	TA05:3123	G05;G06	deferred	NON_EVALUE
+C6709	A07	C1719	boundary	Bord antérieur du corps pancréatique, limite entre faces orientées en avant ; distinguer insertion péritonéale et structure glandulaire.	TA05:3124	G05;G06	deferred	NON_EVALUE
+C6710	A07	C1719	boundary	Bord inférieur du corps pancréatique, repère de contour ; l'appellation postérieure figure comme synonyme TA2, pas de deuxième bord ajouté.	TA05:3125	G05;G06	deferred	NON_EVALUE
+C6711	A07	C1719	region	Éminence omentale pancréatique, relief de la région du corps ; occurrence, limites et correspondance aux variations de contour à instruire, aucun lobe autonome.	TA05:3126	G05;G06	deferred	NON_EVALUE

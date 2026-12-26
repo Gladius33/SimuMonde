@@ -1,0 +1,40 @@
+te2_id	page_imprimee	disposition	fiches_c	motif_original	statut_source	statut_decision
+7600	246	REPORTE	-	Cavité blastocystique : distincte du futur espace amniotique.	VERIFIE_SOURCE	A_REVOIR
+7601	246	REPORTE	-	Masse cellulaire interne ; ni membrane ni cavité.	VERIFIE_SOURCE	A_REVOIR
+7602	246	REPORTE	-	Stade bilaminaire ; aucune date de bascule imposée.	VERIFIE_SOURCE	A_REVOIR
+7603	246	REPORTE	-	Repère trophoblastique à ce stade ; pas une interface de transfert mature.	VERIFIE_SOURCE	A_REVOIR
+7604	246	REPORTE	-	Même famille de cavité dans un autre contexte, sans second stock simultané.	VERIFIE_SOURCE	A_REVOIR
+7605	246	REPORTE	-	Repère du feuillet inférieur ; ne pas assimiler à la paroi amniotique.	VERIFIE_SOURCE	A_REVOIR
+7606	246	REPORTE	-	Feuillet supérieur distinct des cellules amniotiques.	VERIFIE_SOURCE	A_REVOIR
+7607	246	REPORTE	-	Cavité primordiale ; ne pas lui attribuer le stock plus tardif C0433.	VERIFIE_SOURCE	A_REVOIR
+7608	246	REPORTE	-	Stade trilaminaire ; ne fixe ni volume ni débit.	VERIFIE_SOURCE	A_REVOIR
+7609	246	REPORTE	-	Couche trophoblastique distincte de la lumière lacunaire.	VERIFIE_SOURCE	A_REVOIR
+7610	246	REPORTE	-	Lacune précoce ; non équivalence avec l’espace intervilleux mature.	VERIFIE_SOURCE	A_REVOIR
+7611	246	REPORTE	-	Réseau lacunaire précoce, distinct du flux fœtal mature.	VERIFIE_SOURCE	A_REVOIR
+7612	246	REPORTE	-	Repère cellulaire distinct du syncytium et des espaces.	VERIFIE_SOURCE	A_REVOIR
+7613	247	REPORTE	-	Organisation prévillositaire ; pas une villosité terminale par défaut.	VERIFIE_SOURCE	A_REVOIR
+7614	247	REPORTE	-	Cavité nommée dans ce contexte ; pas de fusion avec la cavité définitive.	VERIFIE_SOURCE	A_REVOIR
+7615	247	REPORTE	-	Cellules de l’amnios en formation ; ne pas déduire une perméabilité.	VERIFIE_SOURCE	A_REVOIR
+7616	247	REPORTE	-	Membrane primordiale distincte de l’amnios définitif.	VERIFIE_SOURCE	A_REVOIR
+7617	247	RAPPROCHEMENT	C0433	Cavité amniotique définitive ; rapprochement avec le compartiment, pas avec le volume.	VERIFIE_SOURCE	A_REVOIR
+7618	247	REPORTE	-	Repère du disque embryonnaire, distinct des cavités annexielles.	VERIFIE_SOURCE	A_REVOIR
+7619	247	REPORTE	-	Feuillet du disque dans ce contexte ; pas un deuxième stock.	VERIFIE_SOURCE	A_REVOIR
+7620	247	REPORTE	-	Territoire caudal lié au développement du mésoblaste ; aucune loi temporelle.	VERIFIE_SOURCE	A_REVOIR
+7621	247	REPORTE	-	Contexte extraembryonnaire ; distinguer ses deux localisations voisines.	VERIFIE_SOURCE	A_REVOIR
+7622	247	REPORTE	-	Repère angioblastique sans débit ni perfusion déduits.	VERIFIE_SOURCE	A_REVOIR
+7623	247	REPORTE	-	Crête prévillositaire, à distinguer d’un vaisseau ou d’un espace.	VERIFIE_SOURCE	A_REVOIR
+7624	247	REPORTE	-	Réseau tissulaire, pas une lumière liquidienne.	VERIFIE_SOURCE	A_REVOIR
+7625	247	REPORTE	-	Repère du feuillet inférieur dans ce contexte, sans fusion automatique des lignes.	VERIFIE_SOURCE	A_REVOIR
+7626	247	REPORTE	-	Attache embryonnaire ; ne pas lui substituer un cordon mature.	VERIFIE_SOURCE	A_REVOIR
+7627	247	REPORTE	-	Repère général de vésicule, pas un stock additionnel à ses formes.	VERIFIE_SOURCE	A_REVOIR
+7628	247	REPORTE	-	Forme primaire de la vésicule ; ne pas l’assimiler à la secondaire.	VERIFIE_SOURCE	A_REVOIR
+7629	247	REPORTE	-	Lumière de la vésicule ; distincte de la cavité amniotique.	VERIFIE_SOURCE	A_REVOIR
+7630	247	REPORTE	-	Feuillet extraembryonnaire ; pas assimilable à tout le sac.	VERIFIE_SOURCE	A_REVOIR
+7631	247	REPORTE	-	Repère déciduale maternel ; distinct d’un trajet sanguin.	VERIFIE_SOURCE	A_REVOIR
+7632	247	REPORTE	-	Repère vitellin ; ne pas l’additionner d’emblée au volume d’une autre ligne.	VERIFIE_SOURCE	A_REVOIR
+7633	247	REPORTE	-	Vésicule chorionique à un stade précoce ; pas la cavité amniotique.	VERIFIE_SOURCE	A_REVOIR
+7634	247	RAPPROCHEMENT	C0438	Région du chorion villositaire ; distincte du placenta entier.	VERIFIE_SOURCE	A_REVOIR
+7635	247	REPORTE	-	Ensemble chorionique ; distinguer sa paroi de sa lumière.	VERIFIE_SOURCE	A_REVOIR
+7636	247	REPORTE	-	Cavité choriale extraembryonnaire ; ne pas la joindre à C0433.	VERIFIE_SOURCE	A_REVOIR
+7637	247	REPORTE	-	Repère mésoblastique sous son premier qualificatif local.	VERIFIE_SOURCE	A_REVOIR
+7638	247	REPORTE	-	Repère mésoblastique sous un autre qualificatif ; ne pas dédupliquer par le nom.	VERIFIE_SOURCE	A_REVOIR

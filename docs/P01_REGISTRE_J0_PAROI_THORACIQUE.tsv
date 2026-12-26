@@ -1,0 +1,17 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0489	A01	-	structure	Côtes, instances par numéro et côté, reliefs attachés	TA02:1118	G02;G06	deferred	NON_EVALUE
+C0490	A02	-	structure	Cartilages costaux, par niveau et côté	TA02:1140	G02;G06	deferred	NON_EVALUE
+C0491	A01	-	structure	Sternum, parties et état de maturation distingués	TA02:1129	G02;G06	deferred	NON_EVALUE
+C0492	A01	-	structure	Vertèbres thoraciques, instances selon le niveau	TA02:1059	G02;G06	deferred	NON_EVALUE
+C0493	A02	-	interface	Contact postérieur par la tête costale	TA03:1721	G02;G06	deferred	NON_EVALUE
+C0494	A02	-	interface	Contact postérieur par le tubercule costal	TA03:1724	G02;G06	deferred	NON_EVALUE
+C0495	A02	-	interface	Contact entre portion osseuse costale et cartilage correspondant	TA03:1714	G02;G06	deferred	NON_EVALUE
+C0496	A02	-	interface	Jonction antérieure cartilagineuse de la première côte	TA03:1713	G02;G06	deferred	NON_EVALUE
+C0497	A02	-	interface	Jonctions sternochondrales synoviales, selon étage	TA03:1730	G02;G06	deferred	NON_EVALUE
+C0498	A02	-	interface	Jonctions interchondrales d'étages adjacents	TA03:1735	G02;G06	deferred	NON_EVALUE
+C0499	A02	-	interface	Limite entre corps sternal et xiphoïde	TA03:1716	G02;G06	deferred	NON_EVALUE
+C0500	A02	-	interface	Limite entre manubrium et corps sternal	TA03:1717	G02;G06	deferred	NON_EVALUE
+C0501	A02	-	structure	Membrane intercostale externe, passive	TA03:1710	G02;G06	deferred	NON_EVALUE
+C0502	A02	-	structure	Membrane intercostale interne, passive	TA03:1711	G02;G06	deferred	NON_EVALUE
+C0503	A01	-	structure	Repère géométrique de la cage thoracique, sans solide additionnel	TA02:1096	G02;G06	deferred	NON_EVALUE
+C0504	A02	-	structure	Repère régional entre côtes, sans stock autonome de fluide	TA02:1102	G02;G06	deferred	NON_EVALUE

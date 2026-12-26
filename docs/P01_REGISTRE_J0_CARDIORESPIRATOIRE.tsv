@@ -1,0 +1,71 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0001	A04	-	organ	Cœur	TA12:3932	G01	aggregate	NON_EVALUE
+C0002	A04	C0001	chamber	Oreillette droite	TA12:4022	G01	initial	NON_EVALUE
+C0003	A04	C0001	chamber	Ventricule droit	TA12:4038	G01	initial	NON_EVALUE
+C0004	A04	C0001	chamber	Oreillette gauche	TA12:4054	G01	initial	NON_EVALUE
+C0005	A04	C0001	chamber	Ventricule gauche	TA12:4062	G01	initial	NON_EVALUE
+C0006	A04	C0001	interface	Valve tricuspide	TA12:3982	G01	initial	NON_EVALUE
+C0007	A04	C0001	interface	Valve pulmonaire	TA12:4008	G01	initial	NON_EVALUE
+C0008	A04	C0001	interface	Valve mitrale	TA12:3987	G01	initial	NON_EVALUE
+C0009	A04	C0001	interface	Valve aortique	TA12:3993	G01	initial	NON_EVALUE
+C0010	A04	C0001	structure	Septum interventriculaire	TA12:3970	G01	deferred	NON_EVALUE
+C0011	A04	C0001	structure	Septum interatrial	TA12:3964	G01	deferred	NON_EVALUE
+C0012	A04	C0001	tissue	Myocarde	TA12:3950	G01	aggregate	NON_EVALUE
+C0013	A04	C0001	tissue	Endocarde	TA12:3962	G01	deferred	NON_EVALUE
+C0014	A04	C0001	tissue	Épicarde	TA07:3351;TA12:3947	G01	deferred	NON_EVALUE
+C0015	A04	-	structure	Péricarde	TA07:3341	G01	deferred	NON_EVALUE
+C0016	A04	C0001	structure	Nœud sinoatrial	TA12:3953	G01	deferred	NON_EVALUE
+C0017	A04	C0001	structure	Nœud atrioventriculaire	TA12:3954	G01	deferred	NON_EVALUE
+C0018	A04	C0001	structure	Faisceau atrioventriculaire et branches	TA12:3955;TA12:3956;TA12:3957;TA12:3958;TA12:3959;TA12:3960	G01	deferred	NON_EVALUE
+C0019	A04	C0001	structure	Réseau de conduction ventriculaire distal	TA12	G01	deferred	NON_EVALUE
+C0020	A04	-	vessel	Tronc pulmonaire	TA12:4075	G01	initial	NON_EVALUE
+C0021	A04	C0020	vessel	Artère pulmonaire droite	TA12:4077	G01	aggregate	NON_EVALUE
+C0022	A04	C0020	vessel	Artère pulmonaire gauche	TA12:4091	G01	aggregate	NON_EVALUE
+C0023	A04	-	compartment	Lit capillaire pulmonaire agrégé	OS22.4	G01	initial	NON_EVALUE
+C0024	A04	-	vessel	Veines pulmonaires droites	TA12:4108;TA12:4115	G01	aggregate	NON_EVALUE
+C0025	A04	-	vessel	Veines pulmonaires gauches	TA12:4119;TA12:4125	G01	aggregate	NON_EVALUE
+C0026	A04	-	vessel	Aorte	TA12:4175	G01	initial	NON_EVALUE
+C0027	A04	-	vessel	Veine cave supérieure	TA12	G01	aggregate	NON_EVALUE
+C0028	A04	-	vessel	Veine cave inférieure	TA12	G01	aggregate	NON_EVALUE
+C0029	A04	-	compartment	Réseau vasculaire systémique agrégé	OS20	G01	initial	NON_EVALUE
+C0030	A04	-	vessel	Artère coronaire droite	TA12:4131	G01	deferred	NON_EVALUE
+C0031	A04	-	vessel	Artère coronaire gauche	TA12:4142	G01	deferred	NON_EVALUE
+C0032	A04	-	vessel	Sinus coronaire	TA12:4158	G01	deferred	NON_EVALUE
+C0033	A06	C6716	structure	Cavités nasales, agrégat latéralisable de passages, surfaces et interfaces C6754–C6763 ; bilan de volume gazeux et flux par frontières définies sans ajouter les volumes des régions, du cadre C4715 ni du nez entier. Géométrie, débit, résistance et état de congestion mesurés séparément.	TA06:3165	G01	aggregate	NON_EVALUE
+C0034	A06	-	structure	Larynx, ensemble d'armatures, jonctions, tissus et lumière réglable, en continuité fonctionnelle avec pharynx et trachée ; distinguer respiration, phonation et protection lors de déglutition, sans ajouter les volumes des sous-régions.	TA06:3184	G01	aggregate	NON_EVALUE
+C0035	A06	-	structure	Trachée	TA06:3213	G01	aggregate	NON_EVALUE
+C0036	A06	-	organ	Poumon droit	TA06:3283	G01	aggregate	NON_EVALUE
+C0037	A06	-	organ	Poumon gauche	TA06:3299	G01	aggregate	NON_EVALUE
+C0038	A06	C0036	structure	Bronche principale droite	TA06:3237	G01	aggregate	NON_EVALUE
+C0039	A06	C0037	structure	Bronche principale gauche	TA06:3252	G01	aggregate	NON_EVALUE
+C0040	A06	C0036	structure	Lobes pulmonaires droits	TA06	G01	deferred	NON_EVALUE
+C0041	A06	C0037	structure	Lobes pulmonaires gauches	TA06	G01	deferred	NON_EVALUE
+C0042	A06	-	structure	Bronchioles terminales	OS22.1	G01	aggregate	NON_EVALUE
+C0043	A06	-	structure	Bronchioles respiratoires	OS22.1	G01	aggregate	NON_EVALUE
+C0044	A06	-	structure	Canaux alvéolaires	OS22.1	G01	aggregate	NON_EVALUE
+C0045	A06	-	structure	Alvéoles pulmonaires	OS22.1	G01	initial	NON_EVALUE
+C0046	A06	-	tissue	Plèvre pariétale	TA07:3326	G02	initial	NON_EVALUE
+C0047	A06	-	tissue	Plèvre viscérale	TA07:3325	G02	initial	NON_EVALUE
+C0048	A06	-	compartment	Espace pleural	TA07:3316;OS22.3	G02	initial	NON_EVALUE
+C0049	A06	-	interface	Interface alvéolo-capillaire	OS22.4	G01	initial	NON_EVALUE
+C0050	A06	-	tissue	Épithélium alvéolaire	OS22.1	G01	aggregate	NON_EVALUE
+C0051	A06	C0050	cell	Pneumocytes de type I	OS22.1	G01	deferred	NON_EVALUE
+C0052	A06	C0050	cell	Pneumocytes de type II	OS22.1	G01	deferred	NON_EVALUE
+C0053	A06	-	component	Surfactant pulmonaire	OS22.3	G02	aggregate	NON_EVALUE
+C0054	A05	-	compartment	Plasma	OS18	G01	initial	NON_EVALUE
+C0055	A05	-	cell	Érythrocytes	OS18	G01	initial	NON_EVALUE
+C0056	A05	C0055	component	Hémoglobine	OS22.5	G01	initial	NON_EVALUE
+C0057	A05	-	cell	Leucocytes	OS18	G01	deferred	NON_EVALUE
+C0058	A05	-	component	Plaquettes	OS18	G01	deferred	NON_EVALUE
+C0059	A03	-	organ	Diaphragme	OS22.3	G02	initial	NON_EVALUE
+C0060	A03	-	structure	Muscles intercostaux externes	OS22.3	G02	aggregate	NON_EVALUE
+C0061	A03	-	structure	Muscles intercostaux internes	OS22.3	G02	deferred	NON_EVALUE
+C0062	A10	-	structure	Bulbe rachidien	OS22.3	G02	initial	NON_EVALUE
+C0063	A10	-	structure	Pont	OS22.3	G02	aggregate	NON_EVALUE
+C0064	A10	-	structure	Nerfs phréniques	OS22.3	G02	aggregate	NON_EVALUE
+C0065	A06	-	compartment	Espace mort ventilatoire physiologique	OS22.3	G01	aggregate	NON_EVALUE
+C0066	A16	-	compartment	Compartiment tissulaire consommateur d’oxygène	OS22.4	G01	initial	NON_EVALUE
+C0067	A10	-	interface	Chémorécepteurs centraux	OS22.3	G02	initial	NON_EVALUE
+C0068	A04	-	structure	Corpuscules carotidiens	OS22.3	G02	initial	NON_EVALUE
+C0069	A04	-	structure	Corpuscules aortiques	OS22.3	G02	aggregate	NON_EVALUE
+C0070	A04	-	interface	Endothélium capillaire pulmonaire	OS22.4	G01	aggregate	NON_EVALUE

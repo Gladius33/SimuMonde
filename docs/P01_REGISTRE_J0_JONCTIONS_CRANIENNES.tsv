@@ -1,0 +1,67 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5610	A02	C1001	structure	Ligament ptérygospinal, liaison entre reliefs sphénoïdaux, présence, trajet et ossification à vérifier	TA03:1566	G06;G12	deferred	NON_EVALUE
+C5611	A02	C1001	structure	Ligament stylohyoïdien, trajet entre processus styloïde et hyoïde C5065, distinct des os et muscles	TA03:1567	G05;G06	deferred	NON_EVALUE
+C5612	A02	C1001	structure	Ligament sphénomandibulaire, liaison cranio-mandibulaire distincte de la capsule de l'ATM (note 218)	TA03:1568	G05;G06	deferred	NON_EVALUE
+C5613	A02	C1001	structure	Ligament stylomandibulaire, liaison distincte du stylohyoïdien et de la capsule de l'ATM (note 219)	TA03:1569	G05;G06	deferred	NON_EVALUE
+C5614	A02	C1001	structure	Ligament auriculaire antérieur, fixation du pavillon à distinguer du cartilage	TA03:1571	G06;G13	deferred	NON_EVALUE
+C5615	A02	C1001	structure	Ligament auriculaire supérieur, fixation régionale du pavillon	TA03:1572	G06;G13	deferred	NON_EVALUE
+C5616	A02	C1001	structure	Ligament auriculaire postérieur, fixation distincte des deux autres	TA03:1573	G06;G13	deferred	NON_EVALUE
+C5617	A02	C5604	interface	Suture coronale, contact frontal–pariétal par côté, bords osseux distincts de la jonction	TA03:1575	G06;G11	deferred	NON_EVALUE
+C5618	A02	C5604	interface	Suture sagittale, interface médiane entre pariétaux, maturation régionale	TA03:1576	G06;G11	deferred	NON_EVALUE
+C5619	A02	C5604	interface	Suture lambdoïde, interface pariéto-occipitale, état de fusion à caractériser	TA03:1577	G06;G11	deferred	NON_EVALUE
+C5620	A02	C5604	interface	Suture occipitomastoïdienne, contact occipital–portion mastoïdienne temporale	TA03:1578	G06;G11	deferred	NON_EVALUE
+C5621	A02	C5604	interface	Suture sphénofrontale, contact entre sphénoïde et frontal selon territoire	TA03:1580	G06;G11	deferred	NON_EVALUE
+C5622	A02	C5604	interface	Suture sphénoethmoïdale fibreuse, distincte de la synchondrose homonyme de développement	TA03:1581	G06;G11	deferred	NON_EVALUE
+C5623	A02	C5604	interface	Suture sphénosquameuse, contact grande aile et écaille temporale	TA03:1582	G06;G11	deferred	NON_EVALUE
+C5624	A02	C5604	interface	Suture sphénopariétale, contact entre grande aile et pariétal	TA03:1583	G06;G11	deferred	NON_EVALUE
+C5625	A02	C5604	interface	Suture squameuse, contact pariétal–écaille temporale	TA03:1584	G06;G11	deferred	NON_EVALUE
+C5626	A02	C5604	interface	Suture pariétomastoïdienne, contact pariétal–portion mastoïdienne	TA03:1586	G06;G11	deferred	NON_EVALUE
+C5627	A02	C5604	interface	Suture frontonasale, jonction frontal et os nasal	TA03:1588	G06;G11	deferred	NON_EVALUE
+C5628	A02	C5604	interface	Suture frontoethmoïdale, interface des os, distincte des canaux et foramens ethmoïdaux	TA03:1589	G06;G11	deferred	NON_EVALUE
+C5629	A02	C5604	interface	Suture frontomaxillaire, contact frontal–processus frontal du maxillaire	TA03:1590	G06;G11	deferred	NON_EVALUE
+C5630	A02	C5604	interface	Suture frontolacrymale, contact frontal–os lacrymal	TA03:1591	G06;G11	deferred	NON_EVALUE
+C5631	A02	C5604	interface	Suture frontozygomatique, contact latéral orbitaire	TA03:1592	G06;G11	deferred	NON_EVALUE
+C5632	A02	C5604	interface	Suture zygomaticomaxillaire, contact os zygomatique–maxillaire	TA03:1593	G06;G11	deferred	NON_EVALUE
+C5633	A02	C5604	interface	Suture ethmoïdomaxillaire, contact osseux distinct du méat nasal	TA03:1594	G06;G11	deferred	NON_EVALUE
+C5634	A02	C5604	interface	Suture ethmoïdolacrymale, contact osseux orbitaire, note 222	TA03:1595	G06;G11	deferred	NON_EVALUE
+C5635	A02	C5604	interface	Suture sphénovomérienne, jonction entre sphénoïde et vomer, note 223	TA03:1596	G06;G11	deferred	NON_EVALUE
+C5636	A02	C5604	interface	Suture sphénozygomatique, contact entre sphénoïde et zygomatique	TA03:1597	G06;G11	deferred	NON_EVALUE
+C5637	A02	C5604	interface	Suture sphénomaxillaire, contact régional entre sphénoïde et maxillaire	TA03:1598	G06;G11	deferred	NON_EVALUE
+C5638	A02	C5604	interface	Suture temporozygomatique, raccord des processus de l'arcade zygomatique	TA03:1599	G06;G11	deferred	NON_EVALUE
+C5639	A02	C5604	interface	Suture internasale, raccord médian des deux os nasaux	TA03:1600	G06;G11	deferred	NON_EVALUE
+C5640	A02	C5604	interface	Suture nasomaxillaire, contact os nasal–maxillaire	TA03:1601	G06;G11	deferred	NON_EVALUE
+C5641	A02	C5604	interface	Suture lacrymomaxillaire, contact régional et non conduit nasolacrymal	TA03:1602	G06;G11	deferred	NON_EVALUE
+C5642	A02	C5604	interface	Suture lacrymoconchale, contact os lacrymal–conque inférieure	TA03:1603	G06;G11	deferred	NON_EVALUE
+C5643	A02	C5604	interface	Suture intermaxillaire, interface médiane entre maxillaires	TA03:1604	G06;G11	deferred	NON_EVALUE
+C5644	A02	C5604	interface	Suture palatomaxillaire, contact du palatin avec maxillaire, distinct du qualificatif de suture transverse	TA03:1606	G06;G11	deferred	NON_EVALUE
+C5645	A02	C5604	interface	Suture palatoethmoïdale, contact régional entre palatin et ethmoïde	TA03:1607	G06;G11	deferred	NON_EVALUE
+C5646	A02	C5604	interface	Suture palatine médiane, jonction médiane du palais osseux, peut comprendre plusieurs segments sans doublonner leurs interfaces	TA03:1608	G05;G06;G11	deferred	NON_EVALUE
+C5647	A02	C5644	region	Suture palatine transverse, repère palatin du raccord maxillo-palatin C5644 ; relation topologique à confirmer, aucun second contact au même site	TA03:1609	G05;G06;G11	deferred	NON_EVALUE
+C5648	A02	C1011	interface	Synchondrose sphéno-occipitale, interface de croissance à la base du crâne, distincte de son état de fusion	TA03:1615	G06;G11	deferred	NON_EVALUE
+C5649	A02	C1011	interface	Synchondrose sphénopétreuse, interface entre sphénoïde et temporal pierreux, état de tissu à instruire	TA03:1616	G06;G11	deferred	NON_EVALUE
+C5650	A02	C1011	interface	Synchondrose pétro-occipitale, interface entre temporal pierreux et occipital	TA03:1617	G06;G11	deferred	NON_EVALUE
+C5651	A02	C1011	interface	Synchondrose intra-occipitale postérieure, entre écaille et partie latérale ; présence conditionnée au stade de développement	TA03:1618	G06;G11;G15	deferred	NON_EVALUE
+C5652	A02	C1011	interface	Synchondrose intra-occipitale antérieure, entre partie basilaire et latérale ; stade de développement distinct	TA03:1619	G06;G11;G15	deferred	NON_EVALUE
+C5653	A02	C1011	interface	Synchondrose sphénoethmoïdale, interface cartilagineuse de maturation, distincte de la suture homonyme (note 226)	TA03:1620	G06;G11;G15	deferred	NON_EVALUE
+C5654	A02	C1029	interface	Articulation temporomandibulaire, contact condyle–disque–temporal latéralisé, avec espaces supérieur et inférieur	TA03:1622	G05;G06;G13	deferred	NON_EVALUE
+C5655	A02	C5654	structure	Disque temporomandibulaire, structure interposée séparant cavités, continuité et mouvement à vérifier	TA03:1623	G05;G06;G13	deferred	NON_EVALUE
+C5656	A02	C5654	structure	Ligament temporomandibulaire latéral, renfort régional de capsule, distinct des autres attaches (note 227)	TA03:1624	G05;G06	deferred	NON_EVALUE
+C5657	A02	C5654	structure	Ligament temporomandibulaire médial, renfort distinct du latéral	TA03:1625	G05;G06	deferred	NON_EVALUE
+C5658	A02	C5654	tissue	Membrane synoviale supérieure de l'ATM, interface d'échange de l'espace supérieur	TA03:1626	G05;G06;G08	deferred	NON_EVALUE
+C5659	A02	C5654	tissue	Membrane synoviale inférieure de l'ATM, interface d'échange de l'espace inférieur	TA03:1627	G05;G06;G08	deferred	NON_EVALUE
+C5660	A02	C5654	compartment	Cavité supérieure de l'ATM, espace au-dessus du disque côté temporal, contenu et continuité distincts	TA03:1628	G05;G06;G08	deferred	NON_EVALUE
+C5661	A02	C5654	compartment	Cavité inférieure de l'ATM, espace entre disque et condyle ; échanges à instruire	TA03:1629	G05;G06;G08	deferred	NON_EVALUE
+C5662	A02	C1029	interface	Articulation atlanto-occipitale, contacts entre condyles occipitaux et surfaces supérieures de C1, distincte de C1–C2	TA03:1630	G06;G13	deferred	NON_EVALUE
+C5663	A02	C5662	structure	Membrane atlanto-occipitale antérieure, limites entre occiput et arc antérieur, distincte du contact synovial	TA03:1631	G06;G12	deferred	NON_EVALUE
+C5664	A02	C5662	structure	Membrane atlanto-occipitale postérieure, interface avec tissus voisins du canal, distincte des méninges	TA03:1633	G06;G12	deferred	NON_EVALUE
+C5665	A02	C5662	structure	Ligament atlanto-occipital latéral, maintien régional, distinct des membranes antérieure/postérieure	TA03:1634	G06;G13	deferred	NON_EVALUE
+C5666	A02	C1005	interface	Syndesmose tympanostapédienne, liaison fibreuse entre base de l'étrier et fenêtre vestibulaire, ligament annulaire en est un composant	TA03:1637	G06;G08;G13	deferred	NON_EVALUE
+C5667	A02	C1001	structure	Ligament antérieur du marteau, attache de chaîne ossiculaire vers paroi, distinct du muscle	TA03:1639	G06;G13	deferred	NON_EVALUE
+C5668	A02	C1001	structure	Ligament supérieur du marteau, attache de la tête, distinct de l'antérieur	TA03:1640	G06;G13	deferred	NON_EVALUE
+C5669	A02	C1001	structure	Ligament latéral du marteau, fixation régionale distincte	TA03:1641	G06;G13	deferred	NON_EVALUE
+C5670	A02	C1001	structure	Ligament supérieur de l'enclume, attache régionale distincte du postérieur	TA03:1642	G06;G13	deferred	NON_EVALUE
+C5671	A02	C1001	structure	Ligament postérieur de l'enclume, attache régionale de branche courte	TA03:1643	G06;G13	deferred	NON_EVALUE
+C5672	A02	C5083	structure	Membrane stapédienne, espace membraneux entre branches de l'étrier à contrôler, distincte de l'annulaire de platine	TA03:1644	G06;G13	deferred	NON_EVALUE
+C5673	A02	C5666	structure	Ligament annulaire de l'étrier, fixation périphérique de la platine et interface mécanique, non membrane stapédienne	TA03:1645	G06;G08;G13	deferred	NON_EVALUE
+C5674	A02	C1029	interface	Articulation incudomalléaire, contact entre tête du marteau et corps de l'enclume, distinct des deux surfaces osseuses	TA03:1647	G06;G13	deferred	NON_EVALUE
+C5675	A02	C1029	interface	Articulation incudostapédienne, contact entre processus lenticulaire et tête de l'étrier, distinct de la syndesmose de platine	TA03:1648	G06;G13	deferred	NON_EVALUE

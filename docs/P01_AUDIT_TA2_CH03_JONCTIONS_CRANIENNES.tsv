@@ -1,0 +1,87 @@
+ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1563	37	repere	-	Rubrique jonctions crâniennes, pas de jonction propre. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1564	37	repere	-	Rubrique jonctions fibreuses crâniennes, catégorie non additive. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1565	37	repere	-	Rubrique syndesmoses crâniennes, types régionaux sans deuxième contact. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1566	37	candidat	C5610	Ligament ptérygospinal, liaison entre reliefs sphénoïdaux, présence, trajet et ossification à vérifier. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1567	37	candidat	C5611	Ligament stylohyoïdien, trajet entre processus styloïde et hyoïde C5065, distinct des os et muscles. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1568	37	candidat	C5612	Ligament sphénomandibulaire, liaison cranio-mandibulaire distincte de la capsule de l'ATM (note 218). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1569	37	candidat	C5613	Ligament stylomandibulaire, liaison distincte du stylohyoïdien et de la capsule de l'ATM (note 219). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1570	37	repere	-	Rubrique ligaments auriculaires, ne pas ajouter un ligament superposé. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1571	37	candidat	C5614	Ligament auriculaire antérieur, fixation du pavillon à distinguer du cartilage. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1572	37	candidat	C5615	Ligament auriculaire supérieur, fixation régionale du pavillon. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1573	37	candidat	C5616	Ligament auriculaire postérieur, fixation distincte des deux autres. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1574	37	repere	-	Rubrique sutures crâniennes (note 220), type C5604 et instances régionales. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1575	37	interface_a_relier	C5617	Suture coronale, contact frontal–pariétal par côté, bords osseux distincts de la jonction. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1576	37	interface_a_relier	C5618	Suture sagittale, interface médiane entre pariétaux, maturation régionale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1577	37	interface_a_relier	C5619	Suture lambdoïde, interface pariéto-occipitale, état de fusion à caractériser. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1578	37	interface_a_relier	C5620	Suture occipitomastoïdienne, contact occipital–portion mastoïdienne temporale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1579	37	report	-	Suture occipitale accessoire, variante conditionnelle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1580	37	interface_a_relier	C5621	Suture sphénofrontale, contact entre sphénoïde et frontal selon territoire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1581	37	interface_a_relier	C5622	Suture sphénoethmoïdale fibreuse, distincte de la synchondrose homonyme de développement. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1582	37	interface_a_relier	C5623	Suture sphénosquameuse, contact grande aile et écaille temporale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1583	37	interface_a_relier	C5624	Suture sphénopariétale, contact entre grande aile et pariétal. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1584	37	interface_a_relier	C5625	Suture squameuse, contact pariétal–écaille temporale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1585	38	report	-	Suture frontale persistante, variante de persistance adulte distincte de la suture transitoire du développement (note 221), aucune instance universelle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1586	38	interface_a_relier	C5626	Suture pariétomastoïdienne, contact pariétal–portion mastoïdienne. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1587	38	report	-	Suture squamomastoïdienne, variante conditionnelle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1588	38	interface_a_relier	C5627	Suture frontonasale, jonction frontal et os nasal. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1589	38	interface_a_relier	C5628	Suture frontoethmoïdale, interface des os, distincte des canaux et foramens ethmoïdaux. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1590	38	interface_a_relier	C5629	Suture frontomaxillaire, contact frontal–processus frontal du maxillaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1591	38	interface_a_relier	C5630	Suture frontolacrymale, contact frontal–os lacrymal. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1592	38	interface_a_relier	C5631	Suture frontozygomatique, contact latéral orbitaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1593	38	interface_a_relier	C5632	Suture zygomaticomaxillaire, contact os zygomatique–maxillaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1594	38	interface_a_relier	C5633	Suture ethmoïdomaxillaire, contact osseux distinct du méat nasal. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1595	38	interface_a_relier	C5634	Suture ethmoïdolacrymale, contact osseux orbitaire, note 222. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1596	38	interface_a_relier	C5635	Suture sphénovomérienne, jonction entre sphénoïde et vomer, note 223. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1597	38	interface_a_relier	C5636	Suture sphénozygomatique, contact entre sphénoïde et zygomatique. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1598	38	interface_a_relier	C5637	Suture sphénomaxillaire, contact régional entre sphénoïde et maxillaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1599	38	interface_a_relier	C5638	Suture temporozygomatique, raccord des processus de l'arcade zygomatique. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1600	38	interface_a_relier	C5639	Suture internasale, raccord médian des deux os nasaux. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1601	38	interface_a_relier	C5640	Suture nasomaxillaire, contact os nasal–maxillaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1602	38	interface_a_relier	C5641	Suture lacrymomaxillaire, contact régional et non conduit nasolacrymal. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1603	38	interface_a_relier	C5642	Suture lacrymoconchale, contact os lacrymal–conque inférieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1604	38	interface_a_relier	C5643	Suture intermaxillaire, interface médiane entre maxillaires. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1605	38	report	-	Suture incisive, variante conditionnelle avec composant incisif (note 224). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1606	38	interface_a_relier	C5644	Suture palatomaxillaire, contact du palatin avec maxillaire, distinct du qualificatif de suture transverse. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1607	38	interface_a_relier	C5645	Suture palatoethmoïdale, contact régional entre palatin et ethmoïde. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1608	38	interface_a_relier	C5646	Suture palatine médiane, jonction médiane du palais osseux, peut comprendre plusieurs segments sans doublonner leurs interfaces. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1609	38	repere	C5647	Suture palatine transverse, repère palatin du raccord maxillo-palatin C5644 ; relation topologique à confirmer, aucun second contact au même site. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1610	38	repere	C1008	Syndesmose dentoalvéolaire ou gomphose C1008 déjà décrite. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1611	38	repere	C1009;C3340	Ligament parodontal C1009 et disposition ligamentaire C3340, délimiter le même tissu sans doublon. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1612	38	repere	C3315	Cément radiculaire déjà C3315, tissu minéralisé d'interface distinct de l'os. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1613	38	repere	-	Rubrique jonctions cartilagineuses crâniennes, non additive. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1614	38	repere	-	Rubrique synchondroses crâniennes, type C1011, note 225 : ne pas confondre ligaments et cartilage. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1615	38	interface_a_relier	C5648	Synchondrose sphéno-occipitale, interface de croissance à la base du crâne, distincte de son état de fusion. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1616	38	interface_a_relier	C5649	Synchondrose sphénopétreuse, interface entre sphénoïde et temporal pierreux, état de tissu à instruire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1617	38	interface_a_relier	C5650	Synchondrose pétro-occipitale, interface entre temporal pierreux et occipital. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1618	38	interface_a_relier	C5651	Synchondrose intra-occipitale postérieure, entre écaille et partie latérale ; présence conditionnée au stade de développement. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1619	38	interface_a_relier	C5652	Synchondrose intra-occipitale antérieure, entre partie basilaire et latérale ; stade de développement distinct. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1620	38	interface_a_relier	C5653	Synchondrose sphénoethmoïdale, interface cartilagineuse de maturation, distincte de la suture homonyme (note 226). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1621	38	repere	-	Rubrique articulations synoviales du crâne, non additive. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1622	38	interface_a_relier	C5654	Articulation temporomandibulaire, contact condyle–disque–temporal latéralisé, avec espaces supérieur et inférieur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1623	39	candidat	C5655	Disque temporomandibulaire, structure interposée séparant cavités, continuité et mouvement à vérifier. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1624	39	candidat	C5656	Ligament temporomandibulaire latéral, renfort régional de capsule, distinct des autres attaches (note 227). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1625	39	candidat	C5657	Ligament temporomandibulaire médial, renfort distinct du latéral. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1626	39	candidat	C5658	Membrane synoviale supérieure de l'ATM, interface d'échange de l'espace supérieur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1627	39	candidat	C5659	Membrane synoviale inférieure de l'ATM, interface d'échange de l'espace inférieur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1628	39	candidat	C5660	Cavité supérieure de l'ATM, espace au-dessus du disque côté temporal, contenu et continuité distincts. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1629	39	candidat	C5661	Cavité inférieure de l'ATM, espace entre disque et condyle ; échanges à instruire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1630	39	interface_a_relier	C5662	Articulation atlanto-occipitale, contacts entre condyles occipitaux et surfaces supérieures de C1, distincte de C1–C2. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1631	39	candidat	C5663	Membrane atlanto-occipitale antérieure, limites entre occiput et arc antérieur, distincte du contact synovial. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1632	39	report	-	Ligament atlanto-occipital antérieur entre parenthèses, présence ou distinction avec membrane antérieure à vérifier, pas deuxième liaison par défaut. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1633	39	candidat	C5664	Membrane atlanto-occipitale postérieure, interface avec tissus voisins du canal, distincte des méninges. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1634	39	candidat	C5665	Ligament atlanto-occipital latéral, maintien régional, distinct des membranes antérieure/postérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1635	39	repere	-	Rubrique jonctions des osselets, chaîne C4506 déjà décrite. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1636	39	repere	-	Rubrique jonctions fibreuses des osselets, non additive. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1637	39	interface_a_relier	C5666	Syndesmose tympanostapédienne, liaison fibreuse entre base de l'étrier et fenêtre vestibulaire, ligament annulaire en est un composant. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1638	39	repere	-	Rubrique ligaments des osselets, chaque attache distincte. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1639	39	candidat	C5667	Ligament antérieur du marteau, attache de chaîne ossiculaire vers paroi, distinct du muscle. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1640	39	candidat	C5668	Ligament supérieur du marteau, attache de la tête, distinct de l'antérieur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1641	39	candidat	C5669	Ligament latéral du marteau, fixation régionale distincte. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1642	39	candidat	C5670	Ligament supérieur de l'enclume, attache régionale distincte du postérieur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1643	39	candidat	C5671	Ligament postérieur de l'enclume, attache régionale de branche courte. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1644	39	candidat	C5672	Membrane stapédienne, espace membraneux entre branches de l'étrier à contrôler, distincte de l'annulaire de platine. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1645	39	candidat	C5673	Ligament annulaire de l'étrier, fixation périphérique de la platine et interface mécanique, non membrane stapédienne. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1646	39	repere	-	Rubrique articulations des osselets, non additive. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1647	39	interface_a_relier	C5674	Articulation incudomalléaire, contact entre tête du marteau et corps de l'enclume, distinct des deux surfaces osseuses. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1648	39	interface_a_relier	C5675	Articulation incudostapédienne, contact entre processus lenticulaire et tête de l'étrier, distinct de la syndesmose de platine. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

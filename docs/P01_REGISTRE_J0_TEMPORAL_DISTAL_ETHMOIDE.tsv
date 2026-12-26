@@ -1,0 +1,50 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4894	A01	C4850	structure	Canal facial osseux, chemin intratemporal distinct du nerf facial C1285, de ses branches et de la sortie stylo-mastoïdienne C4891 ; note 99	TA02:688	G01;G08;G12;G13;G15	deferred	NON_EVALUE
+C4895	A01	C4894	region	Genou du canal facial, changement de direction géométrique distinct du ganglion géniculé et de son activité	TA02:689	G06;G12;G13	deferred	NON_EVALUE
+C4896	A01	C4894	structure	Canalicule tympanique postérieur, voie osseuse d'entrée de la corde du tympan C1288 dans la caisse depuis le canal facial selon note 100	TA02:690	G05;G08;G12;G13	deferred	NON_EVALUE
+C4897	A01	C4850	structure	Canalicule tympanique antérieur, voie de sortie de la corde du tympan de la caisse vers la fissure pétrotympanique, note 100 ; distinct du canalicule inférieur C4892	TA02:691	G05;G08;G12;G13	deferred	NON_EVALUE
+C4898	A01	C4849	region	Partie tympanique du temporal, support de la portion osseuse du méat externe et de sa fixation tympanique	TA02:693	G06;G11;G13;G15	deferred	NON_EVALUE
+C4899	A01	C4898	structure	Anneau tympanique osseux, repère de maturation et d'attache distinct de l'anneau fibrocartilagineux C4505	TA02:694	G06;G13;G15	deferred	NON_EVALUE
+C4900	A01	C4898	interface	Porus acoustique externe osseux, ouverture de la portion osseuse, distincte de l'entrée cutanéo-cartilagineuse et du porus interne C4877	TA02:695	G06;G13	deferred	NON_EVALUE
+C4901	A01	C4898	region	Méat acoustique externe osseux, passage limité par l'os distinct de sa peau, de la partie cartilagineuse et du méat interne C4878	TA02:696	G06;G09;G13;G15	deferred	NON_EVALUE
+C4902	A01	C4899	region	Épine tympanique majeure, relief osseux local distinct de la mineure	TA02:697	G06;G13	deferred	NON_EVALUE
+C4903	A01	C4899	region	Épine tympanique mineure, relief osseux distinct de la majeure	TA02:698	G06;G13	deferred	NON_EVALUE
+C4904	A01	C4899	region	Sillon tympanique osseux, site de fixation régionale, distinct de la membrane C4499 et du matériau C4505	TA02:699	G06;G13	deferred	NON_EVALUE
+C4905	A01	C4899	region	Incisure tympanique (Rivinus), discontinuité annulaire osseuse, distincte de la portion tissulaire correspondante du tympan	TA02:700	G06;G13	deferred	NON_EVALUE
+C4906	A01	C4898	region	Gaine osseuse du processus styloïde, limite régionale distincte du processus C4890 et des tissus mous d'attache	TA02:701	G05;G06;G13	deferred	NON_EVALUE
+C4907	A01	C4849	region	Partie squameuse du temporal, support de faces, processus et frontières de jonctions, non masse additionnelle	TA02:702	G06;G11;G12;G13;G15	deferred	NON_EVALUE
+C4908	A01	C4907	interface	Bord pariétal du temporal, complément du bord squameux pariétal C4734 ; une seule jonction à instruire par âge	TA02:703	G06;G11;G15	deferred	NON_EVALUE
+C4909	A01	C4907	region	Incisure pariétale, repère de contour de l'écaille distinct du bord et de la suture	TA02:704	G06;G11;G15	deferred	NON_EVALUE
+C4910	A01	C4907	interface	Bord sphénoïdal du temporal, en regard de la grande aile sphénoïdale ; ne pas créer une suture en double	TA02:705	G06;G11;G15	deferred	NON_EVALUE
+C4911	A01	C4907	region	Face temporale du temporal, paroi régionale de la fosse temporale, distincte des muscles	TA02:706	G06;G12	deferred	NON_EVALUE
+C4912	A01	C4911	region	Sillon de l'artère temporale moyenne sur le temporal, empreinte osseuse distincte de la lumière artérielle	TA02:707	G01;G08;G12	deferred	NON_EVALUE
+C4913	A01	C4907	structure	Processus zygomatique du temporal, constituant de l'arcade C4655, distinct du processus zygomatique du frontal C4752 ; note 101	TA02:708	G06;G13	deferred	NON_EVALUE
+C4914	A01	C4913	region	Crête supramastoïdienne, relief de la région du processus zygomatique et de l'écaille, distincte du processus mastoïde	TA02:709	G06;G13	deferred	NON_EVALUE
+C4915	A01	C4913	region	Fovéole supraméatale, petite dépression de la région sus-méatale (note 101), distincte d'une cavité tympanique	TA02:710	G06;G13	deferred	NON_EVALUE
+C4916	A01	C4907	region	Fosse mandibulaire du temporal, composant osseux de la jonction temporo-mandibulaire ; distincte du disque, de la capsule et du condyle	TA02:712	G05;G06;G13;G15	deferred	NON_EVALUE
+C4917	A02	C4916	interface	Surface articulaire de la fosse mandibulaire, région de contact à mettre en relation avec le disque et le condyle sans deuxième articulation	TA02:713	G05;G06;G13;G15	deferred	NON_EVALUE
+C4918	A01	C4907	region	Tubercule articulaire du temporal, relief osseux distinct de l'éminence articulaire selon note 102	TA02:714	G05;G06;G13;G15	deferred	NON_EVALUE
+C4919	A01	C4918	region	Éminence articulaire, relief de guidage mandibulaire distinct du tubercule selon note 102, pente et contact variables	TA02:715	G05;G06;G13;G15	deferred	NON_EVALUE
+C4920	A01	C4907	region	Face cérébrale de l'écaille temporale, frontière osseuse en regard du contenu cérébral, pas une couche supplémentaire	TA02:716	G06;G12	deferred	NON_EVALUE
+C4921	A01	C4849	interface	Fissure pétrotympanique, repère de sortie de la corde du tympan via le canalicule antérieur ; distincte du nerf et de l'activité gustative	TA02:717	G05;G08;G12;G13	deferred	NON_EVALUE
+C4922	A01	C4849	interface	Fissure pétrosquameuse, jonction entre portions pétreuse et squameuse ; distinguer état de continuité et perméabilité	TA02:718	G06;G11;G15	deferred	NON_EVALUE
+C4923	A01	C4849	interface	Fissure tympanosquameuse, limite osseuse dont la continuité médiale avec les fissures pétrotympanique et pétrosquameuse est décrite note 103	TA02:719	G06;G11;G12;G15	deferred	NON_EVALUE
+C4924	A01	C4849	interface	Fissure tympanomastoïdienne, repère de jonction osseuse distinct des cavités et des fibres voisines	TA02:720	G06;G11;G12;G13;G15	deferred	NON_EVALUE
+C4925	A01	C4651	structure	Ethmoïde, os de la base antérieure, cavité nasale et parois orbitaires ; distinguer matériau, cavités et maturation	TA02:721	G01;G02;G06;G09;G12;G13;G15	deferred	NON_EVALUE
+C4926	A01	C4925	structure	Lame criblée ethmoïdale, barrière perforée entre base antérieure et cavité nasale, distincte de la lame criblée sclérale C4279	TA02:722	G06;G08;G09;G12;G13;G15	deferred	NON_EVALUE
+C4927	A01	C4926	interface	Foramens criblés, ensemble d'ouvertures osseuses pour des trajets notamment olfactifs C4266 ; distinguer nombre, surface et passage des fibres	TA02:723	G08;G12;G13;G15	deferred	NON_EVALUE
+C4928	A01	C4925	region	Crista galli de l'ethmoïde, relief médian et repère d'attache méningée distinct de la lame criblée	TA02:724	G06;G12;G15	deferred	NON_EVALUE
+C4929	A01	C4928	region	Aile de la crista galli, extension latérale variable, distincte de la crête et de la suture	TA02:725	G06;G12;G15	deferred	NON_EVALUE
+C4930	A01	C4925	structure	Lame perpendiculaire de l'ethmoïde, constituant de la cloison osseuse C4714, non totalité de la cloison	TA02:726	G02;G06;G09;G15	deferred	NON_EVALUE
+C4931	A01	C4925	region	Labyrinthe ethmoïdal, ensemble de parois et cavités pneumatiques par côté, distinct du labyrinthe osseux otique	TA02:727	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C4932	A01	C4931	compartment	Cellules ethmoïdales osseuses, réseau de cavités pneumatisées distinct de cellules biologiques et de la seule lumière respiratoire, non additif aux groupes	TA02:728	G01;G02;G08;G09;G15	deferred	NON_EVALUE
+C4933	A01	C4932	compartment	Groupe des cellules ethmoïdales antérieures, territoire de cavités et communications variables ; distinguer espaces osseux, air et revêtement	TA02:729	G01;G02;G08;G09;G15	deferred	NON_EVALUE
+C4934	A01	C4932	compartment	Groupe des cellules ethmoïdales moyennes, territoire de cavités et communications variables ; distinguer espaces osseux, air et revêtement	TA02:730	G01;G02;G08;G09;G15	deferred	NON_EVALUE
+C4935	A01	C4932	compartment	Groupe des cellules ethmoïdales postérieures, territoire de cavités et communications variables ; distinguer espaces osseux, air et revêtement	TA02:731	G01;G02;G08;G09;G15	deferred	NON_EVALUE
+C4936	A01	C4931	structure	Lame orbitaire du labyrinthe ethmoïdal (papyracée), constituant de la paroi médiale C4707, distincte des tissus orbitaires et de l'air	TA02:732	G06;G09;G13;G15	deferred	NON_EVALUE
+C4937	A01	C4931	structure	Conque nasale supérieure osseuse, support ethmoïdal de la conque recouverte C6729 ; distincte du méat supérieur C4717, de la muqueuse olfactive variable et d'une éventuelle conque suprême.	TA02:734	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C4938	A01	C4931	structure	Conque nasale moyenne osseuse, support ethmoïdal de la conque recouverte C6730 ; distincte du méat moyen C4718 et de la bulle ethmoïdale ; pneumatisation variable.	TA02:735	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C4939	A01	C4931	region	Bulle ethmoïdale osseuse, relief régional associé à pneumatisation variable, distinct de la muqueuse et du contenu gazeux ; étude de dissection décrit une lame sans paroi postérieure propre, classification concurrente de compartiments ; ne pas assimiler à cellule autonome.	TA02:736	G01;G02;G06;G09;G15	deferred	NON_EVALUE
+C4940	A01	C4931	structure	Processus unciforme ethmoïdal, lame osseuse délimitant des voies de communication, distinct de leur lumière et de l'ouverture réelle	TA02:737	G02;G06;G09;G15	deferred	NON_EVALUE
+C4941	A01	C4931	region	Infundibulum ethmoïdal osseux, espace régional de communication avec cellules antérieures et méat moyen ; description historique note 105, topologie individuelle des voies frontales/maxillaires à vérifier	TA02:738	G01;G02;G08;G09;G15	deferred	NON_EVALUE
+C4942	A01	C4931	interface	Hiatus semi-lunaire osseux, repère de passage régional non exclusivement ethmoïdal selon note 106 ; distinct de la lumière muqueuse et du drainage	TA02:739	G01;G02;G08;G09;G15	deferred	NON_EVALUE

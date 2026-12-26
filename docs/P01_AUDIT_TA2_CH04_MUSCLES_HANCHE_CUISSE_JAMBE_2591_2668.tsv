@@ -1,0 +1,79 @@
+ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+2591	74	repere	-	Titre du système musculaire inférieur, pas d'effecteur supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2592	74	repere	-	Collectif des muscles du membre inférieur, non additif.	A_REVOIR	VERIFIE_SOURCE
+2593	74	candidat	C6411	Iliopsoas : collectif des ventres iliaque et psoas majeur, tendon commun non obligatoire, non additif.	A_REVOIR	VERIFIE_SOURCE
+2594	74	candidat	C6412	Iliaque : ventre dans fosse iliaque, contribution à flexion de hanche, architecture tendineuse variable ; distinct du fascia C6230.	A_REVOIR	VERIFIE_SOURCE
+2595	74	candidat	C6413	Psoas majeur : attaches lombaires et fémorales, flexion et stabilisation dépendantes de la posture ; distinct du fascia C6229.	A_REVOIR	VERIFIE_SOURCE
+2596	74	candidat	C6414	Psoas mineur conditionnel : ventre et tendon inconstants, attaches fasciales et pelviennes variables ; ne pas supposer flexion directe de hanche.	A_REVOIR	VERIFIE_SOURCE
+2597	74	repere	-	Rubrique glutéale superficielle, pas de force additionnelle.	A_REVOIR	VERIFIE_SOURCE
+2598	74	candidat	C6415	Grand glutéal : extension et rotation selon pose, insertion fémorale et continuité avec fascia lata à distinguer.	A_REVOIR	VERIFIE_SOURCE
+2599	74	candidat	C6416	Moyen glutéal : stabilisation dynamique en appui et abduction, orientation et recrutement régionaux variables.	A_REVOIR	VERIFIE_SOURCE
+2600	74	candidat	C6417	Petit glutéal : attaches trochantérienne et capsulaire, portions antérieure et postérieure à distinguer selon architecture et tâche.	A_REVOIR	VERIFIE_SOURCE
+2601	74	candidat	C6418	Aponévrose glutéale : plan fibreux lié au moyen glutéal, transmission et continuité fasciale à caractériser, non effecteur actif.	A_REVOIR	VERIFIE_SOURCE
+2602	74	candidat	C6419	Tenseur du fascia lata : effecteur en continuité avec tractus iliotibial, distinguer tension fasciale et mouvement articulaire.	A_REVOIR	VERIFIE_SOURCE
+2603	74	repere	-	Rubrique glutéale profonde, distincte des trajets et tendon conjoint.	A_REVOIR	VERIFIE_SOURCE
+2604	74	candidat	C6420	Piriforme : effecteur sacral vers grand trochanter par grande ouverture ischiatique ; distinct du fascia C6250.	A_REVOIR	VERIFIE_SOURCE
+2605	74	candidat	C6421	Obturateur interne : ventre pelvien et tendon réfléchi par petite ouverture ischiatique ; distinct du fascia C6247, tendon conjoint variable.	A_REVOIR	VERIFIE_SOURCE
+2606	74	candidat	C6422	Jumeau supérieur : effecteur court depuis région de l'épine ischiatique rejoignant tendon obturateur interne, recrutement et transmission à distinguer.	A_REVOIR	VERIFIE_SOURCE
+2607	74	candidat	C6423	Jumeau inférieur : effecteur depuis territoire de tubérosité ischiatique rejoignant tendon obturateur interne ; indépendance anatomique à vérifier.	A_REVOIR	VERIFIE_SOURCE
+2608	74	candidat	C6424	Carré fémoral : trajet de l'ischium vers crête intertrochantérienne, notamment C5471 ; moment de rotation et compression selon pose.	A_REVOIR	VERIFIE_SOURCE
+2609	74	candidat	C6425	Loge antérieure de cuisse : espace régional limité par plans fasciaux et septa, contenant les effecteurs et trajets vasculonerveux ; pas de stock ajouté à ses occupants.	A_REVOIR	VERIFIE_SOURCE
+2610	74	candidat	C6426	Sartorius : trajet oblique de l'épine iliaque antérosupérieure à l'insertion tibiale médiale, franchit hanche et genou ; variantes distales conditionnelles.	A_REVOIR	VERIFIE_SOURCE
+2611	74	candidat	C6427	Canal des adducteurs : passage intermusculaire sous le sartorius, distinguer limites, membrane, vaisseaux et trajet du nerf saphène ; sortie nerveuse variable.	A_REVOIR	VERIFIE_SOURCE
+2612	74	candidat	C6428	Patte d'oie : région d'insertion tibiale conjointe du sartorius, gracile et semitendineux (note 382), disposition de couches et connexions variables ; distincte de la bourse et du ligament patellaire.	A_REVOIR	VERIFIE_SOURCE
+2613	74	rattache	C0394	Quadriceps agrégé : droit et vastes identifiés séparément, ne pas sommer force ou masse du collectif et des parties.	A_REVOIR	VERIFIE_SOURCE
+2614	74	candidat	C6429	Droit fémoral : effecteur biarticulaire hanche-genou, architecture proximale à plusieurs attaches ; pas d'activation ajoutée au quadriceps agrégé.	A_REVOIR	VERIFIE_SOURCE
+2615	74	candidat	C6430	Chef direct du droit fémoral : attache proximale sur épine iliaque antéro-inférieure, trajet et continuité tendineuse à distinguer du chef réfléchi.	A_REVOIR	VERIFIE_SOURCE
+2616	74	candidat	C6431	Chef réfléchi du droit fémoral : attache supra-acétabulaire C5423, géométrie et continuité avec tendon commun à préciser.	A_REVOIR	VERIFIE_SOURCE
+2617	74	candidat	C6432	Troisième chef du droit fémoral conditionnel, note 383 : attache antérieure trochantérienne et rapports capsulaires, présence variable ; fonction distincte non démontrée.	A_REVOIR	VERIFIE_SOURCE
+2618	74	candidat	C6433	Vaste latéral : effecteur fémoropatellaire latéral, portions et continuité aponévrotique variables, pas de force imposée par son aire.	A_REVOIR	VERIFIE_SOURCE
+2619	74	candidat	C6434	Vaste intermédiaire : effecteur profond, origine fémorale variable, transmission tendineuse à distinguer du droit et du tenseur intermédiaire.	A_REVOIR	VERIFIE_SOURCE
+2620	74	candidat	C6435	Vaste médial : effecteur médial, orientations fasciculaires et continuités avec tendon et rétinaculum à décrire, sans supposer compartiments indépendants.	A_REVOIR	VERIFIE_SOURCE
+2621	74	rattache	C0395	Tendon du quadriceps vers la patella, architecture laminaire et convergence variables ; distinct du ligament axial distal, aucune activation propre.	A_REVOIR	VERIFIE_SOURCE
+2622	74	rattache	C0397	Ligament patellaire, transmission de l'apex patellaire vers tubérosité tibiale ; distinguer matériau, rétinacula et tendon du quadriceps.	A_REVOIR	VERIFIE_SOURCE
+2623	74	candidat	C6436	Rétinaculum patellaire médial : continuités fasciales et capsulaires, séparer couches et ligament fémoropatellaire médial, non ligament axial C0397.	A_REVOIR	VERIFIE_SOURCE
+2624	74	candidat	C6437	Rétinaculum patellaire latéral : continuités fascia lata, aponévrose du vaste latéral et capsule ; pas d'effecteur actif ni rigidité constante.	A_REVOIR	VERIFIE_SOURCE
+2625	74	candidat	C6438	Muscle articulaire du genou : faisceaux distaux du fémur liés à la bourse suprapatellaire et capsule, individuations variables ; rôle de rétraction à vérifier.	A_REVOIR	VERIFIE_SOURCE
+2626	74	candidat	C6439	Loge médiale de cuisse : espace régional des adducteurs, interfaces vasculonerveuses et septales à cartographier ; aucune masse supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2627	75	candidat	C6441	Pectiné : trajet du pecten pubien C5457 vers la ligne pectinée fémorale C5476, charnière entre régions antérieure et médiale ; variations de couches et innervation.	A_REVOIR	VERIFIE_SOURCE
+2628	75	candidat	C6442	Long adducteur : trajet pubofémoral et insertion sur ligne âpre, influence de la position de hanche et de l'appui ; distinguer branches et aponévrose.	A_REVOIR	VERIFIE_SOURCE
+2629	75	candidat	C6443	Court adducteur : plan profond du long, attaches proximales pubiennes et fémorales, innervation variable par branches obturatrices.	A_REVOIR	VERIFIE_SOURCE
+2630	75	candidat	C6444	Grand adducteur : ensemble de portions à architecture, attaches et innervation diverses, non additif vis-à-vis des parties (note 384).	A_REVOIR	VERIFIE_SOURCE
+2631	75	candidat	C6445	Portion adductrice du grand adducteur : attaches ischiopubiennes et sur fémur, sous-régions et double distribution nerveuse à distinguer ; ne pas supposer innervation exclusive.	A_REVOIR	VERIFIE_SOURCE
+2632	75	candidat	C6446	Adducteur minime, repère conditionnel des fibres supérieures du grand adducteur selon note 385 ; individuation discutée par les études, aucune masse ni effecteur indépendant ajouté.	A_REVOIR	VERIFIE_SOURCE
+2633	75	candidat	C6447	Portion ischiocondylaire du grand adducteur : trajet de tubérosité ischiatique C5446 au tubercule adducteur C5483 ; contribution à extension de hanche, distincte de portion adductrice.	A_REVOIR	VERIFIE_SOURCE
+2634	75	candidat	C6448	Hiatus des adducteurs : orifice distal reliant canal C6427 à région poplitée, passage vasculaire ; forme, limites et déformation variables, ne pas ajouter un flux aux vaisseaux.	A_REVOIR	VERIFIE_SOURCE
+2635	75	candidat	C6449	Gracile : effecteur biarticulaire de la région pubienne à insertion médiale tibiale par patte d'oie C6428 ; distinguer activation, tendon et branches vasculaires.	A_REVOIR	VERIFIE_SOURCE
+2636	75	candidat	C6450	Obturateur externe : trajet depuis face externe du territoire obturateur vers fosse trochantérienne C5467, rotateur selon pose, distinct de l'obturateur interne C6421.	A_REVOIR	VERIFIE_SOURCE
+2637	75	candidat	C6451	Loge postérieure de cuisse : espace régional contenant les muscles ischiojambiers et des trajets vasculonerveux ; pas de stock supplémentaire aux occupants.	A_REVOIR	VERIFIE_SOURCE
+2638	75	candidat	C6452	Biceps fémoral : ensemble des chefs long et court, transmission distale partiellement commune vers tête fibulaire C5524 ; non additif vis-à-vis des chefs.	A_REVOIR	VERIFIE_SOURCE
+2639	75	candidat	C6453	Chef long du biceps fémoral : biarticulaire depuis tubérosité ischiatique ; rapports variables avec semitendineux et ligament sacrotubéral C5827, architecture dépendant du niveau.	A_REVOIR	VERIFIE_SOURCE
+2640	75	candidat	C6454	Chef court du biceps fémoral : attache fémorale et trajet vers insertion distale, franchit genou mais non hanche ; innervation à distinguer du chef long.	A_REVOIR	VERIFIE_SOURCE
+2641	75	candidat	C6455	Semitendineux : biarticulaire depuis tubérosité ischiatique jusqu'à patte d'oie C6428, inscription tendineuse fréquente mais non obligatoire ; relation variable au chef long.	A_REVOIR	VERIFIE_SOURCE
+2642	75	candidat	C6456	Semimembraneux : biarticulaire, large attache ischiatique et insertion tibiale postéromédiale avec expansions, architecture et longueur tendineuse distinctes du semitendineux.	A_REVOIR	VERIFIE_SOURCE
+2643	75	candidat	C6457	Loge antérieure de jambe : espace régional limité par fascia, septa, os et membrane interosseuse, contenant muscles et trajets vasculonerveux ; pas de volume ajouté aux occupants.	A_REVOIR	VERIFIE_SOURCE
+2644	75	candidat	C6458	Tibial antérieur : trajet tibial proximal vers cunéiforme médial et base du premier métatarsien, configurations tendineuses variables ; dorsiflexion/inversion selon pose.	A_REVOIR	VERIFIE_SOURCE
+2645	75	candidat	C6459	Long extenseur des orteils : effecteur commun proximal à tendons vers rayons II–V, subdivisions et continuité distale variables ; ne pas assimiler chaque rayon à un nouveau ventre.	A_REVOIR	VERIFIE_SOURCE
+2646	75	candidat	C6460	Expansion dorsale des orteils : interface tendineuse et aponévrotique par rayon, avec contribution des effecteurs intrinsèques ; distincte de l'expansion de la main.	A_REVOIR	VERIFIE_SOURCE
+2647	75	candidat	C6461	Bande centrale de l'expansion digitale du pied, insertion à base phalange moyenne (note 387) ; atténuation et continuité variables, sans l'appliquer à l'hallux.	A_REVOIR	VERIFIE_SOURCE
+2648	75	candidat	C6462	Bandes collatérales de l'expansion digitale du pied : convergence vers phalange distale (note 388), transmission et contributions intrinsèques variables ; non ligaments collatéraux articulaires.	A_REVOIR	VERIFIE_SOURCE
+2649	75	candidat	C6463	Troisième fibulaire : effecteur conditionnel de loge antérieure, distal fibulaire ou continuité du long extenseur des orteils, attache métatarsienne variable ; pas d'instance obligatoire.	A_REVOIR	VERIFIE_SOURCE
+2650	75	candidat	C6464	Long extenseur de l'hallux : trajet vers base phalange distale, attaches accessoires possibles vers capsule et tendon court extenseur ; distinct du long extenseur II–V.	A_REVOIR	VERIFIE_SOURCE
+2651	75	candidat	C6465	Loge latérale de jambe : espace régional entre septa et fascia, contient fibulaires long/court et leurs trajets ; aucune masse supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+2652	75	candidat	C6466	Long fibulaire : trajet rétromalléolaire puis plantaire par sillon cuboïdien C5582, insertion du premier rayon et prolongements variables ; tension et appui distincts.	A_REVOIR	VERIFIE_SOURCE
+2653	75	candidat	C6467	Court fibulaire : trajet rétromalléolaire vers cinquième métatarsien C5591/C5592, variations d'attache et partition interne ; distinct du long fibulaire et du tertius.	A_REVOIR	VERIFIE_SOURCE
+2654	75	candidat	C6468	Loge postérieure de jambe : espace régional de plans superficiel et profond séparés par un septum transverse ; aucun volume supplémentaire au collectif et ses contenus.	A_REVOIR	VERIFIE_SOURCE
+2655	76	candidat	C6469	Plan superficiel de loge postérieure : région du triceps sural et plantaire, délimitation avec le profond ; ce repère spatial ne possède pas de force active propre.	A_REVOIR	VERIFIE_SOURCE
+2656	76	rattache	C0407	Triceps sural, collectif gastrocnémien et soléaire ; ne pas sommer force et masse du collectif et des parties.	A_REVOIR	VERIFIE_SOURCE
+2657	76	rattache	C0408	Gastrocnémien, effecteur biarticulaire agrégé des chefs médial et latéral ; séparer angle du genou et cheville, pas de force additionnelle.	A_REVOIR	VERIFIE_SOURCE
+2658	76	candidat	C6470	Chef latéral du gastrocnémien : effecteur biarticulaire à origine condylienne latérale, architecture et contributions tendineuses propres ; ne pas ajouter force au parent.	A_REVOIR	VERIFIE_SOURCE
+2659	76	candidat	C6471	Chef médial du gastrocnémien : effecteur biarticulaire à origine condylienne médiale, architecture et branches propres ; distinguer géométrie, activation et force.	A_REVOIR	VERIFIE_SOURCE
+2660	76	rattache	C0409	Soléaire, effecteur monoarticulaire de cheville ; architecture des aponévroses et rapports de l'arche proximale distincts du gastrocnémien.	A_REVOIR	VERIFIE_SOURCE
+2661	76	candidat	C6472	Arche tendineuse du soléaire : limite proximale entre attaches tibiale et fibulaire, rapports aux trajets tibiaux nerveux et vasculaires ; distincte du tendon terminal, pas de compression présumée.	A_REVOIR	VERIFIE_SOURCE
+2662	76	rattache	C0410	Tendon calcanéen (note 390), transmission et stockage élastique à vérifier ; trois contributions tendineuses et torsion variables, non double volume.	A_REVOIR	VERIFIE_SOURCE
+2663	76	candidat	C6473	Plantaire : petit effecteur biarticulaire conditionnel, ventre proximal et long tendon de trajet et insertion variables, distinct du triceps sural et de son tendon.	A_REVOIR	VERIFIE_SOURCE
+2664	76	candidat	C6474	Plan profond de loge postérieure de jambe : espace régional séparé du superficiel, contient poplité, tibial postérieur et longs fléchisseurs ; pas de stock ajouté aux occupants.	A_REVOIR	VERIFIE_SOURCE
+2665	76	candidat	C6475	Poplité : muscle du genou, trajet depuis condyle latéral C5486 vers tibia postérieur, rapports capsulaires, méniscaux et fibulaires variables ; ne pas dupliquer C5870/C5876.	A_REVOIR	VERIFIE_SOURCE
+2666	76	candidat	C6476	Tibial postérieur : effecteur profond, tendon médial et insertions naviculaires/plantaires multiples, soutien de voûte et inversion selon pose ; pas de loge indépendante imposée.	A_REVOIR	VERIFIE_SOURCE
+2667	76	candidat	C6477	Long fléchisseur des orteils II–V : ventre profond, quatre tendons digitaux, connexion plantaire variable avec long fléchisseur hallux ; distinguer variante accessoire et transmission.	A_REVOIR	VERIFIE_SOURCE
+2668	76	candidat	C6478	Long fléchisseur de l'hallux : trajet fibulaire postérieur et sillons C5558/C5566 vers phalange distale C5600, interconnexions plantaires variables, non activation identique des rayons.	A_REVOIR	VERIFIE_SOURCE

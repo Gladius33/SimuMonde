@@ -1,0 +1,63 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3804	A14	C0383	tissue	Capsule prostatique, enveloppe en couches	TH08:H3.07.02.5.00002;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3805	A14	C3804	tissue	Couche externe vascularisée, vaisseaux et support à distinguer	TH08:H3.07.02.5.00003;TH08_folio:76	G01;G09;G14	deferred	NON_EVALUE
+C3806	A14	C3804	tissue	Couche fibreuse intermédiaire, continuité et épaisseur à instruire	TH08:H3.07.02.5.00004;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
+C3807	A14	C3804	tissue	Couche musculaire interne, contraction distincte de rigidité	TH08:H3.07.02.5.00005;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
+C3808	A14	C0383	tissue	Stroma fibromusculaire, cellules et matrice distinctes	TH08:H3.07.02.5.00006;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
+C3809	A14	C0383	tissue	Parenchyme glandulaire, tissu distinct du stroma	TH08:H3.07.02.5.00007;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3810	A14	C3809	structure	Glandes muqueuses de prostate, territoire et produit distincts	TH08:H3.07.02.5.00008;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3811	A14	C3809	structure	Glandes sous-muqueuses, localisation et drainage séparés	TH08:H3.07.02.5.00009;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3812	A14	C3809	structure	Glandes principales, architecture de drainage propre	TH08:H3.07.02.5.00010;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3813	A14	C3809	cell	Cellule exocrine prostatique, polarité et produit à caractériser	TH08:H3.07.02.5.00011;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3814	A14	C3813	compartment	Vacuole de sécrétion prostatique, contenu distinct de sa membrane	TH08:H3.07.02.5.00012;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3815	A14	C3814	component	Prostasome, particule sécrétée distincte du compartiment de stockage	TH08:H3.07.02.5.00013;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3816	A14	C3809	cell	Cellule basale du parenchyme prostatique	TH08:H3.07.02.5.00014;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3817	A14	C3809	cell	Population endocrine prostatique, marqueurs et libération à distinguer	TH08:H3.07.02.5.00015;TH08_folio:76	G09;G12;G14	deferred	NON_EVALUE
+C3818	A14	C3817	component	Granule sécrétoire de cellule endocrine prostatique	TH08:H3.07.02.5.00016;TH08_folio:76	G09;G12;G14	deferred	NON_EVALUE
+C3819	A14	C0383	structure	Région du colliculus, frontière urétrale à documenter	TH08:H3.07.02.5.00017;TH08_folio:76	G03;G09;G14	deferred	NON_EVALUE
+C3820	A14	C3819	cell	Cellule productrice de sialomucine dans ce territoire	TH08:H3.07.02.5.00018;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3821	A14	C3809	component	Concrétion intraglandulaire, présence et composition variables	TH08:H3.07.02.5.00019;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3822	A14	C3809	structure	Petit conduit prostatique, trajet et lumière distincts	TH08:H3.07.02.5.00020;TH08_folio:76	G03;G09;G14	deferred	NON_EVALUE
+C3823	A14	C3822	cell	Cellule épithéliale haute du conduit prostatique	TH08:H3.07.02.5.00021;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3824	A14	C3822	cell	Cellule basale du conduit, distincte du contexte glandulaire	TH08:H3.07.02.5.00022;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3825	A14	C0383	structure	Regroupement non glandulaire selon le latin imprimé, anglais discordant à instruire	TH08:H3.07.02.5.00023;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3826	A14	C3825	structure	Territoire antéromédian isthmique, stroma non confondu avec zone de transition	TH08:H3.07.02.5.00024;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
+C3827	A14	C0383	structure	Regroupement glandulaire régional, pas un volume supplémentaire	TH08:H3.07.02.5.00025;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3828	A14	C3827	structure	Zone antéromédiane glandulaire dite de transition, limite à rapprocher selon convention	TH08:H3.07.02.5.00026;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3829	A14	C3827	structure	Territoire des glandes périurétrales, distinct du conduit	TH08:H3.07.02.5.00027;TH08_folio:76	G03;G09;G14	deferred	NON_EVALUE
+C3830	A14	C3827	structure	Zone glandulaire inféropostérolatérale, correspondance périphérique à vérifier	TH08:H3.07.02.5.00028;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3831	A14	C3827	structure	Zone glandulaire supéromédiale, correspondance centrale à vérifier	TH08:H3.07.02.5.00029;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3832	A14	-	organ	Glande bulbo-urétrale, organe distinct de prostate	TH08:H3.07.02.6.00001;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3833	A14	C3832	tissue	Revêtement simple prismatique dans le territoire glandulaire	TH08:H3.07.02.6.00002;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3834	A14	C3833	cell	Cellule exocrine bulbo-urétrale, produit à caractériser	TH08:H3.07.02.6.00003;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3835	A14	C3834	component	Goutte muqueuse intracellulaire, stockage distinct du débit	TH08:H3.07.02.6.00004;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3836	A14	C3834	component	Corps à contenu filamenteux, distinguer de la goutte muqueuse	TH08:H3.07.02.6.00005;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3837	A14	C3832	cell	Population endocrine bulbo-urétrale, marqueurs et fonction à vérifier	TH08:H3.07.02.6.00006;TH08_folio:77	G09;G12;G14	deferred	NON_EVALUE
+C3838	A14	C3832	cell	Cellule myoépithéliale de la glande, relation sécrétoire et mécanique	TH08:H3.07.02.6.00007;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3839	A14	C3832	structure	Petit conduit glandulaire, continuité et calibre à instruire	TH08:H3.07.02.6.00008;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3840	A14	C3832	tissue	Stroma de la glande, soutien et composition à mesurer	TH08:H3.07.02.6.00009;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3841	A14	C3840	tissue	Muscle lisse associé, topologie et contraction propres	TH08:H3.07.02.6.00010;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3842	A14	C3840	tissue	Muscle strié associé, distinct du muscle lisse	TH08:H3.07.02.6.00011;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3843	A14	C3832	structure	Ampoule du trajet glandulaire, volume et raccords à établir	TH08:H3.07.02.6.00012;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3844	A14	C3832	structure	Conduit excréteur principal, trajet et lumière distincts	TH08:H3.07.02.6.00013;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3845	A14	C3844	cell	Cellule principale du conduit, polarité à caractériser	TH08:H3.07.02.6.00014;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3846	A14	C3844	cell	Cellule basale du conduit bulbo-urétral	TH08:H3.07.02.6.00015;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3847	A14	C3844	cell	Cellule caliciforme ductale, produit et contexte à mesurer	TH08:H3.07.02.6.00016;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3848	A14	C3832	tissue	Adventice du trajet glandulaire, frontière tissulaire	TH08:H3.07.02.6.00017;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3849	A14	-	compartment	Éjaculat : contenu composite provenant de plusieurs sources, pas un tissu	TH08:H3.07.02.7.00001;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3850	A14	C0384	tissue	Revêtement cutané pénien, ne pas extrapoler à tout le tégument	TH08:H3.07.02.8.00002;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3851	A14	C0384	tissue	Subcutané local, composition et épaisseur à vérifier	TH08:H3.07.02.8.00003;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3852	A14	C0384	structure	Prépuce, région et état anatomique conditionnels	TH08:H3.07.02.8.00004;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3853	A14	C3852	structure	Glande préputiale, présence et localisation à vérifier	TH08:H3.07.02.8.00005;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3854	A14	C3853	cell	Sébocyte du territoire préputial, classe régionale	TH08:H3.07.02.8.00006;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3855	A14	C3852	component	Contenu de surface préputial, mélange distinct d'un tissu	TH08:H3.07.02.8.00007;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3856	A14	C0384	tissue	Revêtement du gland, à distinguer du revêtement externe	TH08:H3.07.02.8.00008;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3857	A14	C0384	tissue	Fascia pénien, soutien et interfaces mécaniques	TH08:H3.07.02.8.00009;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3858	A14	C0384	tissue	Territoire caverneux pénien, compartiment vasculaire spécialisé	TH08:H3.07.02.8.00010;TH08_folio:77	G01;G06;G09;G14	deferred	NON_EVALUE
+C3859	A14	C3858	tissue	Albuginée caverneuse, enveloppe fibreuse propre	TH08:H3.07.02.8.00011;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3860	A14	C3858	structure	Trabécules caverneuses, charpente distincte des espaces sanguins	TH08:H3.07.02.8.00012;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3861	A14	C3858	tissue	Endothélium continu des espaces caverneux, spécialisation locale	TH08:H3.07.02.8.00013;TH08_folio:77	G01;G09;G14	deferred	NON_EVALUE
+C3862	A14	C3858	cell	Fibroblaste dans le territoire caverneux, instance régionale	TH08:H3.07.02.8.00014;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3863	A14	C3858	compartment	Espaces caverneux, volume et circulation à mesurer séparément	TH08:H3.07.02.8.00015;TH08_folio:77	G01;G09;G14	deferred	NON_EVALUE
+C3864	A14	C3858	vessel	Artère hélicine, trajet et calibre dans ce territoire	TH08:H3.07.02.8.00016;TH08_folio:77	G01;G09;G14	deferred	NON_EVALUE
+C3865	A14	C3858	vessel	Veine caverneuse, drainage à relier au réseau	TH08:H3.07.02.8.00017;TH08_folio:77	G01;G09;G14	deferred	NON_EVALUE

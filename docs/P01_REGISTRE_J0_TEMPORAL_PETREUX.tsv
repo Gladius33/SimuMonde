@@ -1,0 +1,46 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4849	A01	C4651	structure	Temporal, os latéralisable de la base et de la voûte, distinct des organes auditifs qu'il protège ; note 93 rattache le secteur mastoïdien à la portion pétreuse	TA02:641	G06;G11;G12;G13;G15	deferred	NON_EVALUE
+C4850	A01	C4849	region	Partie pétreuse du temporal, support de cavités et passages, limites à préciser selon maturation	TA02:642	G06;G11;G12;G13;G15	deferred	NON_EVALUE
+C4851	A01	C4850	interface	Bord occipital du temporal, contrepartie du bord mastoïdien occipital C4783, jonction unique selon stade	TA02:643	G06;G11;G15	deferred	NON_EVALUE
+C4852	A01	C4850	region	Processus mastoïde, relief de la partie pétreuse selon note 94, croissance et attaches à distinguer de la pneumatisation	TA02:644	G06;G11;G13;G15	deferred	NON_EVALUE
+C4853	A01	C4852	compartment	Antre mastoïdien, espace aéré régional distinct de la caisse du tympan C4493 et des cellules contiguës	TA02:645	G08;G09;G13;G15	deferred	NON_EVALUE
+C4854	A01	C4852	compartment	Cellules mastoïdiennes pneumatiques, compartiments osseux aérés (non cellules biologiques), volume, paroi et connexions à distinguer	TA02:646	G08;G09;G13;G15	deferred	NON_EVALUE
+C4855	A01	C4852	region	Incisure mastoïdienne, relief d'attache distinct du muscle associé et de son effort	TA02:647	G05;G06;G13	deferred	NON_EVALUE
+C4856	A01	C4852	region	Sillon de l'artère occipitale, empreinte osseuse distincte du vaisseau et de sa lumière	TA02:648	G01;G08;G12	deferred	NON_EVALUE
+C4857	A01	C4852	interface	Foramen mastoïdien, ouverture potentiellement émissaire, nombre, position et présence variables ; distinct d'une veine perméable	TA02:649	G01;G08;G12;G13	deferred	NON_EVALUE
+C4858	A01	C4850	region	Apex pétreux, territoire d'extrémité régionale, note 95 et distinction des angles de la nomenclature historique	TA02:650	G06;G12;G13	deferred	NON_EVALUE
+C4859	A01	C4850	structure	Canal carotidien osseux, trajectoire de la carotide interne C0291, distinct de la lumière artérielle et de ses échanges	TA02:651	G01;G08;G12;G15	deferred	NON_EVALUE
+C4860	A01	C4859	interface	Ouverture externe du canal carotidien, limite géométrique distincte de l'ouverture interne et du débit artériel	TA02:652	G01;G08;G12	deferred	NON_EVALUE
+C4861	A01	C4859	interface	Ouverture interne du canal carotidien, limite géométrique craniale, distincte du foramen déchiré et de la lumière artérielle	TA02:653	G01;G08;G12	deferred	NON_EVALUE
+C4862	A01	C4859	structure	Canalicules carotico-tympaniques, trajets osseux régionaux distincts des éléments vasculonerveux qu'ils contiennent	TA02:654	G01;G08;G12;G13	deferred	NON_EVALUE
+C4863	A01	C4850	structure	Canal musculo-tubaire, ensemble osseux partitionné, pas un conduit gazeux commun supplémentaire	TA02:655	G06;G09;G13;G15	deferred	NON_EVALUE
+C4864	A01	C4863	structure	Semi-canal du tenseur du tympan, logement du muscle distinct du passage tubaire et de l'action contractile	TA02:656	G06;G13	deferred	NON_EVALUE
+C4865	A01	C4863	interface	Cloison du canal musculo-tubaire, frontière osseuse entre les deux semi-canaux, non membrane musculaire	TA02:658	G06;G09;G13	deferred	NON_EVALUE
+C4866	A01	C4850	region	Face antérieure de la portion pétreuse, surface régionale vers la fosse moyenne, non deuxième volume de tissu	TA02:659	G06;G12;G13	deferred	NON_EVALUE
+C4867	A01	C4866	interface	Tegmen tympani, toit osseux de la caisse C4493, distinct de la muqueuse et du contenu de la fosse moyenne	TA02:660	G06;G09;G12;G13	deferred	NON_EVALUE
+C4868	A01	C4866	region	Éminence arquée, relief pétreux, ne pas l'assimiler directement au canal semi-circulaire contenu ni à la fonction vestibulaire	TA02:661	G06;G13	deferred	NON_EVALUE
+C4869	A01	C4866	interface	Hiatus osseux du grand nerf pétreux, ouverture distincte du nerf C1367 et de la sortie du facial (note 97)	TA02:662	G08;G12;G13	deferred	NON_EVALUE
+C4870	A01	C4866	region	Sillon du grand nerf pétreux, trajet osseux distinct de son hiatus et du nerf	TA02:663	G08;G12;G13	deferred	NON_EVALUE
+C4871	A01	C4866	interface	Hiatus du petit nerf pétreux, ouverture distincte du grand nerf et de la voie C1298	TA02:664	G08;G12;G13	deferred	NON_EVALUE
+C4872	A01	C4866	region	Sillon du petit nerf pétreux, repère de trajet distinct de son hiatus et de la fibre	TA02:665	G08;G12;G13	deferred	NON_EVALUE
+C4873	A01	C4866	region	Empreinte trigéminale, relief supportant une région de passage/ganglion, distincte du trijumeau C1361	TA02:666	G06;G12;G13	deferred	NON_EVALUE
+C4874	A01	C4850	region	Crête pétreuse, bord supérieur entre faces, distincte du sillon veineux qu'elle porte	TA02:667	G06;G12;G13	deferred	NON_EVALUE
+C4875	A01	C4874	region	Sillon du sinus pétreux supérieur, empreinte osseuse et non lumière veineuse, distinct du sillon inférieur C4682	TA02:668	G01;G08;G12	deferred	NON_EVALUE
+C4876	A01	C4850	region	Face postérieure de la partie pétreuse, limite régionale de la fosse postérieure, distincte du tissu nerveux	TA02:669	G06;G12;G13	deferred	NON_EVALUE
+C4877	A01	C4876	interface	Porus acoustique interne, ouverture craniale du méat acoustique interne, distincte du conduit externe	TA02:670	G08;G12;G13	deferred	NON_EVALUE
+C4878	A01	C4850	structure	Méat acoustique interne (canal auditif interne), trajet osseux des structures neurovasculaires, non conduit acoustique externe ni nerf lui-même	TA02:671	G01;G08;G12;G13;G15	deferred	NON_EVALUE
+C4879	A01	C4876	region	Fosse subarquée, dépression osseuse postérieure, contenu et éventuelle continuité canalaire à préciser selon âge	TA02:672	G06;G08;G13;G15	deferred	NON_EVALUE
+C4880	A01	C4850	structure	Canalicule vestibulaire (aqueduc vestibulaire osseux), support du conduit endolymphatique, distinct de l'espace et du sac endolymphatiques	TA02:673	G08;G13;G15	deferred	NON_EVALUE
+C4881	A01	C4880	interface	Ouverture du canalicule vestibulaire, repère osseux de sortie, distincte de la lumière du conduit endolymphatique	TA02:674	G08;G13	deferred	NON_EVALUE
+C4882	A01	C4850	interface	Bord postérieur de la partie pétreuse, limite/jonction régionale à distinguer des surfaces et du contenu	TA02:675	G06;G11;G15	deferred	NON_EVALUE
+C4883	A01	C4882	interface	Incisure jugulaire temporale, contrepartie de l'incisure occipitale C4779 ; une ouverture commune C4685 sans nouvelle lumière	TA02:676	G01;G08;G12	deferred	NON_EVALUE
+C4884	A01	C4850	region	Face inférieure de la partie pétreuse, limite régionale de la base externe distincte des voies qu'elle héberge	TA02:677	G06;G12;G13	deferred	NON_EVALUE
+C4885	A01	C4884	region	Fosse jugulaire, logement osseux du bulbe veineux, distinct du foramen C4685 et de la jugulaire C0334	TA02:678	G01;G08;G12	deferred	NON_EVALUE
+C4886	A01	C4850	structure	Canalicule cochléaire (aqueduc cochléaire), trajet osseux distinct du canal spiral cochléaire C4523, potentiel rapport périlymphe et LCR à vérifier, pas lumen libre universel	TA02:679	G08;G12;G13;G15	deferred	NON_EVALUE
+C4887	A01	C4886	interface	Ouverture du canalicule cochléaire, frontière osseuse externe, distincte de la perméabilité tissulaire	TA02:680	G08;G12;G13	deferred	NON_EVALUE
+C4888	A01	C4885	structure	Canalicule mastoïdien, passage osseux de la région jugulaire, distinct des cellules mastoïdiennes et de ses contenus nerveux	TA02:681	G08;G12;G13	deferred	NON_EVALUE
+C4889	A01	C4884	region	Processus intrajugulaire temporal, relief complémentaire du processus occipital C4781, subdivise la région jugulaire sans ajouter de lumière	TA02:682	G06;G08;G12	deferred	NON_EVALUE
+C4890	A01	C4884	structure	Processus styloïde du temporal, relief osseux et support d'attaches distinct des ligaments et des muscles	TA02:683	G05;G06;G13;G15	deferred	NON_EVALUE
+C4891	A01	C4884	interface	Foramen stylo-mastoïdien, sortie osseuse du trajet facial, distincte du canal facial et du nerf C1285	TA02:684	G01;G08;G12;G13	deferred	NON_EVALUE
+C4892	A01	C4884	structure	Canalicule tympanique inférieur, trajet osseux de la branche tympanique du glossopharyngien selon note 98, distinct des canalicules de la corde du tympan	TA02:685	G08;G12;G13	deferred	NON_EVALUE
+C4893	A01	C4884	region	Fossule pétreuse, dépression locale de la région inférieure, distincte du canalicule tympanique et des tissus nerveux adjacents	TA02:686	G06;G12;G13	deferred	NON_EVALUE

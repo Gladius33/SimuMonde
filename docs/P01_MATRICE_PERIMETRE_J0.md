@@ -1,0 +1,1239 @@
+# J0 — Délimiter et contrôler l’inventaire de l’organisme
+
+Cette table relie **16 chapitres sur 16** du sommaire de la [Terminologia Anatomica 2.07](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Front-Matter.pdf#page=4) à la [carte SimuMonde](P01_CARTOGRAPHIE_ORGANISME.md). Cette couverture concerne les **chapitres**, pas les termes, ni les fonctions, ni le logiciel. TA2 est la référence choisie pour cette matrice ; toute édition différente exige une concordance documentée. Les libellés sont des repères éditoriaux du projet, pas une traduction de la nomenclature.
+
+| TA2 ch. | Repère | Familles P01 | Groupes liés, non exclusifs | Inventaire actuel | Travail restant |
+|---|---|---|---|---|---|
+| 1 | Repères généraux et compartiments | A16 | G03, G04, G08 | Partiel | Cadres anatomiques communs ; typer les cavités et distinguer entités anatomiques et compartiments numériques. |
+| 2 | Squelette | A01 | G06, G10, G11 | Sommaire | Moelle rouge reliée à G10 par TA13:5151 : les termes osseux TA2 ch. 2 eux-mêmes restent au sommaire (os par région, variantes, cavités). |
+| 3 | Articulations | A02 | G06, G13 | Sommaire | Recenser régions articulaires, enveloppes, ligaments et règles d’agrégation. |
+| 4 | Muscles squelettiques | A03 | G02, G06, G07, G13 | Partiel | Diaphragme/intercostaux indexés ; branches et tissus locomoteurs à inventorier par région. |
+| 5 | Appareil digestif | A07 | G05, G09, G16 | Partiel | Tranche tube et annexes ; voies porte et lymphatique distinguées. Compléter cavité orale, œsophage, régions coliques et nomenclature terme par terme. |
+| 6 | Appareil respiratoire | A06 | G01, G02, G04 | Partiel | Tranche voies aériennes et échangeurs ; cartographier subdivisions et grain des représentations gauche/droite. |
+| 7 | Structures de la cavité thoracique | A06, A16 | G01, G02 | Partiel | Plèvres et espace pleural déjà référés dans la carte ; compléter médiastin et limites compartimentaires ; contrôler les références du péricarde selon leur grain. |
+| 8 | Appareil urinaire | A08 | G03, G04, G11, G16 | Partiel | Tranche rein et écoulement urinaire ; branches, voies et régions restantes à inventorier. L’identifiant d’un rein générique ne devient pas trois stocks. |
+| 9 | Appareils génitaux | A14 | G14, G15 | Partiel | Les 232 entrées TA2 sont vérifiées ; histologie, profils de développement, variantes et couplages restent ouverts. |
+| 10 | Cavité abdomino-pelvienne | A02, A07, A08, A14, A16 | G03, G05, G14, G15, G16 | Partiel | Huit frontières indexées et chapitre audité ; les subdivisions, attaches et variantes régionales restent à revoir. |
+| 11 | Glandes endocrines | A09 | G03, G05, G07, G11, G12, G14 | Partiel | Chapitre audité ; hypophyse, thyroïde, parathyroïdes et surrénale repérées. Tissus sécrétoires hors chapitre et axes détaillés restent à rapprocher. |
+| 12 | Appareil cardiovasculaire | A04, A05 | G01, G02, G03, G04, G06, G07, G08, G10, G15, G16 | Partiel | Tranche cœur, tronc circulatoire et vaisseaux rénaux ; à compléter par territoires et niveaux vasculaires. Le sang et son renouvellement demandent des références complémentaires. |
+| 13 | Organes lymphoïdes | A05, A12 | G08, G09, G10 | Partiel | Audit anatomique des 214 entrées terminé ; affectations proposées, drainage régional, histologie fine et couverture d’âge encore ouverts. |
+| 14 | Système nerveux | A10 | G02, G06, G07, G12, G13 | Partiel | Points de commande ventilatoire déjà repérés ; régions centrales et voies autonomes/périphériques à détailler avec TNA. |
+| 15 | Organes des sens | A11 | G06, G12, G13 | Sommaire | Inventorier organes, tissus et voies ; raccorder les boucles motrices et le référentiel TNA sans doubler une voie. |
+| 16 | Téguments | A13, A14 | G07, G09, G14 | Partiel | Tranche peau, premières annexes et repères TA16 ; détail régional, annexes restantes, tissu mammaire et rapprochement TH restent ouverts. |
+
+**Lecture :** 13 chapitres reliés à une première tranche détaillée, 3 encore au niveau sommaire, aucun chapitre clos terme à terme. Un chapitre partiel peut n’avoir qu’un seul exemple ; ce statut ne mesure pas un pourcentage anatomique. Une dépendance vers un groupe ne dit pas que ce groupe est déjà numéroté en détail.
+
+## Axes complémentaires non substituables
+
+| Référence et statut | Familles / axes | Sortie attendue |
+|---|---|---|
+| [Terminologia Histologica, édition 2008 référencée par l’IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/) ; version et droits d’un éventuel jeu réutilisable non arrêtés | T01–T04, sang A05, cellules spécialisées et matrices | Registre histologique propre ; une barrière ou un tissu garde sa spécialisation locale. Les quatre familles ne comptent pas comme inventaire microscopique. |
+| [Terminologia Neuroanatomica, édition en ligne 2017, IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) ; références détaillées ouvertes | A10–A11 ; G02, G06, G07, G12 et G13 | Distinguer une structure, ses voies et son rôle fonctionnel ; aligner doublons potentiels TA2/TNA, sans compteur cumulé arbitraire. |
+| [Terminologia Embryologica, deuxième édition en ligne 2017, IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) ; version de fichier à relever avant import | A15 ; G15 et L06 | Annexes et états transitoires, frontières mère–placenta–fœtus, continuités et ruptures néonatales. Aucun de ces profils n’est couvert par les fiches adultes actuelles. |
+| [MeSH – groupes d’âge](https://www.ncbi.nlm.nih.gov/mesh/68009273) ; vocabulaire d’indexation seulement | Âge dans chaque groupe | Indexer les données saines et leur périmètre, pas déduire une physiologie ou un seuil clinique de la catégorie MeSH. |
+
+## Règles d’audit avant de fermer J0
+
+1. **Clôturer le périmètre de référence.** Pour chaque édition, conserver l’URL, la version de fichier, la date de consultation, les droits et un relevé de couverture. Séparer références absentes, non consultables ou incompatibles de ce qui a réellement été inspecté. Ne pas redistribuer de copie dérivée du référentiel sans droits établis ; le [préambule TA2](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=1) distingue les termes individuels du document publié.
+2. **Dénombrer sans doublon.** Dénominateur de couverture = termes de référence dans le périmètre figé, avec traitement explicite des alias, des variantes et des structures ambiguës. Dénominateur des fiches de développement = identifiants internes uniques. Une fiche peut agréger plusieurs termes ; un terme générique peut référencer plusieurs instances sans augmenter le nombre de termes couverts. Toujours publier les deux compteurs séparément.
+3. **Attribuer une décision.** Chaque objet dans le périmètre reçoit une fiche ou une décision traçable : distinct, agrégé avec propriétaire et membres, reporté avec motif, hors profil avec frontière explicite, ou non vérifié. Les termes sans décision et les références absentes restent des lacunes, pas des exemptions tacites.
+4. **Rattacher la physiologie.** Raccorder aux groupes Gxx et aux alliances Lxx avec liens Kxxxx orientés. Un lien doit identifier les participants, l’état partagé ou l’échange, ce qui le mesure et la preuve attendue. Une fiche purement structurelle peut ne pas avoir d’effet distinct au grain choisi : le noter plutôt qu’inventer un lien.
+5. **Essais futurs et preuves.** Conserver la séparation entre cartographié, implémenté et fonctionnel vérifié. Pour un âge ou une fonction, citer le périmètre des sources de référence ; ne pas présenter une tranche adulte comme couvrant tous les âges. Aucun exécutable ou validateur n’est requis pour cette version du document.
+6. **Remise avant reprise.** Présenter les dénominateurs figés, écarts résiduels et groupes couverts à Sébastien pour contrôle. Ne considérer ni une table complète de chapitres ni la seule addition de fiches comme un achèvement terme à terme.
+
+Prochain travail documentaire proposé : rendre les variations saines d’âge auditables, puis fixer les règles de dépouillement des références externes par chapitre. J0 reste ouvert.
+
+## Audit pilote : chapitre 7, cavité thoracique
+
+[Table des décisions TA2:3315–3356](P01_AUDIT_TA2_CH07_THORAX.tsv), vérifiable avec les [deux pages du chapitre 7 de TA2 2.07](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=20). Périmètre borné par les chapitres 6 et 8 : **42 identifiants externes uniques**. Une ligne numérotée, y compris d’en-tête anatomique, compte comme une entrée ; synonymes, césures, colonnes répétées et notes ne comptent pas séparément. La table publie des décisions et des renvois propres à SimuMonde, pas un extrait traduit de la nomenclature.
+
+**42/42 décisions proposées**, dont 5 rattachements directs, 5 regroupements, 7 repères structurels et 25 reports motivés. **42/42 références relues dans la source**, **0/42 décisions de modélisation approuvées**. La relecture vérifie l’entrée et la cohérence du renvoi, pas le choix de représentation. Les notes 485–492 ont été examinées séparément : l’intitulé de la note 485 ne concorde pas avec son appel de note ; le libellé de la ligne reste la référence. Les cinq rattachements directs ont désormais un renvoi explicite dans le registre cardio-respiratoire. Les reports sans fiche identifient un manque explicite. Une entrée peut viser plusieurs fiches ou partager une fiche existante ; le total du registre interne reste 229. Le chapitre reste partiel tant que les décisions ne sont pas revues et les frontières documentées ; aucun nouveau couplage ni statut logiciel n’est créé par cet audit.
+
+## Audit de l’appareil respiratoire, chapitre 6
+
+Le chapitre 6 occupe les [pages PDF 14–19](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=14). Séquence **3133–3314 vérifiée sans trou : 182 entrées**. Le chapitre 7 commence à 3315 ; les feuillets pleuraux ne sont pas recomptés ici. Voir la [table des décisions du chapitre 6](P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv).
+
+**182/182 décisions proposées** : 7 rattachements directs, 7 regroupements, 8 repères, 160 reports motivés. Aucun choix de modélisation approuvé. Les sept correspondances directes ont été actualisées dans le registre cardio-respiratoire. Un report avec renvoi nomme un parent ou une frontière, pas une équivalence. Les variantes segmentaires combinées 3261 et 3311 ne doivent pas s’ajouter au découpage dont elles peuvent remplacer des éléments. Les subdivisions microscopiques non individualisées dans ce chapitre, notamment celles des fiches de l’échange alvéolaire, gardent leurs références propres.
+
+**Bilan de l’audit externe :** 224 identifiants sur les deux chapitres bornés, 224 décisions proposées, 0 approuvée. Ce sont deux chapitres audités, mais toujours partiels au sens de J0. Aucun nouveau C ou K ; le dénominateur global de l’organisme reste ouvert.
+
+## Audit de l’appareil urinaire, chapitre 8
+
+[Table des décisions du chapitre 8](P01_AUDIT_TA2_CH08_URINAIRE.tsv). Référence : [TA2 2.07, partie III, pages PDF 22–25](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=22) ; séquence **3357–3466 sans trou**, chap. 9 à partir de 3467. **110/110 décisions proposées** : 14 rattachements directs, 6 regroupements, 3 repères, 87 reports motivés. Aucun choix n’est approuvé. Les 14 concordances directes existaient déjà dans le registre rénal ; le rein générique couvre trois fiches internes pour un seul terme externe (repère, droite, gauche), sans troisième volume.
+
+Un libellé similaire dans deux trajets urétraux ne les rend pas interchangeables : les identifiants de référence restent séparés. Les sous-régions agrégées chez l’adulte ne valent pas une validation des deux profils anatomiques ni de la commande de la miction. Les unités microscopiques rénales qui ne relèvent pas de ce chapitre conservent leurs références distinctes ; elles ne sont pas incluses dans le dénominateur 110.
+
+**Bilan cumulé des audits :** 334 entrées TA2 de trois chapitres bornés, 334 décisions proposées, 0 approuvée. Le registre interne reste à 229 fiches et 51 liens ; les trois chapitres audités restent partiels.
+
+## Audit de la cavité abdomino-pelvienne, chapitre 10
+
+[Table des décisions du chapitre 10](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv) : **152 entrées, 3699–3850**, [TA2 2.07 partie III, pages PDF 33–38](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=33). Les notes débutent après cette plage. Toutes les lignes de référence ont été repérées ; 8 rattachements, 11 repères et 133 reports sont proposés, aucun choix approuvé. Les 8 rattachements sont des frontières du plan, non des effets physiologiques établis.
+
+Total actualisé : **486 entrées externes** contrôlées dans quatre chapitres, **486 décisions proposées**, 0 approuvée. Le registre interne compte 237 fiches et 55 liens. Le périmètre global anatomique et histologique n’est pas encore borné.
+
+## Audit des glandes endocrines, chapitre 11
+
+[Table des décisions du chapitre 11](P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv), [TA2 2.07 partie IV, pages PDF 2–3](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=2) : **40 entrées, 3851–3890**, début du chapitre cardiovasculaire à 3891. **40 décisions proposées** : 12 rattachements, 4 repères, 24 reports ; aucun approuvé. Le classement anatomique ne recense ni toutes les hormones, ni toutes les cellules endocrines, ni tous les organes à fonction sécrétoire. Le rapprochement des glomus aorticopulmonaires avec C0069 reste à confirmer au grain choisi.
+
+Total actualisé : **526 entrées externes contrôlées dans cinq chapitres**, 526 décisions proposées, 0 approuvée ; **249 fiches internes et 59 liens**. Les chapitres audités restent partiels.
+
+## Audit partiel du chapitre 12 : vaisseaux génériques
+
+[Table 3891–3931](P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv), [TA2 2.07 partie IV, pages PDF 4–5](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=4). **41 entrées vérifiées**, avant la section du cœur qui démarre à 3932. 41 décisions proposées (11 rattachements, 3 regroupements, 8 repères, 19 reports), 0 approuvée. Le chapitre cardiovasculaire entier n’est pas audité ; ces 41 entrées ont leur propre dénominateur de tranche.
+
+Total actualisé : **567 références externes** avec décisions proposées dans cinq chapitres bornés et une tranche du chapitre 12 ; 0 décision approuvée. Registre interne : **259 fiches et 63 liens**. Le cœur peut fournir la prochaine tranche : borner son début et sa fin avant tout décompte.
+
+## Audit partiel du chapitre 12 : cœur
+
+[Table 3932–4072](P01_AUDIT_TA2_CH12_COEUR.tsv), [TA2 2.07 partie IV, pages PDF 5–10](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=5). **141 entrées vérifiées sans trou**, de l’organe aux dernières subdivisions du ventricule gauche ; les vaisseaux pulmonaires commencent à 4073. Les branches coronaires seront traitées avec leur section vasculaire, pas ajoutées à ce dénominateur.
+
+**141 décisions proposées** : 18 rattachements, 4 regroupements, 3 repères, 116 reports. Parmi les 18 rattachements, celui de 3961 au réseau distal C0019 reste un rapprochement de grain sans renvoi direct ajouté. Les autres sources des fiches correspondantes ont été précisées. C0014 garde deux renvois pour l’épicarde, pas deux fiches. Le foramen ovale n’impose aucune communication au modèle adulte, et les ouvertures et les valves ne sont pas confondues.
+
+Total actualisé : **708 références externes avec décisions proposées**, 0 approuvée. La section cardiovasculaire comprend maintenant deux tranches vérifiées (41 génériques + 141 cœur), pas le chapitre entier. Le registre interne reste à 259 fiches et 63 liens.
+
+## Audit partiel du chapitre 12 : vaisseaux pulmonaires
+
+[Table 4073–4128](P01_AUDIT_TA2_CH12_VAISSEAUX_PULMONAIRES.tsv), [TA2 2.07 partie IV, pages PDF 10–12](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=10). **56 entrées vérifiées**, avant les vaisseaux cardiaques qui commencent à 4129 : 5 rattachements, 4 regroupements, 3 repères, 44 reports, aucun choix approuvé. Les deux artères principales gardent des fiches latéralisées ; les subdivisions du retour ne sont pas assimilées à un nombre universel d’orifices. TA12:4092 et TA12:4093 restent deux objets distincts ; leur succession ne suffit pas à déterminer la physiologie de transition.
+
+Total : **764 références externes** avec décisions proposées dans cinq chapitres bornés et trois tranches du chapitre 12 (41 + 141 + 56), **0 approuvée**. Le registre interne compte 261 fiches et 65 liens ; le chapitre cardiovasculaire et J0 restent ouverts.
+
+## Audit partiel du chapitre 12 : vaisseaux cardiaques
+
+[Table 4129–4173](P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv), [TA2 2.07 partie IV, pages PDF 12–14](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=12) : **45 entrées vérifiées**, avant les artères systémiques à 4174. 5 rattachements, 3 repères, 37 reports et 0 décision approuvée. Le lit microvasculaire C0262 est un agrégat fonctionnel du projet, pas une 46e entrée du segment TA2.
+
+Total actualisé : **809 références externes** avec décisions proposées dans cinq chapitres bornés et quatre tranches cardiovasculaires, **0 approuvée**. Registre interne : 264 fiches et 67 liens. Suite du chapitre 12 : borner les grands segments systémiques ; ne pas décrire le chapitre comme exhaustif à partir des quatre tranches.
+
+## Audit partiel du chapitre 12 : aorte et principaux départs
+
+[Table 4174–4297](P01_AUDIT_TA2_CH12_AORTE.tsv), [TA2 2.07 partie IV, pages PDF 14–18](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=14). **124 entrées vérifiées**, de l’en-tête artères systémiques à la bifurcation, incluse. Les branches suivantes démarrent à 4298 ; elles n’ont pas été comptées. 11 rattachements, 3 agrégations, 1 repère, 109 reports ; aucune décision approuvée. Le rapprochement de l’artère hépatique propre avec la fiche C0140 garde son statut de proposition ; l’artère hépatique commune inclut aussi des départs non hépatiques.
+
+Total actualisé : **933 références externes** avec décisions proposées dans cinq chapitres bornés et cinq tranches cardiovasculaires, **0 approuvée**. Registre interne : **273 fiches et 70 liens**. J0 reste ouvert.
+
+## Audit borné du chapitre 13 : organes lymphoïdes
+
+[Table 5149–5362](P01_AUDIT_TA2_CH13_LYMPHOIDE.tsv), [TA2 2.07 partie IV, pages PDF 48–54](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=48) : **214 identifiants vérifiés**. Le dernier tronc lymphatique du chapitre 12 est 5148 ; le chapitre 13 s’arrête à 5362 avant les notes. Les 15 rattachements, 11 repères et 188 reports sont proposés, **0 approuvé**. Les groupes ganglionnaires géographiques ne changent pas le graphe orienté de drainage en l’absence de preuve indépendante.
+
+Total cumulé : **1 147 identifiants externes** avec décisions proposées dans six chapitres bornés et cinq tranches cardiovasculaires ; **278 fiches internes et 71 liens**. La clôture de la lecture TA2 de ce chapitre n’est ni la clôture histologique et fonctionnelle du chapitre ni celle de J0.
+
+## Audit histologique pilote : édition TH08, folio respiratoire 60
+
+La [page de statut de l’IFAA](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/) identifie TH 2008 comme l’édition publiée et présente TH2 comme une révision en cours. L’[index TH08](https://ifaa.unifr.ch/Public/EntryPage/TH08Book.html) fournit un premier dénominateur de **14 chapitres listés**, dont deux généraux et douze spécialisés ; il ne fournit pas le nombre de termes. La mention CC BY-ND des éditions web postérieures ne suffit pas à établir les droits de redistribution du livre TH 2008 ou de ses scans : référence, codes et décisions originales seulement, sans tables ni fac-similés.
+
+Contrôle visuel du [folio imprimé 60, page PDF 5 du chapitre H3.05](https://ifaa.unifr.ch/Public/EntryPage/PDF/TH%20Chapter%20H3.05.pdf#page=5) : [relevé de traçabilité](P01_AUDIT_TH08_H305_FOLIO060.tsv). **23 occurrences, 22 codes uniques vus**, dont **21 codes propres au chapitre** et **1 emprunt à H2.00**, réservé au décompte de son chapitre d’origine. Un code de tissu sous-séreux apparaît dans deux contextes, pariétal et viscéral : deux occurrences, un seul code. Ne pas compter les colonnes d’équivalents, ni fusionner deux codes distincts sur la seule ressemblance de leurs libellés. Les rapprochements C0045–C0050 ne modifient pas les statuts logiciels ni les liens existants.
+
+**1 folio sur les 4 annoncés pour H3.05**, aucune décision approuvée. Le PDF utilise des images pour ses tableaux ; l’absence d’un code dans le texte extrait n’est pas une preuve d’absence. Garder les compteurs TH08 séparés des **1 147 identifiants TA2**, des **278 fiches internes** et des **71 liens**. Pour le prochain lot : compléter visuellement les folios 57–59, vérifier la déduplication sur l’ensemble du chapitre et vérifier les liens de sources chapitre par chapitre ; le lien PDF H3.07 dans l’index réutilise celui de H1.00, mais la vue par folios H3.07 est distincte.
+
+### Clôture de la lecture du chapitre H3.05
+
+Les [folios 57 à 59](P01_AUDIT_TH08_H305_FOLIOS057_059.tsv) ont été contrôlés sur les [images de l’index source](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch305.html), et réconciliés avec le [folio 60](P01_AUDIT_TH08_H305_FOLIO060.tsv). **4/4 folios vus** : 37, 42, 43 et 23 occurrences respectivement, soit **145 occurrences, 140 codes distincts, dont 138 propres à H3.05 et deux renvois à H2.00**. Les trois codes répétés dans H3.05 sont conservés sans duplication : H3.05.02.0.00008 apparaît trois fois, H3.05.02.0.00011 et H3.05.03.0.00007 deux fois. Le renvoi H2.00.03.0.03008 apparaît sur les folios 59 et 60, et son segment 03 a été corrigé dans le relevé du folio 60.
+
+Les pneumocytes, l’épithélium, le surfactant et la barrière sont reliés aux fiches existantes ; ce ne sont ni des états interchangeables, ni des flux supplémentaires. Les décisions sont toujours à revoir ; le périmètre histologique global reste ouvert. Au décompte TH08 : **1 chapitre lu sur 14 listés**, aucun chapitre qualifié dans SimuMonde. Séparément : **278 fiches internes, 71 liens, 1 147 identifiants TA2 audités**. Aucun code ni statut logiciel modifié.
+
+## Audit partiel du chapitre 12 : repères sacrés et axes iliaques
+
+[Table 4298–4365](P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv), [TA2 2.07 partie IV, pages PDF 19–21](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=19). **68 identifiants vérifiés**, de l’artère sacrale médiane avant les axes iliaques à la dernière branche de l’axe externe ; le segment se termine avant la carotide commune à 4366. **8 rattachements, 2 repères, 58 reports**, aucune décision approuvée. La branche ombilicale n’a pas une topologie identique en prénatal et en postnatal ; l’inventaire TA2 ne suffit pas à valider cette transition.
+
+Total : **1 215 identifiants anatomiques TA2**, dans six chapitres bornés et six tranches cardiovasculaires ; **286 fiches et 73 liens**. Le décompte TH08 reste indépendant : 138 codes propres à H3.05 et deux renvois.
+
+## Audit partiel du chapitre 12 : axes carotidiens et cercle artériel cérébral
+
+[Table 4366–4523](P01_AUDIT_TA2_CH12_CAROTIDES.tsv), [TA2 2.07 partie IV, pages PDF 21–27](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=21) : **158 identifiants vérifiés**, depuis la carotide commune jusqu’avant l’en-tête des artères médullaires (4524). **9 rattachements et 149 reports**, aucune décision approuvée. Le rapprochement avec la nomenclature neuroanatomique et les variantes de continuité du cercle restent ouverts ; celui-ci n’est pas assimilé à un tuyau unique.
+
+Total : **1 373 identifiants TA2**, six chapitres bornés et sept tranches cardiovasculaires ; **295 fiches et 76 liens**. Compteur histologique indépendant inchangé.
+
+## Audit partiel du chapitre 12 : axes médullaires et vertébrobasilaires
+
+[Table 4524–4575](P01_AUDIT_TA2_CH12_AXES_MEDULLAIRES_VERTEBROBASILAIRES.tsv), [TA2 2.07 partie IV, pages PDF 27–29](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=27) : **52 identifiants vérifiés**, 13 dans la section médullaire et 39 du départ subclavier à la fin de la distribution cérébrale postérieure. La section thoracique interne commence à 4576. **8 rattachements, 4 repères et 40 reports**, 0 décision approuvée. Le rapprochement avec la nomenclature neuroanatomique devra conserver les deux références sans doubler une fiche.
+
+Total : **1 425 identifiants TA2**, six chapitres bornés et huit tranches cardiovasculaires ; **303 fiches et 78 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : branches subclavières thoraciques et cervicales
+
+[Table 4576–4615](P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv), [TA2 2.07 partie IV, pages PDF 29–30](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=29) : **40 identifiants vérifiés**, de la thoracique interne jusqu’avant l’axillaire (4616). **6 rattachements, 34 reports**, aucune décision approuvée. Les éventuels rapprochements entre branches issues d’axes différents exigent une preuve de continuité ; la proximité des libellés n’en est pas une.
+
+Total **1 465 identifiants TA2**, six chapitres bornés et neuf tranches cardiovasculaires ; **309 fiches et 80 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : artères du membre supérieur
+
+[Table 4616–4673](P01_AUDIT_TA2_CH12_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 30–32](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=30) : **58 identifiants vérifiés**, de l’axillaire jusqu’avant la fémorale (4674). **7 rattachements, 3 repères, 48 reports**, aucune décision approuvée. Distinguer troncs, réseaux d’anastomoses et variantes ; l’arcade prise comme ensemble n’est pas un troisième trajet d’arrivée.
+
+Total **1 523 identifiants anatomiques TA2**, six chapitres bornés et dix tranches cardiovasculaires ; **316 fiches et 82 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : artères du membre inférieur
+
+[Table 4674–4743](P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 32–35](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=32) : **70 identifiants vérifiés**, depuis la fémorale jusqu’avant l’en-tête du retour veineux systémique (4744). **8 rattachements, 6 repères, 56 reports**. Cette tranche termine la lecture séquentielle des **570 codes d’artères systémiques** (4174–4743), pas la qualification anatomique ou physiologique. Chapitre 12 : **853 codes consécutifs vérifiés** depuis 3891 ; retour veineux et vaisseaux lymphatiques restent à auditer.
+
+Total **1 593 identifiants TA2**, six chapitres bornés et onze tranches cardiovasculaires ; **324 fiches et 84 liens**. Aucune décision approuvée ; TH08 inchangé.
+
+## Audit partiel du chapitre 12 : premiers collecteurs du retour cave supérieur
+
+[Table 4744–4799](P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 35–37](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=35) : **56 identifiants vérifiés**, de l’en-tête du retour veineux systémique à l’entrée précédant la jugulaire interne (4800). **10 rattachements, 4 repères, 42 reports**, aucun choix approuvé. Le repère de la cave supérieure existait déjà : C0027 n’est pas dupliqué. Traiter les affiliations exactes des veines thoraciques comme un problème de topologie, non comme une liste de flux supposés.
+
+Total **1 649 identifiants TA2**, six chapitres bornés et douze tranches cardiovasculaires ; **333 fiches et 87 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : retour cervicocrânien
+
+[Table 4800–4941](P01_AUDIT_TA2_CH12_RETOUR_CERVICOCRANIEN.tsv), [TA2 2.07 partie IV, pages PDF 37–41](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=37) : **142 identifiants vérifiés**, de la jugulaire interne à la dernière veine cérébelleuse avant le réseau vertébral (4942). **11 rattachements, 8 repères, 123 reports**, aucun choix approuvé. Le système porte hypophysaire, les sinus et les veines périphériques sont distingués ; leur voisinage dans la nomenclature n’est pas un graphe de continuité.
+
+Total **1 791 identifiants TA2**, six chapitres bornés et treize tranches cardiovasculaires ; **344 fiches et 90 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : retour vertébral et du membre supérieur
+
+[Table 4942–4990](P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 41–42](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=41) : **49 identifiants vérifiés**, depuis les veines vertébrales jusqu’avant la cave inférieure (4991). **8 rattachements, 6 repères, 35 reports**, aucun choix approuvé. Les trajets cervicaux superficiels et les collecteurs profonds du bras conservent leurs propres références.
+
+Total **1 840 identifiants TA2**, six chapitres bornés et quatorze tranches cardiovasculaires ; **352 fiches et 92 liens**. TH08 inchangé.
+
+## Audit partiel du chapitre 12 : premiers affluents de la cave inférieure
+
+[Table 4991–5049](P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv), [TA2 2.07 partie IV, pages PDF 42–44](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=42) : **59 identifiants vérifiés**, de la cave inférieure jusqu’avant l’iliaque externe (5050). **10 rattachements, 6 repères, 43 reports**, aucun choix approuvé. Les fiches existantes C0028, C0109 et C0142 restent le niveau agrégé ; les nouveaux repères ne créent pas un deuxième retour.
+
+Total **1 899 identifiants TA2**, six chapitres bornés et quinze tranches cardiovasculaires ; **360 fiches et 95 liens**. TH08 inchangé.
+
+## Audit TA2 chapitre 12 : retour distal, porte et grands vaisseaux lymphatiques
+
+[Table 5050–5148](P01_AUDIT_TA2_CH12_RETOUR_DISTAL_PORTE_LYMPHE.tsv), [TA2 2.07 partie IV, pages PDF 44–47](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-4.pdf#page=44) : **99 identifiants vérifiés**, 42 du membre inférieur, 39 du retour porte et 18 des grands vaisseaux lymphatiques. **17 rattachements, 7 repères, 3 regroupements et 72 reports**, 0 approuvé. Le repère 5149 appartient au chapitre 13.
+
+La lecture des **1 258 identifiants consécutifs du chapitre 12 (3891–5148)** est achevée ; les choix de grain, l’histologie, les variations d’âge et les relations fonctionnelles ne sont pas clos. Total **1 998 identifiants TA2 audités**, **370 fiches et 98 liens**. TH08 inchangé.
+
+## Audit borné du chapitre 9 : appareils génitaux
+
+[Table 3467–3698](P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv), [TA2 2.07 partie III, pages PDF 26–32](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=26) : **232 identifiants vérifiés**, 15 rattachements, 7 repères, 1 regroupement et 209 reports. Bornes vérifiées entre l’urètre de la section urinaire (fin 3466) et la cavité abdominopelvienne (début 3699). Le renvoi 3658 vers l’urètre du chapitre 8 ne crée pas un deuxième organe. Les états sains de développement et leur variabilité nécessitent des données indépendantes.
+
+Total **2 230 identifiants TA2 audités**, **385 fiches internes et 101 liens**. Décisions toujours proposées seulement. TH08 inchangé.
+
+[Contrôle de cohérence J0](P01_CONTROLE_COHERENCE_J0.md) : identifiants, rattachements et liens directs par groupe, vérifiés sur une version épinglée. Les cases vides de preuve fonctionnelle ne sont pas assimilées à des échecs de cohérence.
+
+### Suite du contrôle des groupes et alliances
+
+La tranche vestibulaire ajoute **K0102–K0103** pour traiter l’absence de lien direct en G13 et L05, avec les preuves candidates V0008 et V0009. Le [contrôle ponctuel de cohérence](P01_CONTROLE_COHERENCE_J0.md) reste épinglé à l’état précédent. Décompte courant : **393 fiches et 103 liens**. Les **2 230 identifiants** du compteur TA2 restent ceux des tranches auditées intégralement, sans ajout pour les renvois ponctuels de la partie V. J0 reste ouvert.
+
+[Preuves candidates d’âge : filtration et acidité néonatales](P01_VARIATIONS_SAINES_AGE_J0.md#audit-de-preuve--filtration-concentration-urinaire-et-acidité-à-la-naissance). V0005 et V0006 sont maintenant sourcées sur des fenêtres définies, V0010 isole l’osmolalité urinaire. Aucun profil complet n’est validé ; **393 fiches**, **103 liens** et **2 230 sources TA2** inchangés.
+
+## Audit anatomique borné du chapitre 16 : téguments
+
+[Table 7040–7113](P01_AUDIT_TA2_CH16_TEGUMENTS.tsv), [TA2 2.07 partie V, pages PDF 58–60](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=58) : **74 identifiants vérifiés**, 9 rattachements directs, 5 repères et 60 reports proposés, aucun choix approuvé. Le chapitre débute après 7039 (gustation) et finit à 7113 avant les notes. Les deux variantes accessoires 7111–7112 sont comptées comme entrées, pas comme anatomie obligatoire.
+
+Points de contrôle : ne pas confondre l’unité unguéale avec une subdivision de l’épiderme générique, ni les annexes apocrines avec les glandes eccrines. Le sous-cutané varie selon la région ; le sein exige sa propre carte de structures et un contexte physiologique pour la lactation. Il reste à relier le référentiel histologique et les échanges mesurables à G07 et G09. L’audit n’ajoute ni fiche logicielle ni lien ni validation.
+
+Total **2 304 identifiants TA2 audités**, **393 fiches internes et 103 liens**. Périmètre TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : articulation du genou
+
+[Table 1883–1908](P01_AUDIT_TA2_CH03_GENOU.tsv), [TA2 2.07 partie II, pages PDF 48–49](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=48) : **26 identifiants vérifiés**, 1 rattachement direct, 1 repère et 24 reports proposés, aucun choix approuvé. Bornes : après la fin des entrées de hanche (1882), avant l’articulation tibiofibulaire proximale (1909). Cette dernière n’est pas oubliée : elle appartient à une autre section, encore non auditée.
+
+L’appareil extenseur déjà décrit et les contraintes passives du genou ne sont pas interchangeables. Les croisés, collatéraux, ménisques et tissus synoviaux ne reçoivent pas de loi de force ou de contact à partir de leur seule présence dans TA2. L’audit n’ajoute aucun lien ni fiche interne et ne valide pas G06/G13.
+
+Total **2 330 identifiants TA2 audités**, **406 fiches internes et 108 liens**. TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : tibiofibulaire proximale, cheville et pied
+
+[Table 1909–1973](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [TA2 2.07 partie II, pages PDF 49–52](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=49) : **65 identifiants vérifiés**, 3 repères et 62 reports proposés. La plage suit le genou sans recouvrement et se termine avant le début du chapitre musculaire (1974). La hanche et les autres plages du chapitre 3 ne sont pas déclarées auditées.
+
+La prochaine carte fonctionnelle doit distinguer l’articulation tibiofibulaire proximale, le mouvement talocrural, les interfaces du pied et la charge au sol. Une entrée de regroupement n’est pas un contact supplémentaire, et la rigidité effective des segments du pied ne se déduit pas de TA2. Pas de nouvelle fiche C ni de nouveau K sans rattachement fonctionnel justifié.
+
+Total **2 395 identifiants TA2 audités**, **406 fiches internes et 108 liens**, aucune décision approuvée. TH08 inchangé, J0 ouvert.
+
+## Audit partiel du chapitre 3 : ceinture pelvienne, hanche et syndesmose distale
+
+[Table 1845–1882](P01_AUDIT_TA2_CH03_CEINTURE_PELVIENNE_HANCHE.tsv), [TA2 2.07 partie II, pages PDF 47–48](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=47) : **38 identifiants vérifiés**, 8 entrées de classement et 30 reports proposés. La plage débute après les dernières entrées de la main (1844) et s’arrête juste avant le genou (1883).
+
+Les trois tables contiguës couvrent désormais **129 identifiants du membre inférieur (1845–1973)**, de la ceinture pelvienne jusqu’aux orteils. Ce n’est ni le chapitre 3 entier, ni la totalité du membre inférieur : os, muscles, tissus et mouvement restent à relier à leurs références. La syndesmose distale (1868) n’est pas l’articulation tibiofibulaire proximale (1909) ni le contact talocrural (1912). Les structures de développement ne sont pas projetées sur tous les âges.
+
+Total **2 433 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : vocabulaire générique des jonctions
+
+[Table 1515–1562](P01_AUDIT_TA2_CH03_JONCTIONS_GENERIQUES.tsv), [TA2 2.07 partie II, pages PDF 36–37](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=36) : **48 identifiants vérifiés**, 23 repères et 25 reports proposés. La plage débute après la fin des os (1514) et se termine avant les jonctions du crâne (1563). Sans recouvrement avec les 129 identifiants des jonctions du membre inférieur.
+
+Règles pour relier ces repères : garder distincts cavité, liquide et capsule ; rattacher un sous-type de contact à son contexte plutôt que d’imposer sa présence partout ; ne pas déduire une mobilité exacte du seul nom anatomique. Une structure de croissance exige une donnée d’âge, pas seulement une catégorie. Aucune nouvelle fiche logicielle n’est créée par le classement générique.
+
+Total **2 481 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : crâne et oreille moyenne
+
+[Table 1563–1648](P01_AUDIT_TA2_CH03_JONCTIONS_CRANIENNES.tsv), [TA2 2.07 partie II, pages PDF 37–39](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=37) : **86 identifiants vérifiés**, 12 repères collectifs et 74 reports proposés. La plage suit les jonctions génériques (fin 1562) et s’arrête avant celles du larynx (1649). La continuité depuis le début du chapitre est maintenant documentée jusqu’à 1648, sans recouvrement avec le membre inférieur (1845–1973).
+
+Ne pas déduire une date de fermeture des sutures du seul libellé. Séparer fixation dentaire, articulation mandibulaire, jonction crâne–colonne et transmission par la chaîne ossiculaire. Les structures mécaniques de l’oreille moyenne ne représentent pas la conversion sensorielle cochléaire. Aucun lien physiologique ou profil d’âge n’est qualifié par cette lecture.
+
+Total **2 567 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions du larynx
+
+[Table 1649–1669](P01_AUDIT_TA2_CH03_JONCTIONS_LARYNX.tsv), [TA2 2.07 partie II, page PDF 40](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=40) : **21 identifiants vérifiés**, 4 repères collectifs et 17 reports proposés. La plage suit les jonctions ossiculaires (fin 1648), avant les jonctions de la colonne (1670). Le larynx garde la fiche agrégée C0034, sans doublon avec l’inventaire respiratoire TA2 chapitre 6.
+
+Prochaine liaison à documenter : distinguer mobilité des cartilages et modification de l’ouverture, puis séparer passage respiratoire et protection pendant la déglutition. [PMID 24781959](https://pubmed.ncbi.nlm.nih.gov/24781959/) observe l’ouverture chez cinq participants humains pendant des tâches de reniflement et de toux ; le volet animal et ces tâches ne fournissent pas une loi de ventilation calme. [DOI 10.1044/2023_JSLHR-23-00246](https://pubs.asha.org/doi/10.1044/2023_JSLHR-23-00246) fournit des mesures du temps de fermeture du vestibule selon la consistance du bolus ; ce n’est ni une mesure de fermeture glottique isolée ni une validation du couplage respiratoire. Références candidates, non qualifiées.
+
+Total **2 588 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions de la colonne
+
+[Table 1670–1707](P01_AUDIT_TA2_CH03_JONCTIONS_COLONNE.tsv), [TA2 2.07 partie II, pages PDF 40–42](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=40) : **38 identifiants vérifiés**, 4 repères collectifs et 34 reports proposés. La plage suit le larynx (fin 1669) et se termine avant les jonctions du thorax (1708). Restent à auditer dans ce chapitre les plages thorax et membre supérieur (1708–1844).
+
+Différencier jonction crâne–atlas, complexe atlas–axis, structures du disque et contacts articulaires postérieurs par niveau. Un modèle à disque agrégé ne doit pas compter en plus l’anneau et le noyau comme des unités indépendantes de même rôle. La nomenclature ne fournit ni raideur, ni géométrie d’âge, ni réponse à une charge.
+
+Total **2 626 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit partiel du chapitre 3 : jonctions du thorax
+
+[Table 1708–1736](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv), [TA2 2.07 partie II, pages PDF 42–43](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=42) : **29 identifiants vérifiés**, 6 repères collectifs et 23 reports proposés. La plage suit la colonne (fin 1707), avant la ceinture du membre supérieur (1737). Elle ne duplique pas le chapitre 7 : l’un inventorie les jonctions, l’autre les régions et cavités thoraciques.
+
+Faire figurer distinctement contraintes postérieures, jonctions cartilagineuses antérieures et membranes intercostales. La prochaine carte G02 devra distinguer mouvement des côtes, changement de volume thoracique et ventilation mesurée ; ces trois observables ne sont pas interchangeables. La nomenclature ne fournit ni loi de mobilité, ni efficacité ventilatoire par niveau.
+
+Total **2 655 identifiants TA2 audités**, **415 fiches internes et 110 liens**. Il manque la plage 1737–1844 pour achever la lecture des entrées du chapitre 3. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Audit anatomique borné du chapitre 3 : membre supérieur et contrôle du chapitre
+
+[Table 1737–1844](P01_AUDIT_TA2_CH03_JONCTIONS_MEMBRE_SUPERIEUR.tsv), [TA2 2.07 partie II, pages PDF 43–47](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=43) : **108 identifiants vérifiés**, 18 repères collectifs et 90 reports proposés. La plage suit le thorax (fin 1736) et s’arrête avant la ceinture pelvienne (1845). À la revue fonctionnelle, séparer mouvement de l’épaule et ceinture scapulaire, rotations de l’avant-bras et du poignet, puis contacts régionaux et mouvement des doigts. L’inventaire ne prouve ni géométrie cinématique ni partage de charge.
+
+Les tables du chapitre 3 couvrent maintenant **les 459 identifiants de 1515 à 1973**, sans trou ni doublon, des jonctions génériques aux articulations des orteils. Leur lecture est achevée à ce périmètre ; décisions de représentation, tissus, variations saines d’âge et liaisons fonctionnelles restent ouverts. Vérification du total par relecture des 33 tables TA2 liées, pas par addition des références ponctuelles citées dans les fiches.
+
+Total **2 763 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Chapitre 2 : os des membres et bassin osseux (périmètre borné)
+
+[TA2 2.07, partie II, pages PDF 25–35](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=25). Les six tables ont été relues au même instantané `55d61647` : **374 identifiants uniques consécutifs**, 1141–1514, sans écart. La borne suivante, 1515, ouvre le chapitre 3. La partie antérieure du chapitre 2 n’est pas comprise dans cette clôture de plage.
+
+| Région | Références | Entrées |
+|---|---|---:|
+| Ceinture pectorale | [1141–1178](P01_AUDIT_TA2_CH02_CEINTURE_PECTORALE.tsv) | 38 |
+| Bras et avant-bras | [1179–1247](P01_AUDIT_TA2_CH02_BRAS_AVANT_BRAS.tsv) | 69 |
+| Main et bassin osseux | [1248–1304](P01_AUDIT_TA2_CH02_MAIN_BASSIN_OSSEUX.tsv) | 57 |
+| Ceinture pelvienne | [1305–1358](P01_AUDIT_TA2_CH02_CEINTURE_PELVIENNE.tsv) | 54 |
+| Cuisse, genou et jambe | [1359–1445](P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv) | 87 |
+| Pied | [1446–1514](P01_AUDIT_TA2_CH02_PIED.tsv) | 69 |
+
+Instruction de revue : faire correspondre les faces osseuses du chapitre 2 aux articulations du chapitre 3 sans créer deux contacts mécaniques pour la même interface. Distinguer variante anatomique, état de maturation, surface de contact, attache des tissus mous et os entier. Les tables tracent des propositions `A_REVOIR` ; aucun nouveau C ou K n’a été créé.
+
+Total **3 137 identifiants TA2 audités**, **415 fiches internes et 110 liens**. TH08 inchangé, aucune décision approuvée, J0 ouvert. La [référence V0019](P01_V0019_PREUVE_CARDIORESPIRATOIRE_DEBUT_EFFORT.md) porte le registre à 19 références candidates ; elle ne qualifie aucun profil ni aucun moteur.
+
+## Chapitre 2 : inventaire des os, contrôle de continuité
+
+[TA2 2.07, partie II](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=2). Les 18 tables ont été relues au même instantané `151878ed`. Elles couvrent **1 149 identifiants uniques consécutifs**, 366–1514, de l’entrée « os » à la dernière entrée du pied. Les entrées introductives 351–365 ne sont pas incluses dans ce décompte. Après cette plage, le chapitre des jonctions commence à 1515.
+
+| Région | Références | Entrées |
+|---|---|---:|
+| Os génériques et voûte crânienne | [366–446](P01_AUDIT_TA2_CH02_OS_GENERIQUES_VOUTE_CRANIENNE.tsv) | 81 |
+| Base crânienne, orbite et nez | [447–502](P01_AUDIT_TA2_CH02_BASE_CRANE_ORBITE_NEZ.tsv) | 56 |
+| Pariétal et frontal | [503–551](P01_AUDIT_TA2_CH02_PARIETAL_FRONTAL.tsv) | 49 |
+| Occipital et sphénoïde | [552–640](P01_AUDIT_TA2_CH02_OCCIPITAL_SPHENOIDE.tsv) | 89 |
+| Temporal pétreux et mastoïdien | [641–687](P01_AUDIT_TA2_CH02_TEMPORAL_PETREUX.tsv) | 47 |
+| Temporal distal et ethmoïde | [688–739](P01_AUDIT_TA2_CH02_TEMPORAL_DISTAL_ETHMOIDE.tsv) | 52 |
+| Nez, os lacrymal et maxillaire | [740–797](P01_AUDIT_TA2_CH02_NEZ_OS_LACRYMAL_MAXILLAIRE.tsv) | 58 |
+| Palatin, zygomatique et mandibule | [798–875](P01_AUDIT_TA2_CH02_PALATIN_ZYGOMATIQUE_MANDIBULE.tsv) | 78 |
+| Hyoïde, osselets, dents et nez | [876–949](P01_AUDIT_TA2_CH02_HYOIDE_OSSELETS_DENTS_NEZ.tsv) | 74 |
+| Cartilages de l’oreille et du larynx | [950–1000](P01_AUDIT_TA2_CH02_CARTILAGES_OREILLE_LARYNX.tsv) | 51 |
+| Colonne vertébrale | [1001–1095](P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv) | 95 |
+| Squelette thoracique | [1096–1140](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv) | 45 |
+
+Ces 775 entrées complètent les 374 indexées ci-dessus. Ce contrôle clôt une plage de lecture anatomique, pas les rapprochements de physiologie : les références d’âge, les tissus, la dynamique des interfaces et les décisions de représentation restent à revoir. Les 18 tables ont toutes gardé des décisions proposées ; ne pas créer ou compter de fiche C, de lien K ou de preuve à partir d’une ligne TA2 seule.
+
+Total **3 912 identifiants TA2 audités**, **415 fiches internes et 110 liens**, **19 références de validation candidates**. TH08 inchangé, aucune décision approuvée, J0 ouvert.
+
+## Histologie TH08 : lecture du chapitre cardiovasculaire
+
+[TH08 H3.09, folios imprimés 85–89](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch309.html). Contrôle sur `e300cab8` : **155 codes du chapitre et 6 renvois vers l’histologie générale**, soit 161 codes distincts ; les mentions répétées d’un même code dans une note ou sous une autre structure ne sont pas ajoutées au décompte.
+
+| Folio | Codes H3.09 | Renvois H2 |
+|---|---:|---:|
+| [85](P01_AUDIT_TH08_H309_FOLIO085.tsv) | 27 | 4 |
+| [86](P01_AUDIT_TH08_H309_FOLIO086.tsv) | 30 | 1 |
+| [87](P01_AUDIT_TH08_H309_FOLIO087.tsv) | 42 | 1 |
+| [88](P01_AUDIT_TH08_H309_FOLIO088.tsv) | 42 | 0 |
+| [89](P01_AUDIT_TH08_H309_FOLIO089.tsv) | 14 | 0 |
+
+La lecture distingue paroi et valves cardiaques, cellules et tissu de conduction, enveloppe et cavité péricardiques, puis couches, cellules et interfaces des réseaux artériel, capillaire, veineux et lymphatique. Prochaine revue : rattacher les structures aux fiches G01/G08 sans confondre une partie et son ensemble. La nomenclature n’établit ni délai de conduction, ni perméabilité, ni variation d’âge. Aucune décision approuvée ; J0 reste ouvert. Le décompte anatomique TA2 reste distinct et inchangé.
+
+## Rapprochement TH08 cardiovasculaire → G01 et G08
+
+Les plages sont des clés du chapitre H3.09, avec la notation `SS/NNNNN` pour `H3.09.SS.0.NNNNN`. Les treize lignes couvrent les **155 codes du chapitre, une fois chacun**. Les **6 renvois H2** restent dans les folios sources 85–87 et ne sont pas de nouvelles structures. La correspondance est faite entre un groupe de références et des fiches existantes ; ce n’est pas une équivalence terme à terme ni une décision d’implémentation.
+
+| Clés TH08 | Nombre | Rattachement de travail | Ce que le rapprochement ne prouve pas |
+|---|---:|---|---|
+| 00/00001 et 01/00001 | 2 | C0001 (G01), périmètre A04 | Repères d’ensemble. Ni volume ajouté au cœur, ni deuxième réseau. |
+| 01/01001–01004 et 01/02001 | 5 | C0013 (G01) | Revêtement et voisinage sous-endocardique. Pas de flux distinct par couche, ni de mesure d’échange. |
+| 01/03001–03003 | 3 | C0001 (G01), repère de support seulement | La charpente fibreuse n’est ni un feuillet valvulaire ni un muscle. Pas de fiche spécifique décidée. |
+| 01/04001–04008 | 8 | C0006–C0009 ; K0001, K0002, K0006, K0007 (G01) | Distinguer tissu du feuillet et orifice hydraulique. Vérifier ouverture, fermeture et débit sur des mesures indépendantes, pas sur la présence des couches. |
+| 01/05001–05010 | 10 | C0012 (G01) | Structure du myocarde ; pas de loi de contraction, de force ni de synchronisation déduite des couches. |
+| 01/05011–05022 | 12 | C0016–C0019 (G01) | Du départ au réseau terminal, séparer le trajet électrique des contractions. Il manque la preuve temporelle de conduction et son raccord mécanique ; ne pas transformer chaque type cellulaire en trajet. |
+| 01/06001–06010 | 10 | C0014 et C0015 (G01), selon la couche | Distinguer enveloppe et espace péricardique ; la cavité n’est pas une cavité sanguine. Relation pression–volume et variations d’âge non démontrées. |
+| 02/00001–00009 et 02/01001–01024 | 33 | C0252, C0255–C0257 ; K0060, K0063 (G01/G08) | Réseau et paroi, types locaux et innervation périphérique sont des objets différents. Les branches ne sont pas les couches ; pas de résistance, tonus ni compliance attribués d’office. |
+| 02/02001–02016 | 16 | C0253 et C0159 ; K0060 et K0031 (G01/G08) | Distinguer type capillaire, endothélium, cellules associées et interface d’échange. C0023 et K0004 restent propres au poumon ; aucune perméabilité commune entre territoires. C0160 reste un raffinement distinct, pas un synonyme de la paroi. |
+| 02/03001–03026 | 26 | C0254–C0258 ; K0060, K0063 (G01/G08) | Ne pas assimiler une veinule à une veine valvulée. Ne pas appliquer les valvules C0258 aux collecteurs lymphatiques C0165. |
+| 02/04001–04005 | 5 | C0259 ; K0060 (G08), selon le trajet | Vérifier la topologie avant d’assimiler chaque connexion à un court-circuit artériolo-veinulaire ; ne pas créer un deuxième débit pour la même liaison. |
+| 02/05001–05022 | 22 | C0161–C0165 ; K0032–K0037 (G08) | Séparer entrée initiale, trajet collecteur, valvule et sortie ; pas de rayon, sens effectif, débit ni pression déduit d’un nom. L’architecture régionale reste à préciser. |
+| 02/06001–06003 | 3 | Périmètre G08 : rattachement ouvert | Conserver les repères sans les forcer dans un circuit sanguin ou lymphatique déjà compté. Vérifier leur équivalent anatomique et leur rôle avant toute affectation. |
+
+**À vérifier avant qualification :** au grain G01, mesurer séparément l’activation et la réponse mécanique, et documenter les flux sur les interfaces existantes ; au grain G08, distinguer la filtration microvasculaire de la capture et du retour lymphatiques, avec des preuves par territoire et par profil d’âge. Aucune valeur ni équation n’est fixée par TH08. Aucun identifiant C/K/V n’est créé, aucun statut logiciel ou d’âge ne change. Les rattachements restent proposés et J0 reste ouvert.
+
+## Rapprochement TH08 respiratoire → ventilation, échanges et protection de la voie aérienne
+
+Les [folios 57–59](P01_AUDIT_TH08_H305_FOLIOS057_059.tsv) et [le folio 60](P01_AUDIT_TH08_H305_FOLIO060.tsv) donnent **138 codes H3.05 distincts** et **2 renvois H2 distincts**. Le renvoi matriciel présent dans les deux tables n’est pas compté deux fois ; ni l’un ni l’autre n’est une nouvelle structure respiratoire. Les références sont regroupées par famille ci-dessous ; la décision individuelle reste dans les tables sources.
+
+| Clés TH08 | Nombre | Fiches et liens existants à contrôler | Distinctions à préserver et mesures manquantes |
+|---|---:|---|---|
+| H3.05.00 | 8 | C0226–C0228 ; K0050–K0051 (G02/G09) | Repères génériques et transport mucociliaire. Ne pas dupliquer ces entrées par territoire ni les appliquer aux alvéoles. Distinguer quantité sécrétée et déplacement du film. |
+| H3.05.01 | 77 | C0033–C0035, C0038–C0039 ; K0003 (G01), interface avec G02 | 28 repères nasaux, 21 laryngés, 15 trachéaux, 12 bronchiques et 1 parent générique. Rattacher la muqueuse à son territoire sans lui attribuer un calibre. Pour K0003, la pression, le débit et la frontière de l’espace mort restent à vérifier séparément. |
+| H3.05.02 | 40 | C0036–C0037, C0042–C0045, C0049–C0053 ; C0023 et C0158 selon l’interface ; K0003–K0004 (G01) | Séparer ventilation des unités, paroi alvéolaire, film de surface et lit sanguin. Une cloison n’ajoute pas un volume d’air ; les mentions du surfactant ne fixent ni quantité ni relation tension–surface. Pour K0004, mesurer le transfert avec les gradients et la perfusion, pas à partir du type cellulaire seul. |
+| H3.05.03 | 13 | C0046–C0048 et K0009 (G02) | Deux feuillets et une cavité ; le parent générique ne crée pas un troisième feuillet. Distinguer la pression pleurale du gradient qui distend le poumon, et confronter la transmission à des mesures mécaniques ; une coupe ne donne pas une courbe pression–volume. |
+
+**Contrôle de la boucle K0010 :** mesurer ou vérifier avec des références compatibles la ventilation, la perfusion et les gaz sanguins. Une série respiration–ECG (V0015) ne démontre ni les pressions pleurales ni les transferts gazeux. L’âge reste une dimension séparée : aucun comportement néonatal, pédiatrique ou âgé n’est extrapolé de ce rapprochement. Aucun C/K/V créé, aucun statut logiciel ou profil qualifié. J0 reste ouvert.
+
+## Anatomie TA2 : début du chapitre musculaire et contrôle des plages
+
+[TA2 2.07, partie II, pages PDF 53 à 61](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=53). Les trois tables couvrent **250 identifiants contigus, 1974–2223**, sans prétendre couvrir tout le chapitre 4.
+
+| Table | Plage | Identifiants | Frontière utile |
+|---|---|---:|---|
+| [Repères génériques et orbitaires](P01_AUDIT_TA2_CH04_MUSCLES_GENERIQUES_OCULAIRES.tsv) | 1974–2052 | 79 | Une gaine ou un point de déviation n’est pas un actionneur. La commande du globe et celle de la paupière sont distinctes. |
+| [Tranche crânienne suivante](P01_AUDIT_TA2_CH04_MUSCLES_CRANIENS_2053_2144.tsv) | 2053–2144 | 92 | Séparer visage, oreille moyenne, mastication, langue et voile ; pas de déglutition déduite des noms. |
+| [Tranche cervicale et laryngée](P01_AUDIT_TA2_CH04_MUSCLES_CERVICAUX_2145_2223.tsv) | 2145–2223 | 79 | Séparer respiration, fermeture du vestibule et propulsion pharyngée. Le larynx reste rattaché à C0034 sans nouveau C ni K. |
+
+**Contrôle au 19 décembre, instantané `9f68777` :** relecture des 54 tables TA2 : **4 162 identifiants distincts**. Les trois plages bornées sont 366–2223 (1 858), 3133–5362 (2 230) et 7040–7113 (74), sans trou interne ni doublon. Les plages entre elles, les entrées 351–365 et la suite du chapitre 4 ne sont pas déclarées vérifiées. Les références histologiques ne sont pas ajoutées à ce total. Vérifier ensuite les muscles dorsaux puis thoraciques en reliant, lorsque les sources le permettent, leurs interfaces au bloc G02. L’inventaire contient toujours 415 fiches, 110 liens et 20 preuves candidates, sans nouveau profil d’âge qualifié ni décision de représentation approuvée. J0 reste ouvert.
+
+## Dorsaux, thorax et diaphragme : index et frontière de K0009
+
+| Table | Plage | Numéros examinés | Rattachement de travail |
+|---|---|---:|---|
+| [Tranche dorsale](P01_AUDIT_TA2_CH04_MUSCLES_DORSAUX_2224_2297.tsv) | 2224–2297 | 74 | Attaches costales secondaires, mouvement axial et transmission passive ne sont pas un même mécanisme. |
+| [Thorax et diaphragme](P01_AUDIT_TA2_CH04_MUSCLES_THORAX_DIAPHRAGME_2298_2354.tsv) | 2298–2354 | 57 | Rattacher la commande diaphragmatique au branchement K0009 et maintenir le bras costal distinct ; le chapitre ne fixe ni forces ni volumes. |
+
+**Total contrôlé : 4 293 numéros**, dont 131 ajoutés aux 54 tables déjà relues (désormais 56 tables). Le nº 2259 figure sans libellé dans [TA2 2.07, PDF p. 62](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=62) : il est tracé comme numéro, pas comme structure ni comme décision de représentation. La tranche musculaire 1974–2354 a été parcourue ; à partir de 2355, la tranche abdominale reste à vérifier.
+
+| Bras de G02/K0009 | Rapprochement | Preuve recherchée, non acquise |
+|---|---|---|
+| Diaphragme | 2327 → C0059 ; 2328–2329 repères droit/gauche ; 2340 centre tendineux passif ; commande C0064 | [V0021](P01_V0021_PREUVE_DIAPHRAGME_PRESSION_VOLUME.md) borne trois contrastes : déplacement/volume, posture et activation distincte du volume maintenu. La pression transdiaphragmatique n’est pas assimilée à la pression pleurale en tout point. |
+| Bras costal | 2311–2312 → C0060–C0061 ; 2313–2315 et 2308–2310 à détailler ; [contacts, membranes et espaces](P01_RAPPROCHEMENT_THORAX_G02.md) | [V0020](P01_V0020_PREUVE_PAROI_THORACIQUE_POSTURE.md) compare la surface de la paroi et le volume par posture, sans valider le recrutement des muscles ni le rôle de chaque articulation. |
+| Transmission et réponse d’ensemble | C0046–C0048 : plèvre et espace ; C0045 : unité alvéolaire | L’échographie du diaphragme, la cinématique de surface et la spirométrie sont des observables distinctes. Ne pas additionner leurs volumes ni assembler en un même essai des sujets et manœuvres différents. La contribution par bras reste ouverte. |
+
+L’index regroupe **21 preuves candidates**. Les compteurs de fiches et liens restent à 415 et 110 ; pas de décision approuvée ni de profil d’âge qualifié. J0 reste ouvert.
+
+## Fin de la lecture du chapitre musculaire TA2 2.07
+
+[TA2, partie II, pages PDF 65–80](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=65). Les cinq tables suivantes complètent les plages déjà indexées ci-dessus.
+
+| Table | Plage | Numéros | Frontière de représentation |
+|---|---|---:|---|
+| [Abdomen et pelvis](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv) | 2355–2448 | 94 | Paroi abdominale, soutien pelvien et contrôle sphinctérien ne sont pas un même effecteur. |
+| [Épaule, bras et avant-bras](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv) | 2449–2518 | 70 | Commande du bras, rotation radio-ulnaire et transmission tendineuse à vérifier séparément. |
+| [Main et glissement](P01_AUDIT_TA2_CH04_MUSCLES_MAIN_ET_GLISSEMENT_2519_2590.tsv) | 2519–2590 | 72 | Distinguer muscles intrinsèques, rétinaculums, conduits, bourses et gaines. |
+| [Hanche, cuisse et jambe](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv) | 2591–2668 | 78 | Rattachements proposés vers C0394/C0395/C0397 (K0104) et C0407–C0410 (K0109), sans dupliquer les forces du muscle et de ses parties. |
+| [Pied, fascias et glissement](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv) | 2669–2771 | 103 | Ne pas confondre action locale du pied, couple de cheville et transmission passive. |
+
+**Contrôle au 19 décembre, instantané `b88011e` :** relecture de **61 tables**, **4 710 numéros distincts** sur les plages 366–2771 (2 406), 3133–5362 (2 230) et 7040–7113 (74). Le chapitre musculaire couvre **798 numéros (1974–2771)**, dont le nº 2259 sans libellé en 2.07. Le numéro vide est tracé et n’est pas assimilé à une structure ; ni les regroupements ni les variantes n’augmentent automatiquement le nombre de structures fonctionnelles. Les entrées 351–365 et les plages entre les blocs ne sont pas vérifiées par ce contrôle. Prochain audit : ouvrir la tranche digestive non encore vérifiée, en distinguant lumière, paroi et voies d’apport déjà liées à G05.
+
+Les **415 fiches, 110 liens et 21 preuves candidates** restent distincts des numéros TA2 et de l’histologie. La fiche de marche [V0017](P01_VARIATIONS_SAINES_AGE_J0.md#v0017--marche-saine--distinguer-variation-dâge-vitesse-et-environnement) inclut désormais un contrôle de chronométrie PhysioNet et une référence 9–10 ans sur tapis, à utiliser séparément ; aucune qualification d’âge. La lecture de la source ne clôt pas les choix de représentation. J0 reste ouvert.
+
+## Fin de la lecture du chapitre digestif TA2 2.07 et raccord aux frontières G05
+
+[TA2 2.07, partie III, pages PDF 2 à 13](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-3.pdf#page=2) : le chapitre 5 couvre **361 numéros de 2772 à 3132** dans les quatre tables suivantes.
+
+| Table | Plage | Numéros | Raccord fonctionnel proposé |
+|---|---|---:|---|
+| [Bouche, salive et langue](P01_AUDIT_TA2_CH05_BOUCHE_SALIVE_LANGUE_2772_2854.tsv) | 2772–2854 | 83 | Séparer paroi et lumière buccales, glandes et sorties. Le trajet existe en amont de K0022 mais son raccord dynamique n’est pas encore spécifié. |
+| [Pharynx, œsophage et estomac](P01_AUDIT_TA2_CH05_PHARYNX_OESOPHAGE_ESTOMAC_2855_2932.tsv) | 2855–2932 | 78 | Distinguer transit du bol et voie aérienne au pharynx ; C0124/K0022 débute au repère gastrique, pas à l’ouverture buccale. |
+| [Intestins et canal anal](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv) | 2933–3022 | 90 | K0022 distingue contenu et segments ; K0023/K0024 séparent flux portal et lymphatique ; K0030 compte une fois la récupération d’eau. |
+| [Foie, bile et pancréas](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv) | 3023–3132 | 110 | K0025 : deux entrées sanguines, un retour agrégé. K0026 : voie biliaire directe ou via la vésicule. K0027/K0028 : séparer conduit exocrine et signal endocrine circulant. |
+
+**Contrôle au 19 décembre, instantané `d70e57d` :** relecture de **65 tables**, **5 071 numéros distincts** sur les plages 366–5362 (4 997) et 7040–7113 (74). La nouvelle tranche digestive ferme le trou entre le chapitre musculaire et le respiratoire. Le nº 2259, documenté sans libellé, ne représente pas une structure. Les entrées 351–365 et 5363–7039 ne sont pas couvertes par ce contrôle. Continuer par la première plage non vérifiée à partir de 5363, en préservant les références ponctuelles des fiches existantes.
+
+**Ce qui manque pour G05 :** délimiter le passage bucco-pharyngo-œsophagien et le raccord au repère gastrique avec des observations de phase ; distinguer apports portal et artériel, sécrétions et stockage biliaire, puis apport exocrine et signal endocrine. L’index anatomique ne fixe ni débits, ni transfert de nutriments, ni valeurs liées à l’âge. Les compteurs restent **415 fiches, 110 liens et 21 preuves candidates**, sans profil qualifié ni nouvelle décision approuvée. J0 reste ouvert.
+
+### Contrôle des premières tranches du chapitre nerveux (20 décembre)
+
+[TA2 2.07, partie V](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf). Les cinq tables ajoutent **493 numéros consécutifs**, de 5363 jusqu’au dernier repère du cervelet. Le nº 5856 ouvre le tronc cérébral ; il est hors de ce contrôle.
+
+| Tranche | Numéros | Périmètre |
+| --- | ---: | --- |
+| [5363–5414](P01_AUDIT_TA2_CH14_MENINGES_LCR_5363_5414.tsv) | 52 | Méninges et espaces du liquide cérébrospinal |
+| [5415–5534](P01_AUDIT_TA2_CH14_SURFACES_LOBES_ET_CORTEX_5415_5534.tsv) | 120 | Surfaces, lobes et cortex |
+| [5535–5638](P01_AUDIT_TA2_CH14_NOYAUX_ET_TRAJETS_TELENCEPHALE_5535_5638.tsv) | 104 | Noyaux et trajets du télencéphale |
+| [5639–5787](P01_AUDIT_TA2_CH14_VENTRICULES_ET_DIENCEPHALE_5639_5787.tsv) | 149 | Ventricules et diencéphale |
+| [5788–5855](P01_AUDIT_TA2_CH14_CERVELET_5788_5855.tsv) | 68 | Cervelet |
+
+**Contrôle de cohérence à l’instantané `3b8fe6b` : 70 tables, 5 564 numéros distincts** sur les plages 366–5855 (5 490) et 7040–7113 (74), sans trou interne ni doublon. Le nº 2259 demeure signalé sans libellé et ne désigne pas de structure. Les entrées 351–365 et la plage 5856–7039 restent hors de ce relevé. La relecture ne valide ni les choix de représentation ni les circuits fonctionnels, et ne modifie aucun statut logiciel. Les comptes du registre (415 fiches, 110 liens, 21 références candidates) restent distincts de ce relevé ; J0 reste ouvert.
+
+### Relecture intégrale des plages numérotées TA2 (20 décembre)
+
+**Contrôle à l’instantané `eb6fe47` : 82 tables, 7 113 numéros distincts et consécutifs (1–7113), sans trou ni doublon.** Le nº 2259, sans libellé dans l’édition de référence 2.07, reste la seule case vide explicitement tracée. Les 7 112 autres numéros ne représentent pas 7 112 structures autonomes : ils comprennent notamment vocabulaire, en-têtes, catégories, repères et variantes. Dans la [partie V](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-5.pdf#page=60), le nº 7113 termine les entrées numérotées avant les notes.
+
+| Tranche ajoutée depuis la relecture des 70 tables | Numéros | Périmètre |
+| --- | ---: | --- |
+| [1–95](P01_AUDIT_TA2_CH01_ORIENTATIONS_PLANS_ET_MOUVEMENTS_0001_0095.tsv) | 95 | Orientations, plans et mouvements |
+| [96–244](P01_AUDIT_TA2_CH01_PARTIES_DU_CORPS_ET_REGIONS_0096_0244.tsv) | 149 | Parties et régions du corps |
+| [245–365](P01_AUDIT_TA2_REGIONS_ET_INTRODUCTION_SQUELETTE_0245_0365.tsv) | 121 | Régions de surface et introduction du squelette |
+| [5856–5982](P01_AUDIT_TA2_CH14_MESENCEPHALE_PONT_ET_V4_5856_5982.tsv) | 127 | Mésencéphale, pont et quatrième ventricule |
+| [5983–6128](P01_AUDIT_TA2_CH14_BULBE_ET_MOELLE_5983_6128.tsv) | 146 | Bulbe et moelle épinière |
+| [6129–6282](P01_AUDIT_TA2_CH14_NERFS_GENERALITES_ET_I_A_V_6129_6282.tsv) | 154 | Nerfs génériques et crâniens I à V |
+| [6283–6394](P01_AUDIT_TA2_CH14_NERFS_VI_A_XII_ET_CERVICAUX_6283_6394.tsv) | 112 | Nerfs crâniens VI à XII et nerfs cervicaux |
+| [6395–6515](P01_AUDIT_TA2_CH14_PLEXUS_BRACHIAL_NERFS_TRONC_6395_6515.tsv) | 121 | Plexus brachial et nerfs du tronc |
+| [6516–6599](P01_AUDIT_TA2_CH14_PLEXUS_LOMBOSACRAL_ET_COCCYGIEN_6516_6599.tsv) | 84 | Plexus lombo-sacral et coccygien |
+| [6600–6728](P01_AUDIT_TA2_CH14_DIVISION_AUTONOME_6600_6728.tsv) | 129 | Division autonome |
+| [6729–6860](P01_AUDIT_TA2_CH15_OLFACTION_ET_OEIL_6729_6860.tsv) | 132 | Olfaction et œil |
+| [6861–7039](P01_AUDIT_TA2_CH15_OREILLE_ET_GOUT_6861_7039.tsv) | 179 | Oreille et goût |
+
+Avec les cinq tables nerveuses précédentes, les numéros 5363–6728 du chapitre 14 sont couverts (1 366) et les numéros 6729–7039 du chapitre 15 le sont aussi (311). Les régions introductives proviennent de la [partie I](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-1.pdf) ; les catégories 351–365 proviennent de la [partie II](https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Part-2.pdf#page=2), pas des notes de la partie I portant des numéros similaires.
+
+**Ce contrôle clôt uniquement le relevé des numéros de la TA2.** Il ne clôt ni l’histologie, ni les relations entre systèmes, ni les variations normales d’âge, ni les décisions de représentation. Les 415 fiches, 110 liens et 21 références candidates restent des compteurs séparés, sans nouveau profil d’âge qualifié. Prochain contrôle utile : confronter les relations fonctionnelles du premier bloc aux preuves qui observent les variables ensemble, et reprendre les folios histologiques non lus ; aucun code tant que J0 reste ouvert.
+
+### Histologie générale H2.00 : premiers folios vérifiés (20 décembre)
+
+L’[index officiel TH08 H2.00](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch200.html) liste **23 folios (15–37)**. Lecture visuelle limitée ici à **4/23**, arrêtée au folio 18 à la première entrée des cellules acineuses. La suite commence au folio 19.
+
+| Folios | Occurrences dans les tableaux | Distinction utile |
+| --- | ---: | --- |
+| [15–16](P01_AUDIT_TH08_H200_FOLIOS015_016.tsv) | 32 + 42 | Tissu de soutien, précurseurs, polarité et faces de l’épithélium. Distinguer une cellule, l’espace qu’elle borde et sa membrane basale. |
+| [17–18](P01_AUDIT_TH08_H200_FOLIOS017_018.tsv) | 42 + 43 | Couches et épithéliums spécialisés, modes de sécrétion et organisation des glandes. Ne pas généraliser l’échange d’un tissu à un autre. |
+
+**Contrôle à l’instantané `43c69d4` : 159 occurrences, 158 codes distincts, soit 157 entrées H2.00 et un renvoi cytologique H1.00.01.1.01012.** Le précurseur endothélial H2.00.01.0.00003 apparaît aux folios 15 et 16 mais ne compte qu’une fois. Le comptage concerne les tableaux, pas les identifiants cités seulement dans leurs notes. Un renvoi lu ici ne vaut pas lecture de son folio source.
+
+Les interfaces respiratoires de H3.05 et vasculaires de H3.09 restent des relevés séparés : leurs renvois à H2.00 ne doivent pas être ajoutés au total de H2.00 sans déduplication. Les décisions de grain restent à revoir ; le chapitre H2.00, J0 et la qualification des fonctions restent ouverts. Aucun état logiciel modifié.
+
+### Histologie générale H2.00 : glandes, tissus de soutien et début des cellules sanguines
+
+**Contrôle à l’instantané `fa5499f` : 10 des 23 folios de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch200.html), soit 367 codes propres et un renvoi cytologique.** Les cinq tables relues donnent 376 lignes, dont huit réemplois entre tables. Une ligne peut regrouper plusieurs occurrences imprimées ; le nombre de lignes ne remplace donc pas un total d’occurrences de l’édition.
+
+| Folios ajoutés | Codes distincts dans la table | Codes propres nouveaux après rapprochement |
+| --- | ---: | ---: |
+| [19–20](P01_AUDIT_TH08_H200_FOLIOS019_020.tsv) | 76 | 76 |
+| [21–22](P01_AUDIT_TH08_H200_FOLIOS021_022.tsv) | 68 | 67 |
+| [23–24](P01_AUDIT_TH08_H200_FOLIOS023_024.tsv) | 74 | 67 |
+
+À conserver séparément dans la carte :
+
+- **Interface respiratoire (G01/G02)** : les catégories ciliée et à microvillosités du folio 17 ne sont pas interchangeables. Relier seulement les catégories pertinentes aux repères respiratoires H3.05 ; ni type de surface ni couche ne donne par lui-même une vitesse de transport ou un échange gazeux.
+- **Parois cardiovasculaires (G01/G08)** : les constituants généraux de la matrice, les fibres et leurs organisations du folio 20 ne sont pas des couches d’organe supplémentaires. H3.09 détermine où l’on retrouve ces repères, sans imposer l’élasticité ou la perméabilité.
+- **Stock minéral (G11)** : les cellules de formation et de résorption, la matrice, les cavités et les stades histologiques ne sont pas des flux parallèles de calcium. Garder les observables du lien K0107 et la qualification des variations d’âge séparées des repères morphologiques.
+
+Ces rapprochements sont des choix documentaires à revoir ; aucun état logiciel n’a été modifié. Reprendre au folio 25, suite des cellules sanguines. J0 reste ouvert.
+
+### Histologie générale H2.00 : lecture complète des folios 15–37
+
+**Contrôle à l’instantané `60dfd94` : 23 folios sur les 23 de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch200.html), 743 codes propres H2.00 et 4 renvois H1.00 distincts.** Le total compte les identifiants imprimés, pas les concepts : un même code peut être associé à plusieurs concepts, et un même libellé à plusieurs codes. Les notes ne sont pas comptées comme des lignes des tableaux.
+
+| Folios ajoutés après 24 | Lignes distinctes de la table d’audit | Nouveaux codes propres | Nouveaux renvois H1.00 |
+| --- | ---: | ---: | ---: |
+| [25–26](P01_AUDIT_TH08_H200_FOLIOS025_026.tsv) | 63 | 62 | 0 |
+| [27–28](P01_AUDIT_TH08_H200_FOLIOS027_028.tsv) | 70 | 52 | 0 |
+| [29–30](P01_AUDIT_TH08_H200_FOLIOS029_030.tsv) | 61 | 57 | 2 |
+| [31–32](P01_AUDIT_TH08_H200_FOLIOS031_032.tsv) | 79 | 75 | 1 |
+| [33–34](P01_AUDIT_TH08_H200_FOLIOS033_034.tsv) | 63 | 62 | 0 |
+| [35–37](P01_AUDIT_TH08_H200_FOLIOS035_037.tsv) | 80 | 68 | 0 |
+
+- **Collisions à résoudre avant rapprochement** : H2.00.06.1.01001–01008 est réemployé entre terminaisons et catégories synaptiques ; H2.00.06.2.00001–00008 entre synapses et glie. Conserver édition, folio et contexte ; ne jamais dédupliquer les concepts par code seul. Les doubles libellés de membrane axonale et de ruban synaptique ne suffisent pas non plus à créer deux entités.
+- **Rapprochements fonctionnels à instruire** : distinguer muscle lisse, strié non cardiaque et cardiaque ; dans les tissus nerveux, distinguer la jonction motrice, la gaine gliale et la transmission du signal. Le chapitre donne des repères histologiques, pas des vitesses, des couplages qualifiés ou des valeurs par âge.
+
+Ce contrôle clôt la **lecture** de H2.00, pas sa représentation dans la carte, le contrôle des autres chapitres ni J0. Aucun état logiciel n’a été modifié.
+
+### Histologie spécialisée H3.01 à H3.04 : os, jonctions, muscles et appareil digestif
+
+**Contrôle à l’instantané `d096cba` : les 19 folios 38–56 des [chapitres TH08](https://ifaa.unifr.ch/Public/EntryPage/TH08Book.html) ont été lus**, avec 642 codes propres distincts. Les 17 renvois explicites vers H1.00/H2.00 sont comptés séparément ; les mentions de folios sans autre code imprimé ne sont pas ajoutées au total.
+
+| Chapitre | Folios | Codes propres distincts | Relevé |
+| --- | --- | ---: | --- |
+| H3.01 Os | 38 | 5 | [38–40](P01_AUDIT_TH08_H301_H302_FOLIOS038_040.tsv) |
+| H3.02 Jonctions | 39–40 | 61 | [38–40](P01_AUDIT_TH08_H301_H302_FOLIOS038_040.tsv) |
+| H3.03 Muscles | 41 | 41 | [41–42](P01_AUDIT_TH08_H303_H304_FOLIOS041_042.tsv) |
+| H3.04 Appareil digestif | 42–56 | 535 | [42](P01_AUDIT_TH08_H303_H304_FOLIOS041_042.tsv), [43–44](P01_AUDIT_TH08_H304_FOLIOS043_044.tsv), [45–46](P01_AUDIT_TH08_H304_FOLIOS045_046.tsv), [47–48](P01_AUDIT_TH08_H304_FOLIOS047_048.tsv), [49–50](P01_AUDIT_TH08_H304_FOLIOS049_050.tsv), [51–52](P01_AUDIT_TH08_H304_FOLIOS051_052.tsv), [53–54](P01_AUDIT_TH08_H304_FOLIOS053_054.tsv), [55–56](P01_AUDIT_TH08_H304_FOLIOS055_056.tsv) |
+
+Rapprochements à instruire, pas des décisions de représentation : des couches osseuses aux interfaces mécaniques (G06), et du carrefour aérodigestif aux couches du tube et aux voies hépatobiliaires. Conserver séparés la branche vasculaire, le trajet biliaire et les repères géométriques du tissu hépatique. Le renvoi pancréatique au folio 83 ne vaut pas lecture de H3.08. Le chapitre respiratoire H3.05 est déjà relevé séparément ; la prochaine lecture spécialisée non couverte dans cet ordre est **H3.06, appareil urinaire**. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.06 : appareil urinaire
+
+**Contrôle à l’instantané `da815f7` : 5 des 5 folios de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch306.html) lus**, avec **175 codes propres distincts** et deux renvois déjà relevés en H1.00/H2.00. [Folios 61–62](P01_AUDIT_TH08_H306_FOLIOS061_062.tsv) : 82 codes propres ; [folios 63–65](P01_AUDIT_TH08_H306_FOLIOS063_065.tsv) : 93 codes nouveaux et trois renvois glomérulaires internes. La macula densa apparaît dans deux contextes sous le même code ; ses cellules épithéliales ont deux codes à rapprocher. Le renvoi de l’urètre masculin au folio 78 ne vaut pas lecture de celui-ci.
+
+- **G03 / K0011–K0014** : distinguer perfusion, filtration et écoulement dans les segments du néphron. Les couches glomérulaires sont des repères anatomiques, pas de nouvelles branches de débit.
+- **G04 / K0020** : la nomenclature distingue segments et cellules ; aucune entrée ne permet à elle seule de mesurer une compensation acide-base ou de qualifier une variation d’âge.
+- Distinguer transport urétéral et stockage vésical de la production de filtrat rénal. Suite de la lecture dans l’ordre imprimé : H3.07.
+
+Rapprochements proposés, non qualifiés. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.07 : appareils génitaux
+
+**Contrôle à l’instantané `c18e991` : 14/14 folios (66–79) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch307.html) lus ; 442 codes propres distincts.** Le total exclut quatre renvois externes vérifiés (trois H2.00, un H3.06) et un identifiant H3.04 imprimé devant le sustentocyte au folio 71, absent du relevé digestif, conservé sans correction. Les répétitions internes n’ajoutent aucun code distinct.
+
+| Folios | Nouveaux codes propres distincts | Relevé |
+| --- | ---: | --- |
+| 66–67 | 66 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS066_067.tsv) |
+| 68–69 | 76 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS068_069.tsv) |
+| 70–71 | 62 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS070_071.tsv) |
+| 72–73 | 71 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS072_073.tsv) |
+| 74–75 | 65 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS074_075.tsv) |
+| 76–77 | 64 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS076_077.tsv) |
+| 78–79 | 38 | [Relevé](P01_AUDIT_TH08_H307_FOLIOS078_079.tsv) |
+
+Le renvoi du chapitre urinaire vers le folio 78 est maintenant vérifié. Le folio 78 renvoie à son tour au sphincter externe du folio 65 : conserver le territoire de chaque mention sans déduire une physiologie identique. Pour `H3.07.02.8.00021`, conserver le voisinage imprimé sous le compartiment spongieux et le libellé caverneux dans la source ; ne pas le fusionner avec `H3.07.02.8.00013` sans arbitrage. Séparer territoire, tissu de soutien, contenu et lien fonctionnel. Cette lecture ne qualifie ni variation saine d’âge, ni couplage, ni modèle ; les rattachements restent à instruire.
+
+Suite de l’audit dans l’ordre imprimé : H3.08. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.08 : système endocrine
+
+**Contrôle à l’instantané `91967cc` : 5/5 folios (80–84) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch308.html) lus ; 147 codes propres distincts.** [80–81](P01_AUDIT_TH08_H308_FOLIOS080_081.tsv) : 71 codes propres, cinq occurrences internes répétées non recomptées et trois renvois H2.00. [82–84](P01_AUDIT_TH08_H308_FOLIOS082_084.tsv) : 76 codes propres, huit renvois H3.04 recoupés au folio 50 et un identifiant externe imprimé `H3.04.00.0.02123`, absent du relevé digestif, conservé tel quel. Ce dernier diffère du code imprimé en H3.07 au folio 71.
+
+Le renvoi pancréatique de H3.04 au folio 83 est désormais vérifié : les huit références partagées restent distinctes des entrées propres de l’îlot. L’architecture hypothalamo-hypophysaire distingue trajets nerveux, réseaux capillaires et vaisseaux portes ; ces repères n’établissent pas les flux. Pour G11, préserver la distinction entre territoire parathyroïdien et territoire thyroïdien ; la nomenclature ne qualifie ni signal, ni variation d’âge. Aucune décision de représentation approuvée.
+
+H3.09 est déjà audité aux folios 85–89. Prochaine lecture spécialisée non couverte : H3.10. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.10 : système lymphoïde
+
+**Contrôle à l’instantané `cafcc5a` : 4/4 folios (90–93) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch310.html) lus ; 122 codes propres distincts.** [90–91](P01_AUDIT_TH08_H310_FOLIOS090_091.tsv) : 56 codes propres et six renvois H2.00. [92–93](P01_AUDIT_TH08_H310_FOLIOS092_093.tsv) : 66 nouveaux codes propres et quatre renvois externes, dont la veinule à endothélium haut recoupée en H3.09 au folio 88. Au total, dix renvois externes distincts, exclus du nombre de codes propres.
+
+Séparer tissu, organe, cellules et interfaces anatomiques. Le même identifiant de valve ganglionnaire apparaît dans les contextes afférent et efférent : un code, deux contextes. Ne pas fusionner le repère ganglionnaire de veinule et le code cardiovasculaire sur le seul libellé. Le renvoi tonsillaire mène aux régions aérodigestives déjà relevées aux folios 48–49 ; il ne fait pas de la tonsille un nouveau territoire digestif. Ces rapprochements de structure ne qualifient ni circulation lymphatique, ni mécanisme, ni variation d’âge. Aucune décision de représentation approuvée.
+
+Prochaine lecture spécialisée non couverte : H3.11. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.11 : système nerveux et organes sensoriels
+
+**Contrôle à l’instantané `789c1d2` : 24/24 folios (94–117) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch311.html) lus.** Les douze inventaires contiennent 758 codes propres distincts et 35 identifiants externes imprimés distincts, confirmés ou à recouper. Inventaires : [094–095](P01_AUDIT_TH08_H311_FOLIOS094_095.tsv), [096–097](P01_AUDIT_TH08_H311_FOLIOS096_097.tsv), [098–099](P01_AUDIT_TH08_H311_FOLIOS098_099.tsv), [100–101](P01_AUDIT_TH08_H311_FOLIOS100_101.tsv), [102–103](P01_AUDIT_TH08_H311_FOLIOS102_103.tsv), [104–105](P01_AUDIT_TH08_H311_FOLIOS104_105.tsv), [106–107](P01_AUDIT_TH08_H311_FOLIOS106_107.tsv), [108–109](P01_AUDIT_TH08_H311_FOLIOS108_109.tsv), [110–111](P01_AUDIT_TH08_H311_FOLIOS110_111.tsv), [112–113](P01_AUDIT_TH08_H311_FOLIOS112_113.tsv), [114–115](P01_AUDIT_TH08_H311_FOLIOS114_115.tsv), [116–117](P01_AUDIT_TH08_H311_FOLIOS116_117.tsv).
+
+Les folios 116–117 ajoutent 44 codes propres. Les repères cochléaires, le ganglion vestibulaire et le territoire gustatif restent séparés. En particulier, un même ID de cellule satellite peut être un renvoi à H2 sans être interchangeable avec le code vestibulaire. Le code H3.04.01.0.02123 apparaît dans trois contextes (71, 106, 117) ; les libellés ne sont ni normalisés ni fusionnés. Les deux références rétiniennes atypiques du folio 111 restent distinctes et à recouper. Les renvois externes ne comptent pas comme structures propres au chapitre.
+
+Cette clôture porte sur la lecture de la nomenclature : elle ne qualifie ni audition, ni équilibre, ni vision, ni goût, ni variation d’âge. Aucune décision de représentation approuvée. Prochaine lecture spécialisée : H3.12. J0 reste ouvert ; aucun code logiciel modifié.
+
+### Histologie spécialisée H3.12 : tégument
+
+**Contrôle à l’instantané `8a596b3` : 5/5 folios (118–122) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch312.html) lus.** L’[inventaire](P01_AUDIT_TH08_H312_FOLIOS118_122.tsv) recense 185 codes propres (37, 45, 43, 34 et 26 par folio) et cinq identifiants externes imprimés distincts. Le même ID sébacé externe figure aux folios 121 et 122, conservés tous les deux.
+
+Distinguer barrière épidermique, interface derme–épiderme, réseaux dermiques et sous-cutanés, annexes et territoires mammaires. Dans les contrôles V0011–V0013, ne pas confondre perte d’eau passive, sudation eccrine et bilan thermique. Les conduits et glandes décrits ici ne donnent ni débits ni courbes par âge. Deux renvois imprimés en H3.16 (matrice unguéale et glande associée au poil) ressemblent à des codes propres du chapitre : ne pas les normaliser. Le renvoi rétinien imprimé `H3.12.02.6.01023` au folio 111 n’a pas de cible exacte dans les cinq folios ; ne pas lui substituer `H3.12.00.1.01023` qui appartient au territoire cutané.
+
+H3.01 à H3.12 ont désormais été lus. Cette lecture ne clôt pas J0 : il reste notamment H1.00, le rapprochement fonctionnel des entrées et les preuves de variations saines. Aucune décision de représentation approuvée ; aucun code logiciel modifié.
+
+### Cytologie H1.00 : inventaire des repères cellulaires
+
+**Contrôle à l’instantané `ee76be7` : 14/14 folios (1–14) de l’[index officiel](https://ifaa.unifr.ch/Public/EntryPage/TH08Ch100.html) lus.** Les sept relevés contiennent 517 lignes pour **501 identifiants distincts** ; 16 reprises entre relevés ne sont pas recomptées. Deux répétitions dans un même folio sont en outre représentées par une seule ligne contextualisée. Relevés : [001–002](P01_AUDIT_TH08_H100_FOLIOS001_002.tsv), [003–004](P01_AUDIT_TH08_H100_FOLIOS003_004.tsv), [005–006](P01_AUDIT_TH08_H100_FOLIOS005_006.tsv), [007–008](P01_AUDIT_TH08_H100_FOLIOS007_008.tsv), [009–010](P01_AUDIT_TH08_H100_FOLIOS009_010.tsv), [011–012](P01_AUDIT_TH08_H100_FOLIOS011_012.tsv), [013–014](P01_AUDIT_TH08_H100_FOLIOS013_014.tsv).
+
+La lecture distingue compartiments, contacts, organites, structures d’observation et noms de processus. Les codes de structures ne valident ni mécanisme ni flux. Les quatre renvois H1.00 relevés dans l’histologie générale figurent dans ce relevé ; leur rapprochement fonctionnel reste à instruire. La nomenclature n’est pas un catalogue exhaustif de molécules, gènes actifs ou états cellulaires, ni une preuve de physiologie selon l’âge.
+
+La lecture des chapitres listés au sommaire de l’édition TH08 est terminée (H1.00, H2.00 et H3.01 à H3.12). **J0 reste ouvert** : rapprocher explicitement les entrées des fiches et groupes fonctionnels, traiter les renvois ambigus, et documenter les preuves de variation saine selon l’âge. Aucun statut logiciel n’a changé.
+
+### Contrôle TE2 borné : cordon et placenta en maturation
+
+[Relevé TE2 7742–7809](P01_AUDIT_TE2_PLACENTA_CORDON_7742_7809.tsv), relu sur l’[édition 2, partie IV, pages imprimées 249–251](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=60). **68 positions numérotées**, toutes distinctes et consécutives, contrôlées dans l’instantané `44cd395` : 6 ancrages, 8 rapprochements proposés, 51 reports et 3 entrées de rubrique sans objet logiciel. Les 14 positions reliées ne signifient donc ni 14 structures nouvelles ni 14 fonctions. Les cellules ou dépôts de même nom sous plusieurs contextes ne sont pas regroupés d’office. Ce relevé cite les codes et motive les choix, sans republier les tables sources.
+
+Raccord avec [K0112–K0113](P01_CARTOGRAPHIE_ORGANISME.md#34-placenta--deux-circulations-une-frontière-déchange-age-00) : l’artère ombilicale TE2:7746 et la veine TE2:7748 se rattachent aux fiches C0283 et C0369 existantes ; les repères vasculaires génériques ne doublent pas ce trajet. Le code de l’artère spiralée TE2:7807 est repéré mais pas raccordé à un trajet maternel mesuré. Les branches, le circuit maternel, les autres annexes et les stades hors tranche restent à cartographier. Aucun état logiciel, profil d’âge ou critère V1 ne change.
+
+### Contrôle TE2 suivant : stades, variantes et anomalies
+
+[Relevé TE2 7810–7881](P01_AUDIT_TE2_VARIANTES_PLACENTAIRES_7810_7881.tsv), [édition 2, partie IV, pages imprimées 251–253](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=62), instantané `2cf27f8`. Les **72 positions** suivent sans trou le relevé précédent : 6 rapprochements proposés, 25 reports, 13 rubriques et 28 entrées écartées du profil sain à ce stade. **140 positions** au total sur 7742–7881 ; ce nombre ne représente ni des structures toutes différentes ni des objets simulés.
+
+Le rapprochement de 7817 et 7829 vers le même C0419 conserve leurs deux contextes éditoriaux. Les insertions 7824 et 7836 sont repérées sans ajouter deux trajets de cordon. Les stades 7821–7823 et variantes de vascularisation 7851–7852 restent des descriptions : pas de date, de débit ni de géométrie par défaut. Les entrées classées comme anomalies ne sont ni développées ni comptées comme profils sains. Les variantes d’implantation non retenues ne sont pas assimilées à un état pathologique par défaut. Aucun état logiciel, profil qualifié ou critère V1 ne change ; couverture embryologique toujours partielle.
+
+### Contrôle TE2 en amont : annexes précoces et composantes maternelles
+
+[Relevé TE2 7677–7741](P01_AUDIT_TE2_ANNEXES_PRECOCES_7677_7741.tsv), [édition 2, partie IV, pages imprimées 248–249](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=59), instantané `9b08e5b`. Les **65 positions**, contiguës et distinctes, se répartissent en 6 rapprochements proposés, 55 reports et 4 rubriques. Avec les deux relevés suivants : **205 positions consécutives 7677–7881**. Il s’agit d’une tranche de la nomenclature, pas d’une mesure de couverture fonctionnelle de G15.
+
+Repères à ne pas dupliquer : 7712 et 7746 pour l’artère ombilicale C0283 ; 7713 et 7748 pour la veine C0369 ; 7693 et 7793 pour l’espace intervilleux C0420. Les rapprochements gardent le stade et le contexte d’apparition. Le contact syncytio-décidual TE2:7722 n’est pas assimilé à la totalité de la membrane d’échange. Les états du chorion, de la décidua et des cavités transitoires demandent encore une chronologie documentée. Aucun seuil d’apparition, transfert ni statut logiciel n’est déduit. J0 reste ouvert.
+
+### Contrôle TE2 : stades pulmonaires et limites des raccords à G01/G02
+
+[Relevé 3600–3646](P01_AUDIT_TE2_STADES_PULMONAIRES_3600_3646.tsv), [édition 2, partie III, pages imprimées 129–130](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part3.pdf#page=5), instantané `078b4fc`. Les **47 positions** sont consécutives, avec 16 rapprochements, 27 reports et 4 rubriques de stades. Elles sont disjointes des 205 positions TE2 7677–7881 : **252 positions TE2** auditées sur ces deux périmètres, sans présumer l’exhaustivité embryologique.
+
+- Les contextes des bronchioles respiratoires (3621/3628), conduits alvéolaires (3634/3642) et types cellulaires (par exemple 3624/3630/3646) restent distincts dans la source, même si les fiches internes sont communes. Un sac terminal ou une alvéole primitive ne prend pas d’office les capacités d’une alvéole mature.
+- Le repère de surfactant 3645 est distinct du pneumocyte II 3644 ; l’existence du nom ne fixe aucun instant fonctionnel, stock ni effet mécanique. Les deux feuillets pleuraux sont séparés du volume qu’ils bornent.
+- Les stades anatomiques ne donnent ni l’âge d’aération effective ni le niveau des échanges. Dans la [cartographie](P01_CARTOGRAPHIE_ORGANISME.md), V0035–V0036 portent sur les premières respirations observées, non sur la chronologie histologique de ces stades. Ne pas utiliser ces preuves pour valider la prématurité, le transport gazeux ou la maturation de C0053.
+
+### TE2 — Cavités et membranes 7639–7676
+
+[Relevé de 38 positions](P01_AUDIT_TE2_CAVITES_MEMBRANES_7639_7676.tsv), [TE2 partie IV, pages imprimées 247–248](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=57), instantané `00a2853`. Deux ancres C0433–C0434, trois rapprochements vers C0437–C0438, 32 reports et une rubrique. Les deux mentions de l’amnios n’ajoutent pas deux membranes à compter ; les rapprochements ne supposent pas les mêmes propriétés aux différentes phases.
+
+Cette tranche rejoint directement les 205 positions 7677–7881 : **243 positions consécutives** pour 7639–7881 dans ce périmètre, plus **47 positions** 3600–3646, soit **290 positions TE2** auditées sur ces deux plages disjointes. Aucun nouveau repère C, liaison K ou preuve V. Ni l’exhaustivité TE2 ni l’achèvement de J0 n’en découlent.
+
+### TE2 — Cavités précoces 7600–7638
+
+[Relevé de 39 positions](P01_AUDIT_TE2_CAVITES_PRECOCES_7600_7638.tsv), [TE2 partie IV, pages imprimées 246–247](https://ifaa.unifr.ch/Public/EntryPage/THE/FIPAT-TE2-Part4.pdf#page=56), instantané `fb5c0d9`. Deux rapprochements de structure : 7617 vers C0433 et 7634 vers C0438 ; 37 reports. L’espace blastocystique, la cavité de la vésicule, la cavité choriale et les cavités amniotiques ne sont pas un stock unique. Un rapprochement terminologique ne fixe pas une succession numérique de volumes, ni la présence du même trajet circulatoire au fil des stades.
+
+La plage contiguë couvre désormais **282 positions 7600–7881**, auxquelles s’ajoutent les **47 positions 3600–3646**, soit **329 positions TE2** auditées sur deux plages. Aucun nouvel identifiant C, K ou V ; aucun profil ou code qualifié.
+
+## Contrôle consolidé du 24 décembre 2026 — état documentaire J0
+
+Le registre de structures contient désormais **2 185 C uniques et consécutifs (89 initial, 198 aggregate, 1 898 deferred), répartis dans 86 registres**, et la carte 174 K et 67 V candidates. Tous les C restent NON_EVALUE. Les anciennes sections datées décrivent les instantanés précédents ; les comptes ci-dessous constituent l'état courant des rapprochements. Ni les fiches ni les renvois à une source ne prouvent une fonction.
+
+| Nomenclature | Périmètre et référentiel | État du rapprochement documentaire |
+|---|---|---|
+| TA2 2.07 | 7 113 positions consécutives, dont une sans libellé, 82 tables | 3 167 positions ont un lien C explicite (direct ou contexte), 3 946 non reliées, dont 3 072 arbitrages structurels/fonctionnels (report, interface, candidat, rapport à créer) et 874 autres dispositions. [Plan détaillé](P01_PLAN_REVUE_TA2_J0.tsv) |
+| TH08 | 4 195 lignes documentaires, 4 024 chaînes de code distinctes, 4 008 propres et 16 externes seules ; collisions d'édition conservées, 60 tables | 1 533 lignes ont un C dans la colonne existante, 159 autres dans le compagnon H3.09 (161 lignes, 2 sans C). 1 692 lignes liées sur 4 195, sans dédupliquer les renvois et sans assimiler contexte et identité. [Plan détaillé](P01_PLAN_REVUE_TH08_J0.tsv) |
+| TNA 2017 | 4 399 positions numérotées, une sans libellé, 58 tâches de revue | 234 positions avec une concordance proposée ; les références individuelles supplémentaires viennent des fiches C, sans supposer que le terme TA2 est équivalent. [Plan](P01_PLAN_REVUE_TNA2017_J0.tsv) et [concordances](P01_RAPPROCHEMENT_TNA2017_J0.tsv) |
+| TE2 | 9 700 positions de numérotation, trois sans libellé, 141 tâches | 329 positions relevées individuellement sur deux plages disjointes, dont 140 avec un lien C ; 9 371 restent sans relevé détaillé. [Plan détaillé](P01_PLAN_REVUE_TE2_J0.tsv) |
+
+Le [tableau des rapprochements](P01_RAPPROCHEMENTS_J0.tsv) conserve 2 691 propositions et dispositions, y compris les contextes multiples d'une même ligne source, et le [compagnon H3.09](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) conserve 161 dispositions par code et folio, dont 159 liées. Les colonnes C ajoutent des références sans écraser celles déjà présentes ni changer le statut A_REVOIR. Les renvois TH08 à code imprimé répété ou discordant sont distingués ; notamment f91 filière thymocytaire et f27 plaquettaire, et les renvois gustatifs f116/117 ne sont pas normalisés silencieusement. Des codes distincts ne sont pas nécessairement des structures distinctes ; ces dénominateurs ne sont ni additifs ni un pourcentage global de J0.
+
+Le [plan de revue fonctionnelle](P01_PLAN_REVUE_FONCTIONNELLE_J0.tsv) comporte 16 groupes et 6 alliances, et le [plan par âge](P01_PLAN_REVUE_AGE_J0.tsv) classe 67 dossiers candidats, avec cibles documentaires et contextes à instruire. Les groupes et alliances ont des pistes de recherche, pas une validation des comportements ou des couplages. Les neuf profils sains restent non qualifiés. Aucun nouveau code ou critère V1 validé.
+
+**Ce qui reste ouvert** : poursuivre la revue des 3 946 positions TA2 non reliées en distinguant repères, vocabulaire et structures à arbitrer ; achever les rattachements histologiques et la résolution des anomalies ; détailler TNA et TE2 au-delà des rapprochements déjà renseignés ; préciser la portée des couplages et la variation saine, avec variables observables et sources réellement comparables. L'absence de lien n'est pas automatiquement une lacune d'implémentation, et la présence d'un lien n'est pas la validation d'un grain. J0 n'est pas achevé.
+
+### 24 décembre, 00 h 30 Paris — tégument, frontière et microstructure
+
+Voir [registre C2186–C2228](P01_REGISTRE_J0_EPIDERME_DERME_HYPODERME.tsv), [relevé TH08 H3.12](P01_AUDIT_TH08_H312_FOLIOS118_122.tsv) et [section 52 de la carte](P01_CARTOGRAPHIE_ORGANISME.md). 59 lignes documentaires des folios 118–119 ont reçu une disposition (57 avec C, 2 rubriques), sans ajouter un code à l'inventaire. La table H3.12 compte maintenant 57 lignes avec C, 133 sans C. Sur tout TH08, **1 590 lignes dans les colonnes C et 159 en compagnon H3.09**, soit 1 749 sur 4 195 lignes ; 2 446 sans lien C. Le compte TA2 3 167/7 113 est inchangé (7049 reçoit une référence complémentaire à C2213). 2 228 fiches, 177 liaisons et 67 preuves candidates. La nomenclature et les observations locales ne qualifient ni grain, ni fonction, ni profil d'âge. Prochain périmètre : annexes pilaires à partir de H3.12.00.3.01001, sans refaire les premières lignes f118–119.
+
+### 24 décembre, 01 h Paris — annexes pilaires
+
+59 fiches nouvelles, 3 liaisons, aucune nouvelle preuve V. [Registre](P01_REGISTRE_J0_ANNEXES_PILAIRES.tsv) et section 53 de la carte. TH08 f119 .01001–25 et f120 .01026–53, plus le renvoi non résolu du f121 : 54 lignes désormais reliées à C. H3.12 compte 111/190 lignes reliées et 79 non reliées. TH08 total : 1644 lignes avec C et 159 en compagnon H3.09, soit 1 803/4 195 (2 392 sans C). TA2 Ch16 : 41/74 positions reliées (deux nouvelles : 7053 et 7054) ; total 3 169/7 113, 3 944 sans C. Un rapprochement par contexte ne démontre ni identité ni fonctionnement. Compagnon général : 2817 lignes. 2 287 C, 180 K, 67 V, 88 registres ; aucune qualification ni code. J0 reste ouvert.
+
+### 24 décembre, 01 h 30 Paris — unité unguéale
+
+32 fiches nouvelles, 3 liaisons, [registre](P01_REGISTRE_J0_UNITE_UNGUEALE.tsv) et carte §54. TH08 .02001–28 et renvoi matriciel imprimé f121 : 29 lignes en plus avec C. H3.12 : 140/190 reliées, 50 non reliées. TH08 total : 1 673 colonnes C et 159 en compagnon H3.09, soit 1 832/4 195 (2 363 sans C). TA2 Ch16 : 54/74 positions reliées, dont 13 nouvelles (7071 contextuel) ; total 3 182/7 113, 3 931 sans C. Compagnon général 2859 lignes. 2 319 C, 183 K, 67 V, 89 registres. Ni la contribution du lit à la plaque, ni le périmètre des synonymes non résolus, ni le fonctionnement selon l'âge ne sont qualifiés. Aucun code. J0 reste ouvert.
+
+### 24 décembre, 02 h Paris — glandes cutanées
+
+20 nouvelles fiches, trois liaisons et un dossier V0068. TH08 H3.12 : 21 nouvelles lignes liées (20 .03002–21 et une ligne de renvoi composite f121;122) ; 161/190 reliées, 29 non reliées. Une ligne H3.04 f42 également reliée, soit 22 lignes TH08 en plus : 1 695 dans colonnes C et 159 en compagnon H3.09 = 1 854/4 195 (2 341 sans C). TA2 Ch16 54/74, total 3 182/7 113 inchangé ; 7081 devient explicite sans effacer le contexte C0220. Compagnon général 2884 lignes. 2 339 C, 186 K, 68 V, 90 registres. Les rubriques génériques ne sont pas comptées comme structures ; aucun code, statut fonctionnel ou profil d'âge qualifié. J0 ouvert.
+
+### 24 décembre, 02 h 30 Paris — unité mammaire
+
+33 fiches nouvelles, quatre liaisons et un dossier V0069, [registre](P01_REGISTRE_J0_MAMMAIRE.tsv) et carte §56. TH08 f122 : 26 nouvelles lignes avec C plus enrichissement du renvoi composite déjà lié. H3.12 : 187/190 reliées, 3 sans C (rubriques générales ; statut A_REVOIR maintenu). TH08 total : 1 721 colonnes C et 159 en compagnon H3.09, soit 1 880/4 195 (2 315 sans C). TA2 Ch16 : 70/74 positions reliées, 16 nouvelles positions (dont 2 variantes conditionnelles), 4 rubriques sans C ; total 3 198/7 113, 3 915 sans C. Compagnon général 2927 lignes. 2 372 C, 190 K, 69 V, 91 registres. Les références contextuelles ne prouvent ni grain ni identité de structure, ni modèle fonctionnel. Aucun profil qualifié ni code. J0 reste ouvert.
+
+### 24 décembre, 03 h Paris — reliefs et hypoderme régional
+
+16 nouvelles fiches, quatre liaisons, [registre](P01_REGISTRE_J0_TEGUMENT_REGIONS.tsv) et carte §57 ; 18 positions TA2 déjà reliées à C par contexte font l'objet d'un ancrage plus précis (dont deux fiches existantes enrichies). Aucun changement du compte TA2 3 198/7 113, 3 915 sans C, ni du compte TH08 1 880/4 195 (1 721 colonnes +159 compagnon, 2 315 sans C). TA2 Ch16 70/74 et TH08 H3.12 187/190 restent inchangés. Compagnon général 2945 lignes. 2 388 C, 194 K, 69 V, 92 registres. La présence des couches varie selon le territoire ; le volume potentiel périnéal n'est pas un stock initial, le relief tactile n'est pas une réponse neuronale. Aucune qualification, aucun code. J0 reste ouvert.
+
+### 24 décembre, 03 h 30 Paris — cytologie, cellule et frontière
+
+64 nouvelles fiches, cinq liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_CELLULE_MEMBRANE.tsv) et carte §58. Le relevé TH08 H1.00 f1–2 reçoit 67 références avec C, dont une rubrique contextuelle et deux rapprochements de libellés/codes vers des repères communs. TH08 total : 1788 lignes dans colonnes C +159 compagnon = 1947/4 195 (2248 sans C). TA2 3 198/7 113 inchangé. Compagnon général 3012 lignes. 2452 C, 199 K, 69 V, 93 registres. Aucun profil d'âge ni fonction qualifié, aucun code. La nomenclature des états, des formes et des observations expérimentales ne définit pas les transitions. J0 reste ouvert.
+
+### 24 décembre, 04 h Paris — cytologie, cils, jonctions et noyau
+
+78 nouvelles fiches, six liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_CILS_JONCTIONS_NOYAU.tsv) et carte §59. TH08 H1.00 f3–4 : 81 références reliées, 80 nouvelles positions liées (C1138/C0134 à .01012 déjà présents, C2121 associé). TH08 total : 1868 lignes dans colonnes C +159 compagnon = 2027/4 195 (2168 sans C). TA2 3 198/7 113 inchangé. Compagnon général 3093 lignes. 2530 C, 205 K, 69 V, 94 registres. Les architectures ciliaires et les observations nucléaires ne démontrent pas un fonctionnement unique ; pas de qualification. J0 reste ouvert.
+
+### 24 décembre, 04 h 30 Paris — cytologie, noyau et premiers organites
+
+63 nouvelles fiches, six liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_NOYAU_ORGANITES.tsv) et carte §60. TH08 H1.00 f5–6 : 69 lignes avec C, dont cinq références au cytoplasme du f1, une rubrique d'ensemble, et triplet centriolaire contextualisé f6. TH08 total : 1937 lignes dans colonnes C +159 compagnon = 2096/4 195 (2099 sans C). TA2 3 198/7 113 inchangé. Compagnon général 3162 lignes. 2593 C, 211 K, 69 V, 95 registres. Aucun profil ou mécanisme qualifié ; aucun code. J0 reste ouvert.
+
+### 24 décembre, 05 h Paris — cytologie, organites et trafic
+
+66 nouvelles fiches, sept liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_ORGANITES_ET_TRAFIC.tsv) et carte §61. TH08 H1.00 f7–8 : 65 lignes consolidées reliées, deux contextes ARNm sous .01024 et rubrique lysosome répétée sous .01059. TH08 total : 2002 lignes dans colonnes C +159 compagnon = 2161/4 195 (2034 sans C), dénominateur de lignes documentaires existant, non compte de toutes les impressions physiques. Discordance ancienne H2 f29/30 filament mince versus membrane mitochondriale annotée, à décomposer au contrôle général; ne pas assimiler les codes. TA2 3 198/7 113 inchangé. Compagnon général 3227 lignes. 2659 C, 218 K, 69 V, 96 registres. Aucun profil et aucun mécanisme qualifiés, aucun code. J0 reste ouvert.
+
+### 24 décembre, 05 h 30 Paris — cytologie, sécrétion, endocytose, stocks et cytosquelette
+
+65 nouvelles fiches, six liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_ENDOCYTOSE_STOCKS_CYTOSQUELETTE.tsv) et carte §62. TH08 H1.00 f9–10 : 72 lignes reliées (dont sept ancrages réemployés). TH08 total : 2074 colonnes C +159 compagnon = 2233/4 195 (1962 sans C), dénominateur de lignes documentaires existant. Les renvois musculaires discordants .01102 et .01013 sont annotés avec les références réelles .01099 et .02013, sans effacer les codes imprimés ni réviser silencieusement le dénominateur. TA2 3 198/7 113 inchangé. Compagnon général 3299 lignes. 2724 C, 224 K, 69 V, 97 registres. Aucune fonction qualifiée, aucun code. J0 reste ouvert.
+
+### 24 décembre, 06 h Paris — cytologie, filaments, cycle et division
+
+72 nouvelles fiches, six liaisons, [registre](P01_REGISTRE_J0_CYTOLOGIE_FILAMENTS_CYCLE_DIVISION.tsv) et carte §63. TH08 H1.00 f11–12 : 75 références reliées, trois reprises aux fiches C2553/C2514/C2581. TH08 total : 2149 colonnes C +159 compagnon = 2308/4 195 (1887 sans C), dénominateur de lignes documentaires historiques. TA2 3 198/7 113 inchangé. Compagnon général 3374 lignes. 2796 C, 230 K, 69 V, 98 registres. Catégories de cycle et de mort ne fixent ni délai ni transition universelle ; amyline soluble non assimilée à un dépôt. Aucun profil et aucun mécanisme qualifié, aucun code. J0 reste ouvert.
+
+### 24 décembre, 06 h 30 Paris — cytologie, chromosomes et méiose
+
+81 nouvelles fiches, cinq liaisons et le dossier V0070, [registre](P01_REGISTRE_J0_CYTOLOGIE_CHROMOSOMES_MEIOSE.tsv) et carte §64. TH08 H1.00 f13–14 : 88 lignes avec C. Les sept tableaux H1.00 f1–14 contiennent désormais 517 lignes consolidées reliées, y compris renvois et catégories, sans qualifier la physiologie. TH08 total : 2237 lignes dans colonnes C +159 compagnon = 2396/4 195 (1799 sans C), dénominateur documentaire historique. TA2 3 198/7 113 inchangé. Compagnon général 3462 lignes. 2877 C, 235 K, 70 V, 99 registres. Méiose, ségrégation, ploïdie et expression non assimilées. Aucun mécanisme ou profil qualifié, aucun code. J0 reste ouvert.
+
+### 24 décembre, 07 h Paris — histologie générale et états tissulaires
+
+9 nouvelles fiches, trois liaisons et V0071, [registre](P01_REGISTRE_J0_HISTOLOGIE_GENERALE_ETATS.tsv) et carte §65. TH08 H2.00 f15–16 : 73 lignes reliées (63 existantes, 10 nouvelles dont rubrique souche/progénitrice réemployée). Les 10 lignes du compagnon existaient déjà sans C : 3462 lignes, pas de doublon. TH08 total : 2247 lignes dans colonnes C +159 compagnon = 2406/4 195 (1789 sans C), dénominateur documentaire historique. TA2 3198/7113 inchangé. 2886 C, 238 K, 71 V, 100 registres. Les catégories pathologiques sont inventoriées mais aucune n'est injectée au profil sain. Pas de qualification ni de code. J0 reste ouvert.
+
+### 24 décembre, 07 h 30 Paris — précision microstructure musculaire, correction du dénominateur TH08
+
+38 nouvelles fiches, quatre liaisons et V0072 ; [registre](P01_REGISTRE_J0_MICROSTRUCTURE_MUSCULAIRE_DETAILLEE.tsv), carte §66. Correction explicite du relevé f29–30 : deux références imprimées distinctes H1.00.01.3.01013 (f29) et H2.00.01.3.01013 (f30) étaient réunies dans l'ancienne ligne 36. Elles décrivent un renvoi discordant vers le même type de filament ; elles ne créent pas un nouveau type anatomique et le bon code cytologique reste H1.00.01.3.02013. La table passe de 61 à 62 lignes liées ; reindexation des correspondances suivantes, y compris les deux contextes multiples existants. TH08 passe donc de 4195 à 4196 lignes documentaires et de 2406 à 2407 liées (2248 colonnes C +159 compagnon, 1789 non liées, inchangé). Recomptage des 60 tables : 4025 chaînes de codes imprimées distinctes (4024 auparavant), dont cette nouvelle chaîne discordante ; elle n'augmente pas le nombre de termes propres valides de H2.00. Compagnon général 3463 lignes. TA2 3198/7113 inchangé. 2924 C, 242 K, 72 V, 101 registres ; aucune qualification ni code. J0 reste ouvert.
+
+### 24 décembre, 08 h Paris — tissus conjonctifs et matrice
+
+46 nouvelles fiches, cinq liaisons et V0073, [registre](P01_REGISTRE_J0_TISSUS_CONJONCTIFS_MATRICE.tsv), carte §67. Relecture f17–18 (85/85 liées, deux enrichissements de références sans nouveau C) et f19–20 (76/76, +48 lignes liées dont 2 reprises de C0764/C0703). TH08 total : 2296 colonnes C +159 compagnon =2455/4196 (1741 sans C), dénominateur corrigé maintenu. Compagnon général 3511 lignes. TA2 3198/7113 inchangé. 2970 C, 247 K, 73 V, 102 registres. Taxonomie de soutien/matrice et preuves de propriétés locales, aucun paramètre ni qualification de fonction ou d'âge. Aucun code. J0 ouvert.
+
+### 24 décembre, 08 h 30 Paris — tissus adipeux, cartilage et catégories hématologiques
+
+18 nouvelles fiches, cinq liaisons et V0074–V0075, [registre](P01_REGISTRE_J0_TISSUS_ADIPEUX_ET_HEMATOLOGIE_DETAIL.tsv) et carte §68. TH08 f21–28 : quatre tableaux, 275/275 lignes reliées (68+74+63+70), +26 références liées (12+8+5+1), huit reprises de fiches. Compagnon général 3520 lignes (17 existantes mises à jour, 9 nouvelles). TH08 total : 2322 colonnes C +159 compagnon =2481/4196 (1715 sans C). TA2 3198/7113 inchangé. 2988 C, 252 K, 75 V, 103 registres. Les rubriques, formes, marqueurs et sites ne sont pas des populations supplémentaires ; aucun code, fonction ou âge qualifié. J0 ouvert.
+
+### 24 décembre, 09 h Paris — microstructure du neurone, folios 31–32
+
+44 nouvelles fiches, quatre liaisons et V0076, [registre](P01_REGISTRE_J0_MICROSTRUCTURE_NEURONALE.tsv), carte §69. TH08 f31–32 : 79/79 lignes reliées (33 existantes et 46 nouvelles, deux codes pour une même frontière et un renvoi discordant vers un C existant). TH08 total : 2368 colonnes C +159 compagnon =2527/4196 (1669 sans C). Compagnon général 3566 lignes. TA2 3198/7113 inchangé. 3032 C, 256 K, 76 V, 104 registres. Les collisions de code cardiaques f31 et f85–86 sont préservées ; le renvoi au neurofilament n'est pas assimilé à la citerne du réticulum. Aucun profil, mécanisme ou code qualifié ; J0 ouvert.
+
+### 24 décembre, 09 h 30 Paris — terminaisons et synapses neuronales
+
+62 nouvelles fiches, cinq liaisons et V0077, [registre](P01_REGISTRE_J0_TERMINAISONS_SYNAPSES.tsv), carte §70. TH08 f33–34 : 63/63 lignes liées (1 existante, 62 nouvelles ; quatre lignes consolidées portent deux contextes). TH08 total : 2430 colonnes C +159 compagnon =2589/4196 (1607 sans C). Correction explicite du relevé : le synaptosome f34 est H2.00.06.1.00033, non .2.00033. Collision avec branche tertiaire f32 ; les 60 tables totalisent désormais 4024 chaînes distinctes au lieu de 4025, 4196 lignes inchangées. Ce n'est pas un changement du nombre de structures valides. Compagnon général 3628 lignes. TA2 3198/7113 inchangé. 3094 C, 261 K, 77 V, 105 registres. Distinguer morphologie et transmission, préparations expérimentales hors organisme intact. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 10 h Paris — glies, myéline et contacts spécialisés
+
+76 nouvelles fiches, cinq liaisons et V0078, [registre](P01_REGISTRE_J0_GLIE_MYELINE_CONTACTS.tsv), carte §71. TH08 f35–37 : 80/80 lignes liées (2 existantes, 78 nouvelles dont C1609 et C1587 réemployés). Toutes les 11 tables H2.00 f15–37 contiennent 793/793 lignes avec C ; H1.00 517/517 inchangé. TH08 total : 2508 colonnes C +159 compagnon =2667/4196 (1529 sans C), dénominateur documentaire historique. Compagnon général 3706 lignes. TA2 3198/7113 inchangé. 3170 C, 266 K, 78 V, 106 registres. Les collisions des codes f35 sont séparées des contextes synaptiques f33/f34 ; les gaines centrales et périphériques ne sont pas des populations cellulaires supplémentaires. Aucun profil et aucun mécanisme qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 10 h 30 Paris — histologie spécialisée os/jonctions/muscles et bouche
+
+49 nouvelles fiches, cinq liaisons et V0079–V0080, [registre](P01_REGISTRE_J0_JONCTIONS_TENDONS_MUQUEUSE_ORALE.tsv), carte §72. TH08 f38–40 77/77 liées et f41–42 75/75 : +28 nouvelles lignes liées dont 2 reprises anatomiques et 23 lignes existantes enrichies. TH08 total : 2536 colonnes C +159 compagnon =2695/4196 (1501 sans C) ; 3706 +25 =3731 lignes compagnon général, 26 existantes mises à jour. TA2 3198/7113 inchangé. 3219 C, 271 K, 80 V, 107 registres. Les regroupements ne doublent pas les états ; moelle gélatineuse non imposée au sain, glandes et couche glandulaire distinctes. Aucun âge ni mécanisme qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 11 h Paris — voile palatin et gencive
+
+47 nouvelles fiches, quatre liaisons et V0081–V0082, [registre](P01_REGISTRE_J0_VOILE_GENCIVE_ATTACHES.tsv), carte §73. TH08 f43–44 73/73 lignes reliées : +47 (dont réemploi C1352), une ligne existante enrichie. TH08 total : 2583 colonnes C +159 compagnon =2742/4196 (1454 sans C). Compagnon général 3778 lignes (+47, 1 mise à jour). TA2 3198/7113 inchangé. 3266 C, 275 K, 82 V, 108 registres. Attache dentaire, gencive et desmodonte distingués ; mouvement du voile non assimilé à un débit ni une fermeture par âge qualifiée. Aucun code. J0 ouvert.
+
+### 24 décembre, 11 h 30 Paris — dent et tissus minéralisés
+
+59 nouvelles fiches, quatre liaisons et V0083, [registre](P01_REGISTRE_J0_DENT_EMAIL_DENTINE_CEMENT.tsv), carte §74. TH08 f45–46 : 84/84 lignes liées (24 existantes et 60 nouvelles, dont C0908 en renvoi). TH08 total : 2643 colonnes C +159 compagnon =2802/4196 (1394 sans C). Compagnon général 3838 lignes (+60, 0 mises à jour). TA2 3198/7113 inchangé. 3325 C, 279 K, 83 V, 109 registres. La ligne .02059 reste discordante, aucune périodicité de croissance ni propriété de matériau présumée, aucun âge ni fonction qualifié. Aucun code. J0 ouvert.
+
+### 24 décembre, 12 h Paris — pulpe, desmodonte, odontogenèse et muscle lingual
+
+46 nouvelles fiches, 5 liaisons, V0084–V0085, [registre](P01_REGISTRE_J0_PULPE_DESMODONTE_ODONTOGENESE_LANGUE.tsv), carte §75. TH08 f47–48 83/83 lignes reliées, 31 existantes, 52 nouvelles (dont 6 réemplois). TH08 total : 2695 colonnes C +159 compagnon =2854/4196 (1342 sans C). Compagnon général 3890 lignes (+52, 0 mises à jour). TA2 3198/7113 inchangé. 3371 C, 284 K, 85 V, 110 registres. Les regroupements et renvois de développement ne constituent pas des tissus additionnels ; orientation, commande et pression linguales distinctes. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 12 h 30 Paris — péritoine et architecture rénale
+
+39 nouvelles fiches, 5 liaisons, V0086–V0087, [registre](P01_REGISTRE_J0_PERITOINE_ET_ARCHITECTURE_RENALE.tsv), carte §76. H3.04 f55–56 69/69 (+11 dont 2 réemplois), H3.05 f57–59 119/119 (+2 dont 1 réemploi), H3.06 f61 40/40 (+29), f62 reste ouvert : 51/83 f61–62. TH08 total : 2737 colonnes C +159 compagnon =2896/4196 (1300 sans C). Compagnon général 3932 lignes (+42, 0 mises à jour). TA2 3198/7113 inchangé. 3410 C, 289 K, 87 V, 111 registres. Catégories non additives, rayons corticaux distincts de médulla, classe de localisation du corpuscule distincte de longueur de l'anse. Aucune fonction/âge qualifiée, aucun code. J0 ouvert.
+
+### 24 décembre, 13 h Paris — corpuscule et segments néphroniques
+
+57 nouvelles fiches, 5 liaisons, V0088–V0089, [registre](P01_REGISTRE_J0_CORPUSCULE_SEGMENTS_NEPHRON.tsv), carte §77. F61–62 83/83 (+32 dont deux réemplois), f63–65 77/97 (+31 dont quatre réemplois). TH08 total : 2800 colonnes C +159 compagnon =2959/4196 (1237 sans C). Compagnon général 3995 lignes (+63, 0 mises à jour). TA2 3198/7113 inchangé. 3467 C, 294 K, 89 V, 112 registres. Distinction paroi/espace/filtration, segments et populations contextuels, aucune loi de transport tirée de nomenclature. Aucun profil ni code qualifié. J0 ouvert.
+
+### 24 décembre, 13 h 30 Paris — réseau rénal et premiers follicules ovariens
+
+51 nouvelles fiches, cinq liaisons, V0090–V0091, [registre](P01_REGISTRE_J0_VAISSEAUX_RENAUX_FOLLICULES_OVARIENS.tsv), carte §78. H306 f63–65 97/97 (+20 dont un réemploi), H307 f66–67 34/66 (+34 dont deux réemplois). TH08 total : 2854 colonnes C +159 compagnon =3013/4196 (1183 sans C). Compagnon général 4049 lignes (+54, 0 mises à jour). TA2 3198/7113 inchangé. 3518 C, 299 K, 91 V, 113 registres. Réseaux et classes folliculaires non additifs ; stade folliculaire, méiotique, réserve, hormone et flux distincts ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 14 h Paris — follicule mature, remaniement lutéal et ovogenèse
+
+30 nouvelles fiches, quatre liaisons, V0092–V0093, [registre](P01_REGISTRE_J0_FOLLICULE_LUTEOGENESE_OVOGENESE.tsv), carte §79. H307 f66–67 66/66 (+32, dont deux réemplois C2843 et C3523). TH08 total : 2886 colonnes C +159 compagnon =3045/4196 (1151 sans C). Compagnon général 4081 lignes (+32). TA2 3198/7113 inchangé. 3548 C, 303 K, 93 V, 114 registres. Distinction follicule/ovocyte, états et tissus lutéaux/atrésie, états méiotiques et note 93. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 14 h 30 Paris — trompe, utérus et col
+
+68 nouvelles fiches, sept liaisons et V0094–V0096, [registre](P01_REGISTRE_J0_TROMPE_UTERUS_COL.tsv), carte §80. H307 f68–69 76/76 (+76 dont huit réemplois anatomiques/embryologiques). TH08 total : 2962 colonnes C +159 compagnon =3121/4196 (1075 sans C). Compagnon général 4157 lignes (+76). TA2 3198/7113 inchangé. 3616 C, 310 K, 96 V, 115 registres. Phases et couches non additives, battement ciliaire distinct du transport, zone glandulaire et mucus distincts. Aucune fonction/âge qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 15 h Paris — parois reproductives et première architecture testiculaire
+
+60 nouvelles fiches, sept liaisons et V0097–V0099, [registre](P01_REGISTRE_J0_PAROIS_REPRODUCTIVES_TESTICULE.tsv), carte §81. H307 f70–71 63/63 (+63 dont trois réemplois C0378/C0379/C1142). TH08 total : 3025 colonnes C +159 compagnon =3184/4196 (1012 sans C). Compagnon général 4220 lignes (+63). TA2 3198/7113 inchangé. 3676 C, 317 K, 99 V, 116 registres. Code discordant H3.04.01.0.02123 relié dans son contexte f71 uniquement ; maintien des 4024 chaînes distinctes et du dénominateur, aucune correction supposée. Aucune fonction/âge qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 15 h 30 Paris — barrière séminifère et différenciation germinale
+
+70 nouvelles fiches, six liaisons et V0100–V0102, [registre](P01_REGISTRE_J0_BARRIERE_SPERMATOGENESE_SPERMIOGENESE.tsv), carte §82. H307 f72–73 72/72 (+72 dont deux réemplois C1073 et C3718). TH08 total : 3097 colonnes C +159 compagnon =3256/4196 (940 sans C). Compagnon général 4292 lignes (+72). TA2 3198/7113 inchangé. 3746 C, 323 K, 102 V, 117 registres. Interfaces de barrière, états histologiques, organites et mouvement non interchangeables. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 16 h Paris — flagelle mature, voies et glande séminale
+
+57 nouvelles fiches, six liaisons et V0103–V0105, [registre](P01_REGISTRE_J0_FLAGELLE_EPIDIDYME_DEFERENT_SEMINALE.tsv), carte §83. H307 f74–75 66/66 (+66 dont neuf réemplois). TH08 total : 3163 colonnes C +159 compagnon =3322/4196 (874 sans C). Compagnon général 4358 lignes (+66). TA2 3198/7113 inchangé. 3803 C, 329 K, 105 V, 118 registres. Distinction régions et composants, structures conditionnelles, contenu luminal et production, aucune fonction/âge qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 16 h 30 Paris — prostate, glandes bulbo-urétrales et territoire caverneux
+
+62 nouvelles fiches, six liaisons et V0106–108, [registre](P01_REGISTRE_J0_PROSTATE_BULBO_URETRALE_CORPS_CAVERNEUX.tsv), carte §84. H307 f76–77 66/66 (+66 dont quatre réemplois). TH08 total : 3229 colonnes C +159 compagnon =3388/4196 (808 sans C). Compagnon général 4424 lignes (+66). TA2 3198/7113 inchangé. 3865 C, 335 K, 108 V, 119 registres. Discordance bilingue .5.00023 maintenue, zonation et compartiments distincts ; aucune fonction/âge qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 17 h Paris — voies urétrales, territoire spongieux et scrotum
+
+36 nouvelles fiches, six liaisons et V0109–111, [registre](P01_REGISTRE_J0_SPONGIEUX_URETRE_SCROTUM.tsv), carte §85. H307 f78–79 41/41 (+41 dont cinq réemplois), f66–79 toutes lignes C-liées. TH08 total : 3270 colonnes C +159 compagnon =3429/4196 (767 sans C). Compagnon général 4465 lignes (+41). TA2 3198/7113 inchangé. 3901 C, 341 K, 111 V, 120 registres. Discordance bilingue .8.00021 et frontières de la note 108 conservées ; température, déplacement et débit non déduits des repères. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 17 h 30 Paris — arbitrages H308 à H310
+
+9 nouvelles fiches, 5 liaisons et V0112–115, [registre](P01_REGISTRE_J0_PARAGANGLION_CLASSES_LYMPHOIDES_CONDITIONNELLES.tsv), carte §86. +9 lignes C dans H308/H310, +1 contexte H309 (C0159 sans résoudre le sens de la voie). H308 158/159, H309 160/161, H310 132/135. Cinq rubriques non additives sans C maintenues. TH08 : 3279 colonnes C +160 compagnon =3439/4196 (757 sans C). Compagnon général 4465 lignes (9 mises à jour, pas de duplication), H309 161 lignes dont 160 C. TA2 3198/7113 inchangé. 3910 C, 346 K, 115 V, 121 registres. Classement historique ou conditionnel non assimilable à fonctionnement humain ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 18 h Paris — tissus centraux, méninges et plexus choroïdes
+
+49 nouvelles fiches, six liaisons et V0116–117, [registre](P01_REGISTRE_J0_MENINGES_BARRIERES_CENTRALES.tsv), carte §87. H311 f94–95 61/65 (+61 dont douze réemplois), quatre rubriques documentées sans C. TH08 : 3340 colonnes C +160 compagnon =3500/4196 (696 sans C). Compagnon général 4530 lignes (+65, dont quatre rubriques sans C), H309 inchangé. TA2 3198/7113. 3959 C, 352 K, 117 V, 122 registres. Barrières sang–parenchyme et sang–LCR, couches et repères cellulaire/architecture vs débit à distinguer. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 18 h 30 Paris — territoires spinaux, tectum, cervelet et relais géniculés
+
+62 nouvelles fiches, six liaisons et V0118–120, [registre](P01_REGISTRE_J0_MOELLE_TECTUM_CERVELET_GENICULES.tsv), carte §88. H311 f96–97 65/65 (+65 dont trois réemplois). TH08 : 3405 colonnes C +160 compagnon =3565/4196 (631 sans C). Compagnon général 4595 lignes (+65). TA2 3198/7113. 4021 C, 358 K, 120 V, 123 registres. Distinction couches, cellules, fibres et voies, chevauchement historique glial à arbitrer ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 19 h Paris — isocortex, allocortex et bulbe olfactif
+
+72 nouvelles fiches, sept liaisons et V0121–123, [registre](P01_REGISTRE_J0_ISOCORTEX_ALLOCORTEX_OLF_ACTIF.tsv), carte §89. H311 f98–99 72/72 (+72). TH08 : 3477 colonnes C +160 compagnon =3637/4196 (559 sans C). [Compagnon général partitionné](P01_INDEX_RAPPROCHEMENTS_J0.md) : historique 4595 lignes inchangées +72 partie 02 =4667 lignes. H309 inchangé. TA2 3198/7113. 4093 C, 365 K, 123 V, 124 registres. Discordances bilingues stries 4/5b conservées, classifications historiques non additives. Aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 19 h 30 Paris — bulbe, hippocampe et cortex entorhinal
+
+72 nouvelles fiches, cinq liaisons et V0124–126, [registre](P01_REGISTRE_J0_BULBE_HIPPOCAMPE_ENTORHINAL.tsv), carte §90. H311 f100–101 74/74 (+74 dont deux réemplois). TH08 : 3551 colonnes C +160 compagnon =3711/4196 (485 sans C). Compagnon général 4741 lignes (4595 historique +146 partie 02). H309 inchangé. TA2 3198/7113. 4165 C, 370 K, 126 V, 125 registres. Couches homonymes propres aux régions et voies distinctes des transmissions ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 20 h Paris — cortex cingulaires, nerfs et ganglions
+
+50 nouvelles fiches, cinq liaisons et V0127–129, [registre](P01_REGISTRE_J0_PRESUBICULUM_CINGULAIRE_NERFS_GANGLIONS.tsv), carte §91. H311 f102–103 59/60 (+59 dont neuf réemplois, une rubrique sans C). TH08 : 3610 colonnes C +160 compagnon =3770/4196 (426 sans C). Compagnon général 4801 lignes (4595 historique +206 partie 02). H309 inchangé. TA2 3198/7113. 4215 C, 375 K, 129 V, 126 registres. Collisions H2 f33/f34 contextualisées, note 133 et enveloppes conjonctives distinctes ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 20 h 30 Paris — terminaisons périphériques et réseaux entériques
+
+23 nouvelles fiches, cinq liaisons et V0130–133, [registre](P01_REGISTRE_J0_TERMINAISONS_PLEXUS_ENTERIQUES.tsv), carte §92. H311 f104–105 28/29 (+28 dont cinq réemplois, une rubrique sans C). TH08 : 3638 colonnes C +160 compagnon =3798/4196 (398 sans C). Compagnon général 4830 lignes (4595 historique +235 partie 02). H309 inchangé. TA2 3198/7113. 4238 C, 380 K, 133 V, 127 registres. Distinction commande/afférence, réseaux, classes et ICC/glie ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 21 h Paris — récepteurs, muqueuse olfactive et enveloppes oculaires
+
+68 nouvelles fiches, huit liaisons et V0134–138, [registre](P01_REGISTRE_J0_RECEPTEURS_OLF_OEIL_F106_107.tsv), carte §93. H311 f106–107 72/74 (+72 dont cinq réemplois, deux rubriques sans C ; une ligne avec deux contextes distincts). TH08 : 3710 colonnes C +160 compagnon =3870/4196 (326 sans C). Compagnon général 4904 lignes (4595 historique +309 partie 02). H309 inchangé. TA2 3198/7113. 4306 C, 388 K, 138 V, 128 registres. Note 134 et renvois discordants conservés, aucune fonction ou âge qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 21 h 30 Paris — corps ciliaire, iris, rétine et bâtonnets
+
+71 nouvelles fiches, sept liaisons et V0139–143, [registre](P01_REGISTRE_J0_CILIAIRE_IRIS_RETINE_BATONNETS.tsv), carte §94. H311 f108–109 73/73 (+73 dont deux réemplois). TH08 : 3783 colonnes C +160 compagnon =3943/4196 (253 sans C). Compagnon général 4977 lignes (4595 historique +382 partie 02). H309 inchangé. TA2 3198/7113. 4377 C, 395 K, 143 V, 129 registres. Notes 135–136, orientation, compartiments et réponses à vérifier ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 22 h Paris — cônes, réseaux rétiniens, cristallin et chambres
+
+77 nouvelles fiches, sept liaisons et V0144–149, [registre](P01_REGISTRE_J0_CONES_CIRCUITS_CRISTALLIN_CHAMBRES.tsv), carte §95. H311 f110–111 79/79 (+79 dont deux réemplois). TH08 : 3862 colonnes C +160 compagnon =4022/4196 (174 sans C). Compagnon général 5056 lignes (4595 historique +461 partie 02). H309 inchangé. TA2 3198/7113. 4454 C, 402 K, 149 V, 130 registres. Deux codes hors chapitre et note 137 conservés, aucune fonction ni âge qualifiés, aucun code. J0 ouvert.
+
+### 24 décembre, 22 h 30 Paris — vitré, annexes oculaires et territoires auditifs
+
+70 nouvelles fiches, sept liaisons et V0150–156, [registre](P01_REGISTRE_J0_VITRE_ANNEXES_OEIL_OREILLE.tsv), carte §96. H311 f112–113 72/73 (+72 dont deux réemplois, une rubrique sans C). TH08 : 3934 colonnes C +160 compagnon =4094/4196 (102 sans C). Compagnon général 5129 lignes (4595 historique +534 partie 02). H309 inchangé. TA2 3198/7113. 4524 C, 409 K, 156 V, 131 registres. Renvoi discordant et compartiments distincts ; aucune fonction ni âge qualifiés, aucun code. J0 ouvert.
+
+### 24 décembre, 23 h Paris — labyrinthe membraneux, vestibule et conduit cochléaire
+
+79 nouvelles fiches, six liaisons et V0157–160, [registre](P01_REGISTRE_J0_LABYRINTHE_COCHLEE_F114_115.tsv), carte §97. H311 f114–115 80/80 (+53 auparavant sans C, 27 rapprochements contextuels affinés, un réemploi direct C0386). TH08 : 3987 colonnes C +160 compagnon =4147/4196 (49 sans C). Compagnon général 5182 lignes (4595 historique, 587 partie 02). H309 inchangé. TA2 3198/7113. 4603 C, 415 K, 160 V, 132 registres. Distinction du compartiment, du transport et de la réponse ; aucun profil ni fonction qualifié, aucun code. J0 ouvert.
+
+### 24 décembre, 23 h 30 Paris — Corti, ganglions auditifs et renvois gustatifs
+
+38 nouvelles fiches, cinq liaisons et V0161–164, [registre](P01_REGISTRE_J0_CORTI_GANGLIONS_AUDITIFS_F116_117.tsv), carte §98. H311 f116–117 53/53 (+32 auparavant sans C, 21 rapprochements affinés, quinze réemplois gustatifs). TH08 : 4019 colonnes C +160 compagnon =4179/4196 (17 sans C, à arbitrer individuellement). Compagnon général 5214 lignes (4595 historique, 619 partie 02). H309 inchangé. TA2 3198/7113. 4641 C, 420 K, 164 V, 133 registres. Sept renvois gustatifs discordants conservés, aucune fonction ni âge qualifiés, aucun code. J0 ouvert.
+
+### 25 décembre, 00 h Paris — clôture du premier passage de disposition TH08
+
+[Contrôle des 60 tranches](P01_CONTROLE_DISPOSITIONS_TH08_J0.tsv), [registre des 17 rubriques](P01_DECISIONS_RUBRIQUES_TH08_J0.tsv), carte §99. Les 4 196 lignes ont été recomptées et toutes les références C existantes vérifiées dans les 133 registres. 4 019 colonnes C +160 compagnon H309 =4 179/4 196 ; les 17 autres sont des rubriques non additives relues et motivées individuellement, 4 196/4 196 dispositions présentes et zéro sans disposition (4 024 chaînes de codes distinctes). Cela ne transforme pas les 17 rubriques en liens C ni ne valide scientifiquement les 4 179 rapprochements. Compagnon général 5 215 lignes (4 595 historique, 620 partie 02), H309 161 lignes dont 160 C. Compteurs inchangés : TA2 3 198/7 113 ; 4 641 C, 420 K, 164 V candidates ; aucun profil ou fonction qualifié. J0 reste ouvert : inventaire anatomique et développemental, relations et âges. Aucun code.
+
+### 25 décembre, 00 h 30 Paris — os génériques et voûte crânienne
+
+[TA2 366–446](P01_AUDIT_TA2_CH02_OS_GENERIQUES_VOUTE_CRANIENNE.tsv), [registre](P01_REGISTRE_J0_OS_GENERIQUES_VOUTE_CRANIENNE.tsv), carte §100. 81 positions relues (pages 2–4 et notes 57–64), 52 liens C dont 32 nouvelles fiches et 20 rapprochements existants ; 29 classes, variantes, repères non additifs sans C propre, motivés individuellement. Aucun arbitrage fonctionnel sans C de cette tranche ne subsiste en tant que ligne non instruite ; les rapprochements demeurent à vérifier. TA2 3250/7 113 ; TH08 reste 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 296 lignes (4 595 historique, 701 partie 02). 4673 C, 426 K, 167 V candidates, 134 registres. J0 reste ouvert : aucune qualification de fonction ou de profil et aucun code.
+
+### 25 décembre, 01 h Paris — base crânienne, orbite et cavité nasale
+
+[TA2 447–502](P01_AUDIT_TA2_CH02_BASE_CRANE_ORBITE_NEZ.tsv), [registre](P01_REGISTRE_J0_BASE_CRANE_ORBITE_NEZ.tsv), carte §101. 56 positions relues (PDF p.4–6 et notes 65–74), 52 liens C (52 fiches nouvelles), 4 variantes/repères sans C motivés individuellement (3 variantes, un apex topographique). TA2 3302/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 352 lignes (4 595 historique, 757 partie 02). 4725 C, 433 K, 171 V candidates, 135 registres. Les états de la base, du canal lacrymal et de l'orbite ne sont pas des lois de flux ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 01 h 30 Paris — os pariétal et frontal
+
+[TA2 503–551](P01_AUDIT_TA2_CH02_PARIETAL_FRONTAL.tsv), [registre](P01_REGISTRE_J0_PARIETAL_FRONTAL.tsv), carte §102. 49 positions relues (PDF p.6–7 et notes 75–80), 44 liens C (43 fiches nouvelles, un réemploi C4700), 5 classes/variantes sans C motivées individuellement. TA2 3346/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 401 lignes (4 595 historique, 806 partie 02). 4768 C, 440 K, 174 V candidates, 136 registres. Bords, sutures, sorties vasculonerveuses, cavité et ouverture sinusale distingués ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 02 h Paris — occipital et sphénoïde
+
+[TA2 552–640](P01_AUDIT_TA2_CH02_OCCIPITAL_SPHENOIDE.tsv), [registre](P01_REGISTRE_J0_OCCIPITAL_SPHENOIDE.tsv), carte §103. 89 positions relues (PDF p.7–10 et notes 81–92), 80 liens C (80 fiches nouvelles), 9 variantes sans C motivées individuellement. TA2 3426/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 490 lignes (4 595 historique, 895 partie 02). 4848 C, 449 K, 178 V candidates, 137 registres. Jonction cranio-cervicale, selle, sinus, passages orbitaires, canaux et structures ptérygoïdes distincts de leurs contenus et fonctions ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 02 h 30 Paris — temporal et portion pétreuse
+
+[TA2 641–687](P01_AUDIT_TA2_CH02_TEMPORAL_PETREUX.tsv), [registre](P01_REGISTRE_J0_TEMPORAL_PETREUX.tsv), carte §104. 47 positions relues (PDF p.10–12 et notes 93–98), 47 liens C (45 fiches nouvelles, deux rapprochements C4508/C4493). TA2 3473/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 537 lignes (4 595 historique, 942 partie 02). 4893 C, 457 K, 182 V candidates, 138 registres. Cavités aérées, trajet carotidien, canal musculo-tubaire, méat interne, aqueducs et canalicules distincts de leurs contenus ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 03 h Paris — temporal distal et ethmoïde
+
+[TA2 688–739](P01_AUDIT_TA2_CH02_TEMPORAL_DISTAL_ETHMOIDE.tsv), [registre](P01_REGISTRE_J0_TEMPORAL_DISTAL_ETHMOIDE.tsv), carte §105. 52 positions relues (PDF p.12–13 et notes 99–106), 50 liens C (49 fiches nouvelles, un réemploi C4518), 2 variantes documentées sans C propre. TA2 3523/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 589 lignes (4 595 historique, 994 partie 02). 4942 C, 465 K, 187 V candidates, 139 registres. Séparation canal facial, support tympanique, articulation temporo-mandibulaire, os ethmoïde et cavités ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 03 h 30 Paris — conque inférieure, nez, os lacrymal et maxillaire
+
+[TA2 740–797](P01_AUDIT_TA2_CH02_NEZ_OS_LACRYMAL_MAXILLAIRE.tsv), [registre](P01_REGISTRE_J0_NEZ_LACRYMAL_MAXILLAIRE.tsv), carte §106. 58 positions relues (PDF p.13–15 et notes 107–109), 58 liens C (57 fiches nouvelles, un réemploi C4701). TA2 3581/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 647 lignes (4 595 historique, 1052 partie 02). 4999 C, 473 K, 192 V candidates, 140 registres. Os et passages, sinus, palais et support dentaire distincts de leurs contenus ; aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 04 h Paris — palatin, zygomatique et mandibule
+
+[TA2 798–875](P01_AUDIT_TA2_CH02_PALATIN_ZYGOMATIQUE_MANDIBULE.tsv), [registre](P01_REGISTRE_J0_PALATIN_ZYGOMATIQUE_MANDIBULE.tsv), carte §107. 78 positions relues (PDF p.15–17 et notes 110–125), 65 liens C (65 fiches nouvelles), 13 décisions motivées sans C. TA2 3646/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 725 lignes (4 595 historique, 1130 partie 02). 5064 C, 481 K, 197 V candidates, 141 registres. 65 nouvelles fiches C5000–C5064 ; 65/78 positions avec C, 13 dispositions sans C (8 variantes, deux rubriques, trois points craniométriques). La symphyse est un état développemental explicite, non une pièce adulte ajoutée. Note 110 : canal palatin unique formé par maxillaire et palatin, pas par processus ptérygoïdien. Notes 111–114 : petits canaux distincts et limites du hiatus ; note 115 variante bipartite, notes 118–119 os variables ; notes 120–125 reliefs conditionnels, arc alvéolaire, foramen alvéolaire inférieur. Les connexions anatomiques ne démontrent ni débit ni conduction ; le condyle n'est pas le disque ni la mécanique complète de l'ATM. Aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 04 h 30 Paris — hyoïde, osselets, dents et cartilages nasaux
+
+[TA2 876–949](P01_AUDIT_TA2_CH02_HYOIDE_OSSELETS_DENTS_NEZ.tsv), [registre](P01_REGISTRE_J0_HYOIDE_OSSELETS_DENTS_CARTILAGES_NASAUX.tsv), carte §108. 74 positions relues (PDF p.17–19 et notes 126–128), 71 liens C (52 fiches nouvelles, 19 réemplois), trois décisions motivées sans C. TA2 3717/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 799 lignes (4 595 historique, 1204 partie 02). 5116 C, 488 K, 202 V candidates, 142 registres. 52 nouvelles fiches C5065–C5116, 19 rapprochements à C existantes et trois dispositions sans C : diastème, racine accessoire et rubrique des cartilages. L'hyoïde est relié au bloc langue/larynx et non assimilé à un mouvement imposé. La chaîne C4506 préexistante est détaillée en trois os et chacune de leurs faces/branches ; les faces d'une jonction ne créent pas deux articulations. Les groupes dentaires et les dentitions se rattachent à C3267 sans ajouter un stock. Les correspondances TH08 C3268–C3277, C3291, C3326/C3331/C3333 sont réemployées ; surfaces dentaires, espace pulpaire, tissu et canal sont distincts. La note 126 expose les limites des conventions de surface ; la note 127 ne crée pas un nouveau tissu. La note 128 situe le processus postérieur septal ; géométrie cartilagineuse, mécanique valvaire et résistance respiratoire restent séparées. Aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 05 h Paris — cartilages de l'oreille et du larynx
+
+[TA2 950–1000](P01_AUDIT_TA2_CH02_CARTILAGES_OREILLE_LARYNX.tsv), [registre](P01_REGISTRE_J0_CARTILAGES_OREILLE_LARYNX.tsv), carte §109. 51 positions relues (PDF p.19–21 et note 129), 47 liens C (43 fiches nouvelles, quatre réemplois ; +10 liens nets), quatre décisions motivées sans C. TA2 3727/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 850 lignes (4 595 historique, 1255 partie 02). 5159 C, 495 K, 207 V candidates, 143 registres. 43 nouvelles fiches C5117–C5159, quatre réemplois : C4487, C4516 et deux rubriques liées à C0034. 47/51 avec C contre 37/51 auparavant : les anciens ancrages génériques au larynx sont détaillés et trois variantes auparavant reliées à C0034 sont classées séparément. Les quatre décisions sans C sont la rubrique auriculaire et les variantes 977, 999, 1000. Le cartilage de la trompe est distinct de la région cartilagineuse, des deux lames, de la lumière et de sa fonction d'ouverture. Les cartilages épiglottique, thyroïde, cricoïde, aryténoïdes et petits supports sont différenciés : ne pas confondre la thyroïde endocrine avec le cartilage thyroïde, ni les surfaces opposées avec deux articulations. Les processus vocaux et musculaires ne sont pas des moteurs. La note 129 est nomenclaturale, pas une loi physiologique. Aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 05 h 30 Paris — colonne vertébrale, sacrum et coccyx
+
+[TA2 1001–1095](P01_AUDIT_TA2_CH02_COLONNE_VERTEBRALE.tsv), [registre](P01_REGISTRE_J0_COLONNE_VERTEBRALE.tsv), carte §110. 95 positions relues (PDF p.21–23 et notes 130–146), 90 liens C (83 fiches nouvelles, sept rapprochements sans nouvelle fiche ; +82 liens nets), cinq décisions motivées sans C. TA2 3809/7 113 ; TH08 4 179/4 196 avec C et 17 rubriques documentées. Compagnon général 5 937 lignes (4 595 historique, huit affinements en place, 1342 partie 02). 5242 C, 504 K, 213 V candidates, 144 registres. 83 nouvelles fiches C5160–C5242, sept rapprochements sans nouvelle fiche propre, cinq dispositions sans C (deux rubriques de courbures, scoliose conditionnelle, canal de l'atlas et processus unciforme T1 variables). 90/95 positions avec C contre huit précédemment : les raccords C0492–C0494 pour la paroi thoracique sont conservés et détaillés. Courbures primaires/secondaires (notes 130–131), arc et ses composants (132–133), processus transverse et parties latérale/costale (134–135) distingués. Réemploi épiphyse et surface intervertébrale C1019/C1020. L'atlas et l'axis ne sont pas des vertèbres génériques redimensionnées ; distinguer les articulations des surfaces, puis le sacrum et coccyx dont les états de fusion varient. Le canal vertébral reste distinct de la moelle, de l'espace épidural et du LCR. Notes 139–146 : attache du ligament transverse, variantes de reliefs cervico-thoraciques, processus accessoires/mamillaires thoraciques inférieurs et désignation des faces sacrales. Aucun profil ou mécanisme qualifié. J0 ouvert ; aucun code.
+
+### 25 décembre, 06 h Paris — squelette thoracique
+
+[TA2 1096–1140](P01_AUDIT_TA2_CH02_SQUELETTE_THORACIQUE.tsv), [registre](P01_REGISTRE_J0_SQUELETTE_THORACIQUE_DETAIL.tsv), carte §111. 45 positions relues (PDF p.23–25, notes 147–151), 40 liens C (29 fiches nouvelles, onze rapprochements sans nouvelle fiche propre ; aucun lien net supplémentaire), cinq décisions motivées sans C, dont quatre variantes et une rubrique. TA2 3809/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 5942 lignes (4595 historique, 40 affinements en place, 1347 partie 02). 5271 C, 509 K, 216 V candidates, 145 registres. Les regroupements costaux, limites géométriques, surfaces et jonctions restent distincts : aucun solide ni stock ajouté. Maturation sternale et cartilagineuse, propriétés mécaniques et ventilation sont trois objectifs de mesure indépendants. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 06 h 30 Paris — ceinture pectorale
+
+[TA2 1141–1178](P01_AUDIT_TA2_CH02_CEINTURE_PECTORALE.tsv), [registre](P01_REGISTRE_J0_CEINTURE_PECTORALE.tsv), carte §112. 38 positions relues (PDF p.25–26, notes 152–157), 36 liens C nouveaux, deux rubriques sans C. TA2 3845/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 5980 lignes (4595 historique, 1385 partie 02). 5307 C, 514 K, 219 V candidates, 146 registres. Les os scapula/clavicule, reliefs et surfaces ne doublent pas les futures articulations ; relation avec paroi thoracique, attaches, maturation et mouvements mesurés séparément. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 07 h Paris — humérus, radius et ulna
+
+[TA2 1179–1247](P01_AUDIT_TA2_CH02_BRAS_AVANT_BRAS.tsv), [registre](P01_REGISTRE_J0_BRAS_AVANT_BRAS.tsv), carte §113. 69 positions relues (PDF p.26–28, notes 158–162), 67 liens C nouveaux, deux dispositions explicites sans C (rubrique, variante). TA2 3912/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6049 lignes (4595 historique, 1454 partie 02). 5374 C, 520 K, 223 V candidates, 147 registres. Les os, surfaces, attaches et contacts restent dissociés ; maturation, rotation relative et translation, présence de reliefs vasculonerveux et conduction sont des objectifs de mesure distincts. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 07 h 30 Paris — main et bassin osseux
+
+[TA2 1248–1304](P01_AUDIT_TA2_CH02_MAIN_BASSIN_OSSEUX.tsv), [registre](P01_REGISTRE_J0_MAIN_BASSIN_OSSEUX.tsv), carte §114. 57 positions relues (PDF p.28–29, notes 163–171), 50 liens C nouveaux (36 fiches, 14 repères de mesure contextuels), sept décisions motivées sans C. TA2 3962/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6106 lignes (4595 historique, 1511 partie 02). 5410 C, 526 K, 227 V candidates, 148 registres. Les types des os de main ne doublent pas les instances. Mesures pelviennes distinctes du volume tissulaire ; conventions de référence des diamètres ambiguës non tranchées. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 08 h Paris — ceinture pelvienne
+
+[TA2 1305–1358](P01_AUDIT_TA2_CH02_CEINTURE_PELVIENNE.tsv), [registre](P01_REGISTRE_J0_CEINTURE_PELVIENNE.tsv), carte §115. 54 positions relues (PDF p.29–31, notes 172–178), 51 liens C nouveaux, trois dispositions sans C. TA2 4013/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6160 lignes (4595 historique, 1565 partie 02). 5461 C, 532 K, 230 V candidates, 149 registres. Les trois composants de l'os coxal, leurs surfaces et reliefs sont distingués, les ouvertures osseuses ne sont pas leurs canaux tissulaires. Rectification du champ manquant dans le plan des âges V0099, sans changement de statut ni validation. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 08 h 30 Paris — cuisse, genou et jambe
+
+[TA2 1359–1445](P01_AUDIT_TA2_CH02_CUISSE_GENOU_JAMBE.tsv), [registre](P01_REGISTRE_J0_CUISSE_GENOU_JAMBE.tsv), carte §116. 87 positions relues (PDF p.31–33, notes 179–187), 82 liens C (80 nouvelles fiches et deux reprises ; +63 liens nets), cinq décisions sans C. TA2 4076/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6228 lignes (4595 historique, 19 affinées, 1633 partie 02). 5541 C, 539 K, 234 V candidates, 150 registres. Les anciennes fiches du genou et de l'appareil extenseur gardent leurs IDs, surfaces et attaches restent distinctes des articulations ; aucun modèle de mouvement présumé. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 09 h Paris — pied et fin de la revue séquentielle des os
+
+[TA2 1446–1514](P01_AUDIT_TA2_CH02_PIED.tsv), [registre](P01_REGISTRE_J0_PIED.tsv), carte §117. 69 positions relues (PDF p.33–35, notes 188–200), 63 liens C (61 nouvelles fiches et deux reprises ; +55 liens nets), six décisions sans C. TA2 4131/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6289 lignes (4595 historique, huit affinées, 1694 partie 02). 5602 C, 545 K, 238 V candidates, 151 registres. Les anciennes fiches du calcanéus restent inchangées ; les surfaces, ouvertures et attaches ont des repères dédiés. La tranche os 366–1514 a été parcourue séquentiellement, sans prétendre avoir qualifié les fonctions ou toutes correspondances. J0 ouvert ; aucun code.
+
+### 25 décembre, 09 h 30 Paris — jonctions génériques
+
+[TA2 1515–1562](P01_AUDIT_TA2_CH03_JONCTIONS_GENERIQUES.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_GENERIQUES_DETAIL.tsv), carte §118. 48 positions relues (PDF p.36–37, notes 201–217), 48 liens documentaires C (sept nouvelles fiches, 41 contextuels). TA2 4179/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6337 lignes (4595 historique, 1742 partie 02). 5609 C, 550 K, 241 V candidates, 152 registres. Les classifications ne sont pas des articulations supplémentaires : les rapprochements vers les types histologiques existants ne sont pas des validations ni des correspondances fonctionnelles exactes. Région, contenu, tissu et mobilité à instruire indépendamment. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 10 h Paris — jonctions crâniennes et osselets
+
+[TA2 1563–1648](P01_AUDIT_TA2_CH03_JONCTIONS_CRANIENNES.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_CRANIENNES.tsv), carte §119. 86 positions relues (PDF p.37–39, notes 218–227), 69 liens C (66 nouvelles fiches, trois reprises), 17 dispositions sans C. TA2 4248/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6423 lignes (4595 historique, 1828 partie 02). 5675 C, 558 K, 245 V candidates, 153 registres. Les sutures et synchondroses sont des jonctions distinctes des surfaces osseuses ; les osselets, contacts de chaîne, platine, ligaments, ATM et cavités sont séparés. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 10 h 30 Paris — jonctions laryngées
+
+[TA2 1649–1669](P01_AUDIT_TA2_CH03_JONCTIONS_LARYNX.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_LARYNX.tsv), carte §120. 21 positions relues (PDF p.40, notes 228–233), 18 liens C (17 nouvelles fiches, un ancien raccord contextuel), trois dispositions sans C. TA2 4265/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6444 lignes (4595 historique, 1849 partie 02). 5692 C, 562 K, 248 V candidates, 154 registres. Les zones de la membrane fibroélastique préservent leur continuité et leur différence de fonction ; la maturation du ligament vocal reste explicitement incertaine selon les méthodes histologiques. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 11 h Paris — jonctions vertébrales
+
+[TA2 1670–1707](P01_AUDIT_TA2_CH03_JONCTIONS_COLONNE.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_COLONNE_DETAIL.tsv), carte §121. 38 positions relues (PDF p.40–42, notes 234–243), 33 liens C (29 nouvelles fiches, quatre rapprochements), cinq dispositions sans C. TA2 4298/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6482 lignes (4595 historique, 1887 partie 02). 5721 C, 568 K, 252 V candidates, 155 registres. Disque, anneau, noyau et symphyse séparés sans doublon ; deux parents précisés. Contacts C1–C2, ligaments et facettes par étage, variantes et changements d'âge à instruire, notamment la jonction sacrococcygienne. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 11 h 30 Paris — jonctions thoraciques
+
+[TA2 1708–1736](P01_AUDIT_TA2_CH03_JONCTIONS_THORAX.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_THORAX_DETAIL.tsv), carte §122. 29 positions relues (PDF p.42–43, notes 244–247), 23 liens C (12 nouvelles fiches, 11 reprises ; +1 net), six rubriques sans C. TA2 4299/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6489 lignes (4595 historique, 22 affinées ; 1894 partie 02). 5733 C, 572 K, 255 V candidates, 156 registres. Les contacts antérieurs et postérieurs, renforts et membranes sont séparés ; maturation du manubriosternal et variations du rebord costal explicites, sans ajout de contact universel. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 12 h Paris — ceinture pectorale, épaule et avant-bras
+
+[TA2 1737–1771](P01_AUDIT_TA2_CH03_JONCTIONS_MEMBRE_SUPERIEUR.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_CEINTURE_EPAULE_AVANT_BRAS.tsv), carte §123. 35 positions relues (PDF p.43–44, notes 248–250), 26 liens C (25 nouvelles fiches et un collectif), neuf décisions sans C. TA2 4325/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6524 lignes (4595 historique, 1929 partie 02). 5758 C, 577 K, 260 V candidates, 157 registres. Le disque sternoclaviculaire et ses espaces ne doublent pas les contacts ; continuités capsulaires, variantes scapulaires et du pont transverse huméral restent à instruire. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 12 h 30 Paris — coude et poignet
+
+[TA2 1772–1801](P01_AUDIT_TA2_CH03_JONCTIONS_MEMBRE_SUPERIEUR.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_COUDE_POIGNET.tsv), carte §124. 30 positions relues (PDF p.44–45, notes 251–252), 29 liens C (28 nouvelles fiches et un raccord contextuel), une variante sans C. TA2 4354/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6554 lignes (4595 historique, 1959 partie 02). 5786 C, 582 K, 265 V candidates, 158 registres. Les trois contacts du coude, récessus, disque et ligaments radio-ulnaires sont distincts ; les raccords du poignet préservent les continuités tissulaires et les ambiguïtés de terminologie. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 13 h Paris — jonctions de la main
+
+[TA2 1802–1844](P01_AUDIT_TA2_CH03_JONCTIONS_MEMBRE_SUPERIEUR.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_MAIN.tsv), carte §125. 43 positions relues (PDF p.45–47, notes 253–256), 38 liens C nouveaux, cinq rubriques non additives sans C. La table 1737–1844 a été parcourue intégralement : 93/108 positions avec C et 15 rubriques/variantes sans C. TA2 4392/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6597 lignes (4595 historique, 2002 partie 02). 5824 C, 588 K, 270 V candidates, 159 registres. Les familles de contacts et renforts sont distinctes de leurs instances ; l'identité des portions continues et les variations d'âge restent à vérifier. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 13 h 30 Paris — ceinture pelvienne, syndesmose et hanche
+
+[TA2 1845–1882](P01_AUDIT_TA2_CH03_CEINTURE_PELVIENNE_HANCHE.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_PELVIS_HANCHE_TIBIOFIBULA.tsv), carte §126. 38 positions relues (PDF p.47–48, notes 257–263), 30 liens C nouveaux, huit rubriques non additives sans C. TA2 4422/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6635 lignes (4595 historique, 2040 partie 02). 5854 C, 595 K, 276 V candidates, 160 registres. Contacts, limites de passages, cartilage de maturation, continuités des faisceaux et variantes de la syndesmose préservés sans double comptage. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 14 h Paris — genou et jonction tibiofibulaire proximale
+
+[TA2 1883–1908](P01_AUDIT_TA2_CH03_GENOU.tsv), [TA2 1909–1911](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_GENOU_TIBIOFIBULA_PROXIMALE.tsv), carte §127. 29 positions relues (PDF p.48–49, notes 264–269), 29 liées à C (27 nouvelles fiches, 2 reprises ; +27 net). TA2 4449/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6663 lignes (4595 historique, 2068 partie 02). 5881 C, 602 K, 282 V candidates, 161 registres. Les 26 positions de la table genou ont été relues ; continuités, variantes et fonctions restent à arbitrer. Propositions non qualifiées, J0 ouvert ; aucun code.
+
+### 25 décembre, 14 h 30 Paris — cheville et arrière-pied
+
+[TA2 1912–1940](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_CHEVILLE_ARRIERE_PIED.tsv), carte §128. 29 positions relues (PDF p.49–50, notes 270–274), 27 liens C (25 nouvelles fiches, un collectif et une reprise ; +26 net), deux rubriques sans C. TA2 4475/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6691 lignes (4595 historique, 2096 partie 02). 5906 C, 608 K, 287 V candidates, 162 registres. Les continuités ligamentaires, les variantes, les contacts de la cheville et du tarse sont séparés sans doublage ; qualification fonctionnelle et d'âge non acquise. J0 ouvert ; aucun code.
+
+### 25 décembre, 15 h Paris — médio-pied et orteils
+
+[TA2 1941–1973](P01_AUDIT_TA2_CH03_CHEVILLE_PIED.tsv), [registre](P01_REGISTRE_J0_JONCTIONS_MEDIO_PIED_ORTEILS.tsv), carte §129. 33 positions relues (PDF p.50–52, notes 275–277), 33 liées à C (32 nouvelles fiches et un collectif ; +33 net). TA2 4508/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6724 lignes (4595 historique, 2129 partie 02). 5938 C, 615 K, 293 V candidates, 163 registres. Fin de la revue séquentielle des jonctions TA2 1515–1973 : 403/459 positions liées et 56 dispositions sans C. Les variantes anatomiques, continuités et fonctions restent à arbitrer ; J0 ouvert, aucun code.
+
+### 25 décembre, 15 h 30 Paris — architecture musculaire, fascias et glissement
+
+[TA2 1974–2038](P01_AUDIT_TA2_CH04_MUSCLES_GENERIQUES_OCULAIRES.tsv), [registre](P01_REGISTRE_J0_MUSCLES_GENERIQUES_FASCIAS_GLISSEMENT.tsv), carte §130. 65 positions relues (PDF p.53–54, notes 278–292), 61 liées à C (17 nouvelles fiches, 44 rapprochements contextuels ; +61 net), quatre rubriques sans C. TA2 4569/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6789 lignes (4595 historique, 2194 partie 02). 5955 C, 620 K, 297 V candidates, 164 registres. Les structures histologiques existantes sont réutilisées ; formes, orientations, attaches et continuités ne créent pas de nouveaux muscles ni couches universelles. J0 ouvert, aucun code. Prochaine tranche TA2 2039–2052.
+
+### 25 décembre, 16 h Paris — effecteurs oculomoteurs et muscles superficiels de la face
+
+[TA2 2039–2052](P01_AUDIT_TA2_CH04_MUSCLES_GENERIQUES_OCULAIRES.tsv), [TA2 2053–2087](P01_AUDIT_TA2_CH04_MUSCLES_CRANIENS_2053_2144.tsv), [registre](P01_REGISTRE_J0_MUSCLES_OCULOMOTEURS_ET_FACE.tsv), carte §131. 49 positions revues (PDF p.54–56, notes 293–304), 45 liées (43 nouvelles fiches, deux reprises ; +38 net), quatre rubriques non additives sans C. TA2 4607/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6838 lignes (4595 historique, 2243 partie 02). 5998 C, 627 K, 304 V candidates, 165 registres. Table 1974–2052 revue intégralement : 73/79 liées, six rubriques sans C. Les effecteurs, supports et interfaces de convergence sont distincts ; variations et hypothèses de mécanique/innervation restent ouvertes. J0 ouvert, aucun code. Prochaine tranche TA2 2088 et suivantes.
+
+### 25 décembre, 16 h 30 Paris — muscles auditifs, masticateurs et linguaux
+
+[TA2 2088–2125](P01_AUDIT_TA2_CH04_MUSCLES_CRANIENS_2053_2144.tsv), [registre](P01_REGISTRE_J0_MUSCLES_AUDITIFS_MASTICATEURS_LINGUAUX.tsv), carte §132. 38 positions revues (PDF p.56–57, note 305), 31 nouvelles fiches (+31 net), cinq rubriques et deux variantes sans C. TA2 4638/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6876 lignes (4595 historique, 2281 partie 02). 6029 C, 634 K, 310 V candidates, 166 registres. Activité, mouvement et réponse acoustique séparés ; couches masticatrices et fibres de langue non doublées, variantes et conditions d'âge à instruire. J0 ouvert, aucun code. Prochaine tranche TA2 2126–2144.
+
+### 25 décembre, 17 h Paris — voile, fascias et organe juxtaoral
+
+[TA2 2126–2144](P01_AUDIT_TA2_CH04_MUSCLES_CRANIENS_2053_2144.tsv), [registre](P01_REGISTRE_J0_VOILE_FASCIAS_ORGANE_JUXTAORAL.tsv), carte §133. 19 positions relues (PDF p.57–58, note 306), 16 avec C (15 nouvelles fiches et reprise C3215 ; +16 net), trois rubriques sans C. Fin de la revue séquentielle de la table crânienne 2053–2144 : 80/92 avec C, 12 dispositions sans C. TA2 4654/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6895 lignes (4595 historique, 2300 partie 02). 6044 C, 639 K, 315 V candidates, 167 registres. Le voile, les interfaces de glissement et les plans faciaux restent distincts ; les hypothèses mécanoréceptives de l'organe juxtaoral ne sont pas une loi fonctionnelle. J0 ouvert, aucun code. Prochaine tranche TA2 2145 et suivantes.
+
+### 25 décembre, 17 h 30 Paris — muscles cervicaux et appareil hyoïdien
+
+[TA2 2145–2175](P01_AUDIT_TA2_CH04_MUSCLES_CERVICAUX_2145_2223.tsv), [registre](P01_REGISTRE_J0_MUSCLES_CERVICAUX_HYOIDIENS.tsv), carte §134. 31 positions relues (PDF p.58–59, notes 307–311), 25 nouvelles fiches (+25 net), quatre rubriques et deux variantes sans C. TA2 4679/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6926 lignes (4595 historique, 2331 partie 02). 6069 C, 645 K, 321 V candidates, 168 registres. Activité respiratoire des muscles cervicaux, déplacement et contraction de l'appareil hyoïdien, tendons et variantes distingués ; qualification physiologique et d'âge non acquise. J0 ouvert, aucun code. Prochaine tranche TA2 2176 et suivantes.
+
+### 25 décembre, 18 h Paris — paroi pharyngée et muscles laryngés
+
+[TA2 2176–2205](P01_AUDIT_TA2_CH04_MUSCLES_CERVICAUX_2145_2223.tsv), [registre](P01_REGISTRE_J0_PHARYNX_MUSCLES_LARYNX.tsv), carte §135. 30 positions relues (PDF p.59–60, notes 312–313), 27 nouvelles fiches (+15 liens nets, 12 liens génériques C0034 affinés), deux rubriques et une variante sans C. TA2 4694/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6956 lignes (4595 historique, 2361 partie 02). 6096 C, 651 K, 328 V candidates, 169 registres. Les subdivisions, raphés, supports et interfaces motrices restent distincts ; fermeture glottique, ouverture œsophagienne et protection supraglottique ne sont pas des réponses interchangeables. J0 ouvert, aucun code. Prochaine tranche TA2 2206–2223.
+
+### 25 décembre, 18 h 30 Paris — fascias et bourses cervicaux
+
+[TA2 2206–2223](P01_AUDIT_TA2_CH04_MUSCLES_CERVICAUX_2145_2223.tsv), [registre](P01_REGISTRE_J0_FASCIAS_BOURSES_CERVICAUX.tsv), carte §136. 18 positions relues (PDF p.60–61, notes 314–321), 16 nouvelles fiches (+16 liens nets), deux rubriques sans C. Table cervicale 2145–2223 : 68/79 positions avec C, 11 dispositions sans C. TA2 4710/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6974 lignes (4595 historique, 2379 partie 02). 6112 C, 656 K, 333 V candidates, 170 registres. Les fasciae sont des plans de morphologie variable ; les trois bourses sont conditionnelles, aucune présence universelle ni loi de glissement. J0 ouvert, aucun code. Prochaine tranche TA2 2224 et suivantes.
+
+### 25 décembre, 19 h Paris — dorsaux hypaxiaux et fascia thoracolombaire
+
+[TA2 2224–2246](P01_AUDIT_TA2_CH04_MUSCLES_DORSAUX_2224_2297.tsv), [registre](P01_REGISTRE_J0_DORSAUX_HYPAXIAUX_FASCIA.tsv), carte §137. 23 positions relues, 20 nouvelles fiches (+20 liens nets), deux rubriques et une variante sans C. TA2 4730/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 6997 lignes (4595 historique, 2402 partie 02). 6132 C, 661 K, 340 V candidates, 171 registres. Les interfaces scapulaires et fasciales, les hypothèses respiratoires des dentelés et les variantes nerveuses intertransversaires sont séparées ; aucune qualification saine ou d'âge. J0 ouvert, aucun code. Prochaine tranche TA2 2247 et suivantes.
+
+### 25 décembre, 19 h 30 Paris — suboccipitaux et érecteur du rachis
+
+[TA2 2247–2270](P01_AUDIT_TA2_CH04_MUSCLES_DORSAUX_2224_2297.tsv), [registre](P01_REGISTRE_J0_SUBOCCIPITAUX_ERECTEUR_RACHIS.tsv), carte §138. 24 positions relues, 18 nouvelles fiches (+18 liens nets), cinq rubriques et un numéro sans libellé (2259) sans C. TA2 4748/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7021 lignes (4595 historique, 2426 partie 02). 6150 C, 666 K, 347 V candidates, 172 registres. Ponts myoduraux et continuités fasciales documentés sans déduire une circulation, partitions musculaires et variations d'âge distinguées ; aucune qualification saine ou d'âge. J0 ouvert, aucun code. Prochaine tranche TA2 2271 et suivantes.
+
+### 25 décembre, 20 h Paris — splénius, transverso-épineux et séries segmentaires
+
+[TA2 2271–2297](P01_AUDIT_TA2_CH04_MUSCLES_DORSAUX_2224_2297.tsv), [registre](P01_REGISTRE_J0_SPLENIUS_TRANSVERSOEPINEUX_SEGMENTAIRES.tsv), carte §139. 27 positions relues, 17 nouvelles fiches (+17 liens nets), huit rubriques et deux variantes sans C. Tableau dorsal 2224–2297 : 55/74 avec C, 19 dispositions sans C. TA2 4765/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7048 lignes (4595 historique, 2453 partie 02). 6167 C, 671 K, 352 V candidates, 173 registres. Les séries multifides, semi-épineuses et rotatrices ont des grains distincts, sans déduire la force ou le retour proprioceptif des seuls trajets. J0 ouvert, aucun code. Prochaine tranche TA2 2298 et suivantes.
+
+### 25 décembre, 20 h 30 Paris — pectoraux, paroi costale et fascias thoraciques
+
+[TA2 2298–2325](P01_AUDIT_TA2_CH04_MUSCLES_THORAX_DIAPHRAGME_2298_2354.tsv), [registre](P01_REGISTRE_J0_PECTORAUX_ELEVATEURS_FASCIAS.tsv), carte §140. 28 positions relues, neuf nouvelles fiches (une nouvelle position liée, huit précisions de positions déjà liées), seize rapprochements existants et trois rubriques sans C. TA2 4766/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7054 lignes (4595 historique, 2459 partie 02). 6176 C, 677 K, 359 V candidates, 174 registres. Le sternalis est conditionnel ; les éléments du fascia et du groupe pectoral sont non additifs. J0 ouvert, aucun code. Prochaine tranche TA2 2326–2354.
+
+### 25 décembre, 21 h Paris — diaphragme : parties latérales et interfaces
+
+[TA2 2326–2354](P01_AUDIT_TA2_CH04_MUSCLES_THORAX_DIAPHRAGME_2298_2354.tsv), [registre](P01_REGISTRE_J0_DIAPHRAGME_PARTITIONS_HIATUS.tsv), carte §141. 29 positions relues, 23 nouvelles fiches de détail, six ancrages antérieurs affinés ; aucun lien net nouveau car déjà reliées au C0059 ou autre fiche. Tableau thorax 2298–2354 : 54/57 positions avec C, trois rubriques sans C. TA2 4766/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7078 lignes (4595 historique, 2483 partie 02). 6199 C, 683 K, 366 V candidates, 175 registres. Les structures latéralisées, centre tendineux et passages sont non additifs ; mesures de mécanique, commande, âge et débit restent à vérifier. J0 ouvert, aucun code. Prochaine tranche TA2 2355 et suivantes.
+
+### 25 décembre, 21 h 30 Paris — paroi abdominale et inguinale
+
+[TA2 2355–2382](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv), [registre](P01_REGISTRE_J0_PAROI_ABDOMINALE_INGUINALE.tsv), carte §142. 28 positions relues, 26 nouvelles fiches (+26 liens nets), deux rubriques sans C. TA2 4792/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7106 lignes (4595 historique, 2511 partie 02). 6225 C, 689 K, 374 V candidates, 176 registres. Les variantes des lames, anneaux, ligne arquée, pyramidal et renforts restent explicites, sans pression ou présence forcée. J0 ouvert, aucun code. Prochaine tranche TA2 2383 et suivantes.
+
+### 25 décembre, 22 h Paris — fascias abdominaux et premières interfaces pelviennes
+
+[TA2 2383–2405](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv), [registre](P01_REGISTRE_J0_FASCIAS_ABDOMINAUX.tsv), carte §143. 23 positions relues, 12 nouvelles fiches (+10 liens nets), huit fiches pelviennes existantes précisées, trois rubriques sans C. TA2 4802/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7121 lignes (4595 historique, 2526 partie 02). 6237 C, 695 K, 382 V candidates, 177 registres. Les subdivisions fasciales, renforts conditionnels et convergences fibromusculaires restent distincts ; réflexes, pressions et âges non qualifiés. J0 ouvert, aucun code. Prochaine tranche TA2 2406 et suivantes.
+
+### 25 décembre, 22 h 30 Paris — périnée et complexes sphinctériens
+
+[TA2 2406–2429](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv), [registre](P01_REGISTRE_J0_PERINEE_ESPACES_MUSCLES.tsv), carte §144. 24 positions relues, huit nouvelles fiches (+8 liens nets), treize fiches existantes précisées, trois rubriques sans C. TA2 4810/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7132 lignes (4595 historique, 2537 partie 02). 6245 C, 700 K, 390 V candidates, 178 registres. Les architectures et muscles conditionnels, continuités et collectifs restent distincts ; aucun gain, force ou profil d'âge déduit de la nomenclature. J0 ouvert, aucun code. Prochaine tranche TA2 2430–2448.
+
+### 25 décembre, 23 h Paris — fascias pelviens et fosse ischioanale
+
+[TA2 2430–2448](P01_AUDIT_TA2_CH04_MUSCLES_ABDOMEN_PELVIS_2355_2448.tsv), [registre](P01_REGISTRE_J0_FASCIAS_PELVIENS_FOSSE_ISCHIOANALE.tsv), carte §145. 19 positions relues : seize nouvelles fiches (+16 liens nets), deux anciennes précisées, une rubrique sans C. Tableau abdomen-pelvis 2355–2448 : 85/94 avec C, neuf rubriques documentées. TA2 4826/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7149 lignes (4595 historique, 2554 partie 02). 6261 C, 705 K, 396 V candidates, 179 registres. Les arcs tendineux, plans et régions sont distingués ; aucune fonction, valeur de modèle ou profil d'âge déduits des libellés. J0 ouvert, aucun code. Prochaine tranche TA2 2449 et suivantes.
+
+### 25 décembre, 23 h 30 Paris — épaule et bras
+
+[TA2 2449–2475](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv), [registre](P01_REGISTRE_J0_EPAULE_BRAS_MUSCLES.tsv), carte §146. 27 positions relues : 23 nouvelles fiches (+23 liens nets), quatre rubriques sans C. TA2 4849/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7176 lignes (4595 historique, 2581 partie 02). 6284 C, 711 K, 404 V candidates, 180 registres. Les structures de transmission, loges et variantes d'individuation sont explicites ; aucun recrutement, force, fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2476 et suivantes.
+
+### 26 décembre, 00 h Paris — avant-bras antérieur
+
+[TA2 2476–2493](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv), [registre](P01_REGISTRE_J0_AVANT_BRAS_ANTERIEUR.tsv), carte §147. 18 positions relues : 18 nouvelles fiches (+18 liens nets). TA2 4867/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7194 lignes (4595 historique, 2599 partie 02). 6302 C, 717 K, 412 V candidates, 181 registres. Les variables de présence, espaces, transmission et indépendance des rayons sont distinguées ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2494 et suivantes.
+
+### 26 décembre, 00 h 30 Paris — avant-bras postérieur superficiel
+
+[TA2 2494–2510](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv), [registre](P01_REGISTRE_J0_AVANT_BRAS_POSTERIEUR_SUPERFICIEL.tsv), carte §148. 17 positions relues : 17 nouvelles fiches (+17 liens nets). TA2 4884/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7211 lignes (4595 historique, 2616 partie 02). 6319 C, 723 K, 420 V candidates, 182 registres. Les ponts tendineux, capuchon et faisceaux de l'expansion sont distincts et non additifs ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2511–2518.
+
+### 26 décembre, 01 h Paris — avant-bras postérieur profond et thénar
+
+[TA2 2511–2518](P01_AUDIT_TA2_CH04_MUSCLES_EPAULE_BRAS_AVANT_BRAS_2449_2518.tsv) et [2519–2528](P01_AUDIT_TA2_CH04_MUSCLES_MAIN_ET_GLISSEMENT_2519_2590.tsv), [registre](P01_REGISTRE_J0_AVANT_BRAS_PROFOND_THENAR.tsv), carte §149. 18 positions relues : 17 nouvelles fiches (+17 liens nets), une rubrique. Table épaule–bras–avant-bras 2449–2518 relue intégralement : 66/70 avec C, quatre rubriques. TA2 4901/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7229 lignes (4595 historique, 2634 partie 02). 6336 C, 731 K, 428 V candidates, 183 registres. Les architectures du supinateur, variantes tendineuses et délimitation thénarienne sont distinctes ; aucune force, fonction ou âge qualifiés. J0 ouvert, aucun code. Prochaine tranche TA2 2529 et suivantes.
+
+### 26 décembre, 01 h 30 Paris — hypothénar, interosseux et fascias proximaux
+
+[TA2 2529–2544](P01_AUDIT_TA2_CH04_MUSCLES_MAIN_ET_GLISSEMENT_2519_2590.tsv), [registre](P01_REGISTRE_J0_HYPOTHENAR_INTEROSSEUX_FASCIAS_BRAS.tsv), carte §150. Seize positions relues : quinze raccordées (+15 liens nets), une rubrique. 26 nouvelles fiches dont onze instances individuelles de trois collectifs. TA2 4916/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7245 lignes (4595 historique, 2650 partie 02). 6362 C, 737 K, 437 V candidates, 184 registres. Les variantes d'individuation, fascias et preuves de développement restent distincts des fonctions et forces matures ; aucune fonction ou âge qualifiés. J0 ouvert, aucun code. Prochaine tranche TA2 2545 et suivantes.
+
+### 26 décembre, 02 h Paris — poignet et bourses du membre supérieur
+
+[TA2 2545–2568](P01_AUDIT_TA2_CH04_MUSCLES_MAIN_ET_GLISSEMENT_2519_2590.tsv), [registre](P01_REGISTRE_J0_RETINACULA_CANAUX_BOURSES_MEMBRE_SUPERIEUR.tsv), carte §151. 24 positions relues : 20 fiches nouvelles (+20 liens nets), une rubrique et trois variantes conditionnelles sans C. TA2 4936/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7269 lignes (4595 historique, 2674 partie 02). 6382 C, 745 K, 447 V candidates, 185 registres. Les définitions de rétinacula, canaux, bourses confluentes et variantes non confirmées sont distinguées ; aucune fonction ou âge qualifiés. J0 ouvert, aucun code. Prochaine tranche TA2 2569 et suivantes.
+
+### 26 décembre, 02 h 30 Paris — gaines tendineuses et poulies digitales
+
+[TA2 2569–2590](P01_AUDIT_TA2_CH04_MUSCLES_MAIN_ET_GLISSEMENT_2519_2590.tsv), [registre](P01_REGISTRE_J0_GAINES_POIGNET_DIGITALES.tsv), carte §152. 22 positions relues : 16 raccordées (+16 liens nets), six rubriques. 28 nouvelles fiches dont douze subdivisions ; table 2519–2590 relue en entier, 60/72 avec C, trois variantes et neuf rubriques documentées. TA2 4952/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7291 lignes (4595 historique, 2696 partie 02). 6410 C, 752 K, 456 V candidates, 186 registres. Les gaines, renforts, communications et vascularisation restent distincts ; aucune fonction ou âge qualifiés. J0 ouvert, aucun code. Prochaine tranche TA2 2591 et suivantes.
+
+### 26 décembre, 03 h Paris — hanche et glutéaux
+
+[TA2 2591–2608](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_HANCHE_GLUTEAUX.tsv), carte §153. 18 positions relues, 14 fiches nouvelles (+14 liens nets), quatre rubriques. TA2 4966/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7309 lignes (4595 historique, 2714 partie 02). 6424 C, 757 K, 463 V candidates, 187 registres. Les muscles et leurs fascias, les variantes et la convergence tendineuse sont distingués ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2609 et suivantes.
+
+### 26 décembre, 03 h 30 Paris — cuisse antérieure et appareil extenseur
+
+[TA2 2609–2626](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_CUISSE_ANTERIEURE_EXTENSEUR.tsv), carte §154. 18 positions relues, 16 nouvelles fiches (une hors TA2), trois fiches existantes précisées, neuf liens nets. TA2 4975/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7324 lignes (4595 historique, 2729 partie 02). 6440 C, 763 K, 470 V candidates, 188 registres. Les variantes, loges spatiales et continuités tendineuses restent distinctes ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2627 et suivantes.
+
+### 26 décembre, 04 h Paris — adducteurs et ischiojambiers
+
+[TA2 2627–2642](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_ADDUCTEURS_ISCHIOJAMBIERS.tsv), carte §155. Seize positions relues : seize nouvelles fiches (+16 liens nets). TA2 4991/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7340 lignes (4595 historique, 2745 partie 02). 6456 C, 769 K, 479 V candidates, 189 registres. Parties du grand adducteur, passage vasculaire et architectures distinctes des ischiojambiers ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2643 et suivantes.
+
+### 26 décembre, 04 h 30 Paris — jambe antérieure et latérale
+
+[TA2 2643–2655](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_JAMBE_ANTERIEURE_LATERALE.tsv), carte §156. Treize positions relues : treize nouvelles fiches (+13 liens nets), dont quatre repères spatiaux. TA2 5004/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7353 lignes (4595 historique, 2758 partie 02). 6469 C, 775 K, 487 V candidates, 190 registres. Variantes du troisième fibulaire et insertions distales distinctes, aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2656 et suivantes.
+
+### 26 décembre, 05 h Paris — triceps sural et loge profonde
+
+[TA2 2656–2668](P01_AUDIT_TA2_CH04_MUSCLES_HANCHE_CUISSE_JAMBE_2591_2668.tsv), [registre](P01_REGISTRE_J0_TRICEPS_LOGE_PROFONDE.tsv), carte §157. Treize positions relues : douze nouvelles fiches (trois hors TA2), quatre anciennes précisées, sept liens nets. Table 2591–2668 entièrement relue, 74/78 raccordées et quatre rubriques non additives. TA2 5011/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7362 lignes (4595 historique, 2767 partie 02). 6481 C, 782 K, 496 V candidates, 191 registres. Sous-tendons, mobilité, charge et couplage musculoveineux distincts, aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2669 et suivantes.
+
+### 26 décembre, 05 h 30 Paris — muscles intrinsèques du pied
+
+[TA2 2669–2687](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_INTRINSEQUES_PIED.tsv), carte §158. Dix-neuf positions relues, seize raccordées (+16 liens nets), une rubrique et deux variantes sans C. 27 nouvelles fiches dont onze subdivisions des collectifs. TA2 5027/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7381 lignes (4595 historique, 2786 partie 02). 6508 C, 789 K, 505 V candidates, 192 registres. Coopération par rayon, variants, sésamoïdes et voûte distingués ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2688 et suivantes.
+
+### 26 décembre, 06 h Paris — fascias de cuisse et passages fémoraux
+
+[TA2 2688–2702](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_FASCIAS_CUISSE_PASSAGES_FEMORAUX.tsv), carte §159. Quinze positions relues, quatorze nouvelles fiches (+14 liens nets), une rubrique. TA2 5041/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7396 lignes (4595 historique, 2801 partie 02). 6522 C, 794 K, 512 V candidates, 193 registres. Les limites fasciales, contenants et flux réels sont distincts ; septum et limites distales du canal fémoral à instruire. Aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2703 et suivantes.
+
+### 26 décembre, 06 h 30 Paris — fascias de jambe, rétinacula et aponévrose plantaire
+
+[TA2 2703–2721](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_FASCIAS_JAMBE_PIED_RETINACULA.tsv), carte §160. Dix-neuf positions relues, dix-neuf nouvelles fiches (+19 liens nets). TA2 5060/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7415 lignes (4595 historique, 2820 partie 02). 6541 C, 800 K, 521 V candidates, 194 registres. Les plans superficiels et profonds, maintien tendineux et contribution active en appui sont distincts ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2722 et suivantes.
+
+### 26 décembre, 07 h Paris — bourses de hanche et genou proximal
+
+[TA2 2722–2738](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_BOURSES_HANCHE_GENOU_PROXIMAL.tsv), carte §161. Dix-sept positions relues, quinze nouvelles fiches (+15 liens nets), une rubrique et une variante sans C. TA2 5075/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7432 lignes (4595 historique, 2837 partie 02). 6556 C, 806 K, 529 V candidates, 195 registres. Les bourses et leurs collectifs, nomenclatures concurrentes et communications variables restent distincts ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2739 et suivantes.
+
+### 26 décembre, 07 h 30 Paris — bourses du genou distal, cheville et talon
+
+[TA2 2739–2753](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_BOURSES_GENOU_CHEVILLE_TALON.tsv), carte §162. Quinze positions relues, quinze nouvelles fiches (+15 liens nets). TA2 5090/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7447 lignes (4595 historique, 2852 partie 02). 6571 C, 813 K, 538 V candidates, 196 registres. Les récessus et leurs communications, bourses et cavités acquises restent distincts ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2754 et suivantes.
+
+### 26 décembre, 08 h Paris — gaines tendineuses du membre inférieur et fin de la revue musculaire
+
+[TA2 2754–2771](P01_AUDIT_TA2_CH04_MUSCLES_PIED_FASCIAS_GLISSEMENT_2669_2771.tsv), [registre](P01_REGISTRE_J0_GAINES_TENDINEUSES_MEMBRE_INFERIEUR.tsv), carte §163. Dix-huit positions relues, treize nouvelles fiches (+13 liens nets), cinq rubriques. TA2771 est un repère de mésotendons et non une rubrique. Table 2669–2771 relue : 92/103 avec C et 11 dispositions sans C. Chapitre musculaire 1974–2771 : 707/798 avec C, 91 dispositions sans C ; revue séquentielle achevée, arbitrages et qualification à instruire. TA2 5103/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7465 lignes (4595 historique, 2870 partie 02). 6584 C, 819 K, 546 V candidates, 197 registres. Les communications, gaines communes, poulies et mésotendons restent distincts des tendons et de leurs forces ; aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2772 et suivantes, digestif.
+
+### 26 décembre, 08 h 30 Paris — parois, frontières et reliefs buccaux
+
+[TA2 2772–2797](P01_AUDIT_TA2_CH05_BOUCHE_SALIVE_LANGUE_2772_2854.tsv), [registre](P01_REGISTRE_J0_FREINS_LABIAUX.tsv), carte §164. Vingt-six positions relues : deux nouvelles fiches de freins labiaux, vingt-trois fiches existantes affinées, huit raccords nets. Deux rubriques non additives, marge gingivale liée à deux grains (territoire et bord). TA2 5111/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7475 lignes (4595 historique, 2880 partie 02). 6586 C, 827 K, 555 V candidates, 198 registres. Les tissus, lumières et flux de la bouche sont distingués, les variations saines d'âge et les méthodes de mesure restent à instruire. Aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2798 et suivantes.
+
+### 26 décembre, 09 h Paris — glandes salivaires et conduits
+
+[TA2 2798–2817](P01_AUDIT_TA2_CH05_BOUCHE_SALIVE_LANGUE_2772_2854.tsv), [registre révisé](P01_REGISTRE_J0_GLANDES_SALIVAIRES.tsv), [trois fiches de détail](P01_REGISTRE_J0_VARIANTES_PAROTIDIENNES_RETROMOLAIRE.tsv), carte §165. Vingt positions et leur raccord existant relus, vingt fiches précisées, trois nouvelles fiches hors décompte TA2. TA2 5111/7113 (inchangé) ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7475 lignes (4000 historique 01a, 595 historique 01b, 2880 partie 02) ; scission explicite sans perte ni doublon. 6589 C, 835 K, 565 V candidates, 199 registres. Les variantes glandulaires, conduits et sécrétions sont séparés ; la topologie complète, les bilans et la physiologie par âge restent à instruire. Aucun code ni qualification nouvelle. Prochaine tranche TA2 2818 et suivantes.
+
+### 26 décembre, 09 h 30 Paris — parodonte et topographie linguale
+
+[TA2 2818–2836](P01_AUDIT_TA2_CH05_BOUCHE_SALIVE_LANGUE_2772_2854.tsv), [registre des états du trajet thyréoglosse](P01_REGISTRE_J0_TRAJET_THYREOGLOSSE_DEVELOPPEMENT.tsv), carte §166. Dix-neuf positions relues, seize fiches existantes précisées, deux nouvelles fiches et trois raccords nets. Table 2772–2854 : 75/83 avec C, quatre reports et quatre autres dispositions. TA2 5114/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7477 lignes (4000 historique 01a, 595 historique 01b, 2882 partie 02). 6591 C, 842 K, 574 V candidates, 200 registres. Les variations d'âge, déformations, contacts et propriétés de soutien parodontal restent à instruire ; aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2837–2854.
+
+### 26 décembre, 10 h Paris — papilles, charpente linguale et gosier
+
+[TA2 2837–2854](P01_AUDIT_TA2_CH05_BOUCHE_SALIVE_LANGUE_2772_2854.tsv), [registre de support](P01_REGISTRE_J0_SUPPORT_CONJONCTIF_LANGUE.tsv), carte §167. Dix-huit positions relues, douze fiches existantes précisées, deux nouvelles fiches et quatre raccords nets. Table 2772–2854 relue : 79/83 avec C, deux variantes non arbitrées et deux rubriques. TA2 5118/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7480 lignes (4000 historique 01a, 595 historique 01b, 2885 partie 02). 6593 C, 849 K, 586 V candidates, 201 registres. Les mesures de perception, support, mouvement et tissus restent distinctes, aucune fonction ou âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2855 et suivantes.
+
+### 26 décembre, 10 h 30 Paris — parois pharyngées et nasopharynx
+
+[TA2 2855–2874](P01_AUDIT_TA2_CH05_PHARYNX_OESOPHAGE_ESTOMAC_2855_2932.tsv), [vestiges](P01_REGISTRE_J0_VESTIGES_NASOPHARYNGES.tsv), carte §168. Vingt positions relues, dix-neuf fiches existantes précisées (dont glande tubaire), deux nouvelles fiches et deux raccords nets. Table 2855–2932 : 78/78 déjà dotées d'un raccord documentaire, revue détaillée limitée à 2855–2874 pour cette tranche. TA2 5120/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7480 lignes (4000 historique 01a, 595 historique 01b, 2885 partie 02). 6595 C, 857 K, 598 V candidates, 202 registres. Les structures variables, l'apport sécrétoire, les mouvements tubaires et la fonction pharyngée restent à instruire. J0 ouvert, aucun code. Prochaine tranche TA2 2875 et suivantes.
+
+### 26 décembre, 11 h Paris — oropharynx et espaces péripharyngés
+
+[TA2 2875–2885](P01_AUDIT_TA2_CH05_PHARYNX_OESOPHAGE_ESTOMAC_2855_2932.tsv), [compartiment rétroviscéral](P01_REGISTRE_J0_ESPACE_RETROVISCERAL.tsv), carte §169. Onze positions et onze fiches existantes précisées, une fiche de détail hors numéro TA2, six liaisons et dix dossiers candidats. Table 2855–2932 : 78/78 raccords existants, revue détaillée jusqu'à 2885 seulement. TA2 5120/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7480 lignes (4000 historique 01a, 595 historique 01b, 2885 partie 02). 6596 C, 863 K, 608 V candidates, 203 registres. Les couplages respiratoires et digestifs, géométrie de transit, pression et espaces fasciaux selon âge restent à instruire. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2886 et suivantes.
+
+### 26 décembre, 11 h 30 Paris — canal digestif et œsophage
+
+[TA2 2886–2900](P01_AUDIT_TA2_CH05_PHARYNX_OESOPHAGE_ESTOMAC_2855_2932.tsv), [registre de détail](P01_REGISTRE_J0_TRANSITION_MUSCLE_CONDUIT_OESOPHAGE.tsv), carte §170. Quinze positions et quinze fiches existantes précisées, deux fiches de détail hors numéro TA2, neuf liaisons et treize dossiers candidats. Seize dispositions historiques conservées et affinées, dont deux pour 2886. Table 2855–2932 : 78/78 raccords existants, revue détaillée jusqu'à 2900 seulement. TA2 5120/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7480 lignes (4000 historique 01a, 595 historique 01b, 2885 partie 02). 6598 C, 872 K, 621 V candidates, 204 registres. Le passage œsophagien, les sécrétions, les couvertures séreuses et les variations d'âge restent à instruire ; V0619 documentaire. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2901 et suivantes.
+
+### 26 décembre, 12 h Paris — estomac : repères et musculeuse
+
+[TA2 2901–2912](P01_AUDIT_TA2_CH05_PHARYNX_OESOPHAGE_ESTOMAC_2855_2932.tsv), [ICC gastriques](P01_REGISTRE_J0_ICC_GASTRIQUES.tsv), carte §171. Douze positions et douze fiches existantes précisées, quatre fiches de détail hors numéro TA2, sept liaisons et quatorze dossiers candidats. Table 2855–2932 : 78/78 raccords existants, revue détaillée jusqu'à 2912 seulement. TA2 5120/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7480 lignes (4000 historique 01a, 595 historique 01b, 2885 partie 02). 6602 C, 879 K, 635 V candidates, 205 registres. Les couches, l'architecture régionale, les réseaux ICC et le couplage électrique/mécanique restent à instruire avec les profils d'âge. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2913 et suivantes.
+
+### 26 décembre, 12 h 30 Paris — muqueuse et région cardiale gastriques
+
+[TA2 2913–2924](P01_AUDIT_TA2_CH05_PHARYNX_OESOPHAGE_ESTOMAC_2855_2932.tsv), [détails mucus et glandes compactes](P01_REGISTRE_J0_MUCUS_GLANDES_COMPACTES.tsv), carte §172. Douze positions, onze fiches existantes précisées, quatre fiches de détail hors numéro TA2, huit liaisons et quinze dossiers candidats. Deux repères conservent le statut de report (plicae villosae et fornix). Table 2855–2932 : 78/78 raccords existants, revue détaillée jusqu'à 2924 seulement. TA2 5120/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7480 lignes (4000 historique 01a, 595 historique 01b, 2885 partie 02). 6606 C, 887 K, 650 V candidates, 206 registres. Les classifications glandulaires, interfaces de mucus, débits et variations d'âge restent à instruire ; V0638 documentaire. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche TA2 2925 et suivantes.
+
+### 26 décembre, 13 h Paris — corps et sortie gastrique
+
+[TA2 2925–2932](P01_AUDIT_TA2_CH05_PHARYNX_OESOPHAGE_ESTOMAC_2855_2932.tsv), [faisceaux pyloriques](P01_REGISTRE_J0_FAISCEAUX_PYLORIQUES.tsv), carte §173. Huit positions, huit fiches existantes précisées, deux nouvelles fiches de détail, six liaisons et onze dossiers candidats. Table 2855–2932 intégralement relue, 78/78 raccords documentaires ; canal gastrique maintenu en report contextuel, pas de nouveau stock. TA2 5120/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7480 lignes (4000 historique 01a, 595 historique 01b, 2885 partie 02). 6608 C, 893 K, 661 V candidates, 207 registres. Architecture, couplages de motricité et transport, mesures d'âge restent à instruire. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche TA2 2933 et suivantes.
+
+### 26 décembre, 13 h 30 Paris — couches, reliefs et échanges du grêle
+
+[TA2 2933–2943](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [microarchitecture musculeuse](P01_REGISTRE_J0_MICROARCHITECTURE_MUSCULEUSE_GRELE.tsv), carte §174. Onze positions, onze fiches existantes précisées, cinq détails, huit liaisons et quinze dossiers candidats. Table 2933–3022 déjà dotée de 88/90 raccords, revue détaillée jusqu'à 2943 seulement. TA2 5120/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7480 lignes (4000 historique 01a, 595 historique 01b, 2885 partie 02). 6613 C, 901 K, 676 V candidates, 208 registres. Les orientations, reliefs, réseaux sanguins et lymphatiques, maturation et transport restent à instruire, aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 2944 et suivantes.
+
+### 26 décembre, 14 h Paris — duodénum et interfaces sécrétoires
+
+[TA2 2944–2957](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [TA2 3781–3783](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv), [soutiens et glandes](P01_REGISTRE_J0_SOUTIENS_DUODENUM_BRUNNER.tsv), carte §175. Quatorze positions consécutives, quatorze fiches précisées, sept nouvelles fiches, huit liaisons et quinze dossiers candidats. Trois raccords directs anticipés sur des positions abdominopelviennes déjà liées contextuellement à C0234, sans gain net TA2. Table 2933–3022 88/90 positions raccordées, revue détaillée jusqu'à 2957 seulement. TA2 5120/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6620 C, 909 K, 691 V candidates, 209 registres. Variations de géométrie, confluence et perméabilité, sécrétion et âge à instruire, V0680 documentaire. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 2958 et suivantes.
+
+### 26 décembre, 14 h 30 Paris — jéjunum et iléon
+
+[TA2 2958–2962](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [plaques et variante](P01_REGISTRE_J0_PLAQUES_ILEALES_VARIANTE_MECKEL.tsv), carte §176. Cinq positions, huit fiches affinées, trois nouvelles, sept liaisons et quatorze dossiers candidats. Table 2933–3022 : 89/90 positions raccordées, revue détaillée jusqu'à 2962 seulement. Diverticule de Meckel conditionnel, pas de présence universelle. TA2 5121/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6623 C, 916 K, 705 V candidates, 210 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2963 et suivantes.
+
+### 26 décembre, 15 h Paris — couches et interfaces du gros intestin
+
+[TA2 2963–2969](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [interfaces coliques](P01_REGISTRE_J0_INTERFACES_PAROI_COLIQUE.tsv), carte §177. Sept positions, neuf fiches précisées, sept nouvelles, neuf liaisons et quinze dossiers candidats. Table 2933–3022 : 89/90 positions raccordées, revue détaillée jusqu'à 2969 seulement. TA2 5121/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6630 C, 925 K, 720 V candidates, 211 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2970 et suivantes.
+
+### 26 décembre, 15 h 30 Paris — carrefour iléocæcal et appendice
+
+[TA2 2970–2980](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [jonction et appendice](P01_REGISTRE_J0_JONCTION_ILEOCAECALE_APPENDICE.tsv), carte §178. Onze positions, onze fiches précisées, six nouvelles, neuf liaisons et dix-sept dossiers candidats. Table 2933–3022 : 90/90 positions raccordées, revue détaillée jusqu'à 2980 seulement. Membrane de Jackson conditionnelle. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6636 C, 934 K, 737 V candidates, 212 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2981 et suivantes.
+
+### 26 décembre, 16 h Paris — régions coliques et musculeuse
+
+[TA2 2981–2997](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [musculeuse colique](P01_REGISTRE_J0_COLO_MUSCULEUSE_ET_HAUSTRES.tsv), carte §179. Dix-sept positions, dix-sept fiches précisées, sept nouvelles, neuf liaisons et dix-huit dossiers candidats. Table 2933–3022 : 90/90 positions raccordées, revue détaillée jusqu'à 2997 seulement. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6643 C, 943 K, 755 V candidates, 213 registres. Aucune fonction ni âge qualifié, J0 ouvert, aucun code. Prochaine tranche 2998 et suivantes.
+
+### 26 décembre, 16 h 30 Paris — rectum, distension et musculeuse
+
+[TA2 2998–3008](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [interfaces rectales](P01_REGISTRE_J0_RECTUM_INTERFACES_ICC.tsv), carte §180. Onze positions et fiches précisées, quatre nouvelles, sept liaisons et quatorze dossiers candidats. Table 2933–3022 : 90/90 positions raccordées, revue détaillée jusqu'à 3008 seulement. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6647 C, 950 K, 769 V candidates, 214 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3009–3022.
+
+### 26 décembre, 17 h Paris — canal anal, continence et maturation
+
+[TA2 3009–3022](P01_AUDIT_TA2_CH05_INTESTINS_CANAL_ANAL_2933_3022.tsv), [interfaces et glandes](P01_REGISTRE_J0_ANAL_MICROARCHITECTURE_ET_GLANDES.tsv), carte §181. Quatorze positions, vingt et une fiches affinées dont sept histologiques, sept nouvelles, huit liaisons et dix-sept dossiers candidats. Table 2933–3022 : 90/90 positions raccordées et revue séquentielle achevée, qualification scientifique ouverte. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7483 lignes (4000 historique 01a, 595 historique 01b, 2888 partie 02). 6654 C, 958 K, 786 V candidates, 215 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3023 et suivantes (foie).
+
+### 26 décembre, 17 h 30 Paris — surfaces et attaches hépatiques
+
+[TA2 3023–3048](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [surfaces et attaches](P01_REGISTRE_J0_SURFACES_ET_ATTACHEMENTS_HEPATIQUES.tsv), carte §182. Vingt-six positions, cinq fiches affinées et 23 nouvelles, huit liaisons et seize dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3048 ; les 21 nouveaux ancrages étaient déjà liés contextuellement au foie, pas de gain net TA2. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6677 C, 966 K, 802 V candidates, 216 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3049 et suivantes.
+
+### 26 décembre, 18 h Paris — lobes, capsules et microarchitecture hépatiques
+
+[TA2 3049–3065](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [capsules et microvascularisation](P01_REGISTRE_J0_CAPSULE_LOBULE_MICROVASCULARISATION_HEPATIQUE.tsv), carte §183. Dix-sept positions, vingt-sept fiches affinées et huit nouvelles, neuf liaisons et dix-neuf dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3065. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6685 C, 975 K, 821 V candidates, 217 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3066 et suivantes.
+
+### 26 décembre, 18 h 30 Paris — segmentation fonctionnelle hépatique
+
+[TA2 3066–3080](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [territoires caudés](P01_REGISTRE_J0_TERRITOIRES_CAUDES.tsv), carte §184. Quinze positions, quinze fiches affinées, trois nouvelles, quatre liaisons et onze dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3080. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6688 C, 979 K, 832 V candidates, 218 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3081 et suivantes.
+
+### 26 décembre, 19 h Paris — vésicule biliaire, paroi et cinétique
+
+[TA2 3081–3090](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [microarchitecture](P01_REGISTRE_J0_VESICULE_PAROI_MICROARCHITECTURE.tsv), carte §185. Dix positions, quatorze fiches affinées dont quatre histologiques, six nouvelles, six liaisons et quatorze dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3090. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6694 C, 985 K, 846 V candidates, 219 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3091 et suivantes.
+
+### 26 décembre, 19 h 30 Paris — confluences biliaires et conduit cystique
+
+[TA2 3091–3102](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [variantes biliaires](P01_REGISTRE_J0_VARIANTES_BILIAIRES_CYSTIQUE.tsv), carte §186. Douze positions et fiches affinées, quatre nouvelles, six liaisons et quinze dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3102. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6698 C, 991 K, 861 V candidates, 220 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3103 et suivantes.
+
+### 26 décembre, 20 h Paris — cholédoque et complexe sphinctérien
+
+[TA2 3103–3113](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [confluence et sphincters](P01_REGISTRE_J0_CHOLEDOCHE_CONFLUENCE_SPHINCTERS.tsv), carte §187. Onze positions, dix-sept fiches affinées dont six histologiques, cinq nouvelles, six liaisons et seize dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3113. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7504 lignes (4000 historique 01a, 595 historique 01b, 2909 partie 02). 6703 C, 997 K, 877 V candidates, 221 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3114 et suivantes.
+
+### 26 décembre, 20 h 30 Paris — morphologie pancréatique
+
+[TA2 3114–3127](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [nouveaux repères](P01_REGISTRE_J0_PANCREAS_MORPHOLOGIE.tsv), carte §188. Quatorze positions, six fiches affinées, huit nouvelles, cinq liaisons et douze dossiers candidats. Table 3023–3132 : 109/110 positions raccordées, revue détaillée jusqu'à 3127. TA2 5122/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7512 lignes (4000 historique 01a, 595 historique 01b, 2917 partie 02). 6711 C, 1002 K, 889 V candidates, 222 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3128–3132.
+
+### 26 décembre, 21 h Paris — îlots, conduits, variante pancréatique accessoire
+
+[TA2 3128–3132](P01_AUDIT_TA2_CH05_FOIE_BILE_PANCREAS_3023_3132.tsv), [registre](P01_REGISTRE_J0_PANCREAS_ILOTS_CONDUITS_VARIANTE.tsv), carte §189. Cinq positions, onze fiches affinées, quatre nouvelles, sept liaisons et dix-huit dossiers candidats. Table 3023–3132 : 110/110 positions raccordées, revue détaillée achevée ; chapitre digestif 2772–3132 entièrement relu, 357/361 avec C, quatre autres dispositions. TA2 5123/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7514 lignes (4000 historique 01a, 595 historique 01b, 2919 partie 02). 6715 C, 1009 K, 907 V candidates, 223 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3133 et suivantes.
+
+**CI historique distincte de la revue J0.** Sur le commit documentaire précédent 42860613946ccf5e8262248130f99da5fa735585, [run 51997866905](https://github.com/Gladius33/SimuMonde/actions/runs/51997866905) : Linux et macOS réussis, Windows en échec au test existant `v04126_closed_workplace_and_live_fifo_reopen_in_one_town_owner` (157 réussis, 1 échoué dans ce lot). Journal Windows job 160770856784 : `AlreadyExists` code 183, `crates/simumonde-agents/src/mobility/town_household.rs:453`, création de répertoire temporaire fondée sur PID et heure. Collision de noms plausible avec exécution concurrente, à confirmer ; aucun code n'a été changé dans ce commit et son parent avait réussi sur les trois OS. Ne pas déclarer ce SHA vert ni modifier le moteur pendant J0. Conservation du diagnostic et vérification de la CI des prochains documents ; correction à évaluer après J0.
+
+### 26 décembre, 21 h 30 Paris — nez, septum et vestiges
+
+[TA2 3133–3142](P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv), [registre](P01_REGISTRE_J0_NEZ_SEPTUM_VESTIGES.tsv), carte §190. Dix positions, cinq fiches affinées, huit nouvelles, cinq liaisons et quinze dossiers candidats. Table 3133–3314 : 181/182 positions déjà raccordées, revue détaillée jusqu'à 3142 ; TA3133 rubrique sans C. TA2 5123/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7524 lignes (4000 historique 01a, 595 historique 01b, 2929 partie 02). 6723 C, 1014 K, 922 V candidates, 224 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3143 et suivantes. CI du parent 17dfef8ce56e729e26b6c40cb278dd4d5dcd696c, run 52001115738 : trois OS réussis ; l'incident Windows antérieur reste consigné sans correction de fond, non reproduit sur ce run.
+
+### 26 décembre, 22 h Paris — paroi, reliefs et conques nasales
+
+[TA2 3143–3152](P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv), [registre](P01_REGISTRE_J0_PAROI_CONQUES_NASALES.tsv), carte §191. Dix positions, quatre fiches affinées, quinze nouvelles, six liaisons et dix-neuf dossiers candidats. Table 3133–3314 : 181/182 positions raccordées, revue détaillée jusqu'à 3152 ; TA3133 rubrique sans C. TA2 5123/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7534 lignes (4000 historique 01a, 595 historique 01b, 2939 partie 02). 6738 C, 1020 K, 941 V candidates, 225 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3153 et suivantes. CI du parent 34ecc42e7d8981c3c932b15818ad1fd577e097f3, run 52004888379 : trois OS réussis.
+
+### 26 décembre, 22 h 30 Paris — drainage et muqueuse nasale
+
+[TA2 3153–3164](P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv), [registre](P01_REGISTRE_J0_DRAINAGE_MUQUEUSE_NASALE.tsv), carte §192. Douze positions, une fiche affinée, quinze nouvelles, six liaisons et 18 dossiers candidats. Table 3133–3314 : 181/182 positions raccordées, revue détaillée jusqu'à 3164 ; TA3133 rubrique sans C. TA2 5123/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7546 lignes (4000 historique 01a + 595 historique 01b + 2951 partie 02). 6753 C, 1026 K, 959 V candidates, 226 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3165 et suivantes. CI du parent c817aab5c3f1a0cfaed8767a560c174072b609ad, run 52008151162 : réussite (conclusion du workflow).
+
+### 26 décembre, 23 h Paris — espaces et passages nasaux
+
+[TA2 3165–3175](P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv), [registre](P01_REGISTRE_J0_ESPACES_PASSAGES_NASAUX.tsv), carte §193. Onze positions, deux fiches affinées (C0033, C6749), douze nouvelles, sept liaisons et 16 dossiers candidats. Table 3133–3314 : 181/182 positions raccordées, revue détaillée jusqu'à 3175 ; TA3133 rubrique sans C. TA2 5123/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7556 lignes (4000 historique 01a + 595 historique 01b + 2961 partie 02). 6765 C, 1033 K, 975 V candidates, 227 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3176 et suivantes. CI du parent 26dbf82a36ef6157a118df8e9a3437c2408b4cae, run 52012047526 : trois OS réussis.
+
+### 26 décembre, 23 h 30 Paris — sinus paranasaux et variations prénatales
+
+[TA2 3176–3183](P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv), [registre](P01_REGISTRE_J0_SINUS_PARANASAUX.tsv), carte §194. Huit positions, une fiche affinée (C6734), dix-huit nouvelles, sept liaisons et 20 dossiers candidats. Table 3133–3314 : 181/182 positions raccordées, revue détaillée jusqu'à 3183 ; TA3133 rubrique sans C. TA2 5123/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7564 lignes (4000 historique 01a + 595 historique 01b + 2969 partie 02). 6783 C, 1040 K, 995 V candidates, 228 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3184 et suivantes. CI du parent cc9e49f6c9da951592b1efae8597c3f3779a113b, run 52015368741 : trois OS réussis.
+
+### 27 décembre, 00 h Paris — larynx et épiglotte
+
+[TA2 3184–3195](P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv), [registre](P01_REGISTRE_J0_LARYNX_EPIGLOTTE_PLIS.tsv), carte §195. Douze positions, cinq fiches affinées (C0034, C1357–C1360), treize nouvelles, sept liaisons et 15 dossiers candidats. Trois renvois collectifs TA2 3187–3189 sans doublon de structure. Table 3133–3314 : 181/182 positions raccordées, revue détaillée jusqu'à 3195 ; TA3133 rubrique sans C. TA2 5123/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. Compagnon général 7573 lignes (4000 historique 01a + 595 historique 01b + 2978 partie 02). 6796 C, 1047 K, 1010 V candidates, 229 registres. Aucune fonction ni âge qualifié. J0 ouvert, aucun code. Prochaine tranche 3196 et suivantes. CI du parent 09b24d8900010cced6e2aada5820d0d1a3d1d5ab, run 52018665361 : trois OS réussis.

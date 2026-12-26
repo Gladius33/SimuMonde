@@ -1,0 +1,32 @@
+code_th08	folio_imprime	decision_proposee	motif_original	statut_decision
+H3.09.00.0.00001	85	rubrique_non_additive	Regroupement du cœur, des conduits vasculaires et de leurs interfaces ; ne pas ajouter un compartiment de sang aux compartiments physiques. Classement RTH0002, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR
+H3.09.01.0.00001	85	repere	Entrée d’organe : distinguer paroi, valve et cavité.	A_REVOIR
+H3.09.01.0.01001	85	paroi	Distinguer revêtement, couches sous-jacentes et interface avec le sang.	A_REVOIR
+H3.09.01.0.01002	85	paroi	Distinguer revêtement, couches sous-jacentes et interface avec le sang.	A_REVOIR
+H3.09.01.0.01003	85	paroi	Distinguer revêtement, couches sous-jacentes et interface avec le sang.	A_REVOIR
+H3.09.01.0.01004	85	paroi	Distinguer revêtement, couches sous-jacentes et interface avec le sang.	A_REVOIR
+H3.09.01.0.02001	85	paroi	Zone sous-endocardique distincte de la surface luminale.	A_REVOIR
+H3.09.01.0.03001	85	support	Distinguer charpente fibreuse, tissu constituant et organisation de ses fibres.	A_REVOIR
+H3.09.01.0.03002	85	support	Distinguer charpente fibreuse, tissu constituant et organisation de ses fibres.	A_REVOIR
+H3.09.01.0.03003	85	support	Distinguer charpente fibreuse, tissu constituant et organisation de ses fibres.	A_REVOIR
+H3.09.01.0.04001	85	valve	Distinguer valve, couches et tissu constituant ; ne pas créer un débit par couche.	A_REVOIR
+H3.09.01.0.04002	85	valve	Distinguer valve, couches et tissu constituant ; ne pas créer un débit par couche.	A_REVOIR
+H3.09.01.0.04003	85	valve	Distinguer valve, couches et tissu constituant ; ne pas créer un débit par couche.	A_REVOIR
+H3.09.01.0.04004	85	valve	Distinguer valve, couches et tissu constituant ; ne pas créer un débit par couche.	A_REVOIR
+H3.09.01.0.04005	85	valve	Distinguer valve, couches et tissu constituant ; ne pas créer un débit par couche.	A_REVOIR
+H3.09.01.0.04006	85	valve	Distinguer valve, couches et tissu constituant ; ne pas créer un débit par couche.	A_REVOIR
+H3.09.01.0.04007	85	valve	Distinguer valve, couches et tissu constituant ; ne pas créer un débit par couche.	A_REVOIR
+H3.09.01.0.04008	85	valve	Distinguer valve, couches et tissu constituant ; ne pas créer un débit par couche.	A_REVOIR
+H3.09.01.0.05001	85	muscle	Séparer le tissu myocardique et ses cellules sans les compter deux fois.	A_REVOIR
+H3.09.01.0.05002	85	muscle	Séparer le tissu myocardique et ses cellules sans les compter deux fois.	A_REVOIR
+H3.09.01.0.05003	85	muscle	Rattacher au voisinage atrial ; distinguer géométrie des faisceaux et conduction mesurée.	A_REVOIR
+H3.09.01.0.05004	85	muscle	Rattacher au voisinage atrial ; distinguer géométrie des faisceaux et conduction mesurée.	A_REVOIR
+H3.09.01.0.05005	85	muscle	Rattacher au voisinage atrial ; distinguer géométrie des faisceaux et conduction mesurée.	A_REVOIR
+H3.09.01.0.05006	85	muscle	Rattacher au voisinage atrial ; distinguer géométrie des faisceaux et conduction mesurée.	A_REVOIR
+H3.09.01.0.05007	85	muscle	Distinguer muscle ventriculaire et couches limites sans supposer de propriétés uniformes.	A_REVOIR
+H3.09.01.0.05008	85	muscle	Distinguer muscle ventriculaire et couches limites sans supposer de propriétés uniformes.	A_REVOIR
+H3.09.01.0.05009	85	muscle	Distinguer muscle ventriculaire et couches limites sans supposer de propriétés uniformes.	A_REVOIR
+H2.00.05.2.02002	85	renvoi	Référence au chapitre général sur les fibres cardiaques.	A_REVOIR
+H2.00.05.2.02017	85	renvoi	Référence générale à une fibre conductrice ; ne pas déduire une vitesse.	A_REVOIR
+H2.00.05.2.02018	85	renvoi	Référence générale à une cellule conductrice ; ne pas compter un deuxième tissu.	A_REVOIR
+H2.00.05.2.02015	85	renvoi	Référence générale à une cellule sécrétrice ; aucune cinétique endocrine fournie.	A_REVOIR

@@ -1,0 +1,44 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4726	A01	C4663	structure	Os pariétal, élément latéralisable de la voûte C4663, propriétés et maturation par site	TA02:504	G06;G11;G12;G15	deferred	NON_EVALUE
+C4727	A01	C4726	region	Face interne du pariétal, limite régionale en regard de la dure-mère, sans épaisseur autonome	TA02:505	G06;G12	deferred	NON_EVALUE
+C4728	A01	C4727	region	Sillon pariétal de l'artère méningée moyenne, instance régionale d'empreinte C4673 distincte du vaisseau	TA02:506	G01;G08;G12	deferred	NON_EVALUE
+C4729	A01	C4726	region	Face externe du pariétal, limite régionale en regard du péricrâne C4652, non nouvelle table osseuse	TA02:507	G06;G11	deferred	NON_EVALUE
+C4730	A01	C4729	region	Ligne temporale supérieure du pariétal, repère d'attache fasciale distinct du tendon et de la force	TA02:508	G06	deferred	NON_EVALUE
+C4731	A01	C4729	region	Ligne temporale inférieure du pariétal, repère de limite musculaire distinct de la ligne supérieure	TA02:509	G06	deferred	NON_EVALUE
+C4732	A01	C4729	region	Éminence pariétale, relief externe dont géométrie varie avec maturation	TA02:510	G06;G15	deferred	NON_EVALUE
+C4733	A01	C4726	interface	Bord occipital du pariétal, contact avec occipital et suture lambdoïde à documenter ; ne pas instancier une deuxième suture	TA02:511	G06;G11;G15	deferred	NON_EVALUE
+C4734	A01	C4726	interface	Bord squameux du pariétal, contact avec temporal et jonctions régionales à documenter ; ne pas instancier une deuxième suture	TA02:512	G06;G11;G15	deferred	NON_EVALUE
+C4735	A01	C4726	interface	Bord sagittal du pariétal, contact avec pariétal opposé et suture sagittale à documenter ; ne pas instancier une deuxième suture	TA02:513	G06;G11;G15	deferred	NON_EVALUE
+C4736	A01	C4726	interface	Bord frontal du pariétal, contact avec frontal et suture coronale à documenter ; ne pas instancier une deuxième suture	TA02:514	G06;G11;G15	deferred	NON_EVALUE
+C4737	A01	C4726	region	Angle frontal du pariétal, jonction géométrique à rapprocher de bregma et C4659 selon stade ; non identité avec la fontanelle	TA02:515	G06;G11;G15	deferred	NON_EVALUE
+C4738	A01	C4726	region	Angle occipital du pariétal, jonction géométrique à rapprocher de lambda et C4660 selon stade ; non identité avec la fontanelle	TA02:516	G06;G11;G15	deferred	NON_EVALUE
+C4739	A01	C4726	region	Angle sphénoïdal du pariétal, jonction géométrique à rapprocher de ptérion et C4661 selon stade ; non identité avec la fontanelle	TA02:517	G06;G11;G15	deferred	NON_EVALUE
+C4740	A01	C4726	region	Angle mastoïdien du pariétal, jonction géométrique à rapprocher de astérion et C4662 selon stade ; non identité avec la fontanelle	TA02:518	G06;G11;G15	deferred	NON_EVALUE
+C4741	A01	C4726	interface	Foramen pariétal, orifice inconstant éventuellement associé à une veine émissaire ; présence et nombre par côté distincts du flux	TA02:519	G01;G08;G12	deferred	NON_EVALUE
+C4742	A01	C4651	structure	Os frontal, constituant de la voûte, base et orbite ; compartiments et état de fusion à distinguer	TA02:520	G06;G11;G12;G13;G15	deferred	NON_EVALUE
+C4743	A01	C4742	region	Écaille frontale, portion de l'os frontal, non masse additionnelle	TA02:521	G06;G11;G15	deferred	NON_EVALUE
+C4744	A01	C4743	region	Face externe de l'écaille frontale, frontière osseuse avec les tissus de revêtement	TA02:522	G06;G11	deferred	NON_EVALUE
+C4745	A01	C4744	region	Éminence frontale, relief externe à distinguer de la glabelle et de l'arc sourcilier	TA02:523	G06;G15	deferred	NON_EVALUE
+C4746	A01	C4744	region	Arc sourcilier osseux, relief local distinct du sourcil et des tissus mous	TA02:524	G06;G13	deferred	NON_EVALUE
+C4747	A01	C4744	region	Glabelle, territoire entre les arcs sourciliers au-dessus de la racine du nez selon la convention de la note 75 ; ne pas confondre avec un point métrique sans convention	TA02:525	G06;G13	deferred	NON_EVALUE
+C4748	A01	C4700	interface	Foramen supraorbitaire, forme variable de sortie du rebord supérieur C4700 ; distinguer trajet osseux et contenus nerveux/vasculaires, note 76 historique	TA02:527	G01;G08;G12;G13	deferred	NON_EVALUE
+C4749	A01	C4742	region	Face temporale du frontal, territoire osseux contribuant aux limites de la fosse temporale C4654	TA02:531	G06;G12	deferred	NON_EVALUE
+C4750	A01	C4742	interface	Bord pariétal du frontal, contrepartie du bord frontal du pariétal ; une jonction coronale, pas deux	TA02:532	G06;G11;G15	deferred	NON_EVALUE
+C4751	A01	C4749	region	Ligne temporale sur le frontal, continuité régionale à préciser avec les deux lignes du pariétal, pas un ancrage additionnel universel	TA02:533	G06	deferred	NON_EVALUE
+C4752	A01	C4742	structure	Processus zygomatique du frontal, portion osseuse en regard du zygomatique, distinct de l'arcade C4655	TA02:534	G06;G13	deferred	NON_EVALUE
+C4753	A01	C4743	region	Face interne de l'écaille frontale, limite en regard des enveloppes méningées et du lobe frontal C1419	TA02:535	G06;G12	deferred	NON_EVALUE
+C4754	A01	C4753	region	Crête frontale, relief interne médian et repère d'attache méningée, distinct de la dure-mère elle-même	TA02:536	G06;G12	deferred	NON_EVALUE
+C4755	A01	C4753	interface	Foramen cæcum du frontal, généralement borgne ; note 78 décrit un passage veineux occasionnel depuis muqueuse nasale, aucun flux ni connexion obligatoire	TA02:537	G01;G08;G12	deferred	NON_EVALUE
+C4756	A01	C4742	region	Partie nasale du frontal, support osseux distinct de la cavité nasale C4715 et de son revêtement	TA02:538	G02;G06;G09	deferred	NON_EVALUE
+C4757	A01	C4756	region	Épine nasale du frontal, repère osseux de la partie nasale (note 79), distinct des épines maxillaires	TA02:539	G02;G06	deferred	NON_EVALUE
+C4758	A01	C4756	interface	Bord nasal du frontal, surface de jonction osseuse, non ouverture respiratoire	TA02:540	G02;G06;G15	deferred	NON_EVALUE
+C4759	A01	C4742	region	Partie orbitaire de l'os frontal, constituant du toit C4704, non paroi entière additionnelle	TA02:541	G06;G12;G13	deferred	NON_EVALUE
+C4760	A01	C4759	structure	Lame orbitaire du frontal, partie osseuse régionale selon note 80 ; distinguer plaque, faces et matériau	TA02:542	G06;G13	deferred	NON_EVALUE
+C4761	A01	C4759	region	Face orbitaire du frontal, limite géométrique en regard de la périorbite C4695	TA02:543	G06;G09;G13	deferred	NON_EVALUE
+C4762	A01	C4761	region	Fossette trochléaire, repère d'attache osseux en orbite, distinct du dispositif trochléaire et du muscle	TA02:545	G06;G13	deferred	NON_EVALUE
+C4763	A01	C4761	region	Fosse de la glande lacrymale, logement osseux distinct de la glande C4477 et de la fosse du sac C4710	TA02:546	G06;G08;G09;G13	deferred	NON_EVALUE
+C4764	A01	C4742	interface	Bord sphénoïdal du frontal, jonction locale avec le sphénoïde à préciser par région et stade	TA02:547	G06;G11;G15	deferred	NON_EVALUE
+C4765	A01	C4742	interface	Incisure ethmoïdale du frontal, limite osseuse qui accueille une partie ethmoïdale, distincte du foramen ethmoïdal C4708	TA02:548	G06;G12;G13	deferred	NON_EVALUE
+C4766	A01	C4742	compartment	Sinus osseux frontal, cavité de pneumatisation variable avec âge et côté ; distinguer volume osseux, lumière aérée et muqueuse, absence possible	TA02:549	G01;G02;G06;G09;G15	deferred	NON_EVALUE
+C4767	A01	C4766	interface	Ouverture osseuse du sinus frontal, géométrie distincte de l'ostium et de la perméabilité du trajet muqueux	TA02:550	G01;G02;G08;G09	deferred	NON_EVALUE
+C4768	A01	C4742	interface	Cloison entre sinus frontaux, paroi de séparation variable, ne pas supposer symétrie ni unicité de cavité	TA02:551	G02;G06;G09;G15	deferred	NON_EVALUE

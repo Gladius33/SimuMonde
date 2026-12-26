@@ -1,0 +1,41 @@
+ta2_2_07_ch11_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3851	repere	-	Niveau de classement des systèmes, non une glande	A_REVOIR	VERIFIE_SOURCE
+3852	repere	-	Ensemble de glandes, distinct des hormones et des tissus endocrines distribués	A_REVOIR	VERIFIE_SOURCE
+3853	rattache	C0238	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3854	repere	C0238	Entrée contiguë au repère hypophysaire ; éviter un second organe ou stock au grain du projet	A_REVOIR	VERIFIE_SOURCE
+3855	rattache	C0239	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3856	differe	C0239;C1558	Subdivision de l’adénohypophyse à individualiser Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3857	differe	C0239;C1568	Subdivision de l’adénohypophyse ; ne pas fusionner l’ensemble et la partie distale Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3858	differe	C0239;C1562	Subdivision intermédiaire à définir selon le périmètre humain Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3859	rattache	C0240	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3860	differe	C0240;C0242;C1580	Connexion infundibulaire, non assimilée à la partie nerveuse Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3861	rattache	C0241	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3862	rattache	C0243	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3863	rattache	C0244	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3864	differe	C0244;C1618	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3865	differe	C0244;C1619	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3866	differe	C0244;C1650	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3867	differe	C0244;C1651	Sous-structure ou variante thyroïdienne sans stock autonome ; repérer la variante signalée Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3868	differe	C0244;C1616	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3869	differe	C0244;C1626	Sous-structure ou variante thyroïdienne sans stock autonome ; repérer la variante signalée Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3870	rattache	C0245	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3871	differe	C0245;C1652	Topographie parathyroïdienne à conserver sans fixer un nombre invariant Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3872	differe	C0245;C1653	Topographie parathyroïdienne à conserver sans fixer un nombre invariant Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3873	differe	C0245;C1654	Topographie parathyroïdienne à conserver sans fixer un nombre invariant ; repérer la variante signalée Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3874	rattache	C0246	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3875	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
+3876	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
+3877	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
+3878	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
+3879	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
+3880	differe	C0246;C1633	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3881	rattache	C0110	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3882	rattache	C0247	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3883	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
+3884	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
+3885	repere	C0068;C0069;C1671	Catégorie de paraganglions ; pas de réponse endocrine identique imposée aux chémorécepteurs Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3886	rattache	C0068	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3887	differe	-	Paraganglion région jugulaire, pas une instance du corpuscule carotidien	A_REVOIR	VERIFIE_SOURCE
+3888	rattache	C0069	Rapprochement de grain avec les corpuscules aortiques, à confirmer en relecture anatomique	A_REVOIR	VERIFIE_SOURCE
+3889	differe	-	Paraganglions péri-aortiques distincts de la ligne aorticopulmonaire	A_REVOIR	VERIFIE_SOURCE
+3890	differe	-	Entrée entre parenthèses ; type et périmètre à revoir avant représentation	A_REVOIR	VERIFIE_SOURCE

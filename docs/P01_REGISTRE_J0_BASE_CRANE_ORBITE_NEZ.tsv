@@ -1,0 +1,53 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4674	A01	C4651	region	Base du crâne, agrégat de territoires osseux distinct de la voûte, non additif aux os constitutifs	TA02:447	G06;G12;G15	deferred	NON_EVALUE
+C4675	A01	C4674	region	Face interne de la base crânienne, limite osseuse de la cavité C4653, pas une deuxième paroi matérielle	TA02:448	G06;G12	deferred	NON_EVALUE
+C4676	A01	C4675	interface	Fissure sphénopétreuse, limite régionale à distinguer d'un chenal perméable	TA02:449	G06;G12	deferred	NON_EVALUE
+C4677	A01	C4675	interface	Fissure pétro-occipitale, frontière osseuse locale, relation à la maturation et aux tissus adjacents à préciser	TA02:450	G06;G12;G15	deferred	NON_EVALUE
+C4678	A01	C4675	region	Fosse crânienne antérieure, territoire délimité par la base, distinct des contenus nerveux et méningés	TA02:451	G06;G12	deferred	NON_EVALUE
+C4679	A01	C4675	region	Fosse crânienne moyenne, territoire délimité par la base, distinct des contenus nerveux et méningés	TA02:452	G06;G12	deferred	NON_EVALUE
+C4680	A01	C4675	region	Fosse crânienne postérieure, territoire délimité par la base, distinct des contenus nerveux et méningés	TA02:453	G06;G12	deferred	NON_EVALUE
+C4681	A01	C4680	region	Clivus, territoire de base formé par des portions sphénoïdale et occipitale ; état de leur jonction dépendant de la maturation, note 65	TA02:454	G06;G11;G12;G15	deferred	NON_EVALUE
+C4682	A01	C4680	region	Sillon osseux du sinus pétreux inférieur, distinct du sinus et de sa lumière	TA02:455	G01;G08;G12	deferred	NON_EVALUE
+C4683	A01	C4680	region	Sillon du sinus sigmoïde, distinct du vaisseau C0337 ; note 66, terminologie historique transverse/sigmoïde ne fusionne pas les trajets	TA02:456	G01;G08;G12	deferred	NON_EVALUE
+C4684	A01	C4674	region	Face externe de la base, limite géométrique et non seconde masse osseuse	TA02:457	G06;G12	deferred	NON_EVALUE
+C4685	A01	C4684	interface	Foramen jugulaire, ouverture osseuse variée par côté ; contenu veineux et nerveux distinct, raccord à C0337 et C0334 à instruire	TA02:458	G01;G08;G12;G13	deferred	NON_EVALUE
+C4686	A01	C4684	interface	Foramen déchiré, repère ostéologique comblé de cartilage in vivo selon note 67 ; ne pas créer un canal aérien ou un lumen libre	TA02:459	G06;G08;G12	deferred	NON_EVALUE
+C4687	A01	C4684	structure	Palais osseux, support du palais dur C1351 et de la muqueuse C3216 ; distinct de l'ensemble des tissus du palais	TA02:461	G02;G05;G06;G09	deferred	NON_EVALUE
+C4688	A01	C4687	structure	Grand canal palatin, trajet osseux distinct du grand nerf palatin C1369 et des vaisseaux	TA02:462	G01;G05;G08;G12	deferred	NON_EVALUE
+C4689	A01	C4688	interface	Grand foramen palatin, ouverture à distinguer du canal et de ses contenus	TA02:463	G01;G05;G08;G12	deferred	NON_EVALUE
+C4690	A01	C4687	region	Fosse incisive, dépression osseuse médiane distincte de la papille incisive C1356 ; nombre d'ouvertures variable selon note 69	TA02:464	G05;G06;G12	deferred	NON_EVALUE
+C4691	A01	C4684	structure	Canal palatovaginal, trajet osseux local, distinct du canal vomérovaginal même si des synonymes imprimés se recouvrent	TA02:466	G01;G08;G12	deferred	NON_EVALUE
+C4692	A01	C4684	structure	Canal vomérovaginal, repère distinct du palatovaginal et du vomérorostral	TA02:467	G01;G08;G12	deferred	NON_EVALUE
+C4693	A01	C4684	structure	Canal vomérorostral, passage entre vomer et rostre sphénoïdal selon note 70	TA02:468	G01;G08;G12	deferred	NON_EVALUE
+C4694	A01	C4651	region	Orbite osseuse, ensemble des parois par côté, non additionnable aux os constitutifs ; distinct du globe C4271	TA02:469	G06;G12;G13;G15	deferred	NON_EVALUE
+C4695	A11	C4694	tissue	Périorbite, revêtement périosté régional de l'orbite, distinct du périoste externe crânien et du septum orbitaire	TA02:470	G06;G09;G13	deferred	NON_EVALUE
+C4696	A11	C4694	interface	Septum orbitaire, frontière fibreuse antérieure distincte des parois osseuses et du périoste	TA02:471	G06;G09;G13	deferred	NON_EVALUE
+C4697	A11	C4694	compartment	Cavité orbitaire, espace contenant notamment globe, tissus et réseaux ; pas un volume libre supplémentaire	TA02:472	G06;G08;G13;G15	deferred	NON_EVALUE
+C4698	A01	C4694	interface	Entrée de l'orbite, ouverture géométrique distincte de son bord et du septum	TA02:473	G06;G13	deferred	NON_EVALUE
+C4699	A01	C4694	region	Rebord orbitaire, ensemble non additif à ses quatre secteurs	TA02:474	G06;G13	deferred	NON_EVALUE
+C4700	A01	C4699	region	Secteur supérieur du rebord orbitaire, géométrie à localiser par côté	TA02:475	G06;G13	deferred	NON_EVALUE
+C4701	A01	C4699	region	Secteur inférieur du rebord orbitaire, géométrie à localiser par côté	TA02:476	G06;G13	deferred	NON_EVALUE
+C4702	A01	C4699	region	Secteur latéral du rebord orbitaire, géométrie à localiser par côté	TA02:477	G06;G13	deferred	NON_EVALUE
+C4703	A01	C4699	region	Secteur médial du rebord orbitaire, géométrie à localiser par côté	TA02:478	G06;G13	deferred	NON_EVALUE
+C4704	A01	C4694	region	Paroi supérieure (toit) de l'orbite, frontière osseuse à distinguer du périoste et du contenu	TA02:479	G06;G13	deferred	NON_EVALUE
+C4705	A01	C4694	region	Paroi inférieure (plancher) de l'orbite, frontière osseuse à distinguer du périoste et du contenu	TA02:480	G06;G13	deferred	NON_EVALUE
+C4706	A01	C4694	region	Paroi latérale de l'orbite, frontière osseuse à distinguer du périoste et du contenu	TA02:481	G06;G13	deferred	NON_EVALUE
+C4707	A01	C4694	region	Paroi médiale de l'orbite, interface régionale avec la cavité nasale, distincte du contenu des cavités	TA02:483	G06;G13	deferred	NON_EVALUE
+C4708	A01	C4707	interface	Foramen ethmoïdal antérieur, canal de la suture fronto-ethmoïdale et contenu vasculonerveux distincts, note 72	TA02:484	G01;G08;G12;G13	deferred	NON_EVALUE
+C4709	A01	C4707	interface	Foramen ethmoïdal postérieur, passage distinct de l'antérieur	TA02:485	G01;G08;G12;G13	deferred	NON_EVALUE
+C4710	A01	C4707	region	Fosse du sac lacrymal, support osseux distinct du sac, de sa lumière et du drainage	TA02:486	G06;G08;G09;G13	deferred	NON_EVALUE
+C4711	A01	C4694	interface	Fissure orbitaire supérieure, trajet géométrique et contenus vasculonerveux séparés	TA02:488	G01;G08;G12;G13	deferred	NON_EVALUE
+C4712	A01	C4694	interface	Fissure orbitaire inférieure, passage distinct de la supérieure en relation notamment avec les régions infratemporale/ptérygopalatine	TA02:489	G01;G08;G12;G13	deferred	NON_EVALUE
+C4713	A01	C4710	structure	Canal nasolacrymal osseux, support autour du conduit tissulaire, distinguer calibre anatomique et perméabilité du conduit	TA02:490	G06;G08;G09;G13	deferred	NON_EVALUE
+C4714	A01	C6718	region	Portion osseuse de la cloison nasale, assemblage notamment vomer et lame perpendiculaire ethmoïdale, distincte du cartilage, de la partie membraneuse, du revêtement et du plan médian ; pas de masse ajoutée aux os.	TA02:491;TA06:3140	G02;G06;G09	deferred	NON_EVALUE
+C4715	A01	C4651	region	Cavité nasale délimitée par le crâne osseux, repère géométrique distinct du lumen respiratoire fonctionnel C0033	TA02:492	G01;G02;G06;G09;G13	deferred	NON_EVALUE
+C4716	A01	C4715	interface	Ouverture piriforme osseuse antérieure, distincte des narines et de la valve nasale tissulaire	TA02:493	G01;G02;G06	deferred	NON_EVALUE
+C4717	A01	C4715	region	Méat nasal osseux supérieur, espace régional à rapprocher du passage aérien muqueux, sans deuxième stock d'air	TA02:494	G01;G02;G09;G13	deferred	NON_EVALUE
+C4718	A01	C4715	region	Méat nasal osseux moyen, espace régional à rapprocher du passage aérien muqueux, sans deuxième stock d'air	TA02:495	G01;G02;G09;G13	deferred	NON_EVALUE
+C4719	A01	C4715	region	Méat nasal osseux inférieur, espace régional à rapprocher du passage aérien muqueux, sans deuxième stock d'air	TA02:496	G01;G02;G09;G13	deferred	NON_EVALUE
+C4720	A01	C4719	interface	Orifice du canal nasolacrymal osseux vers la région du méat inférieur, distinct de l'orifice muqueux fonctionnel	TA02:497	G02;G08;G09;G13	deferred	NON_EVALUE
+C4721	A01	C4715	region	Méat nasal commun osseux, espace entre cornets et cloison selon note 73 ; ne pas additionner aux autres passages sans partition géométrique	TA02:498	G01;G02;G09;G13	deferred	NON_EVALUE
+C4722	A01	C4715	region	Récessus sphéno-ethmoïdal osseux, territoire à distinguer de la lumière du sinus et de son orifice	TA02:499	G01;G02;G09;G13	deferred	NON_EVALUE
+C4723	A01	C4715	region	Méat nasopharyngé du crâne, portion postérieure de la cavité osseuse ; distinct du nasopharynx tissulaire C0876	TA02:500	G01;G02;G09	deferred	NON_EVALUE
+C4724	A01	C4715	interface	Choane du crâne, ouverture osseuse postérieure, distincte du calibre du passage respiratoire in vivo, note 74	TA02:501	G01;G02;G06;G09	deferred	NON_EVALUE
+C4725	A01	C4715	interface	Foramen sphénopalatin, communication osseuse entre région nasale et fosse ptérygopalatine C4657 ; ne pas assimiler à débit ou trajet nerveux	TA02:502	G01;G08;G12;G13	deferred	NON_EVALUE

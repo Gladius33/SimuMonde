@@ -1,0 +1,183 @@
+ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3133	repere	-	Rubrique de l'appareil respiratoire, regroupement non additif des organes et interfaces ; aucune fiche de stock supplémentaire. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3134	candidat	C6716	Nez, ensemble morphologique réunissant portion externe et cavités, supports et revêtement ; distinguer géométrie externe, volume respiratoire et fonctions sensorielles sans stock supplémentaire. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3135	candidat	C6717	Nez externe, territoire tégumento-ostéocartilagineux dont géométrie varie avec croissance, âge et sexe ; référence de région TA01 à rapprocher ultérieurement, non lumière ni deuxième organe. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3136	candidat	C5107;C5111;C5112;C5113;C5116	Renvoi collectif au squelette TA02, les supports cartilagineux déjà identifiés ne sont pas un nouveau cartilage ou une lumière. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3137	candidat	C6718	Septum nasal, frontière entre cavités nasales, assemblage osseux, cartilagineux et membraneux recouvert de tissus ; forme, épaisseur et asymétrie variables, pas une barrière étanche indépendante du revêtement. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3138	candidat	C5109	Partie membraneuse/mobile du septum nasal, territoire conjonctivo-cutanéo-muqueux entre bord caudal du cartilage septal et région columellaire ; synonymie TA2 avec columella, mais séparation clinique entre membrane et columelle entière. Distincte des branches médiales C5108. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3139	candidat	C5113	Cartilage de la cloison nasale, support septal distinct de C4714 (partie osseuse), C5109 (membraneuse), vomer C4954 et lame perpendiculaire C4930 ; proportions variables selon l'âge. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3140	candidat	C4714	Portion osseuse de la cloison nasale, assemblage notamment vomer et lame perpendiculaire ethmoïdale, distincte du cartilage, de la partie membraneuse, du revêtement et du plan médian ; pas de masse ajoutée aux os. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3141	candidat	C6719	Organe voméronasal humain, structure sous-muqueuse antéro-inférieure de la cloison, présence et identification dépendantes de la méthode ; distinct de cartilage C5116 et dépressions de surface ; fonction sensorielle non attestée par l'anatomie seule. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3142	candidat	C6720;C6721	Conduit épithélial embryonnaire C6720, persistance variable et parfois perméable C6721 ; distinct du trajet osseux C4990 ; aucune communication aérienne normale imposée. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3143	candidat	C6724	Paroi latérale de la cavité nasale, assemblage de supports osseux et cartilagineux, revêtements et reliefs, latéralisable ; ne pas ajouter de paroi indépendante aux constituants. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3144	candidat	C6725	Limen nasal, relief de transition du vestibule mobile vers la cavité proprement dite (note 458) ; distinct de l'ouverture piriforme osseuse et de la région valvaire fonctionnelle. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3145	candidat	C6726	Agger nasi, relief antérieur dans la région de l'atrium du méat moyen (note 459) ; distinct d'une cavité ethmoïdale pneumatisée correspondante et de son volume gazeux. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3146	candidat	C6727	Sillon olfactif nasal, passage ascendant étroit entre relief agger et toit nasal selon note 460 ; distinct des trajets nerveux, de la muqueuse sensorielle et de toute fente olfactive au sens plus large. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3147	candidat	C6728	Conque nasale suprême, relief supplémentaire éventuel au-dessus de la conque supérieure, support et revêtement, forme et latéralité conditionnelles ; non conque supérieure ni organe propre. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3148	candidat	C6729;C4937	Conque supérieure recouverte, région associant support C4937 et revêtement hétérogène ; distinguer géométrie, muqueuse et éventuels territoires olfactifs effectivement observés. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3149	candidat	C6730;C4938	Conque moyenne recouverte, région associant support ethmoïdal C4938 et revêtement ; distinguer forme, pneumatisation, muqueuse régionale et drainage des espaces voisins. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3150	candidat	C6731;C4939	Bulle ethmoïdale recouverte, relief dont support C4939 et espace pneumatique éventuel ne constituent pas une cellule systématiquement close ; limites et communications à observer individuellement. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3151	candidat	C6732;C4943	Conque inférieure recouverte, région associant os C4943 et muqueuse vascularisée ; distinguer épaisseur médiale et latérale, état de congestion, variation du calibre aérien. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3152	candidat	C6733	Plexus caverneux des conques, réseaux vasculaires régionaux comportant espaces veineux et tissus associés ; distinguer région et état de remplissage, ne pas ajouter un stock à chaque niveau d'agrégation. TA2 partie 3 p.14 ; fonction non qualifiée.	A_REVOIR	VERIFIE_SOURCE
+3153	candidat	C6739;C4942	Hiatus semi-lunaire revêtu, ouverture entre bulle C6731 et bord muqueux du processus unciforme C4940, prolongée vers infundibulum selon note 461 ; distinguer repère osseux C4942, calibre et trajet réel.	A_REVOIR	VERIFIE_SOURCE
+3154	candidat	C6740	Trajet frontonasal, communication du sinus frontal vers cavité nasale dont configuration dépend des attaches et cellules ; terme de nomenclature, aucun conduit tubulaire constant présumé.	A_REVOIR	VERIFIE_SOURCE
+3155	candidat	C6741;C4941	Infundibulum ethmoïdal bordé de muqueuse, passage régional en rapport avec hiatus C6739 et support C4941 ; continuités avec ostia à observer, pas de réservoir gazeux indépendant.	A_REVOIR	VERIFIE_SOURCE
+3156	candidat	C6742;C4980	Ouverture maxillaire naturelle du côté nasal ; distinguer hiatus osseux C4980, trajet antronasal et éventuelle ouverture accessoire C6750 ; position et perméabilité à établir.	A_REVOIR	VERIFIE_SOURCE
+3157	candidat	C6743;C4720	Orifice muqueux distal du conduit nasolacrymal, de forme et position variables dans le méat inférieur ; distinct de l'ouverture osseuse C4720 et du pli éventuel C6751.	A_REVOIR	VERIFIE_SOURCE
+3158	candidat	C6744	Revêtement et chorion de la cavité nasale, agrégat régional comprenant plusieurs phénotypes épithéliaux et territoires ; les stocks des sous-régions ne s'ajoutent pas au total.	A_REVOIR	VERIFIE_SOURCE
+3159	candidat	C6745	Territoire vestibulaire de revêtement nasal en continuité avec la peau, transition vers les revêtements internes ; ne pas assimiler peau, poils C2285 et muqueuse respiratoire.	A_REVOIR	VERIFIE_SOURCE
+3160	candidat	C6746	Territoire respiratoire de la muqueuse nasale, mosaïque régionale de revêtements et tissus, instances des phénotypes C0226–C0228 selon observations et âge ; aucun battement uniforme.	A_REVOIR	VERIFIE_SOURCE
+3161	candidat	C6747	Glandes nasales, regroupement des unités sécrétoires régionales ; distinguer séreuse, muqueuse et séromuqueuse, cellules caliciformes de surface et glandes olfactives C4270 ; aucune sécrétion déduite du nombre.	A_REVOIR	VERIFIE_SOURCE
+3162	candidat	C6748	Toit de la cavité nasale revêtu, limite régionale à distinguer du support crânien C4715/C4926, des trajets des filets olfactifs et de la distribution effective de muqueuse sensorielle.	A_REVOIR	VERIFIE_SOURCE
+3163	candidat	C4258	Muqueuse olfactive C4258 réemployée, région sensorielle à distribution non uniforme selon âge et individu ; ne pas ajouter de couche ni substituer le renvoi TH08 discordant.	A_REVOIR	VERIFIE_SOURCE
+3164	candidat	C6749;C4812	Ostium sphénoïdal naturel revêtu, interface de communication du sinus avec région sphénoethmoïdale, distincte de l'ouverture osseuse C4812 et du repère C4722 ; géométrie variable selon pneumatisation.	A_REVOIR	VERIFIE_SOURCE
+3165	candidat	C0033;C4715	Cavités nasales, agrégat latéralisable de passages, surfaces et interfaces C6754–C6763 ; bilan de volume gazeux et flux par frontières définies sans ajouter les volumes des régions, du cadre C4715 ni du nez entier. Géométrie, débit, résistance et état de congestion mesurés séparément.	A_REVOIR	VERIFIE_SOURCE
+3166	candidat	C6754;C4716	Narine, ouverture tissulaire antérieure variable par côté et état, distincte du cadre piriforme osseux C4716 et du passage valvaire interne ; mesurer contour et section au cours du souffle.	A_REVOIR	VERIFIE_SOURCE
+3167	candidat	C6755;C6745	Vestibule nasal entre narine C6754 et transition C6725, espace et paroi mobile avec revêtement C6745, poils C2285 ; aucune résistance indépendante ajoutée à la cavité sans partition.	A_REVOIR	VERIFIE_SOURCE
+3168	candidat	C6756;C4722	Récessus sphénoethmoïdal revêtu, passage dans le territoire de la conque supérieure, parfois surplombé par la suprême (note 462), voisinage de l'ostium C6749 ; distinct du repère osseux C4722 et du sinus lui-même.	A_REVOIR	VERIFIE_SOURCE
+3169	candidat	C6757;C4717	Méat supérieur nasal revêtu sous la conque supérieure, distinct du récessus C6756 et du support C4717 ; communications des cellules ethmoïdales et débit régional à établir.	A_REVOIR	VERIFIE_SOURCE
+3170	candidat	C6758;C4718	Méat moyen nasal revêtu sous la conque moyenne, rapports avec hiatus C6739 et infundibulum C6741 ; distinct de l'espace osseux C4718 et de la somme des trajets de drainage.	A_REVOIR	VERIFIE_SOURCE
+3171	candidat	C6759	Atrium du méat moyen en avant de son territoire propre et au-dessus du limen, dans lequel se projette le relief agger C6726 selon note 463 ; distinguer repère de nomenclature et limites mesurables, non cavité indépendante.	A_REVOIR	VERIFIE_SOURCE
+3172	candidat	C6760;C4719	Méat inférieur nasal revêtu entre conque inférieure et plancher régional, recevant l'orifice lacrymal C6743 ; distinct de C4719 osseux et du trajet commun C6761 ; aucune proportion de débit fixée.	A_REVOIR	VERIFIE_SOURCE
+3173	candidat	C6761;C4721	Méat commun, couloir adjacent au septum entre celui-ci et les conques sur la hauteur de la cavité (note 464) ; distinguer C4721 osseux et volumes des autres méats, définir frontières numériques non superposées avant bilan.	A_REVOIR	VERIFIE_SOURCE
+3174	candidat	C6762;C4723	Méat nasopharyngé, prolongement postérieur de la cavité nasale vers le pharynx sous le corps sphénoïdal selon note 465 ; distinct du cadre C4723, des choanes C6763 et du nasopharynx C0876.	A_REVOIR	VERIFIE_SOURCE
+3175	candidat	C6763;C4724	Choane tissulaire postérieure par côté, section de passage vers le nasopharynx ; cadre osseux C4724, dimensions au cours de la croissance et perméabilité à distinguer du débit et de la fermeture vélopharyngée.	A_REVOIR	VERIFIE_SOURCE
+3176	candidat	C6766	Sinus paranasaux, regroupement des cavités et revêtements maxillaires, sphénoïdaux, frontaux et ethmoïdaux ; présence, nombre et latéralité variables, aucun volume ajouté à leurs composants ni à la cavité principale C0033.	A_REVOIR	VERIFIE_SOURCE
+3177	candidat	C6767;C4982	Sinus maxillaire avec son revêtement, cavité et contenu dont le volume dépend de pneumatisation, dentition et état muqueux ; cadre C4982, communications naturelles C6742 et éventuelles C6750 distinctes du volume.	A_REVOIR	VERIFIE_SOURCE
+3178	candidat	C6768;C4811	Sinus sphénoïdal revêtu, cavité dont apparition, septation et extension varient avec âge et côté ; distinguer C4811 osseux, ouverture C6749 et voisinages neurovasculaires, aucun calibre déduit du volume.	A_REVOIR	VERIFIE_SOURCE
+3179	candidat	C6769;C4766	Sinus frontal revêtu, espace dont présence et asymétrie sont conditionnées par maturation et individu ; cadre C4766 et voie frontonasale C6740 distincts, absence éventuelle non stock d'air nul arbitrairement substitué à une cavité présente.	A_REVOIR	VERIFIE_SOURCE
+3180	candidat	C6770;C4932	Ensemble des cavités ethmoïdales et leurs revêtements, distinct des cellules biologiques et du cadre C4932 ; agrégat des territoires C6771–C6773, pas de nombre ni stock supplémentaire fixé (note 466).	A_REVOIR	VERIFIE_SOURCE
+3181	candidat	C6771;C4933	Groupe ethmoïdal antérieur revêtu ; relation avec C4933 et région du méat moyen à individualiser, notamment relief/cellule agger C6726/C6734. Ne pas imposer de parcours unique.	A_REVOIR	VERIFIE_SOURCE
+3182	candidat	C6772;C4934	Groupe ethmoïdal moyen de la nomenclature TA2 (note 466), rapproché de C4934 ; les classifications anatomocliniques en deux secteurs ne sont pas un découpage trois secteurs équivalent. Bulle C6731 et cellules éventuelles à distinguer, pas de cavité indépendante obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3183	candidat	C6773;C4935	Groupe ethmoïdal postérieur revêtu ; cadre C4935, drainage selon individu et côté vers région de la conque supérieure ou suprême, variantes d'extension distinctes du sinus sphénoïdal.	A_REVOIR	VERIFIE_SOURCE
+3184	candidat	C0034	Larynx, ensemble d'armatures, jonctions, tissus et lumière réglable, en continuité fonctionnelle avec pharynx et trachée ; distinguer respiration, phonation et protection lors de déglutition, sans ajouter les volumes des sous-régions.	A_REVOIR	VERIFIE_SOURCE
+3185	candidat	C1357;C0034	Muqueuse du larynx, revêtements et chorion régionaux hétérogènes selon site et âge, distingués du tissu sous-jacent et de la lumière ; les zones ciliées/pavimenteuses ne se réduisent pas à une frontière fixe.	A_REVOIR	VERIFIE_SOURCE
+3186	candidat	C6784	Glandes du larynx, collectif des unités intraépithéliales et sous-épithéliales régionales ; distinguer densité d'orifices, surface acinaire, composition et sécrétion, ne pas appliquer la même population à tous les plis.	A_REVOIR	VERIFIE_SOURCE
+3187	rattache	C5128;C5130;C5140;C5145;C5158;C5159	Renvoi de groupe au chapitre TA2 2, composants d'armature déjà individualisés (C5128–C5159 selon leurs repères et variantes) ; aucun duplicata de cartilage ni de masse.	A_REVOIR	VERIFIE_SOURCE
+3188	rattache	C5676;C5679;C5680;C5681;C5687;C5688;C5690;C5692	Renvoi de groupe au chapitre TA2 3, jonctions et structures associées déjà distinguées ; repères principaux issus de C5676–C5692, non nouvelle articulation collective.	A_REVOIR	VERIFIE_SOURCE
+3189	rattache	C6085;C6088;C6089;C6090;C6094;C6096	Renvoi de groupe au chapitre TA2 4, effecteurs intrinsèques et subdivisions C6085–C6096 selon leur présence ; groupes extrinsèques et commande distincts, pas de muscle collectif supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3190	candidat	C1358;C0034	Épiglotte entière, armature C5128, revêtements C1359/C1360, attaches C5679/C5680 et tubercule C6785 ; distinguer déplacements, déformation, contacts et fermeture de l'entrée, aucune bascule active isolée imposée.	A_REVOIR	VERIFIE_SOURCE
+3191	candidat	C6785	Tubercule épiglottique, relief de la face laryngée de l'épiglotte distinct du pétiole C5129 et de l'ensemble de la bascule ; rapport de contact avec vestibule pendant déglutition à mesurer, pas un clapet indépendant.	A_REVOIR	VERIFIE_SOURCE
+3192	candidat	C6786	Corps adipeux préépiglottique, contenu tissulaire d'un espace délimité par les armatures et attaches voisines, distinct de l'espace C6790 lui-même ; capsule individualisée débattue, déformation à mesurer et non déduite du volume.	A_REVOIR	VERIFIE_SOURCE
+3193	candidat	C6787	Pli aryépiglottique, unité revêtue de chaque côté entre épiglotte et région aryténoïdienne, comprenant supports cartilagineux, tissu conjonctif, glandes et prolongements musculaires ; distinct de chacun de ses composants et de la lumière de l'entrée.	A_REVOIR	VERIFIE_SOURCE
+3194	candidat	C6788	Tubercule corniculé, relief superficiel du pli en regard du cartilage corniculé C5158, distinct de celui-ci et du sommet aryténoïdien C5157 ; repère de position et non stock cartilagineux supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3195	candidat	C6789	Tubercule cunéiforme, relief superficiel du pli en regard du cartilage cunéiforme C5159 ; distinct du relief corniculé C6788, de l'armature et de l'ouverture laryngée.	A_REVOIR	VERIFIE_SOURCE
+3196	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
+3197	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
+3198	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
+3199	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
+3200	differe	C0034	Composant tissulaire, structure ou articulation locale ; ne pas l’assimiler à la lumière du larynx	A_REVOIR	VERIFIE_SOURCE
+3201	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3202	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3203	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3204	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3205	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3206	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3207	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3208	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3209	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3210	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3211	differe	C0034	Cavité, ouverture ou trajet local ; modèle de passage et preuves à détailler	A_REVOIR	VERIFIE_SOURCE
+3212	repere	C0035;C0038;C0039	Arbre entier : pas de flux ajouté à ses branches	A_REVOIR	VERIFIE_SOURCE
+3213	rattache	C0035	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3214	agrege	C0035	Sous-région trachéale agrégée, pas de stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3215	agrege	C0035	Sous-région trachéale agrégée, pas de stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3216	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3217	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3218	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3219	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3220	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3221	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3222	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3223	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3224	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3225	differe	C0035	Paroi ou jonction trachéale ; ne pas modéliser un compartiment parallèle sans preuve	A_REVOIR	VERIFIE_SOURCE
+3226	repere	C0038;C0039	Famille des bronches, pas de troisième branche	A_REVOIR	VERIFIE_SOURCE
+3227	repere	C0038;C0039	Terme générique et deux instances latérales	A_REVOIR	VERIFIE_SOURCE
+3228	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3229	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3230	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3231	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3232	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3233	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3234	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3235	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3236	differe	C0038;C0039	Grains bronchiques ou composants de paroi ; fiches spécifiques à créer sans confondre avec les bronches principales	A_REVOIR	VERIFIE_SOURCE
+3237	rattache	C0038	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3238	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3239	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3240	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3241	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3242	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3243	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3244	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3245	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3246	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3247	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3248	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3249	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3250	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3251	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3252	rattache	C0039	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3253	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3254	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3255	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3256	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3257	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3258	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3259	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3260	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3261	differe	C0039	Branche combinée signalée comme variante ; éviter le double comptage avec les branches séparées	A_REVOIR	VERIFIE_SOURCE
+3262	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3263	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3264	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3265	repere	C0036;C0037	Organes appariés, pas de troisième poumon	A_REVOIR	VERIFIE_SOURCE
+3266	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3267	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3268	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3269	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3270	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3271	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3272	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3273	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3274	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3275	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3276	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3277	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3278	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3279	repere	C0040;C0041	Catégorie lobaire, sans volume distinct	A_REVOIR	VERIFIE_SOURCE
+3280	repere	C0040;C0041	Le segment n’est pas le lobe qui le contient	A_REVOIR	VERIFIE_SOURCE
+3281	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3282	differe	C0042;C0043	Concordance des grains : le terme générique ne couvre pas à lui seul ces deux subdivisions	A_REVOIR	VERIFIE_SOURCE
+3283	rattache	C0036	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3284	agrege	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3285	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3286	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3287	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3288	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3289	agrege	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3290	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3291	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3292	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3293	agrege	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3294	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3295	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3296	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3297	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3298	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3299	rattache	C0037	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3300	agrege	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3301	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3302	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3303	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3304	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3305	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3306	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3307	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3308	agrege	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3309	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3310	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3311	differe	C0041	Segment combiné signalé comme variante ; alternatives à distinguer du découpage de base	A_REVOIR	VERIFIE_SOURCE
+3312	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3313	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3314	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE

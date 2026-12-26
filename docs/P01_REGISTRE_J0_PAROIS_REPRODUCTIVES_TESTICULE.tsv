@@ -1,0 +1,61 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3617	T01	C3616	cell	Cellule épithéliale basale vaginale, renouvellement à distinguer du nombre de couches	TH08:H3.07.01.4.00005;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3618	T01	C3615	tissue	Couche épithéliale parabasale vaginale, état de maturation et épaisseur distincts	TH08:H3.07.01.4.00006;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3619	T01	C3618	cell	Cellule parabasale vaginale, état histologique à relier au renouvellement	TH08:H3.07.01.4.00007;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3620	T01	C3615	tissue	Couche intermédiaire du revêtement vaginal, distinguer position et état cellulaire	TH08:H3.07.01.4.00008;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3621	T01	C3620	cell	Cellule épithéliale intermédiaire, morphologie et contenu cellulaire à préciser	TH08:H3.07.01.4.00009;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3622	T01	C3615	tissue	Couche superficielle de l'épithélium vaginal, interface luminale	TH08:H3.07.01.4.00010;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3623	T01	C3622	cell	Cellule superficielle vaginale, différenciation et élimination locales à mesurer	TH08:H3.07.01.4.00011;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3624	A14	C0377	tissue	Couche spongieuse de la paroi vaginale selon TH08, limites stromales et vasculaires à confirmer	TH08:H3.07.01.4.00012;TH08_folio:70	G01;G09;G14	deferred	NON_EVALUE
+C3625	A14	C0377	tissue	Tunique musculaire vaginale, distincte du soutien externe	TH08:H3.07.01.4.00013;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
+C3626	A14	C3625	tissue	Orientation circulaire des faisceaux de la paroi vaginale, organisation non uniforme à vérifier	TH08:H3.07.01.4.00014;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
+C3627	A14	C3625	tissue	Orientation longitudinale des faisceaux de la paroi vaginale, continuité et force à instruire	TH08:H3.07.01.4.00015;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
+C3628	A14	C0377	tissue	Adventice vaginale, frontière conjonctive avec les tissus voisins	TH08:H3.07.01.4.00016;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3629	A14	C0377	structure	Repli hyménal, repère anatomique variable de transition, aucune déduction d'histoire individuelle	TH08:H3.07.01.4.00017;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3630	A14	C0378	region	Grande lèvre, territoire cutané à distinguer par côté et limites	TH08:H3.07.01.5.00002;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3631	A14	C3630	tissue	Peau de la grande lèvre, territoire régional du tégument	TH08:H3.07.01.5.00003;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3632	A14	C3630	tissue	Tissu adipeux sous-cutané de la grande lèvre, géométrie et composition distinctes	TH08:H3.07.01.5.00004;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3633	A14	C3630	tissue	Couche de muscle lisse décrite dans la grande lèvre, présence et agencement à vérifier	TH08:H3.07.01.5.00005;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
+C3634	A14	C0378	region	Petite lèvre, territoire anatomique distinct de la grande lèvre	TH08:H3.07.01.5.00006;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3635	A14	C3634	tissue	Peau de la petite lèvre, transition régionale de revêtement	TH08:H3.07.01.5.00007;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3636	A14	C0378	region	Vestibule vaginal, territoire de surface entre structures externes et orifices	TH08:H3.07.01.5.00008;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3637	A14	C3636	tissue	Revêtement pavimenteux stratifié vestibulaire, ne pas imposer kératinisation uniforme	TH08:H3.07.01.5.00009;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3638	A14	C3636	tissue	Chorion de muqueuse vestibulaire, soutien et limites glandulaires à préciser	TH08:H3.07.01.5.00010;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3639	A14	C3636	structure	Glande vestibulaire majeure, territoire sécrétoire pair, organisation des conduits à confirmer	TH08:H3.07.01.5.00011;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3640	A14	C3639	cell	Cellule sécrétrice exocrine de glande vestibulaire majeure, quantité de produit distincte de présence histologique	TH08:H3.07.01.5.00012;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3641	A14	C3640	component	Goutte ou vésicule de mucus intracellulaire, différencier produit stocké et libéré	TH08:H3.07.01.5.00013;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3642	A14	C3640	component	Corps filamentaire de la cellule glandulaire, nature locale à documenter	TH08:H3.07.01.5.00014;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3643	A14	C3639	cell	Cellule à caractère endocrine décrite dans la glande vestibulaire majeure ; marqueurs et localisation à vérifier selon note 94	TH08:H3.07.01.5.00015;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3644	A14	C3639	cell	Cellule myoépithéliale de la glande vestibulaire majeure, instance régionale à distinguer du muscle vasculaire	TH08:H3.07.01.5.00016;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3645	A14	C3636	structure	Glande vestibulaire mineure, catégorie locale distincte de la glande majeure	TH08:H3.07.01.5.00017;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3646	A14	C0378	structure	Glande sudoripare anogénitale selon TH08, distribution et spécificité moléculaire à vérifier, note 95	TH08:H3.07.01.5.00018;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3647	A14	C0378	structure	Clitoris, cadre anatomique de territoires vasculaires et enveloppes distincts	TH08:H3.07.01.5.00019;TH08_folio:70	G01;G09;G12;G14	deferred	NON_EVALUE
+C3648	A14	C3647	tissue	Corps caverneux clitoridien, tissu vasculaire spécialisé distinct du territoire spongieux	TH08:H3.07.01.5.00020;TH08_folio:70	G01;G09;G14	deferred	NON_EVALUE
+C3649	A14	C3648	tissue	Albuginée du corps caverneux, enveloppe fibreuse et propriétés mécaniques à mesurer	TH08:H3.07.01.5.00021;TH08_folio:70	G01;G06;G09;G14	deferred	NON_EVALUE
+C3650	A14	C3648	structure	Trabécules du tissu caverneux, charpente et espaces sanguins distincts	TH08:H3.07.01.5.00022;TH08_folio:71	G01;G06;G09;G14	deferred	NON_EVALUE
+C3651	A14	C3648	tissue	Endothélium continu des espaces caverneux, spécificité locale distincte de tout endothélium vasculaire	TH08:H3.07.01.5.00023;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
+C3652	A14	C3648	compartment	Espaces vasculaires caverneux, volume et connexion à mesurer sans déduire pression ni débit	TH08:H3.07.01.5.00024;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
+C3653	A14	C3647	tissue	Territoire spongieux clitoridien, incluant la mention du bulbe vestibulaire dans la note 96 ; relation topographique à arbitrer	TH08:H3.07.01.5.00025;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
+C3654	A14	C3653	tissue	Enveloppe albuginéale du territoire spongieux, ne pas importer les propriétés du corps caverneux	TH08:H3.07.01.5.00026;TH08_folio:71	G01;G06;G09;G14	deferred	NON_EVALUE
+C3655	A14	C3653	structure	Trabécules du tissu spongieux, continuité avec régions voisines à vérifier	TH08:H3.07.01.5.00027;TH08_folio:71	G01;G06;G09;G14	deferred	NON_EVALUE
+C3656	A14	C3653	tissue	Endothélium continu du tissu spongieux, distinct du contexte caverneux	TH08:H3.07.01.5.00028;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
+C3657	A14	C3653	compartment	Espaces vasculaires spongieux, géométrie et connexions à distinguer du territoire caverneux	TH08:H3.07.01.5.00029;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
+C3658	A14	C3487	structure	Appareil génital masculin, catégorie anatomique non compartiment additionnel	TH08:H3.07.02.0.00001;TH08_folio:71	G14;G15	deferred	NON_EVALUE
+C3659	A14	C0379	tissue	Tunique vaginale testiculaire, enveloppe séreuse distincte de l'albuginée	TH08:H3.07.02.1.00002;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3660	A14	C3659	tissue	Feuillet pariétal de la vaginale testiculaire, frontière externe	TH08:H3.07.02.1.00003;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3661	A14	C3659	compartment	Cavité séreuse entre les deux feuillets, contenu et volume à instruire	TH08:H3.07.02.1.00004;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3662	A14	C3659	tissue	Feuillet viscéral de la vaginale testiculaire, interface avec surface gonadique	TH08:H3.07.02.1.00005;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3663	A14	C0379	tissue	Albuginée testiculaire, enveloppe fibreuse distincte de la tunique séreuse	TH08:H3.07.02.1.00006;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3664	A14	C0379	tissue	Couche vasculaire de l'enveloppe testiculaire, ne pas assimiler à débit ou réseau entier	TH08:H3.07.02.1.00007;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
+C3665	A14	C0379	structure	Médiastinum testiculaire, repère de soutien et passage des voies, limites à préciser	TH08:H3.07.02.1.00008;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3666	A14	C3663	structure	Cloison testiculaire, organisation spatiale des lobules	TH08:H3.07.02.1.00009;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3667	A14	C0379	unit	Lobule testiculaire, unité topographique dont nombre et limites sont à vérifier	TH08:H3.07.02.1.00010;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3668	A14	C0379	tissue	Parenchyme testiculaire, distinction des compartiments tubulaires et interstitiels	TH08:H3.07.02.1.00011;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3669	A14	C3668	tissue	Conjonctif intertubulaire et interstitium testiculaire, frontière d'échange avec tube	TH08:H3.07.02.1.00012;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
+C3670	A14	C3669	cell	Cellule fibroblastique compartimentante selon note 97 ; distribution locale et distinction des cellules myoïdes/endocrines à établir	TH08:H3.07.02.1.00013;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3671	A14	C3669	cell	Cellule endocrine interstitielle testiculaire, population de Leydig et états de développement à distinguer	TH08:H3.07.02.1.00014;TH08_folio:71	G09;G14;G15	deferred	NON_EVALUE
+C3672	A14	C3671	component	Inclusion cristalloïde en cellule endocrine interstitielle, présence conditionnelle et nature à vérifier	TH08:H3.07.02.1.00015;TH08_folio:71	G09;G14	deferred	NON_EVALUE
+C3673	A14	C3668	structure	Tube séminifère contourné, trajet et organisation locale des cellules, non durée de maturation	TH08:H3.07.02.1.00016;TH08_folio:71	G09;G14;G15	deferred	NON_EVALUE
+C3674	A14	C2411	cell	Catégorie de cellules spermatogéniques, filiation et état distincts de chaque stade de lignée	TH08:H3.07.02.1.00018;TH08_folio:71	G09;G14;G15	deferred	NON_EVALUE
+C3675	A14	C1142	cell	Cellule de soutien du tube séminifère, sustentocyte ou Sertoli ; code imprimé hors chapitre, conserver le contexte histologique distinct	TH08:H3.04.01.0.02123;TH08_folio:71;code_imprime_hors_chapitre_a_instruire	G09;G14;G15	deferred	NON_EVALUE
+C3676	A14	C3675	component	Cristalloïde cytoplasmique dans le contexte du sustentocyte, distinct de l'inclusion endocrine .00015	TH08:H3.07.02.1.00019;TH08_folio:71	G09;G14	deferred	NON_EVALUE

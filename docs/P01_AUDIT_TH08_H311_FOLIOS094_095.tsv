@@ -1,0 +1,66 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.11.00.0.00001	94	rubrique_non_additive		Périmètre du système, pas un neurone, un organe ni un volume à ajouter. Classement RTH0006, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00001	94	rubrique_non_additive		Catégorie centrale qui regroupe régions et interfaces, sans confondre tissu neural et enveloppes. Classement RTH0007, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00002	94	ancrage_propose	C3911	Territoire de substance grise, composition et frontières locales à établir. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00003	94	ancrage_propose	C3912	Territoire de substance blanche, faisceaux et glie sans composition fixe. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00004	94	ancrage_propose	C3913	Fibre centrale avec myéline, distinguer prolongement et enveloppe C3144. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00005	94	ancrage_propose	C3914	Fibre centrale sans myéline, localisation distincte de la cellule de Schwann périphérique. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00006	94	ancrage_propose	C3915	Interface sang vers parenchyme cérébral, territoire neurovasculaire et barrière endothéliale. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00007	94	ancrage_propose	C3916	Interface sang vers liquide cérébrospinal, séparer notamment épithélium choroïdien et parenchyme. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00008	94	ancrage_propose	C3917	Motoneurone alpha, cible musculaire extrafusale à établir par circuit. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00009	94	ancrage_propose	C3918	Motoneurone gamma, cible intrafusale à établir par circuit. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00010	94	ancrage_propose	C3919	Motoneurone viscéral dans la terminologie préganglionnaire du folio 94. Note 120 : distinguer repères avant et après relais, ne pas déduire leur localisation par simple nom.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00011	94	ancrage_propose	C3920	Neurone sensoriel primaire, localisation du corps et trajet à préciser. Note 121 : le cas mésencéphalique trigéminal central est distinct des ganglions périphériques.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00012	94	ancrage_propose	C3921	Neurone de connexion commissurale, côté et destination à établir. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00013	94	ancrage_propose	C3922	Neurone de catégorie non commissurale, catégorie relative au trajet. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00014	94	ancrage_propose	C3923	Neurone de projection, cible et portée du trajet à identifier. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00015	94	ancrage_propose	C3924	Neurone d'association, territoire et partenaire du circuit à vérifier. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00016	94	ancrage_propose	C3925	Neurone somatique, effecteur ou afférence à spécifier. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00017	94	ancrage_propose	C3926	Neurone autonome, distinguer niveaux et effecteurs. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.0.00018	94	ancrage_propose	C3927	Neurone branchial ou pharyngé selon nomenclature, territoire à préciser. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.00001	94	rubrique_non_additive		Ensemble d'enveloppes anatomiquement réel mais non additif : dure-mère, arachnoïde et pie-mère sont distinguées. Classement RTH0008, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.01001	94	rapprochement_propose	C0469;C0470	Enveloppe durale générique ; rattache les deux territoires sans créer un volume supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.01002	94	ancrage_propose	C3928	Conjonctif dense irrégulier dans le territoire dural. Raccord régional, pas équivalence de propriétés mécaniques avec autres tissus.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.01003	94	rapprochement_propose	C0469	Territoire de dure-mère crânienne, repère existant.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.01004	94	ancrage_propose	C3929	Couche crânienne périostée, interface osseuse à préciser. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.01005	94	ancrage_propose	C3930	Couche méningée de la dure-mère crânienne, distincte du versant périosté. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.01006	94	rapprochement_propose	C0470	Territoire spinal, ne pas lui attribuer la subdivision périostée crânienne.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.01007	94	ancrage_propose	C3931	Sac dural spinal, enveloppe et contenu distincts. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.01008	94	ancrage_propose	C3932	Fine couche de cellules limitantes durales au contact de l'arachnoïde. Note 122 : architecture et espaces intercellulaires ne démontrent pas une cavité sous-durale ouverte.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02001	95	rubrique_non_additive		Sous-ensemble arachnoïde/pie-mère, pas une troisième enveloppe indépendante ni un espace liquidien supplémentaire. Classement RTH0009, aucun C propre ; repères contextuels dans le registre des rubriques.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02002	95	rapprochement_propose	C0471	Arachnoïde générique, crânienne et spinale distinguées ci-dessous.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02003	95	ancrage_propose	C3933	Couche de cellules formant la barrière arachnoïdienne. Note 123 : contacts serrés et apposition décrits ; ne pas assimiler à la couche limitante durale.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02004	95	rapprochement_propose	C0473	Espace contenant le liquide cérébrospinal distinct des couches arachnoïdiennes.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02005	95	ancrage_propose	C3934	Territoire arachnoïdien crânien. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02006	95	ancrage_propose	C3935	Trabéculation arachnoïdienne dans le compartiment liquidien. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02007	95	ancrage_propose	C3936	Cellule associée à une trabécule arachnoïdienne, identité locale à préciser. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02008	95	ancrage_propose	C3937	Petite protrusion neurothéliale, distincte d'une villosité. Note 124 : ne pas confondre petite protrusion et villosité arachnoïdienne.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02009	95	ancrage_propose	C3938	Villosité arachnoïdienne, structure de projection distincte de la granulation. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02010	95	ancrage_propose	C3939	Enveloppe capsulaire de la villosité. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02011	95	ancrage_propose	C3940	Domaine apical de la villosité, distinct de la capsule entière. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02012	95	ancrage_propose	C3941	Cellule de la coiffe arachnoïdienne, état à documenter. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02013	95	ancrage_propose	C3942	Couche de cellules de la coiffe, distinguer couche et cellule. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02014	95	ancrage_propose	C3943	Amas de cellules de la coiffe, pas population indépendante. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02015	95	ancrage_propose	C3944	Col de la villosité, continuité vers le territoire arachnoïdien. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02016	95	ancrage_propose	C3945	Centre trabéculaire de la villosité, trajet liquidien à vérifier. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02017	95	rapprochement_propose	C0475	Granulation arachnoïdienne déjà documentée, pas une villosité isolée ni débit.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02018	95	ancrage_propose	C3946	Repère local de plaque cellulaire de la granulation, composition à établir. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02019	95	ancrage_propose	C3947	Repère local de relief cellulaire de la granulation, morphologie distincte de débit. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02020	95	ancrage_propose	C3948	Territoire arachnoïdien spinal. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02021	95	rapprochement_propose	C0472	Pie-mère générique, réemploi sans double comptage.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02022	95	ancrage_propose	C3949	Couche piale externe ou épipiale. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02023	95	ancrage_propose	C3950	Couche interne piale, distincte de l'épaisseur totale. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02024	95	ancrage_propose	C3951	Repère d'espace subpial, ouverture et communication non imposées. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02025	95	ancrage_propose	C3952	Territoire de pie-mère crânienne. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02026	95	ancrage_propose	C3953	Territoire de pie-mère spinale. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02027	95	ancrage_propose	C3954	Ligament dentelé spinal, ancrages et géométrie à documenter. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02028	95	rapprochement_propose	C0476	Plexus choroïdes, repères ventriculaires C0486–88 existants.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02029	95	ancrage_propose	C3955	Épithélium choroïdien, distinguer couche polarisée et stroma vasculaire. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02030	95	rapprochement_propose	C3118	Cellule épithéliale choroïdienne déjà décrite en H2 ; contexte régional, pas duplicata.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02031	95	ancrage_propose	C3956	Cellule épiplexale sur la surface du plexus, identité et état à documenter. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02032	95	ancrage_propose	C3957	Corps d'inclusion de type psammome dans le plexus, occurrence conditionnelle non obligatoire. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02033	95	ancrage_propose	C3958	Glomus choroïdien, géométrie et composition locales. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H3.11.01.1.02034	95	ancrage_propose	C3959	Toile choroïdienne, support distinct de l'ensemble du plexus. Raccord de contexte, aucune fonction qualifiée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.01.0.00010	94	rapprochement_propose	C1072	Renvoi H2 f15, précurseur ne signifie pas neurone mature.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.00054	94	rapprochement_propose	C3043	Renvoi H2 f33, catégorie motoneuronale réutilisée.	A_REVOIR	VERIFIE_SOURCE
+H2.00.06.1.00058	94	rapprochement_propose	C3047	Renvoi H2 f33, catégorie interneuronale réutilisée.	A_REVOIR	VERIFIE_SOURCE

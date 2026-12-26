@@ -1,0 +1,57 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4073	repere	C0020;C0021;C0022;C0024;C0025	Classe des vaisseaux pulmonaires, sans nouvelle réserve de sang	A_REVOIR	VERIFIE_SOURCE
+4074	repere	C0020;C0021;C0022	Collectif artériel : ne pas ajouter le flux du tronc et de ses branches	A_REVOIR	VERIFIE_SOURCE
+4075	rattache	C0020	Correspondance au grain nommé, pas de statut logiciel nouveau	A_REVOIR	VERIFIE_SOURCE
+4076	differe	C0020;C0021;C0022	Topologie de la bifurcation, pas de troisième branche	A_REVOIR	VERIFIE_SOURCE
+4077	rattache	C0021	Correspondance au grain nommé, pas de statut logiciel nouveau	A_REVOIR	VERIFIE_SOURCE
+4078	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4079	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4080	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4081	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4082	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4083	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4084	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4085	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4086	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4087	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4088	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4089	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4090	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4091	rattache	C0022	Correspondance au grain nommé, pas de statut logiciel nouveau	A_REVOIR	VERIFIE_SOURCE
+4092	rattache	C0261	Repère ligamentaire, ne véhicule pas de flux	A_REVOIR	VERIFIE_SOURCE
+4093	rattache	C0260	Structure prénatale et de transition, ne pas la rendre perméable dans tous les profils	A_REVOIR	VERIFIE_SOURCE
+4094	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4095	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4096	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4097	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4098	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4099	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4100	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4101	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4102	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4103	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4104	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4105	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4106	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4107	repere	C0024;C0025	Collectif veineux distinct du lit capillaire C0023	A_REVOIR	VERIFIE_SOURCE
+4108	agrege	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4109	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4110	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4111	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4112	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4113	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4114	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4115	agrege	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4116	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4117	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4118	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4119	agrege	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4120	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4121	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4122	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4123	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4124	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4125	agrege	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4126	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4127	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4128	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE

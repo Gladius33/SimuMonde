@@ -1,0 +1,5 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6644	A07	C0129	interface	Transition rectosigmoïdienne, continuité régionale et connexions des couches musculaires ; limite selon méthode, hypothèse de sphincter local non imposée.	PMID:2328626;PMID:12589668	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6645	A07	C1938	cell	Cellules interstitielles de Cajal rectales, distribution dans la paroi musculaire documentée sur pièces opératoires ; distinguer identité c-kit, mastocytes et activité électrique.	PMID:9862380;PMID:9843767;PMID:15353319	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6646	A07	C6645	region	Secteurs intramusculaires rectaux des ICC, circulaire et longitudinal ; localisation des cellules, contacts et densités à distinguer du secteur myentérique.	PMID:9862380;PMID:9843767	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6647	A07	C6645	region	Secteur des ICC au bord interne de la circulaire rectale associé à réseau nerveux sous-musculaire décrit ; pas de fonction pacemaker démontrée par contact histologique.	PMID:9862380	G05;G06;G12;G13;G15	deferred	NON_EVALUE

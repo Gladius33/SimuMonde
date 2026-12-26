@@ -1,0 +1,51 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0979	A02	-	tissue	Tissu cartilagineux générique, repère non additionnable aux types régionaux	TH08:H2.00.03.5.00001	G06;G11	deferred	NON_EVALUE
+C0980	A02	C0979	cell	Chondroblaste, catégorie de formation à documenter	TH08:H2.00.03.5.00002	G11	deferred	NON_EVALUE
+C0981	A02	C0979	cell	Chondrocyte générique, distinct du contexte hypertrophique C0965	TH08:H2.00.03.5.00003	G06;G11	deferred	NON_EVALUE
+C0982	A02	C0979	structure	Agrégat isogénique de chondrocytes, organisation et non nouveau stock	TH08:H2.00.03.5.00004	G11	deferred	NON_EVALUE
+C0983	A02	C0982	structure	Agrégat axial de chondrocytes, classe morphologique	TH08:H2.00.03.5.00005	G11	deferred	NON_EVALUE
+C0984	A02	C0982	structure	Agrégat coronaire de chondrocytes, classe morphologique distincte	TH08:H2.00.03.5.00006	G11	deferred	NON_EVALUE
+C0985	A02	C0979	structure	Chondron, unité associant cellule et environnement proche à préciser	TH08:H2.00.03.5.00007	G06;G11	deferred	NON_EVALUE
+C0986	A02	C0979	component	Matrice cartilagineuse, distincte du contenu cellulaire et de la matrice osseuse	TH08:H2.00.03.5.00008	G06;G11	deferred	NON_EVALUE
+C0987	A02	C0986	component	Matrice territoriale autour des unités cellulaires	TH08:H2.00.03.5.00009	G06;G11	deferred	NON_EVALUE
+C0988	A02	C0986	component	Matrice interterritoriale, distinguée de la matrice territoriale	TH08:H2.00.03.5.00010	G06;G11	deferred	NON_EVALUE
+C0989	A02	C0986	component	Vésicule dense matricielle dans cartilage, repère à distinguer du contexte osseux C0948	TH08:H2.00.03.5.00011	G11	deferred	NON_EVALUE
+C0990	A02	C0986	region	Condensation péricellulaire matricielle, repère local	TH08:H2.00.03.5.00012	G06	deferred	NON_EVALUE
+C0991	A02	C0986	component	Fibre collagénique de la matrice cartilagineuse, contexte de matériau	TH08:H2.00.03.5.00013	G06	deferred	NON_EVALUE
+C0992	A02	C0979	compartment	Lacune cartilagineuse générique, distincte du chondrocyte et du contexte de croissance	TH08:H2.00.03.5.00014	G11	deferred	NON_EVALUE
+C0993	A02	C0979	tissue	Cartilage hyalin, type de composition et organisation	TH08:H2.00.03.5.00015	G06;G11	deferred	NON_EVALUE
+C0994	A02	C0993	tissue	Cartilage hyalin calcifié, type générique distinct du tissu osseux	TH08:H2.00.03.5.00016	G06;G11	deferred	NON_EVALUE
+C0995	A02	C0979	tissue	Fibrocartilage, type générique sans rigidité universelle imposée	TH08:H2.00.03.5.00017	G06	deferred	NON_EVALUE
+C0996	A02	C0979	tissue	Cartilage élastique, type distinct des deux autres	TH08:H2.00.03.5.00018	G06	deferred	NON_EVALUE
+C0997	A02	C0978	tissue	Couche fibreuse du périchondre, distincte du périoste	TH08:H2.00.03.5.00020	G06;G11	deferred	NON_EVALUE
+C0998	A02	C0978	tissue	Couche chondrogène du périchondre, contexte sans loi de renouvellement	TH08:H2.00.03.5.00021	G11	deferred	NON_EVALUE
+C0999	A02	-	process	Chondrogenèse, processus de formation du tissu cartilagineux	TH08:H2.00.03.5.01001	G11	deferred	NON_EVALUE
+C1000	T02	-	component	Fibre élastique générique, matériau distinct de ses dispositions régionales	TH08:H2.00.03.0.03008	G06;G01	deferred	NON_EVALUE
+C1001	A02	-	structure	Ligament générique, repère de liaison sans loi force-déplacement	TH08:H2.00.03.1.01001	G06	deferred	NON_EVALUE
+C1002	A02	C1001	structure	Ligament de prédominance collagénique selon la catégorie source	TH08:H2.00.03.1.01002	G06	deferred	NON_EVALUE
+C1003	A02	C1001	structure	Ligament de prédominance élastique selon la catégorie source	TH08:H2.00.03.1.01003	G06	deferred	NON_EVALUE
+C1004	A02	-	interface	Jonction fibreuse, classe générique sans mobilité imposée	TH08:H3.02.00.0.01001	G06	deferred	NON_EVALUE
+C1005	A02	C1004	interface	Syndesmose, catégorie de jonction fibreuse	TH08:H3.02.00.0.01002	G06	deferred	NON_EVALUE
+C1006	A02	C1005	structure	Ligament interosseux, instance régionale à distinguer du ligament générique	TH08:H3.02.00.0.01003	G06	deferred	NON_EVALUE
+C1007	A02	C1006	component	Fibre collagénique du contexte ligament interosseux	TH08:H3.02.00.0.01004	G06	deferred	NON_EVALUE
+C1008	A02	C1004	interface	Gomphose, jonction dentaire à distinguer des jonctions locomotrices	TH08:H3.02.00.0.01005	G05;G06	deferred	NON_EVALUE
+C1009	A02	C1008	tissue	Desmodonte, tissu d'interface dentaire distinct de la dent	TH08:H3.02.00.0.01006	G05;G06	deferred	NON_EVALUE
+C1010	A02	-	interface	Jonction cartilagineuse, catégorie de liaison	TH08:H3.02.00.0.02001	G06	deferred	NON_EVALUE
+C1011	A02	C1010	interface	Synchondrose, jonction cartilagineuse primaire	TH08:H3.02.00.0.02002	G06;G11	deferred	NON_EVALUE
+C1012	A02	C0960	tissue	Cartilage de croissance bipolaire, organisation décrite en contexte de synchondrose	TH08:H3.02.00.0.02003	G11	deferred	NON_EVALUE
+C1013	A02	C1012	tissue	Cartilage de croissance symétrique, classe géométrique	TH08:H3.02.00.0.02004	G11	deferred	NON_EVALUE
+C1014	A02	C1012	tissue	Cartilage de croissance asymétrique, classe géométrique	TH08:H3.02.00.0.02005	G11	deferred	NON_EVALUE
+C1015	A02	C1010	interface	Symphyse, type de jonction cartilagineuse secondaire	TH08:H3.02.00.0.02006	G06	deferred	NON_EVALUE
+C1016	A02	C1015	interface	Surface osseuse en regard de la symphyse, distincte de son revêtement	TH08:H3.02.00.0.02007	G06	deferred	NON_EVALUE
+C1017	A02	C1015	region	Intervalle interosseux de la symphyse, distinct d'une cavité synoviale	TH08:H3.02.00.0.02008	G06	deferred	NON_EVALUE
+C1018	A02	C1015	interface	Symphyse intervertébrale, repère à instancier par niveau	TH08:H3.02.00.0.02010	G06	deferred	NON_EVALUE
+C1019	A02	C1018	interface	Surface articulaire intervertébrale, repère de frontière	TH08:H3.02.00.0.02011	G06	deferred	NON_EVALUE
+C1020	A02	C1018	structure	Épiphyse annulaire vertébrale, développement et âge à documenter	TH08:H3.02.00.0.02012	G06;G11	deferred	NON_EVALUE
+C1021	A02	C1018	interface	Ligne de séparation minéralisée dans le contexte intervertébral, distincte d'un front dynamique	TH08:H3.02.00.0.02014	G06;G11	deferred	NON_EVALUE
+C1022	A02	C5703	structure	Anneau fibreux du disque intervertébral, distinct du centre	TH08:H3.02.00.0.02015	G06	deferred	NON_EVALUE
+C1023	A02	C1022	structure	Lame collagénique de l'anneau fibreux, orientation à préciser localement	TH08:H3.02.00.0.02016	G06	deferred	NON_EVALUE
+C1024	A02	C1023	component	Fibre collagénique de l'anneau, contexte régional distinct du ligament	TH08:H3.02.00.0.02017	G06	deferred	NON_EVALUE
+C1025	A02	C1022	cell	Fibrocyte dans l'anneau fibreux, catégorie morphologique à instruire	TH08:H3.02.00.0.02018	G06	deferred	NON_EVALUE
+C1026	A02	C5703	region	Partie centrale du disque, distincte de son constituant pulpeux	TH08:H3.02.00.0.02020	G06	deferred	NON_EVALUE
+C1027	A02	C1026	tissue	Noyau pulpeux, composition et hydratation à documenter selon âge	TH08:H3.02.00.0.02021	G06	deferred	NON_EVALUE
+C1028	A02	C1027	cell	Cellule notochordale plurinucléée citée pour le noyau pulpeux, présence et âge non présumés universels	TH08:H3.02.00.0.02022	G06;G11	deferred	NON_EVALUE

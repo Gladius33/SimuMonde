@@ -1,0 +1,109 @@
+ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1737	43	repere	-	Regroupement régional des jonctions du membre supérieur, sans instance additionnelle.	A_REVOIR	VERIFIE_SOURCE
+1738	43	repere	-	Classe des jonctions de ceinture pectorale, note 248 : organisation de lecture et non contact.	A_REVOIR	VERIFIE_SOURCE
+1739	43	repere	-	Classe des liaisons fibreuses de la ceinture, sans duplication des ligaments.	A_REVOIR	VERIFIE_SOURCE
+1740	43	candidat	C5734	Ligament coracoacromial, pont passif entre processus coracoïde et acromion ; ne pas assimiler à un contact de la tête humérale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1741	43	candidat	C5735	Ligament transverse supérieur scapulaire, traverse l'incisure C5287 et participe aux limites du passage vasculonerveux ; géométrie variable. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1742	43	report	-	Variante inférieure transverse de la scapula, non universelle ; distinguer du ligament supérieur, étude 9814925, ne pas l'instancier par défaut.	A_REVOIR	VERIFIE_SOURCE
+1743	43	repere	-	Classe synoviale de ceinture, contacts AC et SC distincts.	A_REVOIR	VERIFIE_SOURCE
+1744	43	candidat	C5736	Jonction acromioclaviculaire entre les surfaces C5282 et C5304, mouvement propre distinct du déplacement scapulothoracique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1745	43	candidat	C5737	Renforcement acromioclaviculaire capsulaire, continuité locale à délimiter en fonction de la direction de charge. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1746	43	candidat	C5738	Disque acromioclaviculaire, présence et étendue variables à documenter ; ne pas présumer un disque complet ni deux cavités universelles. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1747	43	candidat	C5739	Complexe ligamentaire coracoclaviculaire, deux constituants principaux sans force additionnelle autonome. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1748	43	candidat	C5740	Faisceau trapézoïde du complexe coracoclaviculaire, attache sur ligne C5307 ; géométrie et sollicitation spécifiques. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1749	43	candidat	C5741	Faisceau conoïde du complexe coracoclaviculaire, attache sur relief C5306 ; ne pas fusionner avec trapézoïde. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1750	43	candidat	C5742	Jonction sternoclaviculaire, contact de ceinture avec squelette axial ; distinguer surfaces, disque et renforts. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1751	43	candidat	C5743	Disque sternoclaviculaire, interposition dont continuité et composition peuvent varier ; pas de cloison étanche par défaut. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1752	44	candidat	C5744	Espace médial sternoclaviculaire du côté sternal, séparation dépendante de la continuité du disque. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1753	44	candidat	C5745	Espace latéral sternoclaviculaire du côté claviculaire, distinct du précédent sans ajouter une articulation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1754	44	candidat	C5746	Renforcement antérieur sternoclaviculaire, limite capsulaire régionale ; insertion et comportement à caractériser. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1755	44	candidat	C5747	Renforcement postérieur sternoclaviculaire, distinguer désignation anatomique et individuation effective du tissu capsulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1756	44	candidat	C5748	Ligament costoclaviculaire entre première côte et empreinte C5300 ; limite passive distincte du contact sternoclaviculaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1757	44	candidat	C5749	Ligament interclaviculaire, continuité supérieure entre extrémités médiales et région sternale ; ne pas dupliquer en ligament de chaque contact. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1758	44	repere	-	Ensemble des jonctions du membre libre, sans articulation supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+1759	44	repere	-	Famille fibreuse du membre libre, non additive.	A_REVOIR	VERIFIE_SOURCE
+1760	44	repere	-	Groupe radio-ulnaire fibreux ; membrane et corde oblique décrites séparément, ne pas confondre avec contacts synoviaux proximal et distal.	A_REVOIR	VERIFIE_SOURCE
+1761	44	candidat	C5750	Membrane interosseuse de l'avant-bras, continuité entre bords C5345 et C5367 ; faisceaux et charge dépendant de posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1762	44	candidat	C5751	Corde oblique de l'avant-bras, distincte de la membrane et de son faisceau oblique dorsal accessoire ; variation et nomenclature à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1763	44	repere	-	Classe synoviale du membre libre, sans duplication des contacts.	A_REVOIR	VERIFIE_SOURCE
+1764	44	candidat	C5752	Jonction glénohumérale entre tête C5309 et glène C5291 ; cartilage, capsule et labrum distincts. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1765	44	candidat	C5753	Labrum glénoïdien, rebord périphérique en continuité locale avec capsule et attaches ; déformation et mouvement à mesurer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1766	44	candidat	C5754;C5755;C5756	Ensemble des trois renforts capsulaires décrits en 1767–1769, note 250 ; pas de quatrième ligament ni présence universelle imposée.	A_REVOIR	VERIFIE_SOURCE
+1767	44	candidat	C5754	Renforcement glénohuméral supérieur de la face interne capsulaire ; anatomie régionale avant contrainte mécanique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1768	44	candidat	C5755	Renforcement glénohuméral moyen, présence, forme et continuité variables ; pas de bande universelle imposée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1769	44	candidat	C5756	Complexe glénohuméral inférieur, continuité capsulaire et sous-régions à instruire, tension dépendante de posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1770	44	candidat	C5757	Ligament coracohuméral, liaison du processus coracoïde vers région humérale ; continuité avec les tissus de l'intervalle de coiffe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1771	44	candidat	C5758	Zone de pont fibreux transverse huméral au-dessus du sillon C5314 ; individuation ligamentaire débattue, ne pas ajouter de matériau aux tendons et capsule. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1772	44	candidat	C5759	Complexe du coude, trois contacts dans une enveloppe articulaire commune ; repère non additif, aucune quatrième articulation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1773	44	candidat	C5760	Contact huméro-ulnaire entre trochlée C5330 et incisure C5362 ; ne pas assimiler aux deux autres contacts du complexe. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1774	44	candidat	C5761	Contact huméro-radial entre capitulum C5329 et fovéa radiale C5339 ; surface de contact variable selon posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1775	44	candidat	C5762	Contact radio-ulnaire proximal entre circonférence C5340 et incisure C5361 ; coordonné mais distinct du distal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1776	45	candidat	C5763	Renforcement collatéral ulnaire du coude, complexe médial dont portions et tensions varient selon posture. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1777	45	candidat	C5764	Renforcement collatéral radial du coude, distinguer son propre territoire du complexe latéral et de sa continuité annulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1778	45	candidat	C5765	Ligament annulaire radial, enveloppe fibreuse autour de la tête radiale fixée à l'ulna ; distinguer contact cartilagineux et membrane. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1779	45	candidat	C5766	Ligament carré, renfort entre bord inférieur de l'incisure radiale ulnaire et col du radius (note 252), distinct de l'annulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1780	45	candidat	C5767	Récessus sacciforme du coude en continuité avec la cavité proximale ; pas un volume synovial additionnel par défaut. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1781	45	candidat	C5768	Jonction radio-ulnaire distale entre incisure C5355 et circonférence C5373, couplée à la proximale par l'avant-bras. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1782	45	candidat	C5769	Disque articulaire radio-ulnaire distal, partie du complexe fibrocartilagineux triangulaire et non le complexe entier ; sépare interfaces régionales selon continuité. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1783	45	candidat	C5770	Récessus sacciforme distal radio-ulnaire, extension de cavité ; distinguer de celui du coude. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1784	45	candidat	C5771	Renforcement radio-ulnaire dorsal distal, distinguer portions profondes et superficielles et continuité du disque. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1785	45	candidat	C5772	Renforcement radio-ulnaire palmaire distal, distinct du dorsal ; géométrie et mise en tension dépendantes de la rotation et charge. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1786	45	candidat	C5773	Jonction radiocarpienne entre le radius distal, le disque et les surfaces de rangée proximale selon posture ; ne pas créer un contact osseux ulna–carpe universel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1787	45	candidat	C5774	Renforcement radiocarpien dorsal, attaches régionales et orientations à distinguer du renforcement intercarpien dorsal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1788	45	candidat	C5775	Ensemble ligamentaire radiocarpien palmaire, zone de continuité capsulaire ; décrire composants sans cumuler leurs forces et masses. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1789	45	candidat	C5776	Renforcement radioscaphocapitatum, liaison palmaire radius–scaphoïde–capitatum ; variation des attaches à instruire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1790	45	report	-	Variante radiocapitatum parenthésée, à distinguer de radioscaphocapitatum (1790 contre 1789) malgré synonymie citée ; ne pas instancier un trajet supplémentaire sans preuve.	A_REVOIR	VERIFIE_SOURCE
+1791	45	candidat	C5777	Ligament radiolunaire long, trajet palmaire vers lunatum ; distinguer du court et des dénominations étendues au triquétrum. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1792	45	candidat	C5778	Ligament radiolunaire court, liaison palmaire de trajet distinct du long ; continuités avec complexe triangulaire à établir. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1793	45	candidat	C5779	Faisceau radioscapholunaire, unité anatomique dont composition vasculonerveuse et rôle mécanique propres restent à caractériser. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1794	45	candidat	C5780	Renforcement ulnocarpien dorsal, continuités dorsales à délimiter avec capsule et complexe radio-ulnaire distal, sans contact osseux direct imposé. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1795	45	candidat	C5781	Ensemble ulnocarpien palmaire, repère de continuité de plusieurs faisceaux ; distinguer leurs insertions et ne pas cumuler un ensemble et ses parties. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1796	45	candidat	C5782	Faisceau ulnocapitatum, liaison vers capitatum, origine et continuités avec ligaments adjacents à établir. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1797	45	candidat	C5783	Faisceau ulnolunaire, liaison vers lunatum, continuité avec renforcement radio-ulnaire palmaire à distinguer du disque. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1798	45	candidat	C5784	Faisceau ulnotriquétral, liaison du secteur ulnaire au triquétrum ; distinguer le terme palmaire du renforcement dorsal et vérifier nomenclature collatérale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1799	45	candidat	C5785	Faisceau ulnopisiforme, liaison vers pisiforme ; distinguer les prolongements tendineux attachés au pisiforme. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1800	45	candidat	C5784	TA2 mentionne ulnotriquetral comme synonyme anglais du collatéral ulnaire, sans garantir identité exacte avec 1798. Raccord contextuel à arbitrer selon attaches et histologie ; pas de seconde force ni nouvelle structure imposée.	A_REVOIR	VERIFIE_SOURCE
+1801	45	candidat	C5786	Renforcement collatéral radial du poignet, du secteur styloïdien radial vers carpe ; indépendance fonctionnelle à documenter, non collatéral du coude. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1802	45	repere	-	Rubrique de l'ensemble des articulations de la main : les contacts détaillés ne s'ajoutent pas à un contact global.	A_REVOIR	VERIFIE_SOURCE
+1803	45	candidat	C5787	Famille des contacts intercarpiens, instances définies par paire de surfaces et continuité cavitaire, non une articulation en plus. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1804	45	candidat	C5788	Complexe médiocarpien entre les deux rangées (note 253), sous-contacts à typer sans ajouter une force ou un espace global. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1805	45	candidat	C5789	Ligament rayonné du carpe, organisation palmaire en faisceaux convergeant vers le carpe central ; ne pas sommer avec faisceaux décrits séparément. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1806	45	repere	-	Classe des renforts dorsaux intercarpiens, trajet et continuité individuels, aucun tissu ajouté.	A_REVOIR	VERIFIE_SOURCE
+1807	45	candidat	C5790	Renforcement scaphotriquétral dorsal, trajectoire entre os de rangée proximale ; distinguer la partie du complexe dorsal des contacts locaux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1808	45	repere	-	Classe des renforts palmaires intercarpiens, ne pas cumuler ensemble et composants.	A_REVOIR	VERIFIE_SOURCE
+1809	46	candidat	C5791	Renforcement palmaire scapho-trapézo-trapézoïdien, distinguer les branches vers trapèze et trapézoïde selon les insertions. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1810	46	candidat	C5792	Renforcement scaphocapitatum, liaison palmaire entre scaphoïde et capitatum distincte du radioscaphocapitatum C5776. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1811	46	candidat	C5793	Renforcement scaphotriquétral palmaire, face différente du dorsal ; continuités avec les autres fibres à établir. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1812	46	candidat	C5794	Renforcement triquétrocapitatum palmaire, trajet entre triquétrum et capitatum ; relation avec ensemble rayonné à préciser. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1813	46	candidat	C5795	Renforcement triquétrohamatum palmaire, distinct de la liaison triquétrocapitatum selon les insertions. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1814	46	candidat	C5796	Ligament pisotriquétral, renfort de la jonction du pisiforme ; préciser portions radiale et ulnaire sans double comptage. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1815	46	candidat	C5797	Ligament capitohamatum palmaire, renfort superficiel du contact entre capitatum et hamatum distinct de l'interosseux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1816	46	candidat	C5798	Ligament trapézoïde-capitatum palmaire, retenir le trapézoïde comme terme canonique de 1816 ; synonymies trapèze à vérifier, pas de deuxième trajet présumé. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1817	46	candidat	C5799	Ligament lunotriquétral palmaire, continuité possible avec portion palmaire de l'interosseux ; identité des couches à établir avant un calcul séparé. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1818	46	repere	-	Classe des ligaments interosseux du carpe, ne pas la confondre avec membrane d'avant-bras ni créer une matière additive.	A_REVOIR	VERIFIE_SOURCE
+1819	46	candidat	C5800	Ligament scapholunaire interosseux, régions dorsale, proximale et palmaire ; distinguer le radioscapholunaire neurovasculaire C5779. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1820	46	candidat	C5801	Ligament trapèze–trapézoïde interosseux, liaison entre deux os distincts de rangée distale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1821	46	candidat	C5802	Ligament capitohamatum interosseux, distinct de la désignation palmaire 1815, continuité réelle à documenter. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1822	46	candidat	C5803	Ligament trapézoïde-capitatum interosseux, conserver identité canonique et ambiguïté des anciens noms ; distinct de 1816 par région. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1823	46	candidat	C5804	Ligament lunotriquétral interosseux, organisation régionale incluant partie palmaire possible ; ne pas cumuler avec 1817 sans délimitation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1824	46	candidat	C5805	Contact pisotriquétral entre pisiforme C5379 et triquétrum C5378, distinct des interfaces radiocarpienne et médiocarpienne. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1825	46	candidat	C5806	Ligament pisohamatum, liaison du pisiforme à l'hamatum, distinguer tendon et insertion sur hamulus. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1826	46	candidat	C5807	Ligament pisométacarpien, liaison vers base du cinquième métacarpien ; continuité avec tendon fléchisseur ulnaire à délimiter. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1827	46	candidat	C5808	Type de contacts carpométacarpiens, qualifier chaque rayon et surface ; spécialisation du pouce incluse et non sixième contact. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1828	46	candidat	C5809	Renforts carpométacarpiens dorsaux, familles à instancier par insertion et rayon, pas une bande uniforme. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1829	46	candidat	C5810	Renforts carpométacarpiens palmaires (note 254), distinguer faces et continuités, mêmes précautions par rayon. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1830	46	candidat	C5811	Contact trapèze–premier métacarpien du pouce, modèle spécifique de la mobilité et de la charge, ne pas appliquer à tous les rayons. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1831	46	candidat	C5812	Type de jonctions intermétacarpiennes des bases, instances par paire adjacente réellement en contact ; ne pas imposer liaison du premier rayon. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1832	46	candidat	C5813	Renforts dorsaux des bases métacarpiennes, morphologie et insertions propres à chaque paire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1833	46	candidat	C5814	Renforts palmaires des bases métacarpiennes, non ligament profond des têtes. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1834	46	candidat	C5815	Renforts interosseux des bases métacarpiennes, distincts des renforts dorsaux/palmaires et de la membrane d'avant-bras. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1835	47	candidat	C5816	Type de contacts métacarpophalangiens, tête et base phalangienne proximale par rayon et côté ; distinguer le pouce. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1836	47	candidat	C5817	Collatéraux métacarpophalangiens, portions radial/ulnaire et principal/accessoire à mesurer selon rayon et flexion. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1837	47	candidat	C5818	Plaques et renforts palmaires métacarpophalangiens, épaississement capsulaire en continuité locale avec gaine tendineuse (note 255), pas un tendon supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1838	47	candidat	C5819	Ligament transverse métacarpien profond, continuité entre plaques palmaires des rayons II–V (note 256), distinguer bases et têtes, pas de liaison du pouce imposée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1839	47	repere	-	Classe des contacts interphalangiens, proximal et distal des doigts II–V et unique du pouce distincts.	A_REVOIR	VERIFIE_SOURCE
+1840	47	candidat	C5820	Type de contacts interphalangiens proximaux des doigts II–V entre phalanges proximale et moyenne, absent du pouce. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1841	47	candidat	C5821	Type de contacts interphalangiens distaux des doigts II–V entre phalanges moyenne et distale, distinct du contact proximal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1842	47	candidat	C5822	Contact interphalangien unique du pouce entre phalanges proximale et distale, ne pas lui attribuer deux articulations. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1843	47	candidat	C5823	Renforts collatéraux interphalangiens selon côté, rayon et niveau ; ne pas appliquer le même jeu de paramètres aux trois types de contacts. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1844	47	candidat	C5824	Plaques et renforts palmaires interphalangiens, continuités avec capsule et gaines à distinguer du collatéral et des tendons. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

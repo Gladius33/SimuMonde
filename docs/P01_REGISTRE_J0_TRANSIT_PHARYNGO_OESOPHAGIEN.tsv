@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0435	A07	C0869	region	Oropharynx, région orale du pharynx C0869, transit partagé ; limites et variation de lumière selon tâche, sans addition du volume de l'organe entier.	TA05:2875	G01;G02;G05;G13;G15	deferred	NON_EVALUE
+C0436	A07	C1915	organ	Œsophage, organe de transit entre pharynx et estomac ; séparer lumière C1964, paroi et zones de pression C1965/C1966, portions régionales non additives.	TA05:2887;TH08:H3.04.02.1.00001	G02;G05;G12;G15	deferred	NON_EVALUE

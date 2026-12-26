@@ -1,0 +1,125 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4174	repere	C0029	Classe systémique, aucun compartiment circulant ajouté	A_REVOIR	VERIFIE_SOURCE
+4175	rattache	C0026	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4176	rattache	C0265	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4177	rattache	C0266	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4178	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant ; configuration signalée entre parenthèses	A_REVOIR	VERIFIE_SOURCE
+4179	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
+4180	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant ; configuration signalée entre parenthèses	A_REVOIR	VERIFIE_SOURCE
+4181	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
+4182	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
+4183	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
+4184	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
+4185	rattache	C0267	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4186	rattache	C0268	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4187	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4188	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4189	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4190	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4191	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4192	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4193	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4194	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4195	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4196	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4197	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4198	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4199	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4200	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit ; configuration signalée entre parenthèses	A_REVOIR	VERIFIE_SOURCE
+4201	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4202	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4203	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4204	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4205	rattache	C0269	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4206	differe	C0269	Départ abdominal pariétal ou branche surrénalienne ; vérifier le territoire	A_REVOIR	VERIFIE_SOURCE
+4207	differe	C0269	Départ abdominal pariétal ou branche surrénalienne ; vérifier le territoire	A_REVOIR	VERIFIE_SOURCE
+4208	differe	C0269	Départ abdominal pariétal ou branche surrénalienne ; vérifier le territoire	A_REVOIR	VERIFIE_SOURCE
+4209	differe	C0269	Départ abdominal pariétal ou branche surrénalienne ; vérifier le territoire	A_REVOIR	VERIFIE_SOURCE
+4210	differe	C0269	Départ abdominal pariétal ou branche surrénalienne ; vérifier le territoire	A_REVOIR	VERIFIE_SOURCE
+4211	rattache	C0270	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4212	differe	C0270;C1824	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4213	differe	C0270;C1848	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4214	differe	C0140;C1825	L’artère hépatique commune inclut des départs non hépatiques ; ce n’est pas tout le flux artériel hépatique Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4215	differe	C0270;C1826	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4216	differe	C0270;C1849	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes ; configuration signalée entre parenthèses Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4217	differe	C0270;C1850	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4218	differe	C0270;C1851	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4219	differe	C0270;C1852	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4220	differe	C0270;C1853	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4221	differe	C0270;C1854	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4222	differe	C0270;C1855	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4223	differe	C0270;C1856	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4224	differe	C0270;C1857	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4225	differe	C0270;C1858	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4226	differe	C0270;C1859	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4227	agrege	C0140;C1827	Apport artériel hépatique au grain agrégé du projet, indépendamment du flux porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4228	differe	C0270;C1828	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4229	agrege	C0140;C1829	Distribution hépatique droite à détailler, sans l’ajouter au total en amont Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4230	differe	C0270;C1830	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4231	differe	C0270;C1831	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4232	differe	C0270;C1832	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4233	differe	C0270;C1833	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4234	agrege	C0140;C1834	Distribution hépatique gauche à détailler, sans l’ajouter au total en amont Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4235	differe	C0270;C1835	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4236	differe	C0270;C1836	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4237	differe	C0270;C1837	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4238	differe	C0270;C1838	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4239	differe	C0270;C1860	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4240	differe	C0270;C1861	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4241	differe	C0270;C1862	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4242	differe	C0270;C1863	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4243	differe	C0270;C1864	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4244	differe	C0270;C1865	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4245	differe	C0270;C1866	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4246	differe	C0270;C1867	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4247	differe	C0270;C1868	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4248	differe	C0270;C1869	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4249	differe	C0270;C1870	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4250	differe	C0270;C1871	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4251	differe	C0270;C1872	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4252	rattache	C0271	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4253	differe	C0271;C1873	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4254	differe	C0271;C1874	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4255	differe	C0271;C1875	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4256	differe	C0271;C1876	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4257	differe	C0271;C1877	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4258	differe	C0271;C1878	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4259	differe	C0271;C1879	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4260	differe	C0271;C1880	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4261	differe	C0271;C1881	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4262	differe	C0271;C1882	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4263	differe	C0271;C1883	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4264	differe	C0271;C1884	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4265	differe	C0271;C1885	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4266	differe	C0271;C1886	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4267	differe	C0271;C1887	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4268	differe	C0246	Apport à la surrénale, distinct de la vascularisation du rein	A_REVOIR	VERIFIE_SOURCE
+4269	rattache	C0104	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4270	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4271	differe	C0246	Branche surrénalienne ; organe cible distinct de l’artère rénale de départ	A_REVOIR	VERIFIE_SOURCE
+4272	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4273	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4274	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4275	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4276	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4277	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4278	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4279	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4280	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4281	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4282	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4283	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4284	differe	C0104	Variante artérielle rénale ; ne pas imposer une artère unique pour tout profil	A_REVOIR	VERIFIE_SOURCE
+4285	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
+4286	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
+4287	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
+4288	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
+4289	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
+4290	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
+4291	rattache	C0272	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4292	differe	C0272;C1888	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4293	differe	C0272;C1889	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4294	differe	C0272;C1890	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4295	differe	C0272;C1891	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4296	differe	C0272;C1892	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4297	rattache	C0273	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,10 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0325	A04	C0027	structure	Confluence brachiocéphalique, repère de formation de la cave supérieure	TA12:4746	G01	deferred	NON_EVALUE
+C0326	A04	C0027	vessel	Collecteur azygos, trajet thoracique distinct du collecteur cave	TA12:4747	G01	aggregate	NON_EVALUE
+C0327	A04	C0326	vessel	Crosse azygos, repère du trajet terminal	TA12:4748	G01	deferred	NON_EVALUE
+C0328	A04	C0326	vessel	Collecteur hémi-azygos, trajet de retour à documenter	TA12:4764	G01	aggregate	NON_EVALUE
+C0329	A04	C0326	vessel	Collecteur hémi-azygos accessoire, distinct de l’hémi-azygos	TA12:4758	G01	deferred	NON_EVALUE
+C0330	A04	C0325	vessel	Collecteur brachiocéphalique droit	TA12:4792	G01;G08	aggregate	NON_EVALUE
+C0331	A04	C0325	vessel	Collecteur brachiocéphalique gauche	TA12:4794	G01;G08	aggregate	NON_EVALUE
+C0332	A04	C0274	vessel	Retour veineux thymique, repère de drainage	TA12:4773	G01;G09	deferred	NON_EVALUE
+C0333	A04	C0244	vessel	Retour thyroïdien inférieur, repère de drainage	TA12:4795	G01;G07	deferred	NON_EVALUE

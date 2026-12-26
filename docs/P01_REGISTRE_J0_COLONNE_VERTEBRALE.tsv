@@ -1,0 +1,84 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5160	A01	-	region	Colonne vertébrale, ensemble segmentaire non additif des vertèbres et jonctions ; ne pas créer un solide superposé	TA02:1001	G06;G11;G15	deferred	NON_EVALUE
+C5161	A01	C5160	region	Cyphose thoracique, courbure géométrique du rachis thoracique dont évolution dépend du stade et de la posture	TA02:1003	G06;G11;G15;G02	deferred	NON_EVALUE
+C5162	A01	C5160	region	Cyphose sacrale, courbure de la région sacrum distincte de celle du thorax	TA02:1004	G06;G11;G15;G02	deferred	NON_EVALUE
+C5163	A01	C5160	region	Lordose cervicale, courbure régionale à distinguer d'une rotation d'étage, note 131	TA02:1006	G06;G11;G15;G02	deferred	NON_EVALUE
+C5164	A01	C5160	region	Lordose lombaire, courbure régionale liée au développement et à la posture, note 131	TA02:1007	G06;G11;G15;G02	deferred	NON_EVALUE
+C5165	A01	C5160	compartment	Canal vertébral, passage délimité par les étages osseux et tissulaires ; ne pas additionner lumière, méninges, moelle, LCR et espace épidural	TA02:1009	G06;G11;G15;G08;G12;G09	deferred	NON_EVALUE
+C5166	A01	C5160	structure	Vertèbre générique, type à instancier selon niveau, stade et région sans imposer la morphologie de tous les étages	TA02:1011	G06;G11;G15	deferred	NON_EVALUE
+C5167	A01	C5166	region	Corps vertébral, partie porteuse, interface disco-vertébrale distincte du disque	TA02:1012	G06;G11;G15	deferred	NON_EVALUE
+C5168	A01	C5166	region	Arc vertébral, composante postérieure limitant le foramen, pédicules et lames distingués, note 132	TA02:1015	G06;G11;G15	deferred	NON_EVALUE
+C5169	A01	C5168	region	Pédicule de l'arc vertébral, liaison entre corps et partie postérieure, distinct des lames	TA02:1016	G06;G11;G15	deferred	NON_EVALUE
+C5170	A01	C5168	region	Lame de l'arc vertébral, partie postérieure de la limite du canal	TA02:1017	G06;G11;G15	deferred	NON_EVALUE
+C5171	A01	C5170	region	Portion interarticulaire de la lame, zone comprise entre processus articulaires, note 133	TA02:1018	G06;G11;G15	deferred	NON_EVALUE
+C5172	A01	C5160	interface	Foramen intervertébral, ouverture entre étages adjacents, distinct du foramen central et des racines	TA02:1019	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5173	A01	C5169	region	Incisure vertébrale supérieure, limite osseuse contribuant à l'ouverture intervertébrale	TA02:1020	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5174	A01	C5169	region	Incisure vertébrale inférieure, complément de l'étage adjacent, distincte de l'ouverture complète	TA02:1021	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5175	A01	C5166	interface	Foramen vertébral, ouverture locale d'une vertèbre ; leur continuité et les tissus délimitent le canal, non volume supplémentaire	TA02:1022	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5176	A01	C5168	region	Processus épineux, relief postérieur d'attaches, géométrie dépendant du niveau	TA02:1023	G06;G11;G15	deferred	NON_EVALUE
+C5177	A01	C5168	region	Processus transverse, relief latéral ; note 134 distingue les éléments costal et transverse en cervical et lombaire	TA02:1024	G06;G11;G15	deferred	NON_EVALUE
+C5178	A01	C5177	region	Partie latérale propre du processus transverse en cervical/lombaire, ne pas compter une côte additionnelle	TA02:1025	G06;G11;G15	deferred	NON_EVALUE
+C5179	A01	C5177	region	Partie costale du processus transverse cervical/lombaire, composante du même processus, note 135	TA02:1026	G06;G11;G15	deferred	NON_EVALUE
+C5180	A01	C5168	region	Processus articulaire supérieur, support de la facette, non articulation autonome	TA02:1027	G06;G11;G15	deferred	NON_EVALUE
+C5181	A01	C5180	interface	Facette articulaire supérieure, surface opposée à celle de la vertèbre adjacente	TA02:1028	G06;G11;G15	deferred	NON_EVALUE
+C5182	A01	C5168	region	Processus articulaire inférieur, support de la facette inférieure	TA02:1029	G06;G11;G15	deferred	NON_EVALUE
+C5183	A01	C5182	interface	Facette articulaire inférieure, contrepartie de la facette supérieure de l'étage adjacent, pas contact dupliqué	TA02:1030	G06;G11;G15	deferred	NON_EVALUE
+C5184	A01	C5166	structure	Vertèbre cervicale, type régional C1–C7, formes particulières instanciées selon niveau	TA02:1032	G06;G11;G15	deferred	NON_EVALUE
+C5185	A01	C5184	region	Processus unciforme des corps cervicaux C3–C7, relief latéral supérieur distinct d'un disque, note 137	TA02:1033	G06;G11;G15	deferred	NON_EVALUE
+C5186	A01	C5184	interface	Foramen transverse cervical, passage osseux distinct du contenu vasculonerveux ; présence de contenu variable selon niveau	TA02:1034	G06;G11;G15;G08;G12;G01	deferred	NON_EVALUE
+C5187	A01	C5184	region	Tubercule antérieur du processus transverse cervical, relief régional	TA02:1035	G06;G11;G15	deferred	NON_EVALUE
+C5188	A01	C5184	region	Tubercule postérieur du processus transverse cervical, relief distinct du précédent	TA02:1036	G06;G11;G15	deferred	NON_EVALUE
+C5189	A01	C5184	region	Sillon du nerf spinal cervical, repère osseux local distinct de la conduction	TA02:1037	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5190	A01	C5184	structure	Atlas C1, type particulier, anneau et masses latérales distincts d'un corps vertébral générique	TA02:1038	G06;G11;G15	deferred	NON_EVALUE
+C5191	A01	C5190	region	Masse latérale de l'atlas, support des deux surfaces articulaires, instancier par côté	TA02:1039	G06;G11;G15	deferred	NON_EVALUE
+C5192	A01	C5191	interface	Surface articulaire supérieure de l'atlas, contact avec condyle occipital C4774	TA02:1040	G06;G11;G15	deferred	NON_EVALUE
+C5193	A01	C5191	interface	Surface articulaire inférieure de l'atlas, contact avec axis, distincte du contact occipital	TA02:1041	G06;G11;G15	deferred	NON_EVALUE
+C5194	A01	C5191	region	Tubercule d'ancrage du ligament transverse de l'atlas, attache médiale note 139, non ligament ni articulation	TA02:1042	G06;G11;G15	deferred	NON_EVALUE
+C5195	A01	C5190	region	Arc antérieur de l'atlas, composante de l'anneau avec facette de la dent	TA02:1043	G06;G11;G15	deferred	NON_EVALUE
+C5196	A01	C5195	interface	Fovéa de la dent de l'axis sur l'arc antérieur, contrepartie antérieure de la dent	TA02:1044	G06;G11;G15	deferred	NON_EVALUE
+C5197	A01	C5195	region	Tubercule antérieur de l'atlas, relief de la face antérieure	TA02:1045	G06;G11;G15	deferred	NON_EVALUE
+C5198	A01	C5190	region	Arc postérieur de l'atlas, composante postérieure de l'anneau	TA02:1046	G06;G11;G15	deferred	NON_EVALUE
+C5199	A01	C5198	region	Sillon de l'artère vertébrale, empreinte osseuse distincte de l'artère C0300 et du canal variable	TA02:1047	G06;G11;G15;G08;G12;G01	deferred	NON_EVALUE
+C5200	A01	C5198	region	Tubercule postérieur de l'atlas, relief distinct d'un long processus épineux	TA02:1049	G06;G11;G15	deferred	NON_EVALUE
+C5201	A01	C5184	structure	Axis C2, type cervical particulier distinct de l'atlas	TA02:1050	G06;G11;G15	deferred	NON_EVALUE
+C5202	A01	C5201	region	Dent de l'axis, relief osseux médian formant interfaces atlanto-axoïdiennes	TA02:1051	G06;G11;G15	deferred	NON_EVALUE
+C5203	A01	C5202	region	Apex de la dent de l'axis, repère d'attache distinct du corps et des facettes	TA02:1052	G06;G11;G15	deferred	NON_EVALUE
+C5204	A01	C5202	interface	Surface articulaire antérieure de la dent, contrepartie de la fovéa de l'atlas	TA02:1053	G06;G11;G15	deferred	NON_EVALUE
+C5205	A01	C5202	interface	Surface articulaire postérieure de la dent, contact avec ligament transverse ; pas une seconde dent	TA02:1054	G06;G11;G15	deferred	NON_EVALUE
+C5206	A01	C5184	structure	Vertèbre C6, type régional numéroté, distinct du repère de processus voisin	TA02:1055	G06;G11;G15	deferred	NON_EVALUE
+C5207	A01	C5206	region	Tubercule carotidien de C6, relief anatomique de son processus transverse, distinct du vaisseau	TA02:1056	G06;G11;G15	deferred	NON_EVALUE
+C5208	A01	C5184	structure	Vertèbre C7 dite proéminente, variante de proéminence relative avec T1 à contrôler (note 141)	TA02:1057	G06;G11;G15	deferred	NON_EVALUE
+C5209	A01	C0492	interface	Facette costale supérieure thoracique, composante du contact par tête costale C0493, dépend du niveau	TA02:1060	G06;G11;G15;G02	deferred	NON_EVALUE
+C5210	A01	C0492	interface	Facette costale inférieure thoracique, autre surface de contact par tête costale C0493, pas une articulation additionnelle	TA02:1061	G06;G11;G15;G02	deferred	NON_EVALUE
+C5211	A01	C0492	interface	Facette costale du processus transverse thoracique, contact tuberculaire C0494 distinct du contact de tête	TA02:1062	G06;G11;G15;G02	deferred	NON_EVALUE
+C5212	A01	C0492	structure	Première vertèbre thoracique T1, niveau spécifique avec forme et contacts propres, non type additionnel superposé	TA02:1063	G06;G11;G15;G02	deferred	NON_EVALUE
+C5213	A01	C0492	region	Type des vertèbres thoraciques inférieures, géométrie et contacts de niveaux inférieurs à instancier ; pas de vertèbre supplémentaire	TA02:1065	G06;G11;G15;G02	deferred	NON_EVALUE
+C5214	A01	C5213	interface	Facette costale des vertèbres thoraciques inférieures, surface du contact par tête costale C0493 selon niveau	TA02:1066	G06;G11;G15;G02	deferred	NON_EVALUE
+C5215	A01	C5166	structure	Vertèbre lombaire, type régional numéroté, morphologie et liaisons propres au niveau	TA02:1068	G06;G11;G15	deferred	NON_EVALUE
+C5216	A01	C5215	region	Processus accessoire, relief osseux lombaire aussi décrit aux trois derniers étages thoraciques (note 143), ne pas dédoubler	TA02:1069	G06;G11;G15	deferred	NON_EVALUE
+C5217	A01	C5215	region	Processus mamillaire, relief lombaire également présent aux trois derniers niveaux thoraciques (note 144)	TA02:1070	G06;G11;G15	deferred	NON_EVALUE
+C5218	A01	C5160	structure	Sacrum, assemblage des vertèbres sacrales selon stade de fusion, non addition de pièces et bloc indépendant	TA02:1071	G06;G11;G15	deferred	NON_EVALUE
+C5219	A01	C5218	region	Base du sacrum, face supérieure en rapport avec la jonction lombo-sacrée, distincte du disque	TA02:1072	G06;G11;G15	deferred	NON_EVALUE
+C5220	A01	C5219	region	Promontoire sacral, repère de saillie antérieure de la base	TA02:1073	G06;G11;G15	deferred	NON_EVALUE
+C5221	A01	C5219	region	Aile du sacrum, composante latéralisable distincte de la surface auriculaire	TA02:1074	G06;G11;G15	deferred	NON_EVALUE
+C5222	A01	C5219	region	Processus articulaire supérieur du sacrum, support du contact lombo-sacré	TA02:1075	G06;G11;G15	deferred	NON_EVALUE
+C5223	A01	C5218	region	Partie latérale du sacrum, région de support de jonction sacro-iliaque	TA02:1076	G06;G11;G15	deferred	NON_EVALUE
+C5224	A01	C5223	interface	Surface auriculaire sacrale, contrepartie du contact iliaque, pas jonction entière	TA02:1077	G06;G11;G15	deferred	NON_EVALUE
+C5225	A01	C5223	region	Tubérosité sacrale, zone d'attache ligamentaire distincte de la surface de contact	TA02:1078	G06;G11;G15	deferred	NON_EVALUE
+C5226	A01	C5218	region	Face pelvienne du sacrum, frontière ventrale de la structure osseuse, note 145	TA02:1079	G06;G11;G15	deferred	NON_EVALUE
+C5227	A01	C5226	region	Lignes transverses sacrales, traces de jonction des corps selon maturation, non pièces mécaniques	TA02:1080	G06;G11;G15	deferred	NON_EVALUE
+C5228	A01	C5226	interface	Foramens intervertébraux du sacrum, trajets internes régionaux à distinguer des orifices pelviens/dorsaux	TA02:1081	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5229	A01	C5226	interface	Foramens sacrés pelviens, ouvertures de la face pelvienne, distinctes des rameaux et des ouvertures dorsales	TA02:1082	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5230	A01	C5218	region	Face dorsale du sacrum, frontière postérieure, note 145	TA02:1083	G06;G11;G15	deferred	NON_EVALUE
+C5231	A01	C5230	region	Crête sacrale médiane, relief de la face dorsale, état de fusion à décrire	TA02:1084	G06;G11;G15	deferred	NON_EVALUE
+C5232	A01	C5230	interface	Foramens sacrés dorsaux, ouvertures distinctes des pelviennes, contenu à instruire	TA02:1085	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5233	A01	C5230	region	Crête sacrale intermédiaire, relief articulaire de la face dorsale distinct de médiane	TA02:1086	G06;G11;G15	deferred	NON_EVALUE
+C5234	A01	C5230	region	Crête sacrale latérale, relief distinct de l'intermédiaire	TA02:1087	G06;G11;G15	deferred	NON_EVALUE
+C5235	A01	C5218	region	Corne sacrale, relief caudal en rapport avec corne coccygienne, ne pas supposer contact mobile	TA02:1088	G06;G11;G15	deferred	NON_EVALUE
+C5236	A01	C5218	compartment	Canal sacral, partie caudale du canal vertébral, frontières et terminaisons tissulaires distinctes	TA02:1089	G06;G11;G15;G08;G12;G09	deferred	NON_EVALUE
+C5237	A01	C5236	interface	Hiatus sacral, ouverture caudale du canal, présence et morphologie dépendantes du profil	TA02:1090	G06;G11;G15;G08;G12;G09	deferred	NON_EVALUE
+C5238	A01	C5218	region	Apex du sacrum, limite caudale vers le coccyx	TA02:1091	G06;G11;G15	deferred	NON_EVALUE
+C5239	A01	C5160	structure	Coccyx, assemblage de segments variables selon stade et profil, distinct du sacrum	TA02:1092	G06;G11;G15	deferred	NON_EVALUE
+C5240	A01	C5239	region	Base coccygienne, limite craniale du contact sacrococcygien	TA02:1093	G06;G11;G15	deferred	NON_EVALUE
+C5241	A01	C5239	region	Corne coccygienne, relief latéralisable en regard des cornes sacrales, mobilité non présumée	TA02:1094	G06;G11;G15	deferred	NON_EVALUE
+C5242	A01	C5239	region	Apex du coccyx, extrémité caudale distincte des attaches, note 146	TA02:1095	G06;G11;G15	deferred	NON_EVALUE

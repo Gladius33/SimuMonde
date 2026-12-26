@@ -1,0 +1,60 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4991	rattache	C0028	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+4992	differe	C0028	Affluent viscéral ou pariétal à territorialiser avant bilan	A_REVOIR	VERIFIE_SOURCE
+4993	differe	C0028	Affluent viscéral ou pariétal à territorialiser avant bilan	A_REVOIR	VERIFIE_SOURCE
+4994	rattache	C0142	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+4995	rattache	C0353	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+4996	rattache	C0354	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+4997	rattache	C0355	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+4998	differe	C0028	Affluent viscéral ou pariétal à territorialiser avant bilan	A_REVOIR	VERIFIE_SOURCE
+4999	differe	C0028	Affluent viscéral ou pariétal à territorialiser avant bilan	A_REVOIR	VERIFIE_SOURCE
+5000	rattache	C0356	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5001	differe	C0356	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5002	differe	C0356	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5003	differe	C0356	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5004	differe	C0356	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5005	differe	C0356	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5006	rattache	C0357	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5007	differe	C0357	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5008	differe	C0357	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5009	differe	C0357	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5010	differe	C0357	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5011	differe	C0357	Affluent rénal : grain interne et bilans par côté à vérifier	A_REVOIR	VERIFIE_SOURCE
+5012	differe	C0028;C0357	Drainage surrénalien ou gonadique ; ne pas supposer un trajet symétrique	A_REVOIR	VERIFIE_SOURCE
+5013	differe	C0028;C0357	Drainage surrénalien ou gonadique ; ne pas supposer un trajet symétrique	A_REVOIR	VERIFIE_SOURCE
+5014	differe	C0028;C0357	Drainage surrénalien ou gonadique ; ne pas supposer un trajet symétrique	A_REVOIR	VERIFIE_SOURCE
+5015	differe	C0028;C0357	Drainage surrénalien ou gonadique ; ne pas supposer un trajet symétrique	A_REVOIR	VERIFIE_SOURCE
+5016	differe	C0028;C0357	Drainage surrénalien ou gonadique ; ne pas supposer un trajet symétrique	A_REVOIR	VERIFIE_SOURCE
+5017	differe	C0028;C0357	Drainage surrénalien ou gonadique ; ne pas supposer un trajet symétrique	A_REVOIR	VERIFIE_SOURCE
+5018	differe	C0028;C0357	Drainage surrénalien ou gonadique ; ne pas supposer un trajet symétrique	A_REVOIR	VERIFIE_SOURCE
+5019	differe	C0028;C0357	Drainage surrénalien ou gonadique ; ne pas supposer un trajet symétrique	A_REVOIR	VERIFIE_SOURCE
+5020	rattache	C0358	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5021	rattache	C0359	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5022	differe	C0359	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5023	differe	C0359	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5024	rattache	C0360	Repère de même grain ; ni débit ni continuité universelle attribués	A_REVOIR	VERIFIE_SOURCE
+5025	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5026	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5027	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5028	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5029	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
+5030	differe	C0360;C2171	Drainage pelvien ; distinguer trajet, territoire et profil Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5031	repere	C0360;C2172	Plexus régional sans compartiment supplémentaire ; connexions à établir Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5032	differe	C0360;C2173	Drainage pelvien ; distinguer trajet, territoire et profil Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5033	differe	C0360;C2174	Drainage pelvien ; distinguer trajet, territoire et profil Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5034	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5035	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5036	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5037	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5038	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5039	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
+5040	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5041	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5042	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5043	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
+5044	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5045	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5046	differe	C0360;C0429	Drainage pelvien ; distinguer trajet, territoire et profil Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5047	repere	C0360;C0430	Plexus régional sans compartiment supplémentaire ; connexions à établir Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5048	differe	C0360	Drainage pelvien ; distinguer trajet, territoire et profil	A_REVOIR	VERIFIE_SOURCE
+5049	repere	C0360	Plexus régional sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,4 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6686	A07	C1816	region	Territoire caudé gauche dit Spiegel dans les classifications détaillées ; distinguer son extension portale du lobe caudé morphologique C1802 ; limites et branches variables.	PMID:28275582;PMID:10674614	G05;G08;G15;G16	deferred	NON_EVALUE
+C6687	A07	C1816	region	Territoire paracave du caudé, au contact de la veine cave ; branches portales dorsales d'origine variable, continuité et extensions interdigitées avec territoires voisins, sans plan de séparation imposé.	PMID:28275582;PMID:11455471	G05;G08;G15;G16	deferred	NON_EVALUE
+C6688	A07	C1816	region	Territoire portobiliaire de la portion du prolongement caudé, repère de ramification distinct du repère de forme C1804 ; ne pas compter les deux comme parenchymes différents.	PMID:28275582	G05;G08;G15;G16	deferred	NON_EVALUE

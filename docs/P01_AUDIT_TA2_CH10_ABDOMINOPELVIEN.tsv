@@ -1,0 +1,153 @@
+ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3699	rattache	C0230	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
+3700	rattache	C0231	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
+3701	rattache	C0232	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
+3702	rattache	C0233	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
+3703	repere	C0233	Sous-espace relié au reste de la cavité, pas un volume ajouté	A_REVOIR	VERIFIE_SOURCE
+3704	differe	C0233	Ouverture entre sous-espaces ; un passage ne porte pas de stock	A_REVOIR	VERIFIE_SOURCE
+3705	differe	C0233	Sous-espace de la bourse à cartographier sans le compter deux fois	A_REVOIR	VERIFIE_SOURCE
+3706	differe	C0233	Sous-espace de la bourse à cartographier sans le compter deux fois	A_REVOIR	VERIFIE_SOURCE
+3707	differe	C0233	Sous-espace de la bourse à cartographier sans le compter deux fois	A_REVOIR	VERIFIE_SOURCE
+3708	differe	C0233	Sous-espace de la bourse à cartographier sans le compter deux fois	A_REVOIR	VERIFIE_SOURCE
+3709	repere	C0231;C0233	Collectif des récessus abdominaux	A_REVOIR	VERIFIE_SOURCE
+3710	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3711	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3712	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3713	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3714	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3715	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3716	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3717	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3718	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3719	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3720	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3721	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3722	repere	C0232;C0233	Collectif des récessus pelviens	A_REVOIR	VERIFIE_SOURCE
+3723	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
+3724	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
+3725	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
+3726	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
+3727	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
+3728	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
+3729	rattache	C0234	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
+3730	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3731	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3732	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3733	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3734	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3735	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3736	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3737	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3738	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
+3739	repere	C0234	Famille de structures, pas un organe séparé	A_REVOIR	VERIFIE_SOURCE
+3740	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3741	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3742	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3743	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3744	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3745	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3746	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
+3747	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
+3748	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3749	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3750	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3751	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3752	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3753	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3754	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3755	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
+3756	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3757	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3758	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3759	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3760	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3761	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3762	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3763	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
+3764	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3765	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3766	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3767	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3768	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3769	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3770	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3771	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3772	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3773	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3774	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3775	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3776	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3777	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3778	repere	C0234	Famille de replis postérieurs, sans stockage	A_REVOIR	VERIFIE_SOURCE
+3779	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3780	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3781	differe	C0234;C6614	Muscle suspenseur du duodénum (Treitz), repère de soutien distinct du pli péritonéal et du fascia de fixation ; continuités et composition musculaire variables, configuration anatomique documentée sans fonction motrice présumée.	A_REVOIR	VERIFIE_SOURCE
+3782	differe	C0234;C6615	Partie phrénicocœliaque du muscle suspenseur, délimitation et composition discutées ; repère TA2 de continuité crâniale, pas un effecteur strié uniforme présumé.	A_REVOIR	VERIFIE_SOURCE
+3783	differe	C0234;C6616	Partie cœliacoduodénale du muscle suspenseur, repère de continuité distale vers troisième/quatrième portions et flexure ; variations d'insertion et de tissu, pas de traction imposée.	A_REVOIR	VERIFIE_SOURCE
+3784	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3785	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3786	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3787	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3788	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3789	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3790	repere	C0234	Famille de replis antérieurs, sans stockage	A_REVOIR	VERIFIE_SOURCE
+3791	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
+3792	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
+3793	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
+3794	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
+3795	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
+3796	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
+3797	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
+3798	repere	C0234	Famille de replis pelviens, sans stockage	A_REVOIR	VERIFIE_SOURCE
+3799	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3800	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3801	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3802	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3803	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3804	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3805	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3806	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3807	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3808	repere	C0230	Famille des enveloppes viscérales	A_REVOIR	VERIFIE_SOURCE
+3809	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
+3810	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
+3811	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
+3812	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
+3813	rattache	C0235	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
+3814	rattache	C0236	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
+3815	differe	C0236	Tissu adipeux voisin du rein, distinct de sa capsule fibreuse	A_REVOIR	VERIFIE_SOURCE
+3816	differe	C0236	Tissu adipeux voisin du rein, distinct de sa capsule fibreuse	A_REVOIR	VERIFIE_SOURCE
+3817	repere	C0236	Famille des fascias, distincte de l’espace qu’ils bordent	A_REVOIR	VERIFIE_SOURCE
+3818	differe	C0236	Fascia rétropéritonéal, ne pas confondre enveloppe et espace	A_REVOIR	VERIFIE_SOURCE
+3819	differe	C0236	Fascia rétropéritonéal, ne pas confondre enveloppe et espace	A_REVOIR	VERIFIE_SOURCE
+3820	differe	C0236	Fascia rétropéritonéal, ne pas confondre enveloppe et espace	A_REVOIR	VERIFIE_SOURCE
+3821	differe	C0236	Fascia rétropéritonéal, ne pas confondre enveloppe et espace	A_REVOIR	VERIFIE_SOURCE
+3822	differe	C0235	Espace local extrapéritonéal, à borner séparément	A_REVOIR	VERIFIE_SOURCE
+3823	differe	C0235	Espace local extrapéritonéal, à borner séparément	A_REVOIR	VERIFIE_SOURCE
+3824	rattache	C0237	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
+3825	repere	C0237	Famille des fascias pelviens, aucun volume ajouté	A_REVOIR	VERIFIE_SOURCE
+3826	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3827	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3828	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3829	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3830	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3831	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3832	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3833	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3834	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3835	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3836	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3837	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3838	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3839	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3840	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3841	repere	C0237	Famille musculaire, pas une couche uniforme de tout l’espace	A_REVOIR	VERIFIE_SOURCE
+3842	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3843	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3844	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3845	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3846	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3847	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3848	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3849	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3850	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE

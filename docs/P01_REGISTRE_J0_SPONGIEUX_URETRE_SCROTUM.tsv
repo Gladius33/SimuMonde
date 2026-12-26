@@ -1,0 +1,37 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3866	A14	C0384	tissue	Corps spongieux pénien, territoire vasculaire distinct du corps caverneux	TH08:H3.07.02.8.00018;TH08_folio:78	G01;G06;G09;G14	deferred	NON_EVALUE
+C3867	A14	C3866	tissue	Enveloppe albuginéale du territoire spongieux, propriétés régionales à mesurer	TH08:H3.07.02.8.00019;TH08_folio:78	G06;G09;G14	deferred	NON_EVALUE
+C3868	A14	C3866	structure	Charpente trabéculaire spongieuse, espaces et tissu distincts	TH08:H3.07.02.8.00020;TH08_folio:78	G06;G09;G14	deferred	NON_EVALUE
+C3869	A14	C3866	tissue	Endothélium continu, ligne latine caverneuse mais contexte spongieux : attribution à arbitrer	TH08:H3.07.02.8.00021;TH08_folio:78	G01;G09;G14	deferred	NON_EVALUE
+C3870	A14	C3866	cell	Fibroblaste dans le territoire spongieux, population locale	TH08:H3.07.02.8.00022;TH08_folio:78	G06;G09;G14	deferred	NON_EVALUE
+C3871	A14	C3866	compartment	Espaces sanguins spongieux, géométrie et drainage propres	TH08:H3.07.02.8.00023;TH08_folio:78	G01;G09;G14	deferred	NON_EVALUE
+C3872	A14	C0086	structure	Urètre masculin, trajet régional du conduit urinaire	TH08:H3.07.02.9.00001;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3873	A14	C3872	structure	Portion intramurale avant la prostate, distincte de la portion proximale prostatique	TH08:H3.07.02.9.00002;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3874	A14	C3873	structure	Sphincter interne urétral, repère contractile proximal distinct de l'externe	TH08:H3.07.02.9.00003;TH08_folio:78	G03;G06;G09;G12;G14	deferred	NON_EVALUE
+C3875	A14	C3872	structure	Segment prostatique de l'urètre, frontière avec glande et conduits	TH08:H3.07.02.9.00004;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3876	A14	C3875	structure	Partie proximale du segment prostatique selon note 108, sans ductules prostatiques	TH08:H3.07.02.9.00005;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3877	A14	C3875	structure	Partie distale du segment prostatique, raccord et orifices à documenter	TH08:H3.07.02.9.00006;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3878	A14	C3875	tissue	Muqueuse du segment prostatique, composition régionale	TH08:H3.07.02.9.00007;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3879	A14	C3875	tissue	Couche musculaire prostatique urétrale, distincte du stroma glandulaire	TH08:H3.07.02.9.00008;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
+C3880	A14	C3875	structure	Glande colliculaire, territoire glandulaire distinct du colliculus	TH08:H3.07.02.9.00009;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3881	A14	C3875	structure	Utricule prostatique, petite cavité et ouverture à distinguer du conduit principal	TH08:H3.07.02.9.00010;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3882	A14	C3872	structure	Segment intermédiaire dit membraneux, limites et soutien à vérifier	TH08:H3.07.02.9.00011;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3883	A14	C3882	tissue	Muqueuse du segment intermédiaire, contexte local	TH08:H3.07.02.9.00012;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3884	A14	C3883	tissue	Épithélium cylindrique stratifié du segment intermédiaire	TH08:H3.07.02.9.00013;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3885	A14	C3883	tissue	Épithélium cylindrique pseudostratifié du segment intermédiaire	TH08:H3.07.02.9.00014;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3886	A14	C3882	tissue	Couche musculaire urétrale intermédiaire, composition à établir	TH08:H3.07.02.9.00015;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
+C3887	A14	C3886	tissue	Strate de muscle non strié dans cette couche, force non déduite	TH08:H3.07.02.9.00016;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
+C3888	A14	C3872	structure	Segment urétral spongieux, lumière distincte du compartiment sanguin voisin	TH08:H3.07.02.9.00017;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3889	A14	C3888	tissue	Épithélium cylindrique pseudostratifié spongieux, territoire séparé	TH08:H3.07.02.9.00018;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3890	A14	C3888	structure	Fosse naviculaire, dilatation distale à relier au conduit	TH08:H3.07.02.9.00019;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3891	A14	C3890	tissue	Épithélium pavimenteux stratifié non kératinisé de région distale	TH08:H3.07.02.9.00020;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3892	A14	C3891	structure	Zone épithéliale riche en glycogène, état régional distinct de quantité de glycogène	TH08:H3.07.02.9.00021;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3893	A14	C3888	structure	Lacune urétrale, ouverture de muqueuse distincte du canal principal	TH08:H3.07.02.9.00022;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3894	A14	C3888	structure	Glande urétrale, produit et drainage séparés de la glande prostatique	TH08:H3.07.02.9.00023;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3895	A14	C3894	cell	Cellule exocrine muqueuse urétrale, contenu et libération distincts	TH08:H3.07.02.9.00024;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3896	A14	C3894	cell	Population endocrine urétrale, contexte de la note 106	TH08:H3.07.02.9.00025;TH08_folio:79	G03;G09;G12;G14	deferred	NON_EVALUE
+C3897	A14	C3872	structure	Conduit paraurétral, trajet et continuité à vérifier	TH08:H3.07.02.9.00026;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3898	A14	C3897	tissue	Revêtement pavimenteux simple du conduit paraurétral, selon source	TH08:H3.07.02.9.00027;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3899	A14	C0385	tissue	Peau scrotale, territoire thermique distinct du revêtement général	TH08:H3.07.02.10.00002;TH08_folio:79	G07;G09;G14	deferred	NON_EVALUE
+C3900	A14	C0385	tissue	Fascia superficiel dartos, couche de soutien et contraction distinctes	TH08:H3.07.02.10.00003;TH08_folio:79	G06;G07;G09;G14	deferred	NON_EVALUE
+C3901	A14	C3900	tissue	Muscle lisse du dartos, relation thermique et mécanique à mesurer	TH08:H3.07.02.10.00004;TH08_folio:79	G06;G07;G09;G12;G14	deferred	NON_EVALUE

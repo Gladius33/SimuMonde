@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6594	A09	C0877	structure	Hypophyse pharyngée, tissu extrasellaire sous-muqueux sur trajet développemental hypophysaire, occurrence et morphotypes à préciser selon âge et détection ; distinct de l'hypophyse sellaire, aucun flux endocrine imposé.	TA05:2864;PMID:11307914;PMID:3880563;PMID:3425402	G05;G07;G12;G15	deferred	NON_EVALUE
+C6595	A07	C0876	structure	Bourse pharyngée médiane, récessus conditionnel de paroi nasopharyngée lié au développement notochordal ; distinguer orifice, persistance variable et kyste pathologique. Aucun réservoir universel.	TA05:2866;PMID:36855800;TA05_note:424	G01;G02;G05;G09;G15	deferred	NON_EVALUE

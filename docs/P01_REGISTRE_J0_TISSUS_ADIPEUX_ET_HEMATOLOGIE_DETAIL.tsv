@@ -1,0 +1,19 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2971	T02	C2925	tissue	Tissu conjonctif mucoïde ou gélatineux, contexte embryonnaire ou régional à distinguer du mucus libre	TH08:H2.00.03.2.00001	G08;G09;G15	deferred	NON_EVALUE
+C2972	T02	C2925	tissue	Tissu réticulaire, organisation de cellules et fibres de soutien, distinct d'une population seule	TH08:H2.00.03.3.00001	G08;G09;G10	deferred	NON_EVALUE
+C2973	T02	C2925	tissue	Tissu adipeux générique, compartiments régionaux à raccorder sans ajouter un stock à C0155	TH08:H2.00.03.4.00001	G05;G07;G09;G11	deferred	NON_EVALUE
+C2974	T02	C2973	tissue	Tissu adipeux blanc, architecture et stock selon dépôt, âge et état métabolique	TH08:H2.00.03.4.00002	G05;G07;G09;G11	deferred	NON_EVALUE
+C2975	T02	C2930	cell	Adipocyte blanc ou uniloculaire au sens de TH08, morphologie et fonction métabolique à documenter séparément	TH08:H2.00.03.4.00003	G05;G07;G09;G11	deferred	NON_EVALUE
+C2976	T02	C2973	tissue	Tissu adipeux brun, architecture et potentiel thermogène distincts de l'activité mesurée	TH08:H2.00.03.4.00004	G05;G07;G09;G11	deferred	NON_EVALUE
+C2977	T02	C2930	cell	Adipocyte brun ou multiloculaire selon TH08, distinguer morphologie, expression UCP1 et flux thermogène	TH08:H2.00.03.4.00005	G05;G07;G09;G11	deferred	NON_EVALUE
+C2978	T02	C2925	tissue	Tissu chondroïde au sens historique TH08 note 39, identité et portée chez l'humain sain à instruire, distinct du cartilage et de l'os	TH08:H2.00.03.6.00001	G06;G11;G15	deferred	NON_EVALUE
+C2979	T02	C2978	cell	Cellule dite chondroïde dans TH08, identité phénotypique et lignée à arbitrer séparément du chondrocyte	TH08:H2.00.03.6.00002	G06;G11;G15	deferred	NON_EVALUE
+C2980	T02	C2978	process	Formation du tissu chondroïde : catégorie documentaire historique, ne pas déduire une transition de chondrogenèse ou d'ossification	TH08:H2.00.03.6.00003	G06;G11;G15	deferred	NON_EVALUE
+C2981	A05	C0055	state	Macrocyte, catégorie morphologique de taille érythrocytaire, seuil dépendant du référentiel d'âge et de la méthode	TH08:H2.00.04.1.01003	G01;G10	deferred	NON_EVALUE
+C2982	A05	C0055	state	Microcyte, catégorie morphologique de taille érythrocytaire, distincte du normocyte et de la cause éventuelle	TH08:H2.00.04.1.01004	G01;G10	deferred	NON_EVALUE
+C2983	A05	C0055	observable	Anisocytose : variabilité de taille au sein d'une population, distinguer distribution, indices de dispersion et cause	TH08:H2.00.04.1.01005	G01;G10	deferred	NON_EVALUE
+C2984	A05	C0055	component	Résidu chromatinien érythrocytaire, repère microscopique conditionnel ; ne pas imposer un noyau à l'érythrocyte mature	TH08:H2.00.04.1.01009	G10;G09	deferred	NON_EVALUE
+C2985	A05	C0055	observable	Fantôme érythrocytaire, forme membranaire ou préparation de cellule vidée selon contexte, pas une population circulante de référence	TH08:H2.00.04.1.01011	G10;G09	deferred	NON_EVALUE
+C2986	A05	C0055	structure	Rouleau érythrocytaire, arrangement de plusieurs cellules, distinct de leur fusion et du nombre de globules	TH08:H2.00.04.1.01012	G01;G10	deferred	NON_EVALUE
+C2987	A15	-	tissue	Tissu hémangiogène embryonnaire, catégorie renvoyée à la nomenclature embryologique, pas territoire hématopoïétique adulte imposé	TH08:H2.00.04.3.01001	G01;G10;G15	deferred	NON_EVALUE
+C2988	A15	C2987	cell	Hémangioblaste, catégorie de précurseur historique, identité, potentiel et preuve de lignée humaine à instruire	TH08:H2.00.04.3.01002	G01;G10;G15	deferred	NON_EVALUE

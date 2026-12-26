@@ -1,0 +1,40 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3372	T02	C0234	tissue	Séreuse péritonéale, architecture de la membrane à distinguer du volume cavitaire	TH08:H3.04.08.0.00002;TH08_folio:56	G03;G05;G08;G09	deferred	NON_EVALUE
+C3373	T01	C3372	tissue	Mésothélium péritonéal, instance régionale du revêtement générique C1112	TH08:H3.04.08.0.00003;TH08_folio:56	G05;G08;G09	deferred	NON_EVALUE
+C3374	T01	C3373	cell	Cellule mésothéliale péritonéale, population régionale du repère C1113 ; état et transport à mesurer	TH08:H3.04.08.0.00004;TH08_folio:56	G05;G08;G09	deferred	NON_EVALUE
+C3375	T02	C3372	tissue	Chorion péritonéal, soutien conjonctif sous le feuillet mésothélial	TH08:H3.04.08.0.00005;TH08_folio:56	G05;G08;G09	deferred	NON_EVALUE
+C3376	T02	C0234	tissue	Couche sous-séreuse péritonéale, étendue et support variables selon territoire	TH08:H3.04.08.0.00006;TH08_folio:56	G05;G08;G09	deferred	NON_EVALUE
+C3377	A16	C0234	structure	Travée omentale, support régional dont composition et connectivité restent à préciser	TH08:H3.04.08.0.00007;TH08_folio:56	G05;G06;G08;G09	deferred	NON_EVALUE
+C3378	T02	C3377	structure	Lobule adipeux omental, organisation de dépôt local distincte du stock lipidique	TH08:H3.04.08.0.00008;TH08_folio:56	G05;G07;G08;G09	deferred	NON_EVALUE
+C3379	A12	C0234	structure	Amas immunitaire omental dit tache laiteuse, composition, vascularisation et fonction par âge à établir	TH08:H3.04.08.0.00009;TH08_folio:56	G05;G08;G09;G10;G15	deferred	NON_EVALUE
+C3380	A16	C0234	interface	Fenestration omentale, repère d'ouverture dont connexion et perméabilité à déterminer, non assimilation automatique aux stomates lymphatiques	TH08:H3.04.08.0.00010;TH08_folio:56	G05;G08	deferred	NON_EVALUE
+C3381	A06	-	structure	Appareil respiratoire, rubrique de regroupement sans masse ou flux additif	TH08:H3.05.00.0.00001;TH08_folio:57	G01;G02	deferred	NON_EVALUE
+C3382	A08	-	structure	Appareil urinaire, regroupement anatomique distinguant production, collecte et transit ; non organe additionnel	TH08:H3.06.00.0.00001;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3383	T02	C0236	tissue	Graisse périrénale, dépôt de protection autour du rein, distinct de la capsule fibreuse	TH08:H3.06.00.0.01002;TH08_folio:61	G03;G06;G07	deferred	NON_EVALUE
+C3384	A08	C0071	region	Lobe rénal, subdivision associant territoires corticaux et médullaires ; ne pas sommer au volume total	TH08:H3.06.00.0.01004;TH08_folio:61	G03	deferred	NON_EVALUE
+C3385	A08	C0074	region	Labyrinthe cortical, territoire interrayons à séparer des rayons médullaires	TH08:H3.06.00.0.01006;TH08_folio:61	G03	deferred	NON_EVALUE
+C3386	A08	C0074	region	Cortex externe du cortex, repère histologique de superficie à préciser	TH08:H3.06.00.0.01007;TH08_folio:61	G03	deferred	NON_EVALUE
+C3387	A08	C0074	structure	Rayon médullaire cortical, faisceau de segments tubulaires droits et collecteurs à distinguer de la médulla	TH08:H3.06.00.0.01008;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3388	A08	C0074	region	Lobule cortical, regroupement spatial des tubules autour d'un rayon, non néphron supplémentaire	TH08:H3.06.00.0.01009;TH08_folio:61	G03	deferred	NON_EVALUE
+C3389	A08	C0074	region	Partie convolutée corticale, configuration des segments contournés à instancier	TH08:H3.06.00.0.01010;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3390	A08	C0074	region	Partie rayonnée du cortex, interface descriptive avec les rayons médullaires sans double volume	TH08:H3.06.00.0.01011;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3391	A08	C0074	structure	Colonne rénale, extension corticale entre pyramides, distinguer géométrie et perfusion	TH08:H3.06.00.0.01012;TH08_folio:61	G03;G01	deferred	NON_EVALUE
+C3392	A08	C0075	region	Médulla externe, territoire à subdiviser en bandes et segments tubulaires	TH08:H3.06.00.0.01015;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3393	A08	C3392	region	Bande externe de la médulla externe, frontière morphologique conditionnelle à la disposition tubulaire	TH08:H3.06.00.0.01016;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3394	A08	C3392	region	Bande interne de la médulla externe, distincte de la médulla interne	TH08:H3.06.00.0.01017;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3395	A08	C0075	region	Médulla interne, région de segments et gradients à mesurer et non supposer	TH08:H3.06.00.0.01018;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3396	A08	C0079	region	Base de pyramide rénale, limite spatiale vers le cortex	TH08:H3.06.00.0.01019;TH08_folio:61	G03	deferred	NON_EVALUE
+C3397	A08	C0080	structure	Crête rénale, repère morphologique TH08 dont occurrence et nomenclature humaine sont à arbitrer par territoire	TH08:H3.06.00.0.01021;TH08_folio:61	G03	deferred	NON_EVALUE
+C3398	A08	C0080	region	Surface criblée papillaire, ensemble d'orifices de sortie et non compartiment urinaire global	TH08:H3.06.00.0.01022;TH08_folio:61	G03	deferred	NON_EVALUE
+C3399	A08	C3398	interface	Débouché individuel de conduit papillaire, passage vers espace collecteur, débit non déduit du nombre	TH08:H3.06.00.0.01023;TH08_folio:61	G03	deferred	NON_EVALUE
+C3400	A08	C0075	cell	Cellule interstitielle rénale, sous-populations et territoire à caractériser sans identité unique	TH08:H3.06.00.0.01024;TH08_folio:61	G03;G04;G09;G14	deferred	NON_EVALUE
+C3401	A08	C0087	unit	Néphron de classe à anse longue, longueur mesurable et localisation à vérifier séparément	TH08:H3.06.00.1.00002;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3402	A08	C0087	unit	Néphron de classe à anse courte, catégorie de géométrie non pourcentage fixé	TH08:H3.06.00.1.00003;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3403	A08	C0087	unit	Néphron cortical, catégorie régionale non automatiquement synonyme de néphron à anse courte	TH08:H3.06.00.1.00004;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3404	A08	C3403	unit	Néphron sous-capsulaire ou superficiel, classe de localisation du corpuscule	TH08:H3.06.00.1.00005;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3405	A08	C3403	unit	Néphron situé dans le cortex intermédiaire, classe de localisation	TH08:H3.06.00.1.00006;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3406	A08	C0087	unit	Néphron juxtamédullaire, position du corpuscule près de la médulla distincte de longueur de l'anse	TH08:H3.06.00.1.00007;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3407	A08	C0088	structure	Corpuscule sous-capsulaire, instance régionale du corpuscule générique	TH08:H3.06.00.1.00009;TH08_folio:61	G03	deferred	NON_EVALUE
+C3408	A08	C0088	structure	Corpuscule du cortex intermédiaire, classe topographique non nouveau type cellulaire	TH08:H3.06.00.1.00010;TH08_folio:61	G03	deferred	NON_EVALUE
+C3409	A08	C0088	structure	Corpuscule juxtamédullaire, classe topographique à relier au trajet néphronique	TH08:H3.06.00.1.00011;TH08_folio:61	G03	deferred	NON_EVALUE
+C3410	A08	C0088	interface	Pôle vasculaire du corpuscule, frontière des vaisseaux afférent et efférent distincte du pôle tubulaire	TH08:H3.06.00.1.00012;TH08_folio:61	G01;G03	deferred	NON_EVALUE

@@ -1,0 +1,22 @@
+ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1649	40	repere	C0034	Catégorie générale reliée au larynx C0034 à titre contextuel ; aucune nouvelle jonction.	A_REVOIR	VERIFIE_SOURCE
+1650	40	repere	-	Classe des liaisons fibreuses ; ne crée pas une instance en plus des 1651–1663.	A_REVOIR	VERIFIE_SOURCE
+1651	40	candidat	C5676	Membrane thyrohyoïdienne, continuité entre os hyoïde et cartilage thyroïde, avec renforts localisés. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1652	40	candidat	C5677	Renfort thyrohyoïdien médian de la membrane, à distinguer du déplacement relatif des armatures. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1653	40	candidat	C5678	Renfort thyrohyoïdien latéral, structure latéralisable entre les cornes. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1654	40	repere	-	Collectif des attaches épiglottiques ; C5679/C5680 décrivent les éléments, pas de ligament supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+1655	40	candidat	C5679	Ligament thyroépiglottique, ancrage du pétiole épiglottique au cartilage thyroïde. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1656	40	candidat	C5680	Ligament hyoépiglottique, liaison de l'épiglotte à l'hyoïde distincte de l'ancrage thyroïdien. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1657	40	candidat	C5681	Membrane fibroélastique laryngée, ensemble sous-muqueux avec territoires supérieurs et inférieurs continus ; pas de stock doublé. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1658	40	candidat	C5682	Membrane quadrangulaire, territoire supérieur entre relief aryépiglottique et bord vestibulaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1659	40	candidat	C5683	Ligament vestibulaire, renfort du bord inférieur de la membrane quadrangulaire, distinct du pli vestibulaire complet. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1660	40	candidat	C5684	Cône élastique, territoire inférieur de la membrane fibroélastique continu avec les renforts médian et vocal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1661	40	candidat	C5685	Ligament vocal, bord élastique supérieur du cône, distinct du pli vocal et de son muscle ; organisation selon âge à arbitrer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1662	40	candidat	C5686	Renfort cricothyroïdien médian, portion continue du cône et non ligament mécanique indépendant ajouté. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1663	40	candidat	C5687	Ligament cricotrachéal, jonction entre cricoïde et trachée, distinct de la lumière aérienne. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1664	40	repere	-	Collectif des articulations synoviales ; les contacts C5688/C5690 restent les instances régionales.	A_REVOIR	VERIFIE_SOURCE
+1665	40	candidat	C5688	Articulation cricothyroïdienne, contact latéralisable entre corne inférieure thyroïdienne et cricoïde. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1666	40	candidat	C5689	Ligament cératocricoïdien, renfort de la jonction cricothyroïdienne ; distinguer ses portions et la capsule. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1667	40	candidat	C5690	Articulation cricoaryténoïdienne, contact latéralisable entre surfaces du cricoïde et de l'aryténoïde. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1668	40	candidat	C5691	Ligament cricoaryténoïdien, renfort postérieur de la jonction ; dissocier contrainte passive et force musculaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1669	40	candidat	C5692	Ligament cricopharyngien, attache du voisinage cricoïde-pharynx distincte du muscle et de l'attache crico-œsophagienne. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

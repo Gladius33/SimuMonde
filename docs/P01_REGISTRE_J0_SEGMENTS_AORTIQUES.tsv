@@ -1,0 +1,10 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0265	A04	C0026	vessel	Aorte ascendante, segment de l’aorte	TA12:4176	G01	aggregate	NON_EVALUE
+C0266	A04	C0026	vessel	Crosse aortique, segment de l’aorte	TA12:4177	G01	aggregate	NON_EVALUE
+C0267	A04	C0026	vessel	Aorte descendante, segment de l’aorte	TA12:4185	G01	aggregate	NON_EVALUE
+C0268	A04	C0267	vessel	Aorte thoracique descendante	TA12:4186	G01	aggregate	NON_EVALUE
+C0269	A04	C0267	vessel	Aorte abdominale	TA12:4205	G01;G03;G05	aggregate	NON_EVALUE
+C0270	A04	C0269	vessel	Tronc cœliaque	TA12:4211	G05;G16	aggregate	NON_EVALUE
+C0271	A04	C0269	vessel	Artère mésentérique supérieure	TA12:4252	G05	aggregate	NON_EVALUE
+C0272	A04	C0269	vessel	Artère mésentérique inférieure	TA12:4291	G05	aggregate	NON_EVALUE
+C0273	A04	C0269	interface	Bifurcation aortique, frontière de la tranche	TA12:4297	G01;G14	deferred	NON_EVALUE

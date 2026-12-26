@@ -1,0 +1,80 @@
+ta2_2_07_ch04_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1974	53	repere	-	Chapitre du système musculaire, périmètre de catalogue, sans volume ou commande supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1975	53	regroupe	C3174	Regroupement des organes et unités musculaires striées non cardiaques ; ne pas créer un organe collectif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1976	53	regroupe	C0564;C3174	Classe de muscle squelettique reliée au type histologique et au grain organe, sans identité des deux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1977	53	regroupe	C0524;C3174	Muscle strié cutané : classe régionale, mouvement de peau à distinguer du déplacement osseux ; instancier uniquement les muscles identifiés. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1978	53	regroupe	C0565;C3174	Muscle strié viscéral non cardiaque ; distinguer tissu, organe et contrôle régional, ne pas inclure le myocarde. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1979	53	regroupe	C3174;C0525	Type ou descripteur non additif : forme à ventre élargi et extrémités rétrécies. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1980	53	regroupe	C3174;C0525	Type ou descripteur non additif : forme aplatie. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1981	53	regroupe	C3174;C0525	Type ou descripteur non additif : orientation rectiligne de référence. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1982	53	regroupe	C3174;C0525	Type ou descripteur non additif : forme triangulaire. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1983	53	regroupe	C3174;C0525	Type ou descripteur non additif : contour quadrangulaire. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1984	53	regroupe	C3174;C0525	Type ou descripteur non additif : deux ventres. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1985	53	regroupe	C3174;C0525	Type ou descripteur non additif : deux chefs. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1986	53	regroupe	C3174;C0525	Type ou descripteur non additif : trois chefs. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1987	53	regroupe	C3174;C0525	Type ou descripteur non additif : quatre chefs. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1988	53	regroupe	C3174;C0525	Type ou descripteur non additif : faisceaux obliques sur un côté de l'aponévrose. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1989	53	regroupe	C3174;C0525	Type ou descripteur non additif : faisceaux obliques de deux côtés. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1990	53	regroupe	C3174;C0525	Type ou descripteur non additif : plusieurs territoires pennés. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1991	53	regroupe	C3174;C0525	Type ou descripteur non additif : disposition circulaire. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1992	53	regroupe	C3174;C0525	Type ou descripteur non additif : fonction de fermeture ou modulation d'un orifice. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1993	53	regroupe	C3174;C0525	Type ou descripteur non additif : fonction d'élargissement d'une ouverture. Distinguer forme, trajet des fibres, activité et rôle selon position ; aucune loi de recrutement déduite du nom. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1994	53	regroupe	C3174	Grain organe générique ; additionner ses composants disjoints et non la représentation agrégée. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1995	53	candidat	C5939	Chef musculaire, territoire d'attache et trajet à identifier dans le muscle nommé ; pas une commande séparée par défaut. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1996	53	candidat	C5940	Ventre musculaire, domaine principalement contractile au sein du trajet ; n'est pas le muscle entier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1997	53	candidat	C5941	Attache du muscle, lien régional entre support et trajet musculotendineux ; distinguer extrémité de tissu et rôle selon mouvement. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1998	53	regroupe	C5941	Position supérieure de l'attache dans un référentiel anatomique explicite ; pas une deuxième interface. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1999	53	regroupe	C5941	Position inférieure de l'attache dans un référentiel anatomique explicite ; pas une deuxième interface. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2000	53	regroupe	C5941	Position médiale de l'attache dans un référentiel anatomique explicite ; pas une deuxième interface. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2001	53	regroupe	C5941	Position latérale de l'attache dans un référentiel anatomique explicite ; pas une deuxième interface. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2002	53	regroupe	C5941	Position proximale de l'attache dans un référentiel anatomique explicite ; pas une deuxième interface. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2003	53	regroupe	C5941	Position distale de l'attache dans un référentiel anatomique explicite ; pas une deuxième interface. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2004	53	regroupe	C5941	Extrémité relativement fixe pour la tâche et le référentiel considérés ; ne pas assigner une fixation absolue. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2005	53	regroupe	C5941	Extrémité mobile pour la tâche et le référentiel considérés ; peut échanger le rôle avec l'autre extrémité. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2006	53	regroupe	C0525	Faisceau intramusculaire, niveau intermédiaire décrit en TH08 ; ne pas doubler sa masse avec les fibres. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2007	53	regroupe	C0526	Endomysium : soutien conjonctif autour des fibres, continuité locale à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2008	53	regroupe	C0527	Périmysium : soutien autour des faisceaux, non nouvelle enveloppe de toutes les fibres. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2009	53	regroupe	C0528	Épimysium : enveloppe externe du muscle, interface avec fascia régional à instruire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2010	53	regroupe	C0539	Tendon générique déjà décrit en TH08 ; distinguer force et déformation selon site. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2011	53	candidat	C5942	Tendon intermédiaire entre ventres contractiles, conditionnel à la configuration ; force et excursion non fixées. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2012	53	candidat	C5943	Aponévrose de transmission, plan fibreux étendu, continu ou associé au tendon selon site ; déformation multidirectionnelle distincte du tendon libre. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2013	53	candidat	C5944	Arc tendineux, limite fibreuse d'attache ou de passage selon la région ; ne pas instancier un passage systématique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2014	54	candidat	C5945	Trochlée musculaire, support local déviant un trajet ; distinguer déviation, appui et friction. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2015	54	repere	-	Rubrique des fascias : les plans conjonctifs sont régionaux, sans enveloppe universelle additionnelle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2016	54	candidat	C5946	Fascia musculaire régional, plan conjonctif entourant ou séparant des muscles ; ne pas l'identifier globalement à l'épimysium. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2017	54	candidat	C5947	Plan fascial d'enveloppement ; limites et continuité à déterminer par territoire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2018	54	candidat	C5948	Fascia propre d'un muscle, limite conjonctive individuelle ; peut être continu avec l'épimysium sans créer deux couches indépendantes. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2019	54	candidat	C5949	Cloison entre muscles, support et séparation de loges ; continuités avec os, enveloppes et passages à documenter. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2020	54	candidat	C5950	Loge anatomique musculaire, contenu et limites définis par région ; ne pas assimiler à un muscle ni postuler un volume hydraulique fermé. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2021	54	candidat	C5951	Rétinaculum tendineux, renfort qui maintient un trajet près du support ; comparer géométrie et résistance avec gaine sans les identifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2022	54	regroupe	C0515;C0518	Regroupement des fascias des cavités du tronc ; exemples thoraciques déjà délimités, ne pas déduire une enveloppe continue unique. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2023	54	candidat	C5952	Fascia pariétal cavitaire, plan du côté de la paroi hors de la séreuse ; séparation réelle d'autres plans à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2024	54	candidat	C5953	Fascia viscéral, plan autour d'un viscère hors de sa surface séreuse lorsqu'elle existe ; limites régionales à vérifier. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2025	54	candidat	C5954	Fascia extrapéritonéal, tissu conjonctif régional dans l'espace extraséreux, distinct de la lumière péritonéale ; ne pas supposer trois couches partout. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2026	54	candidat	C5955	Renfort ligamentaire extrapéritonéal, à instancier par trajet et attaches réellement présents ; distinction d'un repli péritonéal. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2027	54	repere	-	Rubrique des bourses synoviales ; pas de bourse collective supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2028	54	regroupe	C0543	Bourse synoviale déjà cartographiée ; espace de glissement régional, présence et communications variables. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2029	54	regroupe	C3194	Couche fibreuse de paroi bursale, distincte du contenu et du revêtement synovial. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2030	54	regroupe	C3195	Revêtement synovial de bourse, limite d'échange avec le compartiment local. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2031	54	regroupe	C0543	Classe topographique sous-cutanée d'une bourse ; recensement et fonction par site réel, aucun stock ajouté au collectif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2032	54	regroupe	C0543	Classe topographique sous-musculaire d'une bourse ; recensement et fonction par site réel, aucun stock ajouté au collectif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2033	54	regroupe	C0543	Classe topographique sous-fasciale d'une bourse ; recensement et fonction par site réel, aucun stock ajouté au collectif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2034	54	regroupe	C0543	Classe topographique sous-tendineuse d'une bourse ; recensement et fonction par site réel, aucun stock ajouté au collectif. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2035	54	repere	-	Rubrique des gaines tendineuses ; une instance par trajet et cavité réellement décrits. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2036	54	regroupe	C3187	Couche fibreuse de gaine, support local distinct du revêtement synovial. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2037	54	regroupe	C3188;C3185;C3186	Organisation synoviale de gaine et ses deux versants, ne pas doubler leur surface d'échange ou le volume de glissement. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2038	54	regroupe	C3189	Vinculum ou mésotendon nommé par TA2, rapprochement contextuel ; vérifier configuration et vascularisation locale, pas équivalence morphologique universelle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2039	54	repere	-	Rubrique crânienne, pas une unité contractile supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2040	54	repere	-	Groupe des muscles de la tête : classement régional non exclusif de la fonction et des territoires cervicaux (note 293). Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2041	54	regroupe	C0392	Collectif des six muscles extrinsèques du globe par orbite ; C0392 reste le raccord de commande K0102, sans ajouter un septième effecteur. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2042	54	candidat	C5956	Droit supérieur du globe : trajet et insertion sclérale, contribution à l'orientation selon position de départ. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2043	54	candidat	C5957	Droit inférieur du globe, trajet à mesurer en trois dimensions ; contribution verticale et torsion dépendantes du regard. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2044	54	candidat	C5958	Droit médial du globe, effecteur orienté nasalement ; moment de force selon repère du globe et trajet. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2045	54	candidat	C5959	Droit latéral du globe, effecteur orienté temporalement ; distinguer géométrie, activation et abduction. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2046	54	candidat	C5960	Renfort de limitation latéral lié au droit latéral, connexion orbitale passive ou couplée à instruire, distinct du ventre contractile. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2047	54	candidat	C5961	Anneau tendineux commun de l'apex orbitaire, attaches des droits ; vérifier continuités avec gaine optique et périoste, ne pas imposer une origine identique à tous les muscles. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2048	54	candidat	C5962	Oblique supérieur du globe, trajet courbé par la trochlée ; rôle torsionnel et vertical dépendant de l'orientation. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2049	54	candidat	C5963	Trochlée de l'oblique supérieur, support de déviation distinct de la fossette osseuse C4762 et du tendon. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2050	55	candidat	C5964	Gaine du tendon de l'oblique supérieur près de la trochlée, nomenclature historique bursale remplacée par gaine (note 294) ; glissement à instruire, pas une bourse supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2051	55	candidat	C5965	Oblique inférieur du globe, trajet courbe propre, croisement avec droit inférieur ; distinguer torsion, orientation et contrainte du trajet. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+2052	55	candidat	C5966	Releveur strié de la paupière supérieure, distinct des six effecteurs de rotation et du muscle tarsal lisse ; mesurer ouverture et mouvement palpébral. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

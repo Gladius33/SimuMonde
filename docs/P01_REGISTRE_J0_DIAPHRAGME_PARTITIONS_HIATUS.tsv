@@ -1,0 +1,24 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6177	A03	C0059	region	Hémidiaphragme droit, territoire latéralisé incluant tissu contractile et support tendineux ; le centre est partagé, ne pas sommer deux volumes indépendants.	TA04:2328	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6178	A03	C0059	region	Hémidiaphragme gauche, territoire latéralisé incluant tissu contractile et support tendineux ; appuis et excursions ne sont pas imposés symétriques.	TA04:2329	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6179	A03	C6177	region	Musculature de l'hémidiaphragme droit, partie contractile à distinguer du centre tendineux ; partitions régionales non additives.	TA04:2330	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6180	A03	C6179	region	Partie lombaire droite, territoire contractile à attaches postérieures ; bras de levier et charge par région à établir.	TA04:2331	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6181	A03	C6180	structure	Pilier droit du diaphragme, faisceaux et attaches lombaires, contribution variable à la bordure œsophagienne ; ne pas assimiler crus et hiatus.	TA04:2332	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6182	A03	C6181	interface	Passage droit des nerfs splanchniques thoraciques, topologie variable, note 334 ; un passage commun peut précéder la divergence des nerfs. Aucun débit d'air.	TA04:2333	G02;G05;G12;G15	deferred	NON_EVALUE
+C6183	A03	C6180	region	Arc médial droit, renfort fibreux au voisinage du psoas ; note 335, dénomination ligament sans présumer une insertion os-à-os ni contraction.	TA04:2334	G02;G06;G08;G15	deferred	NON_EVALUE
+C6184	A03	C6180	region	Arc latéral droit, renfort fibreux au voisinage du carré des lombes ; note 336, distinguer du muscle et de l'arc médial.	TA04:2335	G02;G06;G08;G15	deferred	NON_EVALUE
+C6185	A03	C6179	region	Partie costale droite, fibres à attaches costales ; zone d'apposition et excursion dépendent du volume, ne pas imposer un gain de pression.	TA04:2336	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6186	A03	C6179	region	Partie sternale droite, fibres antérieures au voisinage xiphoïdien ; ne pas confondre avec triangle sternocostal.	TA04:2337	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6187	A03	C6177	region	Triangle sternocostal droit, limite régionale entre attaches antérieures et costales ; pas de brèche pathologique, de conduit ou de pompe par défaut.	TA04:2338	G02;G06;G15	deferred	NON_EVALUE
+C6188	A03	C6177	region	Triangle lombocostal droit, limite postérolatérale entre territoires musculaires ; ne pas transformer un repère en communication thoracoabdominale ouverte.	TA04:2339	G02;G06;G15	deferred	NON_EVALUE
+C6189	A03	C0059	structure	Arc médian, réunion fibreuse à proximité de la limite aortique, note 337 ; géométrie et continuité des piliers variables, aucune compression imposée.	TA04:2343	G02;G06;G08;G15	deferred	NON_EVALUE
+C6190	A03	C6178	region	Musculature de l'hémidiaphragme gauche, partition contractile distincte du centre ; ne pas dédoubler la masse de l'organe.	TA04:2345	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6191	A03	C6190	region	Partie lombaire gauche, territoire postérieur ; attaches et mécanique distinctes du côté droit.	TA04:2346	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6192	A03	C6191	structure	Pilier gauche du diaphragme, attaches lombaires et faisceaux à participation variable à la limite du hiatus œsophagien.	TA04:2347	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6193	A03	C6192	interface	Passage gauche des nerfs splanchniques thoraciques ; branches et sites de traversée variables, distinguer nerfs et limite régionale.	TA04:2348	G02;G05;G12;G15	deferred	NON_EVALUE
+C6194	A03	C6191	region	Arc médial gauche, renfort fibreux lié au territoire du psoas ; non effecteur, distinguer continuité fasciale et attache mécanique.	TA04:2349	G02;G06;G08;G15	deferred	NON_EVALUE
+C6195	A03	C6191	region	Arc latéral gauche, renfort fibreux proche du carré des lombes ; ne pas attribuer une force musculaire au renfort.	TA04:2350	G02;G06;G08;G15	deferred	NON_EVALUE
+C6196	A03	C6190	region	Partie costale gauche, fibres à attaches costales et zone d'apposition ; mesurer côté, niveau, volume et pression séparément.	TA04:2351	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6197	A03	C6190	region	Partie sternale gauche, fibres antérieures au voisinage xiphoïdien ; distinguée du triangle sternocostal.	TA04:2352	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6198	A03	C6178	region	Triangle sternocostal gauche, limite antérieure entre portions ; pas de communication ni d'effecteur indépendant.	TA04:2353	G02;G06;G15	deferred	NON_EVALUE
+C6199	A03	C6178	region	Triangle lombocostal gauche, limite postérolatérale ; ne pas déduire une brèche ou un passage de matière de sa nomenclature.	TA04:2354	G02;G06;G15	deferred	NON_EVALUE

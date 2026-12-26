@@ -1,0 +1,25 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0158	A16	C0116	compartment	Interstitium tissulaire, hors lumière vasculaire	OS21.1	G03;G08	initial	NON_EVALUE
+C0159	A04	-	interface	Paroi d’échange microvasculaire du territoire représentatif	OS20.3	G08	initial	NON_EVALUE
+C0160	A04	C0159	interface	Glycocalyx endothélial et frontière sous-glycocalyx	REF_MICRO	G08	deferred	NON_EVALUE
+C0161	A12	-	vessel	Capillaires lymphatiques initiaux, hors spécialisation digestive	OS21.1	G08	initial	NON_EVALUE
+C0162	A12	C0161	interface	Entrées endothéliales des capillaires lymphatiques	OS21.1	G08	aggregate	NON_EVALUE
+C0163	A12	-	vessel	Collecteurs superficiels, repère de trajet	OS21.1	G08	aggregate	NON_EVALUE
+C0164	A12	-	vessel	Collecteurs profonds, repère de trajet	OS21.1	G08	aggregate	NON_EVALUE
+C0165	A12	-	interface	Valvules des collecteurs lymphatiques	OS21.1	G08	aggregate	NON_EVALUE
+C0166	A12	-	organ	Ganglion lymphatique, unité de passage représentative	TA13:5192	G08;G09	aggregate	NON_EVALUE
+C0167	A12	C0166	structure	Capsule ganglionnaire	TA13:5193	G08;G09	deferred	NON_EVALUE
+C0168	A12	C0166	structure	Hile ganglionnaire	TA13:5194	G08;G09	deferred	NON_EVALUE
+C0169	A12	C0166	region	Cortex ganglionnaire	TA13:5196	G08;G09	deferred	NON_EVALUE
+C0170	A12	C0166	region	Médulla ganglionnaire	TA13:5197	G08;G09	deferred	NON_EVALUE
+C0171	A12	C0166	vessel	Afférences lymphatiques ganglionnaires	OS21.1	G08	aggregate	NON_EVALUE
+C0172	A12	C0166	vessel	Efférence lymphatique ganglionnaire	OS21.1	G08	aggregate	NON_EVALUE
+C0173	A12	-	vessel	Tronc lymphatique intestinal	TA12:5148	G05;G08	aggregate	NON_EVALUE
+C0174	A12	-	vessel	Tronc lymphatique lombaire droit	TA12:5146	G08	aggregate	NON_EVALUE
+C0175	A12	-	vessel	Tronc lymphatique lombaire gauche	TA12:5147	G08	aggregate	NON_EVALUE
+C0176	A12	C0137	structure	Citerne du chyle, configuration non obligatoire	TA12:5145	G05;G08	deferred	NON_EVALUE
+C0177	A12	-	vessel	Conduit lymphatique droit, configuration non obligatoire	TA12:5132	G08	aggregate	NON_EVALUE
+C0178	A12	-	vessel	Troncs droits jugulaire, subclavier et bronchomédiastinal	TA12:5133;TA12:5134;TA12:5135	G08	aggregate	NON_EVALUE
+C0179	A04	-	interface	Jonction lymphoveineuse droite, repère de sortie	TA12:5132[note 746]	G08	initial	NON_EVALUE
+C0180	A12	-	compartment	Contenu luminal lymphatique par territoire	OS21.1	G05;G08	initial	NON_EVALUE
+C0181	A12	-	process	Propulsion locale et compression externe, à distinguer	OS21.1	G08	deferred	NON_EVALUE

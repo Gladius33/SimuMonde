@@ -3100,3 +3100,9 @@ P01_AUDIT_TA2_CH07_THORAX.tsv	7	3321	-	C6953	ancrage_propose	Réflexion postéri
 P01_AUDIT_TA2_CH07_THORAX.tsv	8	3322	-	C6954	ancrage_propose	Enveloppe collective C6954, feuillets C0046/C0047 non redondants.	TA2_CH07_3315_3324
 P01_AUDIT_TA2_CH07_THORAX.tsv	9	3323	-	C6955	ancrage_propose	Séreuse et revêtement mésothélial C6958, distinguer couche et feuillet.	TA2_CH07_3315_3324
 P01_AUDIT_TA2_CH07_THORAX.tsv	10	3324	-	C6956	ancrage_propose	Soutien sous-séreux distinct de séreuse ; limites régionales et histologiques à vérifier.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	13	3327	-	C6961	ancrage_propose	Coupole cervicale, distincte du support C0517 et de l'apex C6896.	TA2_CH07_3325_3332
+P01_AUDIT_TA2_CH07_THORAX.tsv	14	3328	-	C6962	ancrage_propose	Secteur costal : synonyme costovertebral n'annule pas TA3329.	TA2_CH07_3325_3332
+P01_AUDIT_TA2_CH07_THORAX.tsv	15	3329	-	C6963	ancrage_propose	Secteur vertébral, distinct de face pulmonaire et du récessus.	TA2_CH07_3325_3332
+P01_AUDIT_TA2_CH07_THORAX.tsv	16	3330	-	C6964	ancrage_propose	Secteur médiastinal, distinct de péricarde, continuité hilaire.	TA2_CH07_3325_3332
+P01_AUDIT_TA2_CH07_THORAX.tsv	17	3331	-	C6965	ancrage_propose	Secteur diaphragmatique, distinct de muscle et de récessus.	TA2_CH07_3325_3332
+P01_AUDIT_TA2_CH07_THORAX.tsv	18	3332	-	C6966	ancrage_propose	Repli pulmonaire sous-hilaire, morphologie et contenu lymphatique ; ni ligament os-os ni attache diaphragmatique universelle.	TA2_CH07_3325_3332

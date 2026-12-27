@@ -11,7 +11,7 @@ C0513	A03	-	structure	Fascia pectoral, enveloppe passive	TA04:2317	G06	deferred	
 C0514	A03	-	structure	Fascia clavipectoral et repères associés	TA04:2318	G06	deferred	NON_EVALUE
 C0515	A03	-	structure	Plan fascial thoracique	TA04:2322	G02;G06	deferred	NON_EVALUE
 C0516	A03	-	structure	Plan endothoracique, distinct de la plèvre	TA04:2323	G02	deferred	NON_EVALUE
-C0517	A03	-	structure	Membrane suprapleurale	TA04:2324	G02	deferred	NON_EVALUE
+C0517	A03	-	structure	Membrane suprapleurale, soutien fascial distinct de la coupole pleurale C6961 ; continuités cervicales et maturité à préciser, configuration prénatale C6968 et possible scalène minime C6967 non universel.	TA04:2324	G02;G06;G15	deferred	NON_EVALUE
 C0518	A03	-	structure	Plan fascial phrénicopleural	TA04:2325	G02	deferred	NON_EVALUE
 C0519	A03	-	structure	Attache phrénico-œsophagienne supérieure	TA04:2326	G02;G05	deferred	NON_EVALUE
 C0520	A03	C0059	structure	Centre tendineux du diaphragme, support passif	TA04:2340	G02	deferred	NON_EVALUE

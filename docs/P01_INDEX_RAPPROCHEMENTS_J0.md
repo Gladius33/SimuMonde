@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3101 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
-| Total | Union des trois fichiers | 7696 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3107 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
+| Total | Union des trois fichiers | 7702 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -184,3 +184,5 @@ Le 27 décembre à 04 h 30, un rapprochement historique (3299) est affiné et hu
 Le 27 décembre à 05 h, sept dispositions détaillées TA2 3308–3314 sont ajoutées en partie 02, positions déjà liées. Total 7687 lignes (4000 historique 01a + 595 historique 01b + 3092 partie 02). Chapitre respiratoire 3133–3314 entièrement revu séquentiellement, 181 positions liées et une rubrique disposée sans C ; aucune qualification.
 
 27 décembre à 05 h 30 : TA3315–3324, 1 clé historique affinée (3316), 9 ajoutées à la partie 02, dont TA3315 nouvel ancrage net. Total 7 696 lignes.
+
+27 décembre à 06 h : TA3325–3332, deux clés historiques affinées et six nouvelles lignes partie 02, sans gain net de positions avec C. Total 7 702 lignes.

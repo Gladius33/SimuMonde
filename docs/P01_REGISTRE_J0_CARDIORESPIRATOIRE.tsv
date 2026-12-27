@@ -44,8 +44,8 @@ C0042	A06	C6911	structure	Bronchioles terminales, dernières branches purement c
 C0043	A06	C6911	structure	Bronchioles respiratoires, voies portant des ouvertures alvéolaires, transition vers conduits C0044 ; distinction avec C0042 et limites de génération à documenter.	OS22.1	G01	aggregate	NON_EVALUE
 C0044	A06	-	structure	Canaux alvéolaires	OS22.1	G01	aggregate	NON_EVALUE
 C0045	A06	-	structure	Alvéoles pulmonaires	OS22.1	G01	initial	NON_EVALUE
-C0046	A06	C6954	tissue	Feuillet pariétal de la plèvre, revêt les parois selon régions ; distinguer tissus de soutien, innervation, vaisseaux, lymphatiques et ouvertures proposées C6959. Continuité et mobilisation à vérifier.	TA07:3326	G02;G06;G08;G09	initial	NON_EVALUE
-C0047	A06	C6954	tissue	Feuillet viscéral revêtant surface pulmonaire, continu avec pariétal aux réflexions ; distinguer adhésion au poumon, glissement relatif et couches microscopiques ; traitement par côté.	TA07:3325	G02;G06;G08;G09	initial	NON_EVALUE
+C0046	A06	C6954	tissue	Feuillet pariétal de la plèvre ; coupole C6961 et secteurs C6962–C6965, continuité et mobilité selon côté. Distinguer innervation, tissu de soutien, réseaux et passages de drainage, non quatre nouvelles membranes.	TA07:3326	G02;G06;G08;G09	initial	NON_EVALUE
+C0047	A06	C6954	tissue	Feuillet viscéral ou pulmonaire (synonymie TA2 note486), revêt le poumon, continuité avec pariétal aux réflexions hilaires ; distinguer support microscopique, glissement et réseau lymphatique C6969.	TA07:3325	G02;G06;G08;G09	initial	NON_EVALUE
 C0048	A06	C6948	compartment	Cavité pleurale, espace potentiel par côté entre feuillets, avec film C6957 et récessus C6949. Pas de communication droite-gauche ordinaire présumée, pas de volume gazeux normal ni pression uniforme imposée.	TA07:3316;OS22.3	G02;G06;G08	initial	NON_EVALUE
 C0049	A06	-	interface	Interface alvéolo-capillaire	OS22.4	G01	initial	NON_EVALUE
 C0050	A06	-	tissue	Épithélium alvéolaire	OS22.1	G01	aggregate	NON_EVALUE

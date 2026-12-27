@@ -33,11 +33,11 @@ ta2_2_07_ch07_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3346	rattache	C0602	Enveloppe fibreuse existante, non cavité ni séreuse.	A_REVOIR	VERIFIE_SOURCE
 3347	rattache	C0607	Feuillet pariétal séreux, distinguer regroupement sac pariétal.	A_REVOIR	VERIFIE_SOURCE
 3348	rattache	C0608	Cavité péricardique et liquide C6988, sans communication libre pleurale.	A_REVOIR	VERIFIE_SOURCE
-3349	differe	C0015	Prolongement transversal de la cavité, pas un sinus sanguin	A_REVOIR	VERIFIE_SOURCE
-3350	differe	C0015	Prolongement de la cavité derrière l’oreillette gauche ; note 490	A_REVOIR	VERIFIE_SOURCE
-3351	rattache	C0014	Le référentiel signale l’épicarde comme synonyme de ce feuillet seulement, pas du péricarde entier	A_REVOIR	VERIFIE_SOURCE
-3352	differe	C0015	Repli séreux lié à un vestige veineux ; ne pas créer un vaisseau perméable, note 491	A_REVOIR	VERIFIE_SOURCE
-3353	differe	-	Sous-région postérieure à délimiter	A_REVOIR	VERIFIE_SOURCE
-3354	differe	-	Interface conjonctive carène–péricarde à détailler ; note 492	A_REVOIR	VERIFIE_SOURCE
-3355	differe	-	Structure musculaire à recouper avec le chapitre des muscles	A_REVOIR	VERIFIE_SOURCE
-3356	differe	-	Structure musculaire à recouper avec le chapitre des muscles	A_REVOIR	VERIFIE_SOURCE
+3349	rattache	C6994	Région transverse C6994, non sinus sanguin ni stock indépendant.	A_REVOIR	VERIFIE_SOURCE
+3350	rattache	C6995	Cul-de-sac rétroatrial C6995, note490, distinguer du passage transverse.	A_REVOIR	VERIFIE_SOURCE
+3351	rattache	C0014	Épicarde au grain de feuillet viscéral, note489 lue avec TA3351 ; continuité pariétale sans identité du sac.	A_REVOIR	VERIFIE_SOURCE
+3352	rattache	C6996	Repli séreux vestigial, note491, distinct du ligament C7004 et du vaisseau éventuellement perméable.	A_REVOIR	VERIFIE_SOURCE
+3353	rattache	C6997	Secteur postérieur anatomique, non équivalence ITMIG C6983.	A_REVOIR	VERIFIE_SOURCE
+3354	rattache	C6998	Renfort conjonctif ; géométrie note492 comparée à 28577160, divergence non résolue.	A_REVOIR	VERIFIE_SOURCE
+3355	rattache	C6999	Structure nommée et décrite historiquement ; présence, histologie et force non établies, conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+3356	rattache	C7000	Cas anatomique 22585455, bande lisse conditionnelle, aucune universalité.	A_REVOIR	VERIFIE_SOURCE

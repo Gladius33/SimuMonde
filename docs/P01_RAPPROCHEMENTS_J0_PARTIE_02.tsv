@@ -3302,3 +3302,13 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	85	3551	-	C7282	ancrage_propose	Commis
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	86	3552	-	C7283	ancrage_propose	Fente vulvaire, espace délimité par les reliefs voisins ; pas de paroi tissulaire ou conduit supplémentaire.	TA09_3546_3554
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	87	3553	-	C3634	ancrage_propose	Classe régionale non additive avec C7287/C7288.	TA09_3546_3554
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	88	3554	-	C7284	ancrage_propose	Frein des petites lèvres, repère de continuité postérieure ; distinct de la commissure et des plis voisins, aucune fonction indépendante supposée.	TA09_3546_3554
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	89	3555	-	C7296	ancrage_propose	Repli de surface distinct des structures profondes.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	90	3556	-	C7297;C7304	ancrage_propose	Frein et interface fibreuse étudiée, distinguer nomenclature et preuve histologique.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	91	3557	-	C7103	rapprochement_contextuel	Même orifice TA08:3432, aucune nouvelle instance.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	92	3558	-	C3636	rapprochement_contextuel	Territoire de surface histologique déjà inscrit, non lumière vaginale.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	93	3559	-	C7298	ancrage_propose	Fosse régionale, ni conduit ni organe.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	94	3560	-	C7299;C7302;C7303;C3653	rapprochement_contextuel	Classe et instances droite/gauche ; C3653 contexte histologique, pas de volume additionnel.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	95	3561	-	C7300	ancrage_propose	Continuité anatomique à instruire, pas de propriété de flux déduite.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	96	3562	-	C7301	ancrage_propose	Frontière vaginale distincte de C3629 et C7103.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	97	3563	-	C3639	rapprochement_contextuel	Classe glandulaire majeure déjà inscrite, ni produit ni débit.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	98	3564	-	C3645;C7307	rapprochement_contextuel	Classe mineure et observable de variation, distinctes de la majeure.	ta2-vestibule-glandes-3555-3564

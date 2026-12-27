@@ -18,16 +18,16 @@ C3632	A14	C3630	tissue	Tissu adipeux sous-cutané de la grande lèvre, géométr
 C3633	A14	C3630	tissue	Couche de muscle lisse décrite dans la grande lèvre, présence et agencement à vérifier	TH08:H3.07.01.5.00005;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
 C3634	A14	C0378	region	Petite lèvre, classe régionale distincte de la grande lèvre ; instances droite C7287 et gauche C7288 non additives avec la classe.	TH08:H3.07.01.5.00006;TH08_folio:70;TA09:3553	G09;G14	deferred	NON_EVALUE
 C3635	A14	C3634	tissue	Peau de la petite lèvre, transition régionale de revêtement	TH08:H3.07.01.5.00007;TH08_folio:70	G09;G14	deferred	NON_EVALUE
-C3636	A14	C0378	region	Vestibule vaginal, territoire de surface entre structures externes et orifices	TH08:H3.07.01.5.00008;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3636	A14	C0378	region	Vestibule vaginal, territoire de surface distinct de la lumière vaginale et du méat urétral C7103 ; fosse C7298, limites à préciser.	TH08:H3.07.01.5.00008;TH08_folio:70;TA09:3558	G09;G14	deferred	NON_EVALUE
 C3637	A14	C3636	tissue	Revêtement pavimenteux stratifié vestibulaire, ne pas imposer kératinisation uniforme	TH08:H3.07.01.5.00009;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3638	A14	C3636	tissue	Chorion de muqueuse vestibulaire, soutien et limites glandulaires à préciser	TH08:H3.07.01.5.00010;TH08_folio:70	G09;G14	deferred	NON_EVALUE
-C3639	A14	C3636	structure	Glande vestibulaire majeure, territoire sécrétoire pair, organisation des conduits à confirmer	TH08:H3.07.01.5.00011;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3639	A14	C3636	structure	Glande vestibulaire majeure, classe des territoires sécrétoires pairs ; distinguer conduits, unités sécrétrices et produit, aucune quantité uniforme.	TH08:H3.07.01.5.00011;TH08_folio:70;TA09:3563	G09;G14	deferred	NON_EVALUE
 C3640	A14	C3639	cell	Cellule sécrétrice exocrine de glande vestibulaire majeure, quantité de produit distincte de présence histologique	TH08:H3.07.01.5.00012;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3641	A14	C3640	component	Goutte ou vésicule de mucus intracellulaire, différencier produit stocké et libéré	TH08:H3.07.01.5.00013;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3642	A14	C3640	component	Corps filamentaire de la cellule glandulaire, nature locale à documenter	TH08:H3.07.01.5.00014;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3643	A14	C3639	cell	Cellule à caractère endocrine décrite dans la glande vestibulaire majeure ; marqueurs et localisation à vérifier selon note 94	TH08:H3.07.01.5.00015;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3644	A14	C3639	cell	Cellule myoépithéliale de la glande vestibulaire majeure, instance régionale à distinguer du muscle vasculaire	TH08:H3.07.01.5.00016;TH08_folio:70	G09;G14	deferred	NON_EVALUE
-C3645	A14	C3636	structure	Glande vestibulaire mineure, catégorie locale distincte de la glande majeure	TH08:H3.07.01.5.00017;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3645	A14	C3636	structure	Glandes vestibulaires mineures, catégorie locale distincte de la glande majeure ; nombre, distribution et sécrétion à instruire, C7307.	TH08:H3.07.01.5.00017;TH08_folio:70;TA09:3564	G09;G14	deferred	NON_EVALUE
 C3646	A14	C0378	structure	Glande sudoripare anogénitale selon TH08, distribution et spécificité moléculaire à vérifier, note 95	TH08:H3.07.01.5.00018;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3647	A14	C0378	structure	Clitoris, cadre anatomique de territoires vasculaires et enveloppes distincts	TH08:H3.07.01.5.00019;TH08_folio:70	G01;G09;G12;G14	deferred	NON_EVALUE
 C3648	A14	C3647	tissue	Corps caverneux clitoridien, tissu vasculaire spécialisé distinct du territoire spongieux	TH08:H3.07.01.5.00020;TH08_folio:70	G01;G09;G14	deferred	NON_EVALUE
@@ -35,7 +35,7 @@ C3649	A14	C3648	tissue	Albuginée du corps caverneux, enveloppe fibreuse et prop
 C3650	A14	C3648	structure	Trabécules du tissu caverneux, charpente et espaces sanguins distincts	TH08:H3.07.01.5.00022;TH08_folio:71	G01;G06;G09;G14	deferred	NON_EVALUE
 C3651	A14	C3648	tissue	Endothélium continu des espaces caverneux, spécificité locale distincte de tout endothélium vasculaire	TH08:H3.07.01.5.00023;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
 C3652	A14	C3648	compartment	Espaces vasculaires caverneux, volume et connexion à mesurer sans déduire pression ni débit	TH08:H3.07.01.5.00024;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
-C3653	A14	C3647	tissue	Territoire spongieux clitoridien, incluant la mention du bulbe vestibulaire dans la note 96 ; relation topographique à arbitrer	TH08:H3.07.01.5.00025;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
+C3653	A14	C3647	tissue	Territoire spongieux clitoridien selon TH08, dont note 96 sur bulbe ; rapprochement contextuel C7299 et C7302/C7303, sans fusion ni volume additionné.	TH08:H3.07.01.5.00025;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE
 C3654	A14	C3653	tissue	Enveloppe albuginéale du territoire spongieux, ne pas importer les propriétés du corps caverneux	TH08:H3.07.01.5.00026;TH08_folio:71	G01;G06;G09;G14	deferred	NON_EVALUE
 C3655	A14	C3653	structure	Trabécules du tissu spongieux, continuité avec régions voisines à vérifier	TH08:H3.07.01.5.00027;TH08_folio:71	G01;G06;G09;G14	deferred	NON_EVALUE
 C3656	A14	C3653	tissue	Endothélium continu du tissu spongieux, distinct du contexte caverneux	TH08:H3.07.01.5.00028;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE

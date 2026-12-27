@@ -87,16 +87,16 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3552	rattache	C7283	Fente vulvaire, espace délimité par les reliefs voisins ; pas de paroi tissulaire ou conduit supplémentaire.	A_REVOIR	VERIFIE_SOURCE
 3553	rattache	C3634	Classe régionale non additive avec C7287/C7288.	A_REVOIR	VERIFIE_SOURCE
 3554	rattache	C7284	Frein des petites lèvres, repère de continuité postérieure ; distinct de la commissure et des plis voisins, aucune fonction indépendante supposée.	A_REVOIR	VERIFIE_SOURCE
-3555	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3556	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3557	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3558	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3559	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3560	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3561	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3562	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3563	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3564	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
+3555	rattache	C7296	Repli de surface distinct des structures profondes.	A_REVOIR	VERIFIE_SOURCE
+3556	rattache	C7297;C7304	Frein et interface fibreuse étudiée, distinguer nomenclature et preuve histologique.	A_REVOIR	VERIFIE_SOURCE
+3557	rattache	C7103	Même orifice TA08:3432, aucune nouvelle instance.	A_REVOIR	VERIFIE_SOURCE
+3558	rattache	C3636	Territoire de surface histologique déjà inscrit, non lumière vaginale.	A_REVOIR	VERIFIE_SOURCE
+3559	rattache	C7298	Fosse régionale, ni conduit ni organe.	A_REVOIR	VERIFIE_SOURCE
+3560	rattache	C7299;C7302;C7303;C3653	Classe et instances droite/gauche ; C3653 contexte histologique, pas de volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+3561	rattache	C7300	Continuité anatomique à instruire, pas de propriété de flux déduite.	A_REVOIR	VERIFIE_SOURCE
+3562	rattache	C7301	Frontière vaginale distincte de C3629 et C7103.	A_REVOIR	VERIFIE_SOURCE
+3563	rattache	C3639	Classe glandulaire majeure déjà inscrite, ni produit ni débit.	A_REVOIR	VERIFIE_SOURCE
+3564	rattache	C3645;C7307	Classe mineure et observable de variation, distinctes de la majeure.	A_REVOIR	VERIFIE_SOURCE
 3565	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
 3566	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
 3567	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE

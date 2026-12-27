@@ -3339,3 +3339,10 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	123	3589	-	C3662;C7345	rapprochement_c
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	124	3590	-	C7338;C7346	ancrage_propose	Attache supérieure, variabilité observable.	ta2-vaginale-ligaments-epididyme-3584-3592
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	125	3591	-	C7339;C7346	ancrage_propose	Attache inférieure distincte du ligament scrotal.	ta2-vaginale-ligaments-epididyme-3584-3592
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	126	3592	-	C7340;C7347	ancrage_propose	Récessus de cavité, contexte de développement, non volume additionnel.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	127	3593	-	C3663;C7348;C7349;C7350;C7351;C7352	rapprochement_contextuel	Enveloppe historique et observables, distincte des parois tubulaires.	ta2-capsule-parenchyme-3593-3599
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	128	3594	-	C3664;C7353	rapprochement_contextuel	Couche vasculaire et contexte microvasculaire, pas de débit inféré.	ta2-capsule-parenchyme-3593-3599
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	129	3595	-	C3665	rapprochement_contextuel	Repère de soutien historique, distinct de la lumière des voies.	ta2-capsule-parenchyme-3593-3599
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	130	3596	-	C3666	rapprochement_contextuel	Cloisons fibreuses existantes, non unités supplémentaires.	ta2-capsule-parenchyme-3593-3599
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	131	3597	-	C3667;C7354	rapprochement_contextuel	Lobules et méthode de dénombrement, non nouvelles instances.	ta2-capsule-parenchyme-3593-3599
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	132	3598	-	C3668;C7355;C7356;C7360;C7361	rapprochement_contextuel	Classe parenchymateuse et observables distincts des composants histologiques.	ta2-capsule-parenchyme-3593-3599
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	133	3599	-	C3673;C7357;C7358;C7359	rapprochement_contextuel	Classe tubulaire, paroi et mesures séparées ; aucune durée déduite de l'espace.	ta2-capsule-parenchyme-3593-3599

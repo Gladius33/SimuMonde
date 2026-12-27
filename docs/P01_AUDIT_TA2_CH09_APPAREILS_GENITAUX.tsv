@@ -125,13 +125,13 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3590	rattache	C7338;C7346	Attache supérieure, variabilité observable.	A_REVOIR	VERIFIE_SOURCE
 3591	rattache	C7339;C7346	Attache inférieure distincte du ligament scrotal.	A_REVOIR	VERIFIE_SOURCE
 3592	rattache	C7340;C7347	Récessus de cavité, contexte de développement, non volume additionnel.	A_REVOIR	VERIFIE_SOURCE
-3593	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3594	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3595	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3596	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3597	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3598	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3599	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
+3593	rattache	C3663;C7348;C7349;C7350;C7351;C7352	Enveloppe historique et observables, distincte des parois tubulaires.	A_REVOIR	VERIFIE_SOURCE
+3594	rattache	C3664;C7353	Couche vasculaire et contexte microvasculaire, pas de débit inféré.	A_REVOIR	VERIFIE_SOURCE
+3595	rattache	C3665	Repère de soutien historique, distinct de la lumière des voies.	A_REVOIR	VERIFIE_SOURCE
+3596	rattache	C3666	Cloisons fibreuses existantes, non unités supplémentaires.	A_REVOIR	VERIFIE_SOURCE
+3597	rattache	C3667;C7354	Lobules et méthode de dénombrement, non nouvelles instances.	A_REVOIR	VERIFIE_SOURCE
+3598	rattache	C3668;C7355;C7356;C7360;C7361	Classe parenchymateuse et observables distincts des composants histologiques.	A_REVOIR	VERIFIE_SOURCE
+3599	rattache	C3673;C7357;C7358;C7359	Classe tubulaire, paroi et mesures séparées ; aucune durée déduite de l'espace.	A_REVOIR	VERIFIE_SOURCE
 3600	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
 3601	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
 3602	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE

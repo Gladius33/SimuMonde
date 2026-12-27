@@ -3168,3 +3168,11 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	50	3406	-	C7057	ancrage_propose	Relief uvulaire,
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	51	3407	-	C7058	ancrage_propose	Séreuse régionale, non couverture de toutes les faces.	TA2_3401_3409_20261227_1000
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	52	3408	-	C7059	ancrage_propose	Sous-séreuse, support et non deuxième revêtement.	TA2_3401_3409_20261227_1000
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	53	3409	-	C7060	ancrage_propose	Musculeuse globale, faisceaux, note495 : pas trois strates universelles.	TA2_3401_3409_20261227_1000
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	54	3410	-	C7067	ancrage_propose	Collectif musculaire trigonal, pas stock supplémentaire.	TA2_3410_3418_20261227_1030
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	55	3411	-	C7068	ancrage_propose	Superficiel, continuité urétérale à contrôler selon série.	TA2_3410_3418_20261227_1030
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	56	3412	-	C7069	ancrage_propose	Profond, affiliations anatomiques divergentes à arbitrer.	TA2_3410_3418_20261227_1030
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	58	3414	-	C7070	ancrage_propose	Portion non stratifiée, faisceaux entrecroisés.	TA2_3410_3418_20261227_1030
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	59	3415	-	C7071	ancrage_propose	Portion cervicale, au col, pas nouvel effecteur autonome.	TA2_3410_3418_20261227_1030
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	60	3416	-	C7072	ancrage_propose	Orientation longitudinale externe régionale.	TA2_3410_3418_20261227_1030
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	61	3417	-	C7073	ancrage_propose	Orientation circulaire régionale, pas sphincter ajouté.	TA2_3410_3418_20261227_1030
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	62	3418	-	C7074	ancrage_propose	Orientation longitudinale interne régionale.	TA2_3410_3418_20261227_1030

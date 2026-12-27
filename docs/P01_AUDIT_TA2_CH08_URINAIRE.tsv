@@ -52,15 +52,15 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3407	rattache	C7058	Séreuse régionale, non couverture de toutes les faces.	A_REVOIR	VERIFIE_SOURCE
 3408	rattache	C7059	Sous-séreuse, support et non deuxième revêtement.	A_REVOIR	VERIFIE_SOURCE
 3409	rattache	C7060	Musculeuse globale, faisceaux, note495 : pas trois strates universelles.	A_REVOIR	VERIFIE_SOURCE
-3410	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3411	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3412	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3413	differe	C0085;C0453	Paroi, muscles ou repères internes ; miction et régulation restent à décrire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3414	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3415	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3416	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3417	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3418	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3410	rattache	C7067	Collectif musculaire trigonal, pas stock supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3411	rattache	C7068	Superficiel, continuité urétérale à contrôler selon série.	A_REVOIR	VERIFIE_SOURCE
+3412	rattache	C7069	Profond, affiliations anatomiques divergentes à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+3413	rattache	C0453	Détrusor sous musculeuse C7060, note497 historique ; portions distinctes.	A_REVOIR	VERIFIE_SOURCE
+3414	rattache	C7070	Portion non stratifiée, faisceaux entrecroisés.	A_REVOIR	VERIFIE_SOURCE
+3415	rattache	C7071	Portion cervicale, au col, pas nouvel effecteur autonome.	A_REVOIR	VERIFIE_SOURCE
+3416	rattache	C7072	Orientation longitudinale externe régionale.	A_REVOIR	VERIFIE_SOURCE
+3417	rattache	C7073	Orientation circulaire régionale, pas sphincter ajouté.	A_REVOIR	VERIFIE_SOURCE
+3418	rattache	C7074	Orientation longitudinale interne régionale.	A_REVOIR	VERIFIE_SOURCE
 3419	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
 3420	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
 3421	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE

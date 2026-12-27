@@ -3353,3 +3353,10 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	138	3604	-	C7362;C7369;C7376	ancrage_p
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	139	3605	-	C3759;C7369	rapprochement_contextuel	Classe lobulaire historique, topologie des conduits à instruire.	ta2-rete-efferents-epididyme-3600-3607
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	140	3606	-	C7363;C7375	ancrage_propose	Corps et comparaison régionale de cellules, pas frontière fonctionnelle absolue.	ta2-rete-efferents-epididyme-3600-3607
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	141	3607	-	C7364;C7375	ancrage_propose	Queue, territoire distal distinct, observable comparatif partagé.	ta2-rete-efferents-epididyme-3600-3607
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	142	3608	-	C3760;C7379;C7380;C7381;C7382	rapprochement_contextuel	Conduit propre, paroi, signaux et observables, sans redoublement du réseau efférent.	ta2-conduit-vestiges-3608-3614
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	143	3609	-	C3769;C7385	rapprochement_contextuel	Classe générique des conduits aberrants, présence et raccords variables.	ta2-conduit-vestiges-3608-3614
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	144	3610	-	C7377;C7385	variante_conditionnelle	Forme supérieure parenthésée, présence individuelle et continuité à vérifier.	ta2-conduit-vestiges-3608-3614
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	145	3611	-	C7378;C7385;C7387	variante_conditionnelle	Forme inférieure parenthésée, origine et raccord non universels.	ta2-conduit-vestiges-3608-3614
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	146	3612	-	C3691;C7383;C7386	rapprochement_contextuel	Appendice distinct et observations prénatales et morphologiques, sans voie de transit présumée.	ta2-conduit-vestiges-3608-3614
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	147	3613	-	C3770;C7384;C7386	variante_conditionnelle	Appendice conditionnel, formation et visibilité à distinguer.	ta2-conduit-vestiges-3608-3614
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	148	3614	-	C3771;C3772;C7387	variante_conditionnelle	Vestige conditionnel et petit conduit déjà recensé, aucune continuité imposée.	ta2-conduit-vestiges-3608-3614

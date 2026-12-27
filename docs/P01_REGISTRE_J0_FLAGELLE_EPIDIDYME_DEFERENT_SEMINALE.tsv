@@ -12,7 +12,7 @@ C3756	A14	C3755	component	Gaine fibreuse de la pièce principale, distincte des 
 C3757	A14	C3751	region	Pièce terminale du flagelle, organisation axonémale distale distincte de la gaine principale	TH08:H3.07.02.1.00106;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3758	A14	C3757	component	Microtubule de l'axonème distal, contexte spécialisé de C2461/C2463 sans nombre ni architecture uniforme présumés	TH08:H3.07.02.1.00107;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3759	A14	C0380	unit	Lobules coniques épididymaires, classe d'unités topographiques, organisation des conduits efférents distincte du conduit épididymaire et des régions macroscopiques.	TH08:H3.07.02.2.00002;TH08_folio:74;TA09:3605	G09;G14	deferred	NON_EVALUE
-C3760	A14	C0380	structure	Conduit épididymaire, continuité et territoires à cartographier indépendamment des subdivisions transcriptomiques	TH08:H3.07.02.2.00003;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3760	A14	C0380	structure	Conduit propre épididymaire, distinct du réseau efférent ; paroi, lumière et raccords régionaux à comparer.	TH08:H3.07.02.2.00003;TH08_folio:74;TA09:3608	G09;G14	deferred	NON_EVALUE
 C3761	A14	C3760	tissue	Revêtement cylindrique pseudostratifié épididymaire, distinguer types et états cellulaires	TH08:H3.07.02.2.00004;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3762	A14	C3761	cell	Cellule principale du conduit épididymaire porteuse de stéréocils, extension actinique et transport local distincts des cils motiles	TH08:H3.07.02.2.00005;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3763	A14	C3761	cell	Cellule basale du revêtement épididymaire, fonction et état à documenter	TH08:H3.07.02.2.00006;TH08_folio:74	G09;G14	deferred	NON_EVALUE
@@ -21,9 +21,9 @@ C3765	A14	C3760	tissue	Couche musculaire du conduit épididymaire, force, innerv
 C3766	A14	C0380	tissue	Interstitium épididymaire, soutien et frontières vasculaires distincts du lumen	TH08:H3.07.02.2.00009;TH08_folio:74	G01;G09;G14	deferred	NON_EVALUE
 C3767	A14	C0380	tissue	Enveloppe séreuse épididymaire, présence et couverture régionales	TH08:H3.07.02.2.00010;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3768	A14	C0380	tissue	Tissu sous-séreux épididymaire, soutien distinct du revêtement	TH08:H3.07.02.2.00011;TH08_folio:74	G09;G14	deferred	NON_EVALUE
-C3769	A14	C0380	structure	Conduit aberrant, entrée parenthésée et présence variable, ne pas présumer continuité	TH08:H3.07.02.2.00012;TH08_folio:74	G14;G15	deferred	NON_EVALUE
-C3770	A14	C0380	structure	Appendice épididymaire, entrée conditionnelle, aucune fonction de transport présumée	TH08:H3.07.02.2.00013;TH08_folio:74	G14;G15	deferred	NON_EVALUE
-C3771	A14	C0380	structure	Paradidyme, vestige embryonnaire conditionnel, distinct de l'épididyme fonctionnel	TH08:H3.07.02.2.00014;TH08_folio:74	G14;G15	deferred	NON_EVALUE
+C3769	A14	C0380	structure	Classe collective des conduits aberrants, dont les formes supérieure et inférieure sont conditionnelles ; non additive avec elles.	TH08:H3.07.02.2.00012;TH08_folio:74;TA09:3609	G14;G15	deferred	NON_EVALUE
+C3770	A14	C0380	structure	Appendice épididymaire conditionnel, distinct de l'appendice testiculaire et des conduits aberrants.	TH08:H3.07.02.2.00013;TH08_folio:74;TA09:3613	G14;G15	deferred	NON_EVALUE
+C3771	A14	C0380	structure	Paradidyme conditionnel, distinct du conduit épididymaire fonctionnel ; continuité non supposée.	TH08:H3.07.02.2.00014;TH08_folio:74;TA09:3614	G14;G15	deferred	NON_EVALUE
 C3772	A14	C3771	structure	Petit conduit du paradidyme, conditionnel et continuité à vérifier	TH08:H3.07.02.2.00015;TH08_folio:74	G14;G15	deferred	NON_EVALUE
 C3773	A14	C0381	tissue	Muqueuse du conduit déférent, distinguer revêtement et tissu sous-jacent	TH08:H3.07.02.3.00002;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3774	A14	C3773	structure	Repli longitudinal de muqueuse déférentielle, géométrie et déploiement à mesurer	TH08:H3.07.02.3.00003;TH08_folio:74	G09;G14	deferred	NON_EVALUE

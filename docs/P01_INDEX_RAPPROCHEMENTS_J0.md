@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3354 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3607 et complément 3781–3783 |
-| Total | Union des trois fichiers | 7949 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3361 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3614 et complément 3781–3783 |
+| Total | Union des trois fichiers | 7956 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -237,3 +237,5 @@ Le 27 décembre à 20 h 30, neuf dispositions TA2 3584–3592 ajoutées en parti
 Le 27 décembre à 21 h, sept dispositions TA2 3593–3599 ajoutées en partie 02, sans doublon. Classes histologiques déjà raccordées affinées, observables distincts de stocks et mesures fonctionnelles.
 
 Le 27 décembre à 21 h 30, une clé historique (3603) affinée en partie 01a et sept nouvelles dispositions TA2 3600–3607 en partie 02, sans doublon. Classes, instances et découpages non additifs.
+
+Le 27 décembre à 22 h, sept dispositions TA2 3608–3614 ajoutées en partie 02, sans doublon. Conduits aberrants et appendices conditionnels ; pas de transit déduit, nombre de liens TA2 inchangé.

@@ -103,21 +103,21 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3234	candidat	C6852	Sous-muqueuse bronchique, domaine conjonctif sous revêtement, glandes et réseaux associés ; limites selon niveau et développement, pas de compartiment fictif additionnel.	A_REVOIR	VERIFIE_SOURCE
 3235	candidat	C6853	Muqueuse bronchique, revêtement épithélial et tissu de soutien local ; cellules conductrices C0226–C0228 selon région, distinguer organisation, renouvellement, sécrétion et transport du film.	A_REVOIR	VERIFIE_SOURCE
 3236	candidat	C6854	Glandes bronchiques, unités sécrétrices sous-muqueuses dont distribution dépend du niveau ; ne pas les confondre avec cellules caliciformes, mesurer conduits, débit et produit luminal.	A_REVOIR	VERIFIE_SOURCE
-3237	rattache	C0038	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3238	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3239	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3240	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3241	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3242	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3243	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3244	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3245	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3246	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3247	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3248	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3249	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3250	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3251	differe	C0038	Branche droite en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3237	rattache	C0038	Bronche principale droite, instance reliée à C6834, normalement à l'origine de la lobaire supérieure C6859 puis de l'intermédiaire C6863 ; classe C6845. Conserver origine, calibre, rapports et variantes propres au sujet, non modèle géométrique fixe.	A_REVOIR	VERIFIE_SOURCE
+3238	candidat	C6859	Bronche lobaire supérieure droite, origine usuelle de la bronche principale et trajet épartériel ; distribution B1–B3 selon topologie constatée, distincte du lobe, origine et rapports artériels à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3239	candidat	C6860	Bronche segmentaire apicale droite B1, territoire supérieur ; numéro anatomique, non génération, possibilité de branche déplacée ou d'origine commune.	A_REVOIR	VERIFIE_SOURCE
+3240	candidat	C6861	Bronche segmentaire postérieure droite B2, territoire postérieur du lobe supérieur ; origine et embranchements variables, pas de tronc autonome présumé.	A_REVOIR	VERIFIE_SOURCE
+3241	candidat	C6862	Bronche segmentaire antérieure droite B3, territoire antérieur du lobe supérieur ; distinguer tronc partagé et trajet terminal, pas de débit uniforme.	A_REVOIR	VERIFIE_SOURCE
+3242	candidat	C6863	Bronche intermédiaire droite, segment conducteur usuel donnant les lobaires moyenne et inférieure (note 475) ; limites à relever dans le graphe réel, ne pas compter en plus d'un trajet déjà agrégé.	A_REVOIR	VERIFIE_SOURCE
+3243	candidat	C6864	Bronche lobaire moyenne droite, origine usuelle de l'intermédiaire, trajet vers territoires B4/B5 ; identité distincte du lobe moyen et de la distribution vasculaire.	A_REVOIR	VERIFIE_SOURCE
+3244	candidat	C6865	Bronche segmentaire latérale droite B4, du territoire moyen latéral ; branchements et origines réels à relever, pas d'aire de ventilation déduite du nom.	A_REVOIR	VERIFIE_SOURCE
+3245	candidat	C6866	Bronche segmentaire médiale droite B5, du territoire moyen médial ; distinguer variantes de branchement et diamètre local.	A_REVOIR	VERIFIE_SOURCE
+3246	candidat	C6867	Bronche lobaire inférieure droite, origine usuelle de l'intermédiaire, distribution supérieure et basale ; territoire distal à définir, pas de forme symétrique imposée.	A_REVOIR	VERIFIE_SOURCE
+3247	candidat	C6868	Bronche segmentaire supérieure droite B6, du lobe inférieur, parfois dite apicale inférieure (note 476) ; distincte de B1 du lobe supérieur.	A_REVOIR	VERIFIE_SOURCE
+3248	candidat	C6869	Bronche segmentaire basale médiale droite B7, aussi dite cardiaque dans la nomenclature historique (note 477) ; distincte de la bronche cardiaque accessoire conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+3249	candidat	C6870	Bronche segmentaire basale antérieure droite B8, trajet vers territoire basal antérieur ; peut partager une origine avec une autre branche.	A_REVOIR	VERIFIE_SOURCE
+3250	candidat	C6871	Bronche segmentaire basale latérale droite B9, origine variable selon topologie basale, distincte de B4 latérale du lobe moyen.	A_REVOIR	VERIFIE_SOURCE
+3251	candidat	C6872	Bronche segmentaire basale postérieure droite B10, trajet vers territoire basal postérieur ; distinguer branches et tronc partagé.	A_REVOIR	VERIFIE_SOURCE
 3252	rattache	C0039	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3253	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
 3254	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE

@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3018 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
-| Total | Union des trois fichiers | 7613 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3032 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
+| Total | Union des trois fichiers | 7627 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -168,3 +168,5 @@ Le 27 décembre à 00 h 30, seize dispositions TA2 3196–3211 sont ajoutées en
 Le 27 décembre à 01 h, un raccord historique (3213) est affiné et treize nouveaux ancrages détaillés TA2 3212–3225 sont ajoutés en partie 02, positions déjà liées. Total 7602 lignes (4000 historique 01a + 595 historique 01b + 3007 partie 02). Aucun profil qualifié.
 
 Le 27 décembre à 01 h 30, onze dispositions détaillées TA2 3226–3236 sont ajoutées en partie 02, positions déjà liées. Total 7613 lignes (4000 historique 01a + 595 historique 01b + 3018 partie 02). Les catégories bronchiques ne sont pas des branches supplémentaires. Aucun profil qualifié.
+
+Le 27 décembre à 02 h, un raccord historique (3237) est affiné et quatorze nouveaux ancrages TA2 3238–3251 ajoutés en partie 02, positions déjà liées. Total 7627 lignes (4000 historique 01a + 595 historique 01b + 3032 partie 02). Identifiants latéraux et variantes conditionnelles distincts. Aucun profil qualifié.

@@ -43,15 +43,15 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3398	rattache	C7045	Adventice externe avec soutien et réseaux ; gaine régionale non imposée.	A_REVOIR	VERIFIE_SOURCE
 3399	rattache	C7046	Musculeuse en faisceaux interminglés ; note495 exclut trois strates nettement séparées.	A_REVOIR	VERIFIE_SOURCE
 3400	rattache	C7047	Muqueuse et support, urothélium régional C7049, distincts de la lumière.	A_REVOIR	VERIFIE_SOURCE
-3401	rattache	C0085	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3402	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3403	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3404	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3405	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3406	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3407	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3408	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3409	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
+3401	rattache	C0085	Réservoir unique et régions ; note496 historique, pas effecteur supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3402	rattache	C7053	Apex antérosupérieur, position avec remplissage.	A_REVOIR	VERIFIE_SOURCE
+3403	rattache	C7054	Corps déformable, sans stock distinct.	A_REVOIR	VERIFIE_SOURCE
+3404	rattache	C7055	Fundus basal/postérieur, pas synonyme du seul trigone.	A_REVOIR	VERIFIE_SOURCE
+3405	rattache	C7056	Col à géométrie variable, distinguer conduit et ouverture.	A_REVOIR	VERIFIE_SOURCE
+3406	rattache	C7057	Relief uvulaire, pas sphincter additionnel.	A_REVOIR	VERIFIE_SOURCE
+3407	rattache	C7058	Séreuse régionale, non couverture de toutes les faces.	A_REVOIR	VERIFIE_SOURCE
+3408	rattache	C7059	Sous-séreuse, support et non deuxième revêtement.	A_REVOIR	VERIFIE_SOURCE
+3409	rattache	C7060	Musculeuse globale, faisceaux, note495 : pas trois strates universelles.	A_REVOIR	VERIFIE_SOURCE
 3410	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
 3411	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
 3412	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE

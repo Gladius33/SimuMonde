@@ -3160,3 +3160,11 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	41	3397	-	C7044	ancrage_propose	Portion intramur
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	42	3398	-	C7045	ancrage_propose	Adventice externe avec soutien et réseaux ; gaine régionale non imposée.	TA2_3394_3400_20261227_0930
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	43	3399	-	C7046	ancrage_propose	Musculeuse en faisceaux interminglés ; note495 exclut trois strates nettement séparées.	TA2_3394_3400_20261227_0930
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	44	3400	-	C7047	ancrage_propose	Muqueuse et support, urothélium régional C7049, distincts de la lumière.	TA2_3394_3400_20261227_0930
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	46	3402	-	C7053	ancrage_propose	Apex antérosupérieur, position avec remplissage.	TA2_3401_3409_20261227_1000
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	47	3403	-	C7054	ancrage_propose	Corps déformable, sans stock distinct.	TA2_3401_3409_20261227_1000
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	48	3404	-	C7055	ancrage_propose	Fundus basal/postérieur, pas synonyme du seul trigone.	TA2_3401_3409_20261227_1000
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	49	3405	-	C7056	ancrage_propose	Col à géométrie variable, distinguer conduit et ouverture.	TA2_3401_3409_20261227_1000
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	50	3406	-	C7057	ancrage_propose	Relief uvulaire, pas sphincter additionnel.	TA2_3401_3409_20261227_1000
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	51	3407	-	C7058	ancrage_propose	Séreuse régionale, non couverture de toutes les faces.	TA2_3401_3409_20261227_1000
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	52	3408	-	C7059	ancrage_propose	Sous-séreuse, support et non deuxième revêtement.	TA2_3401_3409_20261227_1000
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	53	3409	-	C7060	ancrage_propose	Musculeuse globale, faisceaux, note495 : pas trois strates universelles.	TA2_3401_3409_20261227_1000

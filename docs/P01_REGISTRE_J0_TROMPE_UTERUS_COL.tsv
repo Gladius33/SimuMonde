@@ -64,6 +64,6 @@ C3610	A14	C0374	boundary	Orifice externe du col défini histologiquement, corres
 C3611	T01	C0374	tissue	Muqueuse exocervicale, jonction avec endocol et vagin à préciser	TH08:H3.07.01.3.00049;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3612	T01	C3611	tissue	Épithélium pavimenteux stratifié non kératinisé du col externe, territoire régional	TH08:H3.07.01.3.00050;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3613	A14	C0374	fluid	Bouchon cervical, contenu luminal dans un état physiologique contextuel, pas obstruction universelle	TH08:H3.07.01.3.00051;TH08_folio:69	G09;G14;G15	deferred	NON_EVALUE
-C3614	T01	C0377	tissue	Muqueuse vaginale, revêtement et conjonctif distincts de la paroi musculaire	TH08:H3.07.01.4.00002;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3614	T01	C0377	tissue	Muqueuse vaginale, revêtement et conjonctif distincts de la paroi musculaire ; reliefs, couches et état cellulaire non additifs.	TH08:H3.07.01.4.00002;TH08_folio:69;TA09:3534	G09;G14	deferred	NON_EVALUE
 C3615	T01	C3614	tissue	Épithélium pavimenteux stratifié non kératinisé vaginal, distinct du col malgré classe commune	TH08:H3.07.01.4.00003;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3616	A14	C3615	tissue	Couche basale du revêtement vaginal, renouvellement à étudier selon âge et contexte	TH08:H3.07.01.4.00004;TH08_folio:69	G09;G14	deferred	NON_EVALUE

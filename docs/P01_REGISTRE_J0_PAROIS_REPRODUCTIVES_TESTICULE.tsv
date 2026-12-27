@@ -6,8 +6,8 @@ C3620	T01	C3615	tissue	Couche intermédiaire du revêtement vaginal, distinguer 
 C3621	T01	C3620	cell	Cellule épithéliale intermédiaire, morphologie et contenu cellulaire à préciser	TH08:H3.07.01.4.00009;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3622	T01	C3615	tissue	Couche superficielle de l'épithélium vaginal, interface luminale	TH08:H3.07.01.4.00010;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3623	T01	C3622	cell	Cellule superficielle vaginale, différenciation et élimination locales à mesurer	TH08:H3.07.01.4.00011;TH08_folio:70	G09;G14	deferred	NON_EVALUE
-C3624	A14	C0377	tissue	Couche spongieuse de la paroi vaginale selon TH08, limites stromales et vasculaires à confirmer	TH08:H3.07.01.4.00012;TH08_folio:70	G01;G09;G14	deferred	NON_EVALUE
-C3625	A14	C0377	tissue	Tunique musculaire vaginale, distincte du soutien externe	TH08:H3.07.01.4.00013;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
+C3624	A14	C0377	tissue	Couche spongieuse de la paroi vaginale selon TH08 et TA2, limites stromales et vasculaires à confirmer ; ni compartiment sanguin unique ni synonyme d'adventice.	TH08:H3.07.01.4.00012;TH08_folio:70;TA09:3533	G01;G09;G14	deferred	NON_EVALUE
+C3625	A14	C0377	tissue	Tunique musculaire vaginale, distincte du soutien externe ; orientations, phénotypes cellulaires et réponse contractile doivent être mesurés séparément.	TH08:H3.07.01.4.00013;TH08_folio:70;TA09:3532	G06;G09;G14	deferred	NON_EVALUE
 C3626	A14	C3625	tissue	Orientation circulaire des faisceaux de la paroi vaginale, organisation non uniforme à vérifier	TH08:H3.07.01.4.00014;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
 C3627	A14	C3625	tissue	Orientation longitudinale des faisceaux de la paroi vaginale, continuité et force à instruire	TH08:H3.07.01.4.00015;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
 C3628	A14	C0377	tissue	Adventice vaginale, frontière conjonctive avec les tissus voisins	TH08:H3.07.01.4.00016;TH08_folio:70	G09;G14	deferred	NON_EVALUE

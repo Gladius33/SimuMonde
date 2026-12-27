@@ -3280,3 +3280,11 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	62	3528	-	C7250	ancrage_propose	Paroi 
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	63	3529	-	C7251	ancrage_propose	Paroi postérieure vaginale, territoire régional avec couches et interface rectale à distinguer.	TA09_3523_3531
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	64	3530	-	C3629	ancrage_propose	Repli hyménal variable de transition, réemploi TH08 f70 sans inférence d'histoire individuelle.	TA09_3523_3531
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	65	3531	-	C7252	ancrage_propose	Caroncules hyménales, repère conditionnel distinct ; nomenclature seulement, fréquence et trajectoire propres non établies.	TA09_3523_3531
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	66	3532	-	C3625	ancrage_propose	Tunique musculaire, réemploi TH08 f70, orientations et réponse distinctes du soutien externe.	TA09_3532_3539
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	67	3533	-	C3624	ancrage_propose	Couche spongieuse, réemploi TH08 f70 ; limites stromales et vasculaires à vérifier, aucun compartiment sanguin unique.	TA09_3532_3539
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	68	3534	-	C3614	ancrage_propose	Muqueuse, réemploi TH08 f69 ; épithélium, conjonctif et reliefs distincts.	TA09_3532_3539
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	69	3535	-	C7258	ancrage_propose	Reliefs transversaux de la muqueuse vaginale, géométrie locale non additive à la paroi.	TA09_3532_3539
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	70	3536	-	C7259	ancrage_propose	Colonnes des reliefs vaginaux, classe de relief longitudinal et non compartiment.	TA09_3532_3539
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	71	3537	-	C7260	ancrage_propose	Colonne antérieure, repère longitudinal de la paroi C7250, limites à préciser.	TA09_3532_3539
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	72	3538	-	C7261	ancrage_propose	Colonne postérieure, repère longitudinal de la paroi C7251, limites à préciser.	TA09_3532_3539
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	73	3539	-	C7262	ancrage_propose	Carène urétrale vaginale, repère de relief antérieur distinct du conduit urétral ; correspondance avec colonne antérieure à instruire, nomenclature seule.	TA09_3532_3539

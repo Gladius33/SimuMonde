@@ -64,14 +64,14 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3529	rattache	C7251	Paroi postérieure vaginale, territoire régional avec couches et interface rectale à distinguer.	A_REVOIR	VERIFIE_SOURCE
 3530	rattache	C3629	Repli hyménal variable de transition, réemploi TH08 f70 sans inférence d'histoire individuelle.	A_REVOIR	VERIFIE_SOURCE
 3531	rattache	C7252	Caroncules hyménales, repère conditionnel distinct ; nomenclature seulement, fréquence et trajectoire propres non établies.	A_REVOIR	VERIFIE_SOURCE
-3532	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3533	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3534	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3535	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3536	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3537	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3538	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3539	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
+3532	rattache	C3625	Tunique musculaire, réemploi TH08 f70, orientations et réponse distinctes du soutien externe.	A_REVOIR	VERIFIE_SOURCE
+3533	rattache	C3624	Couche spongieuse, réemploi TH08 f70 ; limites stromales et vasculaires à vérifier, aucun compartiment sanguin unique.	A_REVOIR	VERIFIE_SOURCE
+3534	rattache	C3614	Muqueuse, réemploi TH08 f69 ; épithélium, conjonctif et reliefs distincts.	A_REVOIR	VERIFIE_SOURCE
+3535	rattache	C7258	Reliefs transversaux de la muqueuse vaginale, géométrie locale non additive à la paroi.	A_REVOIR	VERIFIE_SOURCE
+3536	rattache	C7259	Colonnes des reliefs vaginaux, classe de relief longitudinal et non compartiment.	A_REVOIR	VERIFIE_SOURCE
+3537	rattache	C7260	Colonne antérieure, repère longitudinal de la paroi C7250, limites à préciser.	A_REVOIR	VERIFIE_SOURCE
+3538	rattache	C7261	Colonne postérieure, repère longitudinal de la paroi C7251, limites à préciser.	A_REVOIR	VERIFIE_SOURCE
+3539	rattache	C7262	Carène urétrale vaginale, repère de relief antérieur distinct du conduit urétral ; correspondance avec colonne antérieure à instruire, nomenclature seule.	A_REVOIR	VERIFIE_SOURCE
 3540	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif	A_REVOIR	VERIFIE_SOURCE
 3541	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif	A_REVOIR	VERIFIE_SOURCE
 3542	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif	A_REVOIR	VERIFIE_SOURCE

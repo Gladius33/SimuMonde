@@ -500,7 +500,7 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	25	3381	-	C0080	rapprochement_contextuel	Papille
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	28	3384	-	C0083	rapprochement_contextuel	Bassinet, cavité et paroi séparées ; configuration ramifiée citée avec 3384, autres formes non exclues.	TA2_3384_3393_20261227_0900
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	29	3385	-	C0082	rapprochement_contextuel	Confluences majeures, nombre et raccordement variables ; pas de double stock.	TA2_3384_3393_20261227_0900
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	33	3389	-	C0081	rapprochement_contextuel	Calices mineurs, relations aux papilles et aux confluences à vérifier.	TA2_3384_3393_20261227_0900
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	38	3394	-	C0084	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	38	3394	-	C0084;C7040;C7041	rapprochement_contextuel	Classe et instances latéralisées ; aucun troisième conduit, note495.	TA2_3394_3400_20261227_0930
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	45	3401	-	C0085	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	57	3413	-	C0453	rattachement_propose	Repère de commande pelvienne ; garder les contextes d'organe et de trajet distincts.	commande_pelvienne
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	69	3425	-	C0086	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

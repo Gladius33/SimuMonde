@@ -12,7 +12,7 @@ C0080	A08	C0075	structure	Papille rénale : interface terminale médullaire vers
 C0081	A08	C0071	structure	Calices mineurs : classe de cavités reçevant les orifices des papilles, nombre, disposition et drainage direct ou via un grand calice variables ; aucun débit générique supplémentaire.	TA08:3389	G03;G04;G06;G15	aggregate	NON_EVALUE
 C0082	A08	C0071	structure	Calices majeurs : confluences régionales, configurations supérieure, moyenne et inférieure conditionnées par topologie individuelle ; absence de troisième confluence ou drainage direct possibles. Ni nombre fixe ni flux supplémentaire.	TA08:3385	G03;G04;G06;G15	aggregate	NON_EVALUE
 C0083	A08	C0071	structure	Bassinet rénal : cavité collectrice proximale de l'uretère, forme et localisation par côté, incluant selon TA2 la configuration ramifiée et variante ampullaire C7031 ; distinguer lumière, paroi, volumes et pression, pas de géométrie universelle.	TA08:3384	G03;G04;G06;G09;G15	aggregate	NON_EVALUE
-C0084	A08	-	structure	Uretère	TA08:3394	G03	aggregate	NON_EVALUE
+C0084	A08	C3382	structure	Uretère générique, classe des instances droite et gauche C7040/C7041 ; conduit de drainage du bassinet vers vessie, trois portions topographiques et paroi à distinguer. Pas de troisième stock ni de trois rétrécissements fixes ou trois couches musculaires nettes imposés (note495).	TA08:3394	G03;G04;G06;G09;G12;G13;G15	aggregate	NON_EVALUE
 C0085	A08	-	organ	Vessie	TA08:3401	G03	aggregate	NON_EVALUE
 C0086	A08	-	structure	Urètre	TA08:3425	G03	aggregate	NON_EVALUE
 C0087	A08	C0071	unit	Néphron représentatif	OS25.4	G03;G04	initial	NON_EVALUE

@@ -36,13 +36,13 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3391	rattache	C7032	Adventice externe, soutien et rapports conjonctifs, non volume urinaire.	A_REVOIR	VERIFIE_SOURCE
 3392	rattache	C7033	Musculeuse : distinguer structure, activité électrique, contraction et flux.	A_REVOIR	VERIFIE_SOURCE
 3393	rattache	C7034	Muqueuse, support et revêtement urothélial régional C7035 ; perméabilité à vérifier.	A_REVOIR	VERIFIE_SOURCE
-3394	rattache	C0084	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3395	agrege	C0084	Trajet régional agrégé ; garder l’ordre anatomique avant toute segmentation	A_REVOIR	VERIFIE_SOURCE
-3396	agrege	C0084	Trajet régional agrégé ; garder l’ordre anatomique avant toute segmentation	A_REVOIR	VERIFIE_SOURCE
-3397	agrege	C0084	Trajet régional agrégé ; garder l’ordre anatomique avant toute segmentation	A_REVOIR	VERIFIE_SOURCE
-3398	differe	C0084	Couche de paroi ; le mécanisme de propulsion n’est pas évalué	A_REVOIR	VERIFIE_SOURCE
-3399	differe	C0084	Couche de paroi ; le mécanisme de propulsion n’est pas évalué	A_REVOIR	VERIFIE_SOURCE
-3400	differe	C0084	Couche de paroi ; le mécanisme de propulsion n’est pas évalué	A_REVOIR	VERIFIE_SOURCE
+3394	rattache	C0084;C7040;C7041	Classe et instances latéralisées ; aucun troisième conduit, note495.	A_REVOIR	VERIFIE_SOURCE
+3395	rattache	C7042	Portion abdominale, courbure variable et croisement iliaque ; pas rétrécissement universel.	A_REVOIR	VERIFIE_SOURCE
+3396	rattache	C7043	Portion pelvienne, rapports régionaux par côté et morphologie individuelle.	A_REVOIR	VERIFIE_SOURCE
+3397	rattache	C7044	Portion intramurale, trajet oblique en paroi vésicale ; ni urètre ni orifice terminal.	A_REVOIR	VERIFIE_SOURCE
+3398	rattache	C7045	Adventice externe avec soutien et réseaux ; gaine régionale non imposée.	A_REVOIR	VERIFIE_SOURCE
+3399	rattache	C7046	Musculeuse en faisceaux interminglés ; note495 exclut trois strates nettement séparées.	A_REVOIR	VERIFIE_SOURCE
+3400	rattache	C7047	Muqueuse et support, urothélium régional C7049, distincts de la lumière.	A_REVOIR	VERIFIE_SOURCE
 3401	rattache	C0085	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
 3402	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE
 3403	differe	C0085	Relief ou région vésicale ; aucun réservoir distinct	A_REVOIR	VERIFIE_SOURCE

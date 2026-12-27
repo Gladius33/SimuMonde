@@ -3154,3 +3154,9 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	34	3390	-	C7031	variante_conditionnelle	Variante
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	35	3391	-	C7032	ancrage_propose	Adventice externe, soutien et rapports conjonctifs, non volume urinaire.	TA2_3384_3393_20261227_0900
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	36	3392	-	C7033	ancrage_propose	Musculeuse : distinguer structure, activité électrique, contraction et flux.	TA2_3384_3393_20261227_0900
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	37	3393	-	C7034	ancrage_propose	Muqueuse, support et revêtement urothélial régional C7035 ; perméabilité à vérifier.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	39	3395	-	C7042	ancrage_propose	Portion abdominale, courbure variable et croisement iliaque ; pas rétrécissement universel.	TA2_3394_3400_20261227_0930
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	40	3396	-	C7043	ancrage_propose	Portion pelvienne, rapports régionaux par côté et morphologie individuelle.	TA2_3394_3400_20261227_0930
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	41	3397	-	C7044	ancrage_propose	Portion intramurale, trajet oblique en paroi vésicale ; ni urètre ni orifice terminal.	TA2_3394_3400_20261227_0930
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	42	3398	-	C7045	ancrage_propose	Adventice externe avec soutien et réseaux ; gaine régionale non imposée.	TA2_3394_3400_20261227_0930
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	43	3399	-	C7046	ancrage_propose	Musculeuse en faisceaux interminglés ; note495 exclut trois strates nettement séparées.	TA2_3394_3400_20261227_0930
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	44	3400	-	C7047	ancrage_propose	Muqueuse et support, urothélium régional C7049, distincts de la lumière.	TA2_3394_3400_20261227_0930

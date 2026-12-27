@@ -1,0 +1,17 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7280	A14	C0378	region	Mont du pubis, relief tégumentaire et sous-cutané antérieur, distinct du pubis osseux.	TA09:3548	G06;G09;G14	deferred	NON_EVALUE
+C7281	A14	C0378	region	Commissure antérieure des grandes lèvres, continuité régionale et non organe supplémentaire.	TA09:3550	G06;G09;G14	deferred	NON_EVALUE
+C7282	A14	C0378	region	Commissure postérieure des grandes lèvres, repère régional distinct du frein des petites lèvres.	TA09:3551	G06;G09;G14	deferred	NON_EVALUE
+C7283	A14	C0378	boundary	Fente vulvaire, espace délimité par les reliefs voisins ; pas de paroi tissulaire ou conduit supplémentaire.	TA09:3552	G09;G14	deferred	NON_EVALUE
+C7284	A14	C0378	structure	Frein des petites lèvres, repère de continuité postérieure ; distinct de la commissure et des plis voisins, aucune fonction indépendante supposée.	TA09:3554	G06;G09;G14	deferred	NON_EVALUE
+C7285	A14	C3630	region	Instance droite de la grande lèvre, limites régionales propres, pas de symétrie imposée.	TA09:3549;instance_droite	G09;G14	deferred	NON_EVALUE
+C7286	A14	C3630	region	Instance gauche de la grande lèvre, limites régionales propres, pas de symétrie imposée.	TA09:3549;instance_gauche	G09;G14	deferred	NON_EVALUE
+C7287	A14	C3634	region	Instance droite de la petite lèvre, repère de région, classe C3634 non additive.	TA09:3553;instance_droite	G09;G14	deferred	NON_EVALUE
+C7288	A14	C3634	region	Instance gauche de la petite lèvre, repère de région, classe C3634 non additive.	TA09:3553;instance_gauche	G09;G14	deferred	NON_EVALUE
+C7289	T02	C7280	tissue	Formation adipeuse présymphysaire décrite en anatomie, distinction de l'hypoderme et limites à confirmer.	PMID:2264618	G05;G06;G09;G14	deferred	NON_EVALUE
+C7290	T02	C3632	observable	Organisation fibroconjonctivo-adipeuse régionale observée en dissection, pas un compartiment universel sans confirmation indépendante.	PMID:27067433;PMID:24817199	G05;G06;G09;G14	deferred	NON_EVALUE
+C7291	T02	C3634	tissue	Soutien conjonctif local avec fibres, vaisseaux et nerfs ; composition distincte de l'épithélium et de la fonction.	PMID:22453848	G01;G09;G12;G14	deferred	NON_EVALUE
+C7292	A13	C3631	observable	Propriétés de surface cutanées régionales : pertes hydriques, hydratation, pH et friction mesurés séparément.	PMID:23435846;PMID:294097;PMID:2242791	G03;G07;G09;G14	deferred	NON_EVALUE
+C7293	T01	C3635	observable	Ultrastructure des couches épithéliales régionales, marqueurs hormonaux et différenciation à distinguer du revêtement cutané kératinisé commun.	PMID:8964040;PMID:9501790	G09;G12;G14;G15	deferred	NON_EVALUE
+C7294	A14	C0378	state	Morphogenèse prénatale des territoires et continuités cutanées externes, relation temporelle distincte de causalité hormonale.	PMID:39395399	G09;G14;G15	deferred	NON_EVALUE
+C7295	A14	C0378	observable	Variabilité régionale des repères anatomiques selon âge et contexte, données de population sans seuil individuel ou esthétique.	PMID:29940085;PMID:34541664;PMID:24953545	G06;G09;G14;G15	deferred	NON_EVALUE

@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3295 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3545 et complément 3781–3783 |
-| Total | Union des trois fichiers | 7890 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3303 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3554 et complément 3781–3783 |
+| Total | Union des trois fichiers | 7898 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -223,3 +223,5 @@ Le 27 décembre à 17 h, neuf positions TA2 3523–3531 relues ; une clé histor
 Le 27 décembre à 17 h 30, huit positions TA2 3532–3539 relues et huit dispositions ajoutées en partie 02, sans changement du nombre de positions reliées à C.
 
 Le 27 décembre à 18 h, six positions TA2 3540–3545 relues et six dispositions conditionnelles reliées aux fiches existantes dans la partie 02. Les 11 rapprochements TE2 ciblés sont suivis séparément dans leur tableau et le plan TE2.
+
+Le 27 décembre à 18 h 30, neuf positions TA2 3546–3554 relues, clé historique 3547 affinée, huit dispositions ajoutées en partie 02, dont une rubrique non additive. Aucun nouveau raccordement net à C dans le dénominateur TA2.

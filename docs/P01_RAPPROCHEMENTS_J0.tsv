@@ -512,7 +512,7 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	42	3508	-	C0374	ancrage_propose	Col ut
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	54	3520	-	C0375	ancrage_propose	Myomètre, paroi musculaire ; couches locales C3595–97 et C3599, architecture et activité distinctes. Ni trois couches universelles ni équivalence automatique des zones IRM.	TA09_3518_3522
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	55	3521	-	C0376	ancrage_propose	Endomètre, muqueuse utérine, synonyme selon note513 ; épithélium, stroma, vascularisation, glandes et états cycliques distincts, pas nouveau tissu.	TA09_3518_3522
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	57	3523	-	C0377	ancrage_propose	Organe, régions, lumière et couches distinctes, collectif non additif, variabilité de la géométrie au repos.	TA09_3523_3531
-P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	81	3547	-	C0378	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	81	3547	-	C0378	ancrage_propose	Collectif régional, distinct des organes et tissus qui le composent.	TA09_3546_3554
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	110	3576	-	C0379	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	137	3603	-	C0380	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	155	3621	-	C0381	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

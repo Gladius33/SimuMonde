@@ -3294,3 +3294,11 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	76	3542	-	C3564	variante_conditionnell
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	77	3543	-	C3565	variante_conditionnelle	Appendices vésiculeux, repère conditionnel ; TE2 4055 et 4106 emploient le même libellé sous deux contextes d'origine ; ne pas fusionner les contextes ni imposer l'origine de toute cavité annexielle.	TA09_3540_3545
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	78	3544	-	C3566	variante_conditionnelle	Paroophoron, reliquat distinct de l'époophoron ; réemploi TH08 f68 et TE2 4040, présence non obligatoire.	TA09_3540_3545
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	79	3545	-	C3567	variante_conditionnelle	Vestige possible du conduit déférent, mention parenthésée TA2, note515 ajout historique ; TE2 4057, pas de conduit masculin actif.	TA09_3540_3545
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	80	3546	-	-	rubrique_non_additive	Rubrique des organes génitaux féminins externes, classement sans organe ni compartiment supplémentaire.	TA09_3546_3554
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	82	3548	-	C7280	ancrage_propose	Mont du pubis, relief tégumentaire et sous-cutané antérieur, distinct du pubis osseux.	TA09_3546_3554
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	83	3549	-	C3630	ancrage_propose	Classe régionale non additive avec C7285/C7286.	TA09_3546_3554
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	84	3550	-	C7281	ancrage_propose	Commissure antérieure des grandes lèvres, continuité régionale et non organe supplémentaire.	TA09_3546_3554
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	85	3551	-	C7282	ancrage_propose	Commissure postérieure des grandes lèvres, repère régional distinct du frein des petites lèvres.	TA09_3546_3554
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	86	3552	-	C7283	ancrage_propose	Fente vulvaire, espace délimité par les reliefs voisins ; pas de paroi tissulaire ou conduit supplémentaire.	TA09_3546_3554
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	87	3553	-	C3634	ancrage_propose	Classe régionale non additive avec C7287/C7288.	TA09_3546_3554
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	88	3554	-	C7284	ancrage_propose	Frein des petites lèvres, repère de continuité postérieure ; distinct de la commissure et des plis voisins, aucune fonction indépendante supposée.	TA09_3546_3554

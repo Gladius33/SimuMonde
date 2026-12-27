@@ -78,15 +78,15 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3543	rattache	C3565	Appendices vésiculeux, repère conditionnel ; TE2 4055 et 4106 emploient le même libellé sous deux contextes d'origine ; ne pas fusionner les contextes ni imposer l'origine de toute cavité annexielle.	A_REVOIR	VERIFIE_SOURCE
 3544	rattache	C3566	Paroophoron, reliquat distinct de l'époophoron ; réemploi TH08 f68 et TE2 4040, présence non obligatoire.	A_REVOIR	VERIFIE_SOURCE
 3545	rattache	C3567	Vestige possible du conduit déférent, mention parenthésée TA2, note515 ajout historique ; TE2 4057, pas de conduit masculin actif.	A_REVOIR	VERIFIE_SOURCE
-3546	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3547	rattache	C0378	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3548	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3549	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3550	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3551	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3552	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3553	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3554	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
+3546	repere	-	Rubrique des organes génitaux féminins externes, classement sans organe ni compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3547	rattache	C0378	Collectif régional, distinct des organes et tissus qui le composent.	A_REVOIR	VERIFIE_SOURCE
+3548	rattache	C7280	Mont du pubis, relief tégumentaire et sous-cutané antérieur, distinct du pubis osseux.	A_REVOIR	VERIFIE_SOURCE
+3549	rattache	C3630	Classe régionale non additive avec C7285/C7286.	A_REVOIR	VERIFIE_SOURCE
+3550	rattache	C7281	Commissure antérieure des grandes lèvres, continuité régionale et non organe supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3551	rattache	C7282	Commissure postérieure des grandes lèvres, repère régional distinct du frein des petites lèvres.	A_REVOIR	VERIFIE_SOURCE
+3552	rattache	C7283	Fente vulvaire, espace délimité par les reliefs voisins ; pas de paroi tissulaire ou conduit supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3553	rattache	C3634	Classe régionale non additive avec C7287/C7288.	A_REVOIR	VERIFIE_SOURCE
+3554	rattache	C7284	Frein des petites lèvres, repère de continuité postérieure ; distinct de la commissure et des plis voisins, aucune fonction indépendante supposée.	A_REVOIR	VERIFIE_SOURCE
 3555	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
 3556	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
 3557	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE

@@ -12,11 +12,11 @@ C3626	A14	C3625	tissue	Orientation circulaire des faisceaux de la paroi vaginale
 C3627	A14	C3625	tissue	Orientation longitudinale des faisceaux de la paroi vaginale, continuité et force à instruire	TH08:H3.07.01.4.00015;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
 C3628	A14	C0377	tissue	Adventice vaginale, frontière conjonctive avec les tissus voisins	TH08:H3.07.01.4.00016;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3629	A14	C0377	structure	Repli hyménal, repère anatomique variable de transition ; remaniements et développement distincts, aucune déduction d'histoire individuelle ni morphologie obligatoire.	TH08:H3.07.01.4.00017;TH08_folio:70;TA09:3530	G09;G14	deferred	NON_EVALUE
-C3630	A14	C0378	region	Grande lèvre, territoire cutané à distinguer par côté et limites	TH08:H3.07.01.5.00002;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3630	A14	C0378	region	Grande lèvre, classe régionale non additive, instances droite C7285 et gauche C7286 ; couches et limites distinctes.	TH08:H3.07.01.5.00002;TH08_folio:70;TA09:3549	G09;G14	deferred	NON_EVALUE
 C3631	A14	C3630	tissue	Peau de la grande lèvre, territoire régional du tégument	TH08:H3.07.01.5.00003;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3632	A14	C3630	tissue	Tissu adipeux sous-cutané de la grande lèvre, géométrie et composition distinctes	TH08:H3.07.01.5.00004;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3633	A14	C3630	tissue	Couche de muscle lisse décrite dans la grande lèvre, présence et agencement à vérifier	TH08:H3.07.01.5.00005;TH08_folio:70	G06;G09;G14	deferred	NON_EVALUE
-C3634	A14	C0378	region	Petite lèvre, territoire anatomique distinct de la grande lèvre	TH08:H3.07.01.5.00006;TH08_folio:70	G09;G14	deferred	NON_EVALUE
+C3634	A14	C0378	region	Petite lèvre, classe régionale distincte de la grande lèvre ; instances droite C7287 et gauche C7288 non additives avec la classe.	TH08:H3.07.01.5.00006;TH08_folio:70;TA09:3553	G09;G14	deferred	NON_EVALUE
 C3635	A14	C3634	tissue	Peau de la petite lèvre, transition régionale de revêtement	TH08:H3.07.01.5.00007;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3636	A14	C0378	region	Vestibule vaginal, territoire de surface entre structures externes et orifices	TH08:H3.07.01.5.00008;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3637	A14	C3636	tissue	Revêtement pavimenteux stratifié vestibulaire, ne pas imposer kératinisation uniforme	TH08:H3.07.01.5.00009;TH08_folio:70	G09;G14	deferred	NON_EVALUE

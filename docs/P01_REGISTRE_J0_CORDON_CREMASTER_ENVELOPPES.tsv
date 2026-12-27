@@ -1,0 +1,13 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7388	A14	C6224	structure	Cordon spermatique, ensemble régional de conduit, enveloppes, vaisseaux et nerfs ; distinct du seul déférent et du canal inguinal entier.	TA09:3615	G01;G06;G09;G12;G14;G15	deferred	NON_EVALUE
+C7389	T02	C7388	layer	Enveloppe spermatique externe, rapport à l'aponévrose abdominale à vérifier par niveau et individu.	TA09:3616	G06;G08;G14;G15	deferred	NON_EVALUE
+C7390	T02	C7388	layer	Plan fascial crémastérique associé au muscle C6217, distinct des faisceaux contractiles et des autres enveloppes.	TA09:3618	G06;G08;G14;G15	deferred	NON_EVALUE
+C7391	T02	C7388	layer	Enveloppe spermatique interne, proximité des vaisseaux et du plan transversalis ; continuités à vérifier par niveau.	TA09:3619	G06;G08;G14;G15	deferred	NON_EVALUE
+C7392	A15	C7388	structure	Vestige conditionnel du processus vaginal péritonéal, distinguer tissu résiduel, lumière persistante et cavité vaginale C3661 ; aucune communication imposée.	TA09:3620	G03;G08;G14;G15	deferred	NON_EVALUE
+C7393	A14	C7388	observable	Organisation fasciale et microstructure du cordon selon niveau inguinal, côtés et rapports avec le déférent ; ne pas superposer automatiquement les gaines nommées.	PMID:32202917;PMID:39138472	G01;G06;G08;G14	deferred	NON_EVALUE
+C7394	T03	C6217	observable	Faisceaux striés et lisses décrits dans des préparations humaines, densité et distribution à mesurer ; aucune proportion imposée.	PMID:18449892	G06;G12;G14	deferred	NON_EVALUE
+C7395	A10	C6217	observable	Terminaisons nerveuses et organisation des plaques motrices observées dans les faisceaux striés ; morphologie non équivalente à une commande fonctionnelle unique.	PMID:18449892;innervation	G06;G12;G14	deferred	NON_EVALUE
+C7396	A10	C6217	observable	Activité électromyographique des unités motrices chez l'adulte, variabilité de la forme temporelle ; activation électrique distincte du mouvement et de la force.	PMID:21324736	G06;G12;G14	deferred	NON_EVALUE
+C7397	A10	C6217	observable	Présence observable de la réponse réflexe selon groupe d'âge pédiatrique, méthode et contexte ; absence de réponse ne suffit pas à définir une lésion.	PMID:7912745	G06;G12;G14;G15	deferred	NON_EVALUE
+C7398	A04	C7388	observable	Disposition des réseaux artériels et veineux régionaux sur moulages et reconstructions, distinguer connexion vasculaire, débit et échange thermique.	PMID:9082975;PMID:14507047	G01;G07;G14	deferred	NON_EVALUE
+C7399	T02	C7392	observable	Comparaison histologique de parois péritonéales, processus vaginal et sacs en contexte clinique ; mécanisme de disparition normale non déduit du seul tissu pathologique.	PMID:10235320;PMID:12119438	G08;G14;G15	deferred	NON_EVALUE

@@ -147,12 +147,12 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3612	rattache	C3691;C7383;C7386	Appendice distinct et observations prénatales et morphologiques, sans voie de transit présumée.	A_REVOIR	VERIFIE_SOURCE
 3613	rattache	C3770;C7384;C7386	Appendice conditionnel, formation et visibilité à distinguer.	A_REVOIR	VERIFIE_SOURCE
 3614	rattache	C3771;C3772;C7387	Vestige conditionnel et petit conduit déjà recensé, aucune continuité imposée.	A_REVOIR	VERIFIE_SOURCE
-3615	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3616	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3617	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3618	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3619	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3620	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+3615	rattache	C7388;C7393;C7398	Ensemble funiculaire distinct du seul déférent et de la région inguinale.	A_REVOIR	VERIFIE_SOURCE
+3616	rattache	C7389;C7393	Enveloppe externe, rapport aux plans de paroi à instruire.	A_REVOIR	VERIFIE_SOURCE
+3617	rattache	C6217;C7394;C7395;C7396;C7397	Même muscle que TA04:2374, non additif ; activation, anatomie et âge distincts.	A_REVOIR	VERIFIE_SOURCE
+3618	rattache	C7390;C7393	Enveloppe du crémaster distincte du tissu contractile.	A_REVOIR	VERIFIE_SOURCE
+3619	rattache	C7391;C7393	Plan interne et disposition vasculaire, raccords variables à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3620	rattache	C7392;C7399	Vestige parenthésé, aucune communication ou persistance luminale imposée.	A_REVOIR	VERIFIE_SOURCE
 3621	rattache	C0381	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3622	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
 3623	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE

@@ -1,14 +1,14 @@
 ta2_2_07_ch07_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-3315	repere	-	Cadre thoracique : relation contenant–contenu, pas de nouveau stock	A_REVOIR	VERIFIE_SOURCE
-3316	rattache	C0048	Équivalent anatomique du compartiment pleural	A_REVOIR	VERIFIE_SOURCE
-3317	repere	C0048	Regroupement des prolongements de la cavité pleurale	A_REVOIR	VERIFIE_SOURCE
-3318	differe	C0048	Prolongement inférieur, géométrie régionale	A_REVOIR	VERIFIE_SOURCE
-3319	differe	C0048	Prolongement près du médiastin à la paroi costale	A_REVOIR	VERIFIE_SOURCE
-3320	differe	C0048	Prolongement au contact du diaphragme et du médiastin	A_REVOIR	VERIFIE_SOURCE
-3321	differe	C0048	Prolongement postérieur ; le titre de la note 485 nomme une autre entrée, ne pas s’y fier pour le rattachement	A_REVOIR	VERIFIE_SOURCE
-3322	repere	C0046;C0047	Ensemble des feuillets, sans troisième feuillet	A_REVOIR	VERIFIE_SOURCE
-3323	agrege	C0046;C0047	Couche séreuse groupée avec les feuillets au grain initial	A_REVOIR	VERIFIE_SOURCE
-3324	differe	C0046;C0047	Couche sous-séreuse sans géométrie propre à ce stade	A_REVOIR	VERIFIE_SOURCE
+3315	rattache	C6948	Contenant thoracique, non stock gazeux autonome ni somme des deux poumons.	A_REVOIR	VERIFIE_SOURCE
+3316	rattache	C0048	Ancrage par côté : limite entre feuillets, liquide C6957, récessus C6949.	A_REVOIR	VERIFIE_SOURCE
+3317	rattache	C6949	Famille régionale continue ; aucune chambre fermée supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3318	rattache	C6950	Réflexion costodiaphragmatique, excursion et volume selon posture/inflation.	A_REVOIR	VERIFIE_SOURCE
+3319	rattache	C6951	Réflexion costomédiastinale : rapport cardiaque distinct du péricarde.	A_REVOIR	VERIFIE_SOURCE
+3320	rattache	C6952	Réflexion phrénicomédiastinale ; note485 nomme cette entrée mais renvoi imprimé sur TA3321.	A_REVOIR	VERIFIE_SOURCE
+3321	rattache	C6953	Réflexion postérieure vertébromédiastinale ; renvoi 485 discordant conservé, pas de substitution.	A_REVOIR	VERIFIE_SOURCE
+3322	rattache	C6954	Enveloppe collective C6954, feuillets C0046/C0047 non redondants.	A_REVOIR	VERIFIE_SOURCE
+3323	rattache	C6955	Séreuse et revêtement mésothélial C6958, distinguer couche et feuillet.	A_REVOIR	VERIFIE_SOURCE
+3324	rattache	C6956	Soutien sous-séreux distinct de séreuse ; limites régionales et histologiques à vérifier.	A_REVOIR	VERIFIE_SOURCE
 3325	rattache	C0047	Feuillet lié à la surface pulmonaire ; variante de libellé dans la note 486, même entrée	A_REVOIR	VERIFIE_SOURCE
 3326	rattache	C0046	Feuillet lié à la paroi	A_REVOIR	VERIFIE_SOURCE
 3327	differe	C0046	Limite pleurale au-dessus de l’ouverture thoracique	A_REVOIR	VERIFIE_SOURCE

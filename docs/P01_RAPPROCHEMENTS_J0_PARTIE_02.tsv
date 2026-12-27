@@ -3091,3 +3091,12 @@ P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv	179	3311	-	C6943	variante_conditionnelle	Ter
 P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv	180	3312	-	C6944	ancrage_propose	Segment basal antérieur gauche S8, associé à B8 C6886 ; conserver territoire S7 séparé ou inclusion conditionnelle selon configuration réelle, sans imposer de limite fixe.	lobe-inferieur-gauche-27dec
 P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv	181	3313	-	C6945	ancrage_propose	Segment basal latéral gauche S9, territoire associé à B9 C6887 ; distinguer parenchyme, orientation et distribution vasculaire, changements relatifs au cours du développement à vérifier.	lobe-inferieur-gauche-27dec
 P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv	182	3314	-	C6946	ancrage_propose	Segment basal postérieur gauche S10, territoire associé à B10 C6888 ; origine partagée possible, limites et drainage à relever, pas d'identité avec trajet ou fraction de volume fixe.	lobe-inferieur-gauche-27dec
+P01_AUDIT_TA2_CH07_THORAX.tsv	1	3315	-	C6948	ancrage_propose	Contenant thoracique, non stock gazeux autonome ni somme des deux poumons.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	3	3317	-	C6949	ancrage_propose	Famille régionale continue ; aucune chambre fermée supplémentaire.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	4	3318	-	C6950	ancrage_propose	Réflexion costodiaphragmatique, excursion et volume selon posture/inflation.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	5	3319	-	C6951	ancrage_propose	Réflexion costomédiastinale : rapport cardiaque distinct du péricarde.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	6	3320	-	C6952	ancrage_propose	Réflexion phrénicomédiastinale ; note485 nomme cette entrée mais renvoi imprimé sur TA3321.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	7	3321	-	C6953	ancrage_propose	Réflexion postérieure vertébromédiastinale ; renvoi 485 discordant conservé, pas de substitution.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	8	3322	-	C6954	ancrage_propose	Enveloppe collective C6954, feuillets C0046/C0047 non redondants.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	9	3323	-	C6955	ancrage_propose	Séreuse et revêtement mésothélial C6958, distinguer couche et feuillet.	TA2_CH07_3315_3324
+P01_AUDIT_TA2_CH07_THORAX.tsv	10	3324	-	C6956	ancrage_propose	Soutien sous-séreux distinct de séreuse ; limites régionales et histologiques à vérifier.	TA2_CH07_3315_3324

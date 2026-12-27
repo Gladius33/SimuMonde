@@ -1,0 +1,12 @@
+id_te2	page_imprimee	disposition_proposee	ref_interne	motif_original	etat_source	etat_decision
+3699	131	RAPPROCHEMENT	C7272	Conduit embryonnaire, distinct du reliquat adulte.	VERIFIE_SOURCE	A_REVOIR
+3713	131	RAPPROCHEMENT	C7274	Processus de régression, calendrier à instruire.	VERIFIE_SOURCE	A_REVOIR
+4037	140	RAPPROCHEMENT	C7273	Tubule embryonnaire et reliquats distincts.	VERIFIE_SOURCE	A_REVOIR
+4038	140	RAPPROCHEMENT	C7272	Même repère de conduit embryonnaire, contexte dérivés ; non additif.	VERIFIE_SOURCE	A_REVOIR
+4039	140	RAPPROCHEMENT	C3564	Rapprochement conditionnel des petits trajets.	VERIFIE_SOURCE	A_REVOIR
+4040	140	RAPPROCHEMENT	C3566	Rapprochement conditionnel du reliquat.	VERIFIE_SOURCE	A_REVOIR
+4055	141	RAPPROCHEMENT	C3565;C7279	Appendice dans le contexte mésonéphrique, pas une origine de tout appendice.	VERIFIE_SOURCE	A_REVOIR
+4056	141	RAPPROCHEMENT	C3563	Trajet résiduel et non conduit actif.	VERIFIE_SOURCE	A_REVOIR
+4057	141	RAPPROCHEMENT	C3567	Vestige conditionnel distinct du conduit masculin.	VERIFIE_SOURCE	A_REVOIR
+4104	142	RAPPROCHEMENT	C7275	Conduit embryonnaire distinct du mésonéphrique.	VERIFIE_SOURCE	A_REVOIR
+4106	142	RAPPROCHEMENT	C3565;C7279	Même libellé dans le contexte paramésonéphrique, conserver distinct de 4055.	VERIFIE_SOURCE	A_REVOIR

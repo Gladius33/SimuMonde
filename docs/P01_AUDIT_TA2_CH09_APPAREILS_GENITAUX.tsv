@@ -72,12 +72,12 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3537	rattache	C7260	Colonne antérieure, repère longitudinal de la paroi C7250, limites à préciser.	A_REVOIR	VERIFIE_SOURCE
 3538	rattache	C7261	Colonne postérieure, repère longitudinal de la paroi C7251, limites à préciser.	A_REVOIR	VERIFIE_SOURCE
 3539	rattache	C7262	Carène urétrale vaginale, repère de relief antérieur distinct du conduit urétral ; correspondance avec colonne antérieure à instruire, nomenclature seule.	A_REVOIR	VERIFIE_SOURCE
-3540	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif	A_REVOIR	VERIFIE_SOURCE
-3541	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif	A_REVOIR	VERIFIE_SOURCE
-3542	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif	A_REVOIR	VERIFIE_SOURCE
-3543	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif	A_REVOIR	VERIFIE_SOURCE
-3544	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif	A_REVOIR	VERIFIE_SOURCE
-3545	differe	-	Repère de développement à réconcilier avec TE2 ; ne pas en faire un conduit actif ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+3540	rattache	C3562	Époophoron, ensemble conditionnel des reliquats annexiels, réemploi TH08 f68 ; ne pas ajouter un organe actif ni une égalité avec tout mésonéphros embryonnaire.	A_REVOIR	VERIFIE_SOURCE
+3541	rattache	C3563	Trajet longitudinal résiduel, réemploi TH08 f68 ; TE2 4056, synonyme historique de Gartner, présence et continuité non présumées.	A_REVOIR	VERIFIE_SOURCE
+3542	rattache	C3564	Petits trajets transversaux conditionnels, réemploi TH08 f68 ; TE2 4039, distincts du trajet longitudinal.	A_REVOIR	VERIFIE_SOURCE
+3543	rattache	C3565	Appendices vésiculeux, repère conditionnel ; TE2 4055 et 4106 emploient le même libellé sous deux contextes d'origine ; ne pas fusionner les contextes ni imposer l'origine de toute cavité annexielle.	A_REVOIR	VERIFIE_SOURCE
+3544	rattache	C3566	Paroophoron, reliquat distinct de l'époophoron ; réemploi TH08 f68 et TE2 4040, présence non obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3545	rattache	C3567	Vestige possible du conduit déférent, mention parenthésée TA2, note515 ajout historique ; TE2 4057, pas de conduit masculin actif.	A_REVOIR	VERIFIE_SOURCE
 3546	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
 3547	rattache	C0378	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3548	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE

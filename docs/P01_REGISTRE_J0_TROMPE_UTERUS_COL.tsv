@@ -12,12 +12,12 @@ C3558	A14	C3557	tissue	Couche musculaire interne à orientation circulaire, aucu
 C3559	A14	C3557	tissue	Couche musculaire externe à orientation longitudinale, continuité locale à vérifier	TH08:H3.07.01.2.00012;TH08_folio:68	G06;G09;G14	deferred	NON_EVALUE
 C3560	A14	C0372	tissue	Sous-séreuse tubaire, réemploi TH08 f68 ; distinguer la mention adventice et les territoires couverts, ne pas ajouter de couche identique.	TH08:H3.07.01.2.00013;TH08_folio:68;TA09:3496	G09;G14	deferred	NON_EVALUE
 C3561	A14	C0372	tissue	Séreuse tubaire, réemploi TH08 f68 ; limites de la couverture et continuités à vérifier.	TH08:H3.07.01.2.00014;TH08_folio:68;TA09:3495	G09;G14	deferred	NON_EVALUE
-C3562	A14	C3489	structure	Époophoron, résidu anatomique associé au voisinage tubaire, présence variable	TH08:H3.07.01.2.00015;TH08_folio:68	G14;G15	deferred	NON_EVALUE
-C3563	A14	C3562	structure	Trajet longitudinal de l'époophoron, vestige non assimilé à un conduit fonctionnel	TH08:H3.07.01.2.00016;TH08_folio:68	G14;G15	deferred	NON_EVALUE
-C3564	A14	C3562	structure	Petits trajets transversaux de l'époophoron, raccord et présence à vérifier	TH08:H3.07.01.2.00017;TH08_folio:68	G14;G15	deferred	NON_EVALUE
-C3565	A14	C3489	structure	Appendice vésiculeux de la région tubaire, repère conditionnel	TH08:H3.07.01.2.00018;TH08_folio:68	G14;G15	deferred	NON_EVALUE
-C3566	A14	C3489	structure	Paroophoron, résidu embryonnaire distinct de l'époophoron	TH08:H3.07.01.2.00019;TH08_folio:68	G14;G15	deferred	NON_EVALUE
-C3567	A14	C3489	structure	Vestige possible de conduit déférent chez la femme ; ne pas lui attribuer la continuité fonctionnelle du conduit masculin	TH08:H3.07.01.2.00020;TH08_folio:68	G14;G15	deferred	NON_EVALUE
+C3562	A14	C3489	structure	Époophoron, ensemble conditionnel des reliquats annexiels, réemploi TH08 f68 ; ne pas ajouter un organe actif ni une égalité avec tout mésonéphros embryonnaire.	TH08:H3.07.01.2.00015;TH08_folio:68;TA09:3540	G14;G15	deferred	NON_EVALUE
+C3563	A14	C3562	structure	Trajet longitudinal résiduel, réemploi TH08 f68 ; TE2 4056, synonyme historique de Gartner, présence et continuité non présumées.	TH08:H3.07.01.2.00016;TH08_folio:68;TA09:3541;TE2:4056	G14;G15	deferred	NON_EVALUE
+C3564	A14	C3562	structure	Petits trajets transversaux conditionnels, réemploi TH08 f68 ; TE2 4039, distincts du trajet longitudinal.	TH08:H3.07.01.2.00017;TH08_folio:68;TA09:3542;TE2:4039	G14;G15	deferred	NON_EVALUE
+C3565	A14	C3489	structure	Appendices vésiculeux, repère conditionnel ; TE2 4055 et 4106 emploient le même libellé sous deux contextes d'origine ; ne pas fusionner les contextes ni imposer l'origine de toute cavité annexielle.	TH08:H3.07.01.2.00018;TH08_folio:68;TA09:3543;TE2:4055;TE2:4106	G14;G15	deferred	NON_EVALUE
+C3566	A14	C3489	structure	Paroophoron, reliquat distinct de l'époophoron ; réemploi TH08 f68 et TE2 4040, présence non obligatoire.	TH08:H3.07.01.2.00019;TH08_folio:68;TA09:3544;TE2:4040	G14;G15	deferred	NON_EVALUE
+C3567	A14	C3489	structure	Vestige possible du conduit déférent, mention parenthésée TA2, note515 ajout historique ; TE2 4057, pas de conduit masculin actif.	TH08:H3.07.01.2.00020;TH08_folio:68;TA09:3545;TE2:4057	G14;G15	deferred	NON_EVALUE
 C3568	T01	C0376	tissue	Épithélium cylindrique simple du corps utérin, territoire local distinct du revêtement cervical	TH08:H3.07.01.3.00003;TH08_folio:68	G09;G14	deferred	NON_EVALUE
 C3569	T01	C3568	cell	Cellule ciliée de l'endomètre, action locale à documenter séparément de la trompe	TH08:H3.07.01.3.00004;TH08_folio:68	G09;G14	deferred	NON_EVALUE
 C3570	A14	C3568	cell	Cellule sécrétrice de l'endomètre, produit et flux dépendant de l'état tissulaire	TH08:H3.07.01.3.00005;TH08_folio:68	G09;G14	deferred	NON_EVALUE

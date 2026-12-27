@@ -1,0 +1,15 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7200	A14	C0373	region	Fond utérin, territoire supérieur de référence par rapport aux abouchements tubaires ; contour externe distinct de contour cavitaire.	TA09:3501	G06;G09;G14	deferred	NON_EVALUE
+C7201	A14	C0373	region	Corps de l'utérus, territoire principal distinct du col et de la région isthmique ; variation de forme avec âge et contexte.	TA09:3502	G06;G09;G14;G15	deferred	NON_EVALUE
+C7202	A14	C7201	compartment	Cavité du corps utérin, espace luminal bordé par endomètre ; ne pas assimiler volume d'organe et volume de lumière, ni le canal cervical.	TA09:3503	G09;G14	deferred	NON_EVALUE
+C7203	A14	C0373	region	Classe de bord latéral utérin non additive ; repères droit C7204 et gauche C7205 distincts sans symétrie imposée.	TA09:3504	G06;G09;G14	deferred	NON_EVALUE
+C7204	A14	C7203	region	Bord latéral droit, rapport à ses propres interfaces et attaches ; instance du repère C7203, non solide indépendant.	TA09:3504;instance_droite	G06;G09;G14	deferred	NON_EVALUE
+C7205	A14	C7203	region	Bord latéral gauche, rapport à ses propres interfaces et attaches ; instance du repère C7203, non solide indépendant.	TA09:3504;instance_gauche	G06;G09;G14	deferred	NON_EVALUE
+C7206	A14	C0373	region	Face postérieure utérine, dite intestinale ou rectale, proximité variable selon orientation et remplissage ; pas d'adhérence imposée.	TA09:3505	G06;G09;G14	deferred	NON_EVALUE
+C7207	A14	C0373	region	Face antérieure utérine, dite vésicale, proximité et contact variables selon pose et remplissage ; pas de continuité luminale.	TA09:3506	G06;G09;G14	deferred	NON_EVALUE
+C7208	A14	C0373	boundary	Orifice anatomique interne de l'utérus, repère de passage vers isthme/col ; distinct du repère histologique C3603 et des orifices tubaires C7189.	TA09:3507	G06;G09;G14	deferred	NON_EVALUE
+C7209	A14	C7200	observable	Morphométrie du fond : contour externe, profondeur de l'empreinte interne, distances intercornuales et angles ; plans d'imagerie distincts.	PMID:32567320;40774618	G06;G09;G14	deferred	NON_EVALUE
+C7210	A14	C0373	observable	Dimensions et volume utérins et rapport corps/col selon âge, taille, maturation et histoire gestationnelle ; ne pas assigner une morphologie adulte universelle.	PMID:16703306;23754297;3043206;6385910;27295032	G06;G09;G14;G15	deferred	NON_EVALUE
+C7211	A14	C7202	observable	Dimensions de la lumière utérine en plans définis, largeur fundique et volume cavitaire distincts ; variations selon méthode et parité, surface et volume de tissu séparés.	PMID:27768966;20664389;40774618	G09;G14	deferred	NON_EVALUE
+C7212	A14	C0373	observable	Orientation et position utérines relativement au col, à la vessie et au rectum ; mesurer séparément angle et déplacement, état de remplissage et pose.	PMID:32356160;6601381	G03;G06;G09;G14;G15	deferred	NON_EVALUE
+C7213	A14	C7208	observable	Critères de localisation de l'orifice anatomique et de la transition histologique C3603, organisation des tissus proches ; aucun sphincter autonome établi par un marquage seul.	PMID:1919179;27166013;29226548	G06;G09;G14;G15	deferred	NON_EVALUE

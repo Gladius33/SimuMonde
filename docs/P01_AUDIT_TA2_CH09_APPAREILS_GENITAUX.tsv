@@ -32,14 +32,14 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3497	rattache	C3557	Enveloppe musculaire, réemploi TH08 f68 ; orientation et activité des couches C3558/59 distinctes.	A_REVOIR	VERIFIE_SOURCE
 3498	rattache	C3549	Muqueuse tubaire, réemploi TH08 f68 ; épithélium, chorion et lumière séparés.	A_REVOIR	VERIFIE_SOURCE
 3499	rattache	C3550	Plis muqueux, réemploi TH08 f68 ; reliefs et fraction ciliée variables par territoire et âge.	A_REVOIR	VERIFIE_SOURCE
-3500	rattache	C0373	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3501	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3502	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3503	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3504	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3505	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3506	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3507	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
+3500	rattache	C0373	Utérus, organe non additif avec régions, paroi et lumière distinctes ; metra est synonyme selon note509.	A_REVOIR	VERIFIE_SOURCE
+3501	rattache	C7200	Fond utérin, territoire supérieur de référence par rapport aux abouchements tubaires ; contour externe distinct de contour cavitaire.	A_REVOIR	VERIFIE_SOURCE
+3502	rattache	C7201	Corps de l'utérus, territoire principal distinct du col et de la région isthmique ; variation de forme avec âge et contexte.	A_REVOIR	VERIFIE_SOURCE
+3503	rattache	C7202	Cavité du corps utérin, espace luminal bordé par endomètre ; ne pas assimiler volume d'organe et volume de lumière, ni le canal cervical.	A_REVOIR	VERIFIE_SOURCE
+3504	rattache	C7203	Classe de bord latéral utérin non additive ; repères droit C7204 et gauche C7205 distincts sans symétrie imposée.	A_REVOIR	VERIFIE_SOURCE
+3505	rattache	C7206	Face postérieure utérine, dite intestinale ou rectale, proximité variable selon orientation et remplissage ; pas d'adhérence imposée.	A_REVOIR	VERIFIE_SOURCE
+3506	rattache	C7207	Face antérieure utérine, dite vésicale, proximité et contact variables selon pose et remplissage ; pas de continuité luminale.	A_REVOIR	VERIFIE_SOURCE
+3507	rattache	C7208	Orifice anatomique interne de l'utérus, repère de passage vers isthme/col ; distinct du repère histologique C3603 et des orifices tubaires C7189.	A_REVOIR	VERIFIE_SOURCE
 3508	rattache	C0374	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3509	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
 3510	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE

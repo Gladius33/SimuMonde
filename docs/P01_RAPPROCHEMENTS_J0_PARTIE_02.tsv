@@ -3253,3 +3253,10 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	30	3496	-	C3560	ancrage_propose	Sous-s
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	31	3497	-	C3557	ancrage_propose	Enveloppe musculaire, réemploi TH08 f68 ; orientation et activité des couches C3558/59 distinctes.	TA09_3486_3499
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	32	3498	-	C3549	ancrage_propose	Muqueuse tubaire, réemploi TH08 f68 ; épithélium, chorion et lumière séparés.	TA09_3486_3499
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	33	3499	-	C3550	ancrage_propose	Plis muqueux, réemploi TH08 f68 ; reliefs et fraction ciliée variables par territoire et âge.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	35	3501	-	C7200	ancrage_propose	Fond utérin, territoire supérieur de référence par rapport aux abouchements tubaires ; contour externe distinct de contour cavitaire.	TA09_3500_3507
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	36	3502	-	C7201	ancrage_propose	Corps de l'utérus, territoire principal distinct du col et de la région isthmique ; variation de forme avec âge et contexte.	TA09_3500_3507
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	37	3503	-	C7202	ancrage_propose	Cavité du corps utérin, espace luminal bordé par endomètre ; ne pas assimiler volume d'organe et volume de lumière, ni le canal cervical.	TA09_3500_3507
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	38	3504	-	C7203	ancrage_propose	Classe de bord latéral utérin non additive ; repères droit C7204 et gauche C7205 distincts sans symétrie imposée.	TA09_3500_3507
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	39	3505	-	C7206	ancrage_propose	Face postérieure utérine, dite intestinale ou rectale, proximité variable selon orientation et remplissage ; pas d'adhérence imposée.	TA09_3500_3507
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	40	3506	-	C7207	ancrage_propose	Face antérieure utérine, dite vésicale, proximité et contact variables selon pose et remplissage ; pas de continuité luminale.	TA09_3500_3507
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	41	3507	-	C7208	ancrage_propose	Orifice anatomique interne de l'utérus, repère de passage vers isthme/col ; distinct du repère histologique C3603 et des orifices tubaires C7189.	TA09_3500_3507

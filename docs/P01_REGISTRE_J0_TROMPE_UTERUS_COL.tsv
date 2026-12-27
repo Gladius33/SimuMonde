@@ -53,7 +53,7 @@ C3599	A14	C3598	tissue	Couche musculaire sous-séreuse, territoire de continuit�
 C3600	A14	C0373	tissue	Séreuse utérine, périmétrium, distinguer surfaces effectivement couvertes	TH08:H3.07.01.3.00037;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3601	A14	C0373	tissue	Adventice utérine, frontière de soutien dans les zones sans séreuse	TH08:H3.07.01.3.00038;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3602	A14	C0373	tissue	Paramètre, tissu conjonctif voisin utérin ; interfaces vasculo-nerveuses et limites à préciser	TH08:H3.07.01.3.00039;TH08_folio:69	G01;G09;G12;G14	deferred	NON_EVALUE
-C3603	A14	C0374	boundary	Orifice interne du col défini histologiquement, distinction du repère anatomique	TH08:H3.07.01.3.00041;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3603	A14	C0374	boundary	Orifice interne du col défini histologiquement, distinct du repère anatomique C7208 ; zone de transition à instruire, aucune fermeture active déduite.	TH08:H3.07.01.3.00041;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3604	T01	C0374	tissue	Muqueuse du canal endocervical, frontière avec territoires de jonction	TH08:H3.07.01.3.00042;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3605	T01	C3604	tissue	Épithélium simple cylindrique endocervical, non revêtement pavimenteux exocervical	TH08:H3.07.01.3.00043;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3606	A14	C3605	cell	Cellule productrice de mucus du canal cervical, composition et flux à distinguer	TH08:H3.07.01.3.00044;TH08_folio:69	G09;G14	deferred	NON_EVALUE

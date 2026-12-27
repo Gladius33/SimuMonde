@@ -26,16 +26,16 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3381	rattache	C0080	Papille en continuité avec un ou plusieurs lobes, variantes C7025/C7026.	A_REVOIR	VERIFIE_SOURCE
 3382	rattache	C3398	Surface criblée de la papille, région des ouvertures sans stock.	A_REVOIR	VERIFIE_SOURCE
 3383	rattache	C3399	Orifices des collecteurs papillaires, passage vers calices ; mesurer flux.	A_REVOIR	VERIFIE_SOURCE
-3384	rattache	C0083	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3385	rattache	C0082	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3386	agrege	C0082	Subdivision régionale au sein du repère des grands calices ; pas de doublon de débit	A_REVOIR	VERIFIE_SOURCE
-3387	agrege	C0082	Subdivision régionale au sein du repère des grands calices ; pas de doublon de débit	A_REVOIR	VERIFIE_SOURCE
-3388	agrege	C0082	Subdivision régionale au sein du repère des grands calices ; pas de doublon de débit	A_REVOIR	VERIFIE_SOURCE
-3389	rattache	C0081	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3390	differe	C0083	Configuration du bassinet entre parenthèses ; à traiter comme variante potentielle	A_REVOIR	VERIFIE_SOURCE
-3391	differe	C0083	Couche de paroi, à distinguer du contenu du bassinet	A_REVOIR	VERIFIE_SOURCE
-3392	differe	C0083	Couche de paroi, à distinguer du contenu du bassinet	A_REVOIR	VERIFIE_SOURCE
-3393	differe	C0083	Couche de paroi, à distinguer du contenu du bassinet	A_REVOIR	VERIFIE_SOURCE
+3384	rattache	C0083	Bassinet, cavité et paroi séparées ; configuration ramifiée citée avec 3384, autres formes non exclues.	A_REVOIR	VERIFIE_SOURCE
+3385	rattache	C0082	Confluences majeures, nombre et raccordement variables ; pas de double stock.	A_REVOIR	VERIFIE_SOURCE
+3386	rattache	C7028	Confluence supérieure, pas équivalence artérielle.	A_REVOIR	VERIFIE_SOURCE
+3387	rattache	C7029	Confluence moyenne conditionnelle, drainage direct ou croisé selon topologie.	A_REVOIR	VERIFIE_SOURCE
+3388	rattache	C7030	Confluence inférieure, géométrie propre à chaque côté.	A_REVOIR	VERIFIE_SOURCE
+3389	rattache	C0081	Calices mineurs, relations aux papilles et aux confluences à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3390	rattache	C7031	Variante ampullaire entre parenthèses ; classe conditionnelle, pas organe supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3391	rattache	C7032	Adventice externe, soutien et rapports conjonctifs, non volume urinaire.	A_REVOIR	VERIFIE_SOURCE
+3392	rattache	C7033	Musculeuse : distinguer structure, activité électrique, contraction et flux.	A_REVOIR	VERIFIE_SOURCE
+3393	rattache	C7034	Muqueuse, support et revêtement urothélial régional C7035 ; perméabilité à vérifier.	A_REVOIR	VERIFIE_SOURCE
 3394	rattache	C0084	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
 3395	agrege	C0084	Trajet régional agrégé ; garder l’ordre anatomique avant toute segmentation	A_REVOIR	VERIFIE_SOURCE
 3396	agrege	C0084	Trajet régional agrégé ; garder l’ordre anatomique avant toute segmentation	A_REVOIR	VERIFIE_SOURCE

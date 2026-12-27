@@ -497,9 +497,9 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	12	3368	-	C0074	rapprochement_contextuel	Cortex,
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	13	3369	-	C0075	rapprochement_contextuel	Médulla, zones interne/externe et pyramides ; rayons corticaux distincts.	TA2_3368_3383_20261227_0830
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	23	3379	-	C0079	rapprochement_contextuel	Pyramide médullaire, base et relation terminale variable selon papilles.	TA2_3368_3383_20261227_0830
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	25	3381	-	C0080	rapprochement_contextuel	Papille en continuité avec un ou plusieurs lobes, variantes C7025/C7026.	TA2_3368_3383_20261227_0830
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	28	3384	-	C0083	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	29	3385	-	C0082	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	33	3389	-	C0081	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	28	3384	-	C0083	rapprochement_contextuel	Bassinet, cavité et paroi séparées ; configuration ramifiée citée avec 3384, autres formes non exclues.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	29	3385	-	C0082	rapprochement_contextuel	Confluences majeures, nombre et raccordement variables ; pas de double stock.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	33	3389	-	C0081	rapprochement_contextuel	Calices mineurs, relations aux papilles et aux confluences à vérifier.	TA2_3384_3393_20261227_0900
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	38	3394	-	C0084	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	45	3401	-	C0085	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	57	3413	-	C0453	rattachement_propose	Repère de commande pelvienne ; garder les contextes d'organe et de trajet distincts.	commande_pelvienne

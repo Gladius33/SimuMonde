@@ -3147,3 +3147,10 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	22	3378	-	C3387	rapprochement_contextuel	Rayons 
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	24	3380	-	C3396	rapprochement_contextuel	Base de pyramide vers cortex, repère non interface de débit unique.	TA2_3368_3383_20261227_0830
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	26	3382	-	C3398	rapprochement_contextuel	Surface criblée de la papille, région des ouvertures sans stock.	TA2_3368_3383_20261227_0830
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	27	3383	-	C3399	rapprochement_contextuel	Orifices des collecteurs papillaires, passage vers calices ; mesurer flux.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	30	3386	-	C7028	ancrage_propose	Confluence supérieure, pas équivalence artérielle.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	31	3387	-	C7029	ancrage_propose	Confluence moyenne conditionnelle, drainage direct ou croisé selon topologie.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	32	3388	-	C7030	ancrage_propose	Confluence inférieure, géométrie propre à chaque côté.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	34	3390	-	C7031	variante_conditionnelle	Variante ampullaire entre parenthèses ; classe conditionnelle, pas organe supplémentaire.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	35	3391	-	C7032	ancrage_propose	Adventice externe, soutien et rapports conjonctifs, non volume urinaire.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	36	3392	-	C7033	ancrage_propose	Musculeuse : distinguer structure, activité électrique, contraction et flux.	TA2_3384_3393_20261227_0900
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	37	3393	-	C7034	ancrage_propose	Muqueuse, support et revêtement urothélial régional C7035 ; perméabilité à vérifier.	TA2_3384_3393_20261227_0900

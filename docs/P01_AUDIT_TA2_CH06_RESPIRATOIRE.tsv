@@ -131,20 +131,20 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3262	candidat	C6886	Bronche segmentaire basale antérieure gauche B8, branche ou territoire distal selon configuration réelle ; B7 peut en être issue ou partager son tronc, ne pas effacer l'homologue B7.	A_REVOIR	VERIFIE_SOURCE
 3263	candidat	C6887	Bronche segmentaire basale latérale gauche B9, territoire basal latéral ; origine en tronc partagé ou individualisé, pas d'identité avec branche lingulaire.	A_REVOIR	VERIFIE_SOURCE
 3264	candidat	C6888	Bronche segmentaire basale postérieure gauche B10, territoire basal postérieur ; préciser origine, branchement et ramifications, sans déduire le volume ventilé du nom.	A_REVOIR	VERIFIE_SOURCE
-3265	repere	C0036;C0037	Organes appariés, pas de troisième poumon	A_REVOIR	VERIFIE_SOURCE
-3266	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3267	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3268	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3269	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3270	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3271	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3272	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3273	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3274	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3275	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3276	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3277	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
-3278	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
+3265	repere	C6894;C0036;C0037	Poumons, ensemble non additif des organes droit C0036 et gauche C0037 ; instance par côté et limites mesurées, distinguer tissu, gaz et sang selon définition de volume.	A_REVOIR	VERIFIE_SOURCE
+3266	candidat	C6895	Base pulmonaire, région inférieure au contact pleural du diaphragme ; distinguer repère de forme, surface diaphragmatique et excursion, pas de compartiment indépendant.	A_REVOIR	VERIFIE_SOURCE
+3267	candidat	C6896	Apex pulmonaire, région supérieure vers le défilé cervicothoracique ; repérage selon posture et inflation, non segment apical B1/S1 ni volume autonome.	A_REVOIR	VERIFIE_SOURCE
+3268	candidat	C6897	Face costale pulmonaire, surface externe revêtue de plèvre viscérale du côté de la paroi thoracique ; contact indirect, glissement et déformation à caractériser, non paroi costale elle-même.	A_REVOIR	VERIFIE_SOURCE
+3269	candidat	C6898	Face médiale pulmonaire, ensemble des secteurs vertébral et médiastinal (note 480) ; description topographique non additive, pas de matériau indépendant.	A_REVOIR	VERIFIE_SOURCE
+3270	candidat	C6899	Face vertébrale pulmonaire, secteur postéromédial de la face médiale, rapport au rachis via tissus et plèvre ; limites et posture à préciser, ne pas ajouter surface au total médial.	A_REVOIR	VERIFIE_SOURCE
+3271	candidat	C6900	Face médiastinale pulmonaire, secteur médial vers médiastin incluant région hilaire et empreinte cardiaque ; distinction des surfaces de contact et du médiastin lui-même.	A_REVOIR	VERIFIE_SOURCE
+3272	candidat	C6901	Empreinte cardiaque pulmonaire, relief déprimé de région médiastinale associé au rapport au cœur ; distinct de l'incisure cardiaque du bord gauche TA3303 et de toute mesure dynamique de compression.	A_REVOIR	VERIFIE_SOURCE
+3273	candidat	C6902	Face diaphragmatique pulmonaire, surface basale revêtue par plèvre viscérale orientée vers le diaphragme ; distinguer base morphologique et surface, mouvement et pression à mesurer.	A_REVOIR	VERIFIE_SOURCE
+3274	candidat	C6903	Face interlobaire pulmonaire, surface de lobe au niveau d'une fissure (note 481), rapports réciproques des surfaces ; présence et continuité variables, pas de double volume, distinguer interface de glissement et fissure.	A_REVOIR	VERIFIE_SOURCE
+3275	candidat	C6904	Bord antérieur pulmonaire, limite de contour entre surfaces antérieures, latéralisable selon géométrie ; ne pas assimiler à l'incisure cardiaque ni à la paroi sternale.	A_REVOIR	VERIFIE_SOURCE
+3276	candidat	C6905	Bord inférieur pulmonaire, contour de transition autour de la base, lié aux surfaces et pose ; pas d'anneau matériel ni de volume distinct.	A_REVOIR	VERIFIE_SOURCE
+3277	candidat	C6906	Hile pulmonaire, région d'entrée et sortie des structures sur face médiastinale ; distinguer contours et nombre apparent de passages selon niveau des divisions, du faisceau constituant la racine.	A_REVOIR	VERIFIE_SOURCE
+3278	candidat	C6907	Racine pulmonaire, ensemble de connexions (bronches, vaisseaux pulmonaires et bronchiques, lymphatiques, nerfs, tissu de soutien et réflexion pleurale) franchissant le hile ; ne pas doubler segments ou flux déjà représentés dans réseaux.	A_REVOIR	VERIFIE_SOURCE
 3279	repere	C0040;C0041	Catégorie lobaire, sans volume distinct	A_REVOIR	VERIFIE_SOURCE
 3280	repere	C0040;C0041	Le segment n’est pas le lobe qui le contient	A_REVOIR	VERIFIE_SOURCE
 3281	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE

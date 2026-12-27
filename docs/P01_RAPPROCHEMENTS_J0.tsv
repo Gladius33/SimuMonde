@@ -506,7 +506,7 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	57	3413	-	C0453	rattachement_propose	Détrusor s
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	69	3425	-	C0086	source_registre_C	Classe du conduit, anatomies féminine et masculine distinctes.	TA2_3425_3432_20261227_1130
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	98	3454	-	C0454	ancrage_propose	Sphincter strié externe, TA04:2421 et TA08:3454 même fiche, sans double masse.	commande_pelvienne
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	4	3470	-	C0371	source_registre_C	Classe gonadique ovarienne ; instances C7164/C7165 distinctes et non additives.	registre_C
-P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	20	3486	-	C0372	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	20	3486	-	C0372	ancrage_propose	Classe de conduit tubaire, instances droite/gauche C7190/91 ; salpinx est synonyme selon note508, non autre organe.	TA09_3486_3499
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	34	3500	-	C0373	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	42	3508	-	C0374	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	54	3520	-	C0375	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

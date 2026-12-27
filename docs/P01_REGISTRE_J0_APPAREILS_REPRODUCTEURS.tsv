@@ -1,6 +1,6 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C0371	A14	-	organ	Ovaire, classe gonadique féminine non additive, instances droite et gauche C7164/C7165 selon profil ; structure, côté, cycle, âge et fonction distincts.	TA09:3470	G14	aggregate	NON_EVALUE
-C0372	A14	-	structure	Trompe utérine, trajet et interface distale	TA09:3486	G14	aggregate	NON_EVALUE
+C0372	A14	-	structure	Classe de conduit tubaire, instances droite/gauche C7190/91 ; salpinx est synonyme selon note508, non autre organe.	TA09:3486	G14	aggregate	NON_EVALUE
 C0373	A14	-	organ	Utérus, cadre des compartiments distincts	TA09:3500	G14	aggregate	NON_EVALUE
 C0374	A14	C0373	region	Col utérin, distinct du corps utérin	TA09:3508	G14	aggregate	NON_EVALUE
 C0375	A14	C0373	tissue	Myomètre, paroi musculaire	TA09:3520	G14	deferred	NON_EVALUE

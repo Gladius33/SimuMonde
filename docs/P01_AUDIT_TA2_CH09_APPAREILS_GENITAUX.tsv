@@ -18,20 +18,20 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3483	rattache	C3526	État postovulatoire avec contenu sanguin ; ne pas assimiler toute cavité lutéale à du sang ni toute lutéinisation à une rupture.	A_REVOIR	VERIFIE_SOURCE
 3484	rattache	C3527;C3528;C3529	Corps jaune : une structure transitoire, états cyclique et gestationnel non additifs ; activité endocrine distincte de persistance morphologique.	A_REVOIR	VERIFIE_SOURCE
 3485	rattache	C3534	Vestige conjonctif de régression lutéale ; une issue possible, pas une cicatrice obligatoire par ovulation, ni un organe endocrinien actif.	A_REVOIR	VERIFIE_SOURCE
-3486	rattache	C0372	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3487	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3488	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3489	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3490	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3491	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3492	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3493	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3494	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3495	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3496	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3497	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3498	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
-3499	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
+3486	rattache	C0372	Classe de conduit tubaire, instances droite/gauche C7190/91 ; salpinx est synonyme selon note508, non autre organe.	A_REVOIR	VERIFIE_SOURCE
+3487	rattache	C7182	Interface de la lumière tubaire avec cavité péritonéale, distincte du pavillon entier et de la fimbria ovarica.	A_REVOIR	VERIFIE_SOURCE
+3488	rattache	C7183	Pavillon tubaire, territoire distal évasé portant les franges ; distinction de l'ouverture abdominale.	A_REVOIR	VERIFIE_SOURCE
+3489	rattache	C7184	Collectif des franges du pavillon, formes et nombre variables ; pas volume additionnel au pavillon.	A_REVOIR	VERIFIE_SOURCE
+3490	rattache	C7185	Frange en rapport avec l'ovaire, sous-ensemble des franges ; pas continuité luminale entre ovaire et trompe ni capture automatique.	A_REVOIR	VERIFIE_SOURCE
+3491	rattache	C7186	Ampoule tubaire, territoire élargi à reliefs muqueux régionaux ; pas durée de transit imposée.	A_REVOIR	VERIFIE_SOURCE
+3492	rattache	C7187	Isthme tubaire, territoire plus étroit distinct de l'isthme utérin ; lumière, paroi et contraction séparées.	A_REVOIR	VERIFIE_SOURCE
+3493	rattache	C7188	Segment intramural au sein de la paroi utérine, pas la totalité de l'isthme ni le canal cervical.	A_REVOIR	VERIFIE_SOURCE
+3494	rattache	C7189	Ouverture proximale dans la cavité utérine, distincte du segment intramural et de l'orifice interne du col.	A_REVOIR	VERIFIE_SOURCE
+3495	rattache	C3561	Séreuse tubaire, réemploi TH08 f68 ; limites de la couverture et continuités à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3496	rattache	C3560	Sous-séreuse tubaire, réemploi TH08 f68 ; distinguer la mention adventice et les territoires couverts, ne pas ajouter de couche identique.	A_REVOIR	VERIFIE_SOURCE
+3497	rattache	C3557	Enveloppe musculaire, réemploi TH08 f68 ; orientation et activité des couches C3558/59 distinctes.	A_REVOIR	VERIFIE_SOURCE
+3498	rattache	C3549	Muqueuse tubaire, réemploi TH08 f68 ; épithélium, chorion et lumière séparés.	A_REVOIR	VERIFIE_SOURCE
+3499	rattache	C3550	Plis muqueux, réemploi TH08 f68 ; reliefs et fraction ciliée variables par territoire et âge.	A_REVOIR	VERIFIE_SOURCE
 3500	rattache	C0373	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3501	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
 3502	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE

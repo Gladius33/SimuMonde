@@ -1,17 +1,17 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C3549	T01	C0372	tissue	Muqueuse tubaire, surface et soutien local distincts des couches musculaires	TH08:H3.07.01.2.00002;TH08_folio:68	G09;G14	deferred	NON_EVALUE
-C3550	A14	C3549	structure	Plis muqueux de la trompe, géométrie régionale du lumen sans débit déduit	TH08:H3.07.01.2.00003;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3549	T01	C0372	tissue	Muqueuse tubaire, réemploi TH08 f68 ; épithélium, chorion et lumière séparés.	TH08:H3.07.01.2.00002;TH08_folio:68;TA09:3498	G09;G14	deferred	NON_EVALUE
+C3550	A14	C3549	structure	Plis muqueux, réemploi TH08 f68 ; reliefs et fraction ciliée variables par territoire et âge.	TH08:H3.07.01.2.00003;TH08_folio:68;TA09:3499	G09;G14	deferred	NON_EVALUE
 C3551	A14	C3549	tissue	Revêtement tubaire simple à cellules hautes, distinction des populations ciliées et sécrétrices	TH08:H3.07.01.2.00004;TH08_folio:68	G09;G14	deferred	NON_EVALUE
 C3552	T01	C3551	cell	Cellule ciliée de la trompe ; direction, fréquence et densité ciliaires à distinguer du transport global	TH08:H3.07.01.2.00005;TH08_folio:68	G09;G14	deferred	NON_EVALUE
 C3553	A14	C3551	cell	Cellule sécrétrice tubaire, composition des sécrétions et flux à mesurer	TH08:H3.07.01.2.00006;TH08_folio:68	G09;G14	deferred	NON_EVALUE
 C3554	A14	C3551	cell	Cellule tubaire étroite intercalée, descripteur morphologique sans lignée présumée	TH08:H3.07.01.2.00007;TH08_folio:68	G09;G14	deferred	NON_EVALUE
 C3555	A14	C3551	cell	Cellule basale du revêtement tubaire, identité et état à vérifier	TH08:H3.07.01.2.00008;TH08_folio:68	G09;G14	deferred	NON_EVALUE
 C3556	T01	C3549	tissue	Chorion de muqueuse tubaire, soutien stromal et vascularisation	TH08:H3.07.01.2.00009;TH08_folio:68	G09;G14	deferred	NON_EVALUE
-C3557	A14	C0372	tissue	Enveloppe musculaire tubaire, distinguer direction et contractions effectives	TH08:H3.07.01.2.00010;TH08_folio:68	G06;G09;G14	deferred	NON_EVALUE
+C3557	A14	C0372	tissue	Enveloppe musculaire, réemploi TH08 f68 ; orientation et activité des couches C3558/59 distinctes.	TH08:H3.07.01.2.00010;TH08_folio:68;TA09:3497	G06;G09;G14	deferred	NON_EVALUE
 C3558	A14	C3557	tissue	Couche musculaire interne à orientation circulaire, aucune motilité déduite	TH08:H3.07.01.2.00011;TH08_folio:68	G06;G09;G14	deferred	NON_EVALUE
 C3559	A14	C3557	tissue	Couche musculaire externe à orientation longitudinale, continuité locale à vérifier	TH08:H3.07.01.2.00012;TH08_folio:68	G06;G09;G14	deferred	NON_EVALUE
-C3560	A14	C0372	tissue	Tissu de soutien sous-séreux de la trompe	TH08:H3.07.01.2.00013;TH08_folio:68	G09;G14	deferred	NON_EVALUE
-C3561	A14	C0372	tissue	Revêtement séreux tubaire, frontière avec cavité péritonéale	TH08:H3.07.01.2.00014;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3560	A14	C0372	tissue	Sous-séreuse tubaire, réemploi TH08 f68 ; distinguer la mention adventice et les territoires couverts, ne pas ajouter de couche identique.	TH08:H3.07.01.2.00013;TH08_folio:68;TA09:3496	G09;G14	deferred	NON_EVALUE
+C3561	A14	C0372	tissue	Séreuse tubaire, réemploi TH08 f68 ; limites de la couverture et continuités à vérifier.	TH08:H3.07.01.2.00014;TH08_folio:68;TA09:3495	G09;G14	deferred	NON_EVALUE
 C3562	A14	C3489	structure	Époophoron, résidu anatomique associé au voisinage tubaire, présence variable	TH08:H3.07.01.2.00015;TH08_folio:68	G14;G15	deferred	NON_EVALUE
 C3563	A14	C3562	structure	Trajet longitudinal de l'époophoron, vestige non assimilé à un conduit fonctionnel	TH08:H3.07.01.2.00016;TH08_folio:68	G14;G15	deferred	NON_EVALUE
 C3564	A14	C3562	structure	Petits trajets transversaux de l'époophoron, raccord et présence à vérifier	TH08:H3.07.01.2.00017;TH08_folio:68	G14;G15	deferred	NON_EVALUE

@@ -3240,3 +3240,16 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	16	3482	-	C3510;C3520	ancrage_propose	
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	17	3483	-	C3526	ancrage_propose	État postovulatoire avec contenu sanguin ; ne pas assimiler toute cavité lutéale à du sang ni toute lutéinisation à une rupture.	TA09_3482_3485
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	18	3484	-	C3527;C3528;C3529	ancrage_propose	Corps jaune : une structure transitoire, états cyclique et gestationnel non additifs ; activité endocrine distincte de persistance morphologique.	TA09_3482_3485
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	19	3485	-	C3534	ancrage_propose	Vestige conjonctif de régression lutéale ; une issue possible, pas une cicatrice obligatoire par ovulation, ni un organe endocrinien actif.	TA09_3482_3485
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	21	3487	-	C7182	ancrage_propose	Interface de la lumière tubaire avec cavité péritonéale, distincte du pavillon entier et de la fimbria ovarica.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	22	3488	-	C7183	ancrage_propose	Pavillon tubaire, territoire distal évasé portant les franges ; distinction de l'ouverture abdominale.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	23	3489	-	C7184	ancrage_propose	Collectif des franges du pavillon, formes et nombre variables ; pas volume additionnel au pavillon.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	24	3490	-	C7185	ancrage_propose	Frange en rapport avec l'ovaire, sous-ensemble des franges ; pas continuité luminale entre ovaire et trompe ni capture automatique.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	25	3491	-	C7186	ancrage_propose	Ampoule tubaire, territoire élargi à reliefs muqueux régionaux ; pas durée de transit imposée.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	26	3492	-	C7187	ancrage_propose	Isthme tubaire, territoire plus étroit distinct de l'isthme utérin ; lumière, paroi et contraction séparées.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	27	3493	-	C7188	ancrage_propose	Segment intramural au sein de la paroi utérine, pas la totalité de l'isthme ni le canal cervical.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	28	3494	-	C7189	ancrage_propose	Ouverture proximale dans la cavité utérine, distincte du segment intramural et de l'orifice interne du col.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	29	3495	-	C3561	ancrage_propose	Séreuse tubaire, réemploi TH08 f68 ; limites de la couverture et continuités à vérifier.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	30	3496	-	C3560	ancrage_propose	Sous-séreuse tubaire, réemploi TH08 f68 ; distinguer la mention adventice et les territoires couverts, ne pas ajouter de couche identique.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	31	3497	-	C3557	ancrage_propose	Enveloppe musculaire, réemploi TH08 f68 ; orientation et activité des couches C3558/59 distinctes.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	32	3498	-	C3549	ancrage_propose	Muqueuse tubaire, réemploi TH08 f68 ; épithélium, chorion et lumière séparés.	TA09_3486_3499
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	33	3499	-	C3550	ancrage_propose	Plis muqueux, réemploi TH08 f68 ; reliefs et fraction ciliée variables par territoire et âge.	TA09_3486_3499

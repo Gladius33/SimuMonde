@@ -174,10 +174,10 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3305	candidat	C6935	Segment lingulaire supérieur gauche S4, associé à B4 C6880 ; distribution artérielle et drainage veineux variables, limites non assimilées à celles de S4 droit.	A_REVOIR	VERIFIE_SOURCE
 3306	candidat	C6936	Segment lingulaire inférieur gauche S5, associé à B5 C6881 ; limites avec S4 et territoires voisins à contrôler, distinct de la division bronchique.	A_REVOIR	VERIFIE_SOURCE
 3307	candidat	C6937	Scissure oblique gauche, séparation macroscopique des lobes supérieur et inférieur selon continuité et présence constatées, distincte des faces interlobaires C6903 ; absence ou incomplétude possibles, pas d'étanchéité déduite.	A_REVOIR	VERIFIE_SOURCE
-3308	agrege	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3309	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3310	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3311	differe	C0041	Segment combiné signalé comme variante ; alternatives à distinguer du découpage de base	A_REVOIR	VERIFIE_SOURCE
-3312	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3313	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3314	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3308	candidat	C6940	Lobe inférieur gauche, territoire macroscopique comprenant supérieur S6 et régions basales S7–S10 selon configuration ; trajet lobaire C6882 distinct, frontières scissurales C6937 variables, ne pas sommer une seconde fois les volumes de ses subdivisions.	A_REVOIR	VERIFIE_SOURCE
+3309	candidat	C6941	Segment supérieur gauche S6, territoire associé à B6 C6883 ; distinct de S1+2 du lobe supérieur et du territoire subsupérieur conditionnel, délimitation bronchique et vasculaire à comparer.	A_REVOIR	VERIFIE_SOURCE
+3310	candidat	C6942	Segment basal médial gauche S7, homologue du territoire droit S7, association à B7 C6884 selon topologie constatée ; absence de branche indépendante ou non visible ne prouve pas l'absence de territoire ; ne pas présumer un segment isolable.	A_REVOIR	VERIFIE_SOURCE
+3311	candidat	C6943	Territoire basal antéromédial gauche S7+8, variante combinée entre parenthèses (note 484) ; distinguer fusion effective des territoires C6942/C6944 et simple trajet commun B7+8 C6885, pas de troisième réserve ni instanciation cumulative.	A_REVOIR	VERIFIE_SOURCE
+3312	candidat	C6944	Segment basal antérieur gauche S8, associé à B8 C6886 ; conserver territoire S7 séparé ou inclusion conditionnelle selon configuration réelle, sans imposer de limite fixe.	A_REVOIR	VERIFIE_SOURCE
+3313	candidat	C6945	Segment basal latéral gauche S9, territoire associé à B9 C6887 ; distinguer parenchyme, orientation et distribution vasculaire, changements relatifs au cours du développement à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3314	candidat	C6946	Segment basal postérieur gauche S10, territoire associé à B10 C6888 ; origine partagée possible, limites et drainage à relever, pas d'identité avec trajet ou fraction de volume fixe.	A_REVOIR	VERIFIE_SOURCE

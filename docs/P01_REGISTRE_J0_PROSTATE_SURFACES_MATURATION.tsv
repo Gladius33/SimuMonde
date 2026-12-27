@@ -1,0 +1,20 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7434	A14	C0383	region	Base prostatique, repère supérieur au contact de la région du col vésical ; distinguer surface et interface luminale.	TA09:3638	G03;G09;G14	deferred	NON_EVALUE
+C7435	A14	C0383	region	Apex prostatique, territoire distal de forme variable au voisinage du sphincter strié ; non frontière sphinctérienne autonome.	TA09:3639	G03;G06;G09;G14	deferred	NON_EVALUE
+C7436	A14	C0383	region	Surface antérieure prostatique, repère tourné vers le pubis ; ne pas assimiler à un territoire glandulaire.	TA09:3640	G06;G09;G14	deferred	NON_EVALUE
+C7437	A14	C0383	region	Surface postérieure prostatique, rapport au rectum et plans interposés ; ne pas confondre surface et fascia.	TA09:3641	G06;G08;G09;G14	deferred	NON_EVALUE
+C7438	A14	C0383	region	Surface latérale générique, classe des repères droits et gauches, non volume additionnel.	TA09:3642	G06;G09;G14	deferred	NON_EVALUE
+C7439	A14	C0383	region	Surface postérolatérale ou inférolatérale selon nomenclature, rapports neurovasculaires variables ; limites à distinguer du territoire latéral.	TA09:3643	G01;G09;G12;G14	deferred	NON_EVALUE
+C7440	A14	C7438	region	Instance droite de surface latérale, non additive avec la classe.	TA09:3642;instance_droite	G06;G09;G14	deferred	NON_EVALUE
+C7441	A14	C7438	region	Instance gauche de surface latérale, non additive avec la classe.	TA09:3642;instance_gauche	G06;G09;G14	deferred	NON_EVALUE
+C7442	A14	C7439	region	Instance droite de surface postérolatérale, délimitation à comparer avec les autres surfaces.	TA09:3643;instance_droite	G01;G09;G12;G14	deferred	NON_EVALUE
+C7443	A14	C7439	region	Instance gauche de surface postérolatérale, délimitation à comparer avec les autres surfaces.	TA09:3643;instance_gauche	G01;G09;G12;G14	deferred	NON_EVALUE
+C7444	A14	C7435	observable	Variabilité du contour apical et de ses rapports au sphincter strié, morphologie distincte de fermeture mesurée.	PMID:3625855;PMID:17626660	G03;G06;G09;G14;G15	deferred	NON_EVALUE
+C7445	T02	C7434	observable	Continuité des plans de soutien postérieurs du col vers la base, distinction fibres et matrice, pas d'effet mécanique supposé sans mesure.	PMID:16879447;PMID:17222624	G03;G06;G08;G14	deferred	NON_EVALUE
+C7446	T02	C0383	observable	Organisation des supports antérieur, latéral et postérolatéral selon dissection, continuité et force distinctes.	PMID:27459892	G03;G06;G08;G14	deferred	NON_EVALUE
+C7447	T02	C7437	observable	Plans tissulaires entre rectum, prostate et glandes séminales, variations et continuités observées ; pas espace liquidien libre présumé.	PMID:28977739	G06;G08;G14	deferred	NON_EVALUE
+C7448	A10	C7439	observable	Distribution régionale de faisceaux nerveux périprostatiques selon niveau et surface ; quantité histologique distincte d'activité ou commande.	PMID:21334677	G09;G12;G14	deferred	NON_EVALUE
+C7449	A15	C0383	observable	Morphométrie prénatale et reconstruction de volumes glandulaires selon stade, croissance du mésenchyme et des bourgeons à distinguer.	PMID:3452439;PMID:17034502	G09;G14;G15	deferred	NON_EVALUE
+C7450	A14	C0383	observable	Volume prostatique pédiatrique selon âge, taille et masse corporelle ; groupes transversaux distincts d'une trajectoire de croissance.	PMID:38158283	G09;G14;G15	deferred	NON_EVALUE
+C7451	A14	C0383	observable	Géométrie et contraste régional en IRM chez jeunes adultes sans affection connue, frontières anatomiques et signal d'imagerie distincts.	PMID:2310901	G09;G14	deferred	NON_EVALUE
+C7452	A14	C0383	observable	Évolution longitudinale de volume chez adultes d'âge moyen et âgés ; variabilité individuelle, état initial et contexte clinique, pas de croissance universelle.	PMID:10081864;PMID:19683305	G09;G14;G15	deferred	NON_EVALUE

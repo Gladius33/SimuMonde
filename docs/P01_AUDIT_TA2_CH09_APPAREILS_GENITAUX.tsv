@@ -169,13 +169,13 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3634	rattache	C3788;C3789;C3790;C3791;C3792;C3793;C3794;C3799;C7426;C7427;C7428	Muqueuse collective, reliefs, cellules, stroma et organites non additifs.	A_REVOIR	VERIFIE_SOURCE
 3635	rattache	C7421;C7433	Conduit excréteur de la glande distinct du conduit commun après confluence.	A_REVOIR	VERIFIE_SOURCE
 3636	rattache	C3787;C7422;C7423;C7133;C7431;C7432;C7127	Conduit commun, instances et paroi distinctes ; ouverture déjà recensée.	A_REVOIR	VERIFIE_SOURCE
-3637	rattache	C0383	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3638	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3639	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3640	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3641	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3642	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3643	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
+3637	rattache	C0383;C7449;C7450;C7451;C7452	Classe glandulaire, tissus et observables de dimensions et âge distincts.	A_REVOIR	VERIFIE_SOURCE
+3638	rattache	C7434;C7445	Base et rapports au col ; interface de soutien distincte de l'ouverture urétrale.	A_REVOIR	VERIFIE_SOURCE
+3639	rattache	C7435;C7444	Apex et variabilité des rapports sphinctériens, non sphincter supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3640	rattache	C7436;C7446	Surface antérieure et rapports de soutien, non zone glandulaire.	A_REVOIR	VERIFIE_SOURCE
+3641	rattache	C7437;C7447	Surface postérieure et plans du voisinage rectal distincts.	A_REVOIR	VERIFIE_SOURCE
+3642	rattache	C7438;C7440;C7441;C7446	Classe latérale et instances non additives.	A_REVOIR	VERIFIE_SOURCE
+3643	rattache	C7439;C7442;C7443;C7448	Surface postérolatérale et distribution nerveuse distinctes, aucun trajet universel.	A_REVOIR	VERIFIE_SOURCE
 3644	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
 3645	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 3646	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE

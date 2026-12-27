@@ -3380,3 +3380,9 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	167	3633	-	C3800;C7429;C7430	rapproche
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	168	3634	-	C3788;C3789;C3790;C3791;C3792;C3793;C3794;C3799;C7426;C7427;C7428	rapprochement_contextuel	Muqueuse collective, reliefs, cellules, stroma et organites non additifs.	ta2-glande-seminale-confluences-3631-3636
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	169	3635	-	C7421;C7433	ancrage_propose	Conduit excréteur de la glande distinct du conduit commun après confluence.	ta2-glande-seminale-confluences-3631-3636
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	170	3636	-	C3787;C7422;C7423;C7133;C7431;C7432;C7127	rapprochement_contextuel	Conduit commun, instances et paroi distinctes ; ouverture déjà recensée.	ta2-glande-seminale-confluences-3631-3636
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	172	3638	-	C7434;C7445	ancrage_propose	Base et rapports au col ; interface de soutien distincte de l'ouverture urétrale.	ta2-prostate-surfaces-3637-3643
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	173	3639	-	C7435;C7444	ancrage_propose	Apex et variabilité des rapports sphinctériens, non sphincter supplémentaire.	ta2-prostate-surfaces-3637-3643
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	174	3640	-	C7436;C7446	ancrage_propose	Surface antérieure et rapports de soutien, non zone glandulaire.	ta2-prostate-surfaces-3637-3643
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	175	3641	-	C7437;C7447	ancrage_propose	Surface postérieure et plans du voisinage rectal distincts.	ta2-prostate-surfaces-3637-3643
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	176	3642	-	C7438;C7440;C7441;C7446	ancrage_propose	Classe latérale et instances non additives.	ta2-prostate-surfaces-3637-3643
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	177	3643	-	C7439;C7442;C7443;C7448	ancrage_propose	Surface postérolatérale et distribution nerveuse distinctes, aucun trajet universel.	ta2-prostate-surfaces-3637-3643

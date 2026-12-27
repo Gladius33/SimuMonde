@@ -1,19 +1,19 @@
 ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-3467	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3468	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3469	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3470	rattache	C0371	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3471	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3472	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3473	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3474	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3475	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3476	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3477	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3478	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3479	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3480	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3481	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
+3467	repere	-	Rubrique appareils génitaux, classification non additive.	A_REVOIR	VERIFIE_SOURCE
+3468	repere	-	Rubrique appareil féminin, note506 historique de distinction des termes par sexe ; pas de nouvel organe.	A_REVOIR	VERIFIE_SOURCE
+3469	repere	-	Rubrique organes internes féminins, groupe de classement sans stock supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3470	rattache	C0371	Classe gonadique ovarienne ; instances C7164/C7165 distinctes et non additives.	A_REVOIR	VERIFIE_SOURCE
+3471	rattache	C7157	Hile ovarien, interface vasculaire/nerveuse et mésovarium.	A_REVOIR	VERIFIE_SOURCE
+3472	rattache	C7158	Face médiale, repère topographique non additif.	A_REVOIR	VERIFIE_SOURCE
+3473	rattache	C7159	Face latérale, repère topographique non additif.	A_REVOIR	VERIFIE_SOURCE
+3474	rattache	C7160	Bord libre, distinction du bord mésovarique.	A_REVOIR	VERIFIE_SOURCE
+3475	rattache	C7161	Bord mésovarique, contexte du hile.	A_REVOIR	VERIFIE_SOURCE
+3476	rattache	C7162	Extrémité tubaire, distinction de la trompe et de la fimbria.	A_REVOIR	VERIFIE_SOURCE
+3477	rattache	C7163	Extrémité utérine, distinction de l'insertion ligamentaire.	A_REVOIR	VERIFIE_SOURCE
+3478	rattache	C3492	Albuginée, réemploi TH08 f66.	A_REVOIR	VERIFIE_SOURCE
+3479	rattache	C3496	Médulla, réemploi TH08 f66 ; limites variables.	A_REVOIR	VERIFIE_SOURCE
+3480	rattache	C3493	Cortex, réemploi TH08 f66 ; pas de réserve calculée.	A_REVOIR	VERIFIE_SOURCE
+3481	rattache	C3494	Stroma, réemploi TH08 f66 ; composantes régionales.	A_REVOIR	VERIFIE_SOURCE
 3482	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
 3483	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
 3484	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE

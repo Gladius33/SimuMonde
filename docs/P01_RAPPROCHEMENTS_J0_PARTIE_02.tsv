@@ -3222,3 +3222,17 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	107	3463	-	C3893	ancrage_propose	Lacunes masculi
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	108	3464	-	C3894	ancrage_propose	Glandes urétrales masculines, réemploi TH08 ; distinction prostate.	TA08_3459_3466
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	109	3465	-	C7149	ancrage_propose	Catégorie paraurétrale masculine TA2, correspondances à arbitrer.	TA08_3459_3466
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	110	3466	-	C3897	ancrage_propose	Conduits paraurétraux masculins TH08, note505.	TA08_3459_3466
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	1	3467	-	-	rubrique_non_additive	Rubrique appareils génitaux, classification non additive.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	2	3468	-	-	rubrique_non_additive	Rubrique appareil féminin, note506 historique de distinction des termes par sexe ; pas de nouvel organe.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	3	3469	-	-	rubrique_non_additive	Rubrique organes internes féminins, groupe de classement sans stock supplémentaire.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	5	3471	-	C7157	ancrage_propose	Hile ovarien, interface vasculaire/nerveuse et mésovarium.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	6	3472	-	C7158	ancrage_propose	Face médiale, repère topographique non additif.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	7	3473	-	C7159	ancrage_propose	Face latérale, repère topographique non additif.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	8	3474	-	C7160	ancrage_propose	Bord libre, distinction du bord mésovarique.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	9	3475	-	C7161	ancrage_propose	Bord mésovarique, contexte du hile.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	10	3476	-	C7162	ancrage_propose	Extrémité tubaire, distinction de la trompe et de la fimbria.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	11	3477	-	C7163	ancrage_propose	Extrémité utérine, distinction de l'insertion ligamentaire.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	12	3478	-	C3492	ancrage_propose	Albuginée, réemploi TH08 f66.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	13	3479	-	C3496	ancrage_propose	Médulla, réemploi TH08 f66 ; limites variables.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	14	3480	-	C3493	ancrage_propose	Cortex, réemploi TH08 f66 ; pas de réserve calculée.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	15	3481	-	C3494	ancrage_propose	Stroma, réemploi TH08 f66 ; composantes régionales.	TA09_3467_3481

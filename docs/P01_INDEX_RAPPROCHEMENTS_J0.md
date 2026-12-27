@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3223 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3466 et complément 3781–3783 |
-| Total | Union des trois fichiers | 7818 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3237 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3481 et complément 3781–3783 |
+| Total | Union des trois fichiers | 7832 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -205,3 +205,5 @@ Le 27 décembre à 09 h 30, TA2 3394–3400 : 1 rapprochement historique affiné
 - 27 décembre 13 h : TA2 3453–3458, clé 3454 affinée dans 01a sans déplacement et cinq nouvelles clés dans 02, dont repli conditionnel 3457.
 
 - 27 décembre 13 h 30 : TA2 3459–3466, huit nouvelles clés dans 02 ; revue séquentielle du chapitre urinaire achevée, arbitrages ouverts.
+
+- 27 décembre 14 h : TA2 3467–3481, clé 3470 affinée dans 01a et quatorze clés nouvelles dans 02, dont trois rubriques non additives sans C.

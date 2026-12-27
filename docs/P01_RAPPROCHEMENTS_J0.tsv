@@ -503,7 +503,7 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	33	3389	-	C0081	rapprochement_contextuel	Calices
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	38	3394	-	C0084;C7040;C7041	rapprochement_contextuel	Classe et instances latéralisées ; aucun troisième conduit, note495.	TA2_3394_3400_20261227_0930
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	45	3401	-	C0085	source_registre_C	Réservoir unique et régions ; note496 historique, pas effecteur supplémentaire.	TA2_3401_3409_20261227_1000
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	57	3413	-	C0453	rattachement_propose	Détrusor sous musculeuse C7060, note497 historique ; portions distinctes.	TA2_3410_3418_20261227_1030
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	69	3425	-	C0086	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	69	3425	-	C0086	source_registre_C	Classe du conduit, anatomies féminine et masculine distinctes.	TA2_3425_3432_20261227_1130
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	98	3454	-	C0454	rattachement_propose	Repère de commande pelvienne ; garder les contextes d'organe et de trajet distincts.	commande_pelvienne
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	4	3470	-	C0371	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	20	3486	-	C0372	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

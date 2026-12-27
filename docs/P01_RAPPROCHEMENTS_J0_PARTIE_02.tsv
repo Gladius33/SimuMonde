@@ -3182,3 +3182,10 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	65	3421	-	C7082	ancrage_propose	Trigone interne,
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	66	3422	-	C7083	ancrage_propose	Relief interurétéral, non faisceau supplémentaire.	TA2_3419_3424_20261227_1100
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	67	3423	-	C7084;C7086;C7087	ancrage_propose	Classe et deux ouvertures latéralisées, aucune troisième entrée.	TA2_3419_3424_20261227_1100
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	68	3424	-	C7085	ancrage_propose	Orifice interne unique, géométrie dynamique et note498.	TA2_3419_3424_20261227_1100
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	70	3426	-	C7098	ancrage_propose	Trajet féminin propre, pas simple redimensionnement.	TA2_3425_3432_20261227_1130
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	71	3427	-	C7099	ancrage_propose	Intramurale, transition dynamique avec col.	TA2_3425_3432_20261227_1130
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	72	3428	-	C7100	ancrage_propose	Sphincter interne lisse féminin, limites et continuités à instruire.	TA2_3425_3432_20261227_1130
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	73	3429	-	C7101	ancrage_propose	Portion membranacée féminine, distincte du terme masculin.	TA2_3425_3432_20261227_1130
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	74	3430	-	C7102	ancrage_propose	Crête et replis, note499, distincte du colliculus.	TA2_3425_3432_20261227_1130
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	75	3431	-	C0455	rattachement_propose	Externe strié déjà référencé TA04:2422, collectif et composantes sans double masse.	TA2_3425_3432_20261227_1130
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	76	3432	-	C7103	ancrage_propose	Méat externe, distinguer sortie interne et glandes.	TA2_3425_3432_20261227_1130

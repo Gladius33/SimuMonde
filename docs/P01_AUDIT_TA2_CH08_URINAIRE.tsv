@@ -67,14 +67,14 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3422	rattache	C7083	Relief interurétéral, non faisceau supplémentaire.	A_REVOIR	VERIFIE_SOURCE
 3423	rattache	C7084;C7086;C7087	Classe et deux ouvertures latéralisées, aucune troisième entrée.	A_REVOIR	VERIFIE_SOURCE
 3424	rattache	C7085	Orifice interne unique, géométrie dynamique et note498.	A_REVOIR	VERIFIE_SOURCE
-3425	rattache	C0086	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3426	repere	C0086	Profil anatomique féminin distinct, non représenté par un modèle spécifique	A_REVOIR	VERIFIE_SOURCE
-3427	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3428	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3429	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3430	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3431	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3432	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3425	rattache	C0086	Classe du conduit, anatomies féminine et masculine distinctes.	A_REVOIR	VERIFIE_SOURCE
+3426	rattache	C7098	Trajet féminin propre, pas simple redimensionnement.	A_REVOIR	VERIFIE_SOURCE
+3427	rattache	C7099	Intramurale, transition dynamique avec col.	A_REVOIR	VERIFIE_SOURCE
+3428	rattache	C7100	Sphincter interne lisse féminin, limites et continuités à instruire.	A_REVOIR	VERIFIE_SOURCE
+3429	rattache	C7101	Portion membranacée féminine, distincte du terme masculin.	A_REVOIR	VERIFIE_SOURCE
+3430	rattache	C7102	Crête et replis, note499, distincte du colliculus.	A_REVOIR	VERIFIE_SOURCE
+3431	rattache	C0455	Externe strié déjà référencé TA04:2422, collectif et composantes sans double masse.	A_REVOIR	VERIFIE_SOURCE
+3432	rattache	C7103	Méat externe, distinguer sortie interne et glandes.	A_REVOIR	VERIFIE_SOURCE
 3433	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3434	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3435	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE

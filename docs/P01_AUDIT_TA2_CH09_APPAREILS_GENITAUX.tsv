@@ -97,15 +97,15 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3562	rattache	C7301	Frontière vaginale distincte de C3629 et C7103.	A_REVOIR	VERIFIE_SOURCE
 3563	rattache	C3639	Classe glandulaire majeure déjà inscrite, ni produit ni débit.	A_REVOIR	VERIFIE_SOURCE
 3564	rattache	C3645;C7307	Classe mineure et observable de variation, distinctes de la majeure.	A_REVOIR	VERIFIE_SOURCE
-3565	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3566	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3567	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3568	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3569	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3570	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3571	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3572	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
-3573	differe	C0378	Repère régional externe ; distinguer orifice, glande et tissu	A_REVOIR	VERIFIE_SOURCE
+3565	rattache	C3647	Cadre anatomique TH08 déjà inscrit ; pas de doublon.	A_REVOIR	VERIFIE_SOURCE
+3566	rattache	C7308;C7315;C7316	Classe et instances régionales, non additives.	A_REVOIR	VERIFIE_SOURCE
+3567	rattache	C7309	Région du corps, continuité avec piliers.	A_REVOIR	VERIFIE_SOURCE
+3568	rattache	C7310	Région distale distincte des plis et tissus profonds.	A_REVOIR	VERIFIE_SOURCE
+3569	rattache	C3648;C7320;C7321	Classe tissulaire historique et observables, pas de nouveau compartiment.	A_REVOIR	VERIFIE_SOURCE
+3570	rattache	C7311	Cloison distincte de l'albuginée et des trabécules.	A_REVOIR	VERIFIE_SOURCE
+3571	rattache	C7312	Fascia distinct de l'enveloppe du tissu caverneux.	A_REVOIR	VERIFIE_SOURCE
+3572	rattache	C7313;C7317	Attache et observable de composition, comparaisons de découpages.	A_REVOIR	VERIFIE_SOURCE
+3573	rattache	C7314;C7317	Soutien superficiel selon TA2, correspondance avec couches à arbitrer.	A_REVOIR	VERIFIE_SOURCE
 3574	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
 3575	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
 3576	rattache	C0379	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE

@@ -3312,3 +3312,12 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	95	3561	-	C7300	ancrage_propose	Contin
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	96	3562	-	C7301	ancrage_propose	Frontière vaginale distincte de C3629 et C7103.	ta2-vestibule-glandes-3555-3564
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	97	3563	-	C3639	rapprochement_contextuel	Classe glandulaire majeure déjà inscrite, ni produit ni débit.	ta2-vestibule-glandes-3555-3564
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	98	3564	-	C3645;C7307	rapprochement_contextuel	Classe mineure et observable de variation, distinctes de la majeure.	ta2-vestibule-glandes-3555-3564
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	99	3565	-	C3647	rapprochement_contextuel	Cadre anatomique TH08 déjà inscrit ; pas de doublon.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	100	3566	-	C7308;C7315;C7316	ancrage_propose	Classe et instances régionales, non additives.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	101	3567	-	C7309	ancrage_propose	Région du corps, continuité avec piliers.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	102	3568	-	C7310	ancrage_propose	Région distale distincte des plis et tissus profonds.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	103	3569	-	C3648;C7320;C7321	rapprochement_contextuel	Classe tissulaire historique et observables, pas de nouveau compartiment.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	104	3570	-	C7311	ancrage_propose	Cloison distincte de l'albuginée et des trabécules.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	105	3571	-	C7312	ancrage_propose	Fascia distinct de l'enveloppe du tissu caverneux.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	106	3572	-	C7313;C7317	ancrage_propose	Attache et observable de composition, comparaisons de découpages.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	107	3573	-	C7314;C7317	ancrage_propose	Soutien superficiel selon TA2, correspondance avec couches à arbitrer.	ta2-clitoris-enveloppes-3565-3573

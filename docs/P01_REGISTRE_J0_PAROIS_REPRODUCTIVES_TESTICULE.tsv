@@ -29,8 +29,8 @@ C3643	A14	C3639	cell	Cellule à caractère endocrine décrite dans la glande ves
 C3644	A14	C3639	cell	Cellule myoépithéliale de la glande vestibulaire majeure, instance régionale à distinguer du muscle vasculaire	TH08:H3.07.01.5.00016;TH08_folio:70	G09;G14	deferred	NON_EVALUE
 C3645	A14	C3636	structure	Glandes vestibulaires mineures, catégorie locale distincte de la glande majeure ; nombre, distribution et sécrétion à instruire, C7307.	TH08:H3.07.01.5.00017;TH08_folio:70;TA09:3564	G09;G14	deferred	NON_EVALUE
 C3646	A14	C0378	structure	Glande sudoripare anogénitale selon TH08, distribution et spécificité moléculaire à vérifier, note 95	TH08:H3.07.01.5.00018;TH08_folio:70	G09;G14	deferred	NON_EVALUE
-C3647	A14	C0378	structure	Clitoris, cadre anatomique de territoires vasculaires et enveloppes distincts	TH08:H3.07.01.5.00019;TH08_folio:70	G01;G09;G12;G14	deferred	NON_EVALUE
-C3648	A14	C3647	tissue	Corps caverneux clitoridien, tissu vasculaire spécialisé distinct du territoire spongieux	TH08:H3.07.01.5.00020;TH08_folio:70	G01;G09;G14	deferred	NON_EVALUE
+C3647	A14	C0378	structure	Clitoris, cadre anatomique déjà inscrit, régions C7308–10 et enveloppes C7312–14, classe non additive avec leurs composants.	TH08:H3.07.01.5.00019;TH08_folio:70;TA09:3565	G01;G09;G12;G14	deferred	NON_EVALUE
+C3648	A14	C3647	tissue	Corps caverneux clitoridien, classe tissulaire vasculaire spécialisée, repère TA2 rapproché sans fusion avec l'instance régionale ; distinct du territoire spongieux C3653.	TH08:H3.07.01.5.00020;TH08_folio:70;TA09:3569	G01;G09;G14	deferred	NON_EVALUE
 C3649	A14	C3648	tissue	Albuginée du corps caverneux, enveloppe fibreuse et propriétés mécaniques à mesurer	TH08:H3.07.01.5.00021;TH08_folio:70	G01;G06;G09;G14	deferred	NON_EVALUE
 C3650	A14	C3648	structure	Trabécules du tissu caverneux, charpente et espaces sanguins distincts	TH08:H3.07.01.5.00022;TH08_folio:71	G01;G06;G09;G14	deferred	NON_EVALUE
 C3651	A14	C3648	tissue	Endothélium continu des espaces caverneux, spécificité locale distincte de tout endothélium vasculaire	TH08:H3.07.01.5.00023;TH08_folio:71	G01;G09;G14	deferred	NON_EVALUE

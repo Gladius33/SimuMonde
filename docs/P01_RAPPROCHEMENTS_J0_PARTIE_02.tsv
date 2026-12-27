@@ -3236,3 +3236,7 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	12	3478	-	C3492	ancrage_propose	Albugi
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	13	3479	-	C3496	ancrage_propose	Médulla, réemploi TH08 f66 ; limites variables.	TA09_3467_3481
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	14	3480	-	C3493	ancrage_propose	Cortex, réemploi TH08 f66 ; pas de réserve calculée.	TA09_3467_3481
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	15	3481	-	C3494	ancrage_propose	Stroma, réemploi TH08 f66 ; composantes régionales.	TA09_3467_3481
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	16	3482	-	C3510;C3520	ancrage_propose	Follicules vésiculaires : antrum présent, distinction du stade préovulatoire et des autres follicules antraux ; pas de synchronie ou dominance implicite.	TA09_3482_3485
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	17	3483	-	C3526	ancrage_propose	État postovulatoire avec contenu sanguin ; ne pas assimiler toute cavité lutéale à du sang ni toute lutéinisation à une rupture.	TA09_3482_3485
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	18	3484	-	C3527;C3528;C3529	ancrage_propose	Corps jaune : une structure transitoire, états cyclique et gestationnel non additifs ; activité endocrine distincte de persistance morphologique.	TA09_3482_3485
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	19	3485	-	C3534	ancrage_propose	Vestige conjonctif de régression lutéale ; une issue possible, pas une cicatrice obligatoire par ovulation, ni un organe endocrinien actif.	TA09_3482_3485

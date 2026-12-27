@@ -14,10 +14,10 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3479	rattache	C3496	Médulla, réemploi TH08 f66 ; limites variables.	A_REVOIR	VERIFIE_SOURCE
 3480	rattache	C3493	Cortex, réemploi TH08 f66 ; pas de réserve calculée.	A_REVOIR	VERIFIE_SOURCE
 3481	rattache	C3494	Stroma, réemploi TH08 f66 ; composantes régionales.	A_REVOIR	VERIFIE_SOURCE
-3482	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3483	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3484	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
-3485	differe	C0371	Morphologie ou état ovarien ; ne pas assimiler terme et phase de cycle	A_REVOIR	VERIFIE_SOURCE
+3482	rattache	C3510;C3520	Follicules vésiculaires : antrum présent, distinction du stade préovulatoire et des autres follicules antraux ; pas de synchronie ou dominance implicite.	A_REVOIR	VERIFIE_SOURCE
+3483	rattache	C3526	État postovulatoire avec contenu sanguin ; ne pas assimiler toute cavité lutéale à du sang ni toute lutéinisation à une rupture.	A_REVOIR	VERIFIE_SOURCE
+3484	rattache	C3527;C3528;C3529	Corps jaune : une structure transitoire, états cyclique et gestationnel non additifs ; activité endocrine distincte de persistance morphologique.	A_REVOIR	VERIFIE_SOURCE
+3485	rattache	C3534	Vestige conjonctif de régression lutéale ; une issue possible, pas une cicatrice obligatoire par ovulation, ni un organe endocrinien actif.	A_REVOIR	VERIFIE_SOURCE
 3486	rattache	C0372	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3487	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE
 3488	differe	C0372	Repère du trajet tubaire ; ne pas supposer un raccord tissulaire continu à la gonade	A_REVOIR	VERIFIE_SOURCE

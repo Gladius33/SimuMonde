@@ -41,7 +41,7 @@ C3506	A14	C3498	state	Follicule secondaire, stade structural dont critères doiv
 C3507	T01	C3506	tissue	Couche folliculaire pluristratifiée cubique, distinguer changement morphologique et prolifération mesurée	TH08:H3.07.01.1.00019;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
 C3508	A14	C3498	interface	Lame basale folliculaire, délimitation des compartiments, répétée en stades secondaire/antral	TH08:H3.07.01.1.00020;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
 C3509	A14	C3498	tissue	Thèque folliculaire, ensemble périphérique distinct de la granulosa et de l'ovocyte	TH08:H3.07.01.1.00021;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
-C3510	A14	C3498	state	Follicule tertiaire antral, stade avec compartiment de liquide, non follicule périovulatoire présumé	TH08:H3.07.01.1.00022;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
+C3510	A14	C3498	state	Follicules vésiculaires : antrum présent, distinction du stade préovulatoire et des autres follicules antraux ; pas de synchronie ou dominance implicite.	TH08:H3.07.01.1.00022;TH08_folio:66;TA09:3482	G09;G14;G15	deferred	NON_EVALUE
 C3511	T01	C3498	tissue	Granulosa, couche cellulaire en développement, même catégorie dans follicule antral et mature	TH08:H3.07.01.1.00023;TH08_folio:66;67	G09;G14;G15	deferred	NON_EVALUE
 C3512	T01	C3511	cell	Cellule de granulosa, sous-populations et fonction endocrine selon stade et position à caractériser	TH08:H3.07.01.1.00024;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE
 C3513	A14	C3511	component	Corpuscule intercellulaire folliculaire, descripteur histologique dont nature et occurrence sont à vérifier	TH08:H3.07.01.1.00025;TH08_folio:66	G09;G14;G15	deferred	NON_EVALUE

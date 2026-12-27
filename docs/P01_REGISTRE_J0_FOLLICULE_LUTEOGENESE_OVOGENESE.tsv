@@ -1,20 +1,20 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C3519	A14	C3509	cell	Fibroblaste associé à la thèque et au tissu lutéal ; localisation répétée, pas deux stocks cellulaires	TH08:H3.07.01.1.00031;TH08_folio:67	G09;G14	deferred	NON_EVALUE
-C3520	A14	C3498	state	Follicule parvenu au stade préovulatoire, distinguer morphologie et événement de rupture	TH08:H3.07.01.1.00032;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
+C3520	A14	C3498	state	Stade préovulatoire distinct de la classe vésiculaire C3510 ; morphologie, diamètre et rupture observée à distinguer.	TH08:H3.07.01.1.00032;TH08_folio:67;TA09:3482	G01;G09;G14	deferred	NON_EVALUE
 C3521	A14	C3520	tissue	Massif de granulosa portant l'ovocyte vers la cavité folliculaire ; échanges avec ovocyte à caractériser	TH08:H3.07.01.1.00033;TH08_folio:67	G09;G14	deferred	NON_EVALUE
 C3522	T01	C3521	tissue	Couche de cellules accolées à la zone pellucide ; contact local distinct du cumulus entier	TH08:H3.07.01.1.00034;TH08_folio:67	G09;G14	deferred	NON_EVALUE
 C3523	A14	C2870	cell	Ovocyte secondaire après première division méiotique, état chromosomique et arrêt de deuxième division distincts de la taille folliculaire	TH08:H3.07.01.1.00035;TH08:H3.07.01.1.00060;TH08_folio:67	G14;G15	deferred	NON_EVALUE
 C3524	A14	C3520	interface	Territoire superficiel du follicule associé à la rupture ; modification locale de paroi et relâchement non confondus	TH08:H3.07.01.1.00036;TH08_folio:67	G09;G14	deferred	NON_EVALUE
 C3525	A14	C0371	process	Transformation postovulatoire du follicule en structure endocrine ; séparer remaniement, vascularisation et activité sécrétoire	TH08:H3.07.01.1.00037;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
-C3526	A14	C3525	state	Stade postovulatoire comportant du sang dans la cavité ; ne pas assimiler volume sanguin et volume tissulaire	TH08:H3.07.01.1.00038;TH08_folio:67	G01;G09;G10;G14	deferred	NON_EVALUE
-C3527	A14	C3525	component	Corps jaune, structure endocrine transitoire après ovulation ; ne pas supposer durée ni quantité d'hormone constante	TH08:H3.07.01.1.00039;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
-C3528	A14	C3527	state	Corps jaune du cycle non gestationnel ; distinguer activité sécrétoire et persistance morphologique	TH08:H3.07.01.1.00040;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
-C3529	A14	C3527	state	Corps jaune en contexte gestationnel ; maintien temporaire et transition placentaire à distinguer du cycle	TH08:H3.07.01.1.00041;TH08_folio:67	G01;G09;G14;G15	deferred	NON_EVALUE
+C3526	A14	C3525	state	État postovulatoire avec contenu sanguin ; ne pas assimiler toute cavité lutéale à du sang ni toute lutéinisation à une rupture.	TH08:H3.07.01.1.00038;TH08_folio:67;TA09:3483	G01;G09;G10;G14	deferred	NON_EVALUE
+C3527	A14	C3525	component	Corps jaune : une structure transitoire, états cyclique et gestationnel non additifs ; activité endocrine distincte de persistance morphologique.	TH08:H3.07.01.1.00039;TH08_folio:67;TA09:3484	G01;G09;G14	deferred	NON_EVALUE
+C3528	A14	C3527	state	État cyclique non gestationnel de C3527, activité endocrine et persistance morphologique séparées.	TH08:H3.07.01.1.00040;TH08_folio:67;TA09:3484	G01;G09;G14	deferred	NON_EVALUE
+C3529	A14	C3527	state	État gestationnel de C3527, maintien transitoire et transition placentaire à distinguer, pas de seconde structure.	TH08:H3.07.01.1.00041;TH08_folio:67;TA09:3484	G01;G09;G14;G15	deferred	NON_EVALUE
 C3530	A14	C3527	cell	Cellule endocrine lutéale, rubrique englobant plusieurs origines et états ; pas population additionnelle	TH08:H3.07.01.1.00042;TH08_folio:67	G09;G14	deferred	NON_EVALUE
 C3531	A14	C3530	cell	Cellule lutéale apparentée à la granulosa, classification et activité à vérifier selon stade	TH08:H3.07.01.1.00043;TH08_folio:67	G09;G14	deferred	NON_EVALUE
 C3532	A14	C3530	cell	Cellule lutéale apparentée à la thèque, repère distinct de la granulosa et du fibroblaste	TH08:H3.07.01.1.00044;TH08_folio:67	G09;G14	deferred	NON_EVALUE
 C3533	A14	C3527	state	Régression du corps jaune ; différencier chute de production endocrine, remodelage vasculaire et disparition de tissu	TH08:H3.07.01.1.00045;TH08_folio:67	G01;G09;G14	deferred	NON_EVALUE
-C3534	T02	C3533	tissue	Vestige conjonctif cicatriciel lutéal ; présence morphologique sans activité hormonale présumée	TH08:H3.07.01.1.00046;TH08_folio:67	G09;G14	deferred	NON_EVALUE
+C3534	T02	C3533	tissue	Vestige conjonctif de régression lutéale ; une issue possible, pas une cicatrice obligatoire par ovulation, ni un organe endocrinien actif.	TH08:H3.07.01.1.00046;TH08_folio:67;TA09:3485	G09;G14	deferred	NON_EVALUE
 C3535	A14	C3498	process	Atrésie folliculaire physiologique, transitions avec perte de cellules et remodelage à distinguer du devenir lutéal	TH08:H3.07.01.1.00047;TH08_folio:67	G09;G14;G15	deferred	NON_EVALUE
 C3536	A14	C3535	state	Follicule en atrésie, état transversal à plusieurs classes de maturation	TH08:H3.07.01.1.00048;TH08_folio:67	G09;G14	deferred	NON_EVALUE
 C3537	A14	C3536	state	Atrésie d'un follicule primaire ; conserver le stade de départ et distinguer l'ovocyte	TH08:H3.07.01.1.00049;TH08_folio:67	G09;G14;G15	deferred	NON_EVALUE

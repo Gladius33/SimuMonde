@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 2994 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
-| Total | Union des trois fichiers | 7589 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3007 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
+| Total | Union des trois fichiers | 7602 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -164,3 +164,5 @@ Le 26 décembre à 23 h 30, huit ancrages détaillés TA2 3176–3183 sont ajout
 Le 27 décembre à 00 h, trois dispositions historiques (3184, 3185, 3190) sont affinées et neuf nouvelles lignes TA2 3186–3189 et 3191–3195 sont ajoutées en partie 02, dont trois renvois explicites aux groupes déjà cartographiés. Total 7573 lignes (4000 historique 01a + 595 historique 01b + 2978 partie 02), positions déjà liées. Aucun profil qualifié.
 
 Le 27 décembre à 00 h 30, seize dispositions TA2 3196–3211 sont ajoutées en partie 02, dont le réemploi de C5681 en 3199 ; positions déjà liées. Total 7589 lignes (4000 historique 01a + 595 historique 01b + 2994 partie 02). Aucun profil qualifié.
+
+Le 27 décembre à 01 h, un raccord historique (3213) est affiné et treize nouveaux ancrages détaillés TA2 3212–3225 sont ajoutés en partie 02, positions déjà liées. Total 7602 lignes (4000 historique 01a + 595 historique 01b + 3007 partie 02). Aucun profil qualifié.

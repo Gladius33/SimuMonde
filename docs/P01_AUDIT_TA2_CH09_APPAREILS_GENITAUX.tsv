@@ -40,16 +40,16 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3505	rattache	C7206	Face postérieure utérine, dite intestinale ou rectale, proximité variable selon orientation et remplissage ; pas d'adhérence imposée.	A_REVOIR	VERIFIE_SOURCE
 3506	rattache	C7207	Face antérieure utérine, dite vésicale, proximité et contact variables selon pose et remplissage ; pas de continuité luminale.	A_REVOIR	VERIFIE_SOURCE
 3507	rattache	C7208	Orifice anatomique interne de l'utérus, repère de passage vers isthme/col ; distinct du repère histologique C3603 et des orifices tubaires C7189.	A_REVOIR	VERIFIE_SOURCE
-3508	rattache	C0374	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3509	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3510	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3511	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3512	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3513	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3514	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3515	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3516	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
-3517	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
+3508	rattache	C0374	Col utérin, territoire distinct du corps et de l'isthme ; portions, canal, lumière et revêtements non additifs.	A_REVOIR	VERIFIE_SOURCE
+3509	rattache	C7214	Portion supravaginale du col, au-dessus de l'insertion vaginale ; rapport aux plans de soutien et vaisseaux distinct de la lumière.	A_REVOIR	VERIFIE_SOURCE
+3510	rattache	C7215;C3581	Isthme utérin, région de transition corps-col, distincte de l'isthme tubaire ; muqueuse C3581 et limites anatomique C7208/histologique C3603 distinguées selon note510.	A_REVOIR	VERIFIE_SOURCE
+3511	rattache	C7216	Portion vaginale du col, saillie dans le vagin ; distinguer exocol, orifice et fornix.	A_REVOIR	VERIFIE_SOURCE
+3512	rattache	C7217;C3610	Orifice anatomique externe, contextualisé par C3610 histologique ; note511 historique conservée sans abolir le repère interne TA2 3507.	A_REVOIR	VERIFIE_SOURCE
+3513	rattache	C7218	Lèvre antérieure de l'orifice externe du col, contour variable ; pas d'organe ou de compartiment indépendant.	A_REVOIR	VERIFIE_SOURCE
+3514	rattache	C7219	Lèvre postérieure de l'orifice externe du col, contour variable distinct de l'antérieure.	A_REVOIR	VERIFIE_SOURCE
+3515	rattache	C7220	Canal cervical, lumière délimitée par le revêtement endocervical et ses interfaces ; distinct de la cavité du corps et du tissu du col.	A_REVOIR	VERIFIE_SOURCE
+3516	rattache	C7221	Plis palmés endocervicaux, reliefs de paroi et crêtes longitudinales, non cloisons fermant le canal.	A_REVOIR	VERIFIE_SOURCE
+3517	rattache	C3608	Glandes cervicales, réemploi TH08 f69 ; architecture, lumière des cryptes et mucus libre séparés.	A_REVOIR	VERIFIE_SOURCE
 3518	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
 3519	differe	C0373	Repère utérin ; distinguer paroi, lumière et jonction cervicale	A_REVOIR	VERIFIE_SOURCE
 3520	rattache	C0375	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE

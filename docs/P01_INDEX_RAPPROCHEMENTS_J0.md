@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3261 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3507 et complément 3781–3783 |
-| Total | Union des trois fichiers | 7856 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3270 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3517 et complément 3781–3783 |
+| Total | Union des trois fichiers | 7865 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -213,3 +213,5 @@ Le 27 décembre à 09 h 30, TA2 3394–3400 : 1 rapprochement historique affiné
 - 27 décembre 15 h : TA2 3486–3499, clé 3486 affinée dans 01a, treize nouvelles clés dans 02. Les couches et plis existants sont réemployés ; interfaces et instances séparées.
 
 - 27 décembre 15 h 30 : TA2 3500–3507, clé 3500 affinée dans 01a et sept nouvelles dans 02. Fond, corps, lumière, bords, faces et orifice anatomique sont séparés.
+
+- 27 décembre 16 h : TA2 3508–3517, clé 3508 affinée dans 01a et neuf nouvelles dans 02. Glandes réemployées ; limites anatomiques et histologiques distinctes.

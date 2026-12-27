@@ -31,7 +31,7 @@ C3577	A14	C3576	vessel	Lacune veineuse collectrice du tissu endométrial, repèr
 C3578	A14	C3576	vessel	Lacune veineuse de raccord, continuité réelle et drainage à vérifier	TH08:H3.07.01.3.00013;TH08_folio:68	G01;G09;G14	deferred	NON_EVALUE
 C3579	A14	C0376	vessel	Artère spiralée dans l'endomètre ; distinguer état cyclique et remodelage gestationnel C0428	TH08:H3.07.01.3.00014;TH08_folio:68	G01;G09;G14;G15	deferred	NON_EVALUE
 C3580	A14	C3576	tissue	Territoire compact superficiel endométrial, sous-région de la fonctionnelle distincte de toute l'épaisseur	TH08:H3.07.01.3.00015;TH08_folio:68	G09;G14	deferred	NON_EVALUE
-C3581	T01	C0373	tissue	Muqueuse de l'isthme utérin, transition régionale distincte du corps et du col	TH08:H3.07.01.3.00016;TH08_folio:68	G09;G14	deferred	NON_EVALUE
+C3581	T01	C7215	tissue	Muqueuse de l'isthme utérin, transition régionale distincte du corps et du col, repère microscopique contextualisé par TA09:3510.	TH08:H3.07.01.3.00016;TH08_folio:68;TA09:3510	G09;G14	deferred	NON_EVALUE
 C3582	A14	C0376	state	État menstruel avec desquamation du tissu fonctionnel ; flux sanguin et perte tissulaire distincts	TH08:H3.07.01.3.00017;TH08_folio:69	G01;G09;G10;G14	deferred	NON_EVALUE
 C3583	A14	C0376	state	État prolifératif de l'endomètre, en relation avec phase ovarienne mais non identité temporelle imposée	TH08:H3.07.01.3.00018;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3584	A14	C3583	state	Début de l'état prolifératif, critères histologiques à distinguer du jour de cycle	TH08:H3.07.01.3.00019;TH08_folio:69	G09;G14	deferred	NON_EVALUE
@@ -53,14 +53,14 @@ C3599	A14	C3598	tissue	Couche musculaire sous-séreuse, territoire de continuit�
 C3600	A14	C0373	tissue	Séreuse utérine, périmétrium, distinguer surfaces effectivement couvertes	TH08:H3.07.01.3.00037;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3601	A14	C0373	tissue	Adventice utérine, frontière de soutien dans les zones sans séreuse	TH08:H3.07.01.3.00038;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3602	A14	C0373	tissue	Paramètre, tissu conjonctif voisin utérin ; interfaces vasculo-nerveuses et limites à préciser	TH08:H3.07.01.3.00039;TH08_folio:69	G01;G09;G12;G14	deferred	NON_EVALUE
-C3603	A14	C0374	boundary	Orifice interne du col défini histologiquement, distinct du repère anatomique C7208 ; zone de transition à instruire, aucune fermeture active déduite.	TH08:H3.07.01.3.00041;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3603	A14	C0374	boundary	Orifice interne du col défini histologiquement, limite inférieure de l'isthme C7215 dans la note510 ; distinct du repère anatomique C7208.	TH08:H3.07.01.3.00041;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3604	T01	C0374	tissue	Muqueuse du canal endocervical, frontière avec territoires de jonction	TH08:H3.07.01.3.00042;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3605	T01	C3604	tissue	Épithélium simple cylindrique endocervical, non revêtement pavimenteux exocervical	TH08:H3.07.01.3.00043;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3606	A14	C3605	cell	Cellule productrice de mucus du canal cervical, composition et flux à distinguer	TH08:H3.07.01.3.00044;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3607	T01	C3605	cell	Cellule ciliée endocervicale, battement et contribution à transport à caractériser	TH08:H3.07.01.3.00045;TH08_folio:69	G09;G14	deferred	NON_EVALUE
-C3608	A14	C3604	structure	Glande cervicale, architecture locale et contenu luminal distincts du mucus libre	TH08:H3.07.01.3.00046;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3608	A14	C3604	structure	Glandes cervicales, réemploi TH08 f69 ; architecture, lumière des cryptes et mucus libre séparés.	TH08:H3.07.01.3.00046;TH08_folio:69;TA09:3517	G09;G14	deferred	NON_EVALUE
 C3609	A14	C3608	state	Glande cervicale dilatée, état morphologique conditionnel, pas pathologie supposée ni glande supplémentaire	TH08:H3.07.01.3.00047;TH08_folio:69	G09;G14	deferred	NON_EVALUE
-C3610	A14	C0374	boundary	Orifice externe du col défini histologiquement, distinct du repère interne	TH08:H3.07.01.3.00048;TH08_folio:69	G09;G14	deferred	NON_EVALUE
+C3610	A14	C0374	boundary	Orifice externe du col défini histologiquement, correspondance régionale à contrôler avec repère anatomique C7217 ; distinct de C3603.	TH08:H3.07.01.3.00048;TH08_folio:69;TA09:3512	G09;G14	deferred	NON_EVALUE
 C3611	T01	C0374	tissue	Muqueuse exocervicale, jonction avec endocol et vagin à préciser	TH08:H3.07.01.3.00049;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3612	T01	C3611	tissue	Épithélium pavimenteux stratifié non kératinisé du col externe, territoire régional	TH08:H3.07.01.3.00050;TH08_folio:69	G09;G14	deferred	NON_EVALUE
 C3613	A14	C0374	fluid	Bouchon cervical, contenu luminal dans un état physiologique contextuel, pas obstruction universelle	TH08:H3.07.01.3.00051;TH08_folio:69	G09;G14;G15	deferred	NON_EVALUE

@@ -508,7 +508,7 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	98	3454	-	C0454	ancrage_propose	Sphincter strié
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	4	3470	-	C0371	source_registre_C	Classe gonadique ovarienne ; instances C7164/C7165 distinctes et non additives.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	20	3486	-	C0372	ancrage_propose	Classe de conduit tubaire, instances droite/gauche C7190/91 ; salpinx est synonyme selon note508, non autre organe.	TA09_3486_3499
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	34	3500	-	C0373	ancrage_propose	Utérus, organe non additif avec régions, paroi et lumière distinctes ; metra est synonyme selon note509.	TA09_3500_3507
-P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	42	3508	-	C0374	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	42	3508	-	C0374	ancrage_propose	Col utérin, territoire distinct du corps et de l'isthme ; portions, canal, lumière et revêtements non additifs.	TA09_3508_3517
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	54	3520	-	C0375	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	55	3521	-	C0376	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	57	3523	-	C0377	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

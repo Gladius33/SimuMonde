@@ -3189,3 +3189,12 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	73	3429	-	C7101	ancrage_propose	Portion membrana
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	74	3430	-	C7102	ancrage_propose	Crête et replis, note499, distincte du colliculus.	TA2_3425_3432_20261227_1130
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	75	3431	-	C0455	rattachement_propose	Externe strié déjà référencé TA04:2422, collectif et composantes sans double masse.	TA2_3425_3432_20261227_1130
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	76	3432	-	C7103	ancrage_propose	Méat externe, distinguer sortie interne et glandes.	TA2_3425_3432_20261227_1130
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	77	3433	-	C7110	ancrage_propose	Enveloppe musculaire collective, composantes lisses distinctes des sphincters.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	78	3434	-	C7111	ancrage_propose	Orientation circulaire lisse ; variation morphométrique selon âge, non force.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	79	3435	-	C7112	ancrage_propose	Orientation longitudinale lisse ; frontières régionales à instruire.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	80	3436	-	C7113	ancrage_propose	Sous-muqueuse vascularisée ; distinction du corps spongieux masculin.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	81	3437	-	C7114	ancrage_propose	Muqueuse et phénotypes régionaux ; pas de revêtement unique.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	82	3438	-	C7115	ancrage_propose	Lacunes à localiser, non équivalence masculine.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	83	3439	-	C7116	ancrage_propose	Glandes urétrales distinctes de la classe paraurétrale ; topologie à arbitrer.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	84	3440	-	C7117	ancrage_propose	Glandes paraurétrales ; détection et marqueurs variables, pas d'équivalence fonctionnelle.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	85	3441	-	C7118	ancrage_propose	Conduits paraurétraux ; ramifications et débouchés variables.	TA08_3433_3441

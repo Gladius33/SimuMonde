@@ -516,7 +516,7 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	81	3547	-	C0378	ancrage_propose	Collec
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	110	3576	-	C0379;C7329;C7330;C7331	rapprochement_contextuel	Classe et instances droite/gauche, observable volumique distinct.	ta2-testicule-topographie-3574-3583
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	137	3603	-	C0380;C7365;C7366;C7374	rapprochement_contextuel	Classe historique, deux instances et observable de subdivision non additifs.	ta2-rete-efferents-epididyme-3600-3607
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	155	3621	-	C0381;C7405;C7406;C7407;C7408	rapprochement_contextuel	Classe et instances non additives ; géométrie selon méthode, trajet distinct du cordon.	ta2-deferent-regions-3621-3630
-P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	165	3631	-	C0382	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	165	3631	-	C0382;C7419;C7420;C7424;C7425;C7433	rapprochement_contextuel	Classe et instances non additives, morphologie et volume selon contexte.	ta2-glande-seminale-confluences-3631-3636
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	171	3637	-	C0383	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	196	3662	-	C0384	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	227	3693	-	C0385	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

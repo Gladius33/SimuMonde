@@ -39,8 +39,8 @@ C3783	A14	C0381	tissue	Séreuse déférentielle, couverture variable selon terri
 C3784	A14	C0381	tissue	Tissu sous-séreux déférentiel, frontière de soutien dans les régions couvertes	TH08:H3.07.02.3.00013;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3785	A14	C3658	structure	Groupe de glande séminale et structures associées selon note 102, cadre fonctionnel à instruire, non organe supplémentaire	TH08:H3.07.02.4.00001;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3786	A14	C0381	region	Ampoule terminale du conduit déférent, région distincte de la glande séminale ; reliefs, revêtement et confluence à caractériser.	TH08:H3.07.02.4.01001;TH08_folio:75;TA09:3626	G09;G14	deferred	NON_EVALUE
-C3787	A14	C3785	structure	Conduit éjaculateur, trajet associé à l'ampoule et à la glande, confluence et frontières à documenter	TH08:H3.07.02.4.02001;TH08_folio:75	G09;G14	deferred	NON_EVALUE
-C3788	A14	C0382	tissue	Muqueuse de glande séminale, revêtement et soutien distincts du contenu	TH08:H3.07.02.4.03002;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3787	A14	C3785	structure	Conduit commun issu de la confluence des voies glandulaire et déférentielle ; instances C7422/C7423, ouverture et paroi déjà distinguées.	TH08:H3.07.02.4.02001;TH08_folio:75;TA09:3636	G09;G14	deferred	NON_EVALUE
+C3788	A14	C0382	tissue	Muqueuse glandulaire, ensemble de reliefs, revêtement et soutien sous-épithélial ; contenu libre non partie de la paroi.	TH08:H3.07.02.4.03002;TH08_folio:75;TA09:3634	G09;G14	deferred	NON_EVALUE
 C3789	A14	C3788	structure	Repli primaire de muqueuse de glande séminale, topologie de surface	TH08:H3.07.02.4.03003;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3790	A14	C3789	structure	Repli secondaire, niveau de ramification à distinguer de la taille absolue	TH08:H3.07.02.4.03004;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3791	A14	C3790	structure	Repli tertiaire de muqueuse, géométrie et variation régionale à instruire	TH08:H3.07.02.4.03005;TH08_folio:75	G09;G14	deferred	NON_EVALUE
@@ -52,7 +52,7 @@ C3796	A14	C3794	component	Corpuscule nucléaire de la cellule sécrétrice, stru
 C3797	A14	C3794	component	Granule de lipofuscine, inclusion locale dont présence dépend de l'état, pas horloge d'âge universelle	TH08:H3.07.02.4.03011;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3798	A14	C3794	component	Gouttelette lipidique de cellule sécrétrice, stock intracellulaire distinct de production luminale	TH08:H3.07.02.4.03012;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3799	A14	C3792	cell	Cellule basale de glande séminale, identité et état distincts de la cellule principale	TH08:H3.07.02.4.03013;TH08_folio:75	G09;G14	deferred	NON_EVALUE
-C3800	A14	C0382	tissue	Couche musculaire de glande séminale, force et vidange à instruire indépendamment	TH08:H3.07.02.4.03014;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
-C3801	A14	C0382	tissue	Adventice de glande séminale, soutien périphérique et frontières voisines	TH08:H3.07.02.4.03015;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3800	A14	C0382	tissue	Couche musculaire glandulaire, distinguer force et volume déplacé ainsi que réponse au signal local.	TH08:H3.07.02.4.03014;TH08_folio:75;TA09:3633	G06;G09;G14	deferred	NON_EVALUE
+C3801	A14	C0382	tissue	Adventice glandulaire, soutien périphérique distinct de la séreuse régionale et de l'enveloppe périductale.	TH08:H3.07.02.4.03015;TH08_folio:75;TA09:3632	G09;G14	deferred	NON_EVALUE
 C3802	A14	C0382	tissue	Séreuse de glande séminale, distribution régionale à vérifier	TH08:H3.07.02.4.03016;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3803	A14	C0382	tissue	Sous-séreuse de glande séminale, tissu de soutien distinct	TH08:H3.07.02.4.03017;TH08_folio:75	G09;G14	deferred	NON_EVALUE

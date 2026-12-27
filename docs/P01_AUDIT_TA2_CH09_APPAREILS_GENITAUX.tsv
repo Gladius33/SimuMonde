@@ -163,12 +163,12 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3628	rattache	C3782;C7413;C7418	Adventice et interfaces conjonctives/vasculaires, distinctes des gaines du cordon.	A_REVOIR	VERIFIE_SOURCE
 3629	rattache	C3778;C3779;C3780;C3781;C7412;C7413;C7415;C7416;C7417	Paroi et couches non additives ; marqueurs et tension distincts du transport.	A_REVOIR	VERIFIE_SOURCE
 3630	rattache	C3773;C3774;C3775;C3776;C3777;C7410;C7411;C7414	Muqueuse collective, reliefs, cellules, organites et variations selon âge à distinguer.	A_REVOIR	VERIFIE_SOURCE
-3631	rattache	C0382	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3632	differe	C0382	Repère glandulaire ou jonction de conduits ; distinguer sécrétion et transport	A_REVOIR	VERIFIE_SOURCE
-3633	differe	C0382	Repère glandulaire ou jonction de conduits ; distinguer sécrétion et transport	A_REVOIR	VERIFIE_SOURCE
-3634	differe	C0382	Repère glandulaire ou jonction de conduits ; distinguer sécrétion et transport	A_REVOIR	VERIFIE_SOURCE
-3635	differe	C0382	Repère glandulaire ou jonction de conduits ; distinguer sécrétion et transport	A_REVOIR	VERIFIE_SOURCE
-3636	differe	C0382	Repère glandulaire ou jonction de conduits ; distinguer sécrétion et transport	A_REVOIR	VERIFIE_SOURCE
+3631	rattache	C0382;C7419;C7420;C7424;C7425;C7433	Classe et instances non additives, morphologie et volume selon contexte.	A_REVOIR	VERIFIE_SOURCE
+3632	rattache	C3801;C7431	Adventice glandulaire distincte de l'enveloppe du conduit commun ; continuité régionale à comparer.	A_REVOIR	VERIFIE_SOURCE
+3633	rattache	C3800;C7429;C7430	Couche musculaire, innervation et tension ex vivo distinctes de transport.	A_REVOIR	VERIFIE_SOURCE
+3634	rattache	C3788;C3789;C3790;C3791;C3792;C3793;C3794;C3799;C7426;C7427;C7428	Muqueuse collective, reliefs, cellules, stroma et organites non additifs.	A_REVOIR	VERIFIE_SOURCE
+3635	rattache	C7421;C7433	Conduit excréteur de la glande distinct du conduit commun après confluence.	A_REVOIR	VERIFIE_SOURCE
+3636	rattache	C3787;C7422;C7423;C7133;C7431;C7432;C7127	Conduit commun, instances et paroi distinctes ; ouverture déjà recensée.	A_REVOIR	VERIFIE_SOURCE
 3637	rattache	C0383	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3638	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
 3639	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE

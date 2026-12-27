@@ -154,17 +154,17 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3285	candidat	C6914	Segment apical droit S1, territoire supérieur associé notamment à B1 C6860 ; localisation et distribution vasculaire individuelles, pas de branche isolée obligatoire.	A_REVOIR	VERIFIE_SOURCE
 3286	candidat	C6915	Segment postérieur droit S2, territoire associé à B2 C6861 ; variantes de troncs et distribution artérielle à identifier, distinct du seul trajet bronchique.	A_REVOIR	VERIFIE_SOURCE
 3287	candidat	C6916	Segment antérieur droit S3, territoire associé à B3 C6862 ; distinguer limites, volume, ventilation et perfusion, pas de fraction lobaire constante.	A_REVOIR	VERIFIE_SOURCE
-3288	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3289	agrege	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3290	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3291	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3292	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3293	agrege	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3294	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3295	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3296	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3297	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3298	differe	C0040	Topologie droite ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3288	candidat	C6917	Scissure horizontale droite, séparation topographique entre territoires supérieur C6913 et moyen C6918 ; continuité et présence variables, distincte des faces interlobaires C6903 ; le synonyme de TA2 n'implique pas que toute scissure accessoire soit cette scissure.	A_REVOIR	VERIFIE_SOURCE
+3289	candidat	C6918	Lobe moyen droit, territoire macroscopique entre scissures horizontale et oblique selon leur présence ; territoires S4/S5, trajet bronchique C6864 distinct de l'ensemble de tissu, gaz et sang.	A_REVOIR	VERIFIE_SOURCE
+3290	candidat	C6919	Segment latéral droit S4, associé à B4 C6865, distribution artérielle et drainage veineux variables ; distinct du territoire basal latéral S9.	A_REVOIR	VERIFIE_SOURCE
+3291	candidat	C6920	Segment médial droit S5, associé à B5 C6866 ; configuration individuelle du territoire et des trajets, distinct de S7 basal médial.	A_REVOIR	VERIFIE_SOURCE
+3292	candidat	C6921	Scissure oblique droite, séparation topographique du lobe inférieur et des lobes supérieur/moyen ; continuité, orientation et relations pleurales à relever, ne pas imposer une barrière étanche.	A_REVOIR	VERIFIE_SOURCE
+3293	candidat	C6922	Lobe inférieur droit, territoire macroscopique comprenant supérieur S6 et régions basales S7–S10 avec variantes ; trajet lobaire C6867 distinct, volumes de subdivisions non additifs au total.	A_REVOIR	VERIFIE_SOURCE
+3294	candidat	C6923	Segment supérieur droit S6 du lobe inférieur, associé à B6 C6868 ; distinct de S1, frontière bronchique et artérielle ou veineuse définie selon méthode, pas de limites identiques présumées.	A_REVOIR	VERIFIE_SOURCE
+3295	candidat	C6924	Segment basal médial droit S7, associé à B7 C6869 ; ancien terme cardiaque, distinct du segment du lobe moyen et d'une éventuelle bronche cardiaque accessoire C6876.	A_REVOIR	VERIFIE_SOURCE
+3296	candidat	C6925	Segment basal antérieur droit S8, associé à B8 C6870 ; limites et trajets vasculaires à contrôler, distinct de S3.	A_REVOIR	VERIFIE_SOURCE
+3297	candidat	C6926	Segment basal latéral droit S9, associé à B9 C6871 ; volumes et branches individuels, distinct de S4.	A_REVOIR	VERIFIE_SOURCE
+3298	candidat	C6927	Segment basal postérieur droit S10, associé à B10 C6872 ; distinguer relation topographique, trajet conducteur et distribution sanguine, sans fusion imposée avec S9.	A_REVOIR	VERIFIE_SOURCE
 3299	rattache	C0037	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3300	agrege	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
 3301	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE

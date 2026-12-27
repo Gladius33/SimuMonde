@@ -106,16 +106,16 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3571	rattache	C7312	Fascia distinct de l'enveloppe du tissu caverneux.	A_REVOIR	VERIFIE_SOURCE
 3572	rattache	C7313;C7317	Attache et observable de composition, comparaisons de découpages.	A_REVOIR	VERIFIE_SOURCE
 3573	rattache	C7314;C7317	Soutien superficiel selon TA2, correspondance avec couches à arbitrer.	A_REVOIR	VERIFIE_SOURCE
-3574	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3575	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3576	rattache	C0379	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3577	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3578	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3579	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3580	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3581	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3582	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3583	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
+3574	repere	-	En-tête appareil génital masculin, C3658 contexte historique ; pas d'instance ajoutée.	A_REVOIR	VERIFIE_SOURCE
+3575	repere	-	Classement organes internes, ni organe ni compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3576	rattache	C0379;C7329;C7330;C7331	Classe et instances droite/gauche, observable volumique distinct.	A_REVOIR	VERIFIE_SOURCE
+3577	rattache	C7322	Pôle supérieur, repère régional.	A_REVOIR	VERIFIE_SOURCE
+3578	rattache	C7323	Pôle inférieur, repère régional et rapport d'attache.	A_REVOIR	VERIFIE_SOURCE
+3579	rattache	C7324;C7334;C7335	Attache adulte, contexte prénatal à instruire, aucune équivalence causale.	A_REVOIR	VERIFIE_SOURCE
+3580	rattache	C7325	Face latérale, région de surface.	A_REVOIR	VERIFIE_SOURCE
+3581	rattache	C7326	Face médiale, région de surface.	A_REVOIR	VERIFIE_SOURCE
+3582	rattache	C7327	Bord antérieur, repère de continuité.	A_REVOIR	VERIFIE_SOURCE
+3583	rattache	C7328	Bord postérieur, rapport aux annexes et médiastinum.	A_REVOIR	VERIFIE_SOURCE
 3584	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
 3585	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
 3586	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE

@@ -3321,3 +3321,12 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	104	3570	-	C7311	ancrage_propose	Clois
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	105	3571	-	C7312	ancrage_propose	Fascia distinct de l'enveloppe du tissu caverneux.	ta2-clitoris-enveloppes-3565-3573
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	106	3572	-	C7313;C7317	ancrage_propose	Attache et observable de composition, comparaisons de découpages.	ta2-clitoris-enveloppes-3565-3573
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	107	3573	-	C7314;C7317	ancrage_propose	Soutien superficiel selon TA2, correspondance avec couches à arbitrer.	ta2-clitoris-enveloppes-3565-3573
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	108	3574	-	-	rubrique_non_additive	En-tête appareil génital masculin, C3658 contexte historique ; pas d'instance ajoutée.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	109	3575	-	-	rubrique_non_additive	Classement organes internes, ni organe ni compartiment supplémentaire.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	111	3577	-	C7322	ancrage_propose	Pôle supérieur, repère régional.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	112	3578	-	C7323	ancrage_propose	Pôle inférieur, repère régional et rapport d'attache.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	113	3579	-	C7324;C7334;C7335	ancrage_propose	Attache adulte, contexte prénatal à instruire, aucune équivalence causale.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	114	3580	-	C7325	ancrage_propose	Face latérale, région de surface.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	115	3581	-	C7326	ancrage_propose	Face médiale, région de surface.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	116	3582	-	C7327	ancrage_propose	Bord antérieur, repère de continuité.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	117	3583	-	C7328	ancrage_propose	Bord postérieur, rapport aux annexes et médiastinum.	ta2-testicule-topographie-3574-3583

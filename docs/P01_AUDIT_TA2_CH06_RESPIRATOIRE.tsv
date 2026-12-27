@@ -165,15 +165,15 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3296	candidat	C6925	Segment basal antérieur droit S8, associé à B8 C6870 ; limites et trajets vasculaires à contrôler, distinct de S3.	A_REVOIR	VERIFIE_SOURCE
 3297	candidat	C6926	Segment basal latéral droit S9, associé à B9 C6871 ; volumes et branches individuels, distinct de S4.	A_REVOIR	VERIFIE_SOURCE
 3298	candidat	C6927	Segment basal postérieur droit S10, associé à B10 C6872 ; distinguer relation topographique, trajet conducteur et distribution sanguine, sans fusion imposée avec S9.	A_REVOIR	VERIFIE_SOURCE
-3299	rattache	C0037	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3300	agrege	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3301	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3302	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3303	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3304	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3305	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3306	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
-3307	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
+3299	candidat	C0037	Poumon gauche, instance organique latéralisée, classe C6894 ; les volumes des subdivisions anatomiques et de leurs stocks ne sont pas cumulés avec le volume global.	A_REVOIR	VERIFIE_SOURCE
+3300	candidat	C6930;C6938	Lobe supérieur gauche, territoire macroscopique comportant division supérieure et lingula C6934 ; distinction avec trajet lobaire C6877, pas de symétrie du découpage avec le poumon droit. Note 483 : proposition historique Culmen non retenue pour le secteur non lingulaire. C6938 est le regroupement non lingulaire de contexte, pas un synonyme du lobe entier.	A_REVOIR	VERIFIE_SOURCE
+3301	candidat	C6931	Segment apicopostérieur gauche S1+2, territoire associé à B1+2 C6878 usuellement ; distinguer branches et territoires réels, ne pas transformer une bifurcation en deux segments indépendants par principe.	A_REVOIR	VERIFIE_SOURCE
+3302	candidat	C6932	Segment antérieur gauche S3, territoire associé à B3 C6879 ; limites avec S1+2 et lingula, position des veines intersegmentaires et variations à documenter.	A_REVOIR	VERIFIE_SOURCE
+3303	candidat	C6933	Incisure cardiaque du poumon gauche, encoche du bord antérieur ; distincte de l'empreinte médiastinale C6901, de la lingula en tant que tissu et de toute estimation de pression cardiaque ; formes individuelles et stade à relever.	A_REVOIR	VERIFIE_SOURCE
+3304	candidat	C6934	Lingula gauche, territoire antéro-inférieur de lobe supérieur comportant S4/S5 selon la configuration ; distinct du tronc bronchique C6890 et du lobe moyen droit C6918, pas un lobe supplémentaire obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3305	candidat	C6935	Segment lingulaire supérieur gauche S4, associé à B4 C6880 ; distribution artérielle et drainage veineux variables, limites non assimilées à celles de S4 droit.	A_REVOIR	VERIFIE_SOURCE
+3306	candidat	C6936	Segment lingulaire inférieur gauche S5, associé à B5 C6881 ; limites avec S4 et territoires voisins à contrôler, distinct de la division bronchique.	A_REVOIR	VERIFIE_SOURCE
+3307	candidat	C6937	Scissure oblique gauche, séparation macroscopique des lobes supérieur et inférieur selon continuité et présence constatées, distincte des faces interlobaires C6903 ; absence ou incomplétude possibles, pas d'étanchéité déduite.	A_REVOIR	VERIFIE_SOURCE
 3308	agrege	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
 3309	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE
 3310	differe	C0041	Topologie gauche ; la fiche lobaire ne qualifie ni détail segmentaire ni géométrie	A_REVOIR	VERIFIE_SOURCE

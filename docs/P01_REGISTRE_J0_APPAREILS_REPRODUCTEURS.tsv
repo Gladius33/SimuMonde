@@ -5,7 +5,7 @@ C0373	A14	-	organ	Utérus, organe non additif avec régions, paroi et lumière d
 C0374	A14	C0373	region	Col utérin, territoire distinct du corps et de l'isthme ; portions, canal, lumière et revêtements non additifs.	TA09:3508	G14	aggregate	NON_EVALUE
 C0375	A14	C0373	tissue	Myomètre, paroi musculaire ; couches locales C3595–97 et C3599, architecture et activité distinctes. Ni trois couches universelles ni équivalence automatique des zones IRM.	TA09:3520	G14	deferred	NON_EVALUE
 C0376	A14	C0373	tissue	Endomètre, muqueuse utérine, synonyme selon note513 ; épithélium, stroma, vascularisation, glandes et états cycliques distincts, pas nouveau tissu.	TA09:3521	G14	deferred	NON_EVALUE
-C0377	A14	-	organ	Vagin, cadre anatomique	TA09:3523	G14	aggregate	NON_EVALUE
+C0377	A14	-	organ	Vagin, organe dont lumière, régions, parois, couches et interfaces sont distinctes ; collectif non additif, géométrie variable au repos et selon âge/contexte.	TA09:3523	G14	aggregate	NON_EVALUE
 C0378	A14	-	region	Vulve, ensemble de repères externes	TA09:3547	G14	deferred	NON_EVALUE
 C0379	A14	-	organ	Testicule, repère gonadique	TA09:3576	G14	aggregate	NON_EVALUE
 C0380	A14	-	organ	Épididyme, repère distinct de la gonade	TA09:3603	G14	aggregate	NON_EVALUE

@@ -55,15 +55,15 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3520	rattache	C0375	Myomètre, paroi musculaire ; couches locales C3595–97 et C3599, architecture et activité distinctes. Ni trois couches universelles ni équivalence automatique des zones IRM.	A_REVOIR	VERIFIE_SOURCE
 3521	rattache	C0376	Endomètre, muqueuse utérine, synonyme selon note513 ; épithélium, stroma, vascularisation, glandes et états cycliques distincts, pas nouveau tissu.	A_REVOIR	VERIFIE_SOURCE
 3522	rattache	C3571	Glandes endométriales, réemploi TH08 f68 ; réseau basal et ramifications fonctionnelles, lumière et sécrétion distinctes, pas un nombre de glandes déduit des profils en coupe.	A_REVOIR	VERIFIE_SOURCE
-3523	rattache	C0377	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3524	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3525	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3526	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3527	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3528	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3529	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3530	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
-3531	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
+3523	rattache	C0377	Organe, régions, lumière et couches distinctes, collectif non additif, variabilité de la géométrie au repos.	A_REVOIR	VERIFIE_SOURCE
+3524	rattache	C7246	Fornix vaginal, région continue autour du col ; collectif non additif avec les subdivisions, note514.	A_REVOIR	VERIFIE_SOURCE
+3525	rattache	C7247	Secteur antérieur du fornix, repère régional partagé avec paroi antérieure, pas de compartiment isolé.	A_REVOIR	VERIFIE_SOURCE
+3526	rattache	C7248	Secteur postérieur du fornix, repère régional distinct des rapports rectaux.	A_REVOIR	VERIFIE_SOURCE
+3527	rattache	C7249	Secteur latéral du fornix, classe de repère régional, côtés et limites à préciser ; pas de volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+3528	rattache	C7250	Paroi antérieure vaginale, territoire régional avec couches et soutien urétrovésical à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3529	rattache	C7251	Paroi postérieure vaginale, territoire régional avec couches et interface rectale à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3530	rattache	C3629	Repli hyménal variable de transition, réemploi TH08 f70 sans inférence d'histoire individuelle.	A_REVOIR	VERIFIE_SOURCE
+3531	rattache	C7252	Caroncules hyménales, repère conditionnel distinct ; nomenclature seulement, fréquence et trajectoire propres non établies.	A_REVOIR	VERIFIE_SOURCE
 3532	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
 3533	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE
 3534	differe	C0377	Repère de paroi ou de lumière vaginale ; fonction tissulaire à documenter	A_REVOIR	VERIFIE_SOURCE

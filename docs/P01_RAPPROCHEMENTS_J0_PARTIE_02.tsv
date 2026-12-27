@@ -3272,3 +3272,11 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	51	3517	-	C3608	ancrage_propose	Glande
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	52	3518	-	C3600	ancrage_propose	Périmétrium, séreuse utérine : réemploi TH08 f69, couverture régionale distincte de l'adventice C3601 et du tissu sous-séreux.	TA09_3518_3522
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	53	3519	-	C3598	ancrage_propose	Sous-séreuse utérine, réemploi TH08 f69 ; note512 précise l'évolution du terme, sans nouvelle couche additionnelle. Distinguer muscle sous-séreux C3599.	TA09_3518_3522
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	56	3522	-	C3571	ancrage_propose	Glandes endométriales, réemploi TH08 f68 ; réseau basal et ramifications fonctionnelles, lumière et sécrétion distinctes, pas un nombre de glandes déduit des profils en coupe.	TA09_3518_3522
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	58	3524	-	C7246	ancrage_propose	Fornix vaginal, région continue autour du col ; collectif non additif avec les subdivisions, note514.	TA09_3523_3531
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	59	3525	-	C7247	ancrage_propose	Secteur antérieur du fornix, repère régional partagé avec paroi antérieure, pas de compartiment isolé.	TA09_3523_3531
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	60	3526	-	C7248	ancrage_propose	Secteur postérieur du fornix, repère régional distinct des rapports rectaux.	TA09_3523_3531
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	61	3527	-	C7249	ancrage_propose	Secteur latéral du fornix, classe de repère régional, côtés et limites à préciser ; pas de volume additionnel.	TA09_3523_3531
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	62	3528	-	C7250	ancrage_propose	Paroi antérieure vaginale, territoire régional avec couches et soutien urétrovésical à distinguer.	TA09_3523_3531
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	63	3529	-	C7251	ancrage_propose	Paroi postérieure vaginale, territoire régional avec couches et interface rectale à distinguer.	TA09_3523_3531
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	64	3530	-	C3629	ancrage_propose	Repli hyménal variable de transition, réemploi TH08 f70 sans inférence d'histoire individuelle.	TA09_3523_3531
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	65	3531	-	C7252	ancrage_propose	Caroncules hyménales, repère conditionnel distinct ; nomenclature seulement, fréquence et trajectoire propres non établies.	TA09_3523_3531

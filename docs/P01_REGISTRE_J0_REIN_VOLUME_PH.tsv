@@ -1,12 +1,12 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0071	A08	-	organ	Rein, repère anatomique générique	TA08:3358	G03;G04	aggregate	NON_EVALUE
-C0072	A08	C0071	organ	Rein droit	TA08:3358[latéralité projet]	G03;G04	aggregate	NON_EVALUE
-C0073	A08	C0071	organ	Rein gauche	TA08:3358[latéralité projet]	G03;G04	aggregate	NON_EVALUE
+C0071	A08	C3382	organ	Rein générique, classe anatomique des deux instances C0072/C0073, rattachement collectif C3382 ; aucun troisième rein ni stock supplémentaire. Distinguer contours, sinus, capsule, parenchyme, observables et sorties par côté.	TA08:3358	G01;G03;G04;G06;G08;G15	aggregate	NON_EVALUE
+C0072	A08	C0071	organ	Rein droit, instance latéralisée de C0071, dimension, pose, réseau et bilan individuel ; pas de symétrie forcée avec gauche.	TA08:3358[latéralité projet]	G01;G03;G04;G06;G15	aggregate	NON_EVALUE
+C0073	A08	C0071	organ	Rein gauche, instance latéralisée de C0071, dimension, pose, réseau et bilan individuel ; pas de symétrie forcée avec droit.	TA08:3358[latéralité projet]	G01;G03;G04;G06;G15	aggregate	NON_EVALUE
 C0074	A08	C0071	region	Cortex rénal	TA08:3368	G03	aggregate	NON_EVALUE
 C0075	A08	C0071	region	Médulla rénale	TA08:3369	G03	aggregate	NON_EVALUE
-C0076	A08	C0071	structure	Hile rénal	TA08:3361	G03	deferred	NON_EVALUE
-C0077	A08	C0071	structure	Sinus rénal	TA08:3362	G03	deferred	NON_EVALUE
-C0078	A08	C0071	structure	Capsule fibreuse rénale	TA08:3367	G03	deferred	NON_EVALUE
+C0076	A08	C0071	structure	Hile rénal, ouverture et interface médiale pour pédicule et collecteur, rapports variables entre artères, veines, pelvis, nerfs et lymphatiques ; distinct du volume du sinus C0077. Ne pas imposer ordre vasculaire unique.	TA08:3361	G01;G03;G06;G08;G12	deferred	NON_EVALUE
+C0077	A08	C0071	structure	Sinus rénal, région interne ouverte au hile, contient collecteur, vaisseaux, nerfs, lymphatiques et graisse C7013 ; ni lumière d'urine seule ni parenchyme, pas de bilan ajouté aux contenus.	TA08:3362	G01;G03;G08;G09;G10;G12	deferred	NON_EVALUE
+C0078	A08	C0071	structure	Capsule fibreuse rénale, enveloppe propre du rein, distincte de graisse périrénale C3383 et fascia ; couches C7016/C7017 proposées dans observations ultrastructurales. Ne pas déduire loi mécanique in vivo des essais ex vivo.	TA08:3367	G03;G06;G08;G09;G15	deferred	NON_EVALUE
 C0079	A08	C0075	structure	Pyramide rénale	TA08:3379	G03	deferred	NON_EVALUE
 C0080	A08	C0079	structure	Papille rénale	TA08:3381	G03	deferred	NON_EVALUE
 C0081	A08	C0071	structure	Calices rénaux mineurs	TA08:3389	G03	aggregate	NON_EVALUE

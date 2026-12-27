@@ -9,7 +9,7 @@ C3378	T02	C3377	structure	Lobule adipeux omental, organisation de dépôt local 
 C3379	A12	C0234	structure	Amas immunitaire omental dit tache laiteuse, composition, vascularisation et fonction par âge à établir	TH08:H3.04.08.0.00009;TH08_folio:56	G05;G08;G09;G10;G15	deferred	NON_EVALUE
 C3380	A16	C0234	interface	Fenestration omentale, repère d'ouverture dont connexion et perméabilité à déterminer, non assimilation automatique aux stomates lymphatiques	TH08:H3.04.08.0.00010;TH08_folio:56	G05;G08	deferred	NON_EVALUE
 C3381	A06	-	structure	Appareil respiratoire, rubrique de regroupement sans masse ou flux additif	TH08:H3.05.00.0.00001;TH08_folio:57	G01;G02	deferred	NON_EVALUE
-C3382	A08	-	structure	Appareil urinaire, regroupement anatomique distinguant production, collecte et transit ; non organe additionnel	TH08:H3.06.00.0.00001;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3382	A08	-	structure	Appareil urinaire, collectif anatomique de production, collecte, transit et élimination ; référence TA2 note493 plus large que rein seul. Pas d'organe additionnel ni somme au stock des organes.	TH08:H3.06.00.0.00001;TH08_folio:61;TA08:3357	G03;G04	deferred	NON_EVALUE
 C3383	T02	C0236	tissue	Graisse périrénale, dépôt de protection autour du rein, distinct de la capsule fibreuse	TH08:H3.06.00.0.01002;TH08_folio:61	G03;G06;G07	deferred	NON_EVALUE
 C3384	A08	C0071	region	Lobe rénal, subdivision associant territoires corticaux et médullaires ; ne pas sommer au volume total	TH08:H3.06.00.0.01004;TH08_folio:61	G03	deferred	NON_EVALUE
 C3385	A08	C0074	region	Labyrinthe cortical, territoire interrayons à séparer des rayons médullaires	TH08:H3.06.00.0.01006;TH08_folio:61	G03	deferred	NON_EVALUE

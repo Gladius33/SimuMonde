@@ -1,15 +1,15 @@
 ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-3357	repere	-	Ensemble urinaire, sans réservoir supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3358	rattache	C0071;C0072;C0073	Un terme générique, deux instances latérales ; la fiche générique ne porte aucun troisième stock	A_REVOIR	VERIFIE_SOURCE
-3359	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3360	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3361	rattache	C0076	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3362	rattache	C0077	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3363	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3364	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3365	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3366	differe	C0071	Repère de forme ou d’orientation du rein, pas un réservoir distinct	A_REVOIR	VERIFIE_SOURCE
-3367	rattache	C0078	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
+3357	rattache	C3382	Collectif anatomique non additif, note493 ; réemploi de la rubrique TH08.	A_REVOIR	VERIFIE_SOURCE
+3358	rattache	C0071;C0072;C0073	Classe générique plus deux instances latérales, un bilan par rein sans premier stock générique.	A_REVOIR	VERIFIE_SOURCE
+3359	rattache	C7007	Bord latéral, contour par côté, non nouveau volume.	A_REVOIR	VERIFIE_SOURCE
+3360	rattache	C7008	Bord médial, orientation et encoche hilaire distinctes de la région interne.	A_REVOIR	VERIFIE_SOURCE
+3361	rattache	C0076	Hile, interface de passage, ordre des structures variable en dissection.	A_REVOIR	VERIFIE_SOURCE
+3362	rattache	C0077	Sinus, région interne avec contenus vasculaires, lymphatiques, nerveux, graisse et collecteur.	A_REVOIR	VERIFIE_SOURCE
+3363	rattache	C7009	Face antérieure et rapports par côté, non flux par contiguïté.	A_REVOIR	VERIFIE_SOURCE
+3364	rattache	C7010	Face postérieure et relations rétropéritonéales, déplacement respiratoire.	A_REVOIR	VERIFIE_SOURCE
+3365	rattache	C7011	Extrémité supérieure selon axe propre ; non segment vasculaire ou surrénale.	A_REVOIR	VERIFIE_SOURCE
+3366	rattache	C7012	Extrémité inférieure selon axe propre ; non segment de perfusion.	A_REVOIR	VERIFIE_SOURCE
+3367	rattache	C0078	Capsule fibreuse propre, distincte de graisse C3383 et des couches C7016/C7017.	A_REVOIR	VERIFIE_SOURCE
 3368	rattache	C0074	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
 3369	rattache	C0075	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
 3370	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE

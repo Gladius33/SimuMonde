@@ -3128,3 +3128,10 @@ P01_AUDIT_TA2_CH07_THORAX.tsv	39	3353	-	C6997	ancrage_propose	Secteur postérieu
 P01_AUDIT_TA2_CH07_THORAX.tsv	40	3354	-	C6998	ancrage_propose	Renfort conjonctif ; géométrie note492 comparée à 28577160, divergence non résolue.	TA2_27dec_0730
 P01_AUDIT_TA2_CH07_THORAX.tsv	41	3355	-	C6999	ancrage_propose	Structure nommée et décrite historiquement ; présence, histologie et force non établies, conditionnelle.	TA2_27dec_0730
 P01_AUDIT_TA2_CH07_THORAX.tsv	42	3356	-	C7000	ancrage_propose	Cas anatomique 22585455, bande lisse conditionnelle, aucune universalité.	TA2_27dec_0730
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	1	3357	-	C3382	ancrage_propose	Collectif anatomique non additif, note493 ; réemploi de la rubrique TH08.	TA2_27dec_0800
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	3	3359	-	C7007	ancrage_propose	Bord latéral, contour par côté, non nouveau volume.	TA2_27dec_0800
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	4	3360	-	C7008	ancrage_propose	Bord médial, orientation et encoche hilaire distinctes de la région interne.	TA2_27dec_0800
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	7	3363	-	C7009	ancrage_propose	Face antérieure et rapports par côté, non flux par contiguïté.	TA2_27dec_0800
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	8	3364	-	C7010	ancrage_propose	Face postérieure et relations rétropéritonéales, déplacement respiratoire.	TA2_27dec_0800
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	9	3365	-	C7011	ancrage_propose	Extrémité supérieure selon axe propre ; non segment vasculaire ou surrénale.	TA2_27dec_0800
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	10	3366	-	C7012	ancrage_propose	Extrémité inférieure selon axe propre ; non segment de perfusion.	TA2_27dec_0800

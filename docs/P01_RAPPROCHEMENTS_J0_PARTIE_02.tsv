@@ -3346,3 +3346,10 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	130	3596	-	C3666	rapprochement_context
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	131	3597	-	C3667;C7354	rapprochement_contextuel	Lobules et méthode de dénombrement, non nouvelles instances.	ta2-capsule-parenchyme-3593-3599
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	132	3598	-	C3668;C7355;C7356;C7360;C7361	rapprochement_contextuel	Classe parenchymateuse et observables distincts des composants histologiques.	ta2-capsule-parenchyme-3593-3599
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	133	3599	-	C3673;C7357;C7358;C7359	rapprochement_contextuel	Classe tubulaire, paroi et mesures séparées ; aucune durée déduite de l'espace.	ta2-capsule-parenchyme-3593-3599
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	134	3600	-	C3688	rapprochement_contextuel	Classe de segments droits déjà inscrite, transition vers rete distincte.	ta2-rete-efferents-epididyme-3600-3607
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	135	3601	-	C3689;C7367;C7368	rapprochement_contextuel	Réseau et repères d'observation morphologique, pas de débit déduit.	ta2-rete-efferents-epididyme-3600-3607
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	136	3602	-	C3692;C7369;C7370;C7371;C7372;C7376	rapprochement_contextuel	Classe efférente, raccords et populations distincts de territoire proximal.	ta2-rete-efferents-epididyme-3600-3607
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	138	3604	-	C7362;C7369;C7376	ancrage_propose	Tête, territoire anatomique, distingué des conduits efférents.	ta2-rete-efferents-epididyme-3600-3607
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	139	3605	-	C3759;C7369	rapprochement_contextuel	Classe lobulaire historique, topologie des conduits à instruire.	ta2-rete-efferents-epididyme-3600-3607
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	140	3606	-	C7363;C7375	ancrage_propose	Corps et comparaison régionale de cellules, pas frontière fonctionnelle absolue.	ta2-rete-efferents-epididyme-3600-3607
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	141	3607	-	C7364;C7375	ancrage_propose	Queue, territoire distal distinct, observable comparatif partagé.	ta2-rete-efferents-epididyme-3600-3607

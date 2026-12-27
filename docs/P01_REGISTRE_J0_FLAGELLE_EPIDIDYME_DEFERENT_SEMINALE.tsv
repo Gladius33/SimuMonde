@@ -11,7 +11,7 @@ C3755	A14	C3751	region	Pièce principale du flagelle, territoire longitudinal di
 C3756	A14	C3755	component	Gaine fibreuse de la pièce principale, distincte des fibres denses externes et de la gaine mitochondriale	TH08:H3.07.02.1.00105;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3757	A14	C3751	region	Pièce terminale du flagelle, organisation axonémale distale distincte de la gaine principale	TH08:H3.07.02.1.00106;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3758	A14	C3757	component	Microtubule de l'axonème distal, contexte spécialisé de C2461/C2463 sans nombre ni architecture uniforme présumés	TH08:H3.07.02.1.00107;TH08_folio:74	G09;G14	deferred	NON_EVALUE
-C3759	A14	C0380	unit	Lobule conique épididymaire, unité topographique distincte d'un compartiment physiologique	TH08:H3.07.02.2.00002;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3759	A14	C0380	unit	Lobules coniques épididymaires, classe d'unités topographiques, organisation des conduits efférents distincte du conduit épididymaire et des régions macroscopiques.	TH08:H3.07.02.2.00002;TH08_folio:74;TA09:3605	G09;G14	deferred	NON_EVALUE
 C3760	A14	C0380	structure	Conduit épididymaire, continuité et territoires à cartographier indépendamment des subdivisions transcriptomiques	TH08:H3.07.02.2.00003;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3761	A14	C3760	tissue	Revêtement cylindrique pseudostratifié épididymaire, distinguer types et états cellulaires	TH08:H3.07.02.2.00004;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3762	A14	C3761	cell	Cellule principale du conduit épididymaire porteuse de stéréocils, extension actinique et transport local distincts des cils motiles	TH08:H3.07.02.2.00005;TH08_folio:74	G09;G14	deferred	NON_EVALUE

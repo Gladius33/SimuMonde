@@ -1,0 +1,16 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7362	A14	C0380	region	Tête épididymaire, territoire proximal anatomique ; limites de réseaux efférents et conduit propre à distinguer, subdivision murine non imposée.	TA09:3604	G09;G14	deferred	NON_EVALUE
+C7363	A14	C0380	region	Corps épididymaire, territoire continu intermédiaire ; transition topographique distincte d'une frontière transcriptionnelle rigide.	TA09:3606	G09;G14	deferred	NON_EVALUE
+C7364	A14	C0380	region	Queue épididymaire, territoire distal, frontière de raccord au conduit déférent à instruire ; pas de stock déterminé par nomenclature.	TA09:3607	G09;G14	deferred	NON_EVALUE
+C7365	A14	C0380	organ	Instance droite de l'épididyme, non additive avec classe C0380, rapports propres à gonade droite C7329.	TA09:3603;instance_droite	G09;G14	deferred	NON_EVALUE
+C7366	A14	C0380	organ	Instance gauche de l'épididyme, non additive avec classe C0380, rapports propres à gonade gauche C7330.	TA09:3603;instance_gauche	G09;G14	deferred	NON_EVALUE
+C7367	A14	C3689	observable	Contours du réseau testiculaire au hile en échographie et histologie ; visibilité distincte de présence, volume et débit.	PMID:8435958	G09;G14	deferred	NON_EVALUE
+C7368	T01	C3690	observable	Microarchitecture et organites du revêtement du rete testis selon site, présence de microvillosités et cils occasionnels, aucun flux inféré de la morphologie.	PMID:1000592;PMID:7448076	G03;G09;G14	deferred	NON_EVALUE
+C7369	A14	C3692	observable	Topologie des raccordements des conduits efférents, ramifications, lobules et jonctions avec conduit épididymaire ; nombre et disposition non universels.	PMID:1927970;PMID:28574145	G03;G09;G14	deferred	NON_EVALUE
+C7370	T01	C3693	observable	Profils enzymatiques et immunomarquages distincts de cellules principales et ciliées des conduits efférents, comparaison régionale, aucun taux de transport déduit.	PMID:8276525	G03;G09;G14	deferred	NON_EVALUE
+C7371	T01	C3693	component	Cil primaire dans une population épithéliale efférente décrite en immunofluorescence, distinct des cils motiles et des stéréocils.	PMID:39212979	G03;G09;G14	deferred	NON_EVALUE
+C7372	A05	C3692	observable	Population immunitaire épithéliale et luminale des conduits efférents décrite avec marqueurs ; présence et interaction observée distinctes d'une cinétique de clairance.	PMID:39212979	G08;G09;G10;G14	deferred	NON_EVALUE
+C7373	A04	C3766	observable	Microarchitecture vasculaire des voies efférentes et épididymaires selon territoire ; moulages de connexions, non pression ou perfusion mesurée.	PMID:3943124	G01;G09;G14	deferred	NON_EVALUE
+C7374	T02	C0380	observable	Septations et sous-compartiments épididymaires proposés suivant histologie et reconstruction, nombre non imposé et frontières fonctionnelles non déduites.	PMID:32558146	G06;G09;G14	deferred	NON_EVALUE
+C7375	T01	C3762	observable	Densités volumiques d'organites des cellules principales selon tête, corps et queue ; échantillonnage et méthode distincts de taux de synthèse.	PMID:3253896	G05;G09;G14	deferred	NON_EVALUE
+C7376	T01	C3693	observable	Profils transcriptionnels de populations efférentes et épithélium proximal, localisation de transporteurs, différences tissu/culture ; expression distincte d'une conductance ou flux.	PMID:32855272;PMID:37301539	G03;G08;G09;G14	deferred	NON_EVALUE

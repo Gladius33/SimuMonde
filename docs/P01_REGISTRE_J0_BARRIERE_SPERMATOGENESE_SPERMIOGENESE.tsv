@@ -10,11 +10,11 @@ C3684	A14	C3682	tissue	Couche myoïde péritubulaire, distinguer orientation et 
 C3685	A14	C3684	cell	Cellule myoïde péritubulaire, morphologie et contraction distinctes de la cellule compartimentante	TH08:H3.07.02.1.00028;TH08_folio:72	G06;G09;G14	deferred	NON_EVALUE
 C3686	A14	C3682	tissue	Couche fibreuse péritubulaire, structure et composition de matrice à instruire	TH08:H3.07.02.1.00029;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
 C3687	A14	C3673	interface	Barrière hématotesticulaire, interface fonctionnelle distribuée entre compartiments tissulaires et contacts de soutien	TH08:H3.07.02.1.00030;TH08_folio:72	G01;G09;G14	deferred	NON_EVALUE
-C3688	A14	C0379	structure	Tube droit testiculaire, segment de sortie distinct du tube contourné	TH08:H3.07.02.1.00031;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
-C3689	A14	C3665	structure	Réseau testiculaire, raccord de conduits à distinguer du médiastin qui l'entoure	TH08:H3.07.02.1.00032;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3688	A14	C0379	structure	Tubes séminifères droits, classe de segments de sortie distincte du tube contourné C3673 et du réseau C3689 ; continuité et transitions épithéliales à instruire.	TH08:H3.07.02.1.00031;TH08_folio:72;TA09:3600	G09;G14;G15	deferred	NON_EVALUE
+C3689	A14	C3665	structure	Rete testis ou réseau testiculaire, classe de conduits distincte du tissu médiastinal C3665 ; contours, revêtement et connexions à distinguer.	TH08:H3.07.02.1.00032;TH08_folio:72;TA09:3601	G09;G14;G15	deferred	NON_EVALUE
 C3690	A14	C3689	tissue	Revêtement simple cubique du réseau testiculaire, délimitation et composition locales	TH08:H3.07.02.1.00033;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
 C3691	A14	C0379	structure	Appendice testiculaire, vestige anatomique conditionnel, pas voie fonctionnelle présumée	TH08:H3.07.02.1.00034;TH08_folio:72	G14;G15	deferred	NON_EVALUE
-C3692	A14	C0379	structure	Conduit efférent testiculaire, liaison du réseau avec les voies suivantes à caractériser	TH08:H3.07.02.1.00035;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
+C3692	A14	C0379	structure	Conduits efférents, classe de liaison rete–épididyme ; classée testiculaire en TA2, frontière topographique des territoires proximaux à distinguer de l'attribution embryologique.	TH08:H3.07.02.1.00035;TH08_folio:72;TA09:3602	G09;G14;G15	deferred	NON_EVALUE
 C3693	A14	C3692	tissue	Revêtement simple à cellules hautes des conduits efférents, population locale	TH08:H3.07.02.1.00036;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
 C3694	A14	C3693	cell	Cellule épithéliale cubique portant des microvillosités, distinguer surface et transport	TH08:H3.07.02.1.00037;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE
 C3695	A14	C3693	cell	Cellule épithéliale allongée ciliée, morphologie et déplacement distincts du flux net	TH08:H3.07.02.1.00038;TH08_folio:72	G09;G14;G15	deferred	NON_EVALUE

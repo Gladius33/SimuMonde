@@ -95,12 +95,12 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3450	rattache	C7127	Orifices des conduits éjaculateurs, à distinguer de l'utricule et de l'urètre.	A_REVOIR	VERIFIE_SOURCE
 3451	rattache	C7128	Récessus recevant les canalicules prostatiques, note502.	A_REVOIR	VERIFIE_SOURCE
 3452	rattache	C3877	Région inférieure/distale, continuités sous-colliculaires à préciser.	A_REVOIR	VERIFIE_SOURCE
-3453	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3454	differe	C0086;C0454	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3455	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3456	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3457	differe	C0086	Entrée entre parenthèses ; documenter sa variabilité avant d’instancier	A_REVOIR	VERIFIE_SOURCE
-3458	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3453	rattache	C3882	Portion intermédiaire, note503, limites distinctes de la seule membrane périnéale.	A_REVOIR	VERIFIE_SOURCE
+3454	rattache	C0454	Sphincter strié externe, TA04:2421 et TA08:3454 même fiche, sans double masse.	A_REVOIR	VERIFIE_SOURCE
+3455	rattache	C3888	Segment au sein du corps spongieux, note504, lumière distincte des espaces sanguins.	A_REVOIR	VERIFIE_SOURCE
+3456	rattache	C3890	Fosse naviculaire distale, distincte du méat et de la lacune majeure.	A_REVOIR	VERIFIE_SOURCE
+3457	rattache	C7135	Variante entre parenthèses : repli de la fosse, pas clapet fonctionnel ni présence obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3458	rattache	C7136	Orifice externe masculin, frontière distale distincte de la fosse.	A_REVOIR	VERIFIE_SOURCE
 3459	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3460	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3461	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE

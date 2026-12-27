@@ -15,15 +15,15 @@ C3878	A14	C3875	tissue	Muqueuse du segment prostatique, composition régionale	T
 C3879	A14	C3875	tissue	Couche musculaire prostatique urétrale, distincte du stroma glandulaire	TH08:H3.07.02.9.00008;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
 C3880	A14	C3875	structure	Glande colliculaire, territoire glandulaire distinct du colliculus	TH08:H3.07.02.9.00009;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3881	A14	C3875	structure	Utricule prostatique, petite cavité et ouverture indépendante vers la lumière au voisinage du colliculus ; ne pas assimiler au conduit éjaculateur ni fixer une origine embryologique contestée.	TH08:H3.07.02.9.00010;TH08_folio:78;TA08:3449	G03;G09;G14	deferred	NON_EVALUE
-C3882	A14	C3872	structure	Segment intermédiaire dit membraneux, limites et soutien à vérifier	TH08:H3.07.02.9.00011;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3882	A14	C3872	structure	Segment intermédiaire masculin dit membraneux, entre prostatique et spongieux, note503 : ne pas borner à seule traversée de la membrane périnéale ni postuler diaphragme urogénital isolé.	TH08:H3.07.02.9.00011;TH08_folio:78;TA08:3453	G03;G09;G14	deferred	NON_EVALUE
 C3883	A14	C3882	tissue	Muqueuse du segment intermédiaire, contexte local	TH08:H3.07.02.9.00012;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3884	A14	C3883	tissue	Épithélium cylindrique stratifié du segment intermédiaire	TH08:H3.07.02.9.00013;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3885	A14	C3883	tissue	Épithélium cylindrique pseudostratifié du segment intermédiaire	TH08:H3.07.02.9.00014;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3886	A14	C3882	tissue	Couche musculaire urétrale intermédiaire, composition à établir	TH08:H3.07.02.9.00015;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
 C3887	A14	C3886	tissue	Strate de muscle non strié dans cette couche, force non déduite	TH08:H3.07.02.9.00016;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
-C3888	A14	C3872	structure	Segment urétral spongieux, lumière distincte du compartiment sanguin voisin	TH08:H3.07.02.9.00017;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3888	A14	C3872	structure	Segment urétral spongieux masculin, lumière au sein du corps spongieux C3866 (note504), distincte des espaces sanguins C3871 ; subdivisions et continuités distales à instruire.	TH08:H3.07.02.9.00017;TH08_folio:78;TA08:3455	G03;G09;G14	deferred	NON_EVALUE
 C3889	A14	C3888	tissue	Épithélium cylindrique pseudostratifié spongieux, territoire séparé	TH08:H3.07.02.9.00018;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
-C3890	A14	C3888	structure	Fosse naviculaire, dilatation distale à relier au conduit	TH08:H3.07.02.9.00019;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3890	A14	C3888	structure	Fosse naviculaire, dilatation distale urétrale dans le gland ; distincte du méat externe C7136, du repli conditionnel C7135 et de la lacune majeure C7138.	TH08:H3.07.02.9.00019;TH08_folio:78;TA08:3456	G03;G09;G14	deferred	NON_EVALUE
 C3891	A14	C3890	tissue	Épithélium pavimenteux stratifié non kératinisé de région distale	TH08:H3.07.02.9.00020;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
 C3892	A14	C3891	structure	Zone épithéliale riche en glycogène, état régional distinct de quantité de glycogène	TH08:H3.07.02.9.00021;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
 C3893	A14	C3888	structure	Lacune urétrale, ouverture de muqueuse distincte du canal principal	TH08:H3.07.02.9.00022;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE

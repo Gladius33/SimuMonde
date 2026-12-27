@@ -3209,3 +3209,8 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	93	3449	-	C3881	ancrage_propose	Utricule et ouve
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	94	3450	-	C7127	ancrage_propose	Orifices des conduits éjaculateurs, à distinguer de l'utricule et de l'urètre.	TA08_3442_3452
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	95	3451	-	C7128	ancrage_propose	Récessus recevant les canalicules prostatiques, note502.	TA08_3442_3452
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	96	3452	-	C3877	ancrage_propose	Région inférieure/distale, continuités sous-colliculaires à préciser.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	97	3453	-	C3882	ancrage_propose	Portion intermédiaire, note503, limites distinctes de la seule membrane périnéale.	TA08_3453_3458
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	99	3455	-	C3888	ancrage_propose	Segment au sein du corps spongieux, note504, lumière distincte des espaces sanguins.	TA08_3453_3458
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	100	3456	-	C3890	ancrage_propose	Fosse naviculaire distale, distincte du méat et de la lacune majeure.	TA08_3453_3458
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	101	3457	-	C7135	variante_conditionnelle	Variante entre parenthèses : repli de la fosse, pas clapet fonctionnel ni présence obligatoire.	TA08_3453_3458
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	102	3458	-	C7136	ancrage_propose	Orifice externe masculin, frontière distale distincte de la fosse.	TA08_3453_3458

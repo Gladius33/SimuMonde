@@ -3366,3 +3366,12 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	151	3617	-	C6217;C7394;C7395;C7396;C73
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	152	3618	-	C7390;C7393	ancrage_propose	Enveloppe du crémaster distincte du tissu contractile.	ta2-cordon-cremaster-3615-3620
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	153	3619	-	C7391;C7393	ancrage_propose	Plan interne et disposition vasculaire, raccords variables à vérifier.	ta2-cordon-cremaster-3615-3620
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	154	3620	-	C7392;C7399	variante_conditionnelle	Vestige parenthésé, aucune communication ou persistance luminale imposée.	ta2-cordon-cremaster-3615-3620
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	156	3622	-	C7400;C7407;C7408	ancrage_propose	Portion scrotale et mesures de trajet, raccord épididymaire à préciser.	ta2-deferent-regions-3621-3630
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	157	3623	-	C7401;C7407;C7408	ancrage_propose	Portion funiculaire, distincte du cordon entier.	ta2-deferent-regions-3621-3630
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	158	3624	-	C7402;C7407;C7408	ancrage_propose	Trajet inguinal distinct des limites du canal.	ta2-deferent-regions-3621-3630
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	159	3625	-	C7403;C7407	ancrage_propose	Trajet pelvien, frontière terminale à instruire.	ta2-deferent-regions-3621-3630
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	160	3626	-	C3786;C7409	rapprochement_contextuel	Région ampullaire déjà recensée ; observation de revêtement distincte de sécrétion.	ta2-deferent-regions-3621-3630
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	161	3627	-	C7404;C7409	ancrage_propose	Diverticules et invaginations, pas de nombre ou volume imposé.	ta2-deferent-regions-3621-3630
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	162	3628	-	C3782;C7413;C7418	rapprochement_contextuel	Adventice et interfaces conjonctives/vasculaires, distinctes des gaines du cordon.	ta2-deferent-regions-3621-3630
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	163	3629	-	C3778;C3779;C3780;C3781;C7412;C7413;C7415;C7416;C7417	rapprochement_contextuel	Paroi et couches non additives ; marqueurs et tension distincts du transport.	ta2-deferent-regions-3621-3630
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	164	3630	-	C3773;C3774;C3775;C3776;C3777;C7410;C7411;C7414	rapprochement_contextuel	Muqueuse collective, reliefs, cellules, organites et variations selon âge à distinguer.	ta2-deferent-regions-3621-3630

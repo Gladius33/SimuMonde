@@ -25,20 +25,20 @@ C3769	A14	C0380	structure	Classe collective des conduits aberrants, dont les for
 C3770	A14	C0380	structure	Appendice épididymaire conditionnel, distinct de l'appendice testiculaire et des conduits aberrants.	TH08:H3.07.02.2.00013;TH08_folio:74;TA09:3613	G14;G15	deferred	NON_EVALUE
 C3771	A14	C0380	structure	Paradidyme conditionnel, distinct du conduit épididymaire fonctionnel ; continuité non supposée.	TH08:H3.07.02.2.00014;TH08_folio:74;TA09:3614	G14;G15	deferred	NON_EVALUE
 C3772	A14	C3771	structure	Petit conduit du paradidyme, conditionnel et continuité à vérifier	TH08:H3.07.02.2.00015;TH08_folio:74	G14;G15	deferred	NON_EVALUE
-C3773	A14	C0381	tissue	Muqueuse du conduit déférent, distinguer revêtement et tissu sous-jacent	TH08:H3.07.02.3.00002;TH08_folio:74	G09;G14	deferred	NON_EVALUE
+C3773	A14	C0381	tissue	Muqueuse du déférent, repère collectif de revêtement, reliefs et soutien local, distinction des populations et états selon âge.	TH08:H3.07.02.3.00002;TH08_folio:74;TA09:3630	G09;G14	deferred	NON_EVALUE
 C3774	A14	C3773	structure	Repli longitudinal de muqueuse déférentielle, géométrie et déploiement à mesurer	TH08:H3.07.02.3.00003;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3775	A14	C3773	tissue	Revêtement cylindrique pseudostratifié du déférent, contexte distinct de l'épididyme	TH08:H3.07.02.3.00004;TH08_folio:74	G09;G14	deferred	NON_EVALUE
 C3776	A14	C3775	cell	Cellule épithéliale portant des stéréocils dans le déférent, spécialiste locale sans battement ciliaire présumé	TH08:H3.07.02.3.00005;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3777	A14	C3775	cell	Cellule basale du déférent, état et renouvellement régional à caractériser	TH08:H3.07.02.3.00006;TH08_folio:75	G09;G14	deferred	NON_EVALUE
-C3778	A14	C0381	tissue	Tunique musculaire déférentielle, organisation et activité contractile distinctes de la topologie	TH08:H3.07.02.3.00007;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
+C3778	A14	C0381	tissue	Paroi musculaire du déférent, couches orientées C3779/C3780/C3781 non additives avec leur parent ; activation et tension distinctes du transport.	TH08:H3.07.02.3.00007;TH08_folio:75;TA09:3629	G06;G09;G14	deferred	NON_EVALUE
 C3779	A14	C3778	tissue	Couche musculaire longitudinale interne déférentielle, orientation régionale à vérifier	TH08:H3.07.02.3.00008;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
 C3780	A14	C3778	tissue	Couche musculaire circulaire déférentielle, distinguer position et force	TH08:H3.07.02.3.00009;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
 C3781	A14	C3778	tissue	Couche musculaire longitudinale externe, continuité mécanique à mesurer	TH08:H3.07.02.3.00010;TH08_folio:75	G06;G09;G14	deferred	NON_EVALUE
-C3782	A14	C0381	tissue	Adventice du déférent, interface de soutien avec tissus voisins	TH08:H3.07.02.3.00011;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3782	A14	C0381	tissue	Adventice déférentielle, tissu de soutien périphérique distinct des enveloppes du cordon et de la séreuse régionale.	TH08:H3.07.02.3.00011;TH08_folio:75;TA09:3628	G09;G14	deferred	NON_EVALUE
 C3783	A14	C0381	tissue	Séreuse déférentielle, couverture variable selon territoire	TH08:H3.07.02.3.00012;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3784	A14	C0381	tissue	Tissu sous-séreux déférentiel, frontière de soutien dans les régions couvertes	TH08:H3.07.02.3.00013;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3785	A14	C3658	structure	Groupe de glande séminale et structures associées selon note 102, cadre fonctionnel à instruire, non organe supplémentaire	TH08:H3.07.02.4.00001;TH08_folio:75	G09;G14	deferred	NON_EVALUE
-C3786	A14	C0381	region	Ampoule du conduit déférent, subdivision régionale distincte de la glande séminale	TH08:H3.07.02.4.01001;TH08_folio:75	G09;G14	deferred	NON_EVALUE
+C3786	A14	C0381	region	Ampoule terminale du conduit déférent, région distincte de la glande séminale ; reliefs, revêtement et confluence à caractériser.	TH08:H3.07.02.4.01001;TH08_folio:75;TA09:3626	G09;G14	deferred	NON_EVALUE
 C3787	A14	C3785	structure	Conduit éjaculateur, trajet associé à l'ampoule et à la glande, confluence et frontières à documenter	TH08:H3.07.02.4.02001;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3788	A14	C0382	tissue	Muqueuse de glande séminale, revêtement et soutien distincts du contenu	TH08:H3.07.02.4.03002;TH08_folio:75	G09;G14	deferred	NON_EVALUE
 C3789	A14	C3788	structure	Repli primaire de muqueuse de glande séminale, topologie de surface	TH08:H3.07.02.4.03003;TH08_folio:75	G09;G14	deferred	NON_EVALUE

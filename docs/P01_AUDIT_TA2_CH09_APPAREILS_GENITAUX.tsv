@@ -153,16 +153,16 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3618	rattache	C7390;C7393	Enveloppe du crémaster distincte du tissu contractile.	A_REVOIR	VERIFIE_SOURCE
 3619	rattache	C7391;C7393	Plan interne et disposition vasculaire, raccords variables à vérifier.	A_REVOIR	VERIFIE_SOURCE
 3620	rattache	C7392;C7399	Vestige parenthésé, aucune communication ou persistance luminale imposée.	A_REVOIR	VERIFIE_SOURCE
-3621	rattache	C0381	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3622	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3623	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3624	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3625	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3626	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3627	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3628	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3629	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
-3630	differe	C0381	Repère funiculaire ou déférentiel ; ne pas assimiler le cordon au seul conduit	A_REVOIR	VERIFIE_SOURCE
+3621	rattache	C0381;C7405;C7406;C7407;C7408	Classe et instances non additives ; géométrie selon méthode, trajet distinct du cordon.	A_REVOIR	VERIFIE_SOURCE
+3622	rattache	C7400;C7407;C7408	Portion scrotale et mesures de trajet, raccord épididymaire à préciser.	A_REVOIR	VERIFIE_SOURCE
+3623	rattache	C7401;C7407;C7408	Portion funiculaire, distincte du cordon entier.	A_REVOIR	VERIFIE_SOURCE
+3624	rattache	C7402;C7407;C7408	Trajet inguinal distinct des limites du canal.	A_REVOIR	VERIFIE_SOURCE
+3625	rattache	C7403;C7407	Trajet pelvien, frontière terminale à instruire.	A_REVOIR	VERIFIE_SOURCE
+3626	rattache	C3786;C7409	Région ampullaire déjà recensée ; observation de revêtement distincte de sécrétion.	A_REVOIR	VERIFIE_SOURCE
+3627	rattache	C7404;C7409	Diverticules et invaginations, pas de nombre ou volume imposé.	A_REVOIR	VERIFIE_SOURCE
+3628	rattache	C3782;C7413;C7418	Adventice et interfaces conjonctives/vasculaires, distinctes des gaines du cordon.	A_REVOIR	VERIFIE_SOURCE
+3629	rattache	C3778;C3779;C3780;C3781;C7412;C7413;C7415;C7416;C7417	Paroi et couches non additives ; marqueurs et tension distincts du transport.	A_REVOIR	VERIFIE_SOURCE
+3630	rattache	C3773;C3774;C3775;C3776;C3777;C7410;C7411;C7414	Muqueuse collective, reliefs, cellules, organites et variations selon âge à distinguer.	A_REVOIR	VERIFIE_SOURCE
 3631	rattache	C0382	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3632	differe	C0382	Repère glandulaire ou jonction de conduits ; distinguer sécrétion et transport	A_REVOIR	VERIFIE_SOURCE
 3633	differe	C0382	Repère glandulaire ou jonction de conduits ; distinguer sécrétion et transport	A_REVOIR	VERIFIE_SOURCE

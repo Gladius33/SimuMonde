@@ -9,7 +9,7 @@ C0377	A14	-	organ	Vagin, organe dont lumière, régions, parois, couches et inte
 C0378	A14	-	region	Vulve, ensemble régional non additif des repères externes ; territoires tégumentaires, reliefs, limites, orifices et glandes distincts.	TA09:3547	G14	deferred	NON_EVALUE
 C0379	A14	-	organ	Testicule, classe gonadique masculine non additive avec ses instances C7329/C7330, régions, parenchyme et enveloppes distincts ; géométrie et fonction à mesurer séparément.	TA09:3576	G14	aggregate	NON_EVALUE
 C0380	A14	-	organ	Épididyme, classe anatomique non additive avec instances C7365/C7366, territoires tête/corps/queue et réseau de conduits à distinguer du testicule.	TA09:3603	G14	aggregate	NON_EVALUE
-C0381	A14	-	structure	Conduit déférent	TA09:3621	G14	aggregate	NON_EVALUE
+C0381	A14	-	structure	Conduit déférent, classe des voies droite et gauche C7405/C7406 ; subdivisions de trajet et parois distinctes du cordon, de l'ampoule et des glandes voisines.	TA09:3621	G14	aggregate	NON_EVALUE
 C0382	A14	-	organ	Glande séminale, repère de sécrétion distinct du conduit	TA09:3631	G14	deferred	NON_EVALUE
 C0383	A14	-	organ	Prostate, repère glandulaire distinct du conduit urinaire	TA09:3637	G14	aggregate	NON_EVALUE
 C0384	A14	-	organ	Pénis, repère d’organisation tissulaire	TA09:3662	G14	deferred	NON_EVALUE

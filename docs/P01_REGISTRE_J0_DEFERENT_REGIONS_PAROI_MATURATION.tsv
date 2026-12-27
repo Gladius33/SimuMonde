@@ -1,0 +1,20 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7400	A14	C0381	region	Portion scrotale du conduit déférent, trajet régional distinct de la queue épididymaire.	TA09:3622	G09;G14	deferred	NON_EVALUE
+C7401	A14	C0381	region	Portion funiculaire, limite à préciser avec le cordon C7388 et le trajet inguinal.	TA09:3623	G09;G14	deferred	NON_EVALUE
+C7402	A14	C0381	region	Portion inguinale, repère de trajet dans C6224, sans confusion avec l'ensemble du canal.	TA09:3624	G06;G09;G14	deferred	NON_EVALUE
+C7403	A14	C0381	region	Portion pelvienne, trajet régional jusqu'à la portion terminale ; frontières selon nomenclatures et études à comparer.	TA09:3625	G09;G14	deferred	NON_EVALUE
+C7404	A14	C3786	structure	Diverticules de l'ampoule, replis et extensions luminales à délimiter ; aucun nombre ou volume universel.	TA09:3627	G09;G14	deferred	NON_EVALUE
+C7405	A14	C0381	structure	Instance droite du déférent, non additive avec classe C0381, continuité propre avec épididyme droit.	TA09:3621;instance_droite	G09;G14	deferred	NON_EVALUE
+C7406	A14	C0381	structure	Instance gauche du déférent, non additive avec classe C0381, continuité propre avec épididyme gauche.	TA09:3621;instance_gauche	G09;G14	deferred	NON_EVALUE
+C7407	A14	C0381	observable	Longueurs régionales mesurées sur pièces fixées ; découpage des auteurs non bijectif avec TA2, côté et méthode à conserver.	PMID:16519146	G09;G14	deferred	NON_EVALUE
+C7408	A14	C0381	observable	Contours et dimensions du trajet extrapelvien par échographie ; signal vasculaire voisin distinct de la lumière du conduit.	PMID:19546325	G01;G09;G14	deferred	NON_EVALUE
+C7409	T01	C3786	observable	Organisation régionale du revêtement ampullaire et invaginations, populations et organites observés ; production nette non mesurée.	PMID:1452487;PMID:7103594	G05;G09;G14	deferred	NON_EVALUE
+C7410	T01	C3775	observable	Variabilité régionale des populations épithéliales et de leur ultrastructure avant et après puberté ; catégories morphologiques distinctes de lignées.	PMID:7064642	G09;G14;G15	deferred	NON_EVALUE
+C7411	T01	C3775	observable	Marqueurs épithéliaux et dimensions au cours des périodes prénatale, infantile et adulte ; maturation non assimilée à homothétie.	PMID:9432135	G09;G14;G15	deferred	NON_EVALUE
+C7412	T03	C3778	observable	Distribution des marqueurs du muscle selon maturation et couches ; présence de marqueur non contraction mesurée.	PMID:9432135;mesure_musculaire	G06;G09;G14;G15	deferred	NON_EVALUE
+C7413	T02	C3778	observable	Aires et fractions musculaires et conjonctives de sections selon âge adulte ; fractions et volumes totaux distincts.	PMID:372126	G06;G09;G14;G15	deferred	NON_EVALUE
+C7414	T01	C3776	component	Inclusions nucléaires décrites dans cellules épithéliales adultes, composition et formes à distinguer ; aucune pathologie déduite de présence.	PMID:214055;PMID:220924	G09;G14;G15	deferred	NON_EVALUE
+C7415	T03	C3778	observable	Réponse contractile de préparations isolées selon site et orientation des fibres ; aucune vitesse de transit déduite.	PMID:2997231;PMID:24352557	G06;G09;G14	deferred	NON_EVALUE
+C7416	A10	C3778	observable	Distribution régionale de marqueurs de terminaisons autonomes musculaires et sous-épithéliales ; localisation distincte de commande et flux.	PMID:6184134	G06;G09;G12;G14	deferred	NON_EVALUE
+C7417	T03	C3778	observable	Réponses contractiles associées à des signaux purinergiques et localisation membranaire de récepteurs étudiés ex vivo ; contexte humain et rat séparé.	PMID:24352557;signal_purinergique	G06;G09;G12;G14	deferred	NON_EVALUE
+C7418	A04	C0381	observable	Réponse de la paroi artérielle déférentielle isolée selon état de l'endothélium ; distincte de la contraction du conduit et du débit perfusé.	PMID:8001656	G01;G06;G09;G14	deferred	NON_EVALUE

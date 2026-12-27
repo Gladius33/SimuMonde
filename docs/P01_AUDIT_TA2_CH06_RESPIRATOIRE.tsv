@@ -118,19 +118,19 @@ ta2_2_07_ch06_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3249	candidat	C6870	Bronche segmentaire basale antérieure droite B8, trajet vers territoire basal antérieur ; peut partager une origine avec une autre branche.	A_REVOIR	VERIFIE_SOURCE
 3250	candidat	C6871	Bronche segmentaire basale latérale droite B9, origine variable selon topologie basale, distincte de B4 latérale du lobe moyen.	A_REVOIR	VERIFIE_SOURCE
 3251	candidat	C6872	Bronche segmentaire basale postérieure droite B10, trajet vers territoire basal postérieur ; distinguer branches et tronc partagé.	A_REVOIR	VERIFIE_SOURCE
-3252	rattache	C0039	Concordance anatomique de la fiche existante, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3253	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3254	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3255	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3256	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3257	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3258	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3259	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3260	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3261	differe	C0039	Branche combinée signalée comme variante ; éviter le double comptage avec les branches séparées	A_REVOIR	VERIFIE_SOURCE
-3262	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3263	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
-3264	differe	C0039	Branche gauche en aval de la bronche principale ; le renvoi indique la frontière, pas l’équivalence	A_REVOIR	VERIFIE_SOURCE
+3252	rattache	C0039	Bronche principale gauche, instance reliée à C6834, normalement vers lobaires supérieure C6877 et inférieure C6882 ; classe C6845. Origine, calibre et topologie individuels, pas de symétrie imposée avec C0038.	A_REVOIR	VERIFIE_SOURCE
+3253	candidat	C6877	Bronche lobaire supérieure gauche, trajet vers division supérieure et lingula selon configuration réelle ; ne pas assimiler division lingulaire à un troisième lobe gauche.	A_REVOIR	VERIFIE_SOURCE
+3254	candidat	C6878	Bronche segmentaire apicopostérieure gauche B1+2, dénomination usuelle du territoire combiné ; distinguer branches apicale/postérieure distinctes et troncs partagés selon sujet, sans créer deux flux pour un seul trajet.	A_REVOIR	VERIFIE_SOURCE
+3255	candidat	C6879	Bronche segmentaire antérieure gauche B3, trajet vers territoire antérieur supérieur ; origine possiblement partagée ou déplacée, ne pas fixer le parent topologique nominal.	A_REVOIR	VERIFIE_SOURCE
+3256	candidat	C6880	Bronche segmentaire lingulaire supérieure gauche B4, trajet du territoire supérieur lingulaire ; distinguer lobe supérieur et division lingulaire.	A_REVOIR	VERIFIE_SOURCE
+3257	candidat	C6881	Bronche segmentaire lingulaire inférieure gauche B5, trajet du territoire inférieur lingulaire ; partage de tronc éventuel avec B4, pas de symétrie imposée avec le lobe moyen droit.	A_REVOIR	VERIFIE_SOURCE
+3258	candidat	C6882	Bronche lobaire inférieure gauche, distribution des territoires supérieur et basaux ; distincte du lobe en tant que volume de tissu.	A_REVOIR	VERIFIE_SOURCE
+3259	candidat	C6883	Bronche segmentaire supérieure gauche B6, du lobe inférieur, parfois apicale inférieure ; distincte de B1+2 supérieur, les sous-branches ne sont pas un rang de génération fixe.	A_REVOIR	VERIFIE_SOURCE
+3260	candidat	C6884	Bronche segmentaire basale médiale gauche B7, aussi dite cardiaque selon note 478 ; territoire homologue au droit, origine indépendante ou partagée selon anatomie, distincte de la cardiaque accessoire C6876.	A_REVOIR	VERIFIE_SOURCE
+3261	candidat	C6885	Bronche basale antéromédiale gauche B7+8, variante de territoire combiné signalée entre parenthèses (note 479) ; distinguer fusion des territoires et partage d'un tronc, ne pas instancier simultanément trajets combinés et séparés comme volumes supplémentaires.	A_REVOIR	VERIFIE_SOURCE
+3262	candidat	C6886	Bronche segmentaire basale antérieure gauche B8, branche ou territoire distal selon configuration réelle ; B7 peut en être issue ou partager son tronc, ne pas effacer l'homologue B7.	A_REVOIR	VERIFIE_SOURCE
+3263	candidat	C6887	Bronche segmentaire basale latérale gauche B9, territoire basal latéral ; origine en tronc partagé ou individualisé, pas d'identité avec branche lingulaire.	A_REVOIR	VERIFIE_SOURCE
+3264	candidat	C6888	Bronche segmentaire basale postérieure gauche B10, territoire basal postérieur ; préciser origine, branchement et ramifications, sans déduire le volume ventilé du nom.	A_REVOIR	VERIFIE_SOURCE
 3265	repere	C0036;C0037	Organes appariés, pas de troisième poumon	A_REVOIR	VERIFIE_SOURCE
 3266	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE
 3267	differe	C0036;C0037	Relief, connexion ou subdivision du poumon ; ne pas compter un deuxième organe	A_REVOIR	VERIFIE_SOURCE

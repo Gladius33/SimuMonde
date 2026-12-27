@@ -37,7 +37,7 @@ C0035	A06	C6823	structure	Trachée, conduit à lumière et paroi propres, rattac
 C0036	A06	-	organ	Poumon droit	TA06:3283	G01	aggregate	NON_EVALUE
 C0037	A06	-	organ	Poumon gauche	TA06:3299	G01	aggregate	NON_EVALUE
 C0038	A06	C0036	structure	Bronche principale droite, instance reliée à C6834, normalement à l'origine de la lobaire supérieure C6859 puis de l'intermédiaire C6863 ; classe C6845. Conserver origine, calibre, rapports et variantes propres au sujet, non modèle géométrique fixe.	TA06:3237	G01	aggregate	NON_EVALUE
-C0039	A06	C0037	structure	Bronche principale gauche	TA06:3252	G01	aggregate	NON_EVALUE
+C0039	A06	C0037	structure	Bronche principale gauche, instance reliée à C6834, normalement vers lobaires supérieure C6877 et inférieure C6882 ; classe C6845. Origine, calibre et topologie individuels, pas de symétrie imposée avec C0038.	TA06:3252	G01	aggregate	NON_EVALUE
 C0040	A06	C0036	structure	Lobes pulmonaires droits	TA06	G01	deferred	NON_EVALUE
 C0041	A06	C0037	structure	Lobes pulmonaires gauches	TA06	G01	deferred	NON_EVALUE
 C0042	A06	-	structure	Bronchioles terminales	OS22.1	G01	aggregate	NON_EVALUE

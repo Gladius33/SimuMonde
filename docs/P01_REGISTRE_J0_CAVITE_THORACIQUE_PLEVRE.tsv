@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C6948	A06	-	compartment	Cavité thoracique : contenant anatomique des deux espaces pleuraux et du médiastin ; frontière pariétale, diaphragme et ouverture supérieure. Pas de troisième stock gazeux additionné aux poumons.	TA07:3315	G01;G02;G06	deferred	NON_EVALUE
+C6948	A06	-	compartment	Cavité thoracique : contenant anatomique des deux espaces pleuraux et du médiastin C6973 ; frontière tissulaire, diaphragme et ouverture supérieure. Distincte du repère osseux C5243 ; pas de troisième stock gazeux additionné aux poumons.	TA07:3315	G01;G02;G06	deferred	NON_EVALUE
 C6949	A06	C0048	region	Ensemble des récessus pleuraux : secteurs continus de réflexion des feuillets, non somme de chambres fermées ; géométrie variable avec inflation et posture.	TA07:3317	G02;G06;G08	deferred	NON_EVALUE
 C6950	A06	C6949	region	Récessus costodiaphragmatique, secteur périphérique inférieur de réflexion ; le bord pulmonaire peut s'y projeter en respiration, ne pas imposer un volume vide invariant.	TA07:3318	G02;G06;G08	deferred	NON_EVALUE
 C6951	A06	C6949	region	Récessus costomédiastinal, réflexion antérieure et rapport au coeur variables selon côté ; non cavité péricardique.	TA07:3319	G01;G02;G06	deferred	NON_EVALUE

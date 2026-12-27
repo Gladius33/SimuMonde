@@ -3106,3 +3106,11 @@ P01_AUDIT_TA2_CH07_THORAX.tsv	15	3329	-	C6963	ancrage_propose	Secteur vertébral
 P01_AUDIT_TA2_CH07_THORAX.tsv	16	3330	-	C6964	ancrage_propose	Secteur médiastinal, distinct de péricarde, continuité hilaire.	TA2_CH07_3325_3332
 P01_AUDIT_TA2_CH07_THORAX.tsv	17	3331	-	C6965	ancrage_propose	Secteur diaphragmatique, distinct de muscle et de récessus.	TA2_CH07_3325_3332
 P01_AUDIT_TA2_CH07_THORAX.tsv	18	3332	-	C6966	ancrage_propose	Repli pulmonaire sous-hilaire, morphologie et contenu lymphatique ; ni ligament os-os ni attache diaphragmatique universelle.	TA2_CH07_3325_3332
+P01_AUDIT_TA2_CH07_THORAX.tsv	19	3333	-	C6973	ancrage_propose	Intervalle entre sacs pleuraux ; note487, non cloison matérielle.	TA2_CH07_3333_3340
+P01_AUDIT_TA2_CH07_THORAX.tsv	20	3334	-	C6974	ancrage_propose	Région supérieure selon TA2 ; frontière dépend de convention.	TA2_CH07_3333_3340
+P01_AUDIT_TA2_CH07_THORAX.tsv	21	3335	-	C6975	ancrage_propose	Région inférieure selon TA2 ; note488, non somme à ses sous-régions.	TA2_CH07_3333_3340
+P01_AUDIT_TA2_CH07_THORAX.tsv	22	3336	-	C6976	ancrage_propose	Secteur anatomique inférieur antérieur ; distinct de vue ITMIG C6981.	TA2_CH07_3333_3340
+P01_AUDIT_TA2_CH07_THORAX.tsv	23	3337	-	C6977	ancrage_propose	Regroupement des attaches sternopéricardiques, forme continue ou bandes à arbitrer.	TA2_CH07_3333_3340
+P01_AUDIT_TA2_CH07_THORAX.tsv	24	3338	-	C6978	ancrage_propose	Composante haute nommée TA2 ; existence indépendante non établie, étude 38505067.	TA2_CH07_3333_3340
+P01_AUDIT_TA2_CH07_THORAX.tsv	25	3339	-	C6979	ancrage_propose	Composante basse nommée TA2 ; visibilité CT variable et distinction mécanique non établie.	TA2_CH07_3333_3340
+P01_AUDIT_TA2_CH07_THORAX.tsv	26	3340	-	C6980	ancrage_propose	Secteur anatomique moyen ; distinct du sac péricardique et de vue ITMIG C6982.	TA2_CH07_3333_3340

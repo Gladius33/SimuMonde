@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C5243	A01	C0503	region	Cavité délimitée par le squelette thoracique, enveloppe géométrique et non volume gazeux pulmonaire	TA02:1097	G02;G06	deferred	NON_EVALUE
+C5243	A01	C0503	region	Cavité délimitée par le squelette thoracique, enveloppe géométrique osseuse, à distinguer du contenant anatomique C6948 avec diaphragme et tissus ; non volume gazeux pulmonaire.	TA02:1097	G02;G06	deferred	NON_EVALUE
 C5244	A01	C0503	region	Ouverture supérieure du thorax, limite cervicothoracique ; distinguer désignations cliniques de l'ouverture anatomique (note 148)	TA02:1098	G01;G02;G06;G09	deferred	NON_EVALUE
 C5245	A01	C0503	region	Ouverture inférieure du thorax, limite de la cage en regard du diaphragme ; ne pas assimiler à son orifice vasculaire	TA02:1099	G02;G06	deferred	NON_EVALUE
 C5246	A01	C0503	region	Gouttière pulmonaire du squelette thoracique, repère de forme distinct de la plèvre et du poumon	TA02:1100	G02;G06	deferred	NON_EVALUE

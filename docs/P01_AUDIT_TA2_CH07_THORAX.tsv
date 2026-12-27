@@ -17,14 +17,14 @@ ta2_2_07_ch07_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3330	rattache	C6964	Secteur médiastinal, distinct de péricarde, continuité hilaire.	A_REVOIR	VERIFIE_SOURCE
 3331	rattache	C6965	Secteur diaphragmatique, distinct de muscle et de récessus.	A_REVOIR	VERIFIE_SOURCE
 3332	rattache	C6966	Repli pulmonaire sous-hilaire, morphologie et contenu lymphatique ; ni ligament os-os ni attache diaphragmatique universelle.	A_REVOIR	VERIFIE_SOURCE
-3333	repere	-	Espace entre les régions pleurales, non simple cloison ; note 487	A_REVOIR	VERIFIE_SOURCE
-3334	repere	-	Catégorie régionale haute, pas de volume autonome	A_REVOIR	VERIFIE_SOURCE
-3335	repere	-	Catégorie régionale basse selon le découpage TA2 ; les schémas de subdivision divergent, note 488	A_REVOIR	VERIFIE_SOURCE
-3336	differe	-	Sous-région antérieure à délimiter	A_REVOIR	VERIFIE_SOURCE
-3337	repere	-	Famille des attaches sternum–péricarde	A_REVOIR	VERIFIE_SOURCE
-3338	differe	-	Attache haute, mécanique non documentée dans J0	A_REVOIR	VERIFIE_SOURCE
-3339	differe	-	Attache basse, mécanique non documentée dans J0	A_REVOIR	VERIFIE_SOURCE
-3340	differe	-	Sous-région moyenne, ne remplace pas le péricarde	A_REVOIR	VERIFIE_SOURCE
+3333	rattache	C6973	Intervalle entre sacs pleuraux ; note487, non cloison matérielle.	A_REVOIR	VERIFIE_SOURCE
+3334	rattache	C6974	Région supérieure selon TA2 ; frontière dépend de convention.	A_REVOIR	VERIFIE_SOURCE
+3335	rattache	C6975	Région inférieure selon TA2 ; note488, non somme à ses sous-régions.	A_REVOIR	VERIFIE_SOURCE
+3336	rattache	C6976	Secteur anatomique inférieur antérieur ; distinct de vue ITMIG C6981.	A_REVOIR	VERIFIE_SOURCE
+3337	rattache	C6977	Regroupement des attaches sternopéricardiques, forme continue ou bandes à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+3338	rattache	C6978	Composante haute nommée TA2 ; existence indépendante non établie, étude 38505067.	A_REVOIR	VERIFIE_SOURCE
+3339	rattache	C6979	Composante basse nommée TA2 ; visibilité CT variable et distinction mécanique non établie.	A_REVOIR	VERIFIE_SOURCE
+3340	rattache	C6980	Secteur anatomique moyen ; distinct du sac péricardique et de vue ITMIG C6982.	A_REVOIR	VERIFIE_SOURCE
 3341	rattache	C0015	Péricarde générique ; distinguer ses composants, note 489 ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3342	differe	C0015	Ensemble séreux, ne pas fusionner avec la partie fibreuse	A_REVOIR	VERIFIE_SOURCE
 3343	differe	C0015	Couche séreuse : grain à rapprocher du référentiel histologique	A_REVOIR	VERIFIE_SOURCE

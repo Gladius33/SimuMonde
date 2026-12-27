@@ -493,10 +493,10 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	2	3358	-	C0073	contexte_source	Instance latéral
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	5	3361	-	C0076	ancrage_propose	Hile, interface de passage, ordre des structures variable en dissection.	TA2_27dec_0800
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	6	3362	-	C0077	ancrage_propose	Sinus, région interne avec contenus vasculaires, lymphatiques, nerveux, graisse et collecteur.	TA2_27dec_0800
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	11	3367	-	C0078	ancrage_propose	Capsule fibreuse propre, distincte de graisse C3383 et des couches C7016/C7017.	TA2_27dec_0800
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	12	3368	-	C0074	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	13	3369	-	C0075	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	23	3379	-	C0079	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH08_URINAIRE.tsv	25	3381	-	C0080	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	12	3368	-	C0074	rapprochement_contextuel	Cortex, prolongements entre pyramides et rayons, volume non ajouté à celui du rein.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	13	3369	-	C0075	rapprochement_contextuel	Médulla, zones interne/externe et pyramides ; rayons corticaux distincts.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	23	3379	-	C0079	rapprochement_contextuel	Pyramide médullaire, base et relation terminale variable selon papilles.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	25	3381	-	C0080	rapprochement_contextuel	Papille en continuité avec un ou plusieurs lobes, variantes C7025/C7026.	TA2_3368_3383_20261227_0830
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	28	3384	-	C0083	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	29	3385	-	C0082	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	33	3389	-	C0081	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

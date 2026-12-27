@@ -3135,3 +3135,15 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	7	3363	-	C7009	ancrage_propose	Face antérieure 
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	8	3364	-	C7010	ancrage_propose	Face postérieure et relations rétropéritonéales, déplacement respiratoire.	TA2_27dec_0800
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	9	3365	-	C7011	ancrage_propose	Extrémité supérieure selon axe propre ; non segment vasculaire ou surrénale.	TA2_27dec_0800
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	10	3366	-	C7012	ancrage_propose	Extrémité inférieure selon axe propre ; non segment de perfusion.	TA2_27dec_0800
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	14	3370	-	C3391	rapprochement_contextuel	Colonnes corticales inter-pyramidales ; réemploi TH08, non septum universel.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	15	3371	-	C7019	ancrage_propose	Territoire vasculaire supérieur selon TA2, variation de branches note494.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	16	3372	-	C7020	ancrage_propose	Territoire antérosupérieur, variations et limites selon vascularisation.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	17	3373	-	C7021	ancrage_propose	Territoire antéro-inférieur, pas une région histologique autonome.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	18	3374	-	C7022	ancrage_propose	Territoire inférieur distinct du pôle ; extension variable.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	19	3375	-	C7023	ancrage_propose	Territoire postérieur distinct de la face ; pas de vascularisation unique imposée.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	20	3376	-	C3384	rapprochement_contextuel	Lobe, pyramide avec territoire cortical ; indépendant de classification vasculaire.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	21	3377	-	C7024	ancrage_propose	Partie corticale du lobe, vue imbriquée dans lobe et cortex.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	22	3378	-	C3387	rapprochement_contextuel	Rayons dans cortex, continuité tubulaire vers médulla, non pyramides.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	24	3380	-	C3396	rapprochement_contextuel	Base de pyramide vers cortex, repère non interface de débit unique.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	26	3382	-	C3398	rapprochement_contextuel	Surface criblée de la papille, région des ouvertures sans stock.	TA2_3368_3383_20261227_0830
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	27	3383	-	C3399	rapprochement_contextuel	Orifices des collecteurs papillaires, passage vers calices ; mesurer flux.	TA2_3368_3383_20261227_0830

@@ -10,22 +10,22 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3365	rattache	C7011	Extrémité supérieure selon axe propre ; non segment vasculaire ou surrénale.	A_REVOIR	VERIFIE_SOURCE
 3366	rattache	C7012	Extrémité inférieure selon axe propre ; non segment de perfusion.	A_REVOIR	VERIFIE_SOURCE
 3367	rattache	C0078	Capsule fibreuse propre, distincte de graisse C3383 et des couches C7016/C7017.	A_REVOIR	VERIFIE_SOURCE
-3368	rattache	C0074	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3369	rattache	C0075	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3370	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3371	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3372	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3373	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3374	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3375	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3376	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3377	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3378	differe	C0071;C0074;C0075	Découpage macroscopique à préciser ; ne pas assimiler lobes et segments aux unités de filtration	A_REVOIR	VERIFIE_SOURCE
-3379	rattache	C0079	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3380	differe	C0079;C0080	Interface de drainage papillaire à détailler ; pas de deuxième volume de collecte	A_REVOIR	VERIFIE_SOURCE
-3381	rattache	C0080	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
-3382	differe	C0079;C0080	Interface de drainage papillaire à détailler ; pas de deuxième volume de collecte	A_REVOIR	VERIFIE_SOURCE
-3383	differe	C0079;C0080	Interface de drainage papillaire à détailler ; pas de deuxième volume de collecte	A_REVOIR	VERIFIE_SOURCE
+3368	rattache	C0074	Cortex, prolongements entre pyramides et rayons, volume non ajouté à celui du rein.	A_REVOIR	VERIFIE_SOURCE
+3369	rattache	C0075	Médulla, zones interne/externe et pyramides ; rayons corticaux distincts.	A_REVOIR	VERIFIE_SOURCE
+3370	rattache	C3391	Colonnes corticales inter-pyramidales ; réemploi TH08, non septum universel.	A_REVOIR	VERIFIE_SOURCE
+3371	rattache	C7019	Territoire vasculaire supérieur selon TA2, variation de branches note494.	A_REVOIR	VERIFIE_SOURCE
+3372	rattache	C7020	Territoire antérosupérieur, variations et limites selon vascularisation.	A_REVOIR	VERIFIE_SOURCE
+3373	rattache	C7021	Territoire antéro-inférieur, pas une région histologique autonome.	A_REVOIR	VERIFIE_SOURCE
+3374	rattache	C7022	Territoire inférieur distinct du pôle ; extension variable.	A_REVOIR	VERIFIE_SOURCE
+3375	rattache	C7023	Territoire postérieur distinct de la face ; pas de vascularisation unique imposée.	A_REVOIR	VERIFIE_SOURCE
+3376	rattache	C3384	Lobe, pyramide avec territoire cortical ; indépendant de classification vasculaire.	A_REVOIR	VERIFIE_SOURCE
+3377	rattache	C7024	Partie corticale du lobe, vue imbriquée dans lobe et cortex.	A_REVOIR	VERIFIE_SOURCE
+3378	rattache	C3387	Rayons dans cortex, continuité tubulaire vers médulla, non pyramides.	A_REVOIR	VERIFIE_SOURCE
+3379	rattache	C0079	Pyramide médullaire, base et relation terminale variable selon papilles.	A_REVOIR	VERIFIE_SOURCE
+3380	rattache	C3396	Base de pyramide vers cortex, repère non interface de débit unique.	A_REVOIR	VERIFIE_SOURCE
+3381	rattache	C0080	Papille en continuité avec un ou plusieurs lobes, variantes C7025/C7026.	A_REVOIR	VERIFIE_SOURCE
+3382	rattache	C3398	Surface criblée de la papille, région des ouvertures sans stock.	A_REVOIR	VERIFIE_SOURCE
+3383	rattache	C3399	Orifices des collecteurs papillaires, passage vers calices ; mesurer flux.	A_REVOIR	VERIFIE_SOURCE
 3384	rattache	C0083	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
 3385	rattache	C0082	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
 3386	agrege	C0082	Subdivision régionale au sein du repère des grands calices ; pas de doublon de débit	A_REVOIR	VERIFIE_SOURCE

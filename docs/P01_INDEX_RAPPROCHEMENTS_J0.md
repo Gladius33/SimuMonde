@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3136 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
-| Total | Union des trois fichiers | 7731 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3148 | TH08 f98–117, rubrique f121, TA2 366–2854, 3024–3048 (nouveaux raccords) et 3781–3783 |
+| Total | Union des trois fichiers | 7743 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -194,3 +194,4 @@ Le 27 décembre à 05 h, sept dispositions détaillées TA2 3308–3314 sont ajo
 Le 27 décembre à 07 h 30, TA2 3349–3356 : une clé historique (3351) affinée et sept nouvelles, dont deux structures musculaires conditionnelles. Les quatre positions précédemment sans C sont raccordées, sans qualification. Revue séquentielle du chapitre thoracique terminée.
 
 Le 27 décembre à 08 h, TA2 3357–3367 : six clés existantes affinées (trois contextes conservés pour 3358) et sept nouvelles. C3382 collectif urinaire déjà présent, raccordement supplémentaire sans stock. Six nouveaux repères de surface ; hile, sinus et capsule affinés.
+Le 27 décembre à 08 h 30, TA2 3368–3383 : 4 rapprochements historiques affinés et 12 nouveaux ajoutés en partie 02. Les références histologiques sont réemployées ; lobe et segment artériel non synonymes.

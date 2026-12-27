@@ -11,22 +11,22 @@ C3380	A16	C0234	interface	Fenestration omentale, repère d'ouverture dont connex
 C3381	A06	-	structure	Appareil respiratoire, rubrique de regroupement sans masse ou flux additif	TH08:H3.05.00.0.00001;TH08_folio:57	G01;G02	deferred	NON_EVALUE
 C3382	A08	-	structure	Appareil urinaire, collectif anatomique de production, collecte, transit et élimination ; référence TA2 note493 plus large que rein seul. Pas d'organe additionnel ni somme au stock des organes.	TH08:H3.06.00.0.00001;TH08_folio:61;TA08:3357	G03;G04	deferred	NON_EVALUE
 C3383	T02	C0236	tissue	Graisse périrénale, dépôt de protection autour du rein, distinct de la capsule fibreuse	TH08:H3.06.00.0.01002;TH08_folio:61	G03;G06;G07	deferred	NON_EVALUE
-C3384	A08	C0071	region	Lobe rénal, subdivision associant territoires corticaux et médullaires ; ne pas sommer au volume total	TH08:H3.06.00.0.01004;TH08_folio:61	G03	deferred	NON_EVALUE
+C3384	A08	C0071	region	Lobe rénal : pyramide et territoire cortical associé ; limites et contours fœtaux variables ; non équivalent au segment artériel, ni stock supplémentaire sur le volume total.	TH08:H3.06.00.0.01004;TH08_folio:61	G01;G03;G15	deferred	NON_EVALUE
 C3385	A08	C0074	region	Labyrinthe cortical, territoire interrayons à séparer des rayons médullaires	TH08:H3.06.00.0.01006;TH08_folio:61	G03	deferred	NON_EVALUE
 C3386	A08	C0074	region	Cortex externe du cortex, repère histologique de superficie à préciser	TH08:H3.06.00.0.01007;TH08_folio:61	G03	deferred	NON_EVALUE
-C3387	A08	C0074	structure	Rayon médullaire cortical, faisceau de segments tubulaires droits et collecteurs à distinguer de la médulla	TH08:H3.06.00.0.01008;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3387	A08	C0074	structure	Rayon médullaire cortical : faisceau de segments tubulaires droits et collecteurs dans le cortex, prolongements vers médulla ; ne pas assimiler à une pyramide entière ni déduire le débit d'une image contrastée.	TH08:H3.06.00.0.01008;TH08_folio:61	G03;G04	deferred	NON_EVALUE
 C3388	A08	C0074	region	Lobule cortical, regroupement spatial des tubules autour d'un rayon, non néphron supplémentaire	TH08:H3.06.00.0.01009;TH08_folio:61	G03	deferred	NON_EVALUE
 C3389	A08	C0074	region	Partie convolutée corticale, configuration des segments contournés à instancier	TH08:H3.06.00.0.01010;TH08_folio:61	G03;G04	deferred	NON_EVALUE
 C3390	A08	C0074	region	Partie rayonnée du cortex, interface descriptive avec les rayons médullaires sans double volume	TH08:H3.06.00.0.01011;TH08_folio:61	G03;G04	deferred	NON_EVALUE
-C3391	A08	C0074	structure	Colonne rénale, extension corticale entre pyramides, distinguer géométrie et perfusion	TH08:H3.06.00.0.01012;TH08_folio:61	G03;G01	deferred	NON_EVALUE
+C3391	A08	C0074	structure	Colonne rénale : prolongement du cortex entre pyramides, pouvant porter des vaisseaux interlobaires ; ne pas la compter en supplément du cortex ni imposer un septum entre deux reins fusionnés.	TH08:H3.06.00.0.01012;TH08_folio:61	G01;G03;G15	deferred	NON_EVALUE
 C3392	A08	C0075	region	Médulla externe, territoire à subdiviser en bandes et segments tubulaires	TH08:H3.06.00.0.01015;TH08_folio:61	G03;G04	deferred	NON_EVALUE
 C3393	A08	C3392	region	Bande externe de la médulla externe, frontière morphologique conditionnelle à la disposition tubulaire	TH08:H3.06.00.0.01016;TH08_folio:61	G03;G04	deferred	NON_EVALUE
 C3394	A08	C3392	region	Bande interne de la médulla externe, distincte de la médulla interne	TH08:H3.06.00.0.01017;TH08_folio:61	G03;G04	deferred	NON_EVALUE
 C3395	A08	C0075	region	Médulla interne, région de segments et gradients à mesurer et non supposer	TH08:H3.06.00.0.01018;TH08_folio:61	G03;G04	deferred	NON_EVALUE
-C3396	A08	C0079	region	Base de pyramide rénale, limite spatiale vers le cortex	TH08:H3.06.00.0.01019;TH08_folio:61	G03	deferred	NON_EVALUE
+C3396	A08	C0079	region	Base de pyramide rénale, frontière morphologique vers le cortex ; géométrie non assimilée à une membrane de transport ou à une section débitante unique.	TH08:H3.06.00.0.01019;TH08_folio:61	G03;G04	deferred	NON_EVALUE
 C3397	A08	C0080	structure	Crête rénale, repère morphologique TH08 dont occurrence et nomenclature humaine sont à arbitrer par territoire	TH08:H3.06.00.0.01021;TH08_folio:61	G03	deferred	NON_EVALUE
-C3398	A08	C0080	region	Surface criblée papillaire, ensemble d'orifices de sortie et non compartiment urinaire global	TH08:H3.06.00.0.01022;TH08_folio:61	G03	deferred	NON_EVALUE
-C3399	A08	C3398	interface	Débouché individuel de conduit papillaire, passage vers espace collecteur, débit non déduit du nombre	TH08:H3.06.00.0.01023;TH08_folio:61	G03	deferred	NON_EVALUE
+C3398	A08	C0080	region	Surface criblée papillaire : région de sortie portant les orifices C3399 ; contour et disposition varient selon papille simple ou composée ; ne pas ajouter de stock urinaire.	TH08:H3.06.00.0.01022;TH08_folio:61	G03;G04	deferred	NON_EVALUE
+C3399	A08	C3398	interface	Orifice individuel du conduit papillaire, débouché du collecteur vers la lumière calicielle ; distinguer nombre, diamètre et flux signé, non déduits les uns des autres.	TH08:H3.06.00.0.01023;TH08_folio:61	G03;G04	deferred	NON_EVALUE
 C3400	A08	C0075	cell	Cellule interstitielle rénale, sous-populations et territoire à caractériser sans identité unique	TH08:H3.06.00.0.01024;TH08_folio:61	G03;G04;G09;G14	deferred	NON_EVALUE
 C3401	A08	C0087	unit	Néphron de classe à anse longue, longueur mesurable et localisation à vérifier séparément	TH08:H3.06.00.1.00002;TH08_folio:61	G03;G04	deferred	NON_EVALUE
 C3402	A08	C0087	unit	Néphron de classe à anse courte, catégorie de géométrie non pourcentage fixé	TH08:H3.06.00.1.00003;TH08_folio:61	G03;G04	deferred	NON_EVALUE

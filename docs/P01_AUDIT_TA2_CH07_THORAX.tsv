@@ -25,14 +25,14 @@ ta2_2_07_ch07_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3338	rattache	C6978	Composante haute nommée TA2 ; existence indépendante non établie, étude 38505067.	A_REVOIR	VERIFIE_SOURCE
 3339	rattache	C6979	Composante basse nommée TA2 ; visibilité CT variable et distinction mécanique non établie.	A_REVOIR	VERIFIE_SOURCE
 3340	rattache	C6980	Secteur anatomique moyen ; distinct du sac péricardique et de vue ITMIG C6982.	A_REVOIR	VERIFIE_SOURCE
-3341	rattache	C0015	Péricarde générique ; distinguer ses composants, note 489 ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3342	differe	C0015	Ensemble séreux, ne pas fusionner avec la partie fibreuse	A_REVOIR	VERIFIE_SOURCE
-3343	differe	C0015	Couche séreuse : grain à rapprocher du référentiel histologique	A_REVOIR	VERIFIE_SOURCE
-3344	differe	C0015	Couche sous-séreuse : grain à rapprocher du référentiel histologique	A_REVOIR	VERIFIE_SOURCE
-3345	differe	C0015	Sac : distinguer contenant et cavité	A_REVOIR	VERIFIE_SOURCE
-3346	differe	C0015	Composant fibreux, pas la cavité	A_REVOIR	VERIFIE_SOURCE
-3347	differe	C0015	Feuillet pariétal de la partie séreuse	A_REVOIR	VERIFIE_SOURCE
-3348	differe	C0015	Espace péricardique, pas l’espace pleural	A_REVOIR	VERIFIE_SOURCE
+3341	rattache	C0015	Ensemble fibro-séreux ; note489, épicarde limité au feuillet viscéral d'après TA3351.	A_REVOIR	VERIFIE_SOURCE
+3342	rattache	C0603	Portion séreuse des deux feuillets, non couche matérielle additionnelle.	A_REVOIR	VERIFIE_SOURCE
+3343	rattache	C6986	Couche séreuse, revêtement et soutien distincts, rapprochement TH08 du contexte C0603 conservé.	A_REVOIR	VERIFIE_SOURCE
+3344	rattache	C0606	Sous-séreuse péricardique existante, distincte du soutien immédiat.	A_REVOIR	VERIFIE_SOURCE
+3345	rattache	C6987	Sac fibro-séreux externe, non cavité ni feuillet pariétal séreux seul ; synonymie TA2 contextualisée.	A_REVOIR	VERIFIE_SOURCE
+3346	rattache	C0602	Enveloppe fibreuse existante, non cavité ni séreuse.	A_REVOIR	VERIFIE_SOURCE
+3347	rattache	C0607	Feuillet pariétal séreux, distinguer regroupement sac pariétal.	A_REVOIR	VERIFIE_SOURCE
+3348	rattache	C0608	Cavité péricardique et liquide C6988, sans communication libre pleurale.	A_REVOIR	VERIFIE_SOURCE
 3349	differe	C0015	Prolongement transversal de la cavité, pas un sinus sanguin	A_REVOIR	VERIFIE_SOURCE
 3350	differe	C0015	Prolongement de la cavité derrière l’oreillette gauche ; note 490	A_REVOIR	VERIFIE_SOURCE
 3351	rattache	C0014	Le référentiel signale l’épicarde comme synonyme de ce feuillet seulement, pas du péricarde entier	A_REVOIR	VERIFIE_SOURCE

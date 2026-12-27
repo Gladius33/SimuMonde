@@ -3114,3 +3114,10 @@ P01_AUDIT_TA2_CH07_THORAX.tsv	23	3337	-	C6977	ancrage_propose	Regroupement des a
 P01_AUDIT_TA2_CH07_THORAX.tsv	24	3338	-	C6978	ancrage_propose	Composante haute nommée TA2 ; existence indépendante non établie, étude 38505067.	TA2_CH07_3333_3340
 P01_AUDIT_TA2_CH07_THORAX.tsv	25	3339	-	C6979	ancrage_propose	Composante basse nommée TA2 ; visibilité CT variable et distinction mécanique non établie.	TA2_CH07_3333_3340
 P01_AUDIT_TA2_CH07_THORAX.tsv	26	3340	-	C6980	ancrage_propose	Secteur anatomique moyen ; distinct du sac péricardique et de vue ITMIG C6982.	TA2_CH07_3333_3340
+P01_AUDIT_TA2_CH07_THORAX.tsv	28	3342	-	C0603	ancrage_propose	Portion séreuse des deux feuillets, non couche matérielle additionnelle.	TA2_CH07_3341_3348
+P01_AUDIT_TA2_CH07_THORAX.tsv	29	3343	-	C6986	ancrage_propose	Couche séreuse, revêtement et soutien distincts, rapprochement TH08 du contexte C0603 conservé.	TA2_CH07_3341_3348
+P01_AUDIT_TA2_CH07_THORAX.tsv	30	3344	-	C0606	ancrage_propose	Sous-séreuse péricardique existante, distincte du soutien immédiat.	TA2_CH07_3341_3348
+P01_AUDIT_TA2_CH07_THORAX.tsv	31	3345	-	C6987	ancrage_propose	Sac fibro-séreux externe, non cavité ni feuillet pariétal séreux seul ; synonymie TA2 contextualisée.	TA2_CH07_3341_3348
+P01_AUDIT_TA2_CH07_THORAX.tsv	32	3346	-	C0602	ancrage_propose	Enveloppe fibreuse existante, non cavité ni séreuse.	TA2_CH07_3341_3348
+P01_AUDIT_TA2_CH07_THORAX.tsv	33	3347	-	C0607	ancrage_propose	Feuillet pariétal séreux, distinguer regroupement sac pariétal.	TA2_CH07_3341_3348
+P01_AUDIT_TA2_CH07_THORAX.tsv	34	3348	-	C0608	ancrage_propose	Cavité péricardique et liquide C6988, sans communication libre pleurale.	TA2_CH07_3341_3348

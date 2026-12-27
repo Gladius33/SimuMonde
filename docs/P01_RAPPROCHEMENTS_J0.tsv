@@ -485,7 +485,7 @@ P01_AUDIT_TA2_CH06_RESPIRATOIRE.tsv	167	3299	-	C0037	source_registre_C	Poumon ga
 P01_AUDIT_TA2_CH07_THORAX.tsv	2	3316	-	C0048	ancrage_propose	Ancrage par côté : limite entre feuillets, liquide C6957, récessus C6949.	TA2_CH07_3315_3324
 P01_AUDIT_TA2_CH07_THORAX.tsv	11	3325	-	C0047	ancrage_propose	Feuillet viscéral et pulmonaire synonymes selon note486, distinct de tissu pulmonaire.	TA2_CH07_3325_3332
 P01_AUDIT_TA2_CH07_THORAX.tsv	12	3326	-	C0046	ancrage_propose	Feuillet pariétal ; ses portions ne sont pas des sacs séparés.	TA2_CH07_3325_3332
-P01_AUDIT_TA2_CH07_THORAX.tsv	27	3341	-	C0015	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH07_THORAX.tsv	27	3341	-	C0015	ancrage_propose	Ensemble fibro-séreux ; note489, épicarde limité au feuillet viscéral d'après TA3351.	TA2_CH07_3341_3348
 P01_AUDIT_TA2_CH07_THORAX.tsv	37	3351	-	C0014	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	2	3358	-	C0071	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	2	3358	-	C0072	contexte_source	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

@@ -6,13 +6,13 @@ C0598	A04	-	tissue	Tissu sous-endocardique entre paroi et couche profonde, disti
 C0599	A04	C0001	structure	Charpente conjonctive fibreuse cardiaque, repère de soutien	TH08:H3.09.01.0.03001	G01	deferred	NON_EVALUE
 C0600	A04	-	tissue	Couche fibreuse valvulaire, repère générique à spécialiser par valve	TH08:H3.09.01.0.04004	G01	deferred	NON_EVALUE
 C0601	A04	-	tissue	Couche conjonctive spongieuse valvulaire, repère générique	TH08:H3.09.01.0.04007	G01	deferred	NON_EVALUE
-C0602	A04	C0015	tissue	Enveloppe fibreuse du péricarde	TH08:H3.09.01.0.06002	G01	deferred	NON_EVALUE
-C0603	A04	C0015	structure	Portion séreuse du péricarde, deux feuillets à distinguer	TH08:H3.09.01.0.06003	G01	deferred	NON_EVALUE
-C0604	T01	C0603	tissue	Revêtement mésothélial péricardique, selon feuillet	TH08:H3.09.01.0.06005	G01	deferred	NON_EVALUE
-C0605	T02	C0603	tissue	Soutien conjonctif de la séreuse péricardique	TH08:H3.09.01.0.06006	G01	deferred	NON_EVALUE
-C0606	A04	C0603	tissue	Couche sous-séreuse péricardique, selon territoire	TH08:H3.09.01.0.06007	G01	deferred	NON_EVALUE
-C0607	A04	C0603	tissue	Feuillet pariétal de la séreuse péricardique	TH08:H3.09.01.0.06008	G01	deferred	NON_EVALUE
-C0608	A04	C0015	compartment	Espace péricardique, contenu distinct des enveloppes	TH08:H3.09.01.0.06009	G01	deferred	NON_EVALUE
+C0602	A04	C6987	tissue	Enveloppe fibreuse du sac péricardique, continuités avec attaches sternales, diaphragme et racines vasculaires ; distinguer lamelles C6992 et revêtement séreux, propriétés mécaniques dépendantes de la charge et du site.	TH08:H3.09.01.0.06002;TA07:3346	G01;G02;G06	deferred	NON_EVALUE
+C0603	A04	C0015	structure	Portion séreuse du péricarde, collectif des deux feuillets, avec couche séreuse C6986 et revêtement associé ; aucune couche mécanique supplémentaire additionnée aux feuillets.	TH08:H3.09.01.0.06003;TA07:3342	G01;G02;G08;G09	deferred	NON_EVALUE
+C0604	T01	C6986	tissue	Mésothélium péricardique, instance régionale du type générique C1112 ; dispositions selon feuillet, surface et soutien. Présence de PRG4 documentée mais aucun frottement calculé à partir de celle-ci.	TH08:H3.09.01.0.06005	G01;G08;G09	deferred	NON_EVALUE
+C0605	T02	C6986	tissue	Soutien conjonctif de la séreuse péricardique au voisinage du mésothélium, à distinguer du soutien sous-séreux C0606 et du tissu externe C6990 ; frontières histologiques à arbitrer selon feuillet.	TH08:H3.09.01.0.06006	G01;G08;G09	deferred	NON_EVALUE
+C0606	A04	C0603	tissue	Sous-séreuse péricardique, couche de soutien sous la séreuse selon territoire ; ne pas imposer continuité, épaisseur ou composition homogènes entre feuillets.	TH08:H3.09.01.0.06007;TA07:3344	G01;G02;G08;G09	deferred	NON_EVALUE
+C0607	A04	C0603	tissue	Feuillet pariétal séreux, revêtement interne du sac C6987, continu avec viscéral C0014 aux réflexions ; ne pas confondre avec sac fibro-séreux, dont le terme pariétal est aussi utilisé.	TH08:H3.09.01.0.06008;TA07:3347	G01;G02;G08;G09	deferred	NON_EVALUE
+C0608	A04	C0015	compartment	Cavité péricardique, espace potentiel entre les feuillets, contient liquide C6988 ; distinguer volume liquidien et volume du coeur/enveloppe, pas de communication libre avec plèvre.	TH08:H3.09.01.0.06009;TA07:3348	G01;G02;G08	deferred	NON_EVALUE
 C0609	T01	-	tissue	Endothélium vasculaire générique, localisations à distinguer	TH08:H3.09.02.0.00002	G01;G08	deferred	NON_EVALUE
 C0610	T02	-	interface	Membrane basale vasculaire, selon présence et territoire	TH08:H3.09.02.0.00003	G01;G08	deferred	NON_EVALUE
 C0611	A10	-	structure	Nerf d'un vaisseau, distribution à préciser	TH08:H3.09.02.0.00006	G01;G08;G12	deferred	NON_EVALUE

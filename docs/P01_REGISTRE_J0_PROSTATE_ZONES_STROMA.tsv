@@ -1,0 +1,14 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7453	A14	C0383	region	Partie latérale de prostate, classe de territoire et non zone histologique	TA09:3644	G09;G14	deferred	NON_EVALUE
+C7454	A14	C7453	region	Instance latérale droite de la subdivision macroscopique	TA09:3644;instance:droite	G09;G14	deferred	NON_EVALUE
+C7455	A14	C7453	region	Instance latérale gauche de la subdivision macroscopique	TA09:3644;instance:gauche	G09;G14	deferred	NON_EVALUE
+C7456	A14	C3826	region	Saillie médiane éventuelle, variante de l'isthme à constater individuellement	TA09:3645;note:523	G03;G09;G14	deferred	NON_EVALUE
+C7457	A14	C3827	region	Zone centrale au sens histologique de McNeal, rapport aux conduits éjaculateurs distinct du périurétral	PMID:7279811;TA09:3651;note:526	G09;G14	deferred	NON_EVALUE
+C7458	A14	C3809	observable	Limites des territoires glandulaires observées en coupes sériées et reconstruites en trois dimensions	PMID:7279811	G09;G14	deferred	NON_EVALUE
+C7459	A14	C3809	observable	Hauteur épithéliale et architecture acinaire par région histologique	PMID:29315701	G09;G14;G15	deferred	NON_EVALUE
+C7460	A14	C3808	observable	Répartition régionale du collagène et des fibres musculaires ou élastiques	PMID:29315701	G06;G09;G14;G15	deferred	NON_EVALUE
+C7461	A14	C3808	cell	Population interstitielle sous-épithéliale à phénotype myoïde ou de type Cajal, contexte histologique à conserver	PMID:24571575	G06;G09;G14	deferred	NON_EVALUE
+C7462	A14	C3822	process	Bourgeonnement épithélial et ramification des conduits au cours du développement prénatal	PMID:8158800	G09;G14;G15	deferred	NON_EVALUE
+C7463	A14	C3808	process	Organisation mésenchymateuse autour des branches épithéliales en développement	PMID:8158800	G09;G14;G15	deferred	NON_EVALUE
+C7464	A14	C3808	observable	Fractions stéréologiques de stroma et d'acini pour un territoire et une provenance déterminés	PMID:11966627	G06;G09;G14;G15	deferred	NON_EVALUE
+C7465	A14	C3828	observable	Contraste et repères anatomiques en IRM de la zone de transition, mesurés séparément	PMID:3491523	G09;G14	deferred	NON_EVALUE

@@ -3386,3 +3386,13 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	174	3640	-	C7436;C7446	ancrage_propose
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	175	3641	-	C7437;C7447	ancrage_propose	Surface postérieure et plans du voisinage rectal distincts.	ta2-prostate-surfaces-3637-3643
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	176	3642	-	C7438;C7440;C7441;C7446	ancrage_propose	Classe latérale et instances non additives.	ta2-prostate-surfaces-3637-3643
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	177	3643	-	C7439;C7442;C7443;C7448	ancrage_propose	Surface postérolatérale et distribution nerveuse distinctes, aucun trajet universel.	ta2-prostate-surfaces-3637-3643
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	178	3644	-	C7453;C7454;C7455	ancrage_propose	Subdivision latérale macroscopique et instances ; aucune équivalence des lobes et zones.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	179	3645	-	C7456	variante_conditionnelle	Note 523 : saillie médiane conditionnelle issue de l'isthme, aucune instance obligatoire.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	180	3646	-	C3827;C3809	rapprochement_contextuel	Partie glandulaire et parenchyme rapprochés sans double volume, note 524.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	181	3647	-	C3829;C7457	rapprochement_contextuel	Synonyme central imprimé, périmètre périurétral distingué de la zone centrale McNeal, note 526.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	182	3648	-	C3828;C7465	rapprochement_contextuel	Territoire transitionnel, critères de localisation et de contraste à distinguer.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	183	3649	-	C3830	rapprochement_contextuel	Territoire périphérique rapproché selon architecture, note 526, non simple surface.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	184	3650	-	C3826;C3825;C7456	rapprochement_contextuel	Commissure, tissu de soutien et saillie éventuelle distincts, note 525.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	185	3651	-	C3809;C3827;C3831;C7457;C7459;C7462	rapprochement_contextuel	Parenchyme et subdivisions selon note 526, populations et développement distincts.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	186	3652	-	C3822;C7462	rapprochement_contextuel	Conduits existants, lumière et branchement, maturation non assimilée au débit.	ta2-prostate-zones-3644-3653
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	187	3653	-	C3808;C7460;C7461;C7463;C7464	rapprochement_contextuel	Stroma en continuité avec enveloppes, note 527 ; répartition des composants et fonction distinctes.	ta2-prostate-zones-3644-3653

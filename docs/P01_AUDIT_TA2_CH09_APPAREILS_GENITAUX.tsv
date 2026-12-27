@@ -176,16 +176,16 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3641	rattache	C7437;C7447	Surface postérieure et plans du voisinage rectal distincts.	A_REVOIR	VERIFIE_SOURCE
 3642	rattache	C7438;C7440;C7441;C7446	Classe latérale et instances non additives.	A_REVOIR	VERIFIE_SOURCE
 3643	rattache	C7439;C7442;C7443;C7448	Surface postérolatérale et distribution nerveuse distinctes, aucun trajet universel.	A_REVOIR	VERIFIE_SOURCE
-3644	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3645	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-3646	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3647	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3648	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3649	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3650	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3651	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3652	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3653	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
+3644	rattache	C7453;C7454;C7455	Subdivision latérale macroscopique et instances ; aucune équivalence des lobes et zones.	A_REVOIR	VERIFIE_SOURCE
+3645	rattache	C7456	Note 523 : saillie médiane conditionnelle issue de l'isthme, aucune instance obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3646	rattache	C3827;C3809	Partie glandulaire et parenchyme rapprochés sans double volume, note 524.	A_REVOIR	VERIFIE_SOURCE
+3647	rattache	C3829;C7457	Synonyme central imprimé, périmètre périurétral distingué de la zone centrale McNeal, note 526.	A_REVOIR	VERIFIE_SOURCE
+3648	rattache	C3828;C7465	Territoire transitionnel, critères de localisation et de contraste à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3649	rattache	C3830	Territoire périphérique rapproché selon architecture, note 526, non simple surface.	A_REVOIR	VERIFIE_SOURCE
+3650	rattache	C3826;C3825;C7456	Commissure, tissu de soutien et saillie éventuelle distincts, note 525.	A_REVOIR	VERIFIE_SOURCE
+3651	rattache	C3809;C3827;C3831;C7457;C7459;C7462	Parenchyme et subdivisions selon note 526, populations et développement distincts.	A_REVOIR	VERIFIE_SOURCE
+3652	rattache	C3822;C7462	Conduits existants, lumière et branchement, maturation non assimilée au débit.	A_REVOIR	VERIFIE_SOURCE
+3653	rattache	C3808;C7460;C7461;C7463;C7464	Stroma en continuité avec enveloppes, note 527 ; répartition des composants et fonction distinctes.	A_REVOIR	VERIFIE_SOURCE
 3654	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
 3655	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
 3656	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE

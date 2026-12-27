@@ -3,8 +3,8 @@ C3804	A14	C0383	tissue	Capsule prostatique, enveloppe en couches	TH08:H3.07.02.5
 C3805	A14	C3804	tissue	Couche externe vascularisée, vaisseaux et support à distinguer	TH08:H3.07.02.5.00003;TH08_folio:76	G01;G09;G14	deferred	NON_EVALUE
 C3806	A14	C3804	tissue	Couche fibreuse intermédiaire, continuité et épaisseur à instruire	TH08:H3.07.02.5.00004;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
 C3807	A14	C3804	tissue	Couche musculaire interne, contraction distincte de rigidité	TH08:H3.07.02.5.00005;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
-C3808	A14	C0383	tissue	Stroma fibromusculaire, cellules et matrice distinctes	TH08:H3.07.02.5.00006;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
-C3809	A14	C0383	tissue	Parenchyme glandulaire, tissu distinct du stroma	TH08:H3.07.02.5.00007;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3808	A14	C0383	tissue	Stroma fibromusculaire, cellules et matrice distinctes ; continuités avec capsule et paroi urétrale, ne pas sommer la commissure	TH08:H3.07.02.5.00006;TH08_folio:76;TA09:3653;note:527	G06;G09;G14	deferred	NON_EVALUE
+C3809	A14	C0383	tissue	Parenchyme glandulaire ; subdivision par architecture des conduits et tissu de soutien, non un volume en plus de la partie glandulaire	TH08:H3.07.02.5.00007;TH08_folio:76;TA09:3651;note:526	G09;G14	deferred	NON_EVALUE
 C3810	A14	C3809	structure	Glandes muqueuses de prostate, territoire et produit distincts	TH08:H3.07.02.5.00008;TH08_folio:76	G09;G14	deferred	NON_EVALUE
 C3811	A14	C3809	structure	Glandes sous-muqueuses, localisation et drainage séparés	TH08:H3.07.02.5.00009;TH08_folio:76	G09;G14	deferred	NON_EVALUE
 C3812	A14	C3809	structure	Glandes principales, architecture de drainage propre	TH08:H3.07.02.5.00010;TH08_folio:76	G09;G14	deferred	NON_EVALUE
@@ -17,16 +17,16 @@ C3818	A14	C3817	component	Granule sécrétoire de cellule endocrine prostatique	
 C3819	A14	C0383	structure	Région du colliculus, frontière urétrale à documenter	TH08:H3.07.02.5.00017;TH08_folio:76	G03;G09;G14	deferred	NON_EVALUE
 C3820	A14	C3819	cell	Cellule productrice de sialomucine dans ce territoire	TH08:H3.07.02.5.00018;TH08_folio:76	G09;G14	deferred	NON_EVALUE
 C3821	A14	C3809	component	Concrétion intraglandulaire, présence et composition variables	TH08:H3.07.02.5.00019;TH08_folio:76	G09;G14	deferred	NON_EVALUE
-C3822	A14	C3809	structure	Petit conduit prostatique, trajet et lumière distincts	TH08:H3.07.02.5.00020;TH08_folio:76	G03;G09;G14	deferred	NON_EVALUE
+C3822	A14	C3809	structure	Petit conduit prostatique, lumière et trajet à relier au parenchyme, distinguer acinus et ouverture urétrale	TH08:H3.07.02.5.00020;TH08_folio:76;TA09:3652	G03;G09;G14	deferred	NON_EVALUE
 C3823	A14	C3822	cell	Cellule épithéliale haute du conduit prostatique	TH08:H3.07.02.5.00021;TH08_folio:76	G09;G14	deferred	NON_EVALUE
 C3824	A14	C3822	cell	Cellule basale du conduit, distincte du contexte glandulaire	TH08:H3.07.02.5.00022;TH08_folio:76	G09;G14	deferred	NON_EVALUE
 C3825	A14	C0383	structure	Regroupement non glandulaire selon le latin imprimé, anglais discordant à instruire	TH08:H3.07.02.5.00023;TH08_folio:76	G09;G14	deferred	NON_EVALUE
-C3826	A14	C3825	structure	Territoire antéromédian isthmique, stroma non confondu avec zone de transition	TH08:H3.07.02.5.00024;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
-C3827	A14	C0383	structure	Regroupement glandulaire régional, pas un volume supplémentaire	TH08:H3.07.02.5.00025;TH08_folio:76	G09;G14	deferred	NON_EVALUE
-C3828	A14	C3827	structure	Zone antéromédiane glandulaire dite de transition, limite à rapprocher selon convention	TH08:H3.07.02.5.00026;TH08_folio:76	G09;G14	deferred	NON_EVALUE
-C3829	A14	C3827	structure	Territoire des glandes périurétrales, distinct du conduit	TH08:H3.07.02.5.00027;TH08_folio:76	G03;G09;G14	deferred	NON_EVALUE
-C3830	A14	C3827	structure	Zone glandulaire inféropostérolatérale, correspondance périphérique à vérifier	TH08:H3.07.02.5.00028;TH08_folio:76	G09;G14	deferred	NON_EVALUE
-C3831	A14	C3827	structure	Zone glandulaire supéromédiale, correspondance centrale à vérifier	TH08:H3.07.02.5.00029;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3826	A14	C3825	structure	Territoire antéromédian isthmique et commissure antérieure rapprochés, limite macroscopique distincte de la zone de transition	TH08:H3.07.02.5.00024;TH08_folio:76;TA09:3650;note:525	G06;G09;G14	deferred	NON_EVALUE
+C3827	A14	C0383	structure	Regroupement glandulaire régional, non additif avec le parenchyme ; convention de limites à documenter	TH08:H3.07.02.5.00025;TH08_folio:76;TA09:3646;note:524	G09;G14	deferred	NON_EVALUE
+C3828	A14	C3827	structure	Zone antéromédiane glandulaire et zone de transition rapprochées par convention, frontière à vérifier	TH08:H3.07.02.5.00026;TH08_folio:76;TA09:3648	G09;G14	deferred	NON_EVALUE
+C3829	A14	C3827	structure	Glandes périurétrales : ne pas assimiler au territoire central de McNeal malgré le synonyme imprimé TA2	TH08:H3.07.02.5.00027;TH08_folio:76;TA09:3647	G03;G09;G14	deferred	NON_EVALUE
+C3830	A14	C3827	structure	Zone inféropostérolatérale et zone périphérique rapprochées selon convention histologique, pas de bijection de surfaces	TH08:H3.07.02.5.00028;TH08_folio:76;TA09:3649;note:526	G09;G14	deferred	NON_EVALUE
+C3831	A14	C3827	structure	Zone glandulaire supéromédiale, relation à la zone centrale de McNeal proposée mais pas au groupe périurétral TA09:3647	TH08:H3.07.02.5.00029;TH08_folio:76;TA09:3651;note:526	G09;G14	deferred	NON_EVALUE
 C3832	A14	-	organ	Glande bulbo-urétrale, organe distinct de prostate	TH08:H3.07.02.6.00001;TH08_folio:76	G09;G14	deferred	NON_EVALUE
 C3833	A14	C3832	tissue	Revêtement simple prismatique dans le territoire glandulaire	TH08:H3.07.02.6.00002;TH08_folio:76	G09;G14	deferred	NON_EVALUE
 C3834	A14	C3833	cell	Cellule exocrine bulbo-urétrale, produit à caractériser	TH08:H3.07.02.6.00003;TH08_folio:77	G09;G14	deferred	NON_EVALUE

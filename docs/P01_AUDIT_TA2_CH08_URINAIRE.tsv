@@ -61,12 +61,12 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3416	rattache	C7072	Orientation longitudinale externe régionale.	A_REVOIR	VERIFIE_SOURCE
 3417	rattache	C7073	Orientation circulaire régionale, pas sphincter ajouté.	A_REVOIR	VERIFIE_SOURCE
 3418	rattache	C7074	Orientation longitudinale interne régionale.	A_REVOIR	VERIFIE_SOURCE
-3419	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3420	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3421	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3422	differe	C0085	Paroi, muscles ou repères internes ; miction et régulation restent à décrire	A_REVOIR	VERIFIE_SOURCE
-3423	differe	C0084;C0085	Jonction uretère–vessie, sans mécanisme anti-reflux qualifié	A_REVOIR	VERIFIE_SOURCE
-3424	differe	C0085;C0086	Jonction vessie–urètre, sans commande de miction	A_REVOIR	VERIFIE_SOURCE
+3419	rattache	C7080	Sous-muqueuse, frontière avec chorion variable.	A_REVOIR	VERIFIE_SOURCE
+3420	rattache	C7081	Muqueuse avec revêtement C7088 et chorion C7089.	A_REVOIR	VERIFIE_SOURCE
+3421	rattache	C7082	Trigone interne, distinct du muscle et fundus.	A_REVOIR	VERIFIE_SOURCE
+3422	rattache	C7083	Relief interurétéral, non faisceau supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3423	rattache	C7084;C7086;C7087	Classe et deux ouvertures latéralisées, aucune troisième entrée.	A_REVOIR	VERIFIE_SOURCE
+3424	rattache	C7085	Orifice interne unique, géométrie dynamique et note498.	A_REVOIR	VERIFIE_SOURCE
 3425	rattache	C0086	Concordance au grain nommé, décision interne et statut logiciel inchangés	A_REVOIR	VERIFIE_SOURCE
 3426	repere	C0086	Profil anatomique féminin distinct, non représenté par un modèle spécifique	A_REVOIR	VERIFIE_SOURCE
 3427	differe	C0086	Entrée du parcours féminin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE

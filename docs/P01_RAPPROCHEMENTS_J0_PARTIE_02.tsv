@@ -3176,3 +3176,9 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	59	3415	-	C7071	ancrage_propose	Portion cervical
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	60	3416	-	C7072	ancrage_propose	Orientation longitudinale externe régionale.	TA2_3410_3418_20261227_1030
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	61	3417	-	C7073	ancrage_propose	Orientation circulaire régionale, pas sphincter ajouté.	TA2_3410_3418_20261227_1030
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	62	3418	-	C7074	ancrage_propose	Orientation longitudinale interne régionale.	TA2_3410_3418_20261227_1030
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	63	3419	-	C7080	ancrage_propose	Sous-muqueuse, frontière avec chorion variable.	TA2_3419_3424_20261227_1100
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	64	3420	-	C7081	ancrage_propose	Muqueuse avec revêtement C7088 et chorion C7089.	TA2_3419_3424_20261227_1100
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	65	3421	-	C7082	ancrage_propose	Trigone interne, distinct du muscle et fundus.	TA2_3419_3424_20261227_1100
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	66	3422	-	C7083	ancrage_propose	Relief interurétéral, non faisceau supplémentaire.	TA2_3419_3424_20261227_1100
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	67	3423	-	C7084;C7086;C7087	ancrage_propose	Classe et deux ouvertures latéralisées, aucune troisième entrée.	TA2_3419_3424_20261227_1100
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	68	3424	-	C7085	ancrage_propose	Orifice interne unique, géométrie dynamique et note498.	TA2_3419_3424_20261227_1100

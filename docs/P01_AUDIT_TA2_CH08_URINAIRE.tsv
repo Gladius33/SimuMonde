@@ -84,17 +84,17 @@ ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3439	rattache	C7116	Glandes urétrales distinctes de la classe paraurétrale ; topologie à arbitrer.	A_REVOIR	VERIFIE_SOURCE
 3440	rattache	C7117	Glandes paraurétrales ; détection et marqueurs variables, pas d'équivalence fonctionnelle.	A_REVOIR	VERIFIE_SOURCE
 3441	rattache	C7118	Conduits paraurétraux ; ramifications et débouchés variables.	A_REVOIR	VERIFIE_SOURCE
-3442	repere	C0086	Profil anatomique masculin distinct, non représenté par un modèle spécifique	A_REVOIR	VERIFIE_SOURCE
-3443	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3444	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3445	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3446	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3447	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3448	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3449	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3450	differe	C0086	Frontière avec les voies génitales, pas un second exutoire urinaire	A_REVOIR	VERIFIE_SOURCE
-3451	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
-3452	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
+3442	rattache	C3872	Trajet masculin distinct, réemploi TH08.	A_REVOIR	VERIFIE_SOURCE
+3443	rattache	C3873	Portion intramurale préprostatique distincte de la proximale prostatique.	A_REVOIR	VERIFIE_SOURCE
+3444	rattache	C3874	Repère sphinctérien lisse, note500 ; pas de deuxième anneau.	A_REVOIR	VERIFIE_SOURCE
+3445	rattache	C3875	Conduit à travers la glande, distinct du tissu prostatique.	A_REVOIR	VERIFIE_SOURCE
+3446	rattache	C7125	Crête masculine, note501.	A_REVOIR	VERIFIE_SOURCE
+3447	rattache	C3876	Région supérieure/proximale, distinction du trajet intramural.	A_REVOIR	VERIFIE_SOURCE
+3448	rattache	C7126	Relief local de crête, note501, distinct de sa glande.	A_REVOIR	VERIFIE_SOURCE
+3449	rattache	C3881	Utricule et ouverture indépendants, origine discutée.	A_REVOIR	VERIFIE_SOURCE
+3450	rattache	C7127	Orifices des conduits éjaculateurs, à distinguer de l'utricule et de l'urètre.	A_REVOIR	VERIFIE_SOURCE
+3451	rattache	C7128	Récessus recevant les canalicules prostatiques, note502.	A_REVOIR	VERIFIE_SOURCE
+3452	rattache	C3877	Région inférieure/distale, continuités sous-colliculaires à préciser.	A_REVOIR	VERIFIE_SOURCE
 3453	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE
 3454	differe	C0086;C0454	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3455	differe	C0086	Entrée du parcours masculin à détailler ; conserver l’identité du terme malgré les libellés partagés entre profils	A_REVOIR	VERIFIE_SOURCE

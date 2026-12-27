@@ -3198,3 +3198,14 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	82	3438	-	C7115	ancrage_propose	Lacunes à local
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	83	3439	-	C7116	ancrage_propose	Glandes urétrales distinctes de la classe paraurétrale ; topologie à arbitrer.	TA08_3433_3441
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	84	3440	-	C7117	ancrage_propose	Glandes paraurétrales ; détection et marqueurs variables, pas d'équivalence fonctionnelle.	TA08_3433_3441
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	85	3441	-	C7118	ancrage_propose	Conduits paraurétraux ; ramifications et débouchés variables.	TA08_3433_3441
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	86	3442	-	C3872	ancrage_propose	Trajet masculin distinct, réemploi TH08.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	87	3443	-	C3873	ancrage_propose	Portion intramurale préprostatique distincte de la proximale prostatique.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	88	3444	-	C3874	ancrage_propose	Repère sphinctérien lisse, note500 ; pas de deuxième anneau.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	89	3445	-	C3875	ancrage_propose	Conduit à travers la glande, distinct du tissu prostatique.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	90	3446	-	C7125	ancrage_propose	Crête masculine, note501.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	91	3447	-	C3876	ancrage_propose	Région supérieure/proximale, distinction du trajet intramural.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	92	3448	-	C7126	ancrage_propose	Relief local de crête, note501, distinct de sa glande.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	93	3449	-	C3881	ancrage_propose	Utricule et ouverture indépendants, origine discutée.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	94	3450	-	C7127	ancrage_propose	Orifices des conduits éjaculateurs, à distinguer de l'utricule et de l'urètre.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	95	3451	-	C7128	ancrage_propose	Récessus recevant les canalicules prostatiques, note502.	TA08_3442_3452
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	96	3452	-	C3877	ancrage_propose	Région inférieure/distale, continuités sous-colliculaires à préciser.	TA08_3442_3452

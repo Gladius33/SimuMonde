@@ -5,16 +5,16 @@ C3868	A14	C3866	structure	Charpente trabéculaire spongieuse, espaces et tissu d
 C3869	A14	C3866	tissue	Endothélium continu, ligne latine caverneuse mais contexte spongieux : attribution à arbitrer	TH08:H3.07.02.8.00021;TH08_folio:78	G01;G09;G14	deferred	NON_EVALUE
 C3870	A14	C3866	cell	Fibroblaste dans le territoire spongieux, population locale	TH08:H3.07.02.8.00022;TH08_folio:78	G06;G09;G14	deferred	NON_EVALUE
 C3871	A14	C3866	compartment	Espaces sanguins spongieux, géométrie et drainage propres	TH08:H3.07.02.8.00023;TH08_folio:78	G01;G09;G14	deferred	NON_EVALUE
-C3872	A14	C0086	structure	Urètre masculin, trajet régional du conduit urinaire	TH08:H3.07.02.9.00001;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
-C3873	A14	C3872	structure	Portion intramurale avant la prostate, distincte de la portion proximale prostatique	TH08:H3.07.02.9.00002;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
-C3874	A14	C3873	structure	Sphincter interne urétral, repère contractile proximal distinct de l'externe	TH08:H3.07.02.9.00003;TH08_folio:78	G03;G06;G09;G12;G14	deferred	NON_EVALUE
-C3875	A14	C3872	structure	Segment prostatique de l'urètre, frontière avec glande et conduits	TH08:H3.07.02.9.00004;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
-C3876	A14	C3875	structure	Partie proximale du segment prostatique selon note 108, sans ductules prostatiques	TH08:H3.07.02.9.00005;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
-C3877	A14	C3875	structure	Partie distale du segment prostatique, raccord et orifices à documenter	TH08:H3.07.02.9.00006;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3872	A14	C0086	structure	Urètre masculin, trajet propre entre col vésical et orifice externe, régions intramurale, prostatique, intermédiaire et spongieuse ; distinct du conduit féminin C7098.	TH08:H3.07.02.9.00001;TH08_folio:78;TA08:3442	G03;G09;G14	deferred	NON_EVALUE
+C3873	A14	C3872	structure	Portion intramurale préprostatique masculine, traversée du col ; distincte du segment prostatique proximal C3876 et de l'ouverture dynamique C7085.	TH08:H3.07.02.9.00002;TH08_folio:78;TA08:3443	G03;G09;G14	deferred	NON_EVALUE
+C3874	A14	C3873	structure	Sphincter interne urétral masculin, composante lisse proximale ; note500 rappelle un repère annulaire historique puis la réintroduction du sphincter interne, pas un anneau supplémentaire indépendant.	TH08:H3.07.02.9.00003;TH08_folio:78;TA08:3444	G03;G06;G09;G12;G14	deferred	NON_EVALUE
+C3875	A14	C3872	structure	Segment prostatique de l'urètre, parcours à travers C0383, distinction entre lumière et tissu de glande ; sections supérieure et inférieure selon TA2, reliefs et orifices individuels.	TH08:H3.07.02.9.00004;TH08_folio:78;TA08:3445	G03;G09;G14	deferred	NON_EVALUE
+C3876	A14	C3875	structure	Partie supérieure/proximale du segment prostatique, en amont du relief séminal, sans ductules prostatiques selon note108 TH08 ; ne pas assimiler à partie intramurale.	TH08:H3.07.02.9.00005;TH08_folio:78;TA08:3447	G03;G09;G14	deferred	NON_EVALUE
+C3877	A14	C3875	structure	Partie inférieure/distale du segment prostatique, région sous-colliculaire avant la portion intermédiaire ; variation des limites et continuités musculaires à instruire.	TH08:H3.07.02.9.00006;TH08_folio:78;TA08:3452	G03;G09;G14	deferred	NON_EVALUE
 C3878	A14	C3875	tissue	Muqueuse du segment prostatique, composition régionale	TH08:H3.07.02.9.00007;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3879	A14	C3875	tissue	Couche musculaire prostatique urétrale, distincte du stroma glandulaire	TH08:H3.07.02.9.00008;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
 C3880	A14	C3875	structure	Glande colliculaire, territoire glandulaire distinct du colliculus	TH08:H3.07.02.9.00009;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
-C3881	A14	C3875	structure	Utricule prostatique, petite cavité et ouverture à distinguer du conduit principal	TH08:H3.07.02.9.00010;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
+C3881	A14	C3875	structure	Utricule prostatique, petite cavité et ouverture indépendante vers la lumière au voisinage du colliculus ; ne pas assimiler au conduit éjaculateur ni fixer une origine embryologique contestée.	TH08:H3.07.02.9.00010;TH08_folio:78;TA08:3449	G03;G09;G14	deferred	NON_EVALUE
 C3882	A14	C3872	structure	Segment intermédiaire dit membraneux, limites et soutien à vérifier	TH08:H3.07.02.9.00011;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3883	A14	C3882	tissue	Muqueuse du segment intermédiaire, contexte local	TH08:H3.07.02.9.00012;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3884	A14	C3883	tissue	Épithélium cylindrique stratifié du segment intermédiaire	TH08:H3.07.02.9.00013;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE

@@ -26,11 +26,11 @@ C3889	A14	C3888	tissue	Épithélium cylindrique pseudostratifié spongieux, terr
 C3890	A14	C3888	structure	Fosse naviculaire, dilatation distale urétrale dans le gland ; distincte du méat externe C7136, du repli conditionnel C7135 et de la lacune majeure C7138.	TH08:H3.07.02.9.00019;TH08_folio:78;TA08:3456	G03;G09;G14	deferred	NON_EVALUE
 C3891	A14	C3890	tissue	Épithélium pavimenteux stratifié non kératinisé de région distale	TH08:H3.07.02.9.00020;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
 C3892	A14	C3891	structure	Zone épithéliale riche en glycogène, état régional distinct de quantité de glycogène	TH08:H3.07.02.9.00021;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
-C3893	A14	C3888	structure	Lacune urétrale, ouverture de muqueuse distincte du canal principal	TH08:H3.07.02.9.00022;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
-C3894	A14	C3888	structure	Glande urétrale, produit et drainage séparés de la glande prostatique	TH08:H3.07.02.9.00023;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3893	A14	C3888	structure	Lacunes urétrales masculines, dépressions et ouvertures muqueuses distinctes du canal principal ; C7138 lacune majeure conditionnelle, ne pas assimiler chaque lacune à conduit glandulaire.	TH08:H3.07.02.9.00022;TH08_folio:79;TA08:3463	G03;G09;G14	deferred	NON_EVALUE
+C3894	A14	C3888	structure	Glandes urétrales masculines intramurales de Littré selon TA2/TH08, cellules exocrines C3895 et populations endocrines présumées C3896 ; drainage et composition distincts de la prostate et catégorie paraurétrale C7149.	TH08:H3.07.02.9.00023;TH08_folio:79;TA08:3464	G03;G09;G14	deferred	NON_EVALUE
 C3895	A14	C3894	cell	Cellule exocrine muqueuse urétrale, contenu et libération distincts	TH08:H3.07.02.9.00024;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
 C3896	A14	C3894	cell	Population endocrine urétrale, contexte de la note 106	TH08:H3.07.02.9.00025;TH08_folio:79	G03;G09;G12;G14	deferred	NON_EVALUE
-C3897	A14	C3872	structure	Conduit paraurétral, trajet et continuité à vérifier	TH08:H3.07.02.9.00026;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
+C3897	A14	C3872	structure	Conduits paraurétraux masculins selon TA2/TH08, note505 historique d'introduction ; trajet, débouché et relation aux glandes C7149 à vérifier, pas de recopie du profil féminin.	TH08:H3.07.02.9.00026;TH08_folio:79;TA08:3466	G03;G09;G14	deferred	NON_EVALUE
 C3898	A14	C3897	tissue	Revêtement pavimenteux simple du conduit paraurétral, selon source	TH08:H3.07.02.9.00027;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
 C3899	A14	C0385	tissue	Peau scrotale, territoire thermique distinct du revêtement général	TH08:H3.07.02.10.00002;TH08_folio:79	G07;G09;G14	deferred	NON_EVALUE
 C3900	A14	C0385	tissue	Fascia superficiel dartos, couche de soutien et contraction distinctes	TH08:H3.07.02.10.00003;TH08_folio:79	G06;G07;G09;G14	deferred	NON_EVALUE

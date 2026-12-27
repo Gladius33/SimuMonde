@@ -3214,3 +3214,11 @@ P01_AUDIT_TA2_CH08_URINAIRE.tsv	99	3455	-	C3888	ancrage_propose	Segment au sein 
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	100	3456	-	C3890	ancrage_propose	Fosse naviculaire distale, distincte du méat et de la lacune majeure.	TA08_3453_3458
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	101	3457	-	C7135	variante_conditionnelle	Variante entre parenthèses : repli de la fosse, pas clapet fonctionnel ni présence obligatoire.	TA08_3453_3458
 P01_AUDIT_TA2_CH08_URINAIRE.tsv	102	3458	-	C7136	ancrage_propose	Orifice externe masculin, frontière distale distincte de la fosse.	TA08_3453_3458
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	103	3459	-	C7145	ancrage_propose	Collectif musculaire non additif, secteurs régionaux conservés.	TA08_3459_3466
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	104	3460	-	C7146	ancrage_propose	Orientation circulaire lisse, non équivalence sphincter.	TA08_3459_3466
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	105	3461	-	C7147	ancrage_propose	Orientation longitudinale lisse, continuités à vérifier.	TA08_3459_3466
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	106	3462	-	C7148	ancrage_propose	Collectif muqueux régional non additif.	TA08_3459_3466
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	107	3463	-	C3893	ancrage_propose	Lacunes masculines, réemploi TH08 et distinction lacune majeure.	TA08_3459_3466
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	108	3464	-	C3894	ancrage_propose	Glandes urétrales masculines, réemploi TH08 ; distinction prostate.	TA08_3459_3466
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	109	3465	-	C7149	ancrage_propose	Catégorie paraurétrale masculine TA2, correspondances à arbitrer.	TA08_3459_3466
+P01_AUDIT_TA2_CH08_URINAIRE.tsv	110	3466	-	C3897	ancrage_propose	Conduits paraurétraux masculins TH08, note505.	TA08_3459_3466

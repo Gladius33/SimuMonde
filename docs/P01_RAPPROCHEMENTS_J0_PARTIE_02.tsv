@@ -3330,3 +3330,12 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	114	3580	-	C7325	ancrage_propose	Face 
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	115	3581	-	C7326	ancrage_propose	Face médiale, région de surface.	ta2-testicule-topographie-3574-3583
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	116	3582	-	C7327	ancrage_propose	Bord antérieur, repère de continuité.	ta2-testicule-topographie-3574-3583
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	117	3583	-	C7328	ancrage_propose	Bord postérieur, rapport aux annexes et médiastinum.	ta2-testicule-topographie-3574-3583
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	118	3584	-	C3659	rapprochement_contextuel	Classe enveloppe historique, non additive avec feuillets.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	119	3585	-	C7336;C7341	ancrage_propose	Couche séreuse et cellules mésothéliales, classe non additive.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	120	3586	-	C7337;C7343;C7344	ancrage_propose	Couche sous-séreuse, réseau et marqueurs distincts.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	121	3587	-	C3660;C7342	rapprochement_contextuel	Feuillet pariétal et interfaces lymphatiques, aucune vitesse de drainage déduite.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	122	3588	-	C3661	rapprochement_contextuel	Cavité historique, volume distinct des feuillets.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	123	3589	-	C3662;C7345	rapprochement_contextuel	Feuillet viscéral et observable de variation régionale.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	124	3590	-	C7338;C7346	ancrage_propose	Attache supérieure, variabilité observable.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	125	3591	-	C7339;C7346	ancrage_propose	Attache inférieure distincte du ligament scrotal.	ta2-vaginale-ligaments-epididyme-3584-3592
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	126	3592	-	C7340;C7347	ancrage_propose	Récessus de cavité, contexte de développement, non volume additionnel.	ta2-vaginale-ligaments-epididyme-3584-3592

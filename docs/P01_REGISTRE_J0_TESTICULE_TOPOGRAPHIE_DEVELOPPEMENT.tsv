@@ -1,7 +1,7 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C7322	A14	C0379	region	Pôle supérieur testiculaire, repère longitudinal et rapport aux structures annexes, non compartiment autonome.	TA09:3577	G01;G09;G14	deferred	NON_EVALUE
 C7323	A14	C0379	region	Pôle inférieur testiculaire, frontière régionale et rapports d'attache distincts du pôle supérieur.	TA09:3578	G01;G06;G09;G14	deferred	NON_EVALUE
-C7324	T02	C0379	structure	Ligament scrotal, attache anatomique inférieure selon TA2 ; continuité développementale et variabilité à confirmer séparément.	TA09:3579	G06;G09;G14;G15	deferred	NON_EVALUE
+C7324	T02	C0379	structure	Ligament scrotal, attache anatomique inférieure selon TA2, présence et continuités variables observées chez l'adulte C7346 ; origine développementale à confirmer séparément.	TA09:3579;PMID:28762084	G06;G09;G14;G15	deferred	NON_EVALUE
 C7325	A14	C0379	region	Face latérale testiculaire, région de surface et repère de position.	TA09:3580	G01;G09;G14	deferred	NON_EVALUE
 C7326	A14	C0379	region	Face médiale testiculaire, région de surface distincte de la face latérale.	TA09:3581	G01;G09;G14	deferred	NON_EVALUE
 C7327	A14	C0379	region	Bord antérieur testiculaire, repère de continuité avec les faces, non structure séparée.	TA09:3582	G01;G09;G14	deferred	NON_EVALUE

@@ -116,15 +116,15 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3581	rattache	C7326	Face médiale, région de surface.	A_REVOIR	VERIFIE_SOURCE
 3582	rattache	C7327	Bord antérieur, repère de continuité.	A_REVOIR	VERIFIE_SOURCE
 3583	rattache	C7328	Bord postérieur, rapport aux annexes et médiastinum.	A_REVOIR	VERIFIE_SOURCE
-3584	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3585	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3586	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3587	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3588	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3589	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3590	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3591	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
-3592	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
+3584	rattache	C3659	Classe enveloppe historique, non additive avec feuillets.	A_REVOIR	VERIFIE_SOURCE
+3585	rattache	C7336;C7341	Couche séreuse et cellules mésothéliales, classe non additive.	A_REVOIR	VERIFIE_SOURCE
+3586	rattache	C7337;C7343;C7344	Couche sous-séreuse, réseau et marqueurs distincts.	A_REVOIR	VERIFIE_SOURCE
+3587	rattache	C3660;C7342	Feuillet pariétal et interfaces lymphatiques, aucune vitesse de drainage déduite.	A_REVOIR	VERIFIE_SOURCE
+3588	rattache	C3661	Cavité historique, volume distinct des feuillets.	A_REVOIR	VERIFIE_SOURCE
+3589	rattache	C3662;C7345	Feuillet viscéral et observable de variation régionale.	A_REVOIR	VERIFIE_SOURCE
+3590	rattache	C7338;C7346	Attache supérieure, variabilité observable.	A_REVOIR	VERIFIE_SOURCE
+3591	rattache	C7339;C7346	Attache inférieure distincte du ligament scrotal.	A_REVOIR	VERIFIE_SOURCE
+3592	rattache	C7340;C7347	Récessus de cavité, contexte de développement, non volume additionnel.	A_REVOIR	VERIFIE_SOURCE
 3593	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
 3594	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE
 3595	differe	C0379	Subdivision testiculaire ; séparer appui, connexion et lignée cellulaire	A_REVOIR	VERIFIE_SOURCE

@@ -105,22 +105,22 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4035	rattache	C8119;C0002	Triangle du nœud atrioventriculaire, repère de surface lié au tendon C8024, à l'orifice coronaire C8113 et à l'insertion septale C8037 ; correction note 606, pas triangle sinoatrial ni tissu nodal identique.	A_REVOIR	VERIFIE_SOURCE
 4036	rattache	C8120;C0002	Ouvertures des veines cardiaques minimales dans l'atrium droit, à distinguer du sinus coronaire, de la petite veine cardiaque nommée et des canaux profonds.	A_REVOIR	VERIFIE_SOURCE
 4037	rattache	C8121;C0002	Isthme cavotricuspide, territoire inférieur entre jonction cave inférieure et attache du feuillet inférieur droit ; relief et longueur variables selon secteur et phase, non nouvelle chambre.	A_REVOIR	VERIFIE_SOURCE
-4038	rattache	C0003	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4039	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4040	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4041	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4042	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4043	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4044	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4045	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4046	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4047	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4048	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4049	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4050	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4051	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4052	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4053	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4038	rattache	C0003	Chambre droite unique ; secteurs et structures distincts.	A_REVOIR	VERIFIE_SOURCE
+4039	rattache	C8132;C0003	Secteur d'entrée du ventricule droit, depuis la jonction atrioventriculaire vers la cavité ; distinct de l'orifice C8034 et du seul trajet sanguin.	A_REVOIR	VERIFIE_SOURCE
+4040	rattache	C8133;C0003	Crête supraventriculaire, relief myocardique séparant secteurs d'entrée et de sortie (note 608) ; limites et continuités avec faisceaux septaux variables selon définition.	A_REVOIR	VERIFIE_SOURCE
+4041	rattache	C8134;C0003	Cône artériel ou infundibulum droit, territoire myocardique de sortie soutenant la racine pulmonaire C8080 ; distinguer paroi, lumière, crête et plan valvulaire.	A_REVOIR	VERIFIE_SOURCE
+4042	rattache	C8135;C0003	Secteur trabéculé apical du ventricule droit, ensemble régional de paroi et de lumière ; pas de chambre supplémentaire ni masse ajoutée aux trabécules individuelles.	A_REVOIR	VERIFIE_SOURCE
+4043	rattache	C8136;C0003	Collectif des muscles papillaires droits, architecture de l'appareil tendineux ; distinguer classes topographiques, nombres de têtes et instances.	A_REVOIR	VERIFIE_SOURCE
+4044	rattache	C8137;C0003	Muscle papillaire droit antérieur, ensemble local de faisceaux et têtes éventuellement multiples ; attaches à la paroi et au réseau de trabécules à caractériser.	A_REVOIR	VERIFIE_SOURCE
+4045	rattache	C8138;C0003	Muscle papillaire inférieur (postérieur suivant ancienne orientation), nombre et attaches variables ; distinguer position et feuillet desservi.	A_REVOIR	VERIFIE_SOURCE
+4046	rattache	C8139;C0003	Complexe papillaire septal droit, dont le repère conal ou médial ; distinguer composantes et cordages directs de paroi septale sans muscle individualisé.	A_REVOIR	VERIFIE_SOURCE
+4047	rattache	C8140;C0003	Cordages tendineux de la valve atrioventriculaire droite, attaches reliant feuillets à papillaire ou directement à paroi selon type ; ne pas imposer connexion univoque.	A_REVOIR	VERIFIE_SOURCE
+4048	rattache	C8141;C0003	Cordages dits faux du ventricule droit, faisceaux fibro-musculaires reliant structures intracavitaires sans insertion dans la valve ; rôle électrique et mécanique à établir séparément.	A_REVOIR	VERIFIE_SOURCE
+4049	rattache	C8142;C0003	Collectif des trabécules charnues ventriculaires droites, réseau de reliefs myocardiques ; distinguer faisceaux, surfaces, espaces intertrabéculaires et masse compacte.	A_REVOIR	VERIFIE_SOURCE
+4050	rattache	C8143;C0003	Trabécule septomarginale au sens de renforcement myocardique septal et du complexe de connexions ; note 610 signale l'usage historique pour la bande modératrice. Distinguer les conventions.	A_REVOIR	VERIFIE_SOURCE
+4051	rattache	C8144;C0003	Branche pariétale du complexe septomarginal selon TA2 ; géométrie et continuité à identifier dans chaque convention morphologique sans imposer l'équivalence avec toute bande modératrice.	A_REVOIR	VERIFIE_SOURCE
+4052	rattache	C8145;C0003	Branche antérieure du complexe septomarginal au sens de TA2 ; correspondances avec divisions décrites dans les séries fœtales à instruire, absence de branche individualisable possible.	A_REVOIR	VERIFIE_SOURCE
+4053	rattache	C8146;C0003	Trabéculations apicales grossières caractéristiques de la morphologie droite (note 611) ; distinguer réseau local et ensemble des reliefs du ventricule.	A_REVOIR	VERIFIE_SOURCE
 4054	rattache	C0004	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 4055	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
 4056	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE

@@ -98,16 +98,16 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3795	rattache	C7687;C0234	Triangle inguinal de Hesselbach (note 551), région de paroi ; distinguer triangle de Hessert, fosse médiale et orifice myopectiné.	A_REVOIR	VERIFIE_SOURCE
 3796	rattache	C7688;C0234	Pli ombilical latéral (note 552), relief des vaisseaux épigastriques inférieurs, à distinguer du reliquat d'artère ombilicale.	A_REVOIR	VERIFIE_SOURCE
 3797	rattache	C7689;C0234	Fosse inguinale latérale, région latérale au pli épigastrique, rapport à l'anneau profond sans présumer une communication.	A_REVOIR	VERIFIE_SOURCE
-3798	repere	C0234	Famille de replis pelviens, sans stockage	A_REVOIR	VERIFIE_SOURCE
-3799	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
-3800	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
-3801	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
-3802	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
-3803	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
-3804	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
-3805	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
-3806	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
-3807	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
+3798	repere	C0234;C7594	Collectif des structures péritonéales pelviennes, rapprochement contextuel au revêtement régional, sans nouveau stock.	A_REVOIR	VERIFIE_SOURCE
+3799	rattache	C7707;C0232;C0234	Pli vésical transverse, réflexion péritonéale associée à la vessie et aux branches vésicales supérieures dans sa portion médiale ; note 553 décrit le contexte vessie vide. Distinguer relief, vaisseaux et support mécanique non démontré.	A_REVOIR	VERIFIE_SOURCE
+3800	rattache	C7708;C0232;C0234	Ligament large de l'utérus, classe des replis bilatéraux continus entre utérus et paroi pelvienne ; distinguer subdivisions mésométriale, mésosalpingienne et mésovarique, contenus et continuités sans multiplier les membranes.	A_REVOIR	VERIFIE_SOURCE
+3801	rattache	C7709;C0232;C0234	Mésomètre, partie du ligament large associée au corps utérin ; distinguer revêtement, tissu sous-jacent et réseau, non équivalent automatique du paramètre ou de la paroi musculaire.	A_REVOIR	VERIFIE_SOURCE
+3802	rattache	C7710;C0232;C0234	Mésosalpinx, partie du ligament large en relation avec la trompe, distincte de sa séreuse et de son lumen ; topologie vasculaire segmentaire à caractériser, sans arc artériel continu systématique.	A_REVOIR	VERIFIE_SOURCE
+3803	rattache	C7711;C0232;C0234	Mésovarium, raccord régional du ligament large au bord et au hile ovariens ; distinct du stroma ovarien et du ligament suspenseur ; réseaux vasculaires et lymphatiques dépendants du stade et du côté.	A_REVOIR	VERIFIE_SOURCE
+3804	rattache	C7712;C0232;C0234	Triangle pariétal latéral pelvien féminin selon note 554, région de repérage entre ligament rond utérin, axe iliaque externe et ligament suspenseur ; distinguer surface péritonéale et espace extrapéritonéal, aucun passage permanent.	A_REVOIR	VERIFIE_SOURCE
+3805	rattache	C7713;C0232;C0234	Ligament suspenseur de l'ovaire, classe des replis infundibulopelviens portant axes vasculaires et autres structures de continuité ; note 555 distingue vaisseaux et repli. Terminologie embryologique discutée ; distinct du ligament propre, du mésovarium et d'une force de suspension imposée.	A_REVOIR	VERIFIE_SOURCE
+3806	rattache	C7714;C0232;C0234	Pli recto-utérin, relief péritonéal selon configuration féminine TA2, bord régional du cul-de-sac C7577 ; ne pas assimiler au complexe utérosacral de tissus et nerfs sous-jacents ni à une bande collagène uniforme.	A_REVOIR	VERIFIE_SOURCE
+3807	rattache	C7715;C0232;C0234	Pli rectovésical selon configuration masculine TA2, réflexion régionale distincte du récessus C7578 et du fascia rectoprostatique sous-péritonéal, dont continuités et nombre de couches sont discutés.	A_REVOIR	VERIFIE_SOURCE
 3808	repere	C0230	Famille des enveloppes viscérales	A_REVOIR	VERIFIE_SOURCE
 3809	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
 3810	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE

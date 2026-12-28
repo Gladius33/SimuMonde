@@ -1,9 +1,9 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C7157	A14	C0371	interface	Hile ovarien, interface de continuité avec mésovarium et trajets vasculaires, lymphatiques et nerveux ; distinct de la médulla C3496, géométrie à documenter.	TA09:3471;PMID:12722464	G01;G08;G09;G12;G14	deferred	NON_EVALUE
+C7157	A14	C0371	interface	Hile ovarien, interface de continuité avec mésovarium C7711 et trajets vasculaires, lymphatiques et nerveux ; distinct de la médulla C3496, géométrie à documenter.	TA09:3471;PMID:12722464	G01;G08;G09;G12;G14	deferred	NON_EVALUE
 C7158	A14	C0371	region	Face médiale ovarienne, repère orienté selon position anatomique ; pas de compartiment tissulaire ou réserve folliculaire supplémentaire.	TA09:3472	G09;G14	deferred	NON_EVALUE
 C7159	A14	C0371	region	Face latérale ovarienne, repère orienté distinct de face médiale ; position et contact variables selon mobilité de l'organe.	TA09:3473	G09;G14	deferred	NON_EVALUE
 C7160	A14	C0371	region	Bord libre ovarien, limite topographique opposée au bord mésovarique ; repère non additif, ne pas imposer orientation absolue selon posture.	TA09:3474	G09;G14	deferred	NON_EVALUE
-C7161	A14	C0371	region	Bord mésovarique ovarien, secteur de raccord avec mésovarium et hile ; distinct de l'interface vasculaire C7157 et du ligament suspenseur.	TA09:3475	G01;G08;G09;G14	deferred	NON_EVALUE
+C7161	A14	C0371	region	Bord mésovarique ovarien, secteur de raccord avec mésovarium C7711 et hile ; distinct de l'interface vasculaire C7157 et du ligament suspenseur C7713.	TA09:3475	G01;G08;G09;G14	deferred	NON_EVALUE
 C7162	A14	C0371	region	Extrémité tubaire ovarienne, pôle topographique du côté de la trompe ; ne pas assimiler à fimbria ovarica ni à voie de transfert ouverte permanente.	TA09:3476	G09;G14	deferred	NON_EVALUE
 C7163	A14	C0371	region	Extrémité utérine ovarienne, pôle orienté vers l'utérus ; distinct du ligament propre et de son insertion, repère non additif.	TA09:3477	G09;G14	deferred	NON_EVALUE
 C7164	A14	C0371	organ	Instance ovarienne droite dans une anatomie de référence bilatérale, identité de côté et état local séparés ; nombre et présence paramétrés, sans ajouter le collectif C0371 au stock.	TA09:3470;PMID:16775158	G01;G09;G12;G14;G15	deferred	NON_EVALUE

@@ -193,17 +193,17 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3658	rattache	C3875;C3876;C3877;C7125;C7126;C7128	Renvoi TA08:3445 à la même portion C3875, pas de second segment prostatique.	A_REVOIR	VERIFIE_SOURCE
 3659	rattache	C3832;C7472;C7473;C7474;C7475;C7478;C7479	Glande pair, architecture et présence accessoire à distinguer ; ni organe supplémentaire par classe ni contraction déduite.	A_REVOIR	VERIFIE_SOURCE
 3660	rattache	C3844;C7476;C7480	Conduit principal, revêtement et visibilité distincts, non-opacification non probante.	A_REVOIR	VERIFIE_SOURCE
-3661	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3662	rattache	C0384	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3663	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3664	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3665	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3666	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3667	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3668	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3669	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3670	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3671	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
+3661	repere	-	En-tête de classement des structures externes, pas de compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3662	rattache	C0384	Organe déjà identifié ; régions, tissus et réseau ne sont pas des organes supplémentaires.	A_REVOIR	VERIFIE_SOURCE
+3663	rattache	C7481;C7493	Racine proximale, rapports périnéaux distincts.	A_REVOIR	VERIFIE_SOURCE
+3664	rattache	C7482;C7497	Corps et ses limites, réseaux et développement à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3665	rattache	C7483;C7484;C7485	Classe et instances bilatérales, continuité et volume non additifs.	A_REVOIR	VERIFIE_SOURCE
+3666	rattache	C7486;C7494;C7495	Repère dorsal, distribution nerveuse et vasculaire distincte.	A_REVOIR	VERIFIE_SOURCE
+3667	rattache	C7487;C3888	Face urétrale, lumière urétrale distincte.	A_REVOIR	VERIFIE_SOURCE
+3668	rattache	C7488;C3856;C3866;C3890;C7492;C7496;C7498	Territoire distal, tissu spongieux, revêtement, trajet urétral et maturation distincts.	A_REVOIR	VERIFIE_SOURCE
+3669	rattache	C7489;C7494	Relief de transition et distribution anatomique nerveuse, aucun seuil fonctionnel déduit.	A_REVOIR	VERIFIE_SOURCE
+3670	rattache	C7490;C7492	Septum nommé, bandes fibreuses contextuelles et limites à vérifier sans équivalence automatique.	A_REVOIR	VERIFIE_SOURCE
+3671	rattache	C7491	Repère de transition distinct de la couronne et du sillon.	A_REVOIR	VERIFIE_SOURCE
 3672	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
 3673	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
 3674	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE

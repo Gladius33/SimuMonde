@@ -51,7 +51,7 @@ C3852	A14	C0384	structure	Prépuce, région et état anatomique conditionnels	TH
 C3853	A14	C3852	structure	Glande préputiale, présence et localisation à vérifier	TH08:H3.07.02.8.00005;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3854	A14	C3853	cell	Sébocyte du territoire préputial, classe régionale	TH08:H3.07.02.8.00006;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3855	A14	C3852	component	Contenu de surface préputial, mélange distinct d'un tissu	TH08:H3.07.02.8.00007;TH08_folio:77	G09;G14	deferred	NON_EVALUE
-C3856	A14	C0384	tissue	Revêtement du gland, à distinguer du revêtement externe	TH08:H3.07.02.8.00008;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3856	A14	C7488	tissue	Revêtement du gland C7488, épithélium régional distinct du revêtement du corps et de la lumière urétrale.	TH08:H3.07.02.8.00008;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3857	A14	C0384	tissue	Fascia pénien, soutien et interfaces mécaniques	TH08:H3.07.02.8.00009;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
 C3858	A14	C0384	tissue	Territoire caverneux pénien, compartiment vasculaire spécialisé	TH08:H3.07.02.8.00010;TH08_folio:77	G01;G06;G09;G14	deferred	NON_EVALUE
 C3859	A14	C3858	tissue	Albuginée caverneuse, enveloppe fibreuse propre	TH08:H3.07.02.8.00011;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE

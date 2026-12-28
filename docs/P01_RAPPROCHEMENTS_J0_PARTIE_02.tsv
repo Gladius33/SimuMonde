@@ -3403,3 +3403,13 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	191	3657	-	C7468;C7447;C7470	ancrage_p
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	192	3658	-	C3875;C3876;C3877;C7125;C7126;C7128	rapprochement_contextuel	Renvoi TA08:3445 à la même portion C3875, pas de second segment prostatique.	ta2-prostate-enveloppes-bulbo-uretrale-3654-3660
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	193	3659	-	C3832;C7472;C7473;C7474;C7475;C7478;C7479	rapprochement_contextuel	Glande pair, architecture et présence accessoire à distinguer ; ni organe supplémentaire par classe ni contraction déduite.	ta2-prostate-enveloppes-bulbo-uretrale-3654-3660
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	194	3660	-	C3844;C7476;C7480	rapprochement_contextuel	Conduit principal, revêtement et visibilité distincts, non-opacification non probante.	ta2-prostate-enveloppes-bulbo-uretrale-3654-3660
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	195	3661	-	-	rubrique_non_additive	En-tête de classement des structures externes, pas de compartiment supplémentaire.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	197	3663	-	C7481;C7493	ancrage_propose	Racine proximale, rapports périnéaux distincts.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	198	3664	-	C7482;C7497	ancrage_propose	Corps et ses limites, réseaux et développement à distinguer.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	199	3665	-	C7483;C7484;C7485	ancrage_propose	Classe et instances bilatérales, continuité et volume non additifs.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	200	3666	-	C7486;C7494;C7495	ancrage_propose	Repère dorsal, distribution nerveuse et vasculaire distincte.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	201	3667	-	C7487;C3888	ancrage_propose	Face urétrale, lumière urétrale distincte.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	202	3668	-	C7488;C3856;C3866;C3890;C7492;C7496;C7498	ancrage_propose	Territoire distal, tissu spongieux, revêtement, trajet urétral et maturation distincts.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	203	3669	-	C7489;C7494	ancrage_propose	Relief de transition et distribution anatomique nerveuse, aucun seuil fonctionnel déduit.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	204	3670	-	C7490;C7492	ancrage_propose	Septum nommé, bandes fibreuses contextuelles et limites à vérifier sans équivalence automatique.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	205	3671	-	C7491	ancrage_propose	Repère de transition distinct de la couronne et du sillon.	ta2-penis-regions-3661-3671

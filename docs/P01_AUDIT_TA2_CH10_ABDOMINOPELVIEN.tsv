@@ -63,13 +63,13 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3760	rattache	C7629;C7626	Repli gastrosplénique, continuité péritonéale entre estomac et rate ; distinguer feuillets, tissu et voies vasculaires, sans déduire une connexion luminale.	A_REVOIR	VERIFIE_SOURCE
 3761	rattache	C7630;C7629	Pli présplénique, repère local de la nomenclature ; limites et relation exacte aux replis voisins à corroborer, pas de masse ni présence imposées.	A_REVOIR	VERIFIE_SOURCE
 3762	rattache	C7631;C7626	Repli gastrocolique lié à la grande courbure et au côlon transverse ; note 543 le distingue d'une variante occasionnelle, continuité et remaniements au développement à vérifier.	A_REVOIR	VERIFIE_SOURCE
-3763	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
-3764	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3765	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3766	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3767	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3768	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3769	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3763	rattache	C7639;C7626	Pli gastro-omental de configuration conditionnelle, note 544 décrit une attache supplémentaire entre région splénique et côlon transverse ; ne pas assimiler au repli gastrocolique C7631 ni au splénocolique sans preuve d'identité.	A_REVOIR	VERIFIE_SOURCE
+3764	rattache	C7640;C0234	Repli phrénicosplénique entre diaphragme et région splénique ; distinguer feuillets, continuités avec replis voisins et terminologie alternative, pas d'identité imposée avec le splénorénal.	A_REVOIR	VERIFIE_SOURCE
+3765	rattache	C7641;C0234	Repli splénorénal, rapports entre hile splénique, région rénale gauche et plans conjonctifs ; contenu et limites varient, la queue pancréatique n'est pas nécessairement incluse.	A_REVOIR	VERIFIE_SOURCE
+3766	rattache	C7642;C0234	Repli pancréaticosplénique, attache régionale entre pancréas et rate ; qualifier la relation aux feuillets splénorénaux séparément, sans assimiler le repli au parenchyme ou aux axes vasculaires.	A_REVOIR	VERIFIE_SOURCE
+3767	rattache	C7643;C0234	Repli pancréaticocolique, repère d'attache entre région pancréatique et colique, limites exactes à instruire et continuités avec mésocôlon C7609 distinctes de toute fusion systématique.	A_REVOIR	VERIFIE_SOURCE
+3768	rattache	C7644;C0234	Repli splénocolique, soutien régional entre rate et côlon ; distingué du pli supplémentaire C7639 et du phrénicocolique, feuillets et continuums mésentériques à caractériser.	A_REVOIR	VERIFIE_SOURCE
+3769	rattache	C7645;C0234	Repli phrénicocolique, attache entre région diaphragmatique et flexure colique gauche ; contribue aux limites des territoires péritonéaux voisins sans établir une séparation étanche.	A_REVOIR	VERIFIE_SOURCE
 3770	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
 3771	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
 3772	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE

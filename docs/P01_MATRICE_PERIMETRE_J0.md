@@ -1482,3 +1482,9 @@ CI du parent 1a678db2e7ab523716724962297ee2279c756ec4 [52221433995](https://gith
 [TA2 3750–3762](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv), [registre](P01_REGISTRE_J0_OMENTUM_REPLIS.tsv), carte §255. Treize positions relues, vingt nouvelles fiches et quatre anciennes affinées, quatre liaisons et treize dossiers candidats dont une revue documentaire. Variantes, enveloppes, couches, recouvrements, réseaux et repérage du triangle cystohépatique distingués. TA2 5143/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. TE2 340 positions dont 151 C, inchangé. Compagnon général 8094 lignes (4000 historique 01a + 595 historique 01b + 3499 partie 02). 7638 C, 1312 K, 1688 V candidates, 289 registres. Aucun code, aucun profil qualifié. Prochaine tranche 3763 et suivantes.
 
 CI du parent ba1f6cc4dc5bc2ce16ec51abcbf48b0bedbb5b46 [52225085823](https://github.com/Gladius33/SimuMonde/actions/runs/52225085823) : réussite globale, vérification des trois jobs distincts effectuée avant publication.
+
+### 28 décembre, 06 h 30 Paris — replis périspléniques et rapports pancréaticocoliques
+
+[TA2 3763–3769](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv), [registre](P01_REGISTRE_J0_REPLIS_PERISPLENIQUES.tsv), carte §256. Sept positions relues, quatorze nouvelles fiches et deux anciennes affinées, quatre liaisons et douze dossiers candidats. Note 544, divergence de nomenclature phrénicosplénique/splénorénal, rapports de la queue pancréatique et divergence de couverture du fundus préservées. TA2 5143/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. TE2 340 positions dont 151 C, inchangé. Compagnon général 8101 lignes (4000 historique 01a + 595 historique 01b + 3506 partie 02). 7652 C, 1316 K, 1700 V candidates, 290 registres. Aucun code, aucun profil qualifié. Prochaine tranche 3770 et suivantes.
+
+CI du parent c3ba05614b4113bede4c3f2ea2327263844d0d19 [52228566285](https://github.com/Gladius33/SimuMonde/actions/runs/52228566285) : trois OS réussis.

@@ -9,16 +9,16 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3706	rattache	C7546;C0233	Récessus supérieur de la bourse ; note 535, rapports avec face postérieure du lobe caudé et diaphragme, contours conditionnels non additifs.	A_REVOIR	VERIFIE_SOURCE
 3707	rattache	C7547;C0233	Récessus inférieur de la bourse ; note 536, rapports gastriques/pancréatiques, étendue et continuité à mesurer selon stade, distinct du corps pancréatique.	A_REVOIR	VERIFIE_SOURCE
 3708	rattache	C7548;C0233	Récessus splénique, prolongement gauche de la bourse ; note 536, limites pouvant se recouvrir avec le récessus inférieur, pas de réservoir indépendant ni confusion avec la rate.	A_REVOIR	VERIFIE_SOURCE
-3709	repere	C0231;C0233	Collectif des récessus abdominaux	A_REVOIR	VERIFIE_SOURCE
-3710	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3711	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3712	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3713	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3714	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3715	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3716	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3717	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3718	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
+3709	repere	C0231;C0233	Collectif des récessus abdominaux, rapprochement contextuel aux cadres existants, sans fiche propre, sans volume ni fonction additionnels.	A_REVOIR	VERIFIE_SOURCE
+3710	rattache	C7556;C0233	Fosse duodénale supérieure, espace péritonéal conditionnel à proximité de la flexure duodénojéjunale ; distinct du lumen et des plis internes.	A_REVOIR	VERIFIE_SOURCE
+3711	rattache	C7557;C0233	Fosse duodénale inférieure, autre espace conditionnel de la région duodénojéjunale, distinct de la précédente et non systématiquement présent.	A_REVOIR	VERIFIE_SOURCE
+3712	rattache	C7558;C0233	Récessus paraduodénal, voisinage duodénal et des plis péritonéaux ; présence et trajet des structures adjacentes variables, aucune connexion vasculaire déduite.	A_REVOIR	VERIFIE_SOURCE
+3713	rattache	C7559;C0233	Récessus rétroduodénal, prolongement péritonéal postérieur conditionnel, distinct de l'ensemble du rétropéritoine C0236.	A_REVOIR	VERIFIE_SOURCE
+3714	rattache	C7560;C0233	Fosse intersigmoïdienne, espace conditionnel entre attaches du mésocôlon sigmoïde, voisinage de l'uretère et des axes iliaques, pas une lumière colique.	A_REVOIR	VERIFIE_SOURCE
+3715	rattache	C7561;C0233	Récessus iléocæcal supérieur, espace externe au voisinage du raccord iléon–cæcum ; distinguer reliefs séreux et orifice luminal C2070.	A_REVOIR	VERIFIE_SOURCE
+3716	rattache	C7562;C0233	Récessus iléocæcal inférieur, espace externe distinct du précédent ; rapports avec mésoappendice à caractériser, non passage intestinal.	A_REVOIR	VERIFIE_SOURCE
+3717	rattache	C7563;C0233	Récessus rétrocæcal, espace péritonéal postérieur au cæcum, dont présence et étendue sont variables ; la position appendiculaire ne suffit pas à démontrer sa connexion.	A_REVOIR	VERIFIE_SOURCE
+3718	rattache	C7564;C0233	Gouttières paracoliques, classe de trajets potentiels latéraux au côlon, instances droite et gauche C7565/C7566 distinctes et non additives.	A_REVOIR	VERIFIE_SOURCE
 3719	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
 3720	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
 3721	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE

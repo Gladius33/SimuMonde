@@ -33,14 +33,14 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4104	rattache	C8255;C6945;C6887	A9 basale latérale ; tronc partagé possible sans double compte.	A_REVOIR	VERIFIE_SOURCE
 4105	rattache	C8256;C6942;C6943;C6884;C8258	A7 basale médiale ; note 622 supprime les parenthèses, pas preuve de tige indépendante universelle ; A7+8 conditionnel distinct du territoire.	A_REVOIR	VERIFIE_SOURCE
 4106	rattache	C8257;C6946;C6888	A10 basale postérieure ; origine et territoire distincts, pas de débit fixé.	A_REVOIR	VERIFIE_SOURCE
-4107	repere	C0024;C0025	Collectif veineux distinct du lit capillaire C0023	A_REVOIR	VERIFIE_SOURCE
-4108	agrege	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4109	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4110	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4111	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4112	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4113	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4114	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4107	repere	C0024;C0025;C8274	Collectif des retours veineux pulmonaires ; note 623 conteste l'exclusivité intersegmentaire, distinguer branches et voies de collecte. Aucun nouvel organe ni volume.	A_REVOIR	VERIFIE_SOURCE
+4108	rattache	C8264;C0024;C8167	Conduit supérieur droit, distinct du collectif droit et de son ouverture atriale conditionnelle ; tributaires variables.	A_REVOIR	VERIFIE_SOURCE
+4109	rattache	C8265;C6914;C6860;C8271;C8272	Tributaires apicaux V1 ; territoire et voie veineuse distincts, trajets antérieurs ou centraux selon configuration.	A_REVOIR	VERIFIE_SOURCE
+4110	rattache	C8266;C6916;C6862;C8271	Tributaires antérieurs V3 ; ne pas confondre avec tronc antérieur pluriterritorial.	A_REVOIR	VERIFIE_SOURCE
+4111	rattache	C8267;C6915;C6861;C8272;C8273	Tributaires postérieurs V2 ; topologie et destinations variables, rétrobronchique conditionnel.	A_REVOIR	VERIFIE_SOURCE
+4112	rattache	C8268;C6918;C8264;C0024	Retour veineux moyen droit ; voie supérieure fréquente mais non unique, réseau distinct du territoire et des ouvertures.	A_REVOIR	VERIFIE_SOURCE
+4113	rattache	C8269;C6919;C6865;C8268	Retour latéral V4 moyen droit, trajet ou confluence à instruire, distinct du basal latéral.	A_REVOIR	VERIFIE_SOURCE
+4114	rattache	C8270;C6920;C6866;C8268	Retour médial V5 moyen droit, trajet ou confluence conditionnels, distinct du basal médial.	A_REVOIR	VERIFIE_SOURCE
 4115	agrege	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
 4116	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
 4117	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE

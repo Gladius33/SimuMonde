@@ -22,8 +22,8 @@ C0020	A04	-	vessel	Tronc pulmonaire, conduit en amont de la bifurcation C8202 (n
 C0021	A04	C0020	vessel	Artère pulmonaire droite, instance après bifurcation, distributions lobaires supérieure C8203, moyenne C8218 et inférieure C8221, réseaux segmentaires associés C8204–C8210 et C8219–C8228 ; note 619, origines variables, flux par branche à instruire.	TA12:4077;TA12_note:619	G01	aggregate	NON_EVALUE
 C0022	A04	C0020	vessel	Artère pulmonaire gauche, instance après bifurcation C8202 ; distributions supérieure C8235, lingulaire C8239 et inférieure C8252, distinctes de leurs homologues droits (note 622), et rapport au canal artériel selon stade.	TA12:4091;TA12_note:622	G01	aggregate	NON_EVALUE
 C0023	A04	-	compartment	Lit capillaire pulmonaire agrégé	OS22.4	G01	initial	NON_EVALUE
-C0024	A04	-	vessel	Veines pulmonaires droites	TA12:4108;TA12:4115	G01	aggregate	NON_EVALUE
-C0025	A04	-	vessel	Veines pulmonaires gauches	TA12:4119;TA12:4125	G01	aggregate	NON_EVALUE
+C0024	A04	-	vessel	Collectif des veines pulmonaires droites, comprenant les voies supérieure C8264 et inférieure (repère TA2 4115) et leurs tributaires ; pas un conduit individuel ni un orifice atrial.	TA12:4107;TA12:4108;TA12:4115;TA12_note:623	G01	aggregate	NON_EVALUE
+C0025	A04	-	vessel	Collectif des veines pulmonaires gauches, comprenant les voies supérieure et inférieure et leurs tributaires ; pas un conduit individuel ni un orifice atrial.	TA12:4107;TA12:4119;TA12:4125;TA12_note:623	G01	aggregate	NON_EVALUE
 C0026	A04	-	vessel	Aorte	TA12:4175	G01	initial	NON_EVALUE
 C0027	A04	-	vessel	Veine cave supérieure	TA12	G01	aggregate	NON_EVALUE
 C0028	A04	-	vessel	Veine cave inférieure	TA12	G01	aggregate	NON_EVALUE

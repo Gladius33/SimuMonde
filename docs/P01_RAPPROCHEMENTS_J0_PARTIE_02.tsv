@@ -3666,3 +3666,17 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	57	3988	-	C8038	ancrage_propose	Orifice gauche dist
 P01_AUDIT_TA2_CH12_COEUR.tsv	58	3989	-	C8039	ancrage_propose	Feuillet antérieur ou aortique, distinct de la valve aortique.	ta2-coeur-valves-av
 P01_AUDIT_TA2_CH12_COEUR.tsv	59	3990	-	C8040	ancrage_propose	Feuillet postérieur ou mural, subdivisions variables.	ta2-coeur-valves-av
 P01_AUDIT_TA2_CH12_COEUR.tsv	60	3991	-	C8041	variante_conditionnelle	Feuillets commissuraux accessoires (note 593), présence et nombre à vérifier selon définition.	ta2-coeur-valves-av
+P01_AUDIT_TA2_CH12_COEUR.tsv	61	3992	-	C8054	ancrage_propose	Racine aortique, territoire de transition distinct de la seule valve.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	63	3994	-	C8055	ancrage_propose	Orifice, aire instantanée distincte du contour racinaire.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	64	3995	-	C8056	ancrage_propose	Feuillet coronaire droit, orientation dépendante du stade et convention.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	65	3996	-	C8057	ancrage_propose	Feuillet coronaire gauche, identité par sinus.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	66	3997	-	C8058	ancrage_propose	Feuillet non coronaire, ancien repère postérieur non absolu.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	67	3998	-	C8059	ancrage_propose	Nodules, épaississements usuels, distincts des lésions et excroissances ; note 596.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	68	3999	-	C8060	ancrage_propose	Lunules, régions marginales, non surfaces de contact constantes ; note 596.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	69	4000	-	C8061	ancrage_propose	Commissures, attaches locales distinctes de toute la coaptation.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	70	4001	-	C8062	ancrage_propose	Collectif des sinus aortiques, pas de volume additionnel.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	71	4002	-	C8063	ancrage_propose	Sinus coronaire droit, rapport avec feuillet et origine coronaire droite.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	72	4003	-	C8064	ancrage_propose	Sinus coronaire gauche, rapport avec feuillet et origine coronaire gauche.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	73	4004	-	C8065	ancrage_propose	Sinus non coronaire, identité et flux distincts.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	74	4005	-	C8066	ancrage_propose	Triangles intervalvulaires, note 597 ; trois territoires détaillés C8068–C8070.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	75	4006	-	C8067	ancrage_propose	Crête supravalvulaire et jonction sinotubulaire, même repère terminologique mais conventions de mesure à distinguer.	ta2-coeur-racine-aortique

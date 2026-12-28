@@ -59,21 +59,21 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3989	rattache	C8039	Feuillet antérieur ou aortique, distinct de la valve aortique.	A_REVOIR	VERIFIE_SOURCE
 3990	rattache	C8040	Feuillet postérieur ou mural, subdivisions variables.	A_REVOIR	VERIFIE_SOURCE
 3991	rattache	C8041	Feuillets commissuraux accessoires (note 593), présence et nombre à vérifier selon définition.	A_REVOIR	VERIFIE_SOURCE
-3992	differe	C0026;C0009	Racine en amont de l’aorte, distincte de la seule valve	A_REVOIR	VERIFIE_SOURCE
-3993	rattache	C0009	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3994	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3995	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3996	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3997	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3998	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3999	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4000	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4001	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4002	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4003	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4004	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4005	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4006	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3992	rattache	C8054	Racine aortique, territoire de transition distinct de la seule valve.	A_REVOIR	VERIFIE_SOURCE
+3993	rattache	C0009	Valva : mécanisme complet, notes 594–595, pas uniquement les feuillets.	A_REVOIR	VERIFIE_SOURCE
+3994	rattache	C8055	Orifice, aire instantanée distincte du contour racinaire.	A_REVOIR	VERIFIE_SOURCE
+3995	rattache	C8056	Feuillet coronaire droit, orientation dépendante du stade et convention.	A_REVOIR	VERIFIE_SOURCE
+3996	rattache	C8057	Feuillet coronaire gauche, identité par sinus.	A_REVOIR	VERIFIE_SOURCE
+3997	rattache	C8058	Feuillet non coronaire, ancien repère postérieur non absolu.	A_REVOIR	VERIFIE_SOURCE
+3998	rattache	C8059	Nodules, épaississements usuels, distincts des lésions et excroissances ; note 596.	A_REVOIR	VERIFIE_SOURCE
+3999	rattache	C8060	Lunules, régions marginales, non surfaces de contact constantes ; note 596.	A_REVOIR	VERIFIE_SOURCE
+4000	rattache	C8061	Commissures, attaches locales distinctes de toute la coaptation.	A_REVOIR	VERIFIE_SOURCE
+4001	rattache	C8062	Collectif des sinus aortiques, pas de volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+4002	rattache	C8063	Sinus coronaire droit, rapport avec feuillet et origine coronaire droite.	A_REVOIR	VERIFIE_SOURCE
+4003	rattache	C8064	Sinus coronaire gauche, rapport avec feuillet et origine coronaire gauche.	A_REVOIR	VERIFIE_SOURCE
+4004	rattache	C8065	Sinus non coronaire, identité et flux distincts.	A_REVOIR	VERIFIE_SOURCE
+4005	rattache	C8066	Triangles intervalvulaires, note 597 ; trois territoires détaillés C8068–C8070.	A_REVOIR	VERIFIE_SOURCE
+4006	rattache	C8067	Crête supravalvulaire et jonction sinotubulaire, même repère terminologique mais conventions de mesure à distinguer.	A_REVOIR	VERIFIE_SOURCE
 4007	differe	C0020;C0007	Racine du tronc pulmonaire, distincte de la seule valve	A_REVOIR	VERIFIE_SOURCE
 4008	rattache	C0007	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 4009	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE

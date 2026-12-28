@@ -3649,3 +3649,12 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	32	3963	-	C0010;C0011;C7999;C8003	rapprochement_con
 P01_AUDIT_TA2_CH12_COEUR.tsv	38	3969	-	C8002;C8003	rapprochement_contextuel	Note 581 : portion membraneuse entre atrium droit et ventricule gauche au-dessus de l'insertion septale tricuspide.	TA12_3963_3972
 P01_AUDIT_TA2_CH12_COEUR.tsv	40	3971	-	C0010;C8004	rapprochement_contextuel	Note 582 : partie musculaire ; rapports des sillons aux limites.	TA12_3963_3972
 P01_AUDIT_TA2_CH12_COEUR.tsv	41	3972	-	C0010;C8002;C8005	rapprochement_contextuel	Note 583 : portion membraneuse interventriculaire, propriétaire commun distinct ; développement et rapport tricuspide.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	42	3973	-	C0006;C0007;C0008;C0009;C8017	rapprochement_contextuel	Note 584 : mécanismes valvulaires et racines artérielles, collectif non additif.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	43	3974	-	C0599	ancrage_propose	Note 585 : charpente fibreuse, continuités régionales, pas quatre anneaux fermés.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	44	3975	-	C0599;C8018	rapprochement_contextuel	Support droit hétérogène ; distinguer tissu et contour de l'insertion.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	45	3976	-	C0599;C8019	rapprochement_contextuel	Support gauche sectoriel ; distinguer bande fibreuse et anneau géométrique.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	46	3977	-	C0599;C8020	rapprochement_contextuel	Trigone gauche, note 586 et continuité aorticomitrale.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	47	3978	-	C0599;C8021	rapprochement_contextuel	Centre fibreux et rapports au septum membraneux/axe de conduction.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	48	3979	-	C8021;C8022	rapprochement_contextuel	Trigone droit, note 587 ; chevauchement avec centre à contrôler.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	49	3980	-	C0001;C8023	rapprochement_contextuel	Note 588 : espace occupé de tissu fibroadipeux, non cavité sanguine.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	50	3981	-	C8023;C8024	rapprochement_contextuel	Note 589 : prolongement fibreux, individualisation et variation à contrôler.	TA12_3973_3981

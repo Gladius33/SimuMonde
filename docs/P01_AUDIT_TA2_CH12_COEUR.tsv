@@ -40,15 +40,15 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3970	rattache	C0010	Agrégat fonctionnel ; portion musculaire et membraneuse interventriculaire.	A_REVOIR	VERIFIE_SOURCE
 3971	differe	C0010;C8004	Note 582 : partie musculaire ; rapports des sillons aux limites.	A_REVOIR	VERIFIE_SOURCE
 3972	differe	C0010;C8002;C8005	Note 583 : portion membraneuse interventriculaire, propriétaire commun distinct ; développement et rapport tricuspide.	A_REVOIR	VERIFIE_SOURCE
-3973	repere	C0006;C0007;C0008;C0009	Cadre des complexes valvulaires, pas de cinquième valve	A_REVOIR	VERIFIE_SOURCE
-3974	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
-3975	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
-3976	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
-3977	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
-3978	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
-3979	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
-3980	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
-3981	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
+3973	repere	C0006;C0007;C0008;C0009;C8017	Note 584 : mécanismes valvulaires et racines artérielles, collectif non additif.	A_REVOIR	VERIFIE_SOURCE
+3974	rattache	C0599	Note 585 : charpente fibreuse, continuités régionales, pas quatre anneaux fermés.	A_REVOIR	VERIFIE_SOURCE
+3975	differe	C0599;C8018	Support droit hétérogène ; distinguer tissu et contour de l'insertion.	A_REVOIR	VERIFIE_SOURCE
+3976	differe	C0599;C8019	Support gauche sectoriel ; distinguer bande fibreuse et anneau géométrique.	A_REVOIR	VERIFIE_SOURCE
+3977	differe	C0599;C8020	Trigone gauche, note 586 et continuité aorticomitrale.	A_REVOIR	VERIFIE_SOURCE
+3978	differe	C0599;C8021	Centre fibreux et rapports au septum membraneux/axe de conduction.	A_REVOIR	VERIFIE_SOURCE
+3979	differe	C8021;C8022	Trigone droit, note 587 ; chevauchement avec centre à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3980	differe	C0001;C8023	Note 588 : espace occupé de tissu fibroadipeux, non cavité sanguine.	A_REVOIR	VERIFIE_SOURCE
+3981	differe	C8023;C8024	Note 589 : prolongement fibreux, individualisation et variation à contrôler.	A_REVOIR	VERIFIE_SOURCE
 3982	rattache	C0006	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3983	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
 3984	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE

@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3650 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3972 (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8245 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3659 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3981 (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8254 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -315,3 +315,5 @@ Le 28 décembre à 16 h, une clé historique (3932) et quatorze dispositions nou
 Le 28 décembre à 16 h 30, onze rapprochements TA2 3947–3962 historiques affinés dans la partie 01a, cinq nouveaux en partie 02. Les 16 positions conservent leurs liens, avec distinction du collectif et des branches conditionnelles.
 
 Le 28 décembre à 17 h, six rapprochements historiques de TA2 3963–3972 affinés en partie 01a, quatre nouveaux en partie 02. Les 10 positions conservent leurs liens, avec distinction des portions membraneuses et des ouvertures conditionnelles.
+
+Le 28 décembre à 17 h 30, neuf nouveaux rapprochements TA2 3973–3981 en partie 02, sans modification des parties historiques. Les positions avaient déjà un renvoi contextuel ; distinguer les propriétaires et le collectif.

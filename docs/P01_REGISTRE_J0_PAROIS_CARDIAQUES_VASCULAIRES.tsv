@@ -3,7 +3,7 @@ C0595	A04	C0013	tissue	Endothélium de la surface endocardique ; localisation va
 C0596	A04	C0013	tissue	Couche de soutien sous l'endothélium de paroi cardiaque	TH08:H3.09.01.0.01003	G01	deferred	NON_EVALUE
 C0597	A04	C0013	tissue	Couche myoélastique endocardique, organisation locale	TH08:H3.09.01.0.01004	G01	deferred	NON_EVALUE
 C0598	A04	-	tissue	Tissu sous-endocardique entre paroi et couche profonde, distinct du revêtement	TH08:H3.09.01.0.02001	G01	deferred	NON_EVALUE
-C0599	A04	C0001	structure	Charpente conjonctive fibreuse cardiaque, repère de soutien	TH08:H3.09.01.0.03001	G01	deferred	NON_EVALUE
+C0599	A04	C0001	structure	Charpente conjonctive fibreuse cardiaque, agrégat de supports régionaux C8018–C8022 et C8025, en rapport avec septum membraneux C8002 ; note 585 : pas quatre anneaux continus ni distribution homogène. Tissu de soutien distinct des contours annulaires d'imagerie et des couches valvulaires.	TH08:H3.09.01.0.03001;TA12:3974;TA12_note:585	G01;G06;G12;G15	aggregate	NON_EVALUE
 C0600	A04	-	tissue	Couche fibreuse valvulaire, repère générique à spécialiser par valve	TH08:H3.09.01.0.04004	G01	deferred	NON_EVALUE
 C0601	A04	-	tissue	Couche conjonctive spongieuse valvulaire, repère générique	TH08:H3.09.01.0.04007	G01	deferred	NON_EVALUE
 C0602	A04	C6987	tissue	Enveloppe fibreuse du sac péricardique, continuités avec attaches sternales, diaphragme et racines vasculaires ; distinguer lamelles C6992 et revêtement séreux, propriétés mécaniques dépendantes de la charge et du site.	TH08:H3.09.01.0.06002;TA07:3346	G01;G02;G06	deferred	NON_EVALUE

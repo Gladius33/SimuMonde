@@ -129,14 +129,14 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4059	rattache	C8162;C0004;C0024;C0025	Collectif des orifices des veines pulmonaires C0024/C0025 vers atrium gauche ; nombre et confluences variables, ne pas ajouter le collectif aux instances ni imposer quatre ouvertures.	A_REVOIR	VERIFIE_SOURCE
 4060	rattache	C8163;C0004	Corps atrial gauche au sens restreint de note 615, territoire provenant du composant atrial embryonnaire ; distinguer usages plus larges de body dans les études histologiques, et ne pas assimiler tout secteur lisse à origine veineuse.	A_REVOIR	VERIFIE_SOURCE
 4061	rattache	C8164;C0004	Vestibule atrioventriculaire gauche, paroi lisse au voisinage des attaches de valve mitrale ; distinct du contour valvulaire C8029 et de l'orifice C8038.	A_REVOIR	VERIFIE_SOURCE
-4062	rattache	C0005	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4063	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4064	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4065	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4066	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4067	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4068	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4069	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4070	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4071	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
-4072	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
+4062	rattache	C0005	Chambre unique, agrégat C0005 affiné sans double compte des secteurs.	A_REVOIR	VERIFIE_SOURCE
+4063	rattache	C8183;C0005	Secteur d'entrée du ventricule gauche, en continuité avec l'orifice mitral C8038 ; distinction de l'orifice, du secteur de cavité et de l'appareil de tension.	A_REVOIR	VERIFIE_SOURCE
+4064	rattache	C8184;C0005	Vestibule aortique, secteur de sortie ventriculaire gauche en amont de la racine C8054 ; ne pas assimiler à l'orifice aortique ni à la continuité fibreuse C8025.	A_REVOIR	VERIFIE_SOURCE
+4065	rattache	C8185;C0005	Secteur apical trabéculé du ventricule gauche ; territoire de la chambre et non second compartiment sanguin.	A_REVOIR	VERIFIE_SOURCE
+4066	rattache	C8186;C0005	Collectif des muscles papillaires gauches ; nombre de corps, bases et chefs variable, sans comptage additif avec les instances.	A_REVOIR	VERIFIE_SOURCE
+4067	rattache	C8187;C0005	Muscle papillaire supérieur gauche, repère antérieur ou supérolatéral selon orientation ; vérifier les correspondances selon convention d'observation.	A_REVOIR	VERIFIE_SOURCE
+4068	rattache	C8188;C0005	Muscle papillaire inférieur gauche, repère postérieur ou inféroseptal selon orientation ; chefs et attaches conditionnels.	A_REVOIR	VERIFIE_SOURCE
+4069	rattache	C8189;C0005	Cordages tendineux vrais du complexe mitral, reliant appareil papillaire et feuillets ; classes d'insertion et matériaux distincts, pas de nombre imposé.	A_REVOIR	VERIFIE_SOURCE
+4070	rattache	C8190;C0005	Faux cordages ventriculaires gauches, connexions intracavitaires conditionnelles distinctes des attaches aux feuillets ; topologie et constitution variables.	A_REVOIR	VERIFIE_SOURCE
+4071	rattache	C8191;C0005	Trabécules charnues du ventricule gauche ; ensemble de reliefs myocardiques, non supplément de masse au myocarde déjà compté.	A_REVOIR	VERIFIE_SOURCE
+4072	rattache	C8192;C0005	Trabéculations apicales fines au sens TA2 ; sous-ensemble régional, non synonyme du rapport non compacté/compact calculé en IRM.	A_REVOIR	VERIFIE_SOURCE

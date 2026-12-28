@@ -3626,3 +3626,17 @@ P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	38	3928	-	C0029;C7952;C0089	rapproch
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	39	3929	-	C0029;C7953	ancrage_propose	Réseau articulaire régional, pas d'ajout de volume à ses branches.	TA12_3915_3931
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	40	3930	-	C0669;C0163;C0164	rapprochement_contextuel	Plexus lymphatique générique, collecteurs exemples contextuels.	TA12_3915_3931
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	41	3931	-	C0161;C0136;C7954	ancrage_propose	Note 574 : réseau lymphocapillaire, maillage distinct d'un segment ou collecteur.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_COEUR.tsv	2	3933	-	C0001;C7957	ancrage_propose	Base cardiaque distincte du plan basal ventriculaire.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	3	3934	-	C0001;C7958	ancrage_propose	Face sternocostale, repère de surface.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	4	3935	-	C0001;C7959	ancrage_propose	Face inférieure, note 575 : orientation et synonymie.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	5	3936	-	C0001;C7960	ancrage_propose	Face pulmonaire droite, non ensemble des cavités droites.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	6	3937	-	C0001;C7961	ancrage_propose	Face pulmonaire gauche, non ensemble des cavités gauches.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	7	3938	-	C0001;C7962	ancrage_propose	Bord droit note 576 : contour apparent distinct d'une arête.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	8	3939	-	C0001;C7963	ancrage_propose	Bord inférieur aigu : géométrie à préciser.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	9	3940	-	C0001;C7964	ancrage_propose	Bord gauche obtus : géométrie à préciser.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	10	3941	-	C0001;C7965	ancrage_propose	Pointe externe distincte du repère apical de cavité.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	11	3942	-	C0001;C7966	ancrage_propose	Incisure apicale, morphométrie primaire spécifique manquante.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	12	3943	-	C0001;C7967	ancrage_propose	Sillon antérieur, note 577, repère distinct des vaisseaux.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	13	3944	-	C0001;C7968	ancrage_propose	Sillon inférieur anciennement postérieur, note 577.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	14	3945	-	C0001;C7969	ancrage_propose	Sillon atrioventriculaire, distinct du sinus coronaire.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	15	3946	-	C0001;C7970	ancrage_propose	Sillon terminal externe, note 578 ; distinct de la crête interne.	TA12_3932_3946

@@ -663,7 +663,7 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	104	4469	-	C0292	source_registre_C	Référence 
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	137	4502	-	C0293	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	144	4509	-	C0294	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	151	4516	-	C0295	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	1	3932	-	C0001	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_COEUR.tsv	1	3932	-	C0001	ancrage_propose	Organe composite, régions non additives.	TA12_3932_3946
 P01_AUDIT_TA2_CH12_COEUR.tsv	16	3947	-	C0014	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	19	3950	-	C0012	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	22	3953	-	C0016	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

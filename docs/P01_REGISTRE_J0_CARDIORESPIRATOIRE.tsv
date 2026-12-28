@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0001	A04	-	organ	Cœur	TA12:3932	G01	aggregate	NON_EVALUE
+C0001	A04	-	organ	Cœur, organe composite et propriétaire des chambres, parois et interfaces ; surfaces et sillons repérés en situation anatomique, sans ajouter les volumes des régions à ceux des chambres.	TA12:3932	G01	aggregate	NON_EVALUE
 C0002	A04	C0001	chamber	Oreillette droite	TA12:4022	G01	initial	NON_EVALUE
 C0003	A04	C0001	chamber	Ventricule droit	TA12:4038	G01	initial	NON_EVALUE
 C0004	A04	C0001	chamber	Oreillette gauche	TA12:4054	G01	initial	NON_EVALUE

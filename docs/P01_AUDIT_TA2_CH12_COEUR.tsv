@@ -1,19 +1,19 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-3932	rattache	C0001	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3933	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3934	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3935	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3936	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3937	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3938	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3939	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3940	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3941	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3942	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3943	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3944	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3945	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3946	differe	C0001	Relief ou orientation cardiaque ; pas de chambre ou stock supplémentaire	A_REVOIR	VERIFIE_SOURCE
+3932	rattache	C0001	Organe composite, régions non additives.	A_REVOIR	VERIFIE_SOURCE
+3933	differe	C0001;C7957	Base cardiaque distincte du plan basal ventriculaire.	A_REVOIR	VERIFIE_SOURCE
+3934	differe	C0001;C7958	Face sternocostale, repère de surface.	A_REVOIR	VERIFIE_SOURCE
+3935	differe	C0001;C7959	Face inférieure, note 575 : orientation et synonymie.	A_REVOIR	VERIFIE_SOURCE
+3936	differe	C0001;C7960	Face pulmonaire droite, non ensemble des cavités droites.	A_REVOIR	VERIFIE_SOURCE
+3937	differe	C0001;C7961	Face pulmonaire gauche, non ensemble des cavités gauches.	A_REVOIR	VERIFIE_SOURCE
+3938	differe	C0001;C7962	Bord droit note 576 : contour apparent distinct d'une arête.	A_REVOIR	VERIFIE_SOURCE
+3939	differe	C0001;C7963	Bord inférieur aigu : géométrie à préciser.	A_REVOIR	VERIFIE_SOURCE
+3940	differe	C0001;C7964	Bord gauche obtus : géométrie à préciser.	A_REVOIR	VERIFIE_SOURCE
+3941	differe	C0001;C7965	Pointe externe distincte du repère apical de cavité.	A_REVOIR	VERIFIE_SOURCE
+3942	differe	C0001;C7966	Incisure apicale, morphométrie primaire spécifique manquante.	A_REVOIR	VERIFIE_SOURCE
+3943	differe	C0001;C7967	Sillon antérieur, note 577, repère distinct des vaisseaux.	A_REVOIR	VERIFIE_SOURCE
+3944	differe	C0001;C7968	Sillon inférieur anciennement postérieur, note 577.	A_REVOIR	VERIFIE_SOURCE
+3945	differe	C0001;C7969	Sillon atrioventriculaire, distinct du sinus coronaire.	A_REVOIR	VERIFIE_SOURCE
+3946	differe	C0001;C7970	Sillon terminal externe, note 578 ; distinct de la crête interne.	A_REVOIR	VERIFIE_SOURCE
 3947	rattache	C0014	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3948	differe	C0014	Couche de l’épicarde ; pas le péricarde intégral	A_REVOIR	VERIFIE_SOURCE
 3949	differe	C0014	Couche de l’épicarde ; pas le péricarde intégral	A_REVOIR	VERIFIE_SOURCE

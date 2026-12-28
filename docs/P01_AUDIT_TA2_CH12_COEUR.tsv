@@ -89,22 +89,22 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4019	rattache	C8091	Sinus antérieur ou non adjacent, convention à préserver.	A_REVOIR	VERIFIE_SOURCE
 4020	rattache	C8092	Triangles intervalvulaires pulmonaires ; trois instances C8094–C8096.	A_REVOIR	VERIFIE_SOURCE
 4021	rattache	C8093	Crête supravalvulaire ou jonction sinotubulaire ; repère et plan d'imagerie distingués.	A_REVOIR	VERIFIE_SOURCE
-4022	rattache	C0002	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4023	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4024	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4025	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4026	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4027	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4028	differe	C0002;C0027	Jonction de la cave supérieure et de l’oreillette	A_REVOIR	VERIFIE_SOURCE
-4029	differe	C0002;C0032	Jonction du sinus coronaire et de l’oreillette ; ne pas la compter comme deuxième sinus	A_REVOIR	VERIFIE_SOURCE
-4030	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4031	differe	C0002;C0028	Jonction de la cave inférieure et de l’oreillette	A_REVOIR	VERIFIE_SOURCE
-4032	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4033	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4034	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4035	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4036	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4037	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4022	rattache	C0002	Chambre droite unique, région et jonctions détaillées séparément.	A_REVOIR	VERIFIE_SOURCE
+4023	rattache	C8107;C0002	Auricule droit, prolongement trabéculé de la chambre, distinct de la lumière totale ; paroi et faisceaux variables.	A_REVOIR	VERIFIE_SOURCE
+4024	rattache	C8108;C0002	Muscles pectinés de l'atrium droit, réseau de faisceaux issus de la crête terminale et s'insérant vers le vestibule ; ne pas assimiler aux trabécules ventriculaires.	A_REVOIR	VERIFIE_SOURCE
+4025	rattache	C8109;C0002	Crête terminale interne, relief myocardique à la limite du territoire cave et du territoire pectiné ; distincte du sillon externe C7970 et du nœud C0016.	A_REVOIR	VERIFIE_SOURCE
+4026	rattache	C8110;C0002	Territoires lisses de la paroi atriale droite, agrégat descriptif comprenant secteur veineux, corps et vestibule ; ne pas traiter comme volume indépendant.	A_REVOIR	VERIFIE_SOURCE
+4027	rattache	C8111;C0002	Sinus des veines caves, secteur d'accueil veineux incorporé à l'atrium droit pendant le développement ; limites par reliquats des valvules embryonnaires et crête terminale, distinct du corps.	A_REVOIR	VERIFIE_SOURCE
+4028	rattache	C8112;C0002;C0027	Orifice atrial de la veine cave supérieure C0027 ; plan de jonction propre, distinct du conduit et des prolongements myocardiques.	A_REVOIR	VERIFIE_SOURCE
+4029	rattache	C8113;C0002;C0032	Orifice du sinus coronaire C0032 dans l'atrium droit, distinct de la valvule locale et des autres terminaisons veineuses.	A_REVOIR	VERIFIE_SOURCE
+4030	rattache	C8114;C0002	Valvule de l'orifice du sinus coronaire (Thébésius), repli d'étendue et de composition variables, éventuellement absent ; pas un clapet idéal imposé.	A_REVOIR	VERIFIE_SOURCE
+4031	rattache	C8115;C0002;C0028	Orifice atrial de la veine cave inférieure C0028 ; contour parfois oblique et continuité intramurale à caractériser.	A_REVOIR	VERIFIE_SOURCE
+4032	rattache	C8116;C0002	Valvule de la cave inférieure (Eustache), vestige de la valvule droite du sinus veineux embryonnaire ; géométrie et persistance variables, ne pas imposer fermeture antireflux.	A_REVOIR	VERIFIE_SOURCE
+4033	rattache	C8117;C0002	Corps atrial droit au sens restreint de TA2, territoire issu de la région comprise entre valvule veineuse embryonnaire gauche et septum ; repère atténué après naissance, non chambre entière.	A_REVOIR	VERIFIE_SOURCE
+4034	rattache	C8118;C0002	Vestibule atrioventriculaire droit, paroi lisse portant les insertions des feuillets tricuspides ; distinct du corps, du sinus des caves et de l'orifice.	A_REVOIR	VERIFIE_SOURCE
+4035	rattache	C8119;C0002	Triangle du nœud atrioventriculaire, repère de surface lié au tendon C8024, à l'orifice coronaire C8113 et à l'insertion septale C8037 ; correction note 606, pas triangle sinoatrial ni tissu nodal identique.	A_REVOIR	VERIFIE_SOURCE
+4036	rattache	C8120;C0002	Ouvertures des veines cardiaques minimales dans l'atrium droit, à distinguer du sinus coronaire, de la petite veine cardiaque nommée et des canaux profonds.	A_REVOIR	VERIFIE_SOURCE
+4037	rattache	C8121;C0002	Isthme cavotricuspide, territoire inférieur entre jonction cave inférieure et attache du feuillet inférieur droit ; relief et longueur variables selon secteur et phase, non nouvelle chambre.	A_REVOIR	VERIFIE_SOURCE
 4038	rattache	C0003	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 4039	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
 4040	differe	C0003	Relief ou structure du ventricule droit ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE

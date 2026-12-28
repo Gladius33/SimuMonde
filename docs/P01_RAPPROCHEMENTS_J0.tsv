@@ -685,7 +685,7 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	51	3982	-	C0006	ancrage_propose	Mécanisme droit co
 P01_AUDIT_TA2_CH12_COEUR.tsv	56	3987	-	C0008	ancrage_propose	Mécanisme gauche complet ; note 592, mitral est synonyme, non second mécanisme.	ta2-coeur-valves-av
 P01_AUDIT_TA2_CH12_COEUR.tsv	62	3993	-	C0009	ancrage_propose	Valva : mécanisme complet, notes 594–595, pas uniquement les feuillets.	ta2-coeur-racine-aortique
 P01_AUDIT_TA2_CH12_COEUR.tsv	77	4008	-	C0007	ancrage_propose	Mécanisme pulmonaire complet, note 598, distinct des feuillets.	ta2-coeur-racine-pulmonaire
-P01_AUDIT_TA2_CH12_COEUR.tsv	91	4022	-	C0002	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_COEUR.tsv	91	4022	-	C0002	rapprochement_contextuel	Chambre droite unique, région et jonctions détaillées séparément.	ta2-coeur-atrium-droit
 P01_AUDIT_TA2_CH12_COEUR.tsv	107	4038	-	C0003	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	123	4054	-	C0004	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	131	4062	-	C0005	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

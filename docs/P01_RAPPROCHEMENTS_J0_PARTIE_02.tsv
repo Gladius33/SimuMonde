@@ -3413,3 +3413,14 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	202	3668	-	C7488;C3856;C3866;C3890;C74
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	203	3669	-	C7489;C7494	ancrage_propose	Relief de transition et distribution anatomique nerveuse, aucun seuil fonctionnel déduit.	ta2-penis-regions-3661-3671
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	204	3670	-	C7490;C7492	ancrage_propose	Septum nommé, bandes fibreuses contextuelles et limites à vérifier sans équivalence automatique.	ta2-penis-regions-3661-3671
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	205	3671	-	C7491	ancrage_propose	Repère de transition distinct de la couronne et du sillon.	ta2-penis-regions-3661-3671
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	206	3672	-	C7499;C7489;C7491	ancrage_propose	Sillon et repères de transition distincts.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	207	3673	-	C3853;C3854	variante_conditionnelle	Terme nommé et cellules candidates, présence et localisation non universelles, éponyme ambigu.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	208	3674	-	C7136	rapprochement_contextuel	Même orifice TA08:3458, aucune seconde frontière urinaire.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	209	3675	-	C3852;C7504;C7505;C7506;C7507	rapprochement_contextuel	Présence conditionnelle, versants, mesures épithéliales et développement distincts.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	210	3676	-	C7500;C7507	ancrage_propose	Repli préputial et maturation, pas orifice supplémentaire.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	211	3677	-	C7501;C7508	ancrage_propose	Repère médian et développement, distinct des cloisons profondes.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	212	3678	-	C3858;C7502;C7503	rapprochement_contextuel	Classe et instances latérales, continuité avec piliers, non double volume.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	213	3679	-	C3860;C7509;C7510	rapprochement_contextuel	Charpente, muscle et matrice distincts des volumes sanguins.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	214	3680	-	C3863;C3861;C7511	rapprochement_contextuel	Réseau des espaces et leur endothélium, compartiments et organites distincts.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	215	3681	-	C3866;C7512;C7513	rapprochement_contextuel	Note 528, tissu spongieux et organisation propre, pas de fusion avec la classe caverneuse.	ta2-penis-revetements-compartiments-3672-3682
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	216	3682	-	C3888	rapprochement_contextuel	Renvoi exact TA08:3455, même conduit au sein du corps spongieux.	ta2-penis-revetements-compartiments-3672-3682

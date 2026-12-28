@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C3866	A14	C0384	tissue	Corps spongieux pénien, territoire vasculaire distinct du corps caverneux	TH08:H3.07.02.8.00018;TH08_folio:78	G01;G06;G09;G14	deferred	NON_EVALUE
+C3866	A14	C0384	tissue	Corps spongieux pénien, territoire vasculaire distinct du corps caverneux selon TA2 note 528 ; rapport au conduit urétral sans assimiler volume sanguin et lumière urinaire.	TH08:H3.07.02.8.00018;TH08_folio:78;TA09:3681;note:528	G01;G06;G09;G14	deferred	NON_EVALUE
 C3867	A14	C3866	tissue	Enveloppe albuginéale du territoire spongieux, propriétés régionales à mesurer	TH08:H3.07.02.8.00019;TH08_folio:78	G06;G09;G14	deferred	NON_EVALUE
 C3868	A14	C3866	structure	Charpente trabéculaire spongieuse, espaces et tissu distincts	TH08:H3.07.02.8.00020;TH08_folio:78	G06;G09;G14	deferred	NON_EVALUE
 C3869	A14	C3866	tissue	Endothélium continu, ligne latine caverneuse mais contexte spongieux : attribution à arbitrer	TH08:H3.07.02.8.00021;TH08_folio:78	G01;G09;G14	deferred	NON_EVALUE
@@ -21,7 +21,7 @@ C3884	A14	C3883	tissue	Épithélium cylindrique stratifié du segment intermédi
 C3885	A14	C3883	tissue	Épithélium cylindrique pseudostratifié du segment intermédiaire	TH08:H3.07.02.9.00014;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3886	A14	C3882	tissue	Couche musculaire urétrale intermédiaire, composition à établir	TH08:H3.07.02.9.00015;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
 C3887	A14	C3886	tissue	Strate de muscle non strié dans cette couche, force non déduite	TH08:H3.07.02.9.00016;TH08_folio:78	G03;G06;G09;G14	deferred	NON_EVALUE
-C3888	A14	C3872	structure	Segment urétral spongieux masculin, lumière au sein du corps spongieux C3866 (note504), distincte des espaces sanguins C3871 ; subdivisions et continuités distales à instruire.	TH08:H3.07.02.9.00017;TH08_folio:78;TA08:3455	G03;G09;G14	deferred	NON_EVALUE
+C3888	A14	C3872	structure	Segment urétral spongieux masculin, lumière au sein du corps spongieux C3866 (note504), distincte des espaces sanguins C3871 ; subdivisions et continuités distales à instruire.	TH08:H3.07.02.9.00017;TH08_folio:78;TA08:3455;TA09:3682	G03;G09;G14	deferred	NON_EVALUE
 C3889	A14	C3888	tissue	Épithélium cylindrique pseudostratifié spongieux, territoire séparé	TH08:H3.07.02.9.00018;TH08_folio:78	G03;G09;G14	deferred	NON_EVALUE
 C3890	A14	C3888	structure	Fosse naviculaire, dilatation distale urétrale dans le gland ; distincte du méat externe C7136, du repli conditionnel C7135 et de la lacune majeure C7138.	TH08:H3.07.02.9.00019;TH08_folio:78;TA08:3456	G03;G09;G14	deferred	NON_EVALUE
 C3891	A14	C3890	tissue	Épithélium pavimenteux stratifié non kératinisé de région distale	TH08:H3.07.02.9.00020;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE

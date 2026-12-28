@@ -204,17 +204,17 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3669	rattache	C7489;C7494	Relief de transition et distribution anatomique nerveuse, aucun seuil fonctionnel déduit.	A_REVOIR	VERIFIE_SOURCE
 3670	rattache	C7490;C7492	Septum nommé, bandes fibreuses contextuelles et limites à vérifier sans équivalence automatique.	A_REVOIR	VERIFIE_SOURCE
 3671	rattache	C7491	Repère de transition distinct de la couronne et du sillon.	A_REVOIR	VERIFIE_SOURCE
-3672	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3673	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3674	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3675	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3676	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3677	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3678	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3679	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3680	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3681	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3682	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
+3672	rattache	C7499;C7489;C7491	Sillon et repères de transition distincts.	A_REVOIR	VERIFIE_SOURCE
+3673	rattache	C3853;C3854	Terme nommé et cellules candidates, présence et localisation non universelles, éponyme ambigu.	A_REVOIR	VERIFIE_SOURCE
+3674	rattache	C7136	Même orifice TA08:3458, aucune seconde frontière urinaire.	A_REVOIR	VERIFIE_SOURCE
+3675	rattache	C3852;C7504;C7505;C7506;C7507	Présence conditionnelle, versants, mesures épithéliales et développement distincts.	A_REVOIR	VERIFIE_SOURCE
+3676	rattache	C7500;C7507	Repli préputial et maturation, pas orifice supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3677	rattache	C7501;C7508	Repère médian et développement, distinct des cloisons profondes.	A_REVOIR	VERIFIE_SOURCE
+3678	rattache	C3858;C7502;C7503	Classe et instances latérales, continuité avec piliers, non double volume.	A_REVOIR	VERIFIE_SOURCE
+3679	rattache	C3860;C7509;C7510	Charpente, muscle et matrice distincts des volumes sanguins.	A_REVOIR	VERIFIE_SOURCE
+3680	rattache	C3863;C3861;C7511	Réseau des espaces et leur endothélium, compartiments et organites distincts.	A_REVOIR	VERIFIE_SOURCE
+3681	rattache	C3866;C7512;C7513	Note 528, tissu spongieux et organisation propre, pas de fusion avec la classe caverneuse.	A_REVOIR	VERIFIE_SOURCE
+3682	rattache	C3888	Renvoi exact TA08:3455, même conduit au sein du corps spongieux.	A_REVOIR	VERIFIE_SOURCE
 3683	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
 3684	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
 3685	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE

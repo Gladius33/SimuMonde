@@ -3613,3 +3613,16 @@ P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	20	3910	-	C0029;C7929	ancrage_propos
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	21	3911	-	C0655;C0029	rapprochement_contextuel	Sinus veineux générique ; ne pas assimiler sinus duraux, scléral ou embryonnaire.	TA12_3904_3914
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	22	3912	-	C0029;C7930	ancrage_propose	Connexion anatomique sans flux supplémentaire ni sens déterminé.	TA12_3904_3914
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	24	3914	-	C0029;C7931	ancrage_propose	Trajet collatéral distinct du recrutement et du remodelage.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	25	3915	-	C0161;C0163;C0164;C7939	rapprochement_contextuel	Famille lymphatique et sous-types, pas de trajet supplémentaire.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	26	3916	-	C0163;C7942	rapprochement_contextuel	Classe superficielle ; collecteur et distribution régionale non équivalents à toute classe.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	27	3917	-	C0164;C7943	rapprochement_contextuel	Classe profonde ; voies selon territoire, connexions conditionnelles.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	28	3918	-	C0161;C0136	rapprochement_contextuel	Note 573 : terme issu de la nomenclature histologique ; exemple intestinal spécialisé, pas de stock supplémentaire.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	29	3919	-	-	rubrique_non_additive	Rubrique générique de vaisseau, non additive aux classes.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	34	3924	-	C0165	ancrage_propose	Valvule lymphatique intraluminale, distincte des ouvertures initiales.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	35	3925	-	-	rubrique_non_additive	Rubrique de réseaux, non additive aux voies réellement instanciées.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	36	3926	-	C0657;C0029	rapprochement_contextuel	Plexus veineux générique C0657, réseau systémique contextuel.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	37	3927	-	C0029;C7951	ancrage_propose	Plexus artériel, topologie régionale à distinguer du débit.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	38	3928	-	C0029;C7952;C0089	rapprochement_contextuel	Réseau admirable topologique, glomérule exemple de connexion entre artérioles, pas identité générique.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	39	3929	-	C0029;C7953	ancrage_propose	Réseau articulaire régional, pas d'ajout de volume à ses branches.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	40	3930	-	C0669;C0163;C0164	rapprochement_contextuel	Plexus lymphatique générique, collecteurs exemples contextuels.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	41	3931	-	C0161;C0136;C7954	ancrage_propose	Note 574 : réseau lymphocapillaire, maillage distinct d'un segment ou collecteur.	TA12_3915_3931

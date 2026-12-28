@@ -2,11 +2,11 @@ id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propo
 C0158	A16	C0116	compartment	Interstitium tissulaire, hors lumière vasculaire	OS21.1	G03;G08	initial	NON_EVALUE
 C0159	A04	-	interface	Paroi d’échange microvasculaire du territoire représentatif	OS20.3	G08	initial	NON_EVALUE
 C0160	A04	C0159	interface	Glycocalyx endothélial et frontière sous-glycocalyx	REF_MICRO	G08	deferred	NON_EVALUE
-C0161	A12	-	vessel	Capillaires lymphatiques initiaux, hors spécialisation digestive	OS21.1	G08	initial	NON_EVALUE
+C0161	A12	-	vessel	Capillaires lymphatiques initiaux génériques, spécialisation digestive C0136 séparée ; note TA2 573, distinguer maille et segment ainsi que support endothélial.	OS21.1	G08	initial	NON_EVALUE
 C0162	A12	C0161	interface	Entrées endothéliales des capillaires lymphatiques	OS21.1	G08	aggregate	NON_EVALUE
-C0163	A12	-	vessel	Collecteurs superficiels, repère de trajet	OS21.1	G08	aggregate	NON_EVALUE
-C0164	A12	-	vessel	Collecteurs profonds, repère de trajet	OS21.1	G08	aggregate	NON_EVALUE
-C0165	A12	-	interface	Valvules des collecteurs lymphatiques	OS21.1	G08	aggregate	NON_EVALUE
+C0163	A12	-	vessel	Collecteurs superficiels, repère de trajet et sous-ensemble des vaisseaux superficiels ; continuité et drainage par territoire à instruire.	OS21.1	G08	aggregate	NON_EVALUE
+C0164	A12	-	vessel	Collecteurs profonds, repère de trajet et sous-ensemble des vaisseaux profonds ; connexions superficielles et topologie conditionnelles.	OS21.1	G08	aggregate	NON_EVALUE
+C0165	A12	-	interface	Valvules lymphatiques intraluminales, notamment précollecteurs et collecteurs ; distinguer feuillets, sinus et ouvertures des capillaires initiaux.	OS21.1	G08	aggregate	NON_EVALUE
 C0166	A12	-	organ	Ganglion lymphatique, unité de passage représentative	TA13:5192	G08;G09	aggregate	NON_EVALUE
 C0167	A12	C0166	structure	Capsule ganglionnaire	TA13:5193	G08;G09	deferred	NON_EVALUE
 C0168	A12	C0166	structure	Hile ganglionnaire	TA13:5194	G08;G09	deferred	NON_EVALUE

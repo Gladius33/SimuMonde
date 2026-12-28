@@ -24,6 +24,6 @@ C0665	A12	C0663	tissue	Couche fibreuse du collecteur lymphatique	TH08:H3.09.02.0
 C0666	A12	-	tissue	Soutien sous-endothélial de paroi lymphatique	TH08:H3.09.02.0.05014	G08	deferred	NON_EVALUE
 C0667	A12	C0165	structure	Feuillet de valvule lymphatique, distinct de la valvule veineuse	TH08:H3.09.02.0.05016	G08	deferred	NON_EVALUE
 C0668	A12	C0165	compartment	Sinus valvulaire lymphatique, non second stock autonome	TH08:H3.09.02.0.05017	G08	deferred	NON_EVALUE
-C0669	A12	-	structure	Plexus lymphatique, regroupement de voies	TH08:H3.09.02.0.05020	G08	deferred	NON_EVALUE
+C0669	A12	-	structure	Plexus lymphatique, regroupement de voies et connexions régionales ; distinguer réseau des capillaires initiaux C7954 et collecteurs.	TH08:H3.09.02.0.05020	G08	deferred	NON_EVALUE
 C0670	A12	-	vessel	Vaisseau lymphatique associé à la paroi d'un vaisseau sanguin	TH08:H3.09.02.0.06002	G08	deferred	NON_EVALUE
 C0671	A04	-	vessel	Petit vaisseau sanguin nourricier de paroi vasculaire, selon territoire	TH08:H3.09.02.0.06003	G01;G08	deferred	NON_EVALUE

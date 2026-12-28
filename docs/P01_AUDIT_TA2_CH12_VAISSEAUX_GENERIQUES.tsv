@@ -23,20 +23,20 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3912	differe	C0029;C7930	Connexion anatomique sans flux supplémentaire ni sens déterminé.	A_REVOIR	VERIFIE_SOURCE
 3913	rattache	C0259	Note 572 : liaison artériole–veinule, non toute liaison artère–veine.	A_REVOIR	VERIFIE_SOURCE
 3914	differe	C0029;C7931	Trajet collatéral distinct du recrutement et du remodelage.	A_REVOIR	VERIFIE_SOURCE
-3915	repere	C0161;C0163;C0164	Famille lymphatique, ne crée pas d’itinéraire supplémentaire	A_REVOIR	VERIFIE_SOURCE
-3916	agrege	C0163	Repère superficiel ; le collecteur est un grain de trajet	A_REVOIR	VERIFIE_SOURCE
-3917	agrege	C0164	Repère profond ; le collecteur est un grain de trajet	A_REVOIR	VERIFIE_SOURCE
-3918	agrege	C0161;C0136	Type capillaire générique et exemple intestinal spécialisé, pas de troisième stock	A_REVOIR	VERIFIE_SOURCE
-3919	repere	-	Vaisseau générique, ne compte pas avec ses classes comme structure en plus	A_REVOIR	VERIFIE_SOURCE
-3920	rattache	C0255	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3921	rattache	C0256	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3922	rattache	C0257	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3923	rattache	C0258	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3924	rattache	C0165	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3925	repere	-	Famille de réseaux ; vérifier un territoire avant de fixer un graphe	A_REVOIR	VERIFIE_SOURCE
-3926	differe	C0029	Géométrie de réseau à spécifier avant modélisation distincte	A_REVOIR	VERIFIE_SOURCE
-3927	differe	C0029	Géométrie de réseau à spécifier avant modélisation distincte	A_REVOIR	VERIFIE_SOURCE
-3928	differe	C0029	Géométrie de réseau à spécifier avant modélisation distincte	A_REVOIR	VERIFIE_SOURCE
-3929	differe	C0029	Géométrie de réseau à spécifier avant modélisation distincte	A_REVOIR	VERIFIE_SOURCE
-3930	differe	C0163;C0164	Maillage lymphatique, ne pas assimiler à un seul collecteur	A_REVOIR	VERIFIE_SOURCE
-3931	differe	C0161;C0136	Maillage capillaire non représenté par un seul nœud	A_REVOIR	VERIFIE_SOURCE
+3915	repere	C0161;C0163;C0164;C7939	Famille lymphatique et sous-types, pas de trajet supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3916	agrege	C0163;C7942	Classe superficielle ; collecteur et distribution régionale non équivalents à toute classe.	A_REVOIR	VERIFIE_SOURCE
+3917	agrege	C0164;C7943	Classe profonde ; voies selon territoire, connexions conditionnelles.	A_REVOIR	VERIFIE_SOURCE
+3918	agrege	C0161;C0136	Note 573 : terme issu de la nomenclature histologique ; exemple intestinal spécialisé, pas de stock supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3919	repere	-	Rubrique générique de vaisseau, non additive aux classes.	A_REVOIR	VERIFIE_SOURCE
+3920	rattache	C0255	Couche externe là où présente, limites et matrice selon classe.	A_REVOIR	VERIFIE_SOURCE
+3921	rattache	C0256	Couche moyenne, épaisseur, composition et activité séparées.	A_REVOIR	VERIFIE_SOURCE
+3922	rattache	C0257	Couche interne et soutien endothélial, distincte du calibre.	A_REVOIR	VERIFIE_SOURCE
+3923	rattache	C0258	Valvule veineuse ; feuillet, sinus et dynamique à documenter.	A_REVOIR	VERIFIE_SOURCE
+3924	rattache	C0165	Valvule lymphatique intraluminale, distincte des ouvertures initiales.	A_REVOIR	VERIFIE_SOURCE
+3925	repere	-	Rubrique de réseaux, non additive aux voies réellement instanciées.	A_REVOIR	VERIFIE_SOURCE
+3926	rattache	C0657;C0029	Plexus veineux générique C0657, réseau systémique contextuel.	A_REVOIR	VERIFIE_SOURCE
+3927	differe	C0029;C7951	Plexus artériel, topologie régionale à distinguer du débit.	A_REVOIR	VERIFIE_SOURCE
+3928	differe	C0029;C7952;C0089	Réseau admirable topologique, glomérule exemple de connexion entre artérioles, pas identité générique.	A_REVOIR	VERIFIE_SOURCE
+3929	differe	C0029;C7953	Réseau articulaire régional, pas d'ajout de volume à ses branches.	A_REVOIR	VERIFIE_SOURCE
+3930	rattache	C0669;C0163;C0164	Plexus lymphatique générique, collecteurs exemples contextuels.	A_REVOIR	VERIFIE_SOURCE
+3931	differe	C0161;C0136;C7954	Note 574 : réseau lymphocapillaire, maillage distinct d'un segment ou collecteur.	A_REVOIR	VERIFIE_SOURCE

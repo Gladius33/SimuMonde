@@ -808,10 +808,10 @@ P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	11	3901	-	C0262	rapprochement_contex
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	11	3901	-	C0253	ancrage_propose	Classe capillaire sanguine générique, distincte des lits régionaux.	TA12_3891_3903
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	13	3903	-	C0254	ancrage_propose	Veinule générique, sous-types et observables à distinguer du capillaire aval.	TA12_3891_3903
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	23	3913	-	C0259	ancrage_propose	Note 572 : liaison artériole–veinule, non toute liaison artère–veine.	TA12_3904_3914
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	30	3920	-	C0255	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	31	3921	-	C0256	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	32	3922	-	C0257	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	33	3923	-	C0258	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	30	3920	-	C0255	ancrage_propose	Couche externe là où présente, limites et matrice selon classe.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	31	3921	-	C0256	ancrage_propose	Couche moyenne, épaisseur, composition et activité séparées.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	32	3922	-	C0257	ancrage_propose	Couche interne et soutien endothélial, distincte du calibre.	TA12_3915_3931
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	33	3923	-	C0258	ancrage_propose	Valvule veineuse ; feuillet, sinus et dynamique à documenter.	TA12_3915_3931
 P01_AUDIT_TA2_CH12_VAISSEAUX_PULMONAIRES.tsv	3	4075	-	C0020	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_PULMONAIRES.tsv	5	4077	-	C0021	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_PULMONAIRES.tsv	19	4091	-	C0022	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

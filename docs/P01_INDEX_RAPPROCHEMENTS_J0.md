@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3523 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3789 |
-| Total | Union des trois fichiers | 8118 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3531 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3797 |
+| Total | Union des trois fichiers | 8126 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -279,3 +279,5 @@ Le 28 décembre à 07 h, huit dispositions TA2 3770–3777 ajoutées en partie 0
 Le 28 décembre à 07 h 30, trois nouvelles dispositions TA2 3778–3780 et trois clés existantes 3781–3783 affinées. Replis, réseaux, muscle et fascia distincts, sans doublon d'identifiants.
 
 Le 28 décembre à 08 h, six nouvelles dispositions TA2 3784–3789. Synonymes des notes 547–548 conservés, plis et récessus distincts ; 3789 collectif contextuel.
+
+Le 28 décembre à 08 h 30, huit nouvelles dispositions TA2 3790–3797. Collectif 3790 contextuel, plis et fosses latéralisés, ouraque et reliquats artériels, relief épigastrique et triangle pariétal distincts.

@@ -4,6 +4,8 @@ Statut : **J0 en cours, carte de haut niveau à relire**. Les lignes ci-dessous 
 
 La [matrice de périmètre J0](P01_MATRICE_PERIMETRE_J0.md) relie les 16 chapitres TA2 et détaille les contrôles nécessaires avant de déclarer l’inventaire achevé.
 
+**Lecture de la carte :** la [suite, à partir du §260 et de K1327](P01_CARTOGRAPHIE_ORGANISME_SUITE.md), prolonge ce fichier. Compter les identifiants K dans l'union des deux documents, sans renumérotation ni double comptage.
+
 ## 1. Deux cartes, reliées par des identifiants
 
 - **Anatomie et histologie : de quoi l’organisme est-il fait ?** Une structure possède un identifiant stable, une référence externe, un niveau (système, organe, partie, compartiment, tissu ou état transitoire), une localisation et, le cas échéant, une latéralité. Les synonymes sont des alias ; les relations « partie de », « contient » et « tapissé par » ne se confondent pas.
@@ -4233,3 +4235,5 @@ Source : [FIPAT TA2 2.07, partie 3, pages PDF 2–3 et notes 411–413 page 39](
 | K1326 | C7682/C7678 ↔ C7562/C7563/C6635/C2074/C2068 | G03 / G05 / G06 / G09 / G15 | Comparer la présence et les limites des replis péricæcaux, distinguer fixation externe et passage luminal ; cas clinique et variante isolée non assimilés à physiologie saine. V1717–V1718 ; V1642 documentaire. |
 
 **Preuves candidates** : [V1713 — Variante de fosse paraduodénale et replis](P01_V1713_FOSSE_PARADUODENALE_VARIANTE.md) K1324 ; [V1714 — Rapports de la veine mésentérique inférieure en imagerie](P01_V1714_VEINE_MESENTERIQUE_INFERIEURE_IMAGERIE.md) K1324 ; [V1715 — Limites des récessus iléocæcaux et extension du pli](P01_V1715_PLIS_ILEOCAECAUX_EXTENSION.md) K1325 ; [V1716 — Variations des origines artérielles cæcales](P01_V1716_ARTERES_CAECALES_VARIATION.md) K1325 ; [V1717 — Pli iléocæcal et limite de l'alias avasculaire](P01_V1717_PLI_TREVES_LIMITE_CLINIQUE.md) K1326 ; [V1718 — Variantes péritonéales et récessus péricæcal](P01_V1718_REPLIS_PERICAECAUX_VARIANTES.md) K1326. Six dossiers, dont une correspondance et un cas clinique. Prochaine tranche : TA2 3790 et suivantes.
+
+**Suite : [§260 et suivants, K1327 et suivants](P01_CARTOGRAPHIE_ORGANISME_SUITE.md).** Les sections et identifiants précédents restent ici.

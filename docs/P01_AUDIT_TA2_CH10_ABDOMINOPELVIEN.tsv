@@ -90,14 +90,14 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3787	rattache	C7677;C0234	Pli vasculaire cæcal, limite associée au récessus supérieur ; ne pas l'identifier à une artère ou à la lèvre luminale.	A_REVOIR	VERIFIE_SOURCE
 3788	rattache	C7678;C0234	Pli iléocæcal inférieur de Treves ; limites avec mésoappendice, récessus inférieur et paroi iléale distinctes, alias avasculaire non interprété comme zéro flux.	A_REVOIR	VERIFIE_SOURCE
 3789	repere	C0234;C7563;C7682	Collectif des plis cæcaux, rapprochement contextuel au revêtement et à la géométrie des limites rétrocæcales ; ne pas déduire un pli unique ni une liste d'instances uniforme.	A_REVOIR	VERIFIE_SOURCE
-3790	repere	C0234	Famille de replis antérieurs, sans stockage	A_REVOIR	VERIFIE_SOURCE
-3791	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
-3792	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
-3793	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
-3794	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
-3795	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
-3796	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
-3797	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
+3790	repere	C0234;C7592	Collectif des structures péritonéales antérieures, rapprochement contextuel au feuillet régional ; pas de stockage additionnel.	A_REVOIR	VERIFIE_SOURCE
+3791	rattache	C7683;C0234	Pli ombilical médian (note 549), relief du reliquat C7691 issu de l'ouraque C7690, distinct de ces deux entités.	A_REVOIR	VERIFIE_SOURCE
+3792	rattache	C7684;C0234	Fosse supravésicale, zone potentielle au-dessus de la vessie, distincte du lumen et du paravésical extrapéritonéal.	A_REVOIR	VERIFIE_SOURCE
+3793	rattache	C7685;C0234	Pli ombilical médial bilatéral (note 550), reliquat artériel C0286 sous-jacent ; convention clinique latéral non équivalente à TA2 3796.	A_REVOIR	VERIFIE_SOURCE
+3794	rattache	C7686;C0234	Fosse inguinale médiale, région péritonéale distincte du triangle de paroi et de la lumière du canal.	A_REVOIR	VERIFIE_SOURCE
+3795	rattache	C7687;C0234	Triangle inguinal de Hesselbach (note 551), région de paroi ; distinguer triangle de Hessert, fosse médiale et orifice myopectiné.	A_REVOIR	VERIFIE_SOURCE
+3796	rattache	C7688;C0234	Pli ombilical latéral (note 552), relief des vaisseaux épigastriques inférieurs, à distinguer du reliquat d'artère ombilicale.	A_REVOIR	VERIFIE_SOURCE
+3797	rattache	C7689;C0234	Fosse inguinale latérale, région latérale au pli épigastrique, rapport à l'anneau profond sans présumer une communication.	A_REVOIR	VERIFIE_SOURCE
 3798	repere	C0234	Famille de replis pelviens, sans stockage	A_REVOIR	VERIFIE_SOURCE
 3799	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE
 3800	differe	C0232;C0234	Structure pelvienne : maintenir le profil anatomique et sa relation avec les organes	A_REVOIR	VERIFIE_SOURCE

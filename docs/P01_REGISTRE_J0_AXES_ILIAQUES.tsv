@@ -6,4 +6,4 @@ C0282	A04	C0280	vessel	Axe iliaque externe, repère vers le membre inférieur	TA
 C0283	A04	C0281	vessel	Artère ombilicale, repère du trajet à qualifier selon le profil	TA12:4316	G15	aggregate	NON_EVALUE
 C0284	A04	C0283	region	Portion perméable de l’artère ombilicale, repère anatomique	TA12:4317	G15	deferred	NON_EVALUE
 C0285	A04	C0283	region	Portion oblitérée de l’artère ombilicale, distincte de la portion perméable	TA12:4321	G15	deferred	NON_EVALUE
-C0286	A04	C0285	structure	Ligament ombilical médial, repère du reliquat sans conduit par défaut	TA12:4322	G15	deferred	NON_EVALUE
+C0286	A04	C0285	structure	Ligament ombilical médial, reliquat de portion oblitérée de l'artère ombilicale ; distinguer côté, terminaison variable, pli séreux C7685 et portion proximale perméable C0284. Ne pas assimiler au ligament médian de l'ouraque.	TA12:4322;PMID:19108025	G15	deferred	NON_EVALUE

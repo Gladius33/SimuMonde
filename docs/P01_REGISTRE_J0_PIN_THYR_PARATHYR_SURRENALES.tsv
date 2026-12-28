@@ -18,10 +18,10 @@ C1625	A09	C1624	component	Bulle colloïdale, repère morphologique sans volume i
 C1626	A09	-	organ	Glande thyroïdienne accessoire, occurrence conditionnelle anatomique distincte de prolongement pyramidal continu ; pas de sécrétion supposée.	TH08:H3.08.02.4.00012;TA11:3869	G12;G07	deferred	NON_EVALUE
 C1627	A04	C0244	compartment	Réseau capillaire périfolliculaire de la thyroïde	TH08:H3.08.02.4.00013	G08;G12	deferred	NON_EVALUE
 C1628	A12	C0244	compartment	Réseau lymphocapillaire périvasculaire thyroïdien	TH08:H3.08.02.4.00014	G08;G12	deferred	NON_EVALUE
-C1629	A09	C0245	cell	Cellule endocrine parathyroïdienne, catégorie	TH08:H3.08.02.5.00002	G11;G12	deferred	NON_EVALUE
-C1630	A09	C1629	cell	Cellule principale parathyroïdienne claire, aspect histologique	TH08:H3.08.02.5.00003	G11;G12	deferred	NON_EVALUE
-C1631	A09	C1629	cell	Cellule principale parathyroïdienne dense, aspect histologique	TH08:H3.08.02.5.00004	G11;G12	deferred	NON_EVALUE
-C1632	A09	C1629	cell	Cellule oxyphile parathyroïdienne	TH08:H3.08.02.5.00005	G11;G12	deferred	NON_EVALUE
+C1629	A09	C0245	cell	Cellule endocrine parathyroïdienne, catégorie ; différencier morphotypes, contenu, activité et dosage circulant.	TH08:H3.08.02.5.00002	G11;G12	deferred	NON_EVALUE
+C1630	A09	C1629	cell	Cellule principale parathyroïdienne claire, aspect histologique dépendant de méthode ; pas d'état sécrétoire imposé.	TH08:H3.08.02.5.00003	G11;G12	deferred	NON_EVALUE
+C1631	A09	C1629	cell	Cellule principale parathyroïdienne dense, aspect histologique dépendant de méthode ; pas de débit attribué par morphologie seule.	TH08:H3.08.02.5.00004	G11;G12	deferred	NON_EVALUE
+C1632	A09	C1629	cell	Cellule oxyphile parathyroïdienne, morphotype à distinguer de cellule principale ; abondance d'organites ne démontre pas fonction endocrine.	TH08:H3.08.02.5.00005	G11;G12	deferred	NON_EVALUE
 C1633	A09	C0246	structure	Capsule surrénalienne, ensemble de couches	TH08:H3.08.02.6.00002;TA11:3880	G03;G12	deferred	NON_EVALUE
 C1634	A09	C1633	tissue	Couche fibreuse de la capsule surrénalienne	TH08:H3.08.02.6.00003	G03;G12	deferred	NON_EVALUE
 C1635	A09	C1633	tissue	Couche cellulaire de la capsule surrénalienne	TH08:H3.08.02.6.00004	G03;G12	deferred	NON_EVALUE
@@ -41,6 +41,6 @@ C1648	A04	C0247	compartment	Plexus veineux médullosurrénalien, distinct du com
 C1649	A04	C0247	vessel	Veine centrale surrénalienne, repère de drainage local	TH08:H3.08.02.6.00020	G08;G12	deferred	NON_EVALUE
 C1650	A09	C0244	region	Isthme thyroïdien, continuité entre lobes si présent ; absence ou géométrie variable documentée, pas de stock additionnel.	TA11:3866	G12	deferred	NON_EVALUE
 C1651	A09	C0244	region	Lobe pyramidal thyroïdien, prolongement conditionnel ; distinguer attache fibreuse C7854, tissu accessoire et trajet embryonnaire.	TA11:3867	G12	deferred	NON_EVALUE
-C1652	A09	C0245	organ	Parathyroïde supérieure, catégorie topographique, nombre variable	TA11:3871	G11;G12	deferred	NON_EVALUE
-C1653	A09	C0245	organ	Parathyroïde inférieure, catégorie topographique, nombre variable	TA11:3872	G11;G12	deferred	NON_EVALUE
-C1654	A09	C0245	organ	Parathyroïde accessoire, variante conditionnelle	TA11:3873	G11;G12	deferred	NON_EVALUE
+C1652	A09	C0245	organ	Parathyroïde supérieure, classe topographique ; instances latéralisées conditionnelles C7859/C7860 ; ne pas supposer occurrence symétrique.	TA11:3871	G11;G12	deferred	NON_EVALUE
+C1653	A09	C0245	organ	Parathyroïde inférieure, classe topographique ; instances conditionnelles C7861/C7862, migration et positions variables.	TA11:3872	G11;G12	deferred	NON_EVALUE
+C1654	A09	C0245	organ	Parathyroïde accessoire, surnombre conditionnel ; une localisation inhabituelle ne prouve pas une glande surnuméraire.	TA11:3873	G11;G12	deferred	NON_EVALUE

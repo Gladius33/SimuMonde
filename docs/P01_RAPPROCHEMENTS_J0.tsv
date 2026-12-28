@@ -544,10 +544,10 @@ P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	16	3866	-	C0244;C1650	ancrage_propose	Isthme 
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	17	3867	-	C0244;C1651	variante_conditionnelle	Prolongement pyramidal conditionnel explicitement parenthésé ; attache C7854 et trajet embryonnaire distincts.	TA11_3862_3869
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	18	3868	-	C0244;C1616	ancrage_propose	Capsule nommée par TA2 ; divergence sur continuité et définition anatomique, interface C7857.	TA11_3862_3869
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	19	3869	-	C0244;C1626	variante_conditionnelle	Glande accessoire conditionnelle parenthésée, distinguée d'un lobe continu.	TA11_3862_3869
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	20	3870	-	C0245	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	21	3871	-	C1652	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	22	3872	-	C1653	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	23	3873	-	C1654	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	20	3870	-	C0245	ancrage_propose	Collectif non additif des glandes ; distinguer nombre réel, détection et distribution.	TA11_3870_3873
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	21	3871	-	C0245;C1652;C7859;C7860	ancrage_propose	Classe supérieure et instances latéralisées conditionnelles ; position ectopique possible.	TA11_3870_3873
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	22	3872	-	C0245;C1653;C7861;C7862	ancrage_propose	Classe inférieure et instances latéralisées conditionnelles ; distinguer origine, trajet de descente et topographie finale.	TA11_3870_3873
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	23	3873	-	C0245;C1654	variante_conditionnelle	Glande accessoire parenthésée, variante conditionnelle distincte d'une ectopie sans surnombre.	TA11_3870_3873
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	24	3874	-	C0246	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	30	3880	-	C1633	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	31	3881	-	C0110	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

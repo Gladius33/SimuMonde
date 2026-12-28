@@ -18,10 +18,10 @@ ta2_2_07_ch11_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3867	differe	C0244;C1651	Prolongement pyramidal conditionnel explicitement parenthésé ; attache C7854 et trajet embryonnaire distincts.	A_REVOIR	VERIFIE_SOURCE
 3868	differe	C0244;C1616	Capsule nommée par TA2 ; divergence sur continuité et définition anatomique, interface C7857.	A_REVOIR	VERIFIE_SOURCE
 3869	differe	C0244;C1626	Glande accessoire conditionnelle parenthésée, distinguée d'un lobe continu.	A_REVOIR	VERIFIE_SOURCE
-3870	rattache	C0245	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3871	differe	C0245;C1652	Topographie parathyroïdienne à conserver sans fixer un nombre invariant Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3872	differe	C0245;C1653	Topographie parathyroïdienne à conserver sans fixer un nombre invariant Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3873	differe	C0245;C1654	Topographie parathyroïdienne à conserver sans fixer un nombre invariant ; repérer la variante signalée Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3870	rattache	C0245	Collectif non additif des glandes ; distinguer nombre réel, détection et distribution.	A_REVOIR	VERIFIE_SOURCE
+3871	differe	C0245;C1652;C7859;C7860	Classe supérieure et instances latéralisées conditionnelles ; position ectopique possible.	A_REVOIR	VERIFIE_SOURCE
+3872	differe	C0245;C1653;C7861;C7862	Classe inférieure et instances latéralisées conditionnelles ; distinguer origine, trajet de descente et topographie finale.	A_REVOIR	VERIFIE_SOURCE
+3873	differe	C0245;C1654	Glande accessoire parenthésée, variante conditionnelle distincte d'une ectopie sans surnombre.	A_REVOIR	VERIFIE_SOURCE
 3874	rattache	C0246	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3875	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
 3876	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE

@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3778 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4114 (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8373 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3781 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4118 (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8376 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -329,3 +329,5 @@ Le 28 décembre à 22 h 30, trois clés historiques (4091–4093) affinées et s
 Le 28 décembre à 23 h, six nouvelles dispositions TA2 4101–4106. Distribution inférieure gauche, A6 et branches basales ; A7 nommée sans présumer une tige indépendante, trajets et territoires combinés distincts. Les six positions étaient déjà liées.
 
 Le 28 décembre à 23 h 30, une clé historique (4108) affinée sur le conduit supérieur droit, sept nouvelles dispositions 4107/4109–4114. Note 623, branches veineuses non exclusivement intersegmentaires ; tributaires supérieurs et moyens, confluences et ouvertures séparées. Les huit positions étaient déjà liées.
+
+Le 29 décembre à 00 h, une clé historique (4115) affinée et trois nouvelles dispositions 4116–4118. Conduit inférieur, V6, collecteurs basaux et réseaux conditionnels ; distinguer territoire, branche et point de confluence, sans recouvrement compté deux fois. Les quatre positions étaient déjà liées.

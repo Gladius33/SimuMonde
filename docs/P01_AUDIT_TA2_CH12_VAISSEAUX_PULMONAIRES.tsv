@@ -41,10 +41,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4112	rattache	C8268;C6918;C8264;C0024	Retour veineux moyen droit ; voie supérieure fréquente mais non unique, réseau distinct du territoire et des ouvertures.	A_REVOIR	VERIFIE_SOURCE
 4113	rattache	C8269;C6919;C6865;C8268	Retour latéral V4 moyen droit, trajet ou confluence à instruire, distinct du basal latéral.	A_REVOIR	VERIFIE_SOURCE
 4114	rattache	C8270;C6920;C6866;C8268	Retour médial V5 moyen droit, trajet ou confluence conditionnels, distinct du basal médial.	A_REVOIR	VERIFIE_SOURCE
-4115	agrege	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4116	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4117	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4118	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4115	rattache	C8279;C0024;C8168;C8288	Conduit inférieur droit distinct du collectif et de l'ouverture atriale conditionnelle ; destinations des tributaires variables.	A_REVOIR	VERIFIE_SOURCE
+4116	rattache	C8280;C6923;C6868;C8285;C8286	Retour supérieur V6 inférieur droit ; distinction territoires supérieur et subsupérieur et trajet conditionnel vers voie supérieure.	A_REVOIR	VERIFIE_SOURCE
+4117	rattache	C8281;C8283;C8284;C8287;C6924;C6925;C6926	Collecteur basal supérieur, repère topologique ; les tributaires et leurs territoires ne correspondent pas nécessairement à des paires fixes.	A_REVOIR	VERIFIE_SOURCE
+4118	rattache	C8282;C8283;C8287;C6926;C6927	Collecteur basal inférieur, repère de confluence, possibilité de drainage partagé, pas d'identité avec un seul territoire ou avec le conduit inférieur.	A_REVOIR	VERIFIE_SOURCE
 4119	agrege	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
 4120	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
 4121	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE

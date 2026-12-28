@@ -687,7 +687,7 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	62	3993	-	C0009	ancrage_propose	Valva : mécanisme 
 P01_AUDIT_TA2_CH12_COEUR.tsv	77	4008	-	C0007	ancrage_propose	Mécanisme pulmonaire complet, note 598, distinct des feuillets.	ta2-coeur-racine-pulmonaire
 P01_AUDIT_TA2_CH12_COEUR.tsv	91	4022	-	C0002	rapprochement_contextuel	Chambre droite unique, région et jonctions détaillées séparément.	ta2-coeur-atrium-droit
 P01_AUDIT_TA2_CH12_COEUR.tsv	107	4038	-	C0003	rapprochement_contextuel	Chambre droite unique ; secteurs et structures distincts.	ta2-coeur-ventricule-droit
-P01_AUDIT_TA2_CH12_COEUR.tsv	123	4054	-	C0004	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_COEUR.tsv	123	4054	-	C0004	rapprochement_contextuel	Chambre gauche unique ; secteurs et orifices distingués.	ta2-coeur-atrium-gauche
 P01_AUDIT_TA2_CH12_COEUR.tsv	131	4062	-	C0005	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv	1	4674	-	C0317	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv	12	4685	-	C0318	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

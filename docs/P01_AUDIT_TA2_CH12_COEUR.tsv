@@ -121,14 +121,14 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4051	rattache	C8144;C0003	Branche pariétale du complexe septomarginal selon TA2 ; géométrie et continuité à identifier dans chaque convention morphologique sans imposer l'équivalence avec toute bande modératrice.	A_REVOIR	VERIFIE_SOURCE
 4052	rattache	C8145;C0003	Branche antérieure du complexe septomarginal au sens de TA2 ; correspondances avec divisions décrites dans les séries fœtales à instruire, absence de branche individualisable possible.	A_REVOIR	VERIFIE_SOURCE
 4053	rattache	C8146;C0003	Trabéculations apicales grossières caractéristiques de la morphologie droite (note 611) ; distinguer réseau local et ensemble des reliefs du ventricule.	A_REVOIR	VERIFIE_SOURCE
-4054	rattache	C0004	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4055	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4056	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4057	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4058	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4059	differe	C0004;C0024;C0025	Jonctions des veines pulmonaires et de l’oreillette gauche, sans imposer un nombre fixe d’orifices	A_REVOIR	VERIFIE_SOURCE
-4060	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4061	differe	C0004	Relief, jonction ou subdivision de l’oreillette gauche ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
+4054	rattache	C0004	Chambre gauche unique ; secteurs et orifices distingués.	A_REVOIR	VERIFIE_SOURCE
+4055	rattache	C8158;C0004	Auricule gauche, prolongement trabéculé à géométrie et lobation variables ; distinguer chambre entière, corps de l'auricule et sa jonction.	A_REVOIR	VERIFIE_SOURCE
+4056	rattache	C8159;C0004	Muscles pectinés de l'atrium gauche, concentrés dans l'auricule selon note 612 ; réseau de reliefs myocardiques distinct du faisceau interatrial C0594 et du territoire droit.	A_REVOIR	VERIFIE_SOURCE
+4057	rattache	C8160;C0004	Partie lisse de l'atrium gauche au sens descriptif, agrégat des territoires veineux, corps et vestibule ; surface lisse ne signifie pas tissu homogène ni nouvelle cavité.	A_REVOIR	VERIFIE_SOURCE
+4058	rattache	C8161;C0004	Sinus des veines pulmonaires, secteur du toit recevant les retours veineux selon note 613 ; distinguer le sinus des caves droit, le récessus péricardique et le corps atrial embryologique.	A_REVOIR	VERIFIE_SOURCE
+4059	rattache	C8162;C0004;C0024;C0025	Collectif des orifices des veines pulmonaires C0024/C0025 vers atrium gauche ; nombre et confluences variables, ne pas ajouter le collectif aux instances ni imposer quatre ouvertures.	A_REVOIR	VERIFIE_SOURCE
+4060	rattache	C8163;C0004	Corps atrial gauche au sens restreint de note 615, territoire provenant du composant atrial embryonnaire ; distinguer usages plus larges de body dans les études histologiques, et ne pas assimiler tout secteur lisse à origine veineuse.	A_REVOIR	VERIFIE_SOURCE
+4061	rattache	C8164;C0004	Vestibule atrioventriculaire gauche, paroi lisse au voisinage des attaches de valve mitrale ; distinct du contour valvulaire C8029 et de l'orifice C8038.	A_REVOIR	VERIFIE_SOURCE
 4062	rattache	C0005	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 4063	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE
 4064	differe	C0005	Relief ou structure du ventricule gauche ; distinguer géométrie, ancrage et contenu	A_REVOIR	VERIFIE_SOURCE

@@ -27,12 +27,12 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4098	rattache	C8239;C6934;C0022	Collectif artériel lingulaire gauche, vers C6934 ; origines interlobaires ou médiastinales et tiges multiples possibles, pas de lobe moyen gauche ni de débit additionnel.	A_REVOIR	VERIFIE_SOURCE
 4099	rattache	C8240;C6936;C0022	Distribution artérielle lingulaire inférieure A5 gauche, en relation avec S5 C6936 et B5 C6881 ; orientation inférieure, distincte de A5 médiale droite.	A_REVOIR	VERIFIE_SOURCE
 4100	rattache	C8241;C6935;C0022	Distribution artérielle lingulaire supérieure A4 gauche, en relation avec S4 C6935 et B4 C6880 ; orientation supérieure distincte de A4 latérale droite.	A_REVOIR	VERIFIE_SOURCE
-4101	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4102	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4103	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4104	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4105	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4106	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4101	rattache	C8252;C6940;C0022	Distribution inférieure gauche ; origines variables, relation au territoire lobaire et non nouveau stock.	A_REVOIR	VERIFIE_SOURCE
+4102	rattache	C8253;C6941;C6883	A6 supérieure du lobe inférieur, distincte de l'apicale supérieure, tiges multiples documentées.	A_REVOIR	VERIFIE_SOURCE
+4103	rattache	C8254;C6944;C6886	A8 basale antérieure, partage éventuel ; distinguer territoire antéromédial combiné.	A_REVOIR	VERIFIE_SOURCE
+4104	rattache	C8255;C6945;C6887	A9 basale latérale ; tronc partagé possible sans double compte.	A_REVOIR	VERIFIE_SOURCE
+4105	rattache	C8256;C6942;C6943;C6884;C8258	A7 basale médiale ; note 622 supprime les parenthèses, pas preuve de tige indépendante universelle ; A7+8 conditionnel distinct du territoire.	A_REVOIR	VERIFIE_SOURCE
+4106	rattache	C8257;C6946;C6888	A10 basale postérieure ; origine et territoire distincts, pas de débit fixé.	A_REVOIR	VERIFIE_SOURCE
 4107	repere	C0024;C0025	Collectif veineux distinct du lit capillaire C0023	A_REVOIR	VERIFIE_SOURCE
 4108	agrege	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
 4109	differe	C0024	Territoire de retour droit au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE

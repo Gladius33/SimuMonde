@@ -3560,3 +3560,8 @@ P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	129	3827	-	C7756	ancrage_propose	Classe m
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	130	3828	-	C7757	ancrage_propose	Classe latérale masculine, alias Denonvilliers non assimilé à 3831.	TA10_3822_3830
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	131	3829	-	C7758	ancrage_propose	Classe latérale féminine distincte du médial et de 3830 ; pas de correspondance automatique au masculin.	TA10_3822_3830
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	132	3830	-	C7759	ancrage_propose	Attache latérale de la vessie, distincte du ligament pubovésical latéral et des faisceaux musculaires.	TA10_3822_3830
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	133	3831	-	C7775;C7447	ancrage_propose	Fascia rectoprostatique, note 558 ; C7447 observable lié, distinct de fascia périnéal, pli rectovésical et alias 3828.	TA10_3831_3835
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	134	3832	-	C7776;C7255	ancrage_propose	Repère fascial rectovaginal conditionnel ; divergence des études sur lame individualisée, C7255 interface déjà référencée.	TA10_3831_3835
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	135	3833	-	C7777	ancrage_propose	Classe latérale rectale, instances conditionnelles, divergences sur attaches et contenu neurovasculaire.	TA10_3831_3835
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	136	3834	-	C7778	ancrage_propose	Ligament propre utéroovarien distinct du suspenseur, composante musculaire et vascularisation à étudier.	TA10_3831_3835
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	137	3835	-	C7779	ancrage_propose	Ligament rond utéro-inguinal, variantes d'insertion et maturation distinctes du ligament propre.	TA10_3831_3835

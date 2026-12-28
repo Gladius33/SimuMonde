@@ -3645,3 +3645,7 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	18	3949	-	C0014;C7979	rapprochement_contextuel	Sous
 P01_AUDIT_TA2_CH12_COEUR.tsv	20	3951	-	C0012;C7980	rapprochement_contextuel	Architecture myocardique apicale, non vortex du sang de la chambre.	TA12_3947_3962
 P01_AUDIT_TA2_CH12_COEUR.tsv	21	3952	-	C0016;C0017;C0018;C0019;C7981	rapprochement_contextuel	Collectif des structures conductrices, pas de masse additionnelle.	TA12_3947_3962
 P01_AUDIT_TA2_CH12_COEUR.tsv	30	3961	-	C0019	ancrage_propose	Ramifications conductrices subendocardiques ; réseau distal, continuité et extensions à contrôler.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	32	3963	-	C0010;C0011;C7999;C8003	rapprochement_contextuel	Collectif non additif des cloisons ; partie atrioventriculaire distincte.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	38	3969	-	C8002;C8003	rapprochement_contextuel	Note 581 : portion membraneuse entre atrium droit et ventricule gauche au-dessus de l'insertion septale tricuspide.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	40	3971	-	C0010;C8004	rapprochement_contextuel	Note 582 : partie musculaire ; rapports des sillons aux limites.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	41	3972	-	C0010;C8002;C8005	rapprochement_contextuel	Note 583 : portion membraneuse interventriculaire, propriétaire commun distinct ; développement et rapport tricuspide.	TA12_3963_3972

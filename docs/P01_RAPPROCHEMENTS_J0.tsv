@@ -675,12 +675,12 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	27	3958	-	C0018;C7985	variante_conditionnelle	Anté
 P01_AUDIT_TA2_CH12_COEUR.tsv	28	3959	-	C0018;C7986	variante_conditionnelle	Intermédiaire/septal selon note 580 ; branche isolable non universelle.	TA12_3947_3962
 P01_AUDIT_TA2_CH12_COEUR.tsv	29	3960	-	C0018;C7987	variante_conditionnelle	Postérieur/inférieur selon note 580 ; territoire conditionnel.	TA12_3947_3962
 P01_AUDIT_TA2_CH12_COEUR.tsv	31	3962	-	C0013	ancrage_propose	Paroi endocardique, distinguer couches histologiques et réseau conducteur voisin.	TA12_3947_3962
-P01_AUDIT_TA2_CH12_COEUR.tsv	33	3964	-	C0011	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	34	3965	-	C0417	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	35	3966	-	C0417	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	36	3967	-	C0416	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	37	3968	-	C0418	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	39	3970	-	C0010	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_COEUR.tsv	33	3964	-	C0011	ancrage_propose	Séparation interatriale ; vrais septa et plis à distinguer.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	34	3965	-	C0417;C8000	rapprochement_contextuel	Dépression sur face atriale droite, distincte du passage conditionnel.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	35	3966	-	C0417;C8001	rapprochement_contextuel	Rebord aux limites variables ; une partie est un repli pariétal.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	36	3967	-	C0011;C0416	variante_conditionnelle	Ouverture conditionnelle (parenthèses TA2), physiologique prénatale ; fermeture fonctionnelle/anatomique distinguées.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	37	3968	-	C0418	ancrage_propose	Clapet interatrial, non valve atrioventriculaire.	TA12_3963_3972
+P01_AUDIT_TA2_CH12_COEUR.tsv	39	3970	-	C0010	ancrage_propose	Agrégat fonctionnel ; portion musculaire et membraneuse interventriculaire.	TA12_3963_3972
 P01_AUDIT_TA2_CH12_COEUR.tsv	51	3982	-	C0006	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	56	3987	-	C0008	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	62	3993	-	C0009	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

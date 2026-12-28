@@ -8,8 +8,8 @@ C0006	A04	C0001	interface	Valve tricuspide	TA12:3982	G01	initial	NON_EVALUE
 C0007	A04	C0001	interface	Valve pulmonaire	TA12:4008	G01	initial	NON_EVALUE
 C0008	A04	C0001	interface	Valve mitrale	TA12:3987	G01	initial	NON_EVALUE
 C0009	A04	C0001	interface	Valve aortique	TA12:3993	G01	initial	NON_EVALUE
-C0010	A04	C0001	structure	Septum interventriculaire	TA12:3970	G01	deferred	NON_EVALUE
-C0011	A04	C0001	structure	Septum interatrial	TA12:3964	G01	deferred	NON_EVALUE
+C0010	A04	C0001	structure	Septum interventriculaire, agrégat fonctionnel : portion musculaire C8004 et portion membraneuse interventriculaire C8005 ; propriétaire tissulaire membraneux C8002 partagé sans double comptage. Pas de communication permanente présumée.	TA12:3970	G01;G06;G15	aggregate	NON_EVALUE
+C0011	A04	C0001	structure	Septum interatrial : surfaces de séparation, fosse/rebord C0417 et clapet C0418 ; distinguer véritables cloisons des plis atriaux et de la communication conditionnelle C0416.	TA12:3964	G01;G12;G15	aggregate	NON_EVALUE
 C0012	A04	C0001	tissue	Myocarde, agrégat des tissus contractiles et de conduction (note 579) ; organisation régionale C0572/C0573/C7980/C7991, conduction C7981 sans double volume.	TA12:3950;TA12_note:579	G01;G06;G15	aggregate	NON_EVALUE
 C0013	A04	C0001	tissue	Endocarde : revêtement et couches C0595–C0597 selon région, voisinage C0598 ; distinguer endothélium valvulaire, réseau conducteur et endothélium vasculaire.	TA12:3962	G01;G08;G09;G12;G15	deferred	NON_EVALUE
 C0014	A04	C0001	tissue	Épicarde, feuillet viscéral de la séreuse péricardique (TA3351/3947), subdivisé en C7978/C7979 ; continue avec C0607 aux réflexions. Ne désigne pas tout le péricarde.	TA07:3351;TA12:3947	G01;G02;G08;G09;G15	deferred	NON_EVALUE

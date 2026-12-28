@@ -30,16 +30,16 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3960	differe	C0018;C7987	Postérieur/inférieur selon note 580 ; territoire conditionnel.	A_REVOIR	VERIFIE_SOURCE
 3961	rattache	C0019	Ramifications conductrices subendocardiques ; réseau distal, continuité et extensions à contrôler.	A_REVOIR	VERIFIE_SOURCE
 3962	rattache	C0013	Paroi endocardique, distinguer couches histologiques et réseau conducteur voisin.	A_REVOIR	VERIFIE_SOURCE
-3963	repere	C0010;C0011	Cadre de classement ; le septum atrioventriculaire reste distinct	A_REVOIR	VERIFIE_SOURCE
-3964	rattache	C0011	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3965	differe	C0011;C0417	Relief ou communication interatriale ; preuve et configuration selon phase de développement Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3966	differe	C0011;C0417	Relief ou communication interatriale ; preuve et configuration selon phase de développement Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3967	differe	C0011;C0416	Communication à distinguer du relief adulte ; raccorder AGE-00/AGE-01, pas d’ouverture systématique adulte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3968	differe	C0011;C0418	Structure de la communication interatriale ; pas une valve de chambre dans G01 Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3969	differe	C0001	Frontière atrioventriculaire, distincte des deux autres cloisons	A_REVOIR	VERIFIE_SOURCE
-3970	rattache	C0010	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3971	agrege	C0010	Subdivision du septum interventriculaire	A_REVOIR	VERIFIE_SOURCE
-3972	agrege	C0010	Subdivision du septum interventriculaire	A_REVOIR	VERIFIE_SOURCE
+3963	repere	C0010;C0011;C7999;C8003	Collectif non additif des cloisons ; partie atrioventriculaire distincte.	A_REVOIR	VERIFIE_SOURCE
+3964	rattache	C0011	Séparation interatriale ; vrais septa et plis à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3965	differe	C0417;C8000	Dépression sur face atriale droite, distincte du passage conditionnel.	A_REVOIR	VERIFIE_SOURCE
+3966	differe	C0417;C8001	Rebord aux limites variables ; une partie est un repli pariétal.	A_REVOIR	VERIFIE_SOURCE
+3967	rattache	C0011;C0416	Ouverture conditionnelle (parenthèses TA2), physiologique prénatale ; fermeture fonctionnelle/anatomique distinguées.	A_REVOIR	VERIFIE_SOURCE
+3968	rattache	C0418	Clapet interatrial, non valve atrioventriculaire.	A_REVOIR	VERIFIE_SOURCE
+3969	differe	C8002;C8003	Note 581 : portion membraneuse entre atrium droit et ventricule gauche au-dessus de l'insertion septale tricuspide.	A_REVOIR	VERIFIE_SOURCE
+3970	rattache	C0010	Agrégat fonctionnel ; portion musculaire et membraneuse interventriculaire.	A_REVOIR	VERIFIE_SOURCE
+3971	differe	C0010;C8004	Note 582 : partie musculaire ; rapports des sillons aux limites.	A_REVOIR	VERIFIE_SOURCE
+3972	differe	C0010;C8002;C8005	Note 583 : portion membraneuse interventriculaire, propriétaire commun distinct ; développement et rapport tricuspide.	A_REVOIR	VERIFIE_SOURCE
 3973	repere	C0006;C0007;C0008;C0009	Cadre des complexes valvulaires, pas de cinquième valve	A_REVOIR	VERIFIE_SOURCE
 3974	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE
 3975	differe	C0001	Structure fibreuse ou espace local, non assimilé à un feuillet valvulaire	A_REVOIR	VERIFIE_SOURCE

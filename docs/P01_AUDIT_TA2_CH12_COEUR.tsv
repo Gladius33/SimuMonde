@@ -49,16 +49,16 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3979	differe	C8021;C8022	Trigone droit, note 587 ; chevauchement avec centre à contrôler.	A_REVOIR	VERIFIE_SOURCE
 3980	differe	C0001;C8023	Note 588 : espace occupé de tissu fibroadipeux, non cavité sanguine.	A_REVOIR	VERIFIE_SOURCE
 3981	differe	C8023;C8024	Note 589 : prolongement fibreux, individualisation et variation à contrôler.	A_REVOIR	VERIFIE_SOURCE
-3982	rattache	C0006	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3983	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
-3984	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
-3985	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
-3986	differe	C0006	Orifice ou feuillet de la valve droite à individualiser	A_REVOIR	VERIFIE_SOURCE
-3987	rattache	C0008	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3988	differe	C0008	Orifice ou feuillet de la valve gauche à individualiser	A_REVOIR	VERIFIE_SOURCE
-3989	differe	C0008	Orifice ou feuillet de la valve gauche à individualiser	A_REVOIR	VERIFIE_SOURCE
-3990	differe	C0008	Orifice ou feuillet de la valve gauche à individualiser	A_REVOIR	VERIFIE_SOURCE
-3991	differe	C0008	Orifice ou feuillet de la valve gauche à individualiser	A_REVOIR	VERIFIE_SOURCE
+3982	rattache	C0006	Mécanisme droit complet, note 590 ; ne pas assimiler au seul feuillet ni à l'orifice.	A_REVOIR	VERIFIE_SOURCE
+3983	rattache	C8034	Orifice droit distinct du mécanisme, note 591 ; aire instantanée et effective à instruire.	A_REVOIR	VERIFIE_SOURCE
+3984	rattache	C8035	Feuillet supérieur ou antérieur, position et limites à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3985	rattache	C8036	Feuillet inférieur ou postérieur, territoire variable selon délimitation.	A_REVOIR	VERIFIE_SOURCE
+3986	rattache	C8037	Feuillet septal droit, insertion distincte du septum membraneux.	A_REVOIR	VERIFIE_SOURCE
+3987	rattache	C0008	Mécanisme gauche complet ; note 592, mitral est synonyme, non second mécanisme.	A_REVOIR	VERIFIE_SOURCE
+3988	rattache	C8038	Orifice gauche distinct du mécanisme et du contour annulaire.	A_REVOIR	VERIFIE_SOURCE
+3989	rattache	C8039	Feuillet antérieur ou aortique, distinct de la valve aortique.	A_REVOIR	VERIFIE_SOURCE
+3990	rattache	C8040	Feuillet postérieur ou mural, subdivisions variables.	A_REVOIR	VERIFIE_SOURCE
+3991	rattache	C8041	Feuillets commissuraux accessoires (note 593), présence et nombre à vérifier selon définition.	A_REVOIR	VERIFIE_SOURCE
 3992	differe	C0026;C0009	Racine en amont de l’aorte, distincte de la seule valve	A_REVOIR	VERIFIE_SOURCE
 3993	rattache	C0009	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3994	differe	C0009	Orifice, feuillets ou reliefs de la racine aortique ; ne pas créer un débit supplémentaire	A_REVOIR	VERIFIE_SOURCE

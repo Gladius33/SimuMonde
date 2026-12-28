@@ -3658,3 +3658,11 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	47	3978	-	C0599;C8021	rapprochement_contextuel	Cent
 P01_AUDIT_TA2_CH12_COEUR.tsv	48	3979	-	C8021;C8022	rapprochement_contextuel	Trigone droit, note 587 ; chevauchement avec centre à contrôler.	TA12_3973_3981
 P01_AUDIT_TA2_CH12_COEUR.tsv	49	3980	-	C0001;C8023	rapprochement_contextuel	Note 588 : espace occupé de tissu fibroadipeux, non cavité sanguine.	TA12_3973_3981
 P01_AUDIT_TA2_CH12_COEUR.tsv	50	3981	-	C8023;C8024	rapprochement_contextuel	Note 589 : prolongement fibreux, individualisation et variation à contrôler.	TA12_3973_3981
+P01_AUDIT_TA2_CH12_COEUR.tsv	52	3983	-	C8034	ancrage_propose	Orifice droit distinct du mécanisme, note 591 ; aire instantanée et effective à instruire.	ta2-coeur-valves-av
+P01_AUDIT_TA2_CH12_COEUR.tsv	53	3984	-	C8035	ancrage_propose	Feuillet supérieur ou antérieur, position et limites à contrôler.	ta2-coeur-valves-av
+P01_AUDIT_TA2_CH12_COEUR.tsv	54	3985	-	C8036	ancrage_propose	Feuillet inférieur ou postérieur, territoire variable selon délimitation.	ta2-coeur-valves-av
+P01_AUDIT_TA2_CH12_COEUR.tsv	55	3986	-	C8037	ancrage_propose	Feuillet septal droit, insertion distincte du septum membraneux.	ta2-coeur-valves-av
+P01_AUDIT_TA2_CH12_COEUR.tsv	57	3988	-	C8038	ancrage_propose	Orifice gauche distinct du mécanisme et du contour annulaire.	ta2-coeur-valves-av
+P01_AUDIT_TA2_CH12_COEUR.tsv	58	3989	-	C8039	ancrage_propose	Feuillet antérieur ou aortique, distinct de la valve aortique.	ta2-coeur-valves-av
+P01_AUDIT_TA2_CH12_COEUR.tsv	59	3990	-	C8040	ancrage_propose	Feuillet postérieur ou mural, subdivisions variables.	ta2-coeur-valves-av
+P01_AUDIT_TA2_CH12_COEUR.tsv	60	3991	-	C8041	variante_conditionnelle	Feuillets commissuraux accessoires (note 593), présence et nombre à vérifier selon définition.	ta2-coeur-valves-av

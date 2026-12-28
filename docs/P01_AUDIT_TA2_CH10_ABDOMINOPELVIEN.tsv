@@ -70,14 +70,14 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3767	rattache	C7643;C0234	Repli pancréaticocolique, repère d'attache entre région pancréatique et colique, limites exactes à instruire et continuités avec mésocôlon C7609 distinctes de toute fusion systématique.	A_REVOIR	VERIFIE_SOURCE
 3768	rattache	C7644;C0234	Repli splénocolique, soutien régional entre rate et côlon ; distingué du pli supplémentaire C7639 et du phrénicocolique, feuillets et continuums mésentériques à caractériser.	A_REVOIR	VERIFIE_SOURCE
 3769	rattache	C7645;C0234	Repli phrénicocolique, attache entre région diaphragmatique et flexure colique gauche ; contribue aux limites des territoires péritonéaux voisins sans établir une séparation étanche.	A_REVOIR	VERIFIE_SOURCE
-3770	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
-3771	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
-3772	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
-3773	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
-3774	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
-3775	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
-3776	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
-3777	differe	C0234	Attache hépatique : relation avec le foie, pas un deuxième foie	A_REVOIR	VERIFIE_SOURCE
+3770	repere	C0234;C0139	Collectif des attaches péritonéales hépatiques, renvoi contextuel au cadre et au foie, aucune fiche ou masse supplémentaire pour cette rubrique.	A_REVOIR	VERIFIE_SOURCE
+3771	rattache	C7653;C0234	Repli falciforme du foie, connexion péritonéale ventrale dont bords et continuités avec les autres replis sont variables ; note 545 écarte l'ancienne interprétation de suspension mécanique, distinct du ligament rond C0370.	A_REVOIR	VERIFIE_SOURCE
+3772	rattache	C7654;C0234	Ligament coronaire, ensemble de réflexions qui bordent la région de zone nue hépatique ; distinguer feuillets et plans fibreux d'adhérence C6676, pas de rigidité ni masse de plus.	A_REVOIR	VERIFIE_SOURCE
+3773	rattache	C7655;C7654	Feuillet coronaire antérieur selon TA2 ; autre convention le décrit supérieur. Ne pas supposer ces deux orientations identiques en tous plans ni dupliquer le feuillet.	A_REVOIR	VERIFIE_SOURCE
+3774	rattache	C7656;C7654	Feuillet coronaire postérieur selon TA2 ; convention supérieure/inférieure discutée dans la littérature. Rapports avec zones de fusion et autres replis à établir en coupe, sans couche additionnelle.	A_REVOIR	VERIFIE_SOURCE
+3775	rattache	C7657;C7654	Attache triangulaire droite, continuité latérale des feuillets coronaires décrite, étendue variable ; distincte d'un compartiment sous-phrénique et du territoire gauche.	A_REVOIR	VERIFIE_SOURCE
+3776	rattache	C7658;C0234	Attache triangulaire gauche, rapports à l'appendice fibreux C1800 et petit omentum C7619 variables ; ne pas assimiler vestiges biliaires, ligament et lobe.	A_REVOIR	VERIFIE_SOURCE
+3777	rattache	C7659;C0234	Repli hépatorénal, attache péritonéale régionale voisine du foie et du rein droit ; distinguer récessus C7573, empreinte C6672, plans extrapéritonéaux et attache elle-même. Définition des limites à corroborer.	A_REVOIR	VERIFIE_SOURCE
 3778	repere	C0234	Famille de replis postérieurs, sans stockage	A_REVOIR	VERIFIE_SOURCE
 3779	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
 3780	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE

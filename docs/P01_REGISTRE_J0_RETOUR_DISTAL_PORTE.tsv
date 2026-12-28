@@ -8,4 +8,4 @@ C0366	A04	C0138	vessel	Affluent mésentérique supérieur du circuit porte	TA12:
 C0367	A04	C0138	vessel	Affluent splénique du circuit porte	TA12:5123	G05;G10	aggregate	NON_EVALUE
 C0368	A04	C0138	vessel	Affluent mésentérique inférieur, confluence à vérifier	TA12:5127	G05;G16	deferred	NON_EVALUE
 C0369	A04	-	vessel	Veine ombilicale, trajet prénatal à distinguer du reliquat	TA12:5103	G15	deferred	NON_EVALUE
-C0370	A04	C0369	structure	Ligament rond hépatique, repère distinct de la veine ombilicale	TA12:5104	G15	deferred	NON_EVALUE
+C0370	A04	C0369	structure	Ligament rond hépatique, repère distinct de la veine ombilicale, du repli falciforme C7653 et des voies para-ombilicales C7663 ; variations tissulaires à distinguer de perméabilité vasculaire	TA12:5104;PMID:7400038;PMID:3881894	G15	deferred	NON_EVALUE

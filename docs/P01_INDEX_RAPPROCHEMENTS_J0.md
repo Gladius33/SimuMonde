@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3506 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3769 et complément 3781–3783 |
-| Total | Union des trois fichiers | 8101 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3514 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3777 et complément 3781–3783 |
+| Total | Union des trois fichiers | 8109 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -273,3 +273,5 @@ Le 28 décembre à 05 h 30, dix dispositions TA2 3740–3749 ajoutées en partie
 Le 28 décembre à 06 h, treize dispositions TA2 3750–3762 ajoutées en partie 02. Petit et grand omentum, tablier, replis, triangle et territoires distincts ; C3377–C3380 conservées.
 
 Le 28 décembre à 06 h 30, sept dispositions TA2 3763–3769 ajoutées en partie 02. Pli 3763 conditionnel, divergences de terminologie et de couverture conservées, tissus et réseaux séparés.
+
+Le 28 décembre à 07 h, huit dispositions TA2 3770–3777 ajoutées en partie 02. 3770 collectif contextuel ; conventions d'orientation coronaire, tissus et réseaux para-ombilicaux distingués.

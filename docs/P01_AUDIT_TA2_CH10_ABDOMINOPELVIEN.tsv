@@ -84,12 +84,12 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3781	differe	C0234;C6614	Muscle suspenseur duodénal, distinct du fascia C6617 et des plis ; continuités et composition variables, microganglions décrits et résistance ex vivo à distinguer d'une traction active.	A_REVOIR	VERIFIE_SOURCE
 3782	differe	C0234;C6615	Partie phrénicocœliaque : continuité crâniale selon TA2, rapport avec hiatus et tissu péricœliaque ; distinction du muscle accessoire diaphragmatique à vérifier selon séries, pas d'effecteur strié uniforme.	A_REVOIR	VERIFIE_SOURCE
 3783	differe	C0234;C6616	Partie cœliacoduodénale : continuité caudale vers portions distales et flexure, prolongements lisses des couches pariétales décrits mais variantes d'insertion et tissus ; pas de loi de traction présumée.	A_REVOIR	VERIFIE_SOURCE
-3784	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3785	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3786	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3787	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3788	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3789	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
+3784	rattache	C7674;C0234	Pli duodénojéjunal (note 547), synonyme duodénal supérieur retenu ; distinguer le pli de la fosse C7556 et de la flexure.	A_REVOIR	VERIFIE_SOURCE
+3785	rattache	C7675;C0234	Pli duodénomésocolique (note 548), synonyme duodénal inférieur retenu ; distinct du récessus C7557 et du méso.	A_REVOIR	VERIFIE_SOURCE
+3786	rattache	C7676;C0234	Pli paraduodénal, relief et rapport vasculaire variables ; espace C7558 distinct.	A_REVOIR	VERIFIE_SOURCE
+3787	rattache	C7677;C0234	Pli vasculaire cæcal, limite associée au récessus supérieur ; ne pas l'identifier à une artère ou à la lèvre luminale.	A_REVOIR	VERIFIE_SOURCE
+3788	rattache	C7678;C0234	Pli iléocæcal inférieur de Treves ; limites avec mésoappendice, récessus inférieur et paroi iléale distinctes, alias avasculaire non interprété comme zéro flux.	A_REVOIR	VERIFIE_SOURCE
+3789	repere	C0234;C7563;C7682	Collectif des plis cæcaux, rapprochement contextuel au revêtement et à la géométrie des limites rétrocæcales ; ne pas déduire un pli unique ni une liste d'instances uniforme.	A_REVOIR	VERIFIE_SOURCE
 3790	repere	C0234	Famille de replis antérieurs, sans stockage	A_REVOIR	VERIFIE_SOURCE
 3791	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE
 3792	differe	C0234	Repère de paroi antérieure : pas de transfert déduit de la seule proximité	A_REVOIR	VERIFIE_SOURCE

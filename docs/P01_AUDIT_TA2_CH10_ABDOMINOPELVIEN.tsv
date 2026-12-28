@@ -1,14 +1,14 @@
 ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-3699	rattache	C0230	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
-3700	rattache	C0231	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
-3701	rattache	C0232	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
-3702	rattache	C0233	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
-3703	repere	C0233	Sous-espace relié au reste de la cavité, pas un volume ajouté	A_REVOIR	VERIFIE_SOURCE
-3704	differe	C0233	Ouverture entre sous-espaces ; un passage ne porte pas de stock	A_REVOIR	VERIFIE_SOURCE
-3705	differe	C0233	Sous-espace de la bourse à cartographier sans le compter deux fois	A_REVOIR	VERIFIE_SOURCE
-3706	differe	C0233	Sous-espace de la bourse à cartographier sans le compter deux fois	A_REVOIR	VERIFIE_SOURCE
-3707	differe	C0233	Sous-espace de la bourse à cartographier sans le compter deux fois	A_REVOIR	VERIFIE_SOURCE
-3708	differe	C0233	Sous-espace de la bourse à cartographier sans le compter deux fois	A_REVOIR	VERIFIE_SOURCE
+3699	rattache	C0230	Cadre de localisation abdominopelvien englobant les territoires abdominal et pelvien, sans stock propre ni assimilation à la seule cavité péritonéale.	A_REVOIR	VERIFIE_SOURCE
+3700	rattache	C0231	Territoire abdominal du cadre C0230 ; distinguer la géométrie des limites, les viscères et les espaces péritonéaux ou extrapéritonéaux.	A_REVOIR	VERIFIE_SOURCE
+3701	rattache	C0232	Territoire pelvien du cadre C0230 ; continuité supérieure et configuration des limites à instruire, distinct du volume de liquide péritonéal pelvien.	A_REVOIR	VERIFIE_SOURCE
+3702	rattache	C0233	Espace péritonéal potentiel délimité par les feuillets C0234/C3372 ; distinguer géométrie, film liquidien et volume effectivement mesurable, sans assimiler l'espace au volume des viscères.	A_REVOIR	VERIFIE_SOURCE
+3703	rattache	C7543;C0233	Bourse omentale, sous-espace de C0233 situé en arrière de l'estomac ; note 532, subdivisions non additives et continuités dépendantes de la géométrie.	A_REVOIR	VERIFIE_SOURCE
+3704	rattache	C7544;C0233	Orifice omental entre espace principal et bourse ; note 533, synonymes de la même ouverture, frontière de connexion sans stock propre.	A_REVOIR	VERIFIE_SOURCE
+3705	rattache	C7545;C0233	Vestibule, région de passage à partir de l'orifice ; note 534, voisinage du pédicule hépatique et du duodénum, sans assimiler passage péritonéal aux vaisseaux ou conduits.	A_REVOIR	VERIFIE_SOURCE
+3706	rattache	C7546;C0233	Récessus supérieur de la bourse ; note 535, rapports avec face postérieure du lobe caudé et diaphragme, contours conditionnels non additifs.	A_REVOIR	VERIFIE_SOURCE
+3707	rattache	C7547;C0233	Récessus inférieur de la bourse ; note 536, rapports gastriques/pancréatiques, étendue et continuité à mesurer selon stade, distinct du corps pancréatique.	A_REVOIR	VERIFIE_SOURCE
+3708	rattache	C7548;C0233	Récessus splénique, prolongement gauche de la bourse ; note 536, limites pouvant se recouvrir avec le récessus inférieur, pas de réservoir indépendant ni confusion avec la rate.	A_REVOIR	VERIFIE_SOURCE
 3709	repere	C0231;C0233	Collectif des récessus abdominaux	A_REVOIR	VERIFIE_SOURCE
 3710	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
 3711	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE

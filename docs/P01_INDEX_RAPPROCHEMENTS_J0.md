@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3440 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3698 et complément 3781–3783 |
-| Total | Union des trois fichiers | 8035 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3446 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3708 et complément 3781–3783 |
+| Total | Union des trois fichiers | 8041 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -259,3 +259,5 @@ Le 28 décembre à 02 h, onze dispositions TA2 3672–3682 nouvelles, renvois ur
 Le 28 décembre à 02 h 30, dix dispositions TA2 3683–3692 nouvelles ; les notes 529–531 et les conventions d'insertion sont préservées.
 
 Le 28 décembre à 03 h, un rapprochement historique 3693 affiné et cinq nouveaux, TA2 3693–3698. Les 232 positions du chapitre génital disposent maintenant chacune d'un rapprochement documenté (225 avec C, sept rubriques sans C) ; statut A_REVOIR maintenu.
+
+Le 28 décembre à 03 h 30, quatre rapprochements historiques TA2 3699–3702 affinés et six nouveaux 3703–3708. Les sous-espaces et frontières de communication ne sont pas des volumes supplémentaires.

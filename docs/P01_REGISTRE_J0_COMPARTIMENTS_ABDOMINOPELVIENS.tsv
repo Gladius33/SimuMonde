@@ -1,8 +1,8 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0230	A16	-	region	Cadre abdomino-pelvien, non compté comme fluide	TA10:3699	G03;G05;G14	aggregate	NON_EVALUE
-C0231	A16	C0230	region	Cadre abdominal	TA10:3700	G03;G05	aggregate	NON_EVALUE
-C0232	A16	C0230	region	Cadre pelvien	TA10:3701	G03;G14	aggregate	NON_EVALUE
-C0233	A16	C0230	compartment	Espace péritonéal, interface à détailler	TA10:3702	G03;G05	initial	NON_EVALUE
+C0230	A16	-	region	Cadre de localisation abdominopelvien englobant les territoires abdominal et pelvien, sans stock propre ni assimilation à la seule cavité péritonéale.	TA10:3699	G03;G05;G14	aggregate	NON_EVALUE
+C0231	A16	C0230	region	Territoire abdominal du cadre C0230 ; distinguer la géométrie des limites, les viscères et les espaces péritonéaux ou extrapéritonéaux.	TA10:3700	G03;G05	aggregate	NON_EVALUE
+C0232	A16	C0230	region	Territoire pelvien du cadre C0230 ; continuité supérieure et configuration des limites à instruire, distinct du volume de liquide péritonéal pelvien.	TA10:3701	G03;G14	aggregate	NON_EVALUE
+C0233	A16	C0230	compartment	Espace péritonéal potentiel délimité par les feuillets C0234/C3372 ; distinguer géométrie, film liquidien et volume effectivement mesurable, sans assimiler l'espace au volume des viscères.	TA10:3702	G03;G05	initial	NON_EVALUE
 C0234	T02	C0230	tissue	Péritoine, enveloppe et non espace	TA10:3729	G03;G05	aggregate	NON_EVALUE
 C0235	A16	C0230	compartment	Espace extrapéritonéal générique	TA10:3813	G03;G05;G14	aggregate	NON_EVALUE
 C0236	A16	C0235	region	Rétropéritoine	TA10:3814	G03;G16	aggregate	NON_EVALUE

@@ -22,17 +22,17 @@ ta2_2_07_ch11_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3871	differe	C0245;C1652;C7859;C7860	Classe supérieure et instances latéralisées conditionnelles ; position ectopique possible.	A_REVOIR	VERIFIE_SOURCE
 3872	differe	C0245;C1653;C7861;C7862	Classe inférieure et instances latéralisées conditionnelles ; distinguer origine, trajet de descente et topographie finale.	A_REVOIR	VERIFIE_SOURCE
 3873	differe	C0245;C1654	Glande accessoire parenthésée, variante conditionnelle distincte d'une ectopie sans surnombre.	A_REVOIR	VERIFIE_SOURCE
-3874	rattache	C0246	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3875	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
-3876	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
-3877	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
-3878	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
-3879	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
-3880	differe	C0246;C1633	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3881	rattache	C0110	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3882	rattache	C0247	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3883	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul	A_REVOIR	VERIFIE_SOURCE
-3884	differe	C0246	Relief, enveloppe ou variante régionale ; ne porte pas la sécrétion du cortex à lui seul ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
+3874	rattache	C0246;C7875;C7876	Classe non additive des deux instances latéralisées.	A_REVOIR	VERIFIE_SOURCE
+3875	differe	C0246;C7877	Face antérieure : repère de contour et voisinage, mesure régionale spécifique à instruire.	A_REVOIR	VERIFIE_SOURCE
+3876	differe	C0246;C7878	Face postérieure : repère de contour, sans loi de fixation.	A_REVOIR	VERIFIE_SOURCE
+3877	differe	C0246;C7879	Face rénale, distincte du pôle rénal et des fascias interposés.	A_REVOIR	VERIFIE_SOURCE
+3878	differe	C0246;C7880	Bord supérieur, repère géométrique dépendant de côté et forme.	A_REVOIR	VERIFIE_SOURCE
+3879	differe	C0246;C7881	Bord médial distinct du hile et des limites de projection.	A_REVOIR	VERIFIE_SOURCE
+3880	differe	C0246;C1633	Capsule et ses couches, distinctes de la zone sous-capsulaire et du fascia voisin.	A_REVOIR	VERIFIE_SOURCE
+3881	rattache	C0110	Cortex, collectif des zones dont identité change avec stade.	A_REVOIR	VERIFIE_SOURCE
+3882	rattache	C0247	Médulla, territoire cellulaire et vasculaire, activité à mesurer.	A_REVOIR	VERIFIE_SOURCE
+3883	differe	C0246;C7882	Hile, repère de passage, pas voie exclusive.	A_REVOIR	VERIFIE_SOURCE
+3884	differe	C0246;C1643	Variante parenthésée, rapprochement avec tissu/nodule accessoire conditionnel sans équivalence à une glande entière.	A_REVOIR	VERIFIE_SOURCE
 3885	repere	C0068;C0069;C1671	Catégorie de paraganglions ; pas de réponse endocrine identique imposée aux chémorécepteurs Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3886	rattache	C0068	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3887	differe	-	Paraganglion région jugulaire, pas une instance du corpuscule carotidien	A_REVOIR	VERIFIE_SOURCE

@@ -7,7 +7,7 @@ C0242	A10	-	region	Hypothalamus, repère neuroendocrinien	OS17.3;TA14:5714;TNA20
 C0243	A09	-	organ	Glande pinéale, note TA2 568 sur désignation endocrine ; distinguer forme, maturation cellulaire, minéralisation et sécrétion circadienne.	TA11:3862	G12	deferred	NON_EVALUE
 C0244	A09	-	organ	Thyroïde, collectif non additif des régions et éléments folliculaires ; volume, compartiments, contenu et sécrétion distincts.	TA11:3863	G07	aggregate	NON_EVALUE
 C0245	A09	-	organ	Parathyroïdes, collectif non additif ; identité, nombre, position, masse et concentration hormonale distincts.	TA11:3870	G11	aggregate	NON_EVALUE
-C0246	A09	-	organ	Surrénale, repère générique	TA11:3874	G03;G07	aggregate	NON_EVALUE
-C0247	A09	C0246	region	Médullosurrénale	TA11:3882	G07	deferred	NON_EVALUE
+C0246	A09	-	organ	Surrénale, classe non additive des instances droite et gauche C7875/C7876 ; distinguer contour, cortex, médulla et voies vasculaires.	TA11:3874	G03;G07	aggregate	NON_EVALUE
+C0247	A09	C0246	region	Médullosurrénale, territoire chromaffine et neurovasculaire ; distinguer développement, volume, contraste et sécrétion.	TA11:3882	G07	deferred	NON_EVALUE
 C0248	A09	-	signal	Parathormone, repère de la régulation minérale	OS17.5	G11	deferred	NON_EVALUE
 C0249	A09	-	signal	Hormones thyroïdiennes, repère à décomposer	OS17.4	G07	deferred	NON_EVALUE

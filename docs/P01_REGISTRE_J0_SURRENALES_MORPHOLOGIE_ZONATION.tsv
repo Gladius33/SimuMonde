@@ -1,0 +1,25 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7875	A09	C0246	organ	Surrénale droite, instance latéralisée ; contour, rapports et drainage propres.	TA11:3874;PMID:25300724	G03;G07;G12	deferred	NON_EVALUE
+C7876	A09	C0246	organ	Surrénale gauche, instance latéralisée ; contour, rapports et drainage propres.	TA11:3874;PMID:25300724	G03;G07;G12	deferred	NON_EVALUE
+C7877	A09	C0246	region	Face antérieure surrénalienne, repère orienté par côté et voisinage, non compartiment sécrétoire.	TA11:3875	G06;G07;G12	deferred	NON_EVALUE
+C7878	A09	C0246	region	Face postérieure surrénalienne, repère de contour et interface de voisinage, sans plan de fixation imposé.	TA11:3876	G06;G07;G12	deferred	NON_EVALUE
+C7879	A09	C0246	interface	Face rénale de la surrénale, distincte du pôle rénal, des tissus interposés et de la capsule rénale.	TA11:3877	G03;G06;G07;G12	deferred	NON_EVALUE
+C7880	A09	C0246	region	Bord supérieur de la surrénale, repère externe dépendant de forme et orientation.	TA11:3878	G06;G07;G12	deferred	NON_EVALUE
+C7881	A09	C0246	region	Bord médial de la surrénale, repère externe distinct du hile et des limites de projection.	TA11:3879	G06;G07;G12	deferred	NON_EVALUE
+C7882	A09	C0246	interface	Hile surrénalien, repère de passage ; ne pas assimiler à l'ensemble des voies d'entrée et de sortie.	TA11:3883;PMID:1017918	G01;G08;G12	deferred	NON_EVALUE
+C7883	A09	C0246	observable	Dimensions et volume surrénaliens adultes latéralisés en imagerie ; méthodes, âge et covariables, absence de symétrie imposée.	PMID:25300724;PMID:37346358;PMID:23294587;PMID:2055745	G03;G07;G12;G14	deferred	NON_EVALUE
+C7884	A09	C0246	observable	Dimensions et volume prénataux selon stade, méthode échographique ou IRM ; distinguer mesures linéaires, volume total et zones.	PMID:27075298;PMID:32060593;PMID:22581671	G07;G12;G14;G15	deferred	NON_EVALUE
+C7885	A09	C0110	region	Zone interne fœtale corticosurrénalienne, territoire transitoire dont distinction et régression selon stade doivent être documentées.	PMID:16357814;PMID:9888608	G03;G12;G14;G15	deferred	NON_EVALUE
+C7886	A09	C0110	region	Zone périphérique définitive du cortex fœtal, distinction de l'état adulte ; trajectoire de différenciation à instruire.	PMID:16357814;PMID:37440461	G03;G12;G14;G15	deferred	NON_EVALUE
+C7887	A09	C0110	state	Transition corticale périnatale, remodeling des fractions tissulaires et prolifération/apoptose ; pas d'horloge de disparition imposée.	PMID:11000884;PMID:9888608;PMID:10084603	G03;G12;G14;G15	deferred	NON_EVALUE
+C7888	A09	C0110	observable	Zonation postnatale et répartition de marqueurs de stéroïdogenèse selon âge ; distinguer définition morphologique et moléculaire de chaque zone.	PMID:11155097;PMID:19723922;PMID:39094666	G03;G07;G12;G14;G15	deferred	NON_EVALUE
+C7889	A09	C0110	observable	Transformations zonales adultes et âgées : fractions glomérulée, fasciculée et réticulée et concentrations distinctes, pas de décroissance commune.	PMID:33524149;PMID:21411711;PMID:27721827	G03;G07;G12;G14	deferred	NON_EVALUE
+C7890	A09	C0110	observable	Localisation de l'expression enzymatique fœtale et états transcriptomiques/spatiaux ; distinguer marqueur, capacité et production effective.	PMID:37440461;PMID:16357814	G03;G12;G14;G15	deferred	NON_EVALUE
+C7891	A09	C0247	state	Formation médullaire prénatale, distribution des cellules chromaffines/ganglionnaires et marqueurs ; trajet inféré à distinguer d'observation temporelle.	PMID:20715567;PMID:8861762	G12;G13;G14;G15	deferred	NON_EVALUE
+C7892	A09	C0247	observable	Contraste cortex–médulla en échographie néonatale et pédiatrique ; visibilité distincte de présence histologique.	PMID:3080485	G07;G12;G14;G15	deferred	NON_EVALUE
+C7893	A04	C0246	compartment	Réseau d'apports artériels surrénaliens, origines et nombre de branches variables selon côté et stade ; aucune perfusion déduite d'un moule.	PMID:9728279;PMID:20210666	G01;G08;G12;G15	deferred	NON_EVALUE
+C7894	A04	C0246	compartment	Voies veineuses périphériques et anastomoses surrénaliennes, distinctes de la veine centrale C1649 ; présence et calibre conditionnels.	PMID:1017918;PMID:27853815;PMID:20210666	G01;G08;G12	deferred	NON_EVALUE
+C7895	A04	C1649	vessel	Trajet de drainage central droit, rapport cave et variantes à conserver.	PMID:12375078;PMID:24737134	G01;G08;G12	deferred	NON_EVALUE
+C7896	A04	C1649	vessel	Trajet de drainage central gauche, confluence rénale et phrénique variable, voies supplémentaires possibles.	PMID:35362770;PMID:27853815	G01;G08;G12	deferred	NON_EVALUE
+C7897	A09	C1643	state	Tissu corticosurrénalien ectopique ou accessoire conditionnel : morphologie et site ne suffisent pas à établir présence médullaire ou activité hormonale.	PMID:22506927;PMID:34095993	G07;G12;G14;G15	deferred	NON_EVALUE
+C7898	A09	C1633	interface	Interface capsulaire et sous-capsulaire, distinguer tissus de soutien, réseaux périphériques et zonation cellulaire ; continuité et perméabilité à mesurer.	PMID:21411711;PMID:1017918	G06;G08;G12;G14	deferred	NON_EVALUE

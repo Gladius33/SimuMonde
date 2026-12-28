@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3584 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3861 (3862–3873 affinés en 01a) |
-| Total | Union des trois fichiers | 8179 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3591 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3884 (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8186 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -299,3 +299,5 @@ Le 28 décembre à 12 h, huit rapprochements historiques TA2 3853, 3855–3861 s
 Le 28 décembre à 12 h 30, huit raccordements historiques TA2 3862–3869 affinés en 01a ; aucune nouvelle ligne du compagnon général, ni variation du nombre de positions liées.
 
 Le 28 décembre à 13 h, quatre raccordements historiques TA2 3870–3873 affinés en 01a ; aucune nouvelle ligne du compagnon général, ni variation du nombre de positions liées.
+
+Le 28 décembre à 13 h 30, quatre raccordements historiques TA2 3874–3884 affinés en 01a et sept nouveaux en 02 ; aucune variation du nombre de positions liées.

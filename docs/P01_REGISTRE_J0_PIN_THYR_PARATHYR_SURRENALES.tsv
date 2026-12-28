@@ -22,23 +22,23 @@ C1629	A09	C0245	cell	Cellule endocrine parathyroïdienne, catégorie ; différen
 C1630	A09	C1629	cell	Cellule principale parathyroïdienne claire, aspect histologique dépendant de méthode ; pas d'état sécrétoire imposé.	TH08:H3.08.02.5.00003	G11;G12	deferred	NON_EVALUE
 C1631	A09	C1629	cell	Cellule principale parathyroïdienne dense, aspect histologique dépendant de méthode ; pas de débit attribué par morphologie seule.	TH08:H3.08.02.5.00004	G11;G12	deferred	NON_EVALUE
 C1632	A09	C1629	cell	Cellule oxyphile parathyroïdienne, morphotype à distinguer de cellule principale ; abondance d'organites ne démontre pas fonction endocrine.	TH08:H3.08.02.5.00005	G11;G12	deferred	NON_EVALUE
-C1633	A09	C0246	structure	Capsule surrénalienne, ensemble de couches	TH08:H3.08.02.6.00002;TA11:3880	G03;G12	deferred	NON_EVALUE
+C1633	A09	C0246	structure	Capsule surrénalienne, ensemble de couches, distincte de zonation sous-capsulaire et des fascias voisins.	TH08:H3.08.02.6.00002;TA11:3880	G03;G12	deferred	NON_EVALUE
 C1634	A09	C1633	tissue	Couche fibreuse de la capsule surrénalienne	TH08:H3.08.02.6.00003	G03;G12	deferred	NON_EVALUE
 C1635	A09	C1633	tissue	Couche cellulaire de la capsule surrénalienne	TH08:H3.08.02.6.00004	G03;G12	deferred	NON_EVALUE
-C1636	A09	C0110	region	Zone glomérulée corticosurrénalienne, repère histologique	TH08:H3.08.02.6.00006	G03;G12	deferred	NON_EVALUE
-C1637	A09	C0110	region	Zone fasciculée corticosurrénalienne	TH08:H3.08.02.6.00007	G12	deferred	NON_EVALUE
+C1636	A09	C0110	region	Zone glomérulée corticosurrénalienne, morphologie et expression des enzymes à distinguer, distribution non uniformément continue.	TH08:H3.08.02.6.00006	G03;G12	deferred	NON_EVALUE
+C1637	A09	C0110	region	Zone fasciculée corticosurrénalienne, morphologie et marqueurs à distinguer, transformations avec âge non synchrones des autres zones.	TH08:H3.08.02.6.00007	G12	deferred	NON_EVALUE
 C1638	A09	C1637	region	Région externe de la zone fasciculée	TH08:H3.08.02.6.00008	G12	deferred	NON_EVALUE
 C1639	A09	C1637	region	Région interne de la zone fasciculée	TH08:H3.08.02.6.00009	G12	deferred	NON_EVALUE
-C1640	A09	C0110	region	Zone réticulée corticosurrénalienne, présence et maturité à instruire	TH08:H3.08.02.6.00010	G12;G14	deferred	NON_EVALUE
+C1640	A09	C0110	region	Zone réticulée corticosurrénalienne, apparition et maturation dépendantes de la définition et de l'âge ; ne pas assimiler fractions et production.	TH08:H3.08.02.6.00010	G12;G14	deferred	NON_EVALUE
 C1641	A09	C0110	cell	Cellule corticosurrénalienne, catégorie générale	TH08:H3.08.02.6.00011	G03;G12	deferred	NON_EVALUE
 C1642	A09	C1641	cell	Cellule corticosurrénalienne spongieuse, aspect histologique	TH08:H3.08.02.6.00012	G12	deferred	NON_EVALUE
-C1643	A09	-	structure	Nodule surrénalien accessoire, occurrence à préciser	TH08:H3.08.02.6.00013	G12	deferred	NON_EVALUE
+C1643	A09	-	structure	Nodule/tissu surrénalien accessoire, rapprochement conditionnel de TA11 3884, distinguer tissu cortical ectopique d'une glande complète.	TH08:H3.08.02.6.00013	G12	deferred	NON_EVALUE
 C1644	A09	C0247	cell	Cellule chromaffine médullosurrénalienne, catégorie	TH08:H3.08.02.6.00015	G12	deferred	NON_EVALUE
 C1645	A09	C1644	cell	Adrénalocyte, type chromaffine pâle	TH08:H3.08.02.6.00016	G12	deferred	NON_EVALUE
 C1646	A09	C1644	cell	Noradrénalocyte, type chromaffine dense	TH08:H3.08.02.6.00017	G12	deferred	NON_EVALUE
 C1647	A10	C0247	cell	Neurone ganglionnaire autonome multipolaire en contexte médullosurrénalien	TH08:H3.08.02.6.00018	G12	deferred	NON_EVALUE
 C1648	A04	C0247	compartment	Plexus veineux médullosurrénalien, distinct du compartiment glandulaire	TH08:H3.08.02.6.00019	G08;G12	deferred	NON_EVALUE
-C1649	A04	C0247	vessel	Veine centrale surrénalienne, repère de drainage local	TH08:H3.08.02.6.00020	G08;G12	deferred	NON_EVALUE
+C1649	A04	C0247	vessel	Veine centrale surrénalienne, classe de drainage local ; instances droite/gauche C7895/C7896, sans exclusivité du drainage central.	TH08:H3.08.02.6.00020	G08;G12	deferred	NON_EVALUE
 C1650	A09	C0244	region	Isthme thyroïdien, continuité entre lobes si présent ; absence ou géométrie variable documentée, pas de stock additionnel.	TA11:3866	G12	deferred	NON_EVALUE
 C1651	A09	C0244	region	Lobe pyramidal thyroïdien, prolongement conditionnel ; distinguer attache fibreuse C7854, tissu accessoire et trajet embryonnaire.	TA11:3867	G12	deferred	NON_EVALUE
 C1652	A09	C0245	organ	Parathyroïde supérieure, classe topographique ; instances latéralisées conditionnelles C7859/C7860 ; ne pas supposer occurrence symétrique.	TA11:3871	G11;G12	deferred	NON_EVALUE

@@ -18,8 +18,8 @@ C0016	A04	C0001	structure	Nœud sinoatrial, structure repérée anatomiquement, 
 C0017	A04	C0001	structure	Nœud atrioventriculaire, domaine nodal de la jonction ; distinguer tissu transitionnel, faisceau C7982 et activité (C7994/C7995).	TA12:3954	G01;G12;G15	deferred	NON_EVALUE
 C0018	A04	C0001	structure	Agrégat du faisceau atrioventriculaire et de ses branches, C7982–C7987 ; pas de duplication des masses, part entière distincte des territoires fasciculaires conditionnels.	TA12:3955;TA12:3956;TA12:3957;TA12:3958;TA12:3959;TA12:3960	G01;G15	aggregate	NON_EVALUE
 C0019	A04	C0001	structure	Réseau spécialisé distal incluant ramifications subendocardiques TA3961, raccord aux myocytes C7988 ; fibres spécialisées C0586/C0587, pas de synonymie avec cellules cérébelleuses ni exclusivité du plan subendocardique.	TA12:3961;PMID:40439644	G01;G06	deferred	NON_EVALUE
-C0020	A04	-	vessel	Tronc pulmonaire	TA12:4075	G01	initial	NON_EVALUE
-C0021	A04	C0020	vessel	Artère pulmonaire droite	TA12:4077	G01	aggregate	NON_EVALUE
+C0020	A04	-	vessel	Tronc pulmonaire, conduit en amont de la bifurcation C8202 (note 618), distinct de ses branches droite et gauche et de la racine C8080 ; ne pas sommer flux proximal et distaux.	TA12:4075;TA12_note:618	G01	initial	NON_EVALUE
+C0021	A04	C0020	vessel	Artère pulmonaire droite, instance après bifurcation, distribution lobaire supérieure C8203 et réseau segmentaire C8204–C8210 ; note 619, origines variables, flux par branche à instruire.	TA12:4077;TA12_note:619	G01	aggregate	NON_EVALUE
 C0022	A04	C0020	vessel	Artère pulmonaire gauche	TA12:4091	G01	aggregate	NON_EVALUE
 C0023	A04	-	compartment	Lit capillaire pulmonaire agrégé	OS22.4	G01	initial	NON_EVALUE
 C0024	A04	-	vessel	Veines pulmonaires droites	TA12:4108;TA12:4115	G01	aggregate	NON_EVALUE

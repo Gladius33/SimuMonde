@@ -1,13 +1,13 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-4073	repere	C0020;C0021;C0022;C0024;C0025	Classe des vaisseaux pulmonaires, sans nouvelle réserve de sang	A_REVOIR	VERIFIE_SOURCE
-4074	repere	C0020;C0021;C0022	Collectif artériel : ne pas ajouter le flux du tronc et de ses branches	A_REVOIR	VERIFIE_SOURCE
-4075	rattache	C0020	Correspondance au grain nommé, pas de statut logiciel nouveau	A_REVOIR	VERIFIE_SOURCE
-4076	differe	C0020;C0021;C0022	Topologie de la bifurcation, pas de troisième branche	A_REVOIR	VERIFIE_SOURCE
-4077	rattache	C0021	Correspondance au grain nommé, pas de statut logiciel nouveau	A_REVOIR	VERIFIE_SOURCE
-4078	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4079	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4080	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4081	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4073	repere	C0020;C0021;C0022;C0024;C0025	Classe des vaisseaux pulmonaires selon convention Boyden (note 616), pas de nouvelle réserve de sang ni de vascularisation systémique bronchique.	A_REVOIR	VERIFIE_SOURCE
+4074	repere	C0020;C0021;C0022	Collectif des artères pulmonaires, classement Boyden (note 617) ; flux du tronc et de ses branches non additionnés.	A_REVOIR	VERIFIE_SOURCE
+4075	rattache	C0020	Tronc pulmonaire, conduit en amont de la bifurcation C8202 (note 618), distinct de ses branches droite et gauche et de la racine C8080 ; ne pas sommer flux proximal et distaux.	A_REVOIR	VERIFIE_SOURCE
+4076	rattache	C8202;C0020;C0021;C0022	Bifurcation du tronc pulmonaire : jonction topologique des voies droite et gauche ; plan de mesure à définir, pas de troisième vaisseau ni réserve de sang ajoutée.	A_REVOIR	VERIFIE_SOURCE
+4077	rattache	C0021	Artère pulmonaire droite, instance après bifurcation, distribution lobaire supérieure C8203 et réseau segmentaire C8204–C8210 ; note 619, origines variables, flux par branche à instruire.	A_REVOIR	VERIFIE_SOURCE
+4078	rattache	C8203;C6913;C0021	Distribution lobaire supérieure droite, repère TA2 ; les branches destinées au lobe C6913 peuvent emprunter plusieurs origines, ne pas imposer un tronc unique ni un débit indépendant du tronc parent.	A_REVOIR	VERIFIE_SOURCE
+4079	rattache	C8204;C6914;C0021	Distribution artérielle apicale droite A1, associée au territoire S1 C6914 ; origine ou partage variable avec autres branches, distinction du trajet aérien B1 C6860.	A_REVOIR	VERIFIE_SOURCE
+4080	rattache	C8205;C6916;C8207;C8208	Distribution artérielle antérieure droite A3, associée au territoire S3 C6916 ; branches et origine conditionnelles, distinction de B3 C6862 et de la distribution basale antérieure.	A_REVOIR	VERIFIE_SOURCE
+4081	rattache	C8206;C6915;C8209;C8210	Distribution artérielle postérieure droite A2, associe territoire S2 C6915 et réseau de branches variables ; distinction de B2 C6861, pas de nombre d'artères présumé.	A_REVOIR	VERIFIE_SOURCE
 4082	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4083	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4084	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE

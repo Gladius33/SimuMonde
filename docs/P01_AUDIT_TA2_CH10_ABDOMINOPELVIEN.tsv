@@ -50,19 +50,19 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3747	rattache	C7611;C7608	Mésocôlon descendant, terme conditionnel entre parenthèses ; différencier tissu apposé, plan de fixation et liberté de déplacement, sans configuration unique.	A_REVOIR	VERIFIE_SOURCE
 3748	rattache	C7612;C7608	Mésocôlon sigmoïde, territoire de soutien variable en hauteur, largeur et attache ; ne pas confondre sa racine avec le trajet du segment intestinal.	A_REVOIR	VERIFIE_SOURCE
 3749	rattache	C6636;C2074	Méso appendiculaire déjà C6636, note 540 terminologique ; conserver son insertion et ses réseaux variables, non un nouvel organe.	A_REVOIR	VERIFIE_SOURCE
-3750	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3751	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3752	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3753	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3754	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3755	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
-3756	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3757	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3758	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3759	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3760	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3761	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
-3762	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
+3750	rattache	C7619;C0234	Petit omentum, ensemble de replis attachés à la région hépatique, estomac et duodénum ; épaisseur et limites variables, distinct de la bourse qu'il borde et des conduits qu'il contient.	A_REVOIR	VERIFIE_SOURCE
+3751	rattache	C7620;C7619	Attache hépatophrénique classée dans cette série de replis ; territoire entre foie et diaphragme à vérifier selon nomenclature, non synonyme automatique des ligaments coronaires.	A_REVOIR	VERIFIE_SOURCE
+3752	rattache	C7621;C7619	Attache hépato-œsophagienne, repère de continuité vers région œsophagienne ; distinguer zone d'insertion et paroi de l'œsophage, limites variables.	A_REVOIR	VERIFIE_SOURCE
+3753	rattache	C7622;C7619	Portion hépatogastrique du petit omentum vers la petite courbure ; continuité et transition d'épaisseur avec les autres portions, sans volume double.	A_REVOIR	VERIFIE_SOURCE
+3754	rattache	C7623;C7619	Portion hépatoduodénale, repli contenant les trajectoires vasculaires et biliaires ; distinguer enveloppe, conduits, espace adjacent et trajet de chacun.	A_REVOIR	VERIFIE_SOURCE
+3755	rattache	C7624;C7619	Attache hépatocolique conditionnelle, imprimée entre parenthèses ; présence et géométrie à documenter, non identification à tout contact du foie avec le côlon.	A_REVOIR	VERIFIE_SOURCE
+3756	rattache	C7625;C7619	Triangle cystohépatique, repère topographique non additif ; convention moderne et description historique de Calot non identiques, trajets vasculaires et biliaires variables, aucun compartiment fermé.	A_REVOIR	VERIFIE_SOURCE
+3757	rattache	C7626;C0234	Grand omentum, ensemble de territoires péritonéaux associés à la grande courbure gastrique et viscères adjacents ; tissu de soutien, dépôts adipeux, réseaux et portion pendante non additifs.	A_REVOIR	VERIFIE_SOURCE
+3758	rattache	C7627;C7626	Tablier omental, portion pendante du grand omentum selon note 542 ; contour, couverture et développement variables, non synonyme du tout.	A_REVOIR	VERIFIE_SOURCE
+3759	rattache	C7628;C7626	Repli gastrophrénique, interface de fixation régionale entre estomac et diaphragme, feuillets et rapports avec zones non recouvertes à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3760	rattache	C7629;C7626	Repli gastrosplénique, continuité péritonéale entre estomac et rate ; distinguer feuillets, tissu et voies vasculaires, sans déduire une connexion luminale.	A_REVOIR	VERIFIE_SOURCE
+3761	rattache	C7630;C7629	Pli présplénique, repère local de la nomenclature ; limites et relation exacte aux replis voisins à corroborer, pas de masse ni présence imposées.	A_REVOIR	VERIFIE_SOURCE
+3762	rattache	C7631;C7626	Repli gastrocolique lié à la grande courbure et au côlon transverse ; note 543 le distingue d'une variante occasionnelle, continuité et remaniements au développement à vérifier.	A_REVOIR	VERIFIE_SOURCE
 3763	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
 3764	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
 3765	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE

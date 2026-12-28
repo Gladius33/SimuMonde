@@ -1,3 +1,3 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0260	A15	-	vessel	Canal artériel pendant le développement et la transition à la naissance	TA12:4093;V0001	G01;G15;L06	deferred	NON_EVALUE
-C0261	A04	-	structure	Ligament artériel postnatal, repère sans lumière de transport	TA12:4092	G01;G15;L06	deferred	NON_EVALUE
+C0260	A15	-	vessel	Canal artériel pendant développement et transition à la naissance, entre territoires artériel pulmonaire et aortique. TA2 4093 entre parenthèses : structure dépendante du stade. Distinguer signaux, sens du flux, fermeture fonctionnelle et remodelage anatomique ; C0261 distinct du conduit perméable.	TA12:4093;V0001;PMID:3668746;PMID:14655118	G01;G15;L06	deferred	NON_EVALUE
+C0261	A04	-	structure	Ligament artériel postnatal, reliquat du canal, sans voie de transport dans le profil sain de référence. Composition musculaire/fibreuse et structures vestigiales variables ; pas de déduction de perméabilité ni d'activité mécanique humaine à partir d'une seule histologie.	TA12:4092;PMID:37792451;PMID:36054486	G01;G15;L06	deferred	NON_EVALUE

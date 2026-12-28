@@ -17,16 +17,16 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4088	rattache	C8224;C6926;C0021	Distribution artérielle basale latérale A9 droite, en rapport avec S9 C6926 et B9 C6871 ; partage possible avec A10, distincte de A4 moyenne.	A_REVOIR	VERIFIE_SOURCE
 4089	rattache	C8225;C6924;C0021	Distribution artérielle basale médiale A7 droite, dite cardiaque dans note 621 ; en rapport avec S7 C6924 et B7 C6869, distincte de A5, d'une bronche cardiaque accessoire et des artères coronaires.	A_REVOIR	VERIFIE_SOURCE
 4090	rattache	C8226;C6927;C0021	Distribution artérielle basale postérieure A10 droite, associée à S10 C6927 et B10 C6872 ; les troncs partagés et branches indépendantes ne sont pas cumulés dans le bilan.	A_REVOIR	VERIFIE_SOURCE
-4091	rattache	C0022	Correspondance au grain nommé, pas de statut logiciel nouveau	A_REVOIR	VERIFIE_SOURCE
-4092	rattache	C0261	Repère ligamentaire, ne véhicule pas de flux	A_REVOIR	VERIFIE_SOURCE
-4093	rattache	C0260	Structure prénatale et de transition, ne pas la rendre perméable dans tous les profils	A_REVOIR	VERIFIE_SOURCE
-4094	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4095	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4096	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4097	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4098	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4099	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4100	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4091	rattache	C0022	Artère pulmonaire gauche, instance après bifurcation C8202 ; distribution supérieure C8235 et lingulaire C8239, distinctes de leurs homologues droits (note 622), et rapport au canal artériel selon stade.	A_REVOIR	VERIFIE_SOURCE
+4092	rattache	C0261	Ligament artériel postnatal, reliquat du canal, sans voie de transport dans le profil sain de référence. Composition musculaire/fibreuse et structures vestigiales variables ; pas de déduction de perméabilité ni d'activité mécanique humaine à partir d'une seule histologie.	A_REVOIR	VERIFIE_SOURCE
+4093	rattache	C0260	Canal artériel pendant développement et transition à la naissance, entre territoires artériel pulmonaire et aortique. TA2 4093 entre parenthèses : structure dépendante du stade. Distinguer signaux, sens du flux, fermeture fonctionnelle et remodelage anatomique ; C0261 distinct du conduit perméable.	A_REVOIR	VERIFIE_SOURCE
+4094	rattache	C8235;C6930;C0022	Distribution lobaire supérieure gauche vers C6930, comprenant division supérieure non lingulaire et lingula ; les origines multiples ne constituent pas une tige unique obligatoire.	A_REVOIR	VERIFIE_SOURCE
+4095	rattache	C8236;C6931;C0022	Distribution artérielle apicale gauche A1, repère TA2 distinct de la postérieure A2 ; origine ou territoire commun A1+2 conditionnel, associé au territoire apicopostérieur C6931 et non au seul B1+2.	A_REVOIR	VERIFIE_SOURCE
+4096	rattache	C8237;C6932;C0022	Distribution artérielle antérieure gauche A3 associée à S3 C6932 et B3 C6879 ; origines et sous-branches conditionnelles distinctes du trajet bronchique.	A_REVOIR	VERIFIE_SOURCE
+4097	rattache	C8238;C6931;C0022	Distribution artérielle postérieure gauche A2, repère anatomique TA2 en relation avec territoire apicopostérieur C6931 ; ne pas imposer son indépendance vis-à-vis de A1.	A_REVOIR	VERIFIE_SOURCE
+4098	rattache	C8239;C6934;C0022	Collectif artériel lingulaire gauche, vers C6934 ; origines interlobaires ou médiastinales et tiges multiples possibles, pas de lobe moyen gauche ni de débit additionnel.	A_REVOIR	VERIFIE_SOURCE
+4099	rattache	C8240;C6936;C0022	Distribution artérielle lingulaire inférieure A5 gauche, en relation avec S5 C6936 et B5 C6881 ; orientation inférieure, distincte de A5 médiale droite.	A_REVOIR	VERIFIE_SOURCE
+4100	rattache	C8241;C6935;C0022	Distribution artérielle lingulaire supérieure A4 gauche, en relation avec S4 C6935 et B4 C6880 ; orientation supérieure distincte de A4 latérale droite.	A_REVOIR	VERIFIE_SOURCE
 4101	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4102	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4103	differe	C0022	Branche gauche en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE

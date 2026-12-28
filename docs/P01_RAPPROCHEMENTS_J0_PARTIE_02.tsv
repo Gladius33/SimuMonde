@@ -3565,3 +3565,8 @@ P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	134	3832	-	C7776;C7255	ancrage_propose	Re
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	135	3833	-	C7777	ancrage_propose	Classe latérale rectale, instances conditionnelles, divergences sur attaches et contenu neurovasculaire.	TA10_3831_3835
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	136	3834	-	C7778	ancrage_propose	Ligament propre utéroovarien distinct du suspenseur, composante musculaire et vascularisation à étudier.	TA10_3831_3835
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	137	3835	-	C7779	ancrage_propose	Ligament rond utéro-inguinal, variantes d'insertion et maturation distinctes du ligament propre.	TA10_3831_3835
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	138	3836	-	C3602	ancrage_propose	Fiche histologique conservée ; note 559, limites et variations du complexe, sans double comptage du mésomètre.	TA10_3836_3840
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	139	3837	-	C7794	ancrage_propose	Repère paracervical TA2 distinct ; divergences de limites et rapports à l'uretère et aux pédicules.	TA10_3836_3840
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	140	3838	-	C7795	ancrage_propose	Repère ligamentaire antérieur, distinction du fascia nommé ; présence de bande individualisée conditionnelle.	TA10_3836_3840
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	141	3839	-	C7796	ancrage_propose	Complexe cardinal, convention TA2 distincte de 3836–37 ; pas de loi de ressort ou équivalence imposée.	TA10_3836_3840
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	142	3840	-	C7797	ancrage_propose	Complexe utérosacral distinct du pli recto-utérin et du muscle TA2 3844 ; rapports par niveau à vérifier.	TA10_3836_3840

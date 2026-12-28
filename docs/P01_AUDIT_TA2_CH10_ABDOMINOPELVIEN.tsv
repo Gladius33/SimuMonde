@@ -136,11 +136,11 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3833	rattache	C7777	Classe latérale rectale, instances conditionnelles, divergences sur attaches et contenu neurovasculaire.	A_REVOIR	VERIFIE_SOURCE
 3834	rattache	C7778	Ligament propre utéroovarien distinct du suspenseur, composante musculaire et vascularisation à étudier.	A_REVOIR	VERIFIE_SOURCE
 3835	rattache	C7779	Ligament rond utéro-inguinal, variantes d'insertion et maturation distinctes du ligament propre.	A_REVOIR	VERIFIE_SOURCE
-3836	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
-3837	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
-3838	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
-3839	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
-3840	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3836	rattache	C3602	Fiche histologique conservée ; note 559, limites et variations du complexe, sans double comptage du mésomètre.	A_REVOIR	VERIFIE_SOURCE
+3837	rattache	C7794	Repère paracervical TA2 distinct ; divergences de limites et rapports à l'uretère et aux pédicules.	A_REVOIR	VERIFIE_SOURCE
+3838	rattache	C7795	Repère ligamentaire antérieur, distinction du fascia nommé ; présence de bande individualisée conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+3839	rattache	C7796	Complexe cardinal, convention TA2 distincte de 3836–37 ; pas de loi de ressort ou équivalence imposée.	A_REVOIR	VERIFIE_SOURCE
+3840	rattache	C7797	Complexe utérosacral distinct du pli recto-utérin et du muscle TA2 3844 ; rapports par niveau à vérifier.	A_REVOIR	VERIFIE_SOURCE
 3841	repere	C0237	Famille musculaire, pas une couche uniforme de tout l’espace	A_REVOIR	VERIFIE_SOURCE
 3842	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
 3843	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE

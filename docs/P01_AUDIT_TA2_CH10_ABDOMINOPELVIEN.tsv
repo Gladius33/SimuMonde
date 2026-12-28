@@ -108,20 +108,20 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3805	rattache	C7713;C0232;C0234	Ligament suspenseur de l'ovaire, classe des replis infundibulopelviens portant axes vasculaires et autres structures de continuité ; note 555 distingue vaisseaux et repli. Terminologie embryologique discutée ; distinct du ligament propre, du mésovarium et d'une force de suspension imposée.	A_REVOIR	VERIFIE_SOURCE
 3806	rattache	C7714;C0232;C0234	Pli recto-utérin, relief péritonéal selon configuration féminine TA2, bord régional du cul-de-sac C7577 ; ne pas assimiler au complexe utérosacral de tissus et nerfs sous-jacents ni à une bande collagène uniforme.	A_REVOIR	VERIFIE_SOURCE
 3807	rattache	C7715;C0232;C0234	Pli rectovésical selon configuration masculine TA2, réflexion régionale distincte du récessus C7578 et du fascia rectoprostatique sous-péritonéal, dont continuités et nombre de couches sont discutés.	A_REVOIR	VERIFIE_SOURCE
-3808	repere	C0230	Famille des enveloppes viscérales	A_REVOIR	VERIFIE_SOURCE
-3809	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
-3810	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
-3811	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
-3812	differe	C0230	Fascia régional ou propre à un organe, pas un compartiment de fluide	A_REVOIR	VERIFIE_SOURCE
-3813	rattache	C0235	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
-3814	rattache	C0236	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
-3815	differe	C0236	Tissu adipeux voisin du rein, distinct de sa capsule fibreuse	A_REVOIR	VERIFIE_SOURCE
-3816	differe	C0236	Tissu adipeux voisin du rein, distinct de sa capsule fibreuse	A_REVOIR	VERIFIE_SOURCE
-3817	repere	C0236	Famille des fascias, distincte de l’espace qu’ils bordent	A_REVOIR	VERIFIE_SOURCE
-3818	differe	C0236	Fascia rétropéritonéal, ne pas confondre enveloppe et espace	A_REVOIR	VERIFIE_SOURCE
-3819	differe	C0236	Fascia rétropéritonéal, ne pas confondre enveloppe et espace	A_REVOIR	VERIFIE_SOURCE
-3820	differe	C0236	Fascia rétropéritonéal, ne pas confondre enveloppe et espace	A_REVOIR	VERIFIE_SOURCE
-3821	differe	C0236	Fascia rétropéritonéal, ne pas confondre enveloppe et espace	A_REVOIR	VERIFIE_SOURCE
+3808	repere	C0230;C5953;C7734;C7736	Rubrique des enveloppes viscérales, sans fiche additive ; distinguer familles abdominale et pelvienne des plans spécifiques et des séreuses.	A_REVOIR	VERIFIE_SOURCE
+3809	rattache	C7734	Catégorie régionale non additive, comparer tissus par organe.	A_REVOIR	VERIFIE_SOURCE
+3810	rattache	C7735;C0078;C6617	Repère générique du fascia propre, exemples contextuels à vérifier ; pas d'équivalence à toute capsule ou fascia nommé.	A_REVOIR	VERIFIE_SOURCE
+3811	rattache	C7736	Famille viscérale pelvienne, distincte du pariétal C6246.	A_REVOIR	VERIFIE_SOURCE
+3812	rattache	C7737;C7447	Repère propre à l'organe ; C7447 contextuel, pas synonymie.	A_REVOIR	VERIFIE_SOURCE
+3813	rattache	C0235;C7744	Fiche historique conservée et limites affinées ; espace distinct de fluide ou fascia.	A_REVOIR	VERIFIE_SOURCE
+3814	rattache	C0236;C7744	Fiche historique affinée, région distincte d'un compartiment homogène.	A_REVOIR	VERIFIE_SOURCE
+3815	rattache	C7738	Dépôt pararénal externe au fascia, distinct du périrénal et du hile.	A_REVOIR	VERIFIE_SOURCE
+3816	rattache	C3383;C7745	Fiche histologique C3383 conservée ; distinguer capsule adipeuse de la fibreuse C0078.	A_REVOIR	VERIFIE_SOURCE
+3817	repere	C0236;C7739;C7740	Rubrique collective de fascias du rétropéritoine, pas un plan supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3818	rattache	C7739	Plan latéroconal distinct et rapports régionaux à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3819	rattache	C7740	Ensemble des enveloppes rénales distinct de capsule propre, graisse et mésocolon ; alias Toldt non transféré.	A_REVOIR	VERIFIE_SOURCE
+3820	rattache	C7741	Feuillet antérieur, usage de Gerota à arbitrer par grain et niveau.	A_REVOIR	VERIFIE_SOURCE
+3821	rattache	C7742	Feuillet postérieur, attaches régionales et relations avec autres plans à mesurer.	A_REVOIR	VERIFIE_SOURCE
 3822	differe	C0235	Espace local extrapéritonéal, à borner séparément	A_REVOIR	VERIFIE_SOURCE
 3823	differe	C0235	Espace local extrapéritonéal, à borner séparément	A_REVOIR	VERIFIE_SOURCE
 3824	rattache	C0237	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE

@@ -3540,3 +3540,15 @@ P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	106	3804	-	C7712	ancrage_propose	Triangle
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	107	3805	-	C7713	ancrage_propose	Ligament suspenseur de l'ovaire, classe des replis infundibulopelviens portant axes vasculaires et autres structures de continuité ; note 555 distingue vaisseaux et repli. Terminologie embryologique discutée ; distinct du ligament propre, du mésovarium et d'une force de suspension imposée.	TA3798–3807
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	108	3806	-	C7714	ancrage_propose	Pli recto-utérin, relief péritonéal selon configuration féminine TA2, bord régional du cul-de-sac C7577 ; ne pas assimiler au complexe utérosacral de tissus et nerfs sous-jacents ni à une bande collagène uniforme.	TA3798–3807
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	109	3807	-	C7715	ancrage_propose	Pli rectovésical selon configuration masculine TA2, réflexion régionale distincte du récessus C7578 et du fascia rectoprostatique sous-péritonéal, dont continuités et nombre de couches sont discutés.	TA3798–3807
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	110	3808	-	C0230;C5953;C7734;C7736	rapprochement_contextuel	Rubrique des enveloppes viscérales, sans fiche additive ; distinguer familles abdominale et pelvienne des plans spécifiques et des séreuses.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	111	3809	-	C7734	ancrage_propose	Catégorie régionale non additive, comparer tissus par organe.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	112	3810	-	C7735;C0078;C6617	ancrage_propose	Repère générique du fascia propre, exemples contextuels à vérifier ; pas d'équivalence à toute capsule ou fascia nommé.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	113	3811	-	C7736	ancrage_propose	Famille viscérale pelvienne, distincte du pariétal C6246.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	114	3812	-	C7737;C7447	ancrage_propose	Repère propre à l'organe ; C7447 contextuel, pas synonymie.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	117	3815	-	C7738	ancrage_propose	Dépôt pararénal externe au fascia, distinct du périrénal et du hile.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	118	3816	-	C3383;C7745	ancrage_propose	Fiche histologique C3383 conservée ; distinguer capsule adipeuse de la fibreuse C0078.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	119	3817	-	C0236;C7739;C7740	rapprochement_contextuel	Rubrique collective de fascias du rétropéritoine, pas un plan supplémentaire.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	120	3818	-	C7739	ancrage_propose	Plan latéroconal distinct et rapports régionaux à vérifier.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	121	3819	-	C7740	ancrage_propose	Ensemble des enveloppes rénales distinct de capsule propre, graisse et mésocolon ; alias Toldt non transféré.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	122	3820	-	C7741	ancrage_propose	Feuillet antérieur, usage de Gerota à arbitrer par grain et niveau.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	123	3821	-	C7742	ancrage_propose	Feuillet postérieur, attaches régionales et relations avec autres plans à mesurer.	TA10_3808_3821

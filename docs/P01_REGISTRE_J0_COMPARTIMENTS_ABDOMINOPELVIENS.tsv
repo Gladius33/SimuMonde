@@ -4,6 +4,6 @@ C0231	A16	C0230	region	Territoire abdominal du cadre C0230 ; distinguer la géom
 C0232	A16	C0230	region	Territoire pelvien du cadre C0230 ; continuité supérieure et configuration des limites à instruire, distinct du volume de liquide péritonéal pelvien.	TA10:3701	G03;G14	aggregate	NON_EVALUE
 C0233	A16	C0230	compartment	Espace péritonéal potentiel délimité par les feuillets C0234/C3372 ; distinguer géométrie, film liquidien et volume effectivement mesurable, sans assimiler l'espace au volume des viscères.	TA10:3702	G03;G05	initial	NON_EVALUE
 C0234	T02	C0230	tissue	Péritoine, enveloppe séreuse et soutien de la cavité C0233 ; distinguer membrane, feuillets régionaux, film libre et structures de fixation. Aucun volume ni aire d'échange additionnels.	TA10:3729	G03;G05	aggregate	NON_EVALUE
-C0235	A16	C0230	compartment	Espace extrapéritonéal générique	TA10:3813	G03;G05;G14	aggregate	NON_EVALUE
-C0236	A16	C0235	region	Rétropéritoine	TA10:3814	G03;G16	aggregate	NON_EVALUE
+C0235	A16	C0230	compartment	Espace extrapéritonéal générique, cadre entre enveloppes séreuses et paroi dans les régions abdominale et pelvienne. Contient tissus et organes selon région ; pas un réservoir homogène de liquide. Distinguer les plans et limites C7744.	TA10:3813;PMID:20135937;PMID:20173140	G03;G05;G14	aggregate	NON_EVALUE
+C0236	A16	C0235	region	Rétropéritoine, territoire postérieur et latéral à la cavité péritonéale selon convention ; distinguer les subdivisions périrénales, pararénales et interfaces digestives. Pas de continuité de fluide déduite des noms.	TA10:3814;PMID:20135937	G03;G16	aggregate	NON_EVALUE
 C0237	A16	C0235	region	Espace infrapéritonéal pelvien	TA10:3824	G03;G14	aggregate	NON_EVALUE

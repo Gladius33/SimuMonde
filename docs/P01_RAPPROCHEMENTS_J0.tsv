@@ -525,8 +525,8 @@ P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	2	3700	-	C0231	ancrage_propose	Territoire
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	3	3701	-	C0232	ancrage_propose	Territoire pelvien du cadre C0230 ; continuité supérieure et configuration des limites à instruire, distinct du volume de liquide péritonéal pelvien.	TA10_3699_3708
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	4	3702	-	C0233	ancrage_propose	Espace péritonéal potentiel délimité par les feuillets C0234/C3372 ; distinguer géométrie, film liquidien et volume effectivement mesurable, sans assimiler l'espace au volume des viscères.	TA10_3699_3708
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	31	3729	-	C0234	ancrage_propose	Péritoine, enveloppe séreuse et soutien de la cavité C0233 ; distinguer membrane, feuillets régionaux, film libre et structures de fixation. Aucun volume ni aire d'échange additionnels.	TA10_3729_3739
-P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	115	3813	-	C0235	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	116	3814	-	C0236	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	115	3813	-	C0235;C7744	ancrage_propose	Fiche historique conservée et limites affinées ; espace distinct de fluide ou fascia.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	116	3814	-	C0236;C7744	ancrage_propose	Fiche historique affinée, région distincte d'un compartiment homogène.	TA10_3808_3821
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	126	3824	-	C0237	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	3	3853	-	C0238	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	5	3855	-	C0239	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

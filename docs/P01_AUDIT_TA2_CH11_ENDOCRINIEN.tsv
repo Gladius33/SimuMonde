@@ -10,14 +10,14 @@ ta2_2_07_ch11_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3859	rattache	C0240	Neurohypophyse, subdivisions et interface hypothalamique ; ne pas assimiler production, stockage et libération.	A_REVOIR	VERIFIE_SOURCE
 3860	rattache	C0240;C0242;C1580	Tige infundibulaire, connexion régionale, distincte de l'infundibulum large C1579 et de la partie nerveuse.	A_REVOIR	VERIFIE_SOURCE
 3861	rattache	C0241	Partie nerveuse, distincte de la tige et du collectif ; signal IRM non mesure de sécrétion.	A_REVOIR	VERIFIE_SOURCE
-3862	rattache	C0243	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3863	rattache	C0244	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3864	differe	C0244;C1618	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3865	differe	C0244;C1619	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3866	differe	C0244;C1650	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3867	differe	C0244;C1651	Sous-structure ou variante thyroïdienne sans stock autonome ; repérer la variante signalée Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3868	differe	C0244;C1616	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3869	differe	C0244;C1626	Sous-structure ou variante thyroïdienne sans stock autonome ; repérer la variante signalée Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+3862	rattache	C0243	Pinéale : note 568 sur le choix du terme ; corréler séparément morphologie C7847–49 et observables temporelles C7850.	A_REVOIR	VERIFIE_SOURCE
+3863	rattache	C0244	Thyroïde : collectif non additif ; sous-régions et compartiments distincts.	A_REVOIR	VERIFIE_SOURCE
+3864	differe	C0244;C1618;C7851;C7852	Lobe générique et instances latéralisées conditionnelles ; distinguer volume de l'activité.	A_REVOIR	VERIFIE_SOURCE
+3865	differe	C0244;C1619	Lobule, catégorie régionale regroupant follicules et stroma, pas de partition étanche.	A_REVOIR	VERIFIE_SOURCE
+3866	differe	C0244;C1650	Isthme si présent ; variations de continuité documentées sans imposer une connexion universelle.	A_REVOIR	VERIFIE_SOURCE
+3867	differe	C0244;C1651	Prolongement pyramidal conditionnel explicitement parenthésé ; attache C7854 et trajet embryonnaire distincts.	A_REVOIR	VERIFIE_SOURCE
+3868	differe	C0244;C1616	Capsule nommée par TA2 ; divergence sur continuité et définition anatomique, interface C7857.	A_REVOIR	VERIFIE_SOURCE
+3869	differe	C0244;C1626	Glande accessoire conditionnelle parenthésée, distinguée d'un lobe continu.	A_REVOIR	VERIFIE_SOURCE
 3870	rattache	C0245	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3871	differe	C0245;C1652	Topographie parathyroïdienne à conserver sans fixer un nombre invariant Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 3872	differe	C0245;C1653	Topographie parathyroïdienne à conserver sans fixer un nombre invariant Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

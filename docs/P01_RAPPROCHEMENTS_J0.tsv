@@ -536,14 +536,14 @@ P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	8	3858	-	C0239;C1562	ancrage_propose	Partie i
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	9	3859	-	C0240	ancrage_propose	Neurohypophyse, subdivisions et interface hypothalamique ; ne pas assimiler production, stockage et libération.	TA11_3851_3861
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	10	3860	-	C0240;C0242;C1580	ancrage_propose	Tige infundibulaire, connexion régionale, distincte de l'infundibulum large C1579 et de la partie nerveuse.	TA11_3851_3861
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	11	3861	-	C0241	ancrage_propose	Partie nerveuse, distincte de la tige et du collectif ; signal IRM non mesure de sécrétion.	TA11_3851_3861
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	12	3862	-	C0243	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	13	3863	-	C0244	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	14	3864	-	C1618	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	15	3865	-	C1619	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	16	3866	-	C1650	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	17	3867	-	C1651	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	18	3868	-	C1616	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	19	3869	-	C1626	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	12	3862	-	C0243	ancrage_propose	Pinéale : note 568 sur le choix du terme ; corréler séparément morphologie C7847–49 et observables temporelles C7850.	TA11_3862_3869
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	13	3863	-	C0244	ancrage_propose	Thyroïde : collectif non additif ; sous-régions et compartiments distincts.	TA11_3862_3869
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	14	3864	-	C0244;C1618;C7851;C7852	ancrage_propose	Lobe générique et instances latéralisées conditionnelles ; distinguer volume de l'activité.	TA11_3862_3869
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	15	3865	-	C0244;C1619	ancrage_propose	Lobule, catégorie régionale regroupant follicules et stroma, pas de partition étanche.	TA11_3862_3869
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	16	3866	-	C0244;C1650	ancrage_propose	Isthme si présent ; variations de continuité documentées sans imposer une connexion universelle.	TA11_3862_3869
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	17	3867	-	C0244;C1651	variante_conditionnelle	Prolongement pyramidal conditionnel explicitement parenthésé ; attache C7854 et trajet embryonnaire distincts.	TA11_3862_3869
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	18	3868	-	C0244;C1616	ancrage_propose	Capsule nommée par TA2 ; divergence sur continuité et définition anatomique, interface C7857.	TA11_3862_3869
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	19	3869	-	C0244;C1626	variante_conditionnelle	Glande accessoire conditionnelle parenthésée, distinguée d'un lobe continu.	TA11_3862_3869
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	20	3870	-	C0245	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	21	3871	-	C1652	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	22	3872	-	C1653	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

@@ -4,8 +4,8 @@ C0239	A09	C0238	region	Adénohypophyse, collectif glandulaire avec territoires t
 C0240	A09	C0238	region	Neurohypophyse, territoire nerveux avec connexion infundibulaire C1580 et partie nerveuse C0241 ; production hypothalamique, transport axonal, stockage et libération locale distincts.	TA11:3859;TA11_note:563	G03;G08;G12	initial	NON_EVALUE
 C0241	A09	C0240	region	Partie nerveuse de la neurohypophyse, territoire de terminaisons axonales, pituicytes et interfaces neurovasculaires ; distinguer signal d'IRM, stock et libération hormonale.	TA11:3861;PMID:29594809;PMID:7188885;PMID:7388893	G03;G08;G12	aggregate	NON_EVALUE
 C0242	A10	-	region	Hypothalamus, repère neuroendocrinien	OS17.3;TA14:5714;TNA2017:1722;TNA2017:1917	G03;G07;G11;G14	aggregate	NON_EVALUE
-C0243	A09	-	organ	Glande pinéale	TA11:3862	G12	deferred	NON_EVALUE
-C0244	A09	-	organ	Thyroïde	TA11:3863	G07	aggregate	NON_EVALUE
+C0243	A09	-	organ	Glande pinéale, note TA2 568 sur désignation endocrine ; distinguer forme, maturation cellulaire, minéralisation et sécrétion circadienne.	TA11:3862	G12	deferred	NON_EVALUE
+C0244	A09	-	organ	Thyroïde, collectif non additif des régions et éléments folliculaires ; volume, compartiments, contenu et sécrétion distincts.	TA11:3863	G07	aggregate	NON_EVALUE
 C0245	A09	-	organ	Parathyroïdes, repère collectif	TA11:3870	G11	aggregate	NON_EVALUE
 C0246	A09	-	organ	Surrénale, repère générique	TA11:3874	G03;G07	aggregate	NON_EVALUE
 C0247	A09	C0246	region	Médullosurrénale	TA11:3882	G07	deferred	NON_EVALUE

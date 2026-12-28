@@ -4,18 +4,18 @@ C1611	A10	C0243	cell	Astrocyte dans le territoire pinéal, instance régionale	T
 C1612	A10	C0243	structure	Nerf pinéal, repère de trajet	TH08:H3.08.02.3.00004	G12	deferred	NON_EVALUE
 C1613	A10	C0243	component	Fibre non myélinisée du territoire pinéal, distincte de C1588	TH08:H3.08.02.3.00005	G12	deferred	NON_EVALUE
 C1614	A10	C0243	component	Fibre épithalamique, catégorie collective au sens de la note 109	TH08:H3.08.02.3.00006	G12	deferred	NON_EVALUE
-C1615	A09	C0243	component	Concrétion minérale pinéale, distincte des cellules et de leur activité	TH08:H3.08.02.3.00007	G12	deferred	NON_EVALUE
-C1616	A09	C0244	structure	Capsule fibreuse thyroïdienne	TH08:H3.08.02.4.00002;TA11:3868	G12;G07	deferred	NON_EVALUE
+C1615	A09	C0243	component	Concrétion minérale pinéale, distinction de la fraction minéralisée et des cellules ; progression selon âge non universelle.	TH08:H3.08.02.3.00007	G12	deferred	NON_EVALUE
+C1616	A09	C0244	structure	Capsule fibreuse nommée par TA2, limite anatomique discutée dans la littérature ; ne pas supposer enveloppe continue ni confondre fascia et stroma.	TH08:H3.08.02.4.00002;TA11:3868	G12;G07	deferred	NON_EVALUE
 C1617	A09	C0244	structure	Cloison conjonctive thyroïdienne	TH08:H3.08.02.4.00003	G12;G07	deferred	NON_EVALUE
-C1618	A09	C0244	region	Lobe thyroïdien, repère générique sans nombre imposé	TH08:H3.08.02.4.00004;TA11:3864	G12;G07	deferred	NON_EVALUE
-C1619	A09	C1618	region	Lobule thyroïdien	TH08:H3.08.02.4.00005;TA11:3865	G12;G07	deferred	NON_EVALUE
+C1618	A09	C0244	region	Lobe thyroïdien, classe de repérage latéralisée, instances conditionnelles C7851/C7852 ; volume mesuré distinct de masse fonctionnelle.	TH08:H3.08.02.4.00004;TA11:3864	G12;G07	deferred	NON_EVALUE
+C1619	A09	C1618	region	Lobule thyroïdien, regroupement régional de follicules et stroma, distinct du lobe ; ne pas imposer partition étanche.	TH08:H3.08.02.4.00005;TA11:3865	G12;G07	deferred	NON_EVALUE
 C1620	A09	C1619	structure	Follicule thyroïdien, instance régionale de C1218	TH08:H3.08.02.4.00006	G12;G07	deferred	NON_EVALUE
 C1621	A09	C1620	cell	Thyréocyte T, population folliculaire	TH08:H3.08.02.4.00007	G12;G07	deferred	NON_EVALUE
 C1622	A09	C1621	component	Pseudopode cellulaire, repère en contexte thyroïdien	TH08:H3.08.02.4.00008	G12	deferred	NON_EVALUE
 C1623	A09	C0244	cell	Thyréocyte C, population distincte des cellules T	TH08:H3.08.02.4.00009	G12;G11	deferred	NON_EVALUE
 C1624	A09	C1620	component	Colloïde du follicule thyroïdien, distinct de C1567	TH08:H3.08.02.4.00010	G12;G07	deferred	NON_EVALUE
 C1625	A09	C1624	component	Bulle colloïdale, repère morphologique sans volume imposé	TH08:H3.08.02.4.00011	G12	deferred	NON_EVALUE
-C1626	A09	-	organ	Glande thyroïdienne accessoire, variante anatomique conditionnelle	TH08:H3.08.02.4.00012;TA11:3869	G12;G07	deferred	NON_EVALUE
+C1626	A09	-	organ	Glande thyroïdienne accessoire, occurrence conditionnelle anatomique distincte de prolongement pyramidal continu ; pas de sécrétion supposée.	TH08:H3.08.02.4.00012;TA11:3869	G12;G07	deferred	NON_EVALUE
 C1627	A04	C0244	compartment	Réseau capillaire périfolliculaire de la thyroïde	TH08:H3.08.02.4.00013	G08;G12	deferred	NON_EVALUE
 C1628	A12	C0244	compartment	Réseau lymphocapillaire périvasculaire thyroïdien	TH08:H3.08.02.4.00014	G08;G12	deferred	NON_EVALUE
 C1629	A09	C0245	cell	Cellule endocrine parathyroïdienne, catégorie	TH08:H3.08.02.5.00002	G11;G12	deferred	NON_EVALUE
@@ -39,8 +39,8 @@ C1646	A09	C1644	cell	Noradrénalocyte, type chromaffine dense	TH08:H3.08.02.6.00
 C1647	A10	C0247	cell	Neurone ganglionnaire autonome multipolaire en contexte médullosurrénalien	TH08:H3.08.02.6.00018	G12	deferred	NON_EVALUE
 C1648	A04	C0247	compartment	Plexus veineux médullosurrénalien, distinct du compartiment glandulaire	TH08:H3.08.02.6.00019	G08;G12	deferred	NON_EVALUE
 C1649	A04	C0247	vessel	Veine centrale surrénalienne, repère de drainage local	TH08:H3.08.02.6.00020	G08;G12	deferred	NON_EVALUE
-C1650	A09	C0244	region	Isthme thyroïdien	TA11:3866	G12	deferred	NON_EVALUE
-C1651	A09	C0244	region	Lobe pyramidal thyroïdien, variante conditionnelle	TA11:3867	G12	deferred	NON_EVALUE
+C1650	A09	C0244	region	Isthme thyroïdien, continuité entre lobes si présent ; absence ou géométrie variable documentée, pas de stock additionnel.	TA11:3866	G12	deferred	NON_EVALUE
+C1651	A09	C0244	region	Lobe pyramidal thyroïdien, prolongement conditionnel ; distinguer attache fibreuse C7854, tissu accessoire et trajet embryonnaire.	TA11:3867	G12	deferred	NON_EVALUE
 C1652	A09	C0245	organ	Parathyroïde supérieure, catégorie topographique, nombre variable	TA11:3871	G11;G12	deferred	NON_EVALUE
 C1653	A09	C0245	organ	Parathyroïde inférieure, catégorie topographique, nombre variable	TA11:3872	G11;G12	deferred	NON_EVALUE
 C1654	A09	C0245	organ	Parathyroïde accessoire, variante conditionnelle	TA11:3873	G11;G12	deferred	NON_EVALUE

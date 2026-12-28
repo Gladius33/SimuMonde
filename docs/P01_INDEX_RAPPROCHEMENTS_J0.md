@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3456 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3718 et complément 3781–3783 |
-| Total | Union des trois fichiers | 8051 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3466 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3728 et complément 3781–3783 |
+| Total | Union des trois fichiers | 8061 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -263,3 +263,5 @@ Le 28 décembre à 03 h, un rapprochement historique 3693 affiné et cinq nouvea
 Le 28 décembre à 03 h 30, quatre rapprochements historiques TA2 3699–3702 affinés et six nouveaux 3703–3708. Les sous-espaces et frontières de communication ne sont pas des volumes supplémentaires.
 
 Le 28 décembre à 04 h, dix dispositions TA2 3709–3718 nouvelles ; 3709 conserve le rapprochement contextuel aux cadres existants, sans fiche additive. Les fosses conditionnelles et les instances latérales sont distinguées.
+
+Le 28 décembre à 04 h 30, dix dispositions TA2 3719–3728 nouvelles ; 3722 conserve les cadres contextuels sans fiche additive. Les limites péritonéales ne sont pas assimilées aux espaces extrapéritonéaux homonymes ni aux lumières des organes.

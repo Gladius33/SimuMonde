@@ -19,16 +19,16 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3716	rattache	C7562;C0233	Récessus iléocæcal inférieur, espace externe distinct du précédent ; rapports avec mésoappendice à caractériser, non passage intestinal.	A_REVOIR	VERIFIE_SOURCE
 3717	rattache	C7563;C0233	Récessus rétrocæcal, espace péritonéal postérieur au cæcum, dont présence et étendue sont variables ; la position appendiculaire ne suffit pas à démontrer sa connexion.	A_REVOIR	VERIFIE_SOURCE
 3718	rattache	C7564;C0233	Gouttières paracoliques, classe de trajets potentiels latéraux au côlon, instances droite et gauche C7565/C7566 distinctes et non additives.	A_REVOIR	VERIFIE_SOURCE
-3719	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3720	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3721	differe	C0231;C0233	Récessus abdominal, voisinage anatomique et non lumière digestive	A_REVOIR	VERIFIE_SOURCE
-3722	repere	C0232;C0233	Collectif des récessus pelviens	A_REVOIR	VERIFIE_SOURCE
-3723	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
-3724	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
-3725	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
-3726	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
-3727	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
-3728	differe	C0232;C0233	Géométrie pelvienne et variante selon les organes présents à conserver	A_REVOIR	VERIFIE_SOURCE
+3719	rattache	C7571;C0233	Espace sous-phrénique péritonéal, classe de territoires entre diaphragme et viscères supérieurs ; distinct des espaces extrapéritonéaux voisins et de la cavité pleurale.	A_REVOIR	VERIFIE_SOURCE
+3720	rattache	C7572;C0233	Espace sous-hépatique, secteur de cavité en rapport avec la face inférieure du foie ; raccords latéraux et récessus hépatorénal à distinguer, pas de volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+3721	rattache	C7573;C0233	Récessus hépatorénal, portion sous-hépatique postérieure entre foie et région du rein droit, en avant de plans extrapéritonéaux ; ni sinus rénal ni lumière urinaire.	A_REVOIR	VERIFIE_SOURCE
+3722	repere	C0232;C0233	Collectif des récessus pelviens, renvois contextuels aux cadres existants, sans nouvelle entité additive ; géométrie selon organes et état.	A_REVOIR	VERIFIE_SOURCE
+3723	rattache	C7574;C0233	Fosse paravésicale péritonéale, note 537 terminologique ; empreintes des tissus voisins à distinguer de l'espace extrapéritonéal paravésical et du volume urinaire.	A_REVOIR	VERIFIE_SOURCE
+3724	rattache	C7575;C0233	Excavation vésico-utérine, récessus entre vessie et utérus selon configuration anatomique féminine décrite ; n'est ni lumière de la vessie ni lumière utérine.	A_REVOIR	VERIFIE_SOURCE
+3725	rattache	C7576;C0233	Fosse ovarienne, repère latéral pelvien ; note 538 rapporte des descriptions historiques divergentes et ne fixe pas une orientation universelle de l'ovaire. Distinguer dépression péritonéale et gonade mobile.	A_REVOIR	VERIFIE_SOURCE
+3726	rattache	C7577;C0233	Excavation recto-utérine dite cul-de-sac de Douglas dans le référentiel TA2, récessus postérieur selon anatomie féminine décrite ; frontière péritonéale et parois adjacentes distinctes.	A_REVOIR	VERIFIE_SOURCE
+3727	rattache	C7578;C0233	Excavation rectovésicale selon anatomie masculine décrite ; distinguer récessus péritonéal, tissu interposé et espace extrapéritonéal.	A_REVOIR	VERIFIE_SOURCE
+3728	rattache	C7579;C0233	Fosse pararectale péritonéale, repère latéral au rectum distinct des espaces fasciaux extrapéritonéaux homonymes ; pas de connexion ou volume imposé.	A_REVOIR	VERIFIE_SOURCE
 3729	rattache	C0234	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
 3730	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE
 3731	differe	C0234	Couche ou subdivision de l’enveloppe ; ne pas assimiler au contenu cavitaire	A_REVOIR	VERIFIE_SOURCE

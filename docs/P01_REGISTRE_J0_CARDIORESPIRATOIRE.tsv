@@ -66,6 +66,6 @@ C0064	A10	-	structure	Nerfs phréniques	OS22.3	G02	aggregate	NON_EVALUE
 C0065	A06	-	compartment	Espace mort ventilatoire physiologique	OS22.3	G01	aggregate	NON_EVALUE
 C0066	A16	-	compartment	Compartiment tissulaire consommateur d’oxygène	OS22.4	G01	initial	NON_EVALUE
 C0067	A10	-	interface	Chémorécepteurs centraux	OS22.3	G02	initial	NON_EVALUE
-C0068	A04	-	structure	Corpuscules carotidiens	OS22.3	G02	initial	NON_EVALUE
-C0069	A04	-	structure	Corpuscules aortiques	OS22.3	G02	aggregate	NON_EVALUE
+C0068	A04	-	structure	Corpuscules carotidiens, classe de chémorécepteurs périphériques ; instances latéralisées C7899/C7900, distinctes du sinus carotidien et des chémorécepteurs centraux.	OS22.3	G02	initial	NON_EVALUE
+C0069	A04	-	structure	Corpuscules aortiques, catégorie contextuellement rapprochée de TA11 3888 et C1680–C1682 ; ne pas imposer une correspondance exhaustive ni la même réponse que le carotidien.	OS22.3	G02	aggregate	NON_EVALUE
 C0070	A04	-	interface	Endothélium capillaire pulmonaire	OS22.4	G01	aggregate	NON_EVALUE

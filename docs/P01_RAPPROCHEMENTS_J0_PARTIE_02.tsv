@@ -3590,3 +3590,8 @@ P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	28	3878	-	C0246;C7880	ancrage_propose	Bord su
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	29	3879	-	C0246;C7881	ancrage_propose	Bord médial distinct du hile et des limites de projection.	TA11_3874_3884
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	33	3883	-	C0246;C7882	ancrage_propose	Hile, repère de passage, pas voie exclusive.	TA11_3874_3884
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	34	3884	-	C0246;C1643	variante_conditionnelle	Variante parenthésée, rapprochement avec tissu/nodule accessoire conditionnel sans équivalence à une glande entière.	TA11_3874_3884
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	36	3886	-	C0068;C7899;C7900	ancrage_propose	Corpuscule carotidien et instances latéralisées conditionnelles ; distinguer sinus et chémorécepteur central.	TA11_3885_3890
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	37	3887	-	C1685;C1686;C1687	rapprochement_contextuel	Ancrage jugulaire C1687 ; synonymie TA2 plus large que les subdivisions TH08, conserver sites tympanique et jugulaire distincts.	TA11_3885_3890
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	38	3888	-	C0069;C1680;C1681;C1682	rapprochement_contextuel	Rapprochement contextuel des corpuscules aortiques et territoires aortopulmonaires ; pas d'équivalence exhaustive des sites.	TA11_3885_3890
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	39	3889	-	C1692	ancrage_propose	Réemploi du paraganglion para-aortique abdominal, distinguer territoire thoracique et autres amas persistants.	TA11_3885_3890
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	40	3890	-	C7908	variante_conditionnelle	Repère parenthésé et controversé note 570 ; type vasculo-cellulaire distinct, aucune anastomose fonctionnelle ou identité neuroendocrine supposée.	TA11_3885_3890

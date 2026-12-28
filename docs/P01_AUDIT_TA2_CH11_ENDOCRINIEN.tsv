@@ -33,9 +33,9 @@ ta2_2_07_ch11_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3882	rattache	C0247	Médulla, territoire cellulaire et vasculaire, activité à mesurer.	A_REVOIR	VERIFIE_SOURCE
 3883	differe	C0246;C7882	Hile, repère de passage, pas voie exclusive.	A_REVOIR	VERIFIE_SOURCE
 3884	differe	C0246;C1643	Variante parenthésée, rapprochement avec tissu/nodule accessoire conditionnel sans équivalence à une glande entière.	A_REVOIR	VERIFIE_SOURCE
-3885	repere	C0068;C0069;C1671	Catégorie de paraganglions ; pas de réponse endocrine identique imposée aux chémorécepteurs Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3886	rattache	C0068	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3887	differe	-	Paraganglion région jugulaire, pas une instance du corpuscule carotidien	A_REVOIR	VERIFIE_SOURCE
-3888	rattache	C0069	Rapprochement de grain avec les corpuscules aortiques, à confirmer en relecture anatomique	A_REVOIR	VERIFIE_SOURCE
-3889	differe	-	Paraganglions péri-aortiques distincts de la ligne aorticopulmonaire	A_REVOIR	VERIFIE_SOURCE
-3890	differe	-	Entrée entre parenthèses ; type et périmètre à revoir avant représentation	A_REVOIR	VERIFIE_SOURCE
+3885	repere	C0068;C0069;C1671	Collectif ; note 569 sur classement historique et limites de nomenclature ; catégories et fonctions locales distinctes.	A_REVOIR	VERIFIE_SOURCE
+3886	rattache	C0068;C7899;C7900	Corpuscule carotidien et instances latéralisées conditionnelles ; distinguer sinus et chémorécepteur central.	A_REVOIR	VERIFIE_SOURCE
+3887	differe	C1685;C1686;C1687	Ancrage jugulaire C1687 ; synonymie TA2 plus large que les subdivisions TH08, conserver sites tympanique et jugulaire distincts.	A_REVOIR	VERIFIE_SOURCE
+3888	rattache	C0069;C1680;C1681;C1682	Rapprochement contextuel des corpuscules aortiques et territoires aortopulmonaires ; pas d'équivalence exhaustive des sites.	A_REVOIR	VERIFIE_SOURCE
+3889	differe	C1692	Réemploi du paraganglion para-aortique abdominal, distinguer territoire thoracique et autres amas persistants.	A_REVOIR	VERIFIE_SOURCE
+3890	differe	C7908	Repère parenthésé et controversé note 570 ; type vasculo-cellulaire distinct, aucune anastomose fonctionnelle ou identité neuroendocrine supposée.	A_REVOIR	VERIFIE_SOURCE

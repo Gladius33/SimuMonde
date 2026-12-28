@@ -552,7 +552,7 @@ P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	24	3874	-	C0246;C7875;C7876	ancrage_propose	C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	30	3880	-	C0246;C1633	ancrage_propose	Capsule et ses couches, distinctes de la zone sous-capsulaire et du fascia voisin.	TA11_3874_3884
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	31	3881	-	C0110	ancrage_propose	Cortex, collectif des zones dont identité change avec stade.	TA11_3874_3884
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	32	3882	-	C0247	ancrage_propose	Médulla, territoire cellulaire et vasculaire, activité à mesurer.	TA11_3874_3884
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	35	3885	-	C1671	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	35	3885	-	C0068;C0069;C1671	rapprochement_contextuel	Collectif ; note 569 sur classement historique et limites de nomenclature ; catégories et fonctions locales distinctes.	TA11_3885_3890
 P01_AUDIT_TA2_CH12_AORTE.tsv	2	4175	-	C0026	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AORTE.tsv	3	4176	-	C0265	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AORTE.tsv	4	4177	-	C0266	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

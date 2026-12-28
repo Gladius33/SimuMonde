@@ -186,13 +186,13 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3651	rattache	C3809;C3827;C3831;C7457;C7459;C7462	Parenchyme et subdivisions selon note 526, populations et développement distincts.	A_REVOIR	VERIFIE_SOURCE
 3652	rattache	C3822;C7462	Conduits existants, lumière et branchement, maturation non assimilée au débit.	A_REVOIR	VERIFIE_SOURCE
 3653	rattache	C3808;C7460;C7461;C7463;C7464	Stroma en continuité avec enveloppes, note 527 ; répartition des composants et fonction distinctes.	A_REVOIR	VERIFIE_SOURCE
-3654	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3655	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3656	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3657	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3658	regroupe	C0086;C0383	Renvoi à l’urètre du chapitre 8 ; garder le contexte régional sans dupliquer l’organe	A_REVOIR	VERIFIE_SOURCE
-3659	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
-3660	differe	C0383	Repère glandulaire de la région ; distinguer prostate et glandes annexes	A_REVOIR	VERIFIE_SOURCE
+3654	rattache	C3804;C3805;C3806;C3807;C7469	Limite intrinsèque, discontinuités et couches ; pas de capsule isolable universelle.	A_REVOIR	VERIFIE_SOURCE
+3655	rattache	C7466;C7446	Plan fascial propre, continuités pelviennes, distinct de la capsule et de la surface.	A_REVOIR	VERIFIE_SOURCE
+3656	rattache	C7467;C7448;C7471	Distribution neurovasculaire, faisceaux variables et fibres dispersées, pas de commande déduite.	A_REVOIR	VERIFIE_SOURCE
+3657	rattache	C7468;C7447;C7470	Plan prostatoséminal et variations ; distinct du fascia supérieur du diaphragme pelvien TA04:2438.	A_REVOIR	VERIFIE_SOURCE
+3658	rattache	C3875;C3876;C3877;C7125;C7126;C7128	Renvoi TA08:3445 à la même portion C3875, pas de second segment prostatique.	A_REVOIR	VERIFIE_SOURCE
+3659	rattache	C3832;C7472;C7473;C7474;C7475;C7478;C7479	Glande pair, architecture et présence accessoire à distinguer ; ni organe supplémentaire par classe ni contraction déduite.	A_REVOIR	VERIFIE_SOURCE
+3660	rattache	C3844;C7476;C7480	Conduit principal, revêtement et visibilité distincts, non-opacification non probante.	A_REVOIR	VERIFIE_SOURCE
 3661	repere	-	En-tête de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
 3662	rattache	C0384	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3663	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE

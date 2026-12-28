@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C3804	A14	C0383	tissue	Capsule prostatique, enveloppe en couches	TH08:H3.07.02.5.00002;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3804	A14	C0383	tissue	Limite fibromusculaire dite capsule prostatique ; continuités et couches histologiques variables, ne pas imposer une enveloppe complète isolable	TH08:H3.07.02.5.00002;TH08_folio:76;TA09:3654	G09;G14	deferred	NON_EVALUE
 C3805	A14	C3804	tissue	Couche externe vascularisée, vaisseaux et support à distinguer	TH08:H3.07.02.5.00003;TH08_folio:76	G01;G09;G14	deferred	NON_EVALUE
 C3806	A14	C3804	tissue	Couche fibreuse intermédiaire, continuité et épaisseur à instruire	TH08:H3.07.02.5.00004;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
 C3807	A14	C3804	tissue	Couche musculaire interne, contraction distincte de rigidité	TH08:H3.07.02.5.00005;TH08_folio:76	G06;G09;G14	deferred	NON_EVALUE
@@ -27,7 +27,7 @@ C3828	A14	C3827	structure	Zone antéromédiane glandulaire et zone de transition
 C3829	A14	C3827	structure	Glandes périurétrales : ne pas assimiler au territoire central de McNeal malgré le synonyme imprimé TA2	TH08:H3.07.02.5.00027;TH08_folio:76;TA09:3647	G03;G09;G14	deferred	NON_EVALUE
 C3830	A14	C3827	structure	Zone inféropostérolatérale et zone périphérique rapprochées selon convention histologique, pas de bijection de surfaces	TH08:H3.07.02.5.00028;TH08_folio:76;TA09:3649;note:526	G09;G14	deferred	NON_EVALUE
 C3831	A14	C3827	structure	Zone glandulaire supéromédiale, relation à la zone centrale de McNeal proposée mais pas au groupe périurétral TA09:3647	TH08:H3.07.02.5.00029;TH08_folio:76;TA09:3651;note:526	G09;G14	deferred	NON_EVALUE
-C3832	A14	-	organ	Glande bulbo-urétrale, organe distinct de prostate	TH08:H3.07.02.6.00001;TH08_folio:76	G09;G14	deferred	NON_EVALUE
+C3832	A14	-	organ	Glande bulbo-urétrale, classe d'organe pair distinct de la prostate ; variantes et instances C7472/C7473 à constater	TH08:H3.07.02.6.00001;TH08_folio:76;TA09:3659	G09;G14	deferred	NON_EVALUE
 C3833	A14	C3832	tissue	Revêtement simple prismatique dans le territoire glandulaire	TH08:H3.07.02.6.00002;TH08_folio:76	G09;G14	deferred	NON_EVALUE
 C3834	A14	C3833	cell	Cellule exocrine bulbo-urétrale, produit à caractériser	TH08:H3.07.02.6.00003;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3835	A14	C3834	component	Goutte muqueuse intracellulaire, stockage distinct du débit	TH08:H3.07.02.6.00004;TH08_folio:77	G09;G14	deferred	NON_EVALUE
@@ -39,7 +39,7 @@ C3840	A14	C3832	tissue	Stroma de la glande, soutien et composition à mesurer	TH
 C3841	A14	C3840	tissue	Muscle lisse associé, topologie et contraction propres	TH08:H3.07.02.6.00010;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
 C3842	A14	C3840	tissue	Muscle strié associé, distinct du muscle lisse	TH08:H3.07.02.6.00011;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
 C3843	A14	C3832	structure	Ampoule du trajet glandulaire, volume et raccords à établir	TH08:H3.07.02.6.00012;TH08_folio:77	G09;G14	deferred	NON_EVALUE
-C3844	A14	C3832	structure	Conduit excréteur principal, trajet et lumière distincts	TH08:H3.07.02.6.00013;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3844	A14	C3832	structure	Conduit excréteur principal, trajet et lumière distincts des petits conduits et des unités terminales, continuités individuelles à établir	TH08:H3.07.02.6.00013;TH08_folio:77;TA09:3660	G09;G14	deferred	NON_EVALUE
 C3845	A14	C3844	cell	Cellule principale du conduit, polarité à caractériser	TH08:H3.07.02.6.00014;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3846	A14	C3844	cell	Cellule basale du conduit bulbo-urétral	TH08:H3.07.02.6.00015;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3847	A14	C3844	cell	Cellule caliciforme ductale, produit et contexte à mesurer	TH08:H3.07.02.6.00016;TH08_folio:77	G09;G14	deferred	NON_EVALUE

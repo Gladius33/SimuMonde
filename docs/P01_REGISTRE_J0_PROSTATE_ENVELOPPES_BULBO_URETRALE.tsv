@@ -1,0 +1,16 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7466	T02	C0383	tissue	Fascia prostatique, plan de soutien distinct de la bande fibromusculaire intrinsèque	TA09:3655	G03;G06;G08;G14	deferred	NON_EVALUE
+C7467	A10	C0383	structure	Organisation neurovasculaire périprostatique, faisceau éventuel et fibres dispersées à distinguer	TA09:3656	G01;G09;G12;G14	deferred	NON_EVALUE
+C7468	T02	C0383	tissue	Fascia prostatoséminal, territoire interfascial en rapport avec glandes séminales et rectum	TA09:3657	G06;G08;G09;G14	deferred	NON_EVALUE
+C7469	T02	C3804	observable	Reconnaissance régionale de la limite fibromusculaire prostatique, continuité plutôt que capsule fermée imposée	PMID:15371464;PMID:33407368	G06;G09;G14	deferred	NON_EVALUE
+C7470	T02	C7468	observable	Variabilité des feuillets et de leurs fusions selon site et individu âgé	PMID:25962380	G06;G08;G14;G15	deferred	NON_EVALUE
+C7471	A10	C7467	observable	Distribution de fibres et continuités avec les plans fascials, non activité nerveuse	PMID:9772880;PMID:33407368	G01;G12;G14	deferred	NON_EVALUE
+C7472	A14	C3832	organ	Instance droite de glande bulbo-urétrale principale, variantes à constater	TA09:3659;instance:droite	G09;G14	deferred	NON_EVALUE
+C7473	A14	C3832	organ	Instance gauche de glande bulbo-urétrale principale, variantes à constater	TA09:3659;instance:gauche	G09;G14	deferred	NON_EVALUE
+C7474	A14	C3832	observable	Topographie et configuration des glandes, dont présence accessoire éventuelle	PMID:869718	G09;G14;G15	deferred	NON_EVALUE
+C7475	A14	C3833	structure	Unités terminales tubulaires et dilatations glandulaires, non conduit principal	PMID:2327827;PMID:3384742	G09;G14	deferred	NON_EVALUE
+C7476	A14	C3844	layer	Revêtement du conduit excréteur principal, stratification distincte du territoire glandulaire	PMID:2327827	G09;G14	deferred	NON_EVALUE
+C7477	A14	C3835	observable	Marqueurs de glycoprotéines dans granules muqueux, quantité et chimie du produit à mesurer séparément	PMID:7504419;PMID:19166480	G09;G14	deferred	NON_EVALUE
+C7478	T03	C3841	interface	Continuité musculaire lisse interglandulaire et interlobulaire, géométrie distincte du débit	PMID:34408190	G06;G09;G14	deferred	NON_EVALUE
+C7479	T03	C3842	interface	Rapports du muscle strié périglandulaire avec le plancher et le sphincter urétral	PMID:34408190	G03;G06;G09;G14	deferred	NON_EVALUE
+C7480	A14	C3844	observable	Visibilité radiologique du conduit chez l'enfant exploré, présence non déduite d'une non-opacification	PMID:16896554	G03;G09;G14;G15	deferred	NON_EVALUE

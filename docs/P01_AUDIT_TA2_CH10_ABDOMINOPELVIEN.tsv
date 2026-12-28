@@ -40,16 +40,16 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3737	rattache	C7593;C7590	Portion postérieure du feuillet pariétal, repères de fixation viscérale et interfaces extrapéritonéales à distinguer du rétropéritoine lui-même.	A_REVOIR	VERIFIE_SOURCE
 3738	rattache	C7594;C7590	Portion pelvienne du feuillet pariétal, configuration des rapports urogénitaux et des réflexions selon organes et état ; distincte des espaces sous-péritonéaux.	A_REVOIR	VERIFIE_SOURCE
 3739	repere	C0234	Collectif des structures péritonéales ; renvoi contextuel au cadre existant, sans fiche additive ni identité des replis, ligaments et mésos.	A_REVOIR	VERIFIE_SOURCE
-3740	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
-3741	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
-3742	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
-3743	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
-3744	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
-3745	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
-3746	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
-3747	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal ; repérer la variante signalée	A_REVOIR	VERIFIE_SOURCE
-3748	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
-3749	differe	C0234	Méso ou subdivision à détailler ; porte des structures, n’est pas le contenu intestinal	A_REVOIR	VERIFIE_SOURCE
+3740	rattache	C7604;C0234	Mésentère du grêle, replis de soutien avec axes vasculaires, lymphatiques et nerveux ; distinguer ce territoire de la notion étendue de continuité mésentérique, sans ajouter deux masses.	A_REVOIR	VERIFIE_SOURCE
+3741	rattache	C7605;C7589	Revêtement péritonéal du mésentère du grêle, sous-territoire de C7589, distinct de la lame conjonctive et de ses vaisseaux.	A_REVOIR	VERIFIE_SOURCE
+3742	rattache	C7606;C7604	Lame conjonctive propre du mésentère, distinguée des surfaces séreuses ; composition et réseaux à recenser sans comptage double des vaisseaux ou du tissu adipeux, convention historique note 539.	A_REVOIR	VERIFIE_SOURCE
+3743	rattache	C7607;C7604	Racine mésentérique du grêle, zone d'attache et passage neurovasculaire ; longueur, géométrie et continuités dépendantes du stade et de la définition.	A_REVOIR	VERIFIE_SOURCE
+3744	rattache	C7608;C0234	Mésocôlon, regroupement des territoires de soutien colique ; conserver la continuité anatomique proposée avec le mésentère sans créer de volume indépendant pour chaque classe.	A_REVOIR	VERIFIE_SOURCE
+3745	rattache	C7609;C7608	Mésocôlon transverse, territoire attaché au côlon transverse ; racine, hauteur et rapports au pancréas à mesurer séparément des longueurs intestinales.	A_REVOIR	VERIFIE_SOURCE
+3746	rattache	C7610;C7608	Mésocôlon ascendant, terme conditionnel imprimé entre parenthèses ; distinguer territoire apposé et méso mobile, ne pas imposer une enveloppe libre ou une absence de tissu.	A_REVOIR	VERIFIE_SOURCE
+3747	rattache	C7611;C7608	Mésocôlon descendant, terme conditionnel entre parenthèses ; différencier tissu apposé, plan de fixation et liberté de déplacement, sans configuration unique.	A_REVOIR	VERIFIE_SOURCE
+3748	rattache	C7612;C7608	Mésocôlon sigmoïde, territoire de soutien variable en hauteur, largeur et attache ; ne pas confondre sa racine avec le trajet du segment intestinal.	A_REVOIR	VERIFIE_SOURCE
+3749	rattache	C6636;C2074	Méso appendiculaire déjà C6636, note 540 terminologique ; conserver son insertion et ses réseaux variables, non un nouvel organe.	A_REVOIR	VERIFIE_SOURCE
 3750	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
 3751	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE
 3752	differe	C0234	Repli ou attache : préciser limites et variantes avant représentation locale	A_REVOIR	VERIFIE_SOURCE

@@ -225,9 +225,9 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3690	rattache	C7516;C7525;C7527	Soutien profond et attaches variables selon convention, distinct du fundiforme et du renfort pubien C5834.	A_REVOIR	VERIFIE_SOURCE
 3691	rattache	C3851;C7524	Plan subcutané et fascia superficiel selon convention, ne pas sommer des synonymes.	A_REVOIR	VERIFIE_SOURCE
 3692	rattache	C7517;C7526;C7527	Note 531, bande superficielle et divisions, continuités médianes et extension variables.	A_REVOIR	VERIFIE_SOURCE
-3693	rattache	C0385	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
-3694	differe	C0385	Repère scrotal ou périnéal ; ne pas présumer un état physiologique	A_REVOIR	VERIFIE_SOURCE
-3695	differe	C0385	Repère scrotal ou périnéal ; ne pas présumer un état physiologique	A_REVOIR	VERIFIE_SOURCE
-3696	differe	C0385	Repère scrotal ou périnéal ; ne pas présumer un état physiologique	A_REVOIR	VERIFIE_SOURCE
-3697	differe	C0385	Repère scrotal ou périnéal ; ne pas présumer un état physiologique	A_REVOIR	VERIFIE_SOURCE
-3698	differe	C0385	Repère scrotal ou périnéal ; ne pas présumer un état physiologique	A_REVOIR	VERIFIE_SOURCE
+3693	rattache	C0385;C3899;C7531;C7532	Région d'enveloppes et loges, distincte des gonades ; classe et régions non additives.	A_REVOIR	VERIFIE_SOURCE
+3694	rattache	C7528;C7542	Repère externe médian, lien développemental contextuel sans fusion avec le septum.	A_REVOIR	VERIFIE_SOURCE
+3695	rattache	C3900;C7533	Fascia, matrice et composantes musculaires, distinct de la peau et du crémaster.	A_REVOIR	VERIFIE_SOURCE
+3696	rattache	C7529;C7541	Cloison et contexte de distribution nerveuse prénatale, pas deuxième raphé externe.	A_REVOIR	VERIFIE_SOURCE
+3697	rattache	C3901;C7535	Muscle lisse autonome, latence et contraction distinctes de la commande striée du crémaster.	A_REVOIR	VERIFIE_SOURCE
+3698	rattache	C7530;C7542	Raphé périnéal et continuités développementales, distinct du corps périnéal C2148.	A_REVOIR	VERIFIE_SOURCE

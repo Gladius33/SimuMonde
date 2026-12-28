@@ -13,4 +13,4 @@ C0381	A14	-	structure	Conduit déférent, classe des voies droite et gauche C740
 C0382	A14	-	organ	Glande séminale, classe d'organe sécréteur apparié, instances C7419/C7420 ; paroi, contenu et conduit excréteur distincts.	TA09:3631	G14	deferred	NON_EVALUE
 C0383	A14	-	organ	Prostate, classe d'organe glandulaire et fibromusculaire, surfaces et régions distinctes du conduit urinaire, des plans de soutien et des glandes annexes.	TA09:3637	G14	aggregate	NON_EVALUE
 C0384	A14	-	organ	Pénis, organe distinct de ses régions racine/corps/gland et des tissus constitutifs ; surfaces, conduits, réseaux et maturation à instruire, aucun volume additionnel par subdivision.	TA09:3662	G14	deferred	NON_EVALUE
-C0385	A14	-	region	Scrotum, repère distinct de la gonade	TA09:3693	G14	deferred	NON_EVALUE
+C0385	A14	-	region	Scrotum, région d'enveloppes et de loges distincte des gonades et de leurs enveloppes propres ; peau, dartos, cloison et repères médians, sans volume additionnel pour la classe et les loges.	TA09:3693	G14	deferred	NON_EVALUE

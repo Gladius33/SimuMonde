@@ -1,0 +1,16 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7528	A14	C0385	region	Raphé scrotal, repère médian externe distinct de la cloison profonde	TA09:3694	G09;G14;G15	deferred	NON_EVALUE
+C7529	A14	C0385	structure	Septum scrotal, cloison médiane et interfaces des loges distinctes du raphé de surface	TA09:3696	G06;G09;G14	deferred	NON_EVALUE
+C7530	A14	-	region	Raphé périnéal, repère médian régional à distinguer du corps périnéal et des autres raphés	TA09:3698	G06;G09;G14;G15	deferred	NON_EVALUE
+C7531	A14	C0385	region	Loge scrotale droite, territoire et enveloppes distincts de la gonade droite	TA09:3693;instance:droite	G07;G09;G14	deferred	NON_EVALUE
+C7532	A14	C0385	region	Loge scrotale gauche, territoire et enveloppes distincts de la gonade gauche	TA09:3693;instance:gauche	G07;G09;G14	deferred	NON_EVALUE
+C7533	T03	C3901	observable	Organisation de muscle lisse et matrice dans le dartos, contexte de prélèvement à conserver	PMID:15059225	G06;G07;G09;G14	deferred	NON_EVALUE
+C7534	A04	C3899	observable	Orientations musculaires de la paroi artérielle scrotale, structure distincte d'un flux thermique	PMID:37877624	G01;G07;G09;G14	deferred	NON_EVALUE
+C7535	A10	C3901	observable	Latence et réponse mécanique réflexe du dartos, distinctes de la réponse somatique du crémaster	PMID:16307443	G06;G07;G12;G14	deferred	NON_EVALUE
+C7536	A14	C3899	observable	Température superficielle scrotale par site et contexte, non température intratesticulaire	PMID:8514425;PMID:16957137	G07;G14	deferred	NON_EVALUE
+C7537	T01	C3899	observable	Perte de chaleur évaporative régionale, distincte de température cutanée	PMID:8514425	G07;G09;G14	deferred	NON_EVALUE
+C7538	A14	C3899	observable	Flux thermique surfacique mesuré, conditions ambiantes et provenance distinctes	PMID:18217986	G07;G14	deferred	NON_EVALUE
+C7539	A14	C3899	observable	Différences de température de surface entre les côtés selon posture et fenêtre	PMID:17623724	G07;G14	deferred	NON_EVALUE
+C7540	A14	C3899	observable	Trajectoires thermiques de surface en conditions quotidiennes, activité et rythme de mesure	PMID:12128093	G07;G14;G15	deferred	NON_EVALUE
+C7541	A10	C7529	observable	Distribution nerveuse prénatale autour du septum scrotal, topologie et marqueurs distincts de fonction adulte	PMID:12603421	G09;G12;G14;G15	deferred	NON_EVALUE
+C7542	A14	C7530	process	Développement médian du raphé périnéal et continuités avec les tissus voisins, stades comparés	PMID:27382513	G06;G09;G14;G15	deferred	NON_EVALUE

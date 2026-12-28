@@ -33,5 +33,5 @@ C3896	A14	C3894	cell	Population endocrine urétrale, contexte de la note 106	TH0
 C3897	A14	C3872	structure	Conduits paraurétraux masculins selon TA2/TH08, note505 historique d'introduction ; trajet, débouché et relation aux glandes C7149 à vérifier, pas de recopie du profil féminin.	TH08:H3.07.02.9.00026;TH08_folio:79;TA08:3466	G03;G09;G14	deferred	NON_EVALUE
 C3898	A14	C3897	tissue	Revêtement pavimenteux simple du conduit paraurétral, selon source	TH08:H3.07.02.9.00027;TH08_folio:79	G03;G09;G14	deferred	NON_EVALUE
 C3899	A14	C0385	tissue	Peau scrotale, territoire thermique distinct du revêtement général	TH08:H3.07.02.10.00002;TH08_folio:79	G07;G09;G14	deferred	NON_EVALUE
-C3900	A14	C0385	tissue	Fascia superficiel dartos, couche de soutien et contraction distinctes	TH08:H3.07.02.10.00003;TH08_folio:79	G06;G07;G09;G14	deferred	NON_EVALUE
-C3901	A14	C3900	tissue	Muscle lisse du dartos, relation thermique et mécanique à mesurer	TH08:H3.07.02.10.00004;TH08_folio:79	G06;G07;G09;G12;G14	deferred	NON_EVALUE
+C3900	A14	C0385	tissue	Fascia superficiel dartos et composantes de matrice et de muscle, distincts de la peau et du crémaster	TH08:H3.07.02.10.00003;TH08_folio:79;TA09:3695	G06;G07;G09;G14	deferred	NON_EVALUE
+C3901	A14	C3900	tissue	Muscle lisse du dartos, effecteur local à commande autonome distinct du crémaster strié C6217 ; contraction, température et échange de chaleur à mesurer séparément	TH08:H3.07.02.10.00004;TH08_folio:79;TA09:3697	G06;G07;G09;G12;G14	deferred	NON_EVALUE

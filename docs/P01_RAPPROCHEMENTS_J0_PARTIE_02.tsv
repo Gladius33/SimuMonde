@@ -3434,3 +3434,8 @@ P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	223	3689	-	C3857;C7525	rapprochement_c
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	224	3690	-	C7516;C7525;C7527	ancrage_propose	Soutien profond et attaches variables selon convention, distinct du fundiforme et du renfort pubien C5834.	ta2-penis-enveloppes-soutiens-3683-3692
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	225	3691	-	C3851;C7524	rapprochement_contextuel	Plan subcutané et fascia superficiel selon convention, ne pas sommer des synonymes.	ta2-penis-enveloppes-soutiens-3683-3692
 P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	226	3692	-	C7517;C7526;C7527	ancrage_propose	Note 531, bande superficielle et divisions, continuités médianes et extension variables.	ta2-penis-enveloppes-soutiens-3683-3692
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	228	3694	-	C7528;C7542	ancrage_propose	Repère externe médian, lien développemental contextuel sans fusion avec le septum.	ta2-scrotum-dartos-3693-3698
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	229	3695	-	C3900;C7533	rapprochement_contextuel	Fascia, matrice et composantes musculaires, distinct de la peau et du crémaster.	ta2-scrotum-dartos-3693-3698
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	230	3696	-	C7529;C7541	ancrage_propose	Cloison et contexte de distribution nerveuse prénatale, pas deuxième raphé externe.	ta2-scrotum-dartos-3693-3698
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	231	3697	-	C3901;C7535	rapprochement_contextuel	Muscle lisse autonome, latence et contraction distinctes de la commande striée du crémaster.	ta2-scrotum-dartos-3693-3698
+P01_AUDIT_TA2_CH09_APPAREILS_GENITAUX.tsv	232	3698	-	C7530;C7542	ancrage_propose	Raphé périnéal et continuités développementales, distinct du corps périnéal C2148.	ta2-scrotum-dartos-3693-3698

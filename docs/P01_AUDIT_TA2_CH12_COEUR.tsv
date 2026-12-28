@@ -14,22 +14,22 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3944	differe	C0001;C7968	Sillon inférieur anciennement postérieur, note 577.	A_REVOIR	VERIFIE_SOURCE
 3945	differe	C0001;C7969	Sillon atrioventriculaire, distinct du sinus coronaire.	A_REVOIR	VERIFIE_SOURCE
 3946	differe	C0001;C7970	Sillon terminal externe, note 578 ; distinct de la crête interne.	A_REVOIR	VERIFIE_SOURCE
-3947	rattache	C0014	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3948	differe	C0014	Couche de l’épicarde ; pas le péricarde intégral	A_REVOIR	VERIFIE_SOURCE
-3949	differe	C0014	Couche de l’épicarde ; pas le péricarde intégral	A_REVOIR	VERIFIE_SOURCE
-3950	rattache	C0012	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3951	differe	C0012	Organisation du myocarde ; pas une seconde paroi	A_REVOIR	VERIFIE_SOURCE
-3952	repere	C0016;C0017;C0018;C0019	Organise la conduction ; pas une structure indépendante des sous-composants	A_REVOIR	VERIFIE_SOURCE
-3953	rattache	C0016	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3954	rattache	C0017	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3955	rattache	C0018	Faisceau principal, la fiche interne inclut aussi ses branches	A_REVOIR	VERIFIE_SOURCE
-3956	agrege	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
-3957	agrege	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
-3958	differe	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
-3959	differe	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
-3960	differe	C0018	Branche du faisceau ; précision régionale à contrôler	A_REVOIR	VERIFIE_SOURCE
-3961	rattache	C0019	Rapprochement de grain pour les branches subendocardiques, à confirmer	A_REVOIR	VERIFIE_SOURCE
-3962	rattache	C0013	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3947	rattache	C0014	Feuillet viscéral, équivalence TA3351 ; deux couches détaillées sans double comptage.	A_REVOIR	VERIFIE_SOURCE
+3948	differe	C0014;C7978	Couche séreuse viscérale, instance de C6986, distincte de l'ensemble du sac.	A_REVOIR	VERIFIE_SOURCE
+3949	differe	C0014;C7979	Sous-séreuse viscérale, tissu de soutien et dépôts locaux ; instance de C0606.	A_REVOIR	VERIFIE_SOURCE
+3950	rattache	C0012	Note 579 : tissus contractiles et conduction dans le même propriétaire tissulaire.	A_REVOIR	VERIFIE_SOURCE
+3951	differe	C0012;C7980	Architecture myocardique apicale, non vortex du sang de la chambre.	A_REVOIR	VERIFIE_SOURCE
+3952	repere	C0016;C0017;C0018;C0019;C7981	Collectif des structures conductrices, pas de masse additionnelle.	A_REVOIR	VERIFIE_SOURCE
+3953	rattache	C0016	Repère nodal distinct des cellules automatiques et de leur activité.	A_REVOIR	VERIFIE_SOURCE
+3954	rattache	C0017	Domaine nodal atrioventriculaire distinct du faisceau.	A_REVOIR	VERIFIE_SOURCE
+3955	rattache	C0018;C7982	Tronc individualisé de l'agrégat historique ; limites segmentaires à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3956	differe	C0018;C7983	Trajet proximal droit distinct du réseau terminal.	A_REVOIR	VERIFIE_SOURCE
+3957	differe	C0018;C7984	Trajet gauche, note 580 ; organisation variable.	A_REVOIR	VERIFIE_SOURCE
+3958	differe	C0018;C7985	Antérieur/supérieur selon note 580 ; territoire conditionnel.	A_REVOIR	VERIFIE_SOURCE
+3959	differe	C0018;C7986	Intermédiaire/septal selon note 580 ; branche isolable non universelle.	A_REVOIR	VERIFIE_SOURCE
+3960	differe	C0018;C7987	Postérieur/inférieur selon note 580 ; territoire conditionnel.	A_REVOIR	VERIFIE_SOURCE
+3961	rattache	C0019	Ramifications conductrices subendocardiques ; réseau distal, continuité et extensions à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3962	rattache	C0013	Paroi endocardique, distinguer couches histologiques et réseau conducteur voisin.	A_REVOIR	VERIFIE_SOURCE
 3963	repere	C0010;C0011	Cadre de classement ; le septum atrioventriculaire reste distinct	A_REVOIR	VERIFIE_SOURCE
 3964	rattache	C0011	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3965	differe	C0011;C0417	Relief ou communication interatriale ; preuve et configuration selon phase de développement Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

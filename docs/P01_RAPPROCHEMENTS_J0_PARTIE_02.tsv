@@ -3640,3 +3640,8 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	12	3943	-	C0001;C7967	ancrage_propose	Sillon antér
 P01_AUDIT_TA2_CH12_COEUR.tsv	13	3944	-	C0001;C7968	ancrage_propose	Sillon inférieur anciennement postérieur, note 577.	TA12_3932_3946
 P01_AUDIT_TA2_CH12_COEUR.tsv	14	3945	-	C0001;C7969	ancrage_propose	Sillon atrioventriculaire, distinct du sinus coronaire.	TA12_3932_3946
 P01_AUDIT_TA2_CH12_COEUR.tsv	15	3946	-	C0001;C7970	ancrage_propose	Sillon terminal externe, note 578 ; distinct de la crête interne.	TA12_3932_3946
+P01_AUDIT_TA2_CH12_COEUR.tsv	17	3948	-	C0014;C7978	rapprochement_contextuel	Couche séreuse viscérale, instance de C6986, distincte de l'ensemble du sac.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	18	3949	-	C0014;C7979	rapprochement_contextuel	Sous-séreuse viscérale, tissu de soutien et dépôts locaux ; instance de C0606.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	20	3951	-	C0012;C7980	rapprochement_contextuel	Architecture myocardique apicale, non vortex du sang de la chambre.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	21	3952	-	C0016;C0017;C0018;C0019;C7981	rapprochement_contextuel	Collectif des structures conductrices, pas de masse additionnelle.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	30	3961	-	C0019	ancrage_propose	Ramifications conductrices subendocardiques ; réseau distal, continuité et extensions à contrôler.	TA12_3947_3962

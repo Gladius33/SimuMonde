@@ -664,17 +664,17 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	137	4502	-	C0293	source_registre_C	Référence 
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	144	4509	-	C0294	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	151	4516	-	C0295	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	1	3932	-	C0001	ancrage_propose	Organe composite, régions non additives.	TA12_3932_3946
-P01_AUDIT_TA2_CH12_COEUR.tsv	16	3947	-	C0014	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	19	3950	-	C0012	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	22	3953	-	C0016	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	23	3954	-	C0017	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	24	3955	-	C0018	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	25	3956	-	C0018	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	26	3957	-	C0018	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	27	3958	-	C0018	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	28	3959	-	C0018	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	29	3960	-	C0018	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_COEUR.tsv	31	3962	-	C0013	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_COEUR.tsv	16	3947	-	C0014	ancrage_propose	Feuillet viscéral, équivalence TA3351 ; deux couches détaillées sans double comptage.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	19	3950	-	C0012	ancrage_propose	Note 579 : tissus contractiles et conduction dans le même propriétaire tissulaire.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	22	3953	-	C0016	ancrage_propose	Repère nodal distinct des cellules automatiques et de leur activité.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	23	3954	-	C0017	ancrage_propose	Domaine nodal atrioventriculaire distinct du faisceau.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	24	3955	-	C0018;C7982	ancrage_propose	Tronc individualisé de l'agrégat historique ; limites segmentaires à contrôler.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	25	3956	-	C0018;C7983	rapprochement_contextuel	Trajet proximal droit distinct du réseau terminal.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	26	3957	-	C0018;C7984	rapprochement_contextuel	Trajet gauche, note 580 ; organisation variable.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	27	3958	-	C0018;C7985	variante_conditionnelle	Antérieur/supérieur selon note 580 ; territoire conditionnel.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	28	3959	-	C0018;C7986	variante_conditionnelle	Intermédiaire/septal selon note 580 ; branche isolable non universelle.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	29	3960	-	C0018;C7987	variante_conditionnelle	Postérieur/inférieur selon note 580 ; territoire conditionnel.	TA12_3947_3962
+P01_AUDIT_TA2_CH12_COEUR.tsv	31	3962	-	C0013	ancrage_propose	Paroi endocardique, distinguer couches histologiques et réseau conducteur voisin.	TA12_3947_3962
 P01_AUDIT_TA2_CH12_COEUR.tsv	33	3964	-	C0011	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	34	3965	-	C0417	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_COEUR.tsv	35	3966	-	C0417	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

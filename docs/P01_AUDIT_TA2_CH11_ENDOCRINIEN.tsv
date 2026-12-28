@@ -1,15 +1,15 @@
 ta2_2_07_ch11_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-3851	repere	-	Niveau de classement des systèmes, non une glande	A_REVOIR	VERIFIE_SOURCE
-3852	repere	-	Ensemble de glandes, distinct des hormones et des tissus endocrines distribués	A_REVOIR	VERIFIE_SOURCE
-3853	rattache	C0238	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3854	repere	C0238	Entrée contiguë au repère hypophysaire ; éviter un second organe ou stock au grain du projet	A_REVOIR	VERIFIE_SOURCE
-3855	rattache	C0239	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3856	differe	C0239;C1558	Subdivision de l’adénohypophyse à individualiser Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3857	differe	C0239;C1568	Subdivision de l’adénohypophyse ; ne pas fusionner l’ensemble et la partie distale Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3858	differe	C0239;C1562	Subdivision intermédiaire à définir selon le périmètre humain Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3859	rattache	C0240	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-3860	differe	C0240;C0242;C1580	Connexion infundibulaire, non assimilée à la partie nerveuse Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3861	rattache	C0241	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+3851	repere	-	Classe de systèmes intégrateurs, aucune structure supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3852	repere	-	Ensemble de glandes, note 562 terminologique ; les organes et tissus endocrines distribués restent des grains distincts.	A_REVOIR	VERIFIE_SOURCE
+3853	rattache	C0238	Hypophyse unique, subdivisions glandulaire et nerveuse liées ; note 563 sur conventions historiques.	A_REVOIR	VERIFIE_SOURCE
+3854	repere	C0238	Variante de dénomination officielle, note 564 ; pas de seconde glande.	A_REVOIR	VERIFIE_SOURCE
+3855	rattache	C0239	Adénohypophyse, ses régions et cellules ne constituent pas des masses additionnelles.	A_REVOIR	VERIFIE_SOURCE
+3856	rattache	C0239;C1558	Partie tubérale de l'adénohypophyse, note 565 ; distinguer repère de la tige nerveuse et des réseaux portes.	A_REVOIR	VERIFIE_SOURCE
+3857	rattache	C0239;C1568	Partie distale, note 566, distincte du collectif et des vestiges pharyngés C6594.	A_REVOIR	VERIFIE_SOURCE
+3858	rattache	C0239;C1562	Partie intermédiaire, limites incertaines note 567 ; ne pas imposer un lobe indépendant adulte.	A_REVOIR	VERIFIE_SOURCE
+3859	rattache	C0240	Neurohypophyse, subdivisions et interface hypothalamique ; ne pas assimiler production, stockage et libération.	A_REVOIR	VERIFIE_SOURCE
+3860	rattache	C0240;C0242;C1580	Tige infundibulaire, connexion régionale, distincte de l'infundibulum large C1579 et de la partie nerveuse.	A_REVOIR	VERIFIE_SOURCE
+3861	rattache	C0241	Partie nerveuse, distincte de la tige et du collectif ; signal IRM non mesure de sécrétion.	A_REVOIR	VERIFIE_SOURCE
 3862	rattache	C0243	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3863	rattache	C0244	Correspondance de repère anatomique ; état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 3864	differe	C0244;C1618	Sous-structure ou variante thyroïdienne sans stock autonome Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

@@ -528,14 +528,14 @@ P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	31	3729	-	C0234	ancrage_propose	Péritoin
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	115	3813	-	C0235;C7744	ancrage_propose	Fiche historique conservée et limites affinées ; espace distinct de fluide ou fascia.	TA10_3808_3821
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	116	3814	-	C0236;C7744	ancrage_propose	Fiche historique affinée, région distincte d'un compartiment homogène.	TA10_3808_3821
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	126	3824	-	C0237	ancrage_propose	Fiche historique conservée et précisée, pas de stock de liquide.	TA10_3822_3830
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	3	3853	-	C0238	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	5	3855	-	C0239	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	6	3856	-	C1558	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	7	3857	-	C1568	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	8	3858	-	C1562	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	9	3859	-	C0240	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	10	3860	-	C1580	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	11	3861	-	C0241	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	3	3853	-	C0238	ancrage_propose	Hypophyse unique, subdivisions glandulaire et nerveuse liées ; note 563 sur conventions historiques.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	5	3855	-	C0239	ancrage_propose	Adénohypophyse, ses régions et cellules ne constituent pas des masses additionnelles.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	6	3856	-	C0239;C1558	ancrage_propose	Partie tubérale de l'adénohypophyse, note 565 ; distinguer repère de la tige nerveuse et des réseaux portes.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	7	3857	-	C0239;C1568	ancrage_propose	Partie distale, note 566, distincte du collectif et des vestiges pharyngés C6594.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	8	3858	-	C0239;C1562	ancrage_propose	Partie intermédiaire, limites incertaines note 567 ; ne pas imposer un lobe indépendant adulte.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	9	3859	-	C0240	ancrage_propose	Neurohypophyse, subdivisions et interface hypothalamique ; ne pas assimiler production, stockage et libération.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	10	3860	-	C0240;C0242;C1580	ancrage_propose	Tige infundibulaire, connexion régionale, distincte de l'infundibulum large C1579 et de la partie nerveuse.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	11	3861	-	C0241	ancrage_propose	Partie nerveuse, distincte de la tige et du collectif ; signal IRM non mesure de sécrétion.	TA11_3851_3861
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	12	3862	-	C0243	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	13	3863	-	C0244	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	14	3864	-	C1618	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

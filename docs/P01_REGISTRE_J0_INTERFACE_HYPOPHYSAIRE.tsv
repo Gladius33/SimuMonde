@@ -14,17 +14,17 @@ C1554	A10	C0242	structure	Trajet tubéro-hypophysaire, à distinguer du précéd
 C1555	A10	C0242	region	Regroupement magnocellulaire, repère histologique non additif	TH08:H3.08.02.1.00006	G03;G12	deferred	NON_EVALUE
 C1556	A10	C0242	region	Regroupement de noyaux neurosecrétoires, limites à préciser	TH08:H3.08.02.1.00009	G12	deferred	NON_EVALUE
 C1557	A10	-	cell	Cellule neuroendocrine hypothalamique	TH08:H3.08.02.1.00010	G12	deferred	NON_EVALUE
-C1558	A09	C0239	region	Partie tubérale de l’adénohypophyse	TA11:3856;TH08:H3.08.02.2.00003	G12;G14	deferred	NON_EVALUE
+C1558	A09	C0239	region	Partie tubérale de l’adénohypophyse, tissu régional entourant une partie de la tige ; note 565 terminologique, distinguer tissu glandulaire et tige nerveuse C1580 ; marqueurs et granules ne donnent pas débit sécrétoire.	TA11:3856;TH08:H3.08.02.2.00003;TA11_note:565;PMID:6299000;PMID:6510690	G08;G12;G14	deferred	NON_EVALUE
 C1559	A09	C0239	cell	Cellule endocrine gonadotrope	TH08:H3.08.02.2.00004	G12;G14	deferred	NON_EVALUE
 C1560	A09	C0239	cell	Cellule endocrine thyréotrope	TH08:H3.08.02.2.00005	G07;G12	deferred	NON_EVALUE
 C1561	A09	C0239	cell	Catégorie de cellule endocrine spécifique non détaillée	TH08:H3.08.02.2.00006	G12	deferred	NON_EVALUE
-C1562	A09	C0239	region	Partie intermédiaire hypophysaire, étendue variable à documenter	TA11:3858;TH08:H3.08.02.2.00007	G12	deferred	NON_EVALUE
+C1562	A09	C0239	region	Partie intermédiaire hypophysaire, repère dont les limites restent discutées (note 567) ; maturation et régression de la zone individualisable décrites, cellules et follicules locaux distincts d'un lobe indépendant présumé.	TA11:3858;TH08:H3.08.02.2.00007;TA11_note:567;PMID:3025327;PMID:233377	G12;G15	deferred	NON_EVALUE
 C1563	A09	C0239	cell	Cellule basophile, classe de coloration hypophysaire	TH08:H3.08.02.2.00008;TH08:H3.08.02.2.00023	G12	deferred	NON_EVALUE
 C1564	A09	C0239	cell	Cellule endocrine corticotrope	TH08:H3.08.02.2.00009	G12	deferred	NON_EVALUE
 C1565	A09	C1562	structure	Follicule de la région intermédiaire hypophysaire	TH08:H3.08.02.2.00010	G12	deferred	NON_EVALUE
 C1566	A09	C1565	cell	Cellule folliculaire chromophobe de la région intermédiaire	TH08:H3.08.02.2.00011	G12	deferred	NON_EVALUE
 C1567	A09	C1565	component	Contenu colloïdal folliculaire hypophysaire	TH08:H3.08.02.2.00012	G12	deferred	NON_EVALUE
-C1568	A09	C0239	region	Partie distale de l'adénohypophyse	TA11:3857;TH08:H3.08.02.2.00013	G07;G12;G14	deferred	NON_EVALUE
+C1568	A09	C0239	region	Partie distale de l'adénohypophyse, région glandulaire distincte du collectif ; note 566 historique, ne pas assimiler les vestiges pharyngés C6594 à sa masse. Comparer lignages, réseaux et sécrétion.	TA11:3857;TH08:H3.08.02.2.00013;TA11_note:566;PMID:33077725;PMID:35263594	G07;G08;G11;G12;G14;G15	deferred	NON_EVALUE
 C1569	A09	C1568	structure	Amas de cellules endocrines hypophysaires	TH08:H3.08.02.2.00014	G12	deferred	NON_EVALUE
 C1570	A09	C1568	structure	Cordon de cellules endocrines hypophysaires	TH08:H3.08.02.2.00015	G12	deferred	NON_EVALUE
 C1571	A09	C1568	structure	Organisation folliculaire de cellules endocrines de la partie distale	TH08:H3.08.02.2.00016	G12	deferred	NON_EVALUE
@@ -36,7 +36,7 @@ C1576	A09	C1568	cell	Cellule endocrine somatotrope	TH08:H3.08.02.2.00021	G11;G12
 C1577	A09	C1568	cell	Cellule endocrine lactotrope	TH08:H3.08.02.2.00022	G12;G14	deferred	NON_EVALUE
 C1578	A09	C0239	structure	Trabécule adénohypophysaire, compartiment à préciser	TH08:H3.08.02.2.00024	G12	deferred	NON_EVALUE
 C1579	A09	C0240	region	Infundibulum, repère large distinct de la tige	TNA2017:1725;TH08:H3.08.02.2.00026	G12	deferred	NON_EVALUE
-C1580	A09	C1579	region	Tige infundibulaire	TA11:3860;TH08:H3.08.02.2.00027	G12;G03	deferred	NON_EVALUE
+C1580	A09	C1579	region	Tige infundibulaire, connexion régionale hypothalamo-hypophysaire ; distinguer C1579 (repère plus large), C1558 tissu tubéral et C0241 partie nerveuse. Trajets neurovasculaires et dimensions variables.	TA11:3860;TH08:H3.08.02.2.00027;PMID:25367689;PMID:7405878	G03;G08;G12;G15	deferred	NON_EVALUE
 C1581	A10	C1546	region	Zone externe de l'éminence médiane	TH08:H3.08.02.2.00029	G12	deferred	NON_EVALUE
 C1582	A10	C1546	region	Zone intermédiaire de l'éminence médiane	TH08:H3.08.02.2.00030	G12	deferred	NON_EVALUE
 C1583	A10	C1546	region	Zone interne de l'éminence médiane	TH08:H3.08.02.2.00033	G12	deferred	NON_EVALUE
@@ -49,7 +49,7 @@ C1589	A10	C1588	component	Dilatation préterminale axonale dans la partie nerveu
 C1590	A10	C1588	component	Dilatation axonale terminale dans la partie nerveuse	TH08:H3.08.02.2.00038	G03;G12	deferred	NON_EVALUE
 C1591	A10	-	component	Matériel neurosecrétoire, à décomposer sans compter la vésicule	TH08:H2.00.06.1.00060	G12	deferred	NON_EVALUE
 C1592	A10	C0241	component	Corpuscule neurosecrétoire du territoire postérieur	TH08:H3.08.02.2.00039	G03;G12	deferred	NON_EVALUE
-C1593	A10	C0241	cell	Pituicyte, cellule de soutien neurohypophysaire	TH08:H3.08.02.2.00040	G03;G12	deferred	NON_EVALUE
+C1593	A10	C0241	cell	Pituicyte, cellule de soutien neurohypophysaire ; morphotypes et phénotypes de marquage variables, contacts neurovasculaires à caractériser sans inférer directement une commande ou une vitesse de sécrétion.	TH08:H3.08.02.2.00040;PMID:7188885;PMID:8148959	G03;G08;G12	deferred	NON_EVALUE
 C1594	A04	C0291	vessel	Artère hypophysaire supérieure, branche à variabilité anatomique	TA12:4468;TNA2017:404;TH08:H3.08.02.2.00041	G01;G08;G12	deferred	NON_EVALUE
 C1595	A04	-	vessel	Artère infundibulo-tubérale, origine à préciser	TH08:H3.08.02.2.00042	G01;G08;G12	deferred	NON_EVALUE
 C1596	A04	C0342	structure	Réseau capillaire primaire du système porte	TH08:H3.08.02.2.00043	G08;G12	deferred	NON_EVALUE

@@ -3580,3 +3580,6 @@ P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	149	3847	-	C7823	ancrage_propose	Repère 
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	150	3848	-	C7824	rapprochement_contextuel	Collectif recto-urétral non additif ; divergences de définition en histologie et reconstruction.	TA10_3841_3850
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	151	3849	-	C7825	ancrage_propose	Subdivision supérieure TA2 ; partition des auteurs rectopérinéale et périnéale profonde non équivalente présumée.	TA10_3841_3850
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	152	3850	-	C7826	ancrage_propose	Subdivision inférieure TA2 ; preuve primaire propre et critères d'individualisation à instruire.	TA10_3841_3850
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	1	3851	-	-	rubrique_non_additive	Classe de systèmes intégrateurs, aucune structure supplémentaire.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	2	3852	-	-	rubrique_non_additive	Ensemble de glandes, note 562 terminologique ; les organes et tissus endocrines distribués restent des grains distincts.	TA11_3851_3861
+P01_AUDIT_TA2_CH11_ENDOCRINIEN.tsv	4	3854	-	C0238	rapprochement_contextuel	Variante de dénomination officielle, note 564 ; pas de seconde glande.	TA11_3851_3861

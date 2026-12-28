@@ -7,5 +7,5 @@ C0254	A04	-	vessel	Veinule générique, catégorie microvasculaire ; distinguer 
 C0255	A04	-	tissue	Tunique externe vasculaire, là où présente	TA12:3920	G08	deferred	NON_EVALUE
 C0256	A04	-	tissue	Tunique moyenne vasculaire, là où présente	TA12:3921	G08	deferred	NON_EVALUE
 C0257	A04	-	tissue	Tunique interne vasculaire, là où présente	TA12:3922	G08	deferred	NON_EVALUE
-C0258	A04	-	interface	Valvule veineuse, distincte de la valvule lymphatique	TA12:3923	G08	deferred	NON_EVALUE
-C0259	A04	-	vessel	Anastomose artériolo-veinulaire, repère générique	TA12:3913	G07;G08	deferred	NON_EVALUE
+C0258	A04	-	interface	Valvule veineuse, distincte de la valvule lymphatique ; présence et orientation à instruire par trajet, ne pas l'imposer à toute veine.	TA12:3923	G08	deferred	NON_EVALUE
+C0259	A04	-	vessel	Anastomose artériolo-veinulaire, repère générique ; note TA2 572 : extrémités microvasculaires, distinctes de toute connexion entre artère et veine.	TA12:3913	G07;G08	deferred	NON_EVALUE

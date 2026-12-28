@@ -3603,3 +3603,13 @@ P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	7	3897	-	C0029;C7911	ancrage_propose
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	8	3898	-	C0029;C7912	ancrage_propose	Branche artérielle, note 571 sur omissions de branches musculaires et cutanées ; ne pas déduire exhaustivité du réseau.	TA12_3891_3903
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	9	3899	-	C0029;C7913	ancrage_propose	Branche communicante, jonction anatomique distincte de flux et sens effectifs.	TA12_3891_3903
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	12	3902	-	C0641;C0141	ancrage_propose	Sinusoïde générique C0641 ; C0141 instance agrégée hépatique, hétérogénéité régionale.	TA12_3891_3903
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	14	3904	-	C0648;C0027;C0028	rapprochement_contextuel	Classe veineuse générique C0648, veines caves exemples non exhaustifs.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	15	3905	-	C0029;C7924	ancrage_propose	Veine accompagnant une artère ; multiplicité, confluence et territoire conditionnels.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	16	3906	-	C0029;C7925	ancrage_propose	Drainage cutané distinct de profondeur ou voisinage artériel.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	17	3907	-	C0029;C7926	ancrage_propose	Veine nourricière, distinguer drainage osseux et apport artériel.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	18	3908	-	C0029;C7927	ancrage_propose	Franchissement fascial ; sens mesuré et valvulation selon région.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	19	3909	-	C0029;C7928	ancrage_propose	Veine profonde : repère fascial, ne pas imposer accompagnement artériel.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	20	3910	-	C0029;C7929	ancrage_propose	Veine superficielle, classe selon compartiment et réseau territorial.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	21	3911	-	C0655;C0029	rapprochement_contextuel	Sinus veineux générique ; ne pas assimiler sinus duraux, scléral ou embryonnaire.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	22	3912	-	C0029;C7930	ancrage_propose	Connexion anatomique sans flux supplémentaire ni sens déterminé.	TA12_3904_3914
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	24	3914	-	C0029;C7931	ancrage_propose	Trajet collatéral distinct du recrutement et du remodelage.	TA12_3904_3914

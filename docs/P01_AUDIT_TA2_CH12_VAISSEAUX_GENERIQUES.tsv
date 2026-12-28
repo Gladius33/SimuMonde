@@ -12,17 +12,17 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3901	rattache	C0253;C0262	Capillaire sanguin générique C0253 ; C0262 rapprochement territorial myocardique, pas même grain.	A_REVOIR	VERIFIE_SOURCE
 3902	differe	C0641;C0141	Sinusoïde générique C0641 ; C0141 instance agrégée hépatique, hétérogénéité régionale.	A_REVOIR	VERIFIE_SOURCE
 3903	rattache	C0254	Veinule générique, sous-types et observables à distinguer du capillaire aval.	A_REVOIR	VERIFIE_SOURCE
-3904	repere	C0027;C0028	Famille veineuse ; les veines caves ne la résument pas	A_REVOIR	VERIFIE_SOURCE
-3905	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
-3906	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
-3907	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
-3908	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
-3909	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
-3910	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
-3911	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
-3912	differe	C0029	Connexion alternative, ne pas dupliquer le débit dans le réseau agrégé	A_REVOIR	VERIFIE_SOURCE
-3913	rattache	C0259	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3914	differe	C0029	Connexion alternative, ne pas dupliquer le débit dans le réseau agrégé	A_REVOIR	VERIFIE_SOURCE
+3904	rattache	C0648;C0027;C0028	Classe veineuse générique C0648, veines caves exemples non exhaustifs.	A_REVOIR	VERIFIE_SOURCE
+3905	differe	C0029;C7924	Veine accompagnant une artère ; multiplicité, confluence et territoire conditionnels.	A_REVOIR	VERIFIE_SOURCE
+3906	differe	C0029;C7925	Drainage cutané distinct de profondeur ou voisinage artériel.	A_REVOIR	VERIFIE_SOURCE
+3907	differe	C0029;C7926	Veine nourricière, distinguer drainage osseux et apport artériel.	A_REVOIR	VERIFIE_SOURCE
+3908	differe	C0029;C7927	Franchissement fascial ; sens mesuré et valvulation selon région.	A_REVOIR	VERIFIE_SOURCE
+3909	differe	C0029;C7928	Veine profonde : repère fascial, ne pas imposer accompagnement artériel.	A_REVOIR	VERIFIE_SOURCE
+3910	differe	C0029;C7929	Veine superficielle, classe selon compartiment et réseau territorial.	A_REVOIR	VERIFIE_SOURCE
+3911	rattache	C0655;C0029	Sinus veineux générique ; ne pas assimiler sinus duraux, scléral ou embryonnaire.	A_REVOIR	VERIFIE_SOURCE
+3912	differe	C0029;C7930	Connexion anatomique sans flux supplémentaire ni sens déterminé.	A_REVOIR	VERIFIE_SOURCE
+3913	rattache	C0259	Note 572 : liaison artériole–veinule, non toute liaison artère–veine.	A_REVOIR	VERIFIE_SOURCE
+3914	differe	C0029;C7931	Trajet collatéral distinct du recrutement et du remodelage.	A_REVOIR	VERIFIE_SOURCE
 3915	repere	C0161;C0163;C0164	Famille lymphatique, ne crée pas d’itinéraire supplémentaire	A_REVOIR	VERIFIE_SOURCE
 3916	agrege	C0163	Repère superficiel ; le collecteur est un grain de trajet	A_REVOIR	VERIFIE_SOURCE
 3917	agrege	C0164	Repère profond ; le collecteur est un grain de trajet	A_REVOIR	VERIFIE_SOURCE

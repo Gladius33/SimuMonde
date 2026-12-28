@@ -74,21 +74,21 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4004	rattache	C8065	Sinus non coronaire, identité et flux distincts.	A_REVOIR	VERIFIE_SOURCE
 4005	rattache	C8066	Triangles intervalvulaires, note 597 ; trois territoires détaillés C8068–C8070.	A_REVOIR	VERIFIE_SOURCE
 4006	rattache	C8067	Crête supravalvulaire et jonction sinotubulaire, même repère terminologique mais conventions de mesure à distinguer.	A_REVOIR	VERIFIE_SOURCE
-4007	differe	C0020;C0007	Racine du tronc pulmonaire, distincte de la seule valve	A_REVOIR	VERIFIE_SOURCE
-4008	rattache	C0007	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4009	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4010	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4011	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4012	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4013	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4014	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4015	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4016	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4017	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4018	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4019	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4020	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
-4021	differe	C0007	Orifice, feuillets ou reliefs de la racine pulmonaire ; leur débit n’est pas indépendant	A_REVOIR	VERIFIE_SOURCE
+4007	rattache	C8080	Racine du tronc artériel pulmonaire, distincte du hile des poumons.	A_REVOIR	VERIFIE_SOURCE
+4008	rattache	C0007	Mécanisme pulmonaire complet, note 598, distinct des feuillets.	A_REVOIR	VERIFIE_SOURCE
+4009	rattache	C8081	Orifice du tronc unique, note 599 ; aire d'ouverture à mesurer.	A_REVOIR	VERIFIE_SOURCE
+4010	rattache	C8082	Feuillet droit ou adjacent droit ; orientation fœtale/adulte selon note 600.	A_REVOIR	VERIFIE_SOURCE
+4011	rattache	C8083	Feuillet gauche ou adjacent gauche, nom non équivalent à direction adulte fixe.	A_REVOIR	VERIFIE_SOURCE
+4012	rattache	C8084	Feuillet antérieur ou non adjacent, repère dépendant de convention.	A_REVOIR	VERIFIE_SOURCE
+4013	rattache	C8085	Nodules pulmonaires distincts des aortiques ; mesure spécifique manquante.	A_REVOIR	VERIFIE_SOURCE
+4014	rattache	C8086	Lunules pulmonaires : preuve régionale spécifique à compléter.	A_REVOIR	VERIFIE_SOURCE
+4015	rattache	C8087	Commissures : attaches locales distinctes de toute coaptation.	A_REVOIR	VERIFIE_SOURCE
+4016	rattache	C8088	Collectif des sinus, ne pas sommer ensemble et parties.	A_REVOIR	VERIFIE_SOURCE
+4017	rattache	C8089	Sinus droit ou adjacent droit, correspondance d'orientation à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4018	rattache	C8090	Sinus gauche ou adjacent gauche, correspondance à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4019	rattache	C8091	Sinus antérieur ou non adjacent, convention à préserver.	A_REVOIR	VERIFIE_SOURCE
+4020	rattache	C8092	Triangles intervalvulaires pulmonaires ; trois instances C8094–C8096.	A_REVOIR	VERIFIE_SOURCE
+4021	rattache	C8093	Crête supravalvulaire ou jonction sinotubulaire ; repère et plan d'imagerie distingués.	A_REVOIR	VERIFIE_SOURCE
 4022	rattache	C0002	Rattachement au repère existant ; statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 4023	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE
 4024	differe	C0002	Relief, jonction ou subdivision de l’oreillette droite ; pas une oreillette supplémentaire	A_REVOIR	VERIFIE_SOURCE

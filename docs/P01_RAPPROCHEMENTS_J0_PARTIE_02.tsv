@@ -3680,3 +3680,17 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	72	4003	-	C8064	ancrage_propose	Sinus coronaire gau
 P01_AUDIT_TA2_CH12_COEUR.tsv	73	4004	-	C8065	ancrage_propose	Sinus non coronaire, identité et flux distincts.	ta2-coeur-racine-aortique
 P01_AUDIT_TA2_CH12_COEUR.tsv	74	4005	-	C8066	ancrage_propose	Triangles intervalvulaires, note 597 ; trois territoires détaillés C8068–C8070.	ta2-coeur-racine-aortique
 P01_AUDIT_TA2_CH12_COEUR.tsv	75	4006	-	C8067	ancrage_propose	Crête supravalvulaire et jonction sinotubulaire, même repère terminologique mais conventions de mesure à distinguer.	ta2-coeur-racine-aortique
+P01_AUDIT_TA2_CH12_COEUR.tsv	76	4007	-	C8080	ancrage_propose	Racine du tronc artériel pulmonaire, distincte du hile des poumons.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	78	4009	-	C8081	ancrage_propose	Orifice du tronc unique, note 599 ; aire d'ouverture à mesurer.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	79	4010	-	C8082	ancrage_propose	Feuillet droit ou adjacent droit ; orientation fœtale/adulte selon note 600.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	80	4011	-	C8083	ancrage_propose	Feuillet gauche ou adjacent gauche, nom non équivalent à direction adulte fixe.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	81	4012	-	C8084	ancrage_propose	Feuillet antérieur ou non adjacent, repère dépendant de convention.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	82	4013	-	C8085	ancrage_propose	Nodules pulmonaires distincts des aortiques ; mesure spécifique manquante.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	83	4014	-	C8086	ancrage_propose	Lunules pulmonaires : preuve régionale spécifique à compléter.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	84	4015	-	C8087	ancrage_propose	Commissures : attaches locales distinctes de toute coaptation.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	85	4016	-	C8088	ancrage_propose	Collectif des sinus, ne pas sommer ensemble et parties.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	86	4017	-	C8089	ancrage_propose	Sinus droit ou adjacent droit, correspondance d'orientation à vérifier.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	87	4018	-	C8090	ancrage_propose	Sinus gauche ou adjacent gauche, correspondance à vérifier.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	88	4019	-	C8091	ancrage_propose	Sinus antérieur ou non adjacent, convention à préserver.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	89	4020	-	C8092	ancrage_propose	Triangles intervalvulaires pulmonaires ; trois instances C8094–C8096.	ta2-coeur-racine-pulmonaire
+P01_AUDIT_TA2_CH12_COEUR.tsv	90	4021	-	C8093	ancrage_propose	Crête supravalvulaire ou jonction sinotubulaire ; repère et plan d'imagerie distingués.	ta2-coeur-racine-pulmonaire

@@ -25,7 +25,7 @@ C2144	A13	C2122	interface	Jonction vers peau véritable, repère histologique di
 C2145	A13	C2122	tissue	Peau anale, instance régionale cutanée	TH08:H3.04.04.1.00014	G05;G09	deferred	NON_EVALUE
 C2146	A13	C2145	structure	Glandes de la peau anale	TH08:H3.04.04.1.00015	G05;G09	deferred	NON_EVALUE
 C2147	A13	C2145	structure	Poil périanal, présence et distribution à renseigner	TH08:H3.04.04.1.00016	G09	deferred	NON_EVALUE
-C2148	A03	-	structure	Corps périnéal, convergence fibromusculaire médiane (note 347), pas un centre tendineux purement passif ; la liste et les attaches au releveur varient selon les études et l'âge.	TA04:2398	G05;G06;G03	deferred	NON_EVALUE
+C2148	A03	-	structure	Corps périnéal, convergence fibromusculaire médiane (note 347), pas un centre tendineux purement passif ; la liste et les attaches au releveur varient selon les études et l'âge. Les partitions décrites autour de cette convergence (C7833) ne coïncident pas nécessairement avec TA2 3849–3850.	TA04:2398	G05;G06;G03	deferred	NON_EVALUE
 C2149	A03	-	structure	Septum postanal, repère stratifié de soutien, note 348 : tissus et attaches musculaires, distinct du ligament anococcygien et du raphé, ne pas déduire une continuité uniforme.	TA04:2399	G05;G06	deferred	NON_EVALUE
 C2150	A03	C2149	structure	Raphé du diaphragme pelvien, repère médian des attaches des releveurs ; l'identité d'une aponévrose transversale continue est controversée, pas de tension présumée.	TA04:2400	G05;G06	deferred	NON_EVALUE
 C2151	A03	C2149	structure	Ligament anococcygien, interface stratifiée entre coccyx et canal anal, fibres musculaires lisses et striées décrites, ne pas l'assimiler à un ligament pur.	TA04:2401	G05;G06	deferred	NON_EVALUE

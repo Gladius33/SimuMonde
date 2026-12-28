@@ -141,13 +141,13 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3838	rattache	C7795	Repère ligamentaire antérieur, distinction du fascia nommé ; présence de bande individualisée conditionnelle.	A_REVOIR	VERIFIE_SOURCE
 3839	rattache	C7796	Complexe cardinal, convention TA2 distincte de 3836–37 ; pas de loi de ressort ou équivalence imposée.	A_REVOIR	VERIFIE_SOURCE
 3840	rattache	C7797	Complexe utérosacral distinct du pli recto-utérin et du muscle TA2 3844 ; rapports par niveau à vérifier.	A_REVOIR	VERIFIE_SOURCE
-3841	repere	C0237	Famille musculaire, pas une couche uniforme de tout l’espace	A_REVOIR	VERIFIE_SOURCE
-3842	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
-3843	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
-3844	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
-3845	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
-3846	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
-3847	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
-3848	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
-3849	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
-3850	differe	C0237	Structure musculaire pelvienne ; action et preuve non paramétrées	A_REVOIR	VERIFIE_SOURCE
+3841	repere	C7817;C0237	Collectif des faisceaux lisses sous-péritonéaux, repère non additif à la somme des territoires.	A_REVOIR	VERIFIE_SOURCE
+3842	rattache	C7818	Faisceaux pubovésicaux distincts des ligaments et de l'arc fascial ; continuité anatomique avec détrusor à vérifier selon coupe.	A_REVOIR	VERIFIE_SOURCE
+3843	rattache	C7819	Repère rectovésical distinct du fascia et du pli, note 561 historique ; preuve primaire dédiée non trouvée.	A_REVOIR	VERIFIE_SOURCE
+3844	rattache	C7820	Muscle utérosacral distinct du pli et ligament ; pas de double masse, étude de composition du ligament contextuelle.	A_REVOIR	VERIFIE_SOURCE
+3845	rattache	C7821	Attache musculaire vésicoprostatique selon anatomie masculine ; continuité et action à instruire.	A_REVOIR	VERIFIE_SOURCE
+3846	rattache	C7822	Attache vésicovaginale selon anatomie féminine ; ne pas assimiler aux fibres périurétrales du hiatus.	A_REVOIR	VERIFIE_SOURCE
+3847	rattache	C7823	Repère rectococcygien distinct du coccygien strié et du ligament mixte ; identité des portions à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3848	repere	C7824	Collectif recto-urétral non additif ; divergences de définition en histologie et reconstruction.	A_REVOIR	VERIFIE_SOURCE
+3849	rattache	C7825	Subdivision supérieure TA2 ; partition des auteurs rectopérinéale et périnéale profonde non équivalente présumée.	A_REVOIR	VERIFIE_SOURCE
+3850	rattache	C7826	Subdivision inférieure TA2 ; preuve primaire propre et critères d'individualisation à instruire.	A_REVOIR	VERIFIE_SOURCE

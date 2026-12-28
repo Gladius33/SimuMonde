@@ -3570,3 +3570,13 @@ P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	139	3837	-	C7794	ancrage_propose	Repère 
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	140	3838	-	C7795	ancrage_propose	Repère ligamentaire antérieur, distinction du fascia nommé ; présence de bande individualisée conditionnelle.	TA10_3836_3840
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	141	3839	-	C7796	ancrage_propose	Complexe cardinal, convention TA2 distincte de 3836–37 ; pas de loi de ressort ou équivalence imposée.	TA10_3836_3840
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	142	3840	-	C7797	ancrage_propose	Complexe utérosacral distinct du pli recto-utérin et du muscle TA2 3844 ; rapports par niveau à vérifier.	TA10_3836_3840
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	143	3841	-	C7817;C0237	rapprochement_contextuel	Collectif des faisceaux lisses sous-péritonéaux, repère non additif à la somme des territoires.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	144	3842	-	C7818	ancrage_propose	Faisceaux pubovésicaux distincts des ligaments et de l'arc fascial ; continuité anatomique avec détrusor à vérifier selon coupe.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	145	3843	-	C7819	ancrage_propose	Repère rectovésical distinct du fascia et du pli, note 561 historique ; preuve primaire dédiée non trouvée.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	146	3844	-	C7820	ancrage_propose	Muscle utérosacral distinct du pli et ligament ; pas de double masse, étude de composition du ligament contextuelle.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	147	3845	-	C7821	ancrage_propose	Attache musculaire vésicoprostatique selon anatomie masculine ; continuité et action à instruire.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	148	3846	-	C7822	ancrage_propose	Attache vésicovaginale selon anatomie féminine ; ne pas assimiler aux fibres périurétrales du hiatus.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	149	3847	-	C7823	ancrage_propose	Repère rectococcygien distinct du coccygien strié et du ligament mixte ; identité des portions à vérifier.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	150	3848	-	C7824	rapprochement_contextuel	Collectif recto-urétral non additif ; divergences de définition en histologie et reconstruction.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	151	3849	-	C7825	ancrage_propose	Subdivision supérieure TA2 ; partition des auteurs rectopérinéale et périnéale profonde non équivalente présumée.	TA10_3841_3850
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	152	3850	-	C7826	ancrage_propose	Subdivision inférieure TA2 ; preuve primaire propre et critères d'individualisation à instruire.	TA10_3841_3850

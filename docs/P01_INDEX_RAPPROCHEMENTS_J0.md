@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3571 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3840 |
-| Total | Union des trois fichiers | 8166 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3581 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3850 |
+| Total | Union des trois fichiers | 8176 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -291,3 +291,5 @@ Le 28 décembre à 10 h, une clé historique (3824) affinée et huit nouvelles d
 Le 28 décembre à 10 h 30, cinq nouvelles dispositions TA2 3831–3835 ajoutées en partie 02. Les références aux observables C7447 et C7255 sont conservées avec les repères fasciaux, sans synonymie ni lame universelle supposée. Les ligaments propres et ronds sont distingués des replis et des structures prénatales.
 
 Le 28 décembre à 11 h, cinq nouvelles dispositions TA2 3836–3840 ajoutées en partie 02. La fiche histologique C3602 est conservée pour 3836, paracervix et attaches distincts selon les grains de la nomenclature. Les correspondances ne constituent pas une preuve de soutien.
+
+Le 28 décembre à 11 h 30, dix nouveaux rapprochements TA2 3841–3850 complètent la revue séquentielle du chapitre 10 (152 positions, toutes déjà raccordées au moins contextuellement avant cette tranche). Aucun changement du dénominateur ni qualification.

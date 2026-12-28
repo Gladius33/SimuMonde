@@ -1,7 +1,7 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C0617	A10	C0616	structure	Plexus nerveux périartériel, distribution locale	TH08:H3.09.02.0.00008	G01;G08;G12	deferred	NON_EVALUE
 C0618	A10	C0616	structure	Plexus nerveux périveineux, distribution locale	TH08:H3.09.02.0.00009	G01;G08;G12	deferred	NON_EVALUE
-C0619	A04	-	vessel	Artère, catégorie instanciable par territoire sans volume global ajouté	TH08:H3.09.02.0.01002	G01;G08	deferred	NON_EVALUE
+C0619	A04	-	vessel	Artère, classe instanciable indépendamment de contenu oxygéné, axe ou branche selon réseau ; aucune addition au volume réel.	TH08:H3.09.02.0.01002	G01;G08	deferred	NON_EVALUE
 C0620	A04	C0619	vessel	Type artériel à prédominance élastique	TH08:H3.09.02.0.01010	G01;G08	deferred	NON_EVALUE
 C0621	A04	C0619	vessel	Type artériel à prédominance musculaire	TH08:H3.09.02.0.01012	G01;G08	deferred	NON_EVALUE
 C0622	A04	C0619	vessel	Type artériel mixte, caractéristiques locales à instruire	TH08:H3.09.02.0.01013	G01;G08	deferred	NON_EVALUE
@@ -23,6 +23,6 @@ C0637	A04	C0253	structure	Forme arquée de segment capillaire, repère de topolo
 C0638	A04	C0253	vessel	Portion capillaire amont, selon réseau local	TH08:H3.09.02.0.02009	G01;G08	deferred	NON_EVALUE
 C0639	A04	C0253	vessel	Portion intermédiaire capillaire, selon réseau local	TH08:H3.09.02.0.02010	G01;G08	deferred	NON_EVALUE
 C0640	A04	C0253	vessel	Portion capillaire aval, selon réseau local	TH08:H3.09.02.0.02011	G01;G08	deferred	NON_EVALUE
-C0641	A04	C0253	vessel	Capillaire sinusoïdal, type anatomique à instruire localement	TH08:H3.09.02.0.02012	G01;G08	deferred	NON_EVALUE
+C0641	A04	C0253	vessel	Capillaire sinusoïdal (TA12 3902), classe morphologique, distinguer foie, rate, moelle et autres territoires sans supposer perméabilité commune.	TH08:H3.09.02.0.02012	G01;G08	deferred	NON_EVALUE
 C0642	A04	-	compartment	Repère de lacune caverneuse, distinct d'une fente entre cellules	TH08:H3.09.02.0.02014	G01;G08	deferred	NON_EVALUE
 C0643	A04	-	structure	Bourgeon endothélial, repère de développement à distinguer du réseau existant	TH08:H3.09.02.0.02016	G01;G08;G15	deferred	NON_EVALUE

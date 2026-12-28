@@ -1,17 +1,17 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-3891	repere	-	Niveau de système, pas un volume ou un flux	A_REVOIR	VERIFIE_SOURCE
-3892	rattache	C0250	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3893	rattache	C0251	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3894	repere	-	Classe de vaisseaux, pas un trajet	A_REVOIR	VERIFIE_SOURCE
-3895	repere	C0029	Classe sanguine, sans addition au volume du réseau	A_REVOIR	VERIFIE_SOURCE
-3896	repere	C0026	Famille artérielle ; l’aorte n’en est qu’une instance	A_REVOIR	VERIFIE_SOURCE
-3897	differe	C0029	Branche artérielle à établir par territoire, pas de débit attribué par défaut	A_REVOIR	VERIFIE_SOURCE
-3898	differe	C0029	Branche artérielle à établir par territoire, pas de débit attribué par défaut	A_REVOIR	VERIFIE_SOURCE
-3899	differe	C0029	Branche artérielle à établir par territoire, pas de débit attribué par défaut	A_REVOIR	VERIFIE_SOURCE
-3900	rattache	C0252	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
-3901	rattache	C0253;C0262	Concordance au grain nommé ; aucun état logiciel modifié Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-3902	differe	C0141	Le sinus hépatique est une instance, pas le type universel	A_REVOIR	VERIFIE_SOURCE
-3903	rattache	C0254	Concordance au grain nommé ; aucun état logiciel modifié	A_REVOIR	VERIFIE_SOURCE
+3891	repere	-	Rubrique de système : inventaire fonctionnel cardiovasculaire, pas un volume ni un débit additionnel.	A_REVOIR	VERIFIE_SOURCE
+3892	rattache	C0250	Sang total, collectif non additif des constituants et des stocks territoriaux.	A_REVOIR	VERIFIE_SOURCE
+3893	rattache	C0251	Lymphe, contenu des voies distinct du liquide interstitiel et du plasma.	A_REVOIR	VERIFIE_SOURCE
+3894	repere	-	Rubrique générique des vaisseaux, typologie et relations topologiques sans trajet additionnel.	A_REVOIR	VERIFIE_SOURCE
+3895	repere	C0029;C0023	Catégorie sanguine incluant territoires systémiques et pulmonaires ; rapprochements contextuels non exhaustifs.	A_REVOIR	VERIFIE_SOURCE
+3896	repere	C0619;C0026	Famille artérielle, C0619 générique et aorte C0026 exemple non exhaustif.	A_REVOIR	VERIFIE_SOURCE
+3897	differe	C0029;C7911	Artère nourricière, classe à définir par territoire et trajet, artère distincte du foramen.	A_REVOIR	VERIFIE_SOURCE
+3898	differe	C0029;C7912	Branche artérielle, note 571 sur omissions de branches musculaires et cutanées ; ne pas déduire exhaustivité du réseau.	A_REVOIR	VERIFIE_SOURCE
+3899	differe	C0029;C7913	Branche communicante, jonction anatomique distincte de flux et sens effectifs.	A_REVOIR	VERIFIE_SOURCE
+3900	rattache	C0252	Artériole : classe microvasculaire, géométrie et tonus à documenter localement.	A_REVOIR	VERIFIE_SOURCE
+3901	rattache	C0253;C0262	Capillaire sanguin générique C0253 ; C0262 rapprochement territorial myocardique, pas même grain.	A_REVOIR	VERIFIE_SOURCE
+3902	differe	C0641;C0141	Sinusoïde générique C0641 ; C0141 instance agrégée hépatique, hétérogénéité régionale.	A_REVOIR	VERIFIE_SOURCE
+3903	rattache	C0254	Veinule générique, sous-types et observables à distinguer du capillaire aval.	A_REVOIR	VERIFIE_SOURCE
 3904	repere	C0027;C0028	Famille veineuse ; les veines caves ne la résument pas	A_REVOIR	VERIFIE_SOURCE
 3905	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE
 3906	differe	C0029	Type veineux à reconnaître par territoire ; pas de valvule imposée à tous les segments	A_REVOIR	VERIFIE_SOURCE

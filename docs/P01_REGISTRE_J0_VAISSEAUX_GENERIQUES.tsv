@@ -1,9 +1,9 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0250	A05	-	tissue	Sang total, repère de composition sans second stock	TA12:3892	G01;G08;G10	aggregate	NON_EVALUE
-C0251	A12	-	fluid	Lymphe, repère de nature du contenu des voies lymphatiques	TA12:3893	G05;G08	aggregate	NON_EVALUE
-C0252	A04	-	vessel	Artériole générique, avant le lit capillaire	TA12:3900	G01;G08	initial	NON_EVALUE
-C0253	A04	-	vessel	Capillaire sanguin générique, grain anatomique	TA12:3901	G01;G08	aggregate	NON_EVALUE
-C0254	A04	-	vessel	Veinule générique, sortie du lit microvasculaire	TA12:3903	G01;G08	initial	NON_EVALUE
+C0250	A05	-	tissue	Sang total, collectif non additif des constituants et des volumes territoriaux ; distinguer volume, masse d'hémoglobine, concentration et rhéologie.	TA12:3892	G01;G08;G10	aggregate	NON_EVALUE
+C0251	A12	-	fluid	Lymphe, contenu des voies lymphatiques, distinct du plasma et de l'interstitium ; composition et débit dépendent du territoire.	TA12:3893	G05;G08	aggregate	NON_EVALUE
+C0252	A04	-	vessel	Artériole générique, classe microvasculaire ; distinguer segment vasculaire, tonus, vitesse, débit et résistance, sans définition de diamètre universelle.	TA12:3900	G01;G08	initial	NON_EVALUE
+C0253	A04	-	vessel	Capillaire sanguin générique, classe anatomique non additive aux instances régionales ; typologie endothéliale, géométrie, débit et échange distincts.	TA12:3901	G01;G08	aggregate	NON_EVALUE
+C0254	A04	-	vessel	Veinule générique, catégorie microvasculaire ; distinguer postcapillaire, collectrice et musculaire, sans constante universelle.	TA12:3903	G01;G08	initial	NON_EVALUE
 C0255	A04	-	tissue	Tunique externe vasculaire, là où présente	TA12:3920	G08	deferred	NON_EVALUE
 C0256	A04	-	tissue	Tunique moyenne vasculaire, là où présente	TA12:3921	G08	deferred	NON_EVALUE
 C0257	A04	-	tissue	Tunique interne vasculaire, là où présente	TA12:3922	G08	deferred	NON_EVALUE

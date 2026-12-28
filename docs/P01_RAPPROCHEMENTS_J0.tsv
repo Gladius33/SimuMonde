@@ -801,12 +801,12 @@ P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	14	4142	-	C0031	source_registre_C	R�
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	30	4158	-	C0032	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	40	4168	-	C0263	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	41	4169	-	C0264	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	2	3892	-	C0250	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	3	3893	-	C0251	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	10	3900	-	C0252	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	11	3901	-	C0262	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	11	3901	-	C0253	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	13	3903	-	C0254	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	2	3892	-	C0250	ancrage_propose	Sang total, collectif non additif des constituants et des stocks territoriaux.	TA12_3891_3903
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	3	3893	-	C0251	ancrage_propose	Lymphe, contenu des voies distinct du liquide interstitiel et du plasma.	TA12_3891_3903
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	10	3900	-	C0252	ancrage_propose	Artériole : classe microvasculaire, géométrie et tonus à documenter localement.	TA12_3891_3903
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	11	3901	-	C0262	rapprochement_contextuel	Lit myocardique régional, pas le capillaire élémentaire.	TA12_3891_3903
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	11	3901	-	C0253	ancrage_propose	Classe capillaire sanguine générique, distincte des lits régionaux.	TA12_3891_3903
+P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	13	3903	-	C0254	ancrage_propose	Veinule générique, sous-types et observables à distinguer du capillaire aval.	TA12_3891_3903
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	23	3913	-	C0259	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	30	3920	-	C0255	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	31	3921	-	C0256	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

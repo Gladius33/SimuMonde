@@ -78,12 +78,12 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3775	rattache	C7657;C7654	Attache triangulaire droite, continuité latérale des feuillets coronaires décrite, étendue variable ; distincte d'un compartiment sous-phrénique et du territoire gauche.	A_REVOIR	VERIFIE_SOURCE
 3776	rattache	C7658;C0234	Attache triangulaire gauche, rapports à l'appendice fibreux C1800 et petit omentum C7619 variables ; ne pas assimiler vestiges biliaires, ligament et lobe.	A_REVOIR	VERIFIE_SOURCE
 3777	rattache	C7659;C0234	Repli hépatorénal, attache péritonéale régionale voisine du foie et du rein droit ; distinguer récessus C7573, empreinte C6672, plans extrapéritonéaux et attache elle-même. Définition des limites à corroborer.	A_REVOIR	VERIFIE_SOURCE
-3778	repere	C0234	Famille de replis postérieurs, sans stockage	A_REVOIR	VERIFIE_SOURCE
-3779	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3780	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
-3781	differe	C0234;C6614	Muscle suspenseur du duodénum (Treitz), repère de soutien distinct du pli péritonéal et du fascia de fixation ; continuités et composition musculaire variables, configuration anatomique documentée sans fonction motrice présumée.	A_REVOIR	VERIFIE_SOURCE
-3782	differe	C0234;C6615	Partie phrénicocœliaque du muscle suspenseur, délimitation et composition discutées ; repère TA2 de continuité crâniale, pas un effecteur strié uniforme présumé.	A_REVOIR	VERIFIE_SOURCE
-3783	differe	C0234;C6616	Partie cœliacoduodénale du muscle suspenseur, repère de continuité distale vers troisième/quatrième portions et flexure ; variations d'insertion et de tissu, pas de traction imposée.	A_REVOIR	VERIFIE_SOURCE
+3778	repere	C0234;C7593	Collectif des structures péritonéales postérieures, rapprochement contextuel au feuillet et aux fixations ; aucune fiche additive.	A_REVOIR	VERIFIE_SOURCE
+3779	rattache	C7666;C0234	Repli gastropancréatique (note 546), rapport à l'artère gastrique gauche et aux feuillets voisins ; séparer vaisseau, relief péritonéal et espaces adjacents.	A_REVOIR	VERIFIE_SOURCE
+3780	rattache	C7667;C0234	Repli hépatopancréatique, rapport au pédicule hépatique ; relief naturel et plan exposé chirurgicalement à comparer, sans doublon vasculaire.	A_REVOIR	VERIFIE_SOURCE
+3781	differe	C0234;C6614	Muscle suspenseur duodénal, distinct du fascia C6617 et des plis ; continuités et composition variables, microganglions décrits et résistance ex vivo à distinguer d'une traction active.	A_REVOIR	VERIFIE_SOURCE
+3782	differe	C0234;C6615	Partie phrénicocœliaque : continuité crâniale selon TA2, rapport avec hiatus et tissu péricœliaque ; distinction du muscle accessoire diaphragmatique à vérifier selon séries, pas d'effecteur strié uniforme.	A_REVOIR	VERIFIE_SOURCE
+3783	differe	C0234;C6616	Partie cœliacoduodénale : continuité caudale vers portions distales et flexure, prolongements lisses des couches pariétales décrits mais variantes d'insertion et tissus ; pas de loi de traction présumée.	A_REVOIR	VERIFIE_SOURCE
 3784	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
 3785	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE
 3786	differe	C0234	Repli ou support postérieur : géométrie à vérifier avant couplage aux organes	A_REVOIR	VERIFIE_SOURCE

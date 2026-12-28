@@ -1494,3 +1494,9 @@ CI du parent c3ba05614b4113bede4c3f2ea2327263844d0d19 [52228566285](https://gith
 [TA2 3770–3777](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv), [registre](P01_REGISTRE_J0_ATTACHEMENTS_PERITONEAUX_HEPATIQUES.tsv), carte §257. Huit positions relues, treize nouvelles fiches et deux anciennes affinées, quatre liaisons et sept dossiers candidats dont un documentaire. 3770 reste contextuel. Distinctions falciforme/ligament rond, orientations coronaires, attaches triangulaires/appendice fibreux, repli hépatorénal/récessus, réseaux vasculaires et lymphatiques conservées. TA2 5143/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. TE2 340 positions dont 151 C, inchangé. Compagnon général 8109 lignes (4000 historique 01a + 595 historique 01b + 3514 partie 02). 7665 C, 1320 K, 1707 V candidates, 291 registres. Aucun code, aucun profil qualifié. Prochaine tranche 3778 et suivantes.
 
 CI du parent c5efce15963a350cd96726604e6e963c5bcb83d4 [52232404716](https://github.com/Gladius33/SimuMonde/actions/runs/52232404716) : trois OS réussis.
+
+### 28 décembre, 07 h 30 Paris — replis postérieurs et suspenseur duodénal
+
+[TA2 3778–3783](P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv), [registre](P01_REGISTRE_J0_REPLIS_POSTERIEURS_TREITZ.tsv), carte §258. Six positions relues, huit nouvelles fiches et trois anciennes affinées, trois liaisons et cinq dossiers candidats dont un clinique. 3778 reste contextuel ; les trois identifiants du muscle et de ses parties sont conservés sans duplication. TA2 5143/7113 ; TH08 4179/4196 avec C et 17 rubriques documentées. TE2 340 positions dont 151 C, inchangé. Compagnon général 8112 lignes (4000 historique 01a + 595 historique 01b + 3517 partie 02). 7673 C, 1323 K, 1712 V candidates, 292 registres. Aucun code, aucun profil qualifié. Prochaine tranche 3784 et suivantes.
+
+CI du parent 00dd9bdb8bac533d1ede0fb6d89a410299421ff1 [52236218127](https://github.com/Gladius33/SimuMonde/actions/runs/52236218127) : trois OS réussis.

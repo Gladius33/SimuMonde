@@ -8,15 +8,15 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4079	rattache	C8204;C6914;C0021	Distribution artérielle apicale droite A1, associée au territoire S1 C6914 ; origine ou partage variable avec autres branches, distinction du trajet aérien B1 C6860.	A_REVOIR	VERIFIE_SOURCE
 4080	rattache	C8205;C6916;C8207;C8208	Distribution artérielle antérieure droite A3, associée au territoire S3 C6916 ; branches et origine conditionnelles, distinction de B3 C6862 et de la distribution basale antérieure.	A_REVOIR	VERIFIE_SOURCE
 4081	rattache	C8206;C6915;C8209;C8210	Distribution artérielle postérieure droite A2, associe territoire S2 C6915 et réseau de branches variables ; distinction de B2 C6861, pas de nombre d'artères présumé.	A_REVOIR	VERIFIE_SOURCE
-4082	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4083	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4084	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4085	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4086	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4087	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4088	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4089	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4090	differe	C0021	Branche droite en aval à spécifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4082	rattache	C8218;C6918;C0021	Distribution lobaire moyenne droite vers C6918 ; une ou plusieurs origines artérielles possibles, ne pas imposer un seul tronc anatomique ni une réserve de sang additionnelle.	A_REVOIR	VERIFIE_SOURCE
+4083	rattache	C8219;C6920;C0021	Distribution artérielle médiale A5 du lobe moyen droit, territoire C6920 associé à B5 C6866 ; trajets et partage d'origine variables, distincte de A7 basale médiale.	A_REVOIR	VERIFIE_SOURCE
+4084	rattache	C8220;C6919;C0021	Distribution artérielle latérale A4 du lobe moyen droit, territoire C6919 associé à B4 C6865 ; ne pas assimiler à A9 basale latérale.	A_REVOIR	VERIFIE_SOURCE
+4085	rattache	C8221;C6922;C0021	Distribution lobaire inférieure droite vers C6922 ; secteurs supérieur et basaux, origines et confluences artérielles variables, pas de tronc indépendant universel.	A_REVOIR	VERIFIE_SOURCE
+4086	rattache	C8222;C6923;C0021	Distribution artérielle supérieure A6 du lobe inférieur droit, dite apicale inférieure dans la note 620 ; distincte de A1 du lobe supérieur et du territoire conditionnel subsupérieur.	A_REVOIR	VERIFIE_SOURCE
+4087	rattache	C8223;C6925;C0021	Distribution artérielle basale antérieure A8 droite, en rapport avec S8 C6925 et B8 C6870 ; vérifier partage de tige et origines individuelles, distincte de A3 supérieure.	A_REVOIR	VERIFIE_SOURCE
+4088	rattache	C8224;C6926;C0021	Distribution artérielle basale latérale A9 droite, en rapport avec S9 C6926 et B9 C6871 ; partage possible avec A10, distincte de A4 moyenne.	A_REVOIR	VERIFIE_SOURCE
+4089	rattache	C8225;C6924;C0021	Distribution artérielle basale médiale A7 droite, dite cardiaque dans note 621 ; en rapport avec S7 C6924 et B7 C6869, distincte de A5, d'une bronche cardiaque accessoire et des artères coronaires.	A_REVOIR	VERIFIE_SOURCE
+4090	rattache	C8226;C6927;C0021	Distribution artérielle basale postérieure A10 droite, associée à S10 C6927 et B10 C6872 ; les troncs partagés et branches indépendantes ne sont pas cumulés dans le bilan.	A_REVOIR	VERIFIE_SOURCE
 4091	rattache	C0022	Correspondance au grain nommé, pas de statut logiciel nouveau	A_REVOIR	VERIFIE_SOURCE
 4092	rattache	C0261	Repère ligamentaire, ne véhicule pas de flux	A_REVOIR	VERIFIE_SOURCE
 4093	rattache	C0260	Structure prénatale et de transition, ne pas la rendre perméable dans tous les profils	A_REVOIR	VERIFIE_SOURCE

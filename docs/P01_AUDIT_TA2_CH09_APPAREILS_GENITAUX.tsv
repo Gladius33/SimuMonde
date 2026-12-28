@@ -215,16 +215,16 @@ ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3680	rattache	C3863;C3861;C7511	Réseau des espaces et leur endothélium, compartiments et organites distincts.	A_REVOIR	VERIFIE_SOURCE
 3681	rattache	C3866;C7512;C7513	Note 528, tissu spongieux et organisation propre, pas de fusion avec la classe caverneuse.	A_REVOIR	VERIFIE_SOURCE
 3682	rattache	C3888	Renvoi exact TA08:3455, même conduit au sein du corps spongieux.	A_REVOIR	VERIFIE_SOURCE
-3683	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3684	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3685	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3686	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3687	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3688	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3689	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3690	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3691	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
-3692	differe	C0384	Repère externe ; ne pas assimiler paroi, trajet urétral et réseau vasculaire	A_REVOIR	VERIFIE_SOURCE
+3683	rattache	C3868;C7512;C7513	Trabécules et charpente distinctes des espaces sanguins, couches et plans de mesure propres.	A_REVOIR	VERIFIE_SOURCE
+3684	rattache	C3871;C3869;C7513	Note 529, architecture comparable sans identité quantitative ; discordance latine TH08 conservée.	A_REVOIR	VERIFIE_SOURCE
+3685	rattache	C7514;C7523	Expansion proximale spongieuse, note 530 : distincte de la lumière ou d'une dilatation urétrale.	A_REVOIR	VERIFIE_SOURCE
+3686	rattache	C3859;C7518;C7519;C7520	Enveloppe caverneuse, couches et résistance régionale, non universelles.	A_REVOIR	VERIFIE_SOURCE
+3687	rattache	C3867;C7521	Enveloppe spongieuse, couches et stade distincts.	A_REVOIR	VERIFIE_SOURCE
+3688	rattache	C7515;C7522	Cloison entre corps caverneux, distincte du septum du gland C7490.	A_REVOIR	VERIFIE_SOURCE
+3689	rattache	C3857;C7525	Fascia profond et rapports d'insertion, distinct des albuginées.	A_REVOIR	VERIFIE_SOURCE
+3690	rattache	C7516;C7525;C7527	Soutien profond et attaches variables selon convention, distinct du fundiforme et du renfort pubien C5834.	A_REVOIR	VERIFIE_SOURCE
+3691	rattache	C3851;C7524	Plan subcutané et fascia superficiel selon convention, ne pas sommer des synonymes.	A_REVOIR	VERIFIE_SOURCE
+3692	rattache	C7517;C7526;C7527	Note 531, bande superficielle et divisions, continuités médianes et extension variables.	A_REVOIR	VERIFIE_SOURCE
 3693	rattache	C0385	Même repère au grain proposé ; aucune fonction qualifiée	A_REVOIR	VERIFIE_SOURCE
 3694	differe	C0385	Repère scrotal ou périnéal ; ne pas présumer un état physiologique	A_REVOIR	VERIFIE_SOURCE
 3695	differe	C0385	Repère scrotal ou périnéal ; ne pas présumer un état physiologique	A_REVOIR	VERIFIE_SOURCE

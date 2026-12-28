@@ -1,0 +1,15 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7514	A14	C3866	region	Bulbe pénien, expansion proximale du tissu spongieux ; lumière urétrale distincte	TA09:3685;note:530	G01;G03;G06;G09;G14	deferred	NON_EVALUE
+C7515	A14	C3858	interface	Septum pénien inter-caverneux, limites et éventuelles discontinuités à distinguer du septum distal C7490	TA09:3688	G01;G06;G09;G14	deferred	NON_EVALUE
+C7516	T02	C0384	structure	Ligament suspenseur pénien, ancrages pubien et fascial selon convention et individu	TA09:3690	G06;G08;G09;G14	deferred	NON_EVALUE
+C7517	T02	C0384	structure	Ligament fundiforme, bande superficielle et rapports avec ligne blanche et fascia, extension variable	TA09:3692;note:531	G06;G08;G09;G14	deferred	NON_EVALUE
+C7518	T02	C3859	layer	Orientation circulaire interne de l'enveloppe caverneuse, subdivisions selon région	PMID:8976279;PMID:8158761	G06;G09;G14	deferred	NON_EVALUE
+C7519	T02	C3859	layer	Orientation longitudinale externe de l'enveloppe caverneuse, présence régionale à contrôler	PMID:8976279;PMID:8158761	G06;G09;G14	deferred	NON_EVALUE
+C7520	T02	C3859	observable	Épaisseur régionale et résistance en traction mesurée sur échantillons, sans extrapolation mécanique intégrée	PMID:8158761	G06;G09;G14	deferred	NON_EVALUE
+C7521	T02	C3867	observable	Nombre et orientation des couches d'enveloppe selon tissu, localisation et stade	PMID:16338862	G06;G09;G14;G15	deferred	NON_EVALUE
+C7522	T02	C7515	observable	Architecture fibrillaire et discontinuités de la cloison inter-caverneuse, non débit mesuré	PMID:39528924	G01;G06;G09;G14	deferred	NON_EVALUE
+C7523	A14	C7514	observable	Limites du bulbe reconnues par imagerie selon modalités, cohorte et préparation	PMID:12095559	G03;G09;G14	deferred	NON_EVALUE
+C7524	T02	C3851	observable	Organisation régionale des couches superficielles et profondes du subcutané, distribution de fibres et réseaux	PMID:32718276	G01;G06;G09;G14	deferred	NON_EVALUE
+C7525	T02	C7516	interface	Attaches au voisinage de la symphyse et de l'enveloppe profonde, convention de segmentation à contrôler	PMID:38170545;PMID:28530218	G06;G08;G09;G14	deferred	NON_EVALUE
+C7526	T02	C7517	interface	Attaches superficielles et continuité médiane avec la paroi abdominale, distinction des faisceaux	PMID:38170545;PMID:28530218	G06;G08;G09;G14	deferred	NON_EVALUE
+C7527	T02	C7516	observable	Topographie et composition des bandes de soutien, comparées selon méthode et provenance	PMID:38170545;PMID:9932326	G06;G08;G09;G14;G15	deferred	NON_EVALUE

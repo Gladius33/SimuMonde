@@ -46,15 +46,15 @@ C3847	A14	C3844	cell	Cellule caliciforme ductale, produit et contexte à mesurer
 C3848	A14	C3832	tissue	Adventice du trajet glandulaire, frontière tissulaire	TH08:H3.07.02.6.00017;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3849	A14	-	compartment	Éjaculat : contenu composite provenant de plusieurs sources, pas un tissu	TH08:H3.07.02.7.00001;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3850	A14	C0384	tissue	Revêtement cutané pénien, ne pas extrapoler à tout le tégument	TH08:H3.07.02.8.00002;TH08_folio:77	G09;G14	deferred	NON_EVALUE
-C3851	A14	C0384	tissue	Subcutané local, composition et épaisseur à vérifier	TH08:H3.07.02.8.00003;TH08_folio:77	G09;G14	deferred	NON_EVALUE
+C3851	A14	C0384	tissue	Subcutané pénien, fascia superficiel selon convention, continuités avec les plans voisins à distinguer de l'enveloppe profonde	TH08:H3.07.02.8.00003;TH08_folio:77;TA09:3691	G09;G14	deferred	NON_EVALUE
 C3852	A14	C0384	structure	Prépuce, état anatomique conditionnel selon individu ; versants et interfaces distincts, pas de présence universelle	TH08:H3.07.02.8.00004;TH08_folio:77;TA09:3675	G09;G14	deferred	NON_EVALUE
 C3853	A14	C3852	structure	Glandes préputiales nommées par TA2/TH08, implantation et présence à vérifier ; ne pas assimiler terme éponyme, glande sébacée ectopique et relief non glandulaire	TH08:H3.07.02.8.00005;TH08_folio:77;TA09:3673	G09;G14	deferred	NON_EVALUE
 C3854	A14	C3853	cell	Sébocyte du territoire préputial, classe régionale	TH08:H3.07.02.8.00006;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3855	A14	C3852	component	Contenu de surface préputial, mélange distinct d'un tissu	TH08:H3.07.02.8.00007;TH08_folio:77	G09;G14	deferred	NON_EVALUE
 C3856	A14	C7488	tissue	Revêtement du gland C7488, épithélium régional distinct du revêtement du corps et de la lumière urétrale.	TH08:H3.07.02.8.00008;TH08_folio:77	G09;G14	deferred	NON_EVALUE
-C3857	A14	C0384	tissue	Fascia pénien, soutien et interfaces mécaniques	TH08:H3.07.02.8.00009;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3857	A14	C0384	tissue	Fascia pénien profond selon TA2, frontière et continuités à établir, distinct du subcutané C3851 et des albuginées	TH08:H3.07.02.8.00009;TH08_folio:77;TA09:3689	G06;G09;G14	deferred	NON_EVALUE
 C3858	A14	C0384	tissue	Corps caverneux, classe de structure vasculaire spécialisée avec instances droite et gauche C7502/C7503 ; volume de classe non additif	TH08:H3.07.02.8.00010;TH08_folio:77;TA09:3678	G01;G06;G09;G14	deferred	NON_EVALUE
-C3859	A14	C3858	tissue	Albuginée caverneuse, enveloppe fibreuse propre	TH08:H3.07.02.8.00011;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
+C3859	A14	C3858	tissue	Albuginée des corps caverneux, orientations et couches variables selon région ; distinguer enveloppe et cloison, pas de nombre universel de couches	TH08:H3.07.02.8.00011;TH08_folio:77;TA09:3686	G06;G09;G14	deferred	NON_EVALUE
 C3860	A14	C3858	structure	Trabécules caverneuses, réseau de soutien et muscle lisse distincts des espaces sanguins ; aucune paroi musculaire individuelle supposée	TH08:H3.07.02.8.00012;TH08_folio:77;TA09:3679	G06;G09;G14	deferred	NON_EVALUE
 C3861	A14	C3858	tissue	Endothélium continu des espaces caverneux, spécialisation locale	TH08:H3.07.02.8.00013;TH08_folio:77	G01;G09;G14	deferred	NON_EVALUE
 C3862	A14	C3858	cell	Fibroblaste dans le territoire caverneux, instance régionale	TH08:H3.07.02.8.00014;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE

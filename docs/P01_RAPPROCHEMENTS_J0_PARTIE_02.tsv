@@ -3552,3 +3552,11 @@ P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	120	3818	-	C7739	ancrage_propose	Plan lat
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	121	3819	-	C7740	ancrage_propose	Ensemble des enveloppes rénales distinct de capsule propre, graisse et mésocolon ; alias Toldt non transféré.	TA10_3808_3821
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	122	3820	-	C7741	ancrage_propose	Feuillet antérieur, usage de Gerota à arbitrer par grain et niveau.	TA10_3808_3821
 P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	123	3821	-	C7742	ancrage_propose	Feuillet postérieur, attaches régionales et relations avec autres plans à mesurer.	TA10_3808_3821
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	124	3822	-	C7750	ancrage_propose	Note 556 : limites rétropubiennes et plancher selon anatomie ; distinguer plan potentiel et lumière vésicale.	TA10_3822_3830
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	125	3823	-	C7751	ancrage_propose	Territoire rétroinguinal distinct des fosses péritonéales, instances C7752/C7753.	TA10_3822_3830
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	127	3825	-	C7754;C6246;C7736	rapprochement_contextuel	Collectif ; note 557 indique une acception large du fascia endopelvien, aucun matériau supplémentaire.	TA10_3822_3830
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	128	3826	-	C7755	ancrage_propose	Classe médiale masculine, instances conditionnelles et correspondance des faisceaux à vérifier.	TA10_3822_3830
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	129	3827	-	C7756	ancrage_propose	Classe médiale féminine, ne pas assimiler sans arbitrage aux faisceaux pubourétraux.	TA10_3822_3830
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	130	3828	-	C7757	ancrage_propose	Classe latérale masculine, alias Denonvilliers non assimilé à 3831.	TA10_3822_3830
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	131	3829	-	C7758	ancrage_propose	Classe latérale féminine distincte du médial et de 3830 ; pas de correspondance automatique au masculin.	TA10_3822_3830
+P01_AUDIT_TA2_CH10_ABDOMINOPELVIEN.tsv	132	3830	-	C7759	ancrage_propose	Attache latérale de la vessie, distincte du ligament pubovésical latéral et des faisceaux musculaires.	TA10_3822_3830

@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3553 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3821 |
-| Total | Union des trois fichiers | 8148 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3561 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 3830 |
+| Total | Union des trois fichiers | 8156 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -285,3 +285,5 @@ Le 28 décembre à 08 h 30, huit nouvelles dispositions TA2 3790–3797. Collect
 Le 28 décembre à 09 h, dix nouvelles dispositions TA2 3798–3807. Collectif 3798 contextuel, réflexions vésicales, ligament large, mésos annexiels, triangle latéral et plis postérieurs distingués.
 
 Le 28 décembre à 09 h 30, deux clés historiques TA2 3813–3814 ont été affinées en place et douze nouvelles dispositions 3808–3812/3815–3821 ajoutées en partie 02. La fiche histologique C3383 est conservée pour 3816 ; 3808 et 3817 restent des rubriques contextuelles. Les liens ne sont pas des équivalences fonctionnelles.
+
+Le 28 décembre à 10 h, une clé historique (3824) affinée et huit nouvelles dispositions 3822–3823/3825–3830 ajoutées en partie 02. Fascias extrapéritonéaux pelviens 3825 collectif non additif ; distinction des attaches médiales et latérales selon convention TA2 et de leurs instances conditionnelles.

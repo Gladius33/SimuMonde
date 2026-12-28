@@ -122,15 +122,15 @@ ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 3819	rattache	C7740	Ensemble des enveloppes rénales distinct de capsule propre, graisse et mésocolon ; alias Toldt non transféré.	A_REVOIR	VERIFIE_SOURCE
 3820	rattache	C7741	Feuillet antérieur, usage de Gerota à arbitrer par grain et niveau.	A_REVOIR	VERIFIE_SOURCE
 3821	rattache	C7742	Feuillet postérieur, attaches régionales et relations avec autres plans à mesurer.	A_REVOIR	VERIFIE_SOURCE
-3822	differe	C0235	Espace local extrapéritonéal, à borner séparément	A_REVOIR	VERIFIE_SOURCE
-3823	differe	C0235	Espace local extrapéritonéal, à borner séparément	A_REVOIR	VERIFIE_SOURCE
-3824	rattache	C0237	Fiche de frontière ajoutée, pas de qualification physiologique	A_REVOIR	VERIFIE_SOURCE
-3825	repere	C0237	Famille des fascias pelviens, aucun volume ajouté	A_REVOIR	VERIFIE_SOURCE
-3826	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
-3827	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
-3828	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
-3829	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
-3830	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
+3822	rattache	C7750	Note 556 : limites rétropubiennes et plancher selon anatomie ; distinguer plan potentiel et lumière vésicale.	A_REVOIR	VERIFIE_SOURCE
+3823	rattache	C7751	Territoire rétroinguinal distinct des fosses péritonéales, instances C7752/C7753.	A_REVOIR	VERIFIE_SOURCE
+3824	rattache	C0237	Fiche historique conservée et précisée, pas de stock de liquide.	A_REVOIR	VERIFIE_SOURCE
+3825	repere	C7754;C6246;C7736	Collectif ; note 557 indique une acception large du fascia endopelvien, aucun matériau supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3826	rattache	C7755	Classe médiale masculine, instances conditionnelles et correspondance des faisceaux à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3827	rattache	C7756	Classe médiale féminine, ne pas assimiler sans arbitrage aux faisceaux pubourétraux.	A_REVOIR	VERIFIE_SOURCE
+3828	rattache	C7757	Classe latérale masculine, alias Denonvilliers non assimilé à 3831.	A_REVOIR	VERIFIE_SOURCE
+3829	rattache	C7758	Classe latérale féminine distincte du médial et de 3830 ; pas de correspondance automatique au masculin.	A_REVOIR	VERIFIE_SOURCE
+3830	rattache	C7759	Attache latérale de la vessie, distincte du ligament pubovésical latéral et des faisceaux musculaires.	A_REVOIR	VERIFIE_SOURCE
 3831	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
 3832	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE
 3833	differe	C0237	Attache ou fascia pelvien à détailler sans dupliquer l’organe voisin	A_REVOIR	VERIFIE_SOURCE

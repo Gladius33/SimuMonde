@@ -3869,3 +3869,9 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	102	4275	-	C0104;C7021;C8571;C8578	rapprochement_co
 P01_AUDIT_TA2_CH12_AORTE.tsv	103	4276	-	C0104;C7022;C8572;C8577	rapprochement_contextuel	Voie inférieure et rapports au collecteur. §309, non qualifié.	TA12_AORTE_4272_4278
 P01_AUDIT_TA2_CH12_AORTE.tsv	104	4277	-	C0104;C8573;C8575;C8580	rapprochement_contextuel	Division postérieure et partage variable, développement. §309, non qualifié.	TA12_AORTE_4272_4278
 P01_AUDIT_TA2_CH12_AORTE.tsv	105	4278	-	C0104;C7023;C8574;C8579	rapprochement_contextuel	Voie segmentaire postérieure, continuité éventuelle et multiplicité des apports. §309, non qualifié.	TA12_AORTE_4272_4278
+P01_AUDIT_TA2_CH12_AORTE.tsv	106	4279	-	C0104;C8581;C8584;C7042	rapprochement_contextuel	Apports urétériques proximaux, distincts des flux urinaires. §310, non qualifié.	TA12_AORTE_4279_4284
+P01_AUDIT_TA2_CH12_AORTE.tsv	107	4280	-	C3468;C8582;C8588;C8589;C8590	rapprochement_contextuel	Collectif artériel dans réseau intrarénal, note 642 ; observables selon âge. §310, non qualifié.	TA12_AORTE_4279_4284
+P01_AUDIT_TA2_CH12_AORTE.tsv	108	4281	-	C3469;C8585	rapprochement_contextuel	Réemploi fiche histologique, trajectoires interlobaires et rapports aux pyramides. §310, non qualifié.	TA12_AORTE_4279_4284
+P01_AUDIT_TA2_CH12_AORTE.tsv	109	4282	-	C3470;C8585	rapprochement_contextuel	Réemploi fiche histologique, connexion corticomédullaire et topologie. §310, non qualifié.	TA12_AORTE_4279_4284
+P01_AUDIT_TA2_CH12_AORTE.tsv	110	4283	-	C3471;C8586;C8587	rapprochement_contextuel	Réemploi fiche histologique, radiaires corticales et distribution afférente. §310, non qualifié.	TA12_AORTE_4279_4284
+P01_AUDIT_TA2_CH12_AORTE.tsv	111	4284	-	C0104;C8583;C8561	variante_conditionnelle	Variante conditionnelle de voie supplémentaire, origine et terminaison, ne pas imposer une deuxième artère. §310, non qualifié.	TA12_AORTE_4279_4284

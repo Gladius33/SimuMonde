@@ -104,12 +104,12 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4276	rattache	C0104;C7022;C8572;C8577	Voie inférieure et rapports au collecteur. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4277	rattache	C0104;C8573;C8575;C8580	Division postérieure et partage variable, développement. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4278	rattache	C0104;C7023;C8574;C8579	Voie segmentaire postérieure, continuité éventuelle et multiplicité des apports. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
-4279	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4280	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4281	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4282	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4283	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4284	differe	C0104	Variante artérielle rénale ; ne pas imposer une artère unique pour tout profil	A_REVOIR	VERIFIE_SOURCE
+4279	rattache	C0104;C8581;C8584;C7042	Apports urétériques proximaux, distincts des flux urinaires. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4280	rattache	C3468;C8582;C8588;C8589;C8590	Collectif artériel dans réseau intrarénal, note 642 ; observables selon âge. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4281	rattache	C3469;C8585	Réemploi fiche histologique, trajectoires interlobaires et rapports aux pyramides. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4282	rattache	C3470;C8585	Réemploi fiche histologique, connexion corticomédullaire et topologie. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4283	rattache	C3471;C8586;C8587	Réemploi fiche histologique, radiaires corticales et distribution afférente. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4284	rattache	C0104;C8583;C8561	Variante conditionnelle de voie supplémentaire, origine et terminaison, ne pas imposer une deuxième artère. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4285	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
 4286	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
 4287	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE

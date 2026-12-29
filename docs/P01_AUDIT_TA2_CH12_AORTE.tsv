@@ -93,10 +93,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4265	rattache	C0271;C1885;C8548;C8549;C8550;C8551;C8552	Tronc et branches coliques moyennes, accessoire conditionnelle et raccords. Références et limites §307, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4266	rattache	C0271;C1886;C8553;C8554;C8556;C8557;C8558	Réseau marginal, continuité, maturation et observables pariétaux. Références et limites §307, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4267	rattache	C0271;C1887;C8555	Anastomose centrale et controverses de dénomination, correspondance par trajet. Références et limites §307, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
-4268	differe	C0246	Apport à la surrénale, distinct de la vascularisation du rein	A_REVOIR	VERIFIE_SOURCE
-4269	rattache	C0104	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4270	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4271	differe	C0246	Branche surrénalienne ; organe cible distinct de l’artère rénale de départ	A_REVOIR	VERIFIE_SOURCE
+4268	rattache	C0246;C7893;C8559	Voie moyenne par origine effective et territoire glandulaire, variabilité latéralisée. Références et limites §308, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4269	rattache	C0104;C8561;C8562;C8564;C8565;C8566;C8567	Classe rénale, note 641, nombre et origine, division initiale, observables par âge et par méthode. Références et limites §308, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4270	rattache	C0104;C3474;C8563	Rameau capsulaire déjà décrit en TH08, connexions régionales et limites physiologiques. Références et limites §308, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4271	rattache	C0246;C7893;C8560	Voie inférieure surrénalienne distincte de l'apport rénal, origine conditionnelle. Références et limites §308, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4272	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
 4273	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
 4274	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE

@@ -3859,3 +3859,6 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	34	4207	-	C8437;C8443;C8444;C0246;C7875;C7876	ancra
 P01_AUDIT_TA2_CH12_AORTE.tsv	35	4208	-	C8438;C8445;C8446;C8448	ancrage_propose	Collectif par niveau/côté ; note 632, territoire cinquième non réduit à un départ direct constant.	TA2_4205_4210
 P01_AUDIT_TA2_CH12_AORTE.tsv	36	4209	-	C8439;C8438;C8447	ancrage_propose	Rameau dorsal, trajets et ramifications à distinguer selon nomenclature et territoire.	TA2_4205_4210
 P01_AUDIT_TA2_CH12_AORTE.tsv	37	4210	-	C8440;C8438;C8447;C8430;C0298;C5172	ancrage_propose	Rameau spinal, territoire osseux/radiculaire distinct du raccord médullaire éventuel.	TA2_4205_4210
+P01_AUDIT_TA2_CH12_AORTE.tsv	95	4268	-	C0246;C7893;C8559	rapprochement_contextuel	Voie moyenne par origine effective et territoire glandulaire, variabilité latéralisée. §308, non qualifié.	TA12_AORTE_4268_4271
+P01_AUDIT_TA2_CH12_AORTE.tsv	97	4270	-	C0104;C3474;C8563	rapprochement_contextuel	Rameau capsulaire déjà décrit en TH08, connexions régionales et limites physiologiques. §308, non qualifié.	TA12_AORTE_4268_4271
+P01_AUDIT_TA2_CH12_AORTE.tsv	98	4271	-	C0246;C7893;C8560	rapprochement_contextuel	Voie inférieure surrénalienne distincte de l'apport rénal, origine conditionnelle. §308, non qualifié.	TA12_AORTE_4268_4271

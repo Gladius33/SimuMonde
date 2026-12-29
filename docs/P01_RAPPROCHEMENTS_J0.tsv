@@ -617,7 +617,7 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	91	4264	-	C1884;C8546;C8547	ancrage_propose	Origine
 P01_AUDIT_TA2_CH12_AORTE.tsv	92	4265	-	C1885;C8548;C8549;C8550;C8551;C8552	ancrage_propose	Tronc et branches coliques moyennes, accessoire conditionnelle et raccords. Préserver contexte historique ; non qualifié.	ta12-307
 P01_AUDIT_TA2_CH12_AORTE.tsv	93	4266	-	C1886;C8553;C8554;C8556;C8557;C8558	ancrage_propose	Réseau marginal, continuité, maturation et observables pariétaux. Préserver contexte historique ; non qualifié.	ta12-307
 P01_AUDIT_TA2_CH12_AORTE.tsv	94	4267	-	C1887;C8555	ancrage_propose	Anastomose centrale et controverses de dénomination, correspondance par trajet. Préserver contexte historique ; non qualifié.	ta12-307
-P01_AUDIT_TA2_CH12_AORTE.tsv	96	4269	-	C0104	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_AORTE.tsv	96	4269	-	C0104;C8561;C8562;C8564;C8565;C8566;C8567	rapprochement_contextuel	Classe rénale, note 641, nombre et origine, division initiale, observables par âge et par méthode. §308, non qualifié.	TA12_AORTE_4268_4271
 P01_AUDIT_TA2_CH12_AORTE.tsv	118	4291	-	C0272	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AORTE.tsv	119	4292	-	C1888	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0272.	vaisseaux-splanchniques
 P01_AUDIT_TA2_CH12_AORTE.tsv	120	4293	-	C1889	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0272.	vaisseaux-splanchniques

@@ -5,7 +5,7 @@ C3470	A04	C3469	vessel	Artère arquée, trajet à la jonction corticomédullaire
 C3471	A04	C3470	vessel	Artère radiaire corticale, dite interlobulaire, distribution des branches afférentes à instruire	TH08:H3.06.00.3.00004;TH08_folio:64	G01;G03	deferred	NON_EVALUE
 C3472	A04	C3468	vessel	Artère rayonnante perforante, trajet et anastomoses à vérifier selon territoire et variant	TH08:H3.06.00.3.00005;TH08_folio:64	G01;G03	deferred	NON_EVALUE
 C3473	A04	C0108	vessel	Artériole droite, composante artérielle du système médullaire C0108 ; sens et calibre à identifier	TH08:H3.06.00.3.00006;TH08_folio:64	G01;G03	deferred	NON_EVALUE
-C3474	A04	C3468	vessel	Branche capsulaire rénale, trajet et origine à préciser, sans débit présumé	TH08:H3.06.00.3.00007;TH08_folio:64	G01;G03	deferred	NON_EVALUE
+C3474	A04	C3468	vessel	Branche capsulaire rénale : voie vers l'enveloppe C0078, différencier le rameau issu de la rénale (TA2 4270) et les communications avec d'autres origines ; ne pas assimiler à une afférente glomérulaire ni présumer perfusion collatérale.	TH08:H3.06.00.3.00007;TH08_folio:64;TA12:4270;PMID:7456192;PMID:553360	G01;G03;G06;G08;G09	deferred	NON_EVALUE
 C3475	A04	C0109	vessel	Veine interlobaire, collecteur local distinct de l'artère du même territoire	TH08:H3.06.00.3.00008;TH08_folio:64	G01;G03	deferred	NON_EVALUE
 C3476	A04	C0108	structure	Faisceau vasculaire médullaire, organisation des trajets, pas volume sanguin additionnel	TH08:H3.06.00.3.00009;TH08_folio:64	G01;G03	deferred	NON_EVALUE
 C3477	A04	C3476	structure	Configuration primaire d'un faisceau, critères de classement et occurrence humaine à instruire	TH08:H3.06.00.3.00010;TH08_folio:64	G01;G03	deferred	NON_EVALUE

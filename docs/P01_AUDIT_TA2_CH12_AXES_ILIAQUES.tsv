@@ -37,11 +37,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4333	differe	C8666;C0377;C8671	Variante parenthétique ; réseau longitudinal documenté, identité exacte du repère à instruire, aucune instance obligatoire.	A_REVOIR	VERIFIE_SOURCE
 4334	rattache	C8667;C8598;C8591	Rameau ovarique de provenance utérine, raccord à l'arc déjà documenté sans duplication.	A_REVOIR	VERIFIE_SOURCE
 4335	rattache	C8668;C8593;C0372	Rameau tubaire de provenance utérine, par opposition à ovarique, direction et partage de débit non imposés.	A_REVOIR	VERIFIE_SOURCE
-4336	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4337	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4338	differe	C0281;C2168	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4339	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4340	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
+4336	rattache	C8672;C8665;C0427;C0377	Note 652 : provenance iliaque ou utérine, coexistence possible, distinguer branches et instances selon continuité réelle.	A_REVOIR	VERIFIE_SOURCE
+4337	rattache	C8673;C8661;C8672;C0085	Branche de provenance vaginale, pas synonymie automatique avec vésicale inférieure ; spécificité à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4338	rattache	C2168;C8674;C8678;C8679;C8611	Réemploi de la voie moyenne, alias non additifs ; présence, provenance, trajets et seuils d'identification variables.	A_REVOIR	VERIFIE_SOURCE
+4339	rattache	C8675;C2168;C8672;C0377	Rameaux vaginaux de provenance anorectale, destination à constater et distinguer des apports utérins.	A_REVOIR	VERIFIE_SOURCE
+4340	rattache	C8676;C2168;C8662;C8663	Rameaux prostatiques d'origine anorectale, distinguer d'un tronc commun et d'une origine vésicale.	A_REVOIR	VERIFIE_SOURCE
 4341	differe	C0281;C2169	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4342	differe	C0281;C2170	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4343	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE

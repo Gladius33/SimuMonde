@@ -3910,3 +3910,7 @@ P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	35	4332	-	C8665;C8671;C0377	rapprochement_c
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	36	4333	-	C8666;C0377;C8671	variante_conditionnelle	Variante parenthétique ; réseau longitudinal documenté, identité exacte du repère à instruire, aucune instance obligatoire.	TA12_318
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	37	4334	-	C8667;C8598;C8591	rapprochement_contextuel	Rameau ovarique de provenance utérine, raccord à l'arc déjà documenté sans duplication.	TA12_318
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	38	4335	-	C8668;C8593;C0372	rapprochement_contextuel	Rameau tubaire de provenance utérine, par opposition à ovarique, direction et partage de débit non imposés.	TA12_318
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	39	4336	-	C8672;C8665;C0427;C0377	rapprochement_contextuel	Note 652 : provenance iliaque ou utérine, coexistence possible, distinguer branches et instances selon continuité réelle.	TA12_319
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	40	4337	-	C8673;C8661;C8672;C0085	rapprochement_contextuel	Branche de provenance vaginale, pas synonymie automatique avec vésicale inférieure ; spécificité à vérifier.	TA12_319
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	42	4339	-	C8675;C2168;C8672;C0377	rapprochement_contextuel	Rameaux vaginaux de provenance anorectale, destination à constater et distinguer des apports utérins.	TA12_319
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	43	4340	-	C8676;C2168;C8662;C8663	rapprochement_contextuel	Rameaux prostatiques d'origine anorectale, distinguer d'un tronc commun et d'une origine vésicale.	TA12_319

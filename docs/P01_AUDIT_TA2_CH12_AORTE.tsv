@@ -110,12 +110,12 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4282	rattache	C3470;C8585	Réemploi fiche histologique, connexion corticomédullaire et topologie. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4283	rattache	C3471;C8586;C8587	Réemploi fiche histologique, radiaires corticales et distribution afférente. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4284	rattache	C0104;C8583;C8561	Variante conditionnelle de voie supplémentaire, origine et terminaison, ne pas imposer une deuxième artère. Références et limites §310, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
-4285	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
-4286	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
-4287	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
-4288	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
-4289	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
-4290	differe	C0269	Branche gonadique ou de voisinage ; variantes anatomiques et profils à recouper	A_REVOIR	VERIFIE_SOURCE
+4285	rattache	C0269;C8591;C8597;C8598;C8599;C8601	Voie ovarique, origine et raccords, développement et observables cycliques. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4286	rattache	C0269;C8592;C8581;C8584	Rameaux urétériques ovariques, apports régionaux distincts du croisement. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4287	rattache	C0269;C8593;C7193;C7732	Rameaux tubaires et connexions utérines conditionnelles. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4288	rattache	C0269;C8594;C8597;C8600;C8601;C8602	Voie testiculaire, note 643, origines, connexions et observables par âge. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4289	rattache	C0269;C8595;C8581;C8584	Rameaux urétériques testiculaires, connexions à distinguer selon origine. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4290	rattache	C0269;C8596;C7373;C8600	Rameaux épididymaires, réseaux régionaux et raccords. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4291	rattache	C0272	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 4292	differe	C0272;C1888	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4293	differe	C0272;C1889	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

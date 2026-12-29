@@ -3875,3 +3875,9 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	108	4281	-	C3469;C8585	rapprochement_contextuel	Ré
 P01_AUDIT_TA2_CH12_AORTE.tsv	109	4282	-	C3470;C8585	rapprochement_contextuel	Réemploi fiche histologique, connexion corticomédullaire et topologie. §310, non qualifié.	TA12_AORTE_4279_4284
 P01_AUDIT_TA2_CH12_AORTE.tsv	110	4283	-	C3471;C8586;C8587	rapprochement_contextuel	Réemploi fiche histologique, radiaires corticales et distribution afférente. §310, non qualifié.	TA12_AORTE_4279_4284
 P01_AUDIT_TA2_CH12_AORTE.tsv	111	4284	-	C0104;C8583;C8561	variante_conditionnelle	Variante conditionnelle de voie supplémentaire, origine et terminaison, ne pas imposer une deuxième artère. §310, non qualifié.	TA12_AORTE_4279_4284
+P01_AUDIT_TA2_CH12_AORTE.tsv	112	4285	-	C0269;C8591;C8597;C8598;C8599;C8601	rapprochement_contextuel	Voie ovarique, origine et raccords, développement et observables cycliques. §311, non qualifié.	TA12_AORTE_4285_4290
+P01_AUDIT_TA2_CH12_AORTE.tsv	113	4286	-	C0269;C8592;C8581;C8584	rapprochement_contextuel	Rameaux urétériques ovariques, apports régionaux distincts du croisement. §311, non qualifié.	TA12_AORTE_4285_4290
+P01_AUDIT_TA2_CH12_AORTE.tsv	114	4287	-	C0269;C8593;C7193;C7732	rapprochement_contextuel	Rameaux tubaires et connexions utérines conditionnelles. §311, non qualifié.	TA12_AORTE_4285_4290
+P01_AUDIT_TA2_CH12_AORTE.tsv	115	4288	-	C0269;C8594;C8597;C8600;C8601;C8602	rapprochement_contextuel	Voie testiculaire, note 643, origines, connexions et observables par âge. §311, non qualifié.	TA12_AORTE_4285_4290
+P01_AUDIT_TA2_CH12_AORTE.tsv	116	4289	-	C0269;C8595;C8581;C8584	rapprochement_contextuel	Rameaux urétériques testiculaires, connexions à distinguer selon origine. §311, non qualifié.	TA12_AORTE_4285_4290
+P01_AUDIT_TA2_CH12_AORTE.tsv	117	4290	-	C0269;C8596;C7373;C8600	rapprochement_contextuel	Rameaux épididymaires, réseaux régionaux et raccords. §311, non qualifié.	TA12_AORTE_4285_4290

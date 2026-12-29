@@ -8,7 +8,7 @@ Statut : CANDIDATE_NON_QUALIFIEE. Liaisons K1562. Cibles d'âge à instruire : A
 - [22319132](https://pubmed.ncbi.nlm.nih.gov/22319132/)
 - [16526597](https://pubmed.ncbi.nlm.nih.gov/16526597/)
 
-Série anatomique à cinq configurations conales (601 cœurs d'après total des catégories), CT rétrospectif 2096 patients et cinq cas issus de dissections. Définition des types et visibilité différentes ; vérifier droits et effectifs, ne pas transporter les proportions d'une série à l'autre ni déduire le développement du cas adulte.
+Série combinant angiographies et dissections, cinq configurations conales (601 observations d'après total des catégories ; effectifs par modalité à vérifier), CT rétrospectif 2096 patients et cinq cas issus de dissections. Définition des types et visibilité différentes ; vérifier droits et effectifs, ne pas transporter les proportions d'une série à l'autre ni déduire le développement du cas adulte.
 
 ## Contrôle à prévoir
 

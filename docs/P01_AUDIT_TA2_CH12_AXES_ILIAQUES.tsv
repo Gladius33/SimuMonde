@@ -29,14 +29,14 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4325	rattache	C8655;C8659;C8660;C5415;C5854	Rameau acétabulaire, pédicule fœtal et voies ligamentaires : anatomie et perfusion différentes.	A_REVOIR	VERIFIE_SOURCE
 4326	rattache	C8656;C5418;C6439	Rameau antérieur : territoire et bifurcation à confronter, distinct du nerf homonyme.	A_REVOIR	VERIFIE_SOURCE
 4327	rattache	C8657;C5412;C6450	Rameau postérieur distinct d'un départ depuis division iliaque postérieure.	A_REVOIR	VERIFIE_SOURCE
-4328	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4329	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4330	differe	C0281;C0427	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4331	differe	C0281;C0428	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4332	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4333	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-4334	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4335	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
+4328	rattache	C8661;C0085;C0281	Marquage masculin de TA2 ; observation anatomique dans les deux sexes avec origine et territoire variables.	A_REVOIR	VERIFIE_SOURCE
+4329	rattache	C8662;C8663;C0383	Rameaux prostatiques de provenance vésicale inférieure, pas ensemble universel des pédicules.	A_REVOIR	VERIFIE_SOURCE
+4330	rattache	C0427;C0281;C0373;C8670	Réemploi de l'artère utérine générale, état maternel gestationnel distinct ; origine réelle à contrôler.	A_REVOIR	VERIFIE_SOURCE
+4331	rattache	C8664;C8669;C0428;C3579	Repère hélicin, microvascularisation endométriale et état placentaire non synonymes automatiques ; grain à revoir.	A_REVOIR	VERIFIE_SOURCE
+4332	rattache	C8665;C8671;C0377	Rameaux vaginaux de provenance utérine, connexions avec apport vaginal indépendant.	A_REVOIR	VERIFIE_SOURCE
+4333	differe	C8666;C0377;C8671	Variante parenthétique ; réseau longitudinal documenté, identité exacte du repère à instruire, aucune instance obligatoire.	A_REVOIR	VERIFIE_SOURCE
+4334	rattache	C8667;C8598;C8591	Rameau ovarique de provenance utérine, raccord à l'arc déjà documenté sans duplication.	A_REVOIR	VERIFIE_SOURCE
+4335	rattache	C8668;C8593;C0372	Rameau tubaire de provenance utérine, par opposition à ovarique, direction et partage de débit non imposés.	A_REVOIR	VERIFIE_SOURCE
 4336	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4337	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4338	differe	C0281;C2168	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

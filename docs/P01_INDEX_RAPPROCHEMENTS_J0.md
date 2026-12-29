@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3905 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4327 (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8500 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3911 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4335 (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8506 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -363,3 +363,5 @@ Le 29 décembre à 10 h, TA2 4285–4290 : 6 rapprochements nouveaux en partie 0
 Le 29 décembre à 10 h 30, TA2 4291–4297 : sept rapprochements historiques affinés dans la partie 01a ; les 8477 lignes sont conservées. Relecture séquentielle du tableau aortique 4174–4297 achevée (124 positions), toujours A_REVOIR.
 
 Le 29 décembre à 13 h, TA2 4323–4327 : cinq rapprochements nouveaux en partie 02, 8500 lignes conservées.
+
+Le 29 décembre à 13 h 30, TA2 4328–4335 : deux rapprochements historiques affinés en 01a et six nouveaux en 02 ; 8506 lignes conservées.

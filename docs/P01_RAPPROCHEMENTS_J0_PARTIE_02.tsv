@@ -3904,3 +3904,9 @@ P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	27	4324	-	C8654;C8658;C5450	ancrage_propose
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	28	4325	-	C8655;C8659;C8660;C5415;C5854	ancrage_propose	Rameau acétabulaire, pédicule fœtal et voies ligamentaires : anatomie et perfusion différentes.	TA12_317
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	29	4326	-	C8656;C5418;C6439	ancrage_propose	Rameau antérieur : territoire et bifurcation à confronter, distinct du nerf homonyme.	TA12_317
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	30	4327	-	C8657;C5412;C6450	ancrage_propose	Rameau postérieur distinct d'un départ depuis division iliaque postérieure.	TA12_317
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	31	4328	-	C8661;C0085;C0281	rapprochement_contextuel	Marquage masculin de TA2 ; observation anatomique dans les deux sexes avec origine et territoire variables.	TA12_318
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	32	4329	-	C8662;C8663;C0383	rapprochement_contextuel	Rameaux prostatiques de provenance vésicale inférieure, pas ensemble universel des pédicules.	TA12_318
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	35	4332	-	C8665;C8671;C0377	rapprochement_contextuel	Rameaux vaginaux de provenance utérine, connexions avec apport vaginal indépendant.	TA12_318
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	36	4333	-	C8666;C0377;C8671	variante_conditionnelle	Variante parenthétique ; réseau longitudinal documenté, identité exacte du repère à instruire, aucune instance obligatoire.	TA12_318
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	37	4334	-	C8667;C8598;C8591	rapprochement_contextuel	Rameau ovarique de provenance utérine, raccord à l'arc déjà documenté sans duplication.	TA12_318
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	38	4335	-	C8668;C8593;C0372	rapprochement_contextuel	Rameau tubaire de provenance utérine, par opposition à ovarique, direction et partage de débit non imposés.	TA12_318

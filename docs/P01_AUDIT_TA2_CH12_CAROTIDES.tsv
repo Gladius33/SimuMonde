@@ -8,9 +8,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4372	rattache	C8744;C6053	Apports au muscle par niveau et selon origine, pédicules occipitaux et cervicaux distincts.	A_REVOIR	VERIFIE_SOURCE
 4373	rattache	C8745;C8746;C1376	Distinguer artère, branches terminales et trajet nerveux interne ; flux vivant non mesuré.	A_REVOIR	VERIFIE_SOURCE
 4374	rattache	C8747;C1377;C6085	Rameau vasculaire distinct du muscle, du renfort et du rameau nerveux externe ; connexions conditionnelles.	A_REVOIR	VERIFIE_SOURCE
-4375	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4376	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4377	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
+4375	rattache	C8749;C8752;C8754;C1618	Branche antérieure, subdivisions et raccord sus-isthmique à distinguer ; apport variable au rameau nerveux externe.	A_REVOIR	VERIFIE_SOURCE
+4376	rattache	C8750;C8753;C8754;C7867	Branche postérieure, connexions rétrolobaires et pédicules parathyroïdiens distincts ; apport nerveux variable.	A_REVOIR	VERIFIE_SOURCE
+4377	rattache	C8751;C1618;C8742	Repère latéral TA2 ; équivalence exacte avec antérolatéral des études non résolue, territoire propre à instruire.	A_REVOIR	VERIFIE_SOURCE
 4378	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4379	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4380	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE

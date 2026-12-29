@@ -3942,3 +3942,6 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	6	4371	-	C8743;C6063;C6065;C6068	ancrage_propos
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	7	4372	-	C8744;C6053	ancrage_propose	Apports au muscle par niveau et selon origine, pédicules occipitaux et cervicaux distincts.	TA12_329
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	8	4373	-	C8745;C8746;C1376	ancrage_propose	Distinguer artère, branches terminales et trajet nerveux interne ; flux vivant non mesuré.	TA12_329
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	9	4374	-	C8747;C1377;C6085	ancrage_propose	Rameau vasculaire distinct du muscle, du renfort et du rameau nerveux externe ; connexions conditionnelles.	TA12_329
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	10	4375	-	C8749;C8752;C8754;C1618	ancrage_propose	Branche antérieure, subdivisions et raccord sus-isthmique à distinguer ; apport variable au rameau nerveux externe.	TA12_330
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	11	4376	-	C8750;C8753;C8754;C7867	ancrage_propose	Branche postérieure, connexions rétrolobaires et pédicules parathyroïdiens distincts ; apport nerveux variable.	TA12_330
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	12	4377	-	C8751;C1618;C8742	rapprochement_contextuel	Repère latéral TA2 ; équivalence exacte avec antérolatéral des études non résolue, territoire propre à instruire.	TA12_330

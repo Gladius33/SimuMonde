@@ -3,7 +3,7 @@ C1281	A10	C0063	structure	Population neuronale salivatoire supérieure, localisa
 C1282	A10	C0062	structure	Population neuronale salivatoire inférieure, localisation et dispersion à préciser	TA14:6014;TNA2017:1055	G05;G12	deferred	NON_EVALUE
 C1283	A10	C0062	structure	Noyau du tractus solitaire, territoire afférent à subdiviser ; extrémité rostrale C1406 à situer dans le contexte pontique	TA14:6008;TNA2017:1003	G05;G12;G13	deferred	NON_EVALUE
 C1284	A10	C1361	structure	Division mandibulaire du trijumeau (V3), ensemble de trajets à différencier	TA14:6246;TNA2017:2818	G05;G12	deferred	NON_EVALUE
-C1285	A10	-	structure	Nerf facial (VII), tronc et racines à différencier	TA14:6284;TNA2017:2852	G05;G12	deferred	NON_EVALUE
+C1285	A10	-	structure	Nerf facial (VII), tronc et racines à différencier Raccords nourriciers C8842/C8843 distincts de la conduction.	TA14:6284;TNA2017:2852	G05;G12	deferred	NON_EVALUE
 C1286	A10	C1285	structure	Nerf intermédiaire, composantes sensitives et autonomes à distinguer	TA14:6286;TNA2017:2855	G05;G12	deferred	NON_EVALUE
 C1287	A10	C1285	structure	Ganglion géniculé, repère sensitif distinct des relais glandulaires	TA14:6287;TNA2017:2856	G05;G12;G13	deferred	NON_EVALUE
 C1288	A10	C1285	structure	Corde du tympan, trajet partagé par des catégories de fibres distinctes	TA14:6292;TNA2017:2862	G05;G12	deferred	NON_EVALUE

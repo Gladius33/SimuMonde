@@ -38,9 +38,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4402	rattache	C8831;C8832;C8825;C2388	Rameaux terminaux et territoires cutanés, recouvrement régional et couches distinctes.	A_REVOIR	VERIFIE_SOURCE
 4403	rattache	C8833;C8822;C8823;C8760	Variante entre parenthèses ; contexte de provenance occipitale et réseau dural, pas de correspondance automatique avec rameau mastoïdien ou méningée postérieure.	A_REVOIR	VERIFIE_SOURCE
 4404	rattache	C8834;C8835;C8836;C0300	Note 660 : dénomination du rameau descendant, les subdivisions superficielle et profonde sont décrites par les études ; pas de troisième conduit, connexion vertébrale à instruire.	A_REVOIR	VERIFIE_SOURCE
-4405	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4406	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4407	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4405	rattache	C8838;C8839;C8840;C8824;C8825;C0290	Axe auriculaire postérieur distinct du rameau occipital, géométrie et territoires avec possibilités de remplacement ; aucune réserve déduite.	A_REVOIR	VERIFIE_SOURCE
+4406	rattache	C8841;C8842;C8843;C4891;C4894;C1285	Provenances alternatives et réseaux nerveux intra/extratemporaux ; distinguer artère, canal et nerf.	A_REVOIR	VERIFIE_SOURCE
+4407	rattache	C8844;C8845;C4896;C1288;C4493;C8764	Ancrage proposé, relation à la corde du tympan citée par revue à vérifier sur source primaire ; microvascularisation régionale distincte de provenance.	A_REVOIR	VERIFIE_SOURCE
 4408	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4409	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4410	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

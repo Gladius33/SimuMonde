@@ -59,5 +59,5 @@ C3860	A14	C3858	structure	Trabécules caverneuses, réseau de soutien et muscle 
 C3861	A14	C3858	tissue	Endothélium continu des espaces caverneux, spécialisation locale	TH08:H3.07.02.8.00013;TH08_folio:77	G01;G09;G14	deferred	NON_EVALUE
 C3862	A14	C3858	cell	Fibroblaste dans le territoire caverneux, instance régionale	TH08:H3.07.02.8.00014;TH08_folio:77	G06;G09;G14	deferred	NON_EVALUE
 C3863	A14	C3858	compartment	Espaces sanguins caverneux, réseau, volume et circulation à mesurer séparément des trabécules	TH08:H3.07.02.8.00015;TH08_folio:77;TA09:3680	G01;G09;G14	deferred	NON_EVALUE
-C3864	A14	C3858	vessel	Artère hélicine, trajet et calibre dans ce territoire	TH08:H3.07.02.8.00016;TH08_folio:77	G01;G09;G14	deferred	NON_EVALUE
+C3864	A14	C3858	vessel	Artère hélicine du territoire caverneux masculin, branche de la profonde C8692 ; rapprocher classe histologique et repère TA2 sans ajouter de conduit identique ; ordre de ramification et état fonctionnel à mesurer.	TH08:H3.07.02.8.00016;TH08_folio:77;TA12:4351;PMID:9474155;PMID:2769885	G01;G09;G14	deferred	NON_EVALUE
 C3865	A14	C3858	vessel	Veine caverneuse, drainage à relier au réseau	TH08:H3.07.02.8.00017;TH08_folio:77	G01;G09;G14	deferred	NON_EVALUE

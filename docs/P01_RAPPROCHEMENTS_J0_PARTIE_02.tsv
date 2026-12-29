@@ -3922,3 +3922,7 @@ P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	50	4347	-	C8689;C2169	ancrage_propose	Bulba
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	51	4348	-	C8690;C2169	ancrage_propose	TA2 non sexué ; distinguer conduit nommé, réseaux muraux féminins et masculins.	TA12_321
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	52	4349	-	C8691;C2169	ancrage_propose	Voie profonde féminine distincte du réseau dorsal, rapport à la cloison à confirmer.	TA12_321
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	53	4350	-	C8692;C2169	ancrage_propose	Voie caverneuse masculine, apport dorsal complémentaire et origines variables.	TA12_321
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	54	4351	-	C3864;C8692;C8695	rapprochement_contextuel	Réemploi de la classe histologique C3864, branches profondes, nombre et visibilité à distinguer.	TA12_322
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	55	4352	-	C8696;C8699;C8692	ancrage_propose	Perforantes, origine, traversée et destination à distinguer ; correspondance exacte avec TA2 à arbitrer.	TA12_322
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	56	4353	-	C8697;C7318;C8691	ancrage_propose	Voie dorsale féminine, distincte du nerf et de la voie profonde.	TA12_322
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	57	4354	-	C8698;C7495;C8692	ancrage_propose	Voie dorsale masculine, latéralité et apports profonds complémentaires conditionnels.	TA12_322

@@ -52,10 +52,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4348	rattache	C8690;C2169	TA2 non sexué ; distinguer conduit nommé, réseaux muraux féminins et masculins.	A_REVOIR	VERIFIE_SOURCE
 4349	rattache	C8691;C2169	Voie profonde féminine distincte du réseau dorsal, rapport à la cloison à confirmer.	A_REVOIR	VERIFIE_SOURCE
 4350	rattache	C8692;C2169	Voie caverneuse masculine, apport dorsal complémentaire et origines variables.	A_REVOIR	VERIFIE_SOURCE
-4351	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4352	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4353	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4354	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
+4351	rattache	C3864;C8692;C8695	Réemploi de la classe histologique C3864, branches profondes, nombre et visibilité à distinguer.	A_REVOIR	VERIFIE_SOURCE
+4352	rattache	C8696;C8699;C8692	Perforantes, origine, traversée et destination à distinguer ; correspondance exacte avec TA2 à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+4353	rattache	C8697;C7318;C8691	Voie dorsale féminine, distincte du nerf et de la voie profonde.	A_REVOIR	VERIFIE_SOURCE
+4354	rattache	C8698;C7495;C8692	Voie dorsale masculine, latéralité et apports profonds complémentaires conditionnels.	A_REVOIR	VERIFIE_SOURCE
 4355	differe	C0281	Repère glutéal ; ne pas dupliquer le débit de l’axe parent	A_REVOIR	VERIFIE_SOURCE
 4356	differe	C0281	Repère glutéal ; ne pas dupliquer le débit de l’axe parent	A_REVOIR	VERIFIE_SOURCE
 4357	rattache	C0282	Objet tracé à son grain ; débit et variations restent à établir	A_REVOIR	VERIFIE_SOURCE

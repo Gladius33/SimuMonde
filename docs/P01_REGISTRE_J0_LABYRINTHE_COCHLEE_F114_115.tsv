@@ -28,7 +28,7 @@ C4550	A11	C4548	structure	Cupule ampullaire, structure gélatineuse distincte de
 C4551	A11	C4548	region	Plan semi-lunaire ampullaire, transition régionale sans fonction quantitative présumée	TH08:H3.11.09.3.03023[f114]	G13	deferred	NON_EVALUE
 C4552	A11	C0386	region	Surface labyrinthique non sensorielle, territoire à distinguer des macules et crêtes	TH08:H3.11.09.3.03024[f114]	G09;G13	deferred	NON_EVALUE
 C4553	T01	C4552	tissue	Épithélium cubique simple du territoire labyrinthique non sensoriel, architecture locale	TH08:H3.11.09.3.03025[f114]	G09;G13	deferred	NON_EVALUE
-C4554	A11	C4527	structure	Sac endolymphatique, compartiment et continuité avec conduit à préciser	TH08:H3.11.09.3.03026[f114]	G08;G13	deferred	NON_EVALUE
+C4554	A11	C4527	structure	Sac endolymphatique, compartiment et continuité avec conduit à préciser ; apport vasculaire régional C8823 distinct du transport endolymphatique et de la totalité du labyrinthe.	TH08:H3.11.09.3.03026[f114]	G08;G13	deferred	NON_EVALUE
 C4555	T01	C4554	cell	Cellule sombre du sac endolymphatique, distinction de coloration non loi de transport	TH08:H3.11.09.3.03027[f114]	G08;G09;G13	deferred	NON_EVALUE
 C4556	T01	C4554	cell	Cellule claire du sac endolymphatique, identité moléculaire à instruire	TH08:H3.11.09.3.03028[f114]	G08;G09;G13	deferred	NON_EVALUE
 C4557	T02	C4554	layer	Couche vasculaire lâche du sac, support et échanges locaux distincts	TH08:H3.11.09.3.03029[f114]	G08;G13	deferred	NON_EVALUE

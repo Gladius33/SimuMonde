@@ -31,9 +31,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4395	rattache	C8809;C8810;C8803;C6718	Rameau septal et variantes columellaires : distinction origine, parcours, territoires et présence ; ne pas assimiler à l'ensemble du septum.	A_REVOIR	VERIFIE_SOURCE
 4396	rattache	C8811;C8812;C8784;C6717	Rameau facial nasal latéral, origine et distribution conditionnelles, perforantes et autres axes nasaux distincts.	A_REVOIR	VERIFIE_SOURCE
 4397	rattache	C8813;C8814;C8815;C0292;C8786	Axe angulaire à origines variables, distinguer continuation faciale et contribution ophtalmique ; continuités ex vivo sans preuve de réserve.	A_REVOIR	VERIFIE_SOURCE
-4398	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4399	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4400	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4398	rattache	C8819;C8820;C8821;C4856;C0290	Axe occipital extracrânien, variantes d'origine et parcours distincts ; réemploi de l'empreinte osseuse sans double lumière.	A_REVOIR	VERIFIE_SOURCE
+4399	rattache	C8822;C8823;C4852;C4857	Rameau de provenance occipitale, trajet osseux et apport endolymphatique à distinguer des branches de provenance auriculaire postérieure ; concordance du canal à instruire.	A_REVOIR	VERIFIE_SOURCE
+4400	rattache	C8824;C8825;C4486	Contribution auriculaire postérieure éventuelle issue de l'occipitale ; distinguer branche directe, autre axe et connexions.	A_REVOIR	VERIFIE_SOURCE
 4401	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4402	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4403	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE

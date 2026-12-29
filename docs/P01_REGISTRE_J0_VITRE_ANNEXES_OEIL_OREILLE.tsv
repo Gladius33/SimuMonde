@@ -30,7 +30,7 @@ C4482	A11	C4477	structure	Conduit interlobulaire lacrymal, cheminement à établ
 C4483	A11	C4477	structure	Conduit excréteur lacrymal vers surface, distinct du drainage nasolacrymal	TH08:H3.11.08.6.03007[f112]	G09;G13	deferred	NON_EVALUE
 C4484	A11	-	structure	Oreille, ensemble régional externe, moyen et interne ; repère non additif	TH08:H3.11.09.0.00001[f112]	G13	deferred	NON_EVALUE
 C4485	A11	C4484	region	Oreille externe, compartiment de réception acoustique et barrière locale	TH08:H3.11.09.1.00001[f112]	G13	deferred	NON_EVALUE
-C4486	A11	C4485	structure	Pavillon auriculaire, forme et orientation régionales	TH08:H3.11.09.1.00002[f112]	G13	deferred	NON_EVALUE
+C4486	A11	C4485	structure	Pavillon auriculaire, forme et orientation régionales ; réseaux artériels distincts C8824/C8825 et morphométrie d'âge C8827, sans loi de perfusion présumée.	TH08:H3.11.09.1.00002[f112]	G13	deferred	NON_EVALUE
 C4487	T02	C4486	tissue	Cartilage du pavillon, matériau distinct de la peau	TH08:H3.11.09.1.00003[f112]	G06;G13	deferred	NON_EVALUE
 C4488	A11	C4485	structure	Glande cérumineuse du conduit externe, distincte de glande sébacée	TH08:H3.11.09.1.00004[f112]	G09;G13	deferred	NON_EVALUE
 C4489	T01	C4488	cell	Cellule sécrétrice cérumineuse, mécanisme et produit à préciser	TH08:H3.11.09.1.00005[f112]	G09;G13	deferred	NON_EVALUE

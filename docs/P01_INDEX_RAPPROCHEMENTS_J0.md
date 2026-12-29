@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3966 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4397 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8561 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3969 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4400 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8564 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -403,3 +403,5 @@ Le 29 décembre à 22 h, deux nouvelles dispositions TA2 4391–4392 ajoutées e
 Le 29 décembre à 22 h 30, deux nouvelles dispositions TA2 4393–4394 ajoutées en 02 ; 01a et 01b inchangées.
 
 Le 29 décembre à 23 h, trois nouvelles dispositions TA2 4395–4397 ajoutées en 02 ; 01a et 01b inchangées.
+
+Le 29 décembre à 23 h 30, trois nouvelles dispositions TA2 4398–4400 ajoutées en 02 ; 01a et 01b inchangées.

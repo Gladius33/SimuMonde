@@ -6,7 +6,7 @@ C4852	A01	C4850	region	Processus mastoïde, relief de la partie pétreuse selon 
 C4853	A01	C4852	compartment	Antre mastoïdien, espace aéré régional distinct de la caisse du tympan C4493 et des cellules contiguës	TA02:645	G08;G09;G13;G15	deferred	NON_EVALUE
 C4854	A01	C4852	compartment	Cellules mastoïdiennes pneumatiques, compartiments osseux aérés (non cellules biologiques), volume, paroi et connexions à distinguer	TA02:646	G08;G09;G13;G15	deferred	NON_EVALUE
 C4855	A01	C4852	region	Incisure mastoïdienne, relief d'attache distinct du muscle associé et de son effort	TA02:647	G05;G06;G13	deferred	NON_EVALUE
-C4856	A01	C4852	region	Sillon de l'artère occipitale, empreinte osseuse distincte du vaisseau et de sa lumière	TA02:648	G01;G08;G12	deferred	NON_EVALUE
+C4856	A01	C4852	region	Sillon de l'artère occipitale, empreinte osseuse distincte du vaisseau et de sa lumière ; le trajet artériel C8819/C8821 est distinct du sillon, et les canaux mastoïdiens C8822 ne lui sont pas automatiquement identiques.	TA02:648	G01;G08;G12	deferred	NON_EVALUE
 C4857	A01	C4852	interface	Foramen mastoïdien, ouverture potentiellement émissaire, nombre, position et présence variables ; distinct d'une veine perméable	TA02:649	G01;G08;G12;G13	deferred	NON_EVALUE
 C4858	A01	C4850	region	Apex pétreux, territoire d'extrémité régionale, note 95 et distinction des angles de la nomenclature historique	TA02:650	G06;G12;G13	deferred	NON_EVALUE
 C4859	A01	C4850	structure	Canal carotidien osseux, trajectoire de la carotide interne C0291, distinct de la lumière artérielle et de ses échanges	TA02:651	G01;G08;G12;G15	deferred	NON_EVALUE

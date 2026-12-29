@@ -63,7 +63,7 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4359	rattache	C8715;C8654;C8658;C8716	Rameau pubien de provenance épigastrique ; distinct de C8654, connexion C8658 et variante de remplacement.	A_REVOIR	VERIFIE_SOURCE
 4360	rattache	C8717;C8653;C8658;C8712	Note 655 : apport épigastrique supplémentaire à côté de la voie habituelle, présence conditionnelle ; ne pas assimiler toute connexion pubienne à ce conduit.	A_REVOIR	VERIFIE_SOURCE
 4361	rattache	C8718;C8653;C8712;C8719	Note 656 : remplacement par une branche épigastrique si voie habituelle absente ; distinguer autres origines aberrantes au sens large et trajet effectivement observé.	A_REVOIR	VERIFIE_SOURCE
-4362	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE
-4363	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE
+4362	rattache	C8721;C8722;C8723;C8600;C8601;C7388;C6217	Ancien nom spermatique externe non additif ; branche distincte du muscle et des apports testiculaire/déférentiel, présence et connexions par stade.	A_REVOIR	VERIFIE_SOURCE
+4363	rattache	C8724;C8725;C7779;C7792;C7793	Voie artérielle utéro-inguinale distincte du ligament ; origines variables, apport utérin conditionnel, données cliniques ne fixent pas une norme saine.	A_REVOIR	VERIFIE_SOURCE
 4364	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE
 4365	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE

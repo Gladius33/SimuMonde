@@ -65,5 +65,5 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4361	rattache	C8718;C8653;C8712;C8719	Note 656 : remplacement par une branche épigastrique si voie habituelle absente ; distinguer autres origines aberrantes au sens large et trajet effectivement observé.	A_REVOIR	VERIFIE_SOURCE
 4362	rattache	C8721;C8722;C8723;C8600;C8601;C7388;C6217	Ancien nom spermatique externe non additif ; branche distincte du muscle et des apports testiculaire/déférentiel, présence et connexions par stade.	A_REVOIR	VERIFIE_SOURCE
 4363	rattache	C8724;C8725;C7779;C7792;C7793	Voie artérielle utéro-inguinale distincte du ligament ; origines variables, apport utérin conditionnel, données cliniques ne fixent pas une norme saine.	A_REVOIR	VERIFIE_SOURCE
-4364	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE
-4365	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE
+4364	rattache	C8726;C8728;C8729;C8731;C8732;C0282	Note 657 ; origine et topographie variables, distinction circonflexe superficielle et rameau profond de celle-ci, apports régionaux et connexions à instruire.	A_REVOIR	VERIFIE_SOURCE
+4365	rattache	C8727;C8730;C6216;C6218	Note 657 : trajet ascendant intermusculaire, nombre et point d'émergence variables, distinguer territoire musculaire et perforantes.	A_REVOIR	VERIFIE_SOURCE

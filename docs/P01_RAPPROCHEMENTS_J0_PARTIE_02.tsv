@@ -3814,3 +3814,17 @@ P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	25	4153	-	C8343;C8321;C0005;C8353	ra
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	26	4154	-	C8344;C8316;C0016	variante_conditionnelle	Source sinoatriale gauche conditionnelle (parenthèses) ; présence, origine et trajet à constater.	TA2_4142_4156
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	27	4155	-	C8345;C8323;C0017	variante_conditionnelle	Source AV gauche conditionnelle (parenthèses), éventuellement conjointe.	TA2_4142_4156
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	28	4156	-	C8321;C8338;C8326;C7968	variante_conditionnelle	Instance de l'interventriculaire inférieure issue de circonflexe (parenthèses) ; même repère C8321, origine variable, aucun doublon.	TA2_4142_4156
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	29	4157	-	C0032;C0263;C0264;C8355;C8361	rubrique_non_additive	Rubrique veines cardiaques non additive, inclut voies vers sinus et voies directes.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	31	4159	-	C8355;C8356;C0032;C8369	ancrage_propose	Grande veine, confluences et rare trajet indépendant ; continuité et débit non doublés.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	32	4160	-	C8356;C8355;C7967;C8333	ancrage_propose	Portion interventriculaire antérieure, distincte de son voisin artériel.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	33	4161	-	C8357;C8355;C0032;C8342	ancrage_propose	Veine marginale gauche, destination variable.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	34	4162	-	C8358;C0005;C8360;C8343	ancrage_propose	Retours de paroi inférieure du ventricule gauche distincts de l'interventriculaire inférieure.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	35	4163	-	C8359;C7004;C6996;C8375	ancrage_propose	Note 625 ; veine oblique et ligament distincts, perméabilité à établir.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	36	4164	-	C7004;C8359;C8371;C8375	ancrage_propose	Note 626 ; réutilisation du ligament déjà enregistré C7004 ; aucun lumen supposé.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	37	4165	-	C8360;C8321;C7968;C0032	ancrage_propose	Veine cardiaque moyenne dite interventriculaire inférieure ; distincte de l'artère.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	38	4166	-	C8361;C8362;C0263;C8360	ancrage_propose	Petite veine nommée, présence et destination variables.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	39	4167	-	C8362;C8361;C0263	ancrage_propose	Veine marginale droite pouvant participer à l'un ou l'autre réseau.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	42	4170	-	C8363;C8120;C8370	ancrage_propose	Région atriale droite ; canal vestibulaire non assimilé à la voie minimale.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	43	4171	-	C8364;C0264;C0003	ancrage_propose	Région ventriculaire droite ; morphologie du réseau et flux effectif distincts.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	44	4172	-	C8365;C0264;C0004	variante_conditionnelle	Variante entre parenthèses ; présence adulte non déduite des observations fœtales.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	45	4173	-	C8366;C0264;C0005	variante_conditionnelle	Variante entre parenthèses ; distinguer microvascularisation et cas cliniques, aucune fréquence présumée.	TA2_4157_4173

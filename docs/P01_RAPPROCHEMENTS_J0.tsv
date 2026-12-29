@@ -798,9 +798,9 @@ P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv	38	4979	-	C0351	source_
 P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv	41	4982	-	C0352	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	3	4131	-	C0030;C8063;C7969;C8326;C8327	ancrage_propose	Coronaire droite individualisée, origine et trajet, dominance et mesure de débit distinctes.	TA2_4129_4141
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	14	4142	-	C0031;C8064;C8347;C8333;C8338;C8346	ancrage_propose	Tronc gauche si commun ; origines séparées possibles, ne pas imposer un tronc ni un nombre de branches.	TA2_4142_4156
-P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	30	4158	-	C0032	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	40	4168	-	C0263	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	41	4169	-	C0264	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	30	4158	-	C0032;C8113;C8114;C8367;C8368	ancrage_propose	Collecteur et ostium séparés ; paroi et valvule distinctes.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	40	4168	-	C0263;C8370;C0002;C8362	ancrage_propose	Voies antérieures vers atrium droit ; ouverture et collecteur commun éventuel distincts.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	41	4169	-	C0264;C8363;C8364;C8365;C8366	ancrage_propose	Collectif des voies minimales, pas une veine supplémentaire ni drainage exclusivement par sinus.	TA2_4157_4173
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	2	3892	-	C0250	ancrage_propose	Sang total, collectif non additif des constituants et des stocks territoriaux.	TA12_3891_3903
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	3	3893	-	C0251	ancrage_propose	Lymphe, contenu des voies distinct du liquide interstitiel et du plasma.	TA12_3891_3903
 P01_AUDIT_TA2_CH12_VAISSEAUX_GENERIQUES.tsv	10	3900	-	C0252	ancrage_propose	Artériole : classe microvasculaire, géométrie et tonus à documenter localement.	TA12_3891_3903

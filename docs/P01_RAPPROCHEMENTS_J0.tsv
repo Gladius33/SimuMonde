@@ -558,7 +558,7 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	3	4176	-	C0265;C8385;C8054;C8067	ancrage_propose	Po
 P01_AUDIT_TA2_CH12_AORTE.tsv	4	4177	-	C0266;C8383;C8384;C8386;C8376	ancrage_propose	Crosse, formes et départs variables.	TA2_4174_4186
 P01_AUDIT_TA2_CH12_AORTE.tsv	12	4185	-	C0267;C0268;C0269;C8376	ancrage_propose	Segment descendant, parties thoracique et abdominale non additives.	TA2_4174_4186
 P01_AUDIT_TA2_CH12_AORTE.tsv	13	4186	-	C0268;C0267;C0522;C8392;C8394	ancrage_propose	Portion thoracique descendante, limite diaphragmatique et propriétés régionales.	TA2_4174_4186
-P01_AUDIT_TA2_CH12_AORTE.tsv	32	4205	-	C0269	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_AORTE.tsv	32	4205	-	C0269;C0522;C0273;C8449;C8450;C8451;C8452;C8453	rapprochement_contextuel	Repère C0269 conservé, entre passage diaphragmatique et bifurcation ; mesures segmentaires non additives.	TA2_4205_4210
 P01_AUDIT_TA2_CH12_AORTE.tsv	38	4211	-	C0270	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AORTE.tsv	39	4212	-	C1824	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	segmentation-vasculaire-hepatique
 P01_AUDIT_TA2_CH12_AORTE.tsv	40	4213	-	C1848	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques

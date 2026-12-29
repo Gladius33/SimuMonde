@@ -3854,3 +3854,8 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	28	4201	-	C8422;C0059;C8434	ancrage_propose	Apports
 P01_AUDIT_TA2_CH12_AORTE.tsv	29	4202	-	C8423;C0268;C8435	ancrage_propose	Note 630 : organisation segmentaire analogue aux intercostales, conduit subcostal distinct.	TA2_4196_4204
 P01_AUDIT_TA2_CH12_AORTE.tsv	30	4203	-	C8424;C8423;C8435	ancrage_propose	Rameau dorsal subcostal ; ne pas assimiler directement à la perforante documentée.	TA2_4196_4204
 P01_AUDIT_TA2_CH12_AORTE.tsv	31	4204	-	C8425;C8423;C8418;C0298	ancrage_propose	Rameau spinal subcostal ; connexion médullaire individuelle non établie.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	33	4206	-	C8436;C8441;C8442;C8422;C8434	ancrage_propose	Origine conditionnelle, tige commune possible ; distinguer phréniques supérieures et inférieures.	TA2_4205_4210
+P01_AUDIT_TA2_CH12_AORTE.tsv	34	4207	-	C8437;C8443;C8444;C0246;C7875;C7876	ancrage_propose	Pédicule supérieur à instancier par côté et ramifications ; origine à relever, pas de fraction de sécrétion.	TA2_4205_4210
+P01_AUDIT_TA2_CH12_AORTE.tsv	35	4208	-	C8438;C8445;C8446;C8448	ancrage_propose	Collectif par niveau/côté ; note 632, territoire cinquième non réduit à un départ direct constant.	TA2_4205_4210
+P01_AUDIT_TA2_CH12_AORTE.tsv	36	4209	-	C8439;C8438;C8447	ancrage_propose	Rameau dorsal, trajets et ramifications à distinguer selon nomenclature et territoire.	TA2_4205_4210
+P01_AUDIT_TA2_CH12_AORTE.tsv	37	4210	-	C8440;C8438;C8447;C8430;C0298;C5172	ancrage_propose	Rameau spinal, territoire osseux/radiculaire distinct du raccord médullaire éventuel.	TA2_4205_4210

@@ -3952,3 +3952,6 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	16	4381	-	C8764;C8765;C4892;C1296	ancrage_propo
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	17	4382	-	C8767;C8768;C8769;C8770	variante_conditionnelle	Note 659 : tronc commun conditionnel ; origines alternatives et géométrie, branches distales non dupliquées.	TA12_332
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	18	4383	-	C8770;C8771;C8772;C1311	ancrage_propose	Origines, trajet et position de la langue, territoire propre à détailler par branche.	TA12_332
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	19	4384	-	C8773;C8774;C8743;C5065	ancrage_propose	Suprahyoïdien lingual distinct de l'infrahyoïdien thyroïdien ; raccords conditionnels et territoire isolé à instruire.	TA12_332
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	20	4385	-	C8775;C8782;C1314;C1316	ancrage_propose	Rameaux dorsaux de la racine distincts de la profonde et réseau papillaire sous-muqueux.	TA12_333
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	21	4386	-	C8776;C8777;C8778;C8783;C1239	ancrage_propose	Origines et remplacements selon classification, traversées musculaires, territoires ventraux et microcirculation distincts.	TA12_333
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	22	4387	-	C8779;C8780;C8781;C6592	ancrage_propose	Axe intralingual profond, géométrie et connexions périphériques ou septales conditionnelles ; divergence préservée.	TA12_333

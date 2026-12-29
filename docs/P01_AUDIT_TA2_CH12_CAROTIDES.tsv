@@ -18,9 +18,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4382	rattache	C8767;C8768;C8769;C8770	Note 659 : tronc commun conditionnel ; origines alternatives et géométrie, branches distales non dupliquées.	A_REVOIR	VERIFIE_SOURCE
 4383	rattache	C8770;C8771;C8772;C1311	Origines, trajet et position de la langue, territoire propre à détailler par branche.	A_REVOIR	VERIFIE_SOURCE
 4384	rattache	C8773;C8774;C8743;C5065	Suprahyoïdien lingual distinct de l'infrahyoïdien thyroïdien ; raccords conditionnels et territoire isolé à instruire.	A_REVOIR	VERIFIE_SOURCE
-4385	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4386	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4387	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
+4385	rattache	C8775;C8782;C1314;C1316	Rameaux dorsaux de la racine distincts de la profonde et réseau papillaire sous-muqueux.	A_REVOIR	VERIFIE_SOURCE
+4386	rattache	C8776;C8777;C8778;C8783;C1239	Origines et remplacements selon classification, traversées musculaires, territoires ventraux et microcirculation distincts.	A_REVOIR	VERIFIE_SOURCE
+4387	rattache	C8779;C8780;C8781;C6592	Axe intralingual profond, géométrie et connexions périphériques ou septales conditionnelles ; divergence préservée.	A_REVOIR	VERIFIE_SOURCE
 4388	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4389	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4390	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE

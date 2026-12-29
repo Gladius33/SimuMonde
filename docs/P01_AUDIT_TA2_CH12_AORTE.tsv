@@ -12,15 +12,15 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4184	rattache	C8382;C0299;C0266;C0300	Subclavière gauche, instance spécifique ; origine et tronc partagé éventuels.	A_REVOIR	VERIFIE_SOURCE
 4185	rattache	C0267;C0268;C0269;C8376	Segment descendant, parties thoracique et abdominale non additives.	A_REVOIR	VERIFIE_SOURCE
 4186	rattache	C0268;C0267;C0522;C8392;C8394	Portion thoracique descendante, limite diaphragmatique et propriétés régionales.	A_REVOIR	VERIFIE_SOURCE
-4187	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
-4188	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
-4189	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
-4190	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
-4191	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
-4192	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
-4193	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
-4194	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
-4195	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
+4187	rattache	C8396;C8405;C8406;C8407;C8408;C8409;C8410	Branches bronchiques aortiques ; tronc et réseau systémique distincts de la circulation pulmonaire.	A_REVOIR	VERIFIE_SOURCE
+4188	rattache	C8397;C8413;C1946;C1848;C8401	Branches œsophagiennes aortiques, contributions intercostales et gastriques distinctes.	A_REVOIR	VERIFIE_SOURCE
+4189	rattache	C8398;C8416;C0015;C0304;C8396	Branches péricardiques aortiques, autres apports et connexions à distinguer ; preuve fonctionnelle manquante.	A_REVOIR	VERIFIE_SOURCE
+4190	rattache	C8399;C6973;C8396;C8398;C8416	Branches médiastinales, territoires et départs à documenter, non additionnés aux branches déjà décrites.	A_REVOIR	VERIFIE_SOURCE
+4191	rattache	C8400;C8401;C8417;C8380;C8382	Collectif non additif ; note 628, premiers deux niveaux issus de l'intercostale suprême selon convention, III–XI habituellement aortiques.	A_REVOIR	VERIFIE_SOURCE
+4192	rattache	C8401;C8400;C5264;C8414;C8417	Instance par niveau et côté ; distinguer sillon, origine et trajet effectifs.	A_REVOIR	VERIFIE_SOURCE
+4193	rattache	C8402;C8401;C8403;C8404;C8415	Branche dorsale, distinguer trajet artériel et nerveux.	A_REVOIR	VERIFIE_SOURCE
+4194	rattache	C8403;C8402;C8415	Branche cutanée dorsale médiale ; correspondance avec zones de perforantes à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4195	rattache	C8404;C8402;C8415	Branche cutanée dorsale latérale ; distincte des perforantes dorsolatérales et du rameau latéral à venir.	A_REVOIR	VERIFIE_SOURCE
 4196	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
 4197	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
 4198	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE

@@ -3836,3 +3836,12 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	8	4181	-	C8379;C0287;C8377;C0289	ancrage_propose	Ca
 P01_AUDIT_TA2_CH12_AORTE.tsv	9	4182	-	C8380;C0299;C8377;C0300	ancrage_propose	Subclavière droite, instance spécifique ; origine variable.	TA2_4174_4186
 P01_AUDIT_TA2_CH12_AORTE.tsv	10	4183	-	C8381;C0287;C0266;C8383	ancrage_propose	Carotide commune gauche, instance spécifique ; origine variable.	TA2_4174_4186
 P01_AUDIT_TA2_CH12_AORTE.tsv	11	4184	-	C8382;C0299;C0266;C0300	ancrage_propose	Subclavière gauche, instance spécifique ; origine et tronc partagé éventuels.	TA2_4174_4186
+P01_AUDIT_TA2_CH12_AORTE.tsv	14	4187	-	C8396;C8405;C8406;C8407;C8408;C8409;C8410	ancrage_propose	Branches bronchiques aortiques ; tronc et réseau systémique distincts de la circulation pulmonaire.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	15	4188	-	C8397;C8413;C1946;C1848;C8401	ancrage_propose	Branches œsophagiennes aortiques, contributions intercostales et gastriques distinctes.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	16	4189	-	C8398;C8416;C0015;C0304;C8396	ancrage_propose	Branches péricardiques aortiques, autres apports et connexions à distinguer ; preuve fonctionnelle manquante.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	17	4190	-	C8399;C6973;C8396;C8398;C8416	ancrage_propose	Branches médiastinales, territoires et départs à documenter, non additionnés aux branches déjà décrites.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	18	4191	-	C8400;C8401;C8417;C8380;C8382	rapprochement_contextuel	Collectif non additif ; note 628, premiers deux niveaux issus de l'intercostale suprême selon convention, III–XI habituellement aortiques.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	19	4192	-	C8401;C8400;C5264;C8414;C8417	ancrage_propose	Instance par niveau et côté ; distinguer sillon, origine et trajet effectifs.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	20	4193	-	C8402;C8401;C8403;C8404;C8415	ancrage_propose	Branche dorsale, distinguer trajet artériel et nerveux.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	21	4194	-	C8403;C8402;C8415	ancrage_propose	Branche cutanée dorsale médiale ; correspondance avec zones de perforantes à vérifier.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	22	4195	-	C8404;C8402;C8415	ancrage_propose	Branche cutanée dorsale latérale ; distincte des perforantes dorsolatérales et du rameau latéral à venir.	TA2_4187_4195

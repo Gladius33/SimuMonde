@@ -32,14 +32,14 @@ C1827	A04	C0140	vessel	Artère hépatique propre, segment identifiable seulement
 C1828	A04	-	vessel	Artère gastrique droite ; origine variable, notamment branches hépatiques ou gastroduodénale ; distribution gastrique distincte de l'apport hépatique.	TA12:4228;PMID:24477267;PMID:23912370;PMID:23112032	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1829	A04	C0140	vessel	Artère hépatique droite, origine et nombre variables ; territoire de distribution à vérifier séparément du repère de naissance, distinguer artère remplacée et additionnelle.	TA12:4229;PMID:30714485;PMID:23912370;PMID:18481502	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1830	A04	-	vessel	Artère cystique ; multiplicité, origine et territoire vésiculaire ou voisin variables, ne pas imposer un unique conduit issu du côté droit.	TA12:4230;PMID:15121546;PMID:16989149;PMID:10871174	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
-C1831	A04	C0140	vessel	Branche artérielle droite du territoire caudé	TA12:4231	G05;G16	deferred	NON_EVALUE
-C1832	A04	C1829	vessel	Branche hépatique artérielle antérieure droite	TA12:4232	G05;G16	deferred	NON_EVALUE
-C1833	A04	C1829	vessel	Branche hépatique artérielle postérieure droite	TA12:4233	G05;G16	deferred	NON_EVALUE
-C1834	A04	C0140	vessel	Artère hépatique gauche, origine variable	TA12:4234	G05;G16	deferred	NON_EVALUE
-C1835	A04	C0140	vessel	Branche artérielle gauche du territoire caudé	TA12:4235	G05;G16	deferred	NON_EVALUE
-C1836	A04	C1834	vessel	Branche hépatique artérielle médiale gauche	TA12:4236	G05;G16	deferred	NON_EVALUE
-C1837	A04	C1834	vessel	Branche hépatique artérielle latérale gauche	TA12:4237	G05;G16	deferred	NON_EVALUE
-C1838	A04	C0140	vessel	Branche hépatique artérielle intermédiaire, identité et origine variables	TA12:4238	G05;G16	deferred	NON_EVALUE
+C1831	A04	C0140	vessel	Branche artérielle droite du caudé, origine variable dans axe droit ou branche sectorielle ; contribution à territoire de ramification portale gauche possible ; raccord commun conditionnel.	TA12:4231;PMID:23475301;PMID:15453617	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1832	A04	C1829	vessel	Artère segmentaire antérieure du foie dans la nomenclature TA2, voie de distribution habituellement vers V/VIII ; nombre et franchissement de divisions portales à vérifier, pas une frontière de perfusion.	TA12:4232;PMID:15101441;PMID:23180117;PMID:30617459	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1833	A04	C1829	vessel	Artère segmentaire postérieure du foie au sens TA2, distribution habituellement VI/VII dans la convention étudiée ; ramifications précoces et franchissements de secteurs possibles.	TA12:4233;PMID:15101441;PMID:27278629;PMID:30617459	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1834	A04	C0140	vessel	Artère hépatique gauche, origine et multiplicité variables ; distribution effective des territoires II–IV ou autres à observer, branches remplacées et additionnelles non synonymes.	TA12:4234;PMID:12854049;PMID:35287937;PMID:8615252	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1835	A04	C0140	vessel	Branche artérielle gauche du caudé ; trajet autonome ou commun avec branche droite, communications et territoire variables ; ne pas assimiler à la branche portale caudée gauche.	TA12:4235;PMID:23475301;PMID:15453617	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1836	A04	C1834	vessel	Artère segmentaire médiale du foie, apport au segment IV, multiplicité et provenance droite/gauche ou mixte ; parent documentaire ne fixe pas origine ; relation à C1838 à arbitrer selon anatomie individuelle.	TA12:4236;PMID:12854049;PMID:27775870;PMID:24984786	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1837	A04	C1834	vessel	Artère segmentaire latérale du foie, apports régionaux II et III, indépendance de départ et nombre de branches variables ; ne pas universaliser un tronc unique.	TA12:4237;PMID:12854049;PMID:23617505;PMID:30617459	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1838	A04	C0140	vessel	Branche intermédiaire hépatique, repère TA2 note 637, décrite pour lobe carré mais naissance droite ou gauche et recouvrement possible avec artère médiale C1836 ; aucun conduit additionnel imposé.	TA12:4238;PMID:20517907;PMID:24984786;PMID:27775870	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1839	A04	C0138	vessel	Branche portale droite	TA12:5094	G05;G16	deferred	NON_EVALUE
 C1840	A04	C1839	vessel	Branche portale droite antérieure	TA12:5095	G05;G16	deferred	NON_EVALUE
 C1841	A04	C1839	vessel	Branche portale droite postérieure	TA12:5096	G05;G16	deferred	NON_EVALUE

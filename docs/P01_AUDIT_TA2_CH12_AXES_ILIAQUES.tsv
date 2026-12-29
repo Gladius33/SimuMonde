@@ -47,11 +47,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4343	rattache	C8683;C8687;C2169;C6257	Artère périnéale, branches et territoires à différencier des perforantes de provenance autre.	A_REVOIR	VERIFIE_SOURCE
 4344	rattache	C8684;C3630;C3634;C8687	Branches postérieures de provenance périnéale, distinguer grandes/petites lèvres et branchements externes.	A_REVOIR	VERIFIE_SOURCE
 4345	rattache	C8685;C0385;C3899;C8687	Branches scrotales postérieures, peau et septum distincts des apports testiculaires ; aucune thermorégulation déduite.	A_REVOIR	VERIFIE_SOURCE
-4346	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4347	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4348	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4349	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4350	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
+4346	rattache	C8688;C2169	Territoire vestibulaire distinct de C3653 et C7299, provenance précise à instruire.	A_REVOIR	VERIFIE_SOURCE
+4347	rattache	C8689;C2169	Bulbaire masculine distincte de l'urétrale ; rameaux glandulaires et variations à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4348	rattache	C8690;C2169	TA2 non sexué ; distinguer conduit nommé, réseaux muraux féminins et masculins.	A_REVOIR	VERIFIE_SOURCE
+4349	rattache	C8691;C2169	Voie profonde féminine distincte du réseau dorsal, rapport à la cloison à confirmer.	A_REVOIR	VERIFIE_SOURCE
+4350	rattache	C8692;C2169	Voie caverneuse masculine, apport dorsal complémentaire et origines variables.	A_REVOIR	VERIFIE_SOURCE
 4351	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
 4352	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
 4353	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE

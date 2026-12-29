@@ -3917,3 +3917,8 @@ P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	43	4340	-	C8676;C2168;C8662;C8663	rapproche
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	46	4343	-	C8683;C8687;C2169;C6257	rapprochement_contextuel	Artère périnéale, branches et territoires à différencier des perforantes de provenance autre.	TA12_320
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	47	4344	-	C8684;C3630;C3634;C8687	rapprochement_contextuel	Branches postérieures de provenance périnéale, distinguer grandes/petites lèvres et branchements externes.	TA12_320
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	48	4345	-	C8685;C0385;C3899;C8687	rapprochement_contextuel	Branches scrotales postérieures, peau et septum distincts des apports testiculaires ; aucune thermorégulation déduite.	TA12_320
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	49	4346	-	C8688;C2169	ancrage_propose	Territoire vestibulaire distinct de C3653 et C7299, provenance précise à instruire.	TA12_321
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	50	4347	-	C8689;C2169	ancrage_propose	Bulbaire masculine distincte de l'urétrale ; rameaux glandulaires et variations à vérifier.	TA12_321
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	51	4348	-	C8690;C2169	ancrage_propose	TA2 non sexué ; distinguer conduit nommé, réseaux muraux féminins et masculins.	TA12_321
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	52	4349	-	C8691;C2169	ancrage_propose	Voie profonde féminine distincte du réseau dorsal, rapport à la cloison à confirmer.	TA12_321
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	53	4350	-	C8692;C2169	ancrage_propose	Voie caverneuse masculine, apport dorsal complémentaire et origines variables.	TA12_321

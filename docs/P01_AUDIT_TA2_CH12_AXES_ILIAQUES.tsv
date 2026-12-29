@@ -9,13 +9,13 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4305	rattache	C8627;C8628;C8619;C8632	Rameau lombaire et réseau segmentaire inférieur ; branche indépendante possible, perfusion effective à établir.	A_REVOIR	VERIFIE_SOURCE
 4306	rattache	C8627;C8629;C8631	Rameau spinal à distinguer d'un nerf, géométrie foraminale et destination à documenter, non preuve de perfusion médullaire.	A_REVOIR	VERIFIE_SOURCE
 4307	rattache	C8627;C8630;C5426;C6230	Rameau iliaque et territoire osseux/musculaire, distingue apport et mesure de débit ; branche indépendante possible.	A_REVOIR	VERIFIE_SOURCE
-4308	differe	C0281	Branche de la division postérieure ; préciser territoire et latéralité	A_REVOIR	VERIFIE_SOURCE
-4309	differe	C0281	Branche de la division postérieure ; préciser territoire et latéralité	A_REVOIR	VERIFIE_SOURCE
-4310	differe	C0281	Branche de la division postérieure ; préciser territoire et latéralité	A_REVOIR	VERIFIE_SOURCE
-4311	differe	C0281	Branche de la division postérieure ; préciser territoire et latéralité	A_REVOIR	VERIFIE_SOURCE
-4312	differe	C0281	Branche de la division postérieure ; préciser territoire et latéralité	A_REVOIR	VERIFIE_SOURCE
-4313	differe	C0281	Branche de la division postérieure ; préciser territoire et latéralité	A_REVOIR	VERIFIE_SOURCE
-4314	differe	C0281	Branche de la division postérieure ; préciser territoire et latéralité	A_REVOIR	VERIFIE_SOURCE
+4308	rattache	C0281;C8626;C8633;C8635;C8642	Note 647 : supérieur et inférieur habituellement, nombre/origine variables, distinct des rameaux de sacrale médiane TA2 4300.	A_REVOIR	VERIFIE_SOURCE
+4309	rattache	C8633;C8634;C5228;C5229;C5232	Rameaux spinaux sacrés : passage foraminal, niveau et voisinage neural ; aucune alimentation médullaire globale présumée.	A_REVOIR	VERIFIE_SOURCE
+4310	rattache	C0281;C8626;C8636;C6415;C6416;C6417	Glutéale supérieure, provenance et trajet variables ; ancien nom cranial non additif.	A_REVOIR	VERIFIE_SOURCE
+4311	rattache	C8636;C8637;C6415;C8641	Superficiel : arborisation musculaire et perforantes, territoire cutané non exclusif.	A_REVOIR	VERIFIE_SOURCE
+4312	rattache	C8636;C8638;C6416;C6417	Profond : distribution aux plans glutéaux et rapports neurovasculaires ; distinguer ramifications.	A_REVOIR	VERIFIE_SOURCE
+4313	rattache	C8638;C8639;C6416;C6417	Branche supérieure, rapprochement au trajet profond supérieur décrit, nombres de perforantes non imposés.	A_REVOIR	VERIFIE_SOURCE
+4314	rattache	C8638;C8640;C6416;C6417	Branche inférieure de l'axe supérieur, rapprochement au trajet profond inférieur décrit ; ne pas confondre avec glutéale inférieure.	A_REVOIR	VERIFIE_SOURCE
 4315	repere	C0281	Division de classement, aucun débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
 4316	rattache	C0283	Objet tracé à son grain ; débit et variations restent à établir	A_REVOIR	VERIFIE_SOURCE
 4317	rattache	C0284	Objet tracé à son grain ; débit et variations restent à établir	A_REVOIR	VERIFIE_SOURCE

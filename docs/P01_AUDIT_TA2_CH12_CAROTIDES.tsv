@@ -21,9 +21,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4385	rattache	C8775;C8782;C1314;C1316	Rameaux dorsaux de la racine distincts de la profonde et réseau papillaire sous-muqueux.	A_REVOIR	VERIFIE_SOURCE
 4386	rattache	C8776;C8777;C8778;C8783;C1239	Origines et remplacements selon classification, traversées musculaires, territoires ventraux et microcirculation distincts.	A_REVOIR	VERIFIE_SOURCE
 4387	rattache	C8779;C8780;C8781;C6592	Axe intralingual profond, géométrie et connexions périphériques ou septales conditionnelles ; divergence préservée.	A_REVOIR	VERIFIE_SOURCE
-4388	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4389	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4390	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
+4388	rattache	C8784;C8785;C8786;C8767;C8769	Origines directes ou partagées, trajet et géométrie distincts des terminaisons ; variantes conditionnelles.	A_REVOIR	VERIFIE_SOURCE
+4389	rattache	C8787;C8788;C8763;C1352	Axe palatin ascendant et subdivisions conditionnelles, réseau de plusieurs origines déjà C8763 ; dominance débattue.	A_REVOIR	VERIFIE_SOURCE
+4390	rattache	C8789;C8790;C8791;C0851	Rameau facial tonsillaire, apports associés, microvascularisation et indice pédiatrique distincts du débit.	A_REVOIR	VERIFIE_SOURCE
 4391	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4392	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4393	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE

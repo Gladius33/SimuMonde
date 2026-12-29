@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3829 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4173 (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8424 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3837 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4186 (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8432 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -341,3 +341,5 @@ Le 29 décembre à 01 h 30, clé historique 4131 affinée et douze nouvelles cl�
 Le 29 décembre à 02 h, clé historique 4142 affinée et quatorze nouvelles clés 4143–4156 en partie 02, variantes 4154–4156 conservées ; C8321 partagé par les repères 4138 et 4156 sans doublon. Décisions A_REVOIR.
 
 Le 29 décembre à 02 h 30, trois clés historiques (4158, 4168, 4169) affinées et quatorze nouvelles dispositions en partie 02. Les 45 positions du tableau vasculaire cardiaque 4129–4173 ont été relues ; toutes déjà liées au moins contextuellement, décisions A_REVOIR. Le ligament C7004 est réutilisé sans doublon.
+
+Le 29 décembre à 03 h, cinq clés historiques (4175–4177, 4185–4186) affinées et huit nouvelles dispositions en partie 02. La rubrique 4174 est non additive ; isthme et thyroïdienne ima conditionnels, axes carotidiens et subclaviers latéralisés. Toutes les positions étaient déjà liées ; décisions A_REVOIR.

@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0287	A04	C0029	vessel	Carotide commune, repère instanciable par côté	TA12:4366	G01	aggregate	NON_EVALUE
+C0287	A04	C0029	vessel	Carotide commune, classe instanciable par côté (C8379 droite/C8381 gauche), origine et trajet variables ; division C0289 distincte, pas de troisième vaisseau.	TA12:4366;TA12:4181;TA12:4183;PMID:23694814	G01;G06;G08;G09;G12	aggregate	NON_EVALUE
 C0288	A04	C0287	interface	Sinus carotidien, repère de la paroi sensible à la pression	TA12:4367	G12	deferred	NON_EVALUE
 C0289	A04	C0287	structure	Bifurcation carotidienne, repère sans volume indépendant	TA12:4368	G01;G12	deferred	NON_EVALUE
 C0290	A04	C0289	vessel	Carotide externe, axe et territoires à préciser	TA12:4369	G01	aggregate	NON_EVALUE

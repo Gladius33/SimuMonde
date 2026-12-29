@@ -3828,3 +3828,11 @@ P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	42	4170	-	C8363;C8120;C8370	ancrage_
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	43	4171	-	C8364;C0264;C0003	ancrage_propose	Région ventriculaire droite ; morphologie du réseau et flux effectif distincts.	TA2_4157_4173
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	44	4172	-	C8365;C0264;C0004	variante_conditionnelle	Variante entre parenthèses ; présence adulte non déduite des observations fœtales.	TA2_4157_4173
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	45	4173	-	C8366;C0264;C0005	variante_conditionnelle	Variante entre parenthèses ; distinguer microvascularisation et cas cliniques, aucune fréquence présumée.	TA2_4157_4173
+P01_AUDIT_TA2_CH12_AORTE.tsv	1	4174	-	C0029;C0026;C8377;C8379;C8380;C8381;C8382	rubrique_non_additive	Rubrique artères systémiques, classe contextuelle du réseau, non additive.	TA2_4174_4186
+P01_AUDIT_TA2_CH12_AORTE.tsv	5	4178	-	C8376;C0266;C0267;C0260;C8388;C8389	variante_conditionnelle	Entre parenthèses ; isthme distinct du canal, géométrie et flux selon stade.	TA2_4174_4186
+P01_AUDIT_TA2_CH12_AORTE.tsv	6	4179	-	C8377;C8379;C8380;C8383	ancrage_propose	Tronc brachiocéphalique artériel, note 627, ancien nom innominé ; origine et présence à vérifier.	TA2_4174_4186
+P01_AUDIT_TA2_CH12_AORTE.tsv	7	4180	-	C8378;C0244;C0308;C8377	variante_conditionnelle	Variante entre parenthèses, origines alternatives, pas de compensation systématique.	TA2_4174_4186
+P01_AUDIT_TA2_CH12_AORTE.tsv	8	4181	-	C8379;C0287;C8377;C0289	ancrage_propose	Carotide commune droite, instance spécifique ; origine variable.	TA2_4174_4186
+P01_AUDIT_TA2_CH12_AORTE.tsv	9	4182	-	C8380;C0299;C8377;C0300	ancrage_propose	Subclavière droite, instance spécifique ; origine variable.	TA2_4174_4186
+P01_AUDIT_TA2_CH12_AORTE.tsv	10	4183	-	C8381;C0287;C0266;C8383	ancrage_propose	Carotide commune gauche, instance spécifique ; origine variable.	TA2_4174_4186
+P01_AUDIT_TA2_CH12_AORTE.tsv	11	4184	-	C8382;C0299;C0266;C0300	ancrage_propose	Subclavière gauche, instance spécifique ; origine et tronc partagé éventuels.	TA2_4174_4186

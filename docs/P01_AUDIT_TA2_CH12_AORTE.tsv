@@ -1,17 +1,17 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-4174	repere	C0029	Classe systémique, aucun compartiment circulant ajouté	A_REVOIR	VERIFIE_SOURCE
-4175	rattache	C0026	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4176	rattache	C0265	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4177	rattache	C0266	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4178	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant ; configuration signalée entre parenthèses	A_REVOIR	VERIFIE_SOURCE
-4179	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
-4180	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant ; configuration signalée entre parenthèses	A_REVOIR	VERIFIE_SOURCE
-4181	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
-4182	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
-4183	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
-4184	differe	C0266	Partie ou départ de la crosse, à séparer du débit traversant	A_REVOIR	VERIFIE_SOURCE
-4185	rattache	C0267	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4186	rattache	C0268	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4174	repere	C0029;C0026;C8377;C8379;C8380;C8381;C8382	Rubrique artères systémiques, classe contextuelle du réseau, non additive.	A_REVOIR	VERIFIE_SOURCE
+4175	rattache	C0026;C0265;C0266;C0267;C8054	Conduit entier, parties non additives.	A_REVOIR	VERIFIE_SOURCE
+4176	rattache	C0265;C8385;C8054;C8067	Portion ascendante, préciser convention de limite et plan.	A_REVOIR	VERIFIE_SOURCE
+4177	rattache	C0266;C8383;C8384;C8386;C8376	Crosse, formes et départs variables.	A_REVOIR	VERIFIE_SOURCE
+4178	rattache	C8376;C0266;C0267;C0260;C8388;C8389	Entre parenthèses ; isthme distinct du canal, géométrie et flux selon stade.	A_REVOIR	VERIFIE_SOURCE
+4179	rattache	C8377;C8379;C8380;C8383	Tronc brachiocéphalique artériel, note 627, ancien nom innominé ; origine et présence à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4180	rattache	C8378;C0244;C0308;C8377	Variante entre parenthèses, origines alternatives, pas de compensation systématique.	A_REVOIR	VERIFIE_SOURCE
+4181	rattache	C8379;C0287;C8377;C0289	Carotide commune droite, instance spécifique ; origine variable.	A_REVOIR	VERIFIE_SOURCE
+4182	rattache	C8380;C0299;C8377;C0300	Subclavière droite, instance spécifique ; origine variable.	A_REVOIR	VERIFIE_SOURCE
+4183	rattache	C8381;C0287;C0266;C8383	Carotide commune gauche, instance spécifique ; origine variable.	A_REVOIR	VERIFIE_SOURCE
+4184	rattache	C8382;C0299;C0266;C0300	Subclavière gauche, instance spécifique ; origine et tronc partagé éventuels.	A_REVOIR	VERIFIE_SOURCE
+4185	rattache	C0267;C0268;C0269;C8376	Segment descendant, parties thoracique et abdominale non additives.	A_REVOIR	VERIFIE_SOURCE
+4186	rattache	C0268;C0267;C0522;C8392;C8394	Portion thoracique descendante, limite diaphragmatique et propriétés régionales.	A_REVOIR	VERIFIE_SOURCE
 4187	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
 4188	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE
 4189	differe	C0268	Branche pariétale ou viscérale thoracique, à territorialiser avant d’affecter un débit	A_REVOIR	VERIFIE_SOURCE

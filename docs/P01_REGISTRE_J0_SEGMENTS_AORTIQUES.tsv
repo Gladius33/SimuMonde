@@ -1,8 +1,8 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0265	A04	C0026	vessel	Aorte ascendante, segment de l’aorte	TA12:4176	G01	aggregate	NON_EVALUE
-C0266	A04	C0026	vessel	Crosse aortique, segment de l’aorte	TA12:4177	G01	aggregate	NON_EVALUE
-C0267	A04	C0026	vessel	Aorte descendante, segment de l’aorte	TA12:4185	G01	aggregate	NON_EVALUE
-C0268	A04	C0267	vessel	Aorte thoracique descendante	TA12:4186	G01	aggregate	NON_EVALUE
+C0265	A04	C0026	vessel	Aorte ascendante, segment proximal intégrant ou jouxtant la racine selon convention ; distinguer territoire C8054 et portion tubulaire C8385 par plan précis.	TA12:4176;PMID:28351602;PMID:30102443	G01;G06;G08;G09	aggregate	NON_EVALUE
+C0266	A04	C0026	vessel	Crosse aortique, segment courbe et origines des axes supra-aortiques ; isthme C8376 selon stade et convention, distinguer topologie et flux effectifs.	TA12:4177;PMID:20451016;PMID:21903061	G01;G06;G08;G09	aggregate	NON_EVALUE
+C0267	A04	C0026	vessel	Aorte descendante, collectif des portions thoracique C0268 et abdominale C0269, sans nouveau compartiment ; limite proximale à préciser près de l'isthme.	TA12:4185;PMID:2398153;PMID:20354753	G01;G06;G08;G09	aggregate	NON_EVALUE
+C0268	A04	C0267	vessel	Aorte thoracique descendante, de la crosse/isthme à la traversée diaphragmatique C0522 selon convention ; distinguer branches et transit, propriétés paroi et mesures régionales.	TA12:4186;PMID:28351602;PMID:34565554	G01;G06;G08;G09	aggregate	NON_EVALUE
 C0269	A04	C0267	vessel	Aorte abdominale	TA12:4205	G01;G03;G05	aggregate	NON_EVALUE
 C0270	A04	C0269	vessel	Tronc cœliaque	TA12:4211	G05;G16	aggregate	NON_EVALUE
 C0271	A04	C0269	vessel	Artère mésentérique supérieure	TA12:4252	G05	aggregate	NON_EVALUE

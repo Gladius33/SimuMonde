@@ -34,10 +34,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4398	rattache	C8819;C8820;C8821;C4856;C0290	Axe occipital extracrânien, variantes d'origine et parcours distincts ; réemploi de l'empreinte osseuse sans double lumière.	A_REVOIR	VERIFIE_SOURCE
 4399	rattache	C8822;C8823;C4852;C4857	Rameau de provenance occipitale, trajet osseux et apport endolymphatique à distinguer des branches de provenance auriculaire postérieure ; concordance du canal à instruire.	A_REVOIR	VERIFIE_SOURCE
 4400	rattache	C8824;C8825;C4486	Contribution auriculaire postérieure éventuelle issue de l'occipitale ; distinguer branche directe, autre axe et connexions.	A_REVOIR	VERIFIE_SOURCE
-4401	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4402	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4403	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-4404	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4401	rattache	C8828;C8829;C8830;C8744;C6053	Rameaux occipitaux et pédicules du SCM distincts, réseau et rapport neurovasculaire sans perfusion ni commande déduites.	A_REVOIR	VERIFIE_SOURCE
+4402	rattache	C8831;C8832;C8825;C2388	Rameaux terminaux et territoires cutanés, recouvrement régional et couches distinctes.	A_REVOIR	VERIFIE_SOURCE
+4403	rattache	C8833;C8822;C8823;C8760	Variante entre parenthèses ; contexte de provenance occipitale et réseau dural, pas de correspondance automatique avec rameau mastoïdien ou méningée postérieure.	A_REVOIR	VERIFIE_SOURCE
+4404	rattache	C8834;C8835;C8836;C0300	Note 660 : dénomination du rameau descendant, les subdivisions superficielle et profonde sont décrites par les études ; pas de troisième conduit, connexion vertébrale à instruire.	A_REVOIR	VERIFIE_SOURCE
 4405	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4406	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4407	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

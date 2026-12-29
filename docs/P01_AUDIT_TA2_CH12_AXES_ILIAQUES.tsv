@@ -42,11 +42,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4338	rattache	C2168;C8674;C8678;C8679;C8611	Réemploi de la voie moyenne, alias non additifs ; présence, provenance, trajets et seuils d'identification variables.	A_REVOIR	VERIFIE_SOURCE
 4339	rattache	C8675;C2168;C8672;C0377	Rameaux vaginaux de provenance anorectale, destination à constater et distinguer des apports utérins.	A_REVOIR	VERIFIE_SOURCE
 4340	rattache	C8676;C2168;C8662;C8663	Rameaux prostatiques d'origine anorectale, distinguer d'un tronc commun et d'une origine vésicale.	A_REVOIR	VERIFIE_SOURCE
-4341	differe	C0281;C2169	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4342	differe	C0281;C2170	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4343	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4344	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
-4345	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
+4341	rattache	C2169;C8680;C8681;C2167	Réemploi, note 653 terminaison masculine et membrane ; provenance et rapports variables, distincts des voies accessoires.	A_REVOIR	VERIFIE_SOURCE
+4342	rattache	C2170;C8682;C6259;C8679	Réemploi, trajet et nombre régionaux, alias non additifs ; raccords pariétaux distincts de débit.	A_REVOIR	VERIFIE_SOURCE
+4343	rattache	C8683;C8687;C2169;C6257	Artère périnéale, branches et territoires à différencier des perforantes de provenance autre.	A_REVOIR	VERIFIE_SOURCE
+4344	rattache	C8684;C3630;C3634;C8687	Branches postérieures de provenance périnéale, distinguer grandes/petites lèvres et branchements externes.	A_REVOIR	VERIFIE_SOURCE
+4345	rattache	C8685;C0385;C3899;C8687	Branches scrotales postérieures, peau et septum distincts des apports testiculaires ; aucune thermorégulation déduite.	A_REVOIR	VERIFIE_SOURCE
 4346	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
 4347	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE
 4348	differe	C0281	Trajet périnéal ou branche pudendale ; distinguer destinataire, trajet et variante	A_REVOIR	VERIFIE_SOURCE

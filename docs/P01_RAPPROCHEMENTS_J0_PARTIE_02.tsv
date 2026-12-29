@@ -3914,3 +3914,6 @@ P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	39	4336	-	C8672;C8665;C0427;C0377	rapproche
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	40	4337	-	C8673;C8661;C8672;C0085	rapprochement_contextuel	Branche de provenance vaginale, pas synonymie automatique avec vésicale inférieure ; spécificité à vérifier.	TA12_319
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	42	4339	-	C8675;C2168;C8672;C0377	rapprochement_contextuel	Rameaux vaginaux de provenance anorectale, destination à constater et distinguer des apports utérins.	TA12_319
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	43	4340	-	C8676;C2168;C8662;C8663	rapprochement_contextuel	Rameaux prostatiques d'origine anorectale, distinguer d'un tronc commun et d'une origine vésicale.	TA12_319
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	46	4343	-	C8683;C8687;C2169;C6257	rapprochement_contextuel	Artère périnéale, branches et territoires à différencier des perforantes de provenance autre.	TA12_320
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	47	4344	-	C8684;C3630;C3634;C8687	rapprochement_contextuel	Branches postérieures de provenance périnéale, distinguer grandes/petites lèvres et branchements externes.	TA12_320
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	48	4345	-	C8685;C0385;C3899;C8687	rapprochement_contextuel	Branches scrotales postérieures, peau et septum distincts des apports testiculaires ; aucune thermorégulation déduite.	TA12_320

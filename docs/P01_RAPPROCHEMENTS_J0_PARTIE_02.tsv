@@ -3845,3 +3845,12 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	19	4192	-	C8401;C8400;C5264;C8414;C8417	ancrage_pro
 P01_AUDIT_TA2_CH12_AORTE.tsv	20	4193	-	C8402;C8401;C8403;C8404;C8415	ancrage_propose	Branche dorsale, distinguer trajet artériel et nerveux.	TA2_4187_4195
 P01_AUDIT_TA2_CH12_AORTE.tsv	21	4194	-	C8403;C8402;C8415	ancrage_propose	Branche cutanée dorsale médiale ; correspondance avec zones de perforantes à vérifier.	TA2_4187_4195
 P01_AUDIT_TA2_CH12_AORTE.tsv	22	4195	-	C8404;C8402;C8415	ancrage_propose	Branche cutanée dorsale latérale ; distincte des perforantes dorsolatérales et du rameau latéral à venir.	TA2_4187_4195
+P01_AUDIT_TA2_CH12_AORTE.tsv	23	4196	-	C8418;C8426;C8427;C8428;C8429;C8430;C8431;C0298	ancrage_propose	Note 629 : distribution foraminale, branches radiculaires distinctes des afférences médullaires conditionnelles.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	24	4197	-	C8419;C8401;C8414	ancrage_propose	Branche collatérale, trajet et connexions à vérifier séparément du tronc intercostal.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	25	4198	-	C8420;C8401;C8433	ancrage_propose	Rameau cutané latéral, distinct des rameaux dorsaux ; correspondances et territoires à vérifier.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	26	4199	-	C8421;C8420;C2344;C8433	ancrage_propose	Rameaux mammaires latéraux, contributions parmi plusieurs apports ; pas de débit attribué.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	27	4200	-	C0268;C8400;C8417	rapprochement_contextuel	Variante entre parenthèses sans origine définie : aucune équivalence à une variante nommée ni fiche de conduit spécifique.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	28	4201	-	C8422;C0059;C8434	ancrage_propose	Apports phréniques supérieurs thoraciques distincts des inférieurs.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	29	4202	-	C8423;C0268;C8435	ancrage_propose	Note 630 : organisation segmentaire analogue aux intercostales, conduit subcostal distinct.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	30	4203	-	C8424;C8423;C8435	ancrage_propose	Rameau dorsal subcostal ; ne pas assimiler directement à la perforante documentée.	TA2_4196_4204
+P01_AUDIT_TA2_CH12_AORTE.tsv	31	4204	-	C8425;C8423;C8418;C0298	ancrage_propose	Rameau spinal subcostal ; connexion médullaire individuelle non établie.	TA2_4196_4204

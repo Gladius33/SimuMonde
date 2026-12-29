@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3846 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4195 (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8441 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3855 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4204 (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8450 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -345,3 +345,5 @@ Le 29 décembre à 02 h 30, trois clés historiques (4158, 4168, 4169) affinées
 Le 29 décembre à 03 h, cinq clés historiques (4175–4177, 4185–4186) affinées et huit nouvelles dispositions en partie 02. La rubrique 4174 est non additive ; isthme et thyroïdienne ima conditionnels, axes carotidiens et subclaviers latéralisés. Toutes les positions étaient déjà liées ; décisions A_REVOIR.
 
 Le 29 décembre à 03 h 30, neuf nouvelles dispositions TA2 4187–4195. Origines bronchiques, œsophagiennes, péricardiques, médiastinales et voies intercostales distinguées, note 628 et relation avec les deux premiers niveaux. Les neuf positions étaient déjà liées ; décisions A_REVOIR.
+
+Le 29 décembre à 04 h, neuf dispositions TA2 4196–4204 ont été ajoutées à la partie 02, dont une variante contextuelle non résolue (4200) ; aucune hausse du nombre de positions TA2 reliées.

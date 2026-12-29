@@ -27,14 +27,14 @@ C1872	A04	C1860	vessel	Gastriques courtes, groupe de voies vers région supérie
 C1873	A04	C0271	vessel	Tronc pancréaticoduodénal inférieur conditionnel, origine directe ou commune avec branche jéjunale ou autre ; peut être remplacé par voies distinctes.	TA12:4253;PMID:28099958;PMID:22172409;PMID:43123143	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1874	A04	C1873	vessel	Voie pancréaticoduodénale inférieure antérieure, origine commune ou indépendante, raccord supérieur antérieur C8472 conditionnel ; parent documentaire ne requiert pas C1873 présent.	TA12:4254;PMID:33392701;PMID:28099958;PMID:22172409	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1875	A04	C1873	vessel	Voie pancréaticoduodénale inférieure postérieure, origine commune ou indépendante et raccord C8462 conditionnel ; parent documentaire ne requiert pas C1873 présent.	TA12:4255;PMID:33392701;PMID:28099958;PMID:22172409	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
-C1876	A04	C0271	vessel	Artères jéjunales, réseau instanciable	TA12:4256	G05;G16	deferred	NON_EVALUE
-C1877	A04	C0271	vessel	Artères iléales, réseau instanciable	TA12:4257	G05;G16	deferred	NON_EVALUE
-C1878	A04	C0271	vessel	Artère iléocolique	TA12:4258	G05;G16	deferred	NON_EVALUE
-C1879	A04	C1878	vessel	Artère cæcale antérieure	TA12:4259	G05;G16	deferred	NON_EVALUE
-C1880	A04	C1878	vessel	Artère cæcale postérieure	TA12:4260	G05;G16	deferred	NON_EVALUE
-C1881	A04	C1878	vessel	Artère appendiculaire, origine variable	TA12:4261	G05;G16	deferred	NON_EVALUE
-C1882	A04	C1878	vessel	Branche iléale de l'artère iléocolique	TA12:4262	G05;G16	deferred	NON_EVALUE
-C1883	A04	C1878	vessel	Branche colique de l'artère iléocolique	TA12:4263	G05;G16	deferred	NON_EVALUE
+C1876	A04	C0271	vessel	Artères jéjunales, groupe d'axes mésentériques instanciables par région ; distinguer branches parentes, arcades et droites sans imposer leur nombre.	TA12:4256;PMID:19488686;PMID:25694139	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1877	A04	C0271	vessel	Artères iléales, groupe d'axes mésentériques instanciables, réseau d'arcades différent selon secteur ; continuité terminale avec branche iléocolique possible mais non garantie.	TA12:4257;PMID:19488686;PMID:19644967	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1878	A04	C0271	vessel	Artère iléocolique, axe vers carrefour terminal, cæcum, appendice et côlon proximal ; note 639 ajoute les noms des principales branches, pas un arbre obligatoire.	TA12:4258;PMID:7113641;PMID:19644967;PMID:8175073	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1879	A04	C1878	vessel	Artère cæcale antérieure, apport régional et jonctions iléocæcales ; origine et communications à identifier, distincte de la voie postérieure.	TA12:4259;PMID:19644967;PMID:7113641	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1880	A04	C1878	vessel	Artère cæcale postérieure, apport régional conditionnel, origine et absence possibles ; communications non constantes.	TA12:4260;PMID:19644967;PMID:7113641	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1881	A04	C1878	vessel	Artère appendiculaire, appellation raccourcie note 640 ; origine, multiplicité et trajet dans le méso variables, branche principale distincte des éventuelles accessoires.	TA12:4261;PMID:37691509;PMID:35873747;PMID:1478572	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1882	A04	C1878	vessel	Branche iléale de l'iléocolique, contribution terminale et raccord à arcade iléale ; ne pas assimiler à toutes les artères iléales ni présumer continuité.	TA12:4262;PMID:19644967;PMID:7113641	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1883	A04	C1878	vessel	Branche colique de l'iléocolique, portion ascendante vers territoire proximal ; distinguer de la colique droite C1884, sans présumer une origine commune.	TA12:4263;PMID:7113641;PMID:7332501;PMID:2791740	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1884	A04	-	vessel	Artère colique droite, présence et origine variables	TA12:4264	G05;G16	deferred	NON_EVALUE
 C1885	A04	-	vessel	Artère colique moyenne, présence et origine variables	TA12:4265	G05;G16	deferred	NON_EVALUE
 C1886	A04	-	vessel	Arcade artérielle marginale colique, continuité à renseigner	TA12:4266	G05;G16	deferred	NON_EVALUE

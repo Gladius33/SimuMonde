@@ -30,7 +30,7 @@ C3198	A07	C1225	tissue	Muqueuse masticatoire, inclut notamment territoires palat
 C3199	T01	C1225	tissue	Épithélium oral pavimenteux stratifié non kératinisé, rubrique et reprise labiale au même folio ; instance régionale du type C1120	TH08:H3.04.01.0.00005	G05;G09	deferred	NON_EVALUE
 C3200	T01	C1225	tissue	Revêtement oral stratifié à parakératinisation, état de différenciation distinct, note 72 ; ne pas assimiler à une lésion	TH08:H3.04.01.0.00006	G05;G09	deferred	NON_EVALUE
 C3201	T01	C1225	tissue	Revêtement oral stratifié kératinisé, distinguer grades et territoires et type général C1125	TH08:H3.04.01.0.00007	G05;G09	deferred	NON_EVALUE
-C3202	A07	C1220	structure	Lèvres supérieure et inférieure, renvoi TA2 chapitre 1 ; continuité cutanée, vermillon et muqueuse, fermeture selon la tâche et non selon la simple position mandibulaire.	TH08:H3.04.01.0.00008;TA05:2775	G05;G09;G13	deferred	NON_EVALUE
+C3202	A07	C1220	structure	Lèvres supérieure et inférieure, renvoi TA2 chapitre 1 ; continuité cutanée, vermillon et muqueuse, fermeture selon la tâche et non selon la simple position mandibulaire ; axes labiaux C8800/C8803, réseau C8806 et observables microvasculaires C8807/C8808 séparés de la fonction motrice.	TH08:H3.04.01.0.00008;TA05:2775	G05;G09;G13	deferred	NON_EVALUE
 C3203	A07	C3202	region	Partie cutanée de la lèvre, continuité avec peau distincte de la muqueuse	TH08:H3.04.01.0.00009	G05;G09	deferred	NON_EVALUE
 C3204	A07	C3202	region	Zone de transition labiale ou vermillon, différenciation de surface spécifique	TH08:H3.04.01.0.00010	G05;G09	deferred	NON_EVALUE
 C3205	A07	C3202	region	Partie muqueuse labiale, territoire interne contenant revêtement et glandes	TH08:H3.04.01.0.00012	G05;G09	deferred	NON_EVALUE

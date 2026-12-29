@@ -28,9 +28,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4392	rattache	C8796;C8797;C8798;C8799;C1242	Branches glandulaires, variantes de provenance, réseaux intra-glandulaires et réponse vasculaire distincte du débit salivaire.	A_REVOIR	VERIFIE_SOURCE
 4393	rattache	C8800;C8801;C8802;C8804;C8805;C8806;C3202	Axe inférieur, apports labio-mentaux, origines conditionnelles et réseau régional distincts ; définitions et dominance divergentes.	A_REVOIR	VERIFIE_SOURCE
 4394	rattache	C8803;C8804;C8805;C8806;C8807;C8808;C3202	Axe supérieur, origines et plans variables, réseau et microvascularisation régionale selon stade et méthode ; pas de débit déduit.	A_REVOIR	VERIFIE_SOURCE
-4395	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4396	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4397	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
+4395	rattache	C8809;C8810;C8803;C6718	Rameau septal et variantes columellaires : distinction origine, parcours, territoires et présence ; ne pas assimiler à l'ensemble du septum.	A_REVOIR	VERIFIE_SOURCE
+4396	rattache	C8811;C8812;C8784;C6717	Rameau facial nasal latéral, origine et distribution conditionnelles, perforantes et autres axes nasaux distincts.	A_REVOIR	VERIFIE_SOURCE
+4397	rattache	C8813;C8814;C8815;C0292;C8786	Axe angulaire à origines variables, distinguer continuation faciale et contribution ophtalmique ; continuités ex vivo sans preuve de réserve.	A_REVOIR	VERIFIE_SOURCE
 4398	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4399	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4400	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

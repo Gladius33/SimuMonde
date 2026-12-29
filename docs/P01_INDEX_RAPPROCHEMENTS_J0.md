@@ -359,3 +359,5 @@ Le 29 décembre à 09 h, TA2 4272–4278 : 7 rapprochements nouveaux en partie 0
 Le 29 décembre à 09 h 30, TA2 4279–4284 : 6 rapprochements nouveaux en partie 02, 8471 lignes conservées.
 
 Le 29 décembre à 10 h, TA2 4285–4290 : 6 rapprochements nouveaux en partie 02, 8477 lignes conservées.
+
+Le 29 décembre à 10 h 30, TA2 4291–4297 : sept rapprochements historiques affinés dans la partie 01a ; les 8477 lignes sont conservées. Relecture séquentielle du tableau aortique 4174–4297 achevée (124 positions), toujours A_REVOIR.

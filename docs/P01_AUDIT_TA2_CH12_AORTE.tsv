@@ -116,10 +116,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4288	rattache	C0269;C8594;C8597;C8600;C8601;C8602	Voie testiculaire, note 643, origines, connexions et observables par âge. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4289	rattache	C0269;C8595;C8581;C8584	Rameaux urétériques testiculaires, connexions à distinguer selon origine. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4290	rattache	C0269;C8596;C7373;C8600	Rameaux épididymaires, réseaux régionaux et raccords. Références et limites §311, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
-4291	rattache	C0272	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4292	differe	C0272;C1888	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4293	differe	C0272;C1889	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4294	differe	C0272;C1890	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4295	differe	C0272;C1891	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4296	differe	C0272;C1892	Distribution mésentérique basse à individualiser ; ne pas couvrir tout le côlon avec un seul territoire Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4297	rattache	C0273	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
+4291	rattache	C0272;C8603;C8604;C8612;C8613	Origine et configurations, développement et réponse alimentaire. Références et limites §312, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4292	rattache	C0272;C1888;C8605	Colique gauche, rapports et trajectoire. Références et limites §312, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4293	rattache	C0272;C1889;C8606;C8553;C8555	Ascendante, réseau marginal et central à distinguer. Références et limites §312, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4294	rattache	C0272;C1890;C8607	Descendante, critères et distinction sigmoïdienne. Références et limites §312, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4295	rattache	C0272;C1891;C8608;C8609	Collectif sigmoïdien et raccord distal, note 644 discutée. Références et limites §312, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4296	rattache	C0272;C1892;C8610;C8611;C8614	Anorectale supérieure, terminaisons et réseau pariétal, observables muqueux. Références et limites §312, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4297	rattache	C0273;C8615;C8616;C8617	Bifurcation et géométrie selon âge, propagation et bilan distincts. Références et limites §312, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE

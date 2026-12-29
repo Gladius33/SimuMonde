@@ -39,11 +39,11 @@ C1884	A04	-	vessel	Artère colique droite, conduit à identifier par départ et 
 C1885	A04	-	vessel	Artère colique moyenne, distribution au transverse avec branches droite et gauche selon configuration commune ou séparée ; origine non nécessairement mésentérique supérieure.	TA12:4265;PMID:36747176;PMID:7552967;PMID:22820922	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1886	A04	-	vessel	Réseau artériel marginal juxtacolique, constitué par raccords entre branches coliques ; continuité, calibre et provenance par secteur à préciser, non un conduit indépendant toujours complet.	TA12:4266;PMID:16936914;PMID:38152920;PMID:2791740	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1887	A04	-	vessel	Anastomose artérielle intercolique centrale, repère à identifier par trajet réel et connexions ; synonymes Riolan/Haller/Moskowitz de TA2 dont concordance anatomique discutée, ne pas créer trois vaisseaux obligatoires.	TA12:4267;PMID:38152920;PMID:34136025;PMID:12883808	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
-C1888	A04	-	vessel	Artère colique gauche, origine variable	TA12:4292	G05;G16	deferred	NON_EVALUE
-C1889	A04	C1888	vessel	Branche ascendante de la colique gauche	TA12:4293	G05;G16	deferred	NON_EVALUE
-C1890	A04	C1888	vessel	Branche descendante de la colique gauche	TA12:4294	G05;G16	deferred	NON_EVALUE
-C1891	A04	C0272	vessel	Artères sigmoïdiennes, nombre et origine variables	TA12:4295	G05;G16	deferred	NON_EVALUE
-C1892	A04	C0272	vessel	Artère anorectale supérieure	TA12:4296	G05;G16	deferred	NON_EVALUE
+C1888	A04	-	vessel	Artère colique gauche, terminaison vers côlon descendant et flexure gauche selon trajet effectivement observé, départ indépendant ou commun et absence possible du repère identifiable.	TA12:4292;PMID:25585080;PMID:28323157	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1889	A04	C1888	vessel	Branche ascendante de la colique gauche, voie de distribution et raccord potentiel aux réseaux marginaux et centraux C1886/C1887, sans connexion obligatoire.	TA12:4293;PMID:38152920;PMID:3194816	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1890	A04	C1888	vessel	Branche descendante de la colique gauche, voie vers secteur gauche inférieur ; distinguer de la première sigmoïdienne selon critères de trajet et origine, pas de calibre ou seuil fixé.	TA12:4294;PMID:33555389;PMID:40501156	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1891	A04	C0272	vessel	Artères sigmoïdiennes, collectif des instances régionales, nombre et origine variables ; note 644 historique discutée, liaison distale C8609 à constater, sans suffisance de perfusion inférée.	TA12:4295;PMID:40326086;PMID:17022033	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1892	A04	C0272	vessel	Artère anorectale supérieure, prolongement terminal de la mésentérique inférieure selon configuration ; branches régionales C8610, connexions intramurales C8611. Synonymes rectale/hémorroïdaire supérieure non additifs.	TA12:4296;PMID:619506;PMID:3194816	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1893	A04	C0138	vessel	Veines cystiques, drainage variable	TA12:5107	G05;G16	deferred	NON_EVALUE
 C1894	A04	-	vessel	Veines paraombilicales, topologie régionale à distinguer du reliquat	TA12:5108	G05;G16	deferred	NON_EVALUE
 C1895	A04	C0138	vessel	Veine pancréaticoduodénale supérieure postérieure	TA12:5109	G05;G16	deferred	NON_EVALUE

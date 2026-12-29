@@ -618,13 +618,13 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	92	4265	-	C1885;C8548;C8549;C8550;C8551;C8552	ancra
 P01_AUDIT_TA2_CH12_AORTE.tsv	93	4266	-	C1886;C8553;C8554;C8556;C8557;C8558	ancrage_propose	Réseau marginal, continuité, maturation et observables pariétaux. Préserver contexte historique ; non qualifié.	ta12-307
 P01_AUDIT_TA2_CH12_AORTE.tsv	94	4267	-	C1887;C8555	ancrage_propose	Anastomose centrale et controverses de dénomination, correspondance par trajet. Préserver contexte historique ; non qualifié.	ta12-307
 P01_AUDIT_TA2_CH12_AORTE.tsv	96	4269	-	C0104;C8561;C8562;C8564;C8565;C8566;C8567	rapprochement_contextuel	Classe rénale, note 641, nombre et origine, division initiale, observables par âge et par méthode. §308, non qualifié.	TA12_AORTE_4268_4271
-P01_AUDIT_TA2_CH12_AORTE.tsv	118	4291	-	C0272	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_AORTE.tsv	119	4292	-	C1888	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0272.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	120	4293	-	C1889	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0272.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	121	4294	-	C1890	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0272.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	122	4295	-	C1891	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0272.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	123	4296	-	C1892	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0272.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	124	4297	-	C0273	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_AORTE.tsv	118	4291	-	C0272;C8603;C8604;C8612;C8613	rapprochement_contextuel	Origine et configurations, développement et réponse alimentaire. §312, non qualifié.	TA12_AORTE_4291_4297
+P01_AUDIT_TA2_CH12_AORTE.tsv	119	4292	-	C0272;C1888;C8605	rapprochement_contextuel	Colique gauche, rapports et trajectoire. §312, non qualifié.	TA12_AORTE_4291_4297
+P01_AUDIT_TA2_CH12_AORTE.tsv	120	4293	-	C0272;C1889;C8606;C8553;C8555	rapprochement_contextuel	Ascendante, réseau marginal et central à distinguer. §312, non qualifié.	TA12_AORTE_4291_4297
+P01_AUDIT_TA2_CH12_AORTE.tsv	121	4294	-	C0272;C1890;C8607	rapprochement_contextuel	Descendante, critères et distinction sigmoïdienne. §312, non qualifié.	TA12_AORTE_4291_4297
+P01_AUDIT_TA2_CH12_AORTE.tsv	122	4295	-	C0272;C1891;C8608;C8609	rapprochement_contextuel	Collectif sigmoïdien et raccord distal, note 644 discutée. §312, non qualifié.	TA12_AORTE_4291_4297
+P01_AUDIT_TA2_CH12_AORTE.tsv	123	4296	-	C0272;C1892;C8610;C8611;C8614	rapprochement_contextuel	Anorectale supérieure, terminaisons et réseau pariétal, observables muqueux. §312, non qualifié.	TA12_AORTE_4291_4297
+P01_AUDIT_TA2_CH12_AORTE.tsv	124	4297	-	C0273;C8615;C8616;C8617	rapprochement_contextuel	Bifurcation et géométrie selon âge, propagation et bilan distincts. §312, non qualifié.	TA12_AORTE_4291_4297
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	1	4298	-	C0279	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	4	4301	-	C0280	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	5	4302	-	C0281	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

@@ -652,9 +652,9 @@ P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv	13	4588	-	C0306	source_registre_C	R
 P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv	15	4590	-	C0307	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv	16	4591	-	C0308	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_BRANCHES_SUBCLAVIERES.tsv	32	4607	-	C0309	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_CAROTIDES.tsv	1	4366	-	C0287	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_CAROTIDES.tsv	2	4367	-	C0288	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_CAROTIDES.tsv	3	4368	-	C0289	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	1	4366	-	C0287;C8379;C8381;C8733;C8734	ancrage_propose	Réemploi de la classe et des côtés déjà étudiés ; mesures de lumière, paroi et débit selon âge, sans extrapolation de cohortes.	TA12_328
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	2	4367	-	C0288;C8737;C8738;C8739;C8740;C0462	ancrage_propose	Note 658 : dilatation commune/interne, repère répété non additif ; distinguer bulbe, champ barosensible et corpuscule carotidien C0068.	TA12_328
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	3	4368	-	C0289;C8735;C8736;C0290;C0291	ancrage_propose	Niveau et rapports variables, partition des flux et recirculation locale ; pas de volume indépendant de la continuité artérielle.	TA12_328
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	4	4369	-	C0290	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	98	4463	-	C0291	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	102	4467	-	C1602	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

@@ -383,3 +383,5 @@ Le 29 décembre à 17 h, deux rapprochements conditionnels TA4360–4361 ajouté
 Le 29 décembre à 17 h 30, deux ancrages TA4362–4363 ajoutés en 02 ; conduits distincts des structures et réseaux déjà répertoriés.
 
 Le 29 décembre à 18 h, deux ancrages TA4364–4365 ajoutés en 02 ; relecture séquentielle des 68 positions de la table des axes iliaques achevée, arbitrages scientifiques ouverts.
+
+Le 29 décembre à 18 h 30, trois rapprochements historiques TA4366–4368 affinés en 01a (carotide commune, sinus et bifurcation) ; aucun ajout au dénominateur.

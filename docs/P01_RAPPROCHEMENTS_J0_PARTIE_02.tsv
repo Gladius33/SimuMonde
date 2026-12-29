@@ -3899,3 +3899,8 @@ P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	18	4315	-	C0281;C8624;C8643	rapprochement_c
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	21	4318	-	C8646;C8600;C8649;C0381	rapprochement_contextuel	Note 649 origine ombilicale souvent citée ; études emploient origines vésicales différentes ; arbitrage par origine observée, pas de doublon avec voie régionale.	TA12_316
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	22	4319	-	C8646;C8647;C7043;C7045	rapprochement_contextuel	Rameaux urétériques de provenance déférentielle à distinguer des autres apports ; trajet et débit restent à établir.	TA12_316
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	23	4320	-	C8648;C0284;C0085;C7043	rapprochement_contextuel	Branches vésicales supérieures : nomenclature et provenance réelle, nombre et territoire pariétal à instruire.	TA12_316
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	26	4323	-	C8653;C8658;C0281;C5826	ancrage_propose	Note 651 : origine variable et trajet propre, pas de rang obligatoire ni fusion avec les variantes 4360–4361.	TA12_317
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	27	4324	-	C8654;C8658;C5450	ancrage_propose	Rameau pubien distinct du réseau rétropubien et des variantes de connexion ; distinguer artère et veine.	TA12_317
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	28	4325	-	C8655;C8659;C8660;C5415;C5854	ancrage_propose	Rameau acétabulaire, pédicule fœtal et voies ligamentaires : anatomie et perfusion différentes.	TA12_317
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	29	4326	-	C8656;C5418;C6439	ancrage_propose	Rameau antérieur : territoire et bifurcation à confronter, distinct du nerf homonyme.	TA12_317
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	30	4327	-	C8657;C5412;C6450	ancrage_propose	Rameau postérieur distinct d'un départ depuis division iliaque postérieure.	TA12_317

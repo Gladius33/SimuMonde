@@ -24,11 +24,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4320	rattache	C8648;C0284;C0085;C7043	Branches vésicales supérieures : nomenclature et provenance réelle, nombre et territoire pariétal à instruire.	A_REVOIR	VERIFIE_SOURCE
 4321	rattache	C0285;C8650;C8651	Portion oblitérée distincte d'une fermeture fonctionnelle funiculaire aiguë ; étape tissulaire postnatale à instruire.	A_REVOIR	VERIFIE_SOURCE
 4322	rattache	C0286;C7685;C7691;C8652	Note 650 : ancien nom latéral non additif, ligament médial distinct du pli et du ligament médian de l'ouraque.	A_REVOIR	VERIFIE_SOURCE
-4323	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4324	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4325	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4326	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
-4327	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
+4323	rattache	C8653;C8658;C0281;C5826	Note 651 : origine variable et trajet propre, pas de rang obligatoire ni fusion avec les variantes 4360–4361.	A_REVOIR	VERIFIE_SOURCE
+4324	rattache	C8654;C8658;C5450	Rameau pubien distinct du réseau rétropubien et des variantes de connexion ; distinguer artère et veine.	A_REVOIR	VERIFIE_SOURCE
+4325	rattache	C8655;C8659;C8660;C5415;C5854	Rameau acétabulaire, pédicule fœtal et voies ligamentaires : anatomie et perfusion différentes.	A_REVOIR	VERIFIE_SOURCE
+4326	rattache	C8656;C5418;C6439	Rameau antérieur : territoire et bifurcation à confronter, distinct du nerf homonyme.	A_REVOIR	VERIFIE_SOURCE
+4327	rattache	C8657;C5412;C6450	Rameau postérieur distinct d'un départ depuis division iliaque postérieure.	A_REVOIR	VERIFIE_SOURCE
 4328	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4329	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4330	differe	C0281;C0427	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

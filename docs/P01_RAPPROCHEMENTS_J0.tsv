@@ -613,10 +613,10 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	87	4260	-	C1880;C8540	ancrage_propose	Cæcale post�
 P01_AUDIT_TA2_CH12_AORTE.tsv	88	4261	-	C1881;C8541;C8542;C8545	ancrage_propose	Note 640 terminologique ; artère principale/accessoires et méso C6636 distincts. Préserver contexte historique ; non qualifié.	ta12-306
 P01_AUDIT_TA2_CH12_AORTE.tsv	89	4262	-	C1882;C8543	ancrage_propose	Voie iléale terminale et raccord récurrent. Préserver contexte historique ; non qualifié.	ta12-306
 P01_AUDIT_TA2_CH12_AORTE.tsv	90	4263	-	C1883;C8544	ancrage_propose	Branche colique ascendante et colique droite distinguées, âge et territoire. Préserver contexte historique ; non qualifié.	ta12-306
-P01_AUDIT_TA2_CH12_AORTE.tsv	91	4264	-	C1884	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0271.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	92	4265	-	C1885	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0271.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	93	4266	-	C1886	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0271.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	94	4267	-	C1887	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0271.	vaisseaux-splanchniques
+P01_AUDIT_TA2_CH12_AORTE.tsv	91	4264	-	C1884;C8546;C8547	ancrage_propose	Origine et présence de la colique droite, critères du territoire et trajet. Préserver contexte historique ; non qualifié.	ta12-307
+P01_AUDIT_TA2_CH12_AORTE.tsv	92	4265	-	C1885;C8548;C8549;C8550;C8551;C8552	ancrage_propose	Tronc et branches coliques moyennes, accessoire conditionnelle et raccords. Préserver contexte historique ; non qualifié.	ta12-307
+P01_AUDIT_TA2_CH12_AORTE.tsv	93	4266	-	C1886;C8553;C8554;C8556;C8557;C8558	ancrage_propose	Réseau marginal, continuité, maturation et observables pariétaux. Préserver contexte historique ; non qualifié.	ta12-307
+P01_AUDIT_TA2_CH12_AORTE.tsv	94	4267	-	C1887;C8555	ancrage_propose	Anastomose centrale et controverses de dénomination, correspondance par trajet. Préserver contexte historique ; non qualifié.	ta12-307
 P01_AUDIT_TA2_CH12_AORTE.tsv	96	4269	-	C0104	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AORTE.tsv	118	4291	-	C0272	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AORTE.tsv	119	4292	-	C1888	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0272.	vaisseaux-splanchniques

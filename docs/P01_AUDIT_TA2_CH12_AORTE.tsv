@@ -89,10 +89,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4261	rattache	C0271;C1881;C8541;C8542;C8545	Note 640 terminologique ; artère principale/accessoires et méso C6636 distincts. Références et limites §306, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4262	rattache	C0271;C1882;C8543	Voie iléale terminale et raccord récurrent. Références et limites §306, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4263	rattache	C0271;C1883;C8544	Branche colique ascendante et colique droite distinguées, âge et territoire. Références et limites §306, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
-4264	differe	C0271;C1884	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4265	differe	C0271;C1885	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4266	differe	C0271;C1886	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4267	differe	C0271;C1887	Distribution mésentérique haute et connexions à distinguer du retour porte Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4264	rattache	C0271;C1884;C8546;C8547	Origine et présence de la colique droite, critères du territoire et trajet. Références et limites §307, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4265	rattache	C0271;C1885;C8548;C8549;C8550;C8551;C8552	Tronc et branches coliques moyennes, accessoire conditionnelle et raccords. Références et limites §307, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4266	rattache	C0271;C1886;C8553;C8554;C8556;C8557;C8558	Réseau marginal, continuité, maturation et observables pariétaux. Références et limites §307, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4267	rattache	C0271;C1887;C8555	Anastomose centrale et controverses de dénomination, correspondance par trajet. Références et limites §307, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4268	differe	C0246	Apport à la surrénale, distinct de la vascularisation du rein	A_REVOIR	VERIFIE_SOURCE
 4269	rattache	C0104	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 4270	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE

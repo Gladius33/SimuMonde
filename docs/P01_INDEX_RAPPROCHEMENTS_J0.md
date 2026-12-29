@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3946 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4377 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8541 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3950 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4381 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8545 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -389,3 +389,5 @@ Le 29 décembre à 18 h 30, trois rapprochements historiques TA4366–4368 affin
 Le 29 décembre à 19 h, TA4369 affiné en 01a et cinq ancrages 4370–4374 ajoutés en 02 ; les six positions étaient déjà liées contextuellement, décisions A_REVOIR.
 
 Le 29 décembre à 19 h 30, trois rapprochements TA4375–4377 ajoutés en 02 ; distinction des rameaux et concordance latéral/antérolatéral à instruire, couverture TA2 inchangée.
+
+Le 29 décembre à 20 h, quatre rapprochements TA4378–4381 ajoutés en 02 ; concordance méningée postérieure à instruire selon origine, couverture TA2 inchangée.

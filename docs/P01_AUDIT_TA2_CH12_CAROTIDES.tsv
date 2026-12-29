@@ -11,10 +11,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4375	rattache	C8749;C8752;C8754;C1618	Branche antérieure, subdivisions et raccord sus-isthmique à distinguer ; apport variable au rameau nerveux externe.	A_REVOIR	VERIFIE_SOURCE
 4376	rattache	C8750;C8753;C8754;C7867	Branche postérieure, connexions rétrolobaires et pédicules parathyroïdiens distincts ; apport nerveux variable.	A_REVOIR	VERIFIE_SOURCE
 4377	rattache	C8751;C1618;C8742	Repère latéral TA2 ; équivalence exacte avec antérolatéral des études non résolue, territoire propre à instruire.	A_REVOIR	VERIFIE_SOURCE
-4378	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4379	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4380	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4381	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
+4378	rattache	C8758;C8759;C8761;C8766	Origines, racines, topologie et territoires divers à distinguer.	A_REVOIR	VERIFIE_SOURCE
+4379	rattache	C8760;C0469;C0300	Repère pharyngien TA2 ; appellation d'axe vertébral dans d'autres séries, concordance ouverte par origine et territoire.	A_REVOIR	VERIFIE_SOURCE
+4380	rattache	C8762;C8763;C0870;C0873	Rameaux vasculaires distincts des nerfs ; contributions palatales et pharyngées selon méthodes.	A_REVOIR	VERIFIE_SOURCE
+4381	rattache	C8764;C8765;C4892;C1296	Conduit et réseau médial distincts du canalicule et du nerf ; direction locale observée, aucun débit sain établi.	A_REVOIR	VERIFIE_SOURCE
 4382	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4383	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4384	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE

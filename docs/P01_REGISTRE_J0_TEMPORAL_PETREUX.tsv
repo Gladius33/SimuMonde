@@ -42,5 +42,5 @@ C4888	A01	C4885	structure	Canalicule mastoïdien, passage osseux de la région j
 C4889	A01	C4884	region	Processus intrajugulaire temporal, relief complémentaire du processus occipital C4781, subdivise la région jugulaire sans ajouter de lumière	TA02:682	G06;G08;G12	deferred	NON_EVALUE
 C4890	A01	C4884	structure	Processus styloïde du temporal, relief osseux et support d'attaches distinct des ligaments et des muscles	TA02:683	G05;G06;G13;G15	deferred	NON_EVALUE
 C4891	A01	C4884	interface	Foramen stylo-mastoïdien, sortie osseuse du trajet facial, distincte du canal facial et du nerf C1285	TA02:684	G01;G08;G12;G13	deferred	NON_EVALUE
-C4892	A01	C4884	structure	Canalicule tympanique inférieur, trajet osseux de la branche tympanique du glossopharyngien selon note 98, distinct des canalicules de la corde du tympan	TA02:685	G08;G12;G13	deferred	NON_EVALUE
+C4892	A01	C4884	structure	Canalicule tympanique inférieur, trajet osseux de la branche tympanique du glossopharyngien selon note 98 et de l'artère C8764 selon observations d'imagerie ; distinct du nerf, du vaisseau et des canalicules de la corde du tympan	TA02:685	G08;G12;G13	deferred	NON_EVALUE
 C4893	A01	C4884	region	Fossule pétreuse, dépression locale de la région inférieure, distincte du canalicule tympanique et des tissus nerveux adjacents	TA02:686	G06;G12;G13	deferred	NON_EVALUE

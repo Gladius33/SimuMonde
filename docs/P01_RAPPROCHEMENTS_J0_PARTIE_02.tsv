@@ -3945,3 +3945,7 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	9	4374	-	C8747;C1377;C6085	ancrage_propose	Rame
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	10	4375	-	C8749;C8752;C8754;C1618	ancrage_propose	Branche antérieure, subdivisions et raccord sus-isthmique à distinguer ; apport variable au rameau nerveux externe.	TA12_330
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	11	4376	-	C8750;C8753;C8754;C7867	ancrage_propose	Branche postérieure, connexions rétrolobaires et pédicules parathyroïdiens distincts ; apport nerveux variable.	TA12_330
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	12	4377	-	C8751;C1618;C8742	rapprochement_contextuel	Repère latéral TA2 ; équivalence exacte avec antérolatéral des études non résolue, territoire propre à instruire.	TA12_330
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	13	4378	-	C8758;C8759;C8761;C8766	ancrage_propose	Origines, racines, topologie et territoires divers à distinguer.	TA12_331
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	14	4379	-	C8760;C0469;C0300	rapprochement_contextuel	Repère pharyngien TA2 ; appellation d'axe vertébral dans d'autres séries, concordance ouverte par origine et territoire.	TA12_331
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	15	4380	-	C8762;C8763;C0870;C0873	ancrage_propose	Rameaux vasculaires distincts des nerfs ; contributions palatales et pharyngées selon méthodes.	TA12_331
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	16	4381	-	C8764;C8765;C4892;C1296	ancrage_propose	Conduit et réseau médial distincts du canalicule et du nerf ; direction locale observée, aucun débit sain établi.	TA12_331

@@ -628,10 +628,10 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	124	4297	-	C0273;C8615;C8616;C8617	rapprochement_co
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	1	4298	-	C0279;C8618;C8621;C8622	rapprochement_contextuel	Origine médiane ou variant conditionnel ; les rapports au plan sagittal, connexions et maturation sont distincts.	TA12_313
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	4	4301	-	C0280;C8623;C8625	rapprochement_contextuel	Segment par côté, géométrie et mesures selon âge ; connexions et flux phasiques à vérifier.	TA12_313
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	5	4302	-	C0281;C8624;C8625	rapprochement_contextuel	Note 645 : ancien nom hypogastrique non additif ; distributions variables, référence de flux à instruire.	TA12_313
-P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	19	4316	-	C0283	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	20	4317	-	C0284	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	24	4321	-	C0285	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	25	4322	-	C0286	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	19	4316	-	C0283;C8644;C8645;C8650;C8651	rapprochement_contextuel	Trajet ombilical selon stade ; séparer développement, flux fœtal, fermeture funiculaire et remodelage intra-abdominal.	TA12_316
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	20	4317	-	C0284;C8646;C8648;C8651	rapprochement_contextuel	Portion proximale perméable : patence réelle, départ des branches et remodelage distaux distincts.	TA12_316
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	24	4321	-	C0285;C8650;C8651	rapprochement_contextuel	Portion oblitérée distincte d'une fermeture fonctionnelle funiculaire aiguë ; étape tissulaire postnatale à instruire.	TA12_316
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	25	4322	-	C0286;C7685;C7691;C8652	rapprochement_contextuel	Note 650 : ancien nom latéral non additif, ligament médial distinct du pli et du ligament médian de l'ouraque.	TA12_316
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	33	4330	-	C0427	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	34	4331	-	C0428	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	41	4338	-	C2168	enrichir le rattachement contextuel existant	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite.	canal-anal-continence

@@ -16,14 +16,14 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4312	rattache	C8636;C8638;C6416;C6417	Profond : distribution aux plans glutéaux et rapports neurovasculaires ; distinguer ramifications.	A_REVOIR	VERIFIE_SOURCE
 4313	rattache	C8638;C8639;C6416;C6417	Branche supérieure, rapprochement au trajet profond supérieur décrit, nombres de perforantes non imposés.	A_REVOIR	VERIFIE_SOURCE
 4314	rattache	C8638;C8640;C6416;C6417	Branche inférieure de l'axe supérieur, rapprochement au trajet profond inférieur décrit ; ne pas confondre avec glutéale inférieure.	A_REVOIR	VERIFIE_SOURCE
-4315	repere	C0281	Division de classement, aucun débit supplémentaire	A_REVOIR	VERIFIE_SOURCE
-4316	rattache	C0283	Objet tracé à son grain ; débit et variations restent à établir	A_REVOIR	VERIFIE_SOURCE
-4317	rattache	C0284	Objet tracé à son grain ; débit et variations restent à établir	A_REVOIR	VERIFIE_SOURCE
-4318	differe	C0284	Branche associée au trajet perméable ; conserver ses conditions anatomiques	A_REVOIR	VERIFIE_SOURCE
-4319	differe	C0284	Branche associée au trajet perméable ; conserver ses conditions anatomiques	A_REVOIR	VERIFIE_SOURCE
-4320	differe	C0284	Branche associée au trajet perméable ; conserver ses conditions anatomiques	A_REVOIR	VERIFIE_SOURCE
-4321	rattache	C0285	Objet tracé à son grain ; débit et variations restent à établir	A_REVOIR	VERIFIE_SOURCE
-4322	rattache	C0286	Objet tracé à son grain ; débit et variations restent à établir	A_REVOIR	VERIFIE_SOURCE
+4315	repere	C0281;C8624;C8643	Note 648 : collectif non additif à branches et configurations variables selon anatomie et profil ; pas de tronc toujours présent.	A_REVOIR	VERIFIE_SOURCE
+4316	rattache	C0283;C8644;C8645;C8650;C8651	Trajet ombilical selon stade ; séparer développement, flux fœtal, fermeture funiculaire et remodelage intra-abdominal.	A_REVOIR	VERIFIE_SOURCE
+4317	rattache	C0284;C8646;C8648;C8651	Portion proximale perméable : patence réelle, départ des branches et remodelage distaux distincts.	A_REVOIR	VERIFIE_SOURCE
+4318	rattache	C8646;C8600;C8649;C0381	Note 649 origine ombilicale souvent citée ; études emploient origines vésicales différentes ; arbitrage par origine observée, pas de doublon avec voie régionale.	A_REVOIR	VERIFIE_SOURCE
+4319	rattache	C8646;C8647;C7043;C7045	Rameaux urétériques de provenance déférentielle à distinguer des autres apports ; trajet et débit restent à établir.	A_REVOIR	VERIFIE_SOURCE
+4320	rattache	C8648;C0284;C0085;C7043	Branches vésicales supérieures : nomenclature et provenance réelle, nombre et territoire pariétal à instruire.	A_REVOIR	VERIFIE_SOURCE
+4321	rattache	C0285;C8650;C8651	Portion oblitérée distincte d'une fermeture fonctionnelle funiculaire aiguë ; étape tissulaire postnatale à instruire.	A_REVOIR	VERIFIE_SOURCE
+4322	rattache	C0286;C7685;C7691;C8652	Note 650 : ancien nom latéral non additif, ligament médial distinct du pli et du ligament médian de l'ouraque.	A_REVOIR	VERIFIE_SOURCE
 4323	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4324	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE
 4325	differe	C0281	Distribution pelvienne ; ne pas supposer branches ou territoires identiques entre profils	A_REVOIR	VERIFIE_SOURCE

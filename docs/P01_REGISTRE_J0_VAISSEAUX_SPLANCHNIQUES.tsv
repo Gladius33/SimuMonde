@@ -20,13 +20,13 @@ C1865	A04	-	vessel	Grande artère pancréatique, branche à origine et multiplic
 C1866	A04	-	vessel	Artère de la queue du pancréas, instance à nombre et origine variables, connexions pancréatiques et spléniques conditionnelles ; ne pas déduire une circulation de secours efficace.	TA12:4245;PMID:25665283;PMID:43123143;PMID:3705911	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1867	A04	-	vessel	Artère gastrique postérieure, définition par territoire ou naissance variable selon études ; synonyme dorsale gastrique à distinguer de pancréatique dorsale, présence et nombre à instruire.	TA12:4246;PMID:1940694;PMID:17563830;PMID:16981267	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1868	A04	C1860	vessel	Branches artérielles spléniques destinées à la rate ; ramifications principales, polaires et pénétrantes, distribution variable et communications possibles, distinctes des rameaux gastriques et pancréatiques.	TA12:4247;PMID:12903057;PMID:2702458;PMID:9684483	G01;G05;G06;G08;G09;G16;G10	deferred	NON_EVALUE
-C1869	A04	C1860	vessel	Artère gastro-omentale gauche	TA12:4248	G05;G16	deferred	NON_EVALUE
-C1870	A04	C1869	vessel	Branches gastriques de la gastro-omentale gauche	TA12:4249	G05;G16	deferred	NON_EVALUE
-C1871	A04	C1869	vessel	Branches omentales de la gastro-omentale gauche	TA12:4250	G05;G16	deferred	NON_EVALUE
-C1872	A04	C1860	vessel	Artères gastriques courtes	TA12:4251	G05;G16	deferred	NON_EVALUE
-C1873	A04	C0271	vessel	Artère pancréaticoduodénale inférieure, tronc conditionnel	TA12:4253	G05;G16	deferred	NON_EVALUE
-C1874	A04	C1873	vessel	Voie pancréaticoduodénale inférieure antérieure	TA12:4254	G05;G16	deferred	NON_EVALUE
-C1875	A04	C1873	vessel	Voie pancréaticoduodénale inférieure postérieure	TA12:4255	G05;G16	deferred	NON_EVALUE
+C1869	A04	C1860	vessel	Artère gastro-omentale gauche, origine généralement splénique près de la queue pancréatique, variations et raccord droit conditionnels ; distinguer axe principal, duplications et branches.	TA12:4248;PMID:27319299;PMID:36404317;PMID:30725215	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1870	A04	C1869	vessel	Rameaux gastriques de la gastro-omentale gauche, nombre et origine relatifs au pédicule omental variables ; apport pariétal distinct des courtes gastriques.	TA12:4249;PMID:36404317;PMID:3705911	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1871	A04	C1869	vessel	Rameaux omentaux de la gastro-omentale gauche ; territoires et connexions du grand omentum C8470, ne pas déduire une continuité de débit.	TA12:4250;PMID:12638292;PMID:36404317;PMID:9340385	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1872	A04	C1860	vessel	Gastriques courtes, groupe de voies vers région supérieure de la grande courbure, distinct de la gastrique postérieure et de la gastro-omentale ; nombre et trajet variables.	TA12:4251;PMID:3705911;PMID:3369288	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1873	A04	C0271	vessel	Tronc pancréaticoduodénal inférieur conditionnel, origine directe ou commune avec branche jéjunale ou autre ; peut être remplacé par voies distinctes.	TA12:4253;PMID:28099958;PMID:22172409;PMID:43123143	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1874	A04	C1873	vessel	Voie pancréaticoduodénale inférieure antérieure, origine commune ou indépendante, raccord supérieur antérieur C8472 conditionnel ; parent documentaire ne requiert pas C1873 présent.	TA12:4254;PMID:33392701;PMID:28099958;PMID:22172409	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1875	A04	C1873	vessel	Voie pancréaticoduodénale inférieure postérieure, origine commune ou indépendante et raccord C8462 conditionnel ; parent documentaire ne requiert pas C1873 présent.	TA12:4255;PMID:33392701;PMID:28099958;PMID:22172409	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1876	A04	C0271	vessel	Artères jéjunales, réseau instanciable	TA12:4256	G05;G16	deferred	NON_EVALUE
 C1877	A04	C0271	vessel	Artères iléales, réseau instanciable	TA12:4257	G05;G16	deferred	NON_EVALUE
 C1878	A04	C0271	vessel	Artère iléocolique	TA12:4258	G05;G16	deferred	NON_EVALUE

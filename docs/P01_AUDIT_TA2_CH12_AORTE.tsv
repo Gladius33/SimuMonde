@@ -97,13 +97,13 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4269	rattache	C0104;C8561;C8562;C8564;C8565;C8566;C8567	Classe rénale, note 641, nombre et origine, division initiale, observables par âge et par méthode. Références et limites §308, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4270	rattache	C0104;C3474;C8563	Rameau capsulaire déjà décrit en TH08, connexions régionales et limites physiologiques. Références et limites §308, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4271	rattache	C0246;C7893;C8560	Voie inférieure surrénalienne distincte de l'apport rénal, origine conditionnelle. Références et limites §308, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
-4272	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4273	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4274	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4275	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4276	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4277	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
-4278	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
+4272	rattache	C0104;C8568;C8575	Division antérieure et variantes du partage parental. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4273	rattache	C0104;C7019;C8569;C8576	Voie segmentaire supérieure et distinction du pôle. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4274	rattache	C0104;C7020;C8570;C8578	Voie antérosupérieure, concordance de territoire et projection. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4275	rattache	C0104;C7021;C8571;C8578	Voie antéro-inférieure, variantes et concordance des secteurs. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4276	rattache	C0104;C7022;C8572;C8577	Voie inférieure et rapports au collecteur. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4277	rattache	C0104;C8573;C8575;C8580	Division postérieure et partage variable, développement. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
+4278	rattache	C0104;C7023;C8574;C8579	Voie segmentaire postérieure, continuité éventuelle et multiplicité des apports. Références et limites §309, rapprochement documentaire sans qualification.	A_REVOIR	VERIFIE_SOURCE
 4279	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
 4280	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE
 4281	differe	C0104	Branche ou subdivision rénale à spécifier ; ne pas assimiler aux artérioles glomérulaires	A_REVOIR	VERIFIE_SOURCE

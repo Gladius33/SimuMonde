@@ -3862,3 +3862,10 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	37	4210	-	C8440;C8438;C8447;C8430;C0298;C5172	ancra
 P01_AUDIT_TA2_CH12_AORTE.tsv	95	4268	-	C0246;C7893;C8559	rapprochement_contextuel	Voie moyenne par origine effective et territoire glandulaire, variabilité latéralisée. §308, non qualifié.	TA12_AORTE_4268_4271
 P01_AUDIT_TA2_CH12_AORTE.tsv	97	4270	-	C0104;C3474;C8563	rapprochement_contextuel	Rameau capsulaire déjà décrit en TH08, connexions régionales et limites physiologiques. §308, non qualifié.	TA12_AORTE_4268_4271
 P01_AUDIT_TA2_CH12_AORTE.tsv	98	4271	-	C0246;C7893;C8560	rapprochement_contextuel	Voie inférieure surrénalienne distincte de l'apport rénal, origine conditionnelle. §308, non qualifié.	TA12_AORTE_4268_4271
+P01_AUDIT_TA2_CH12_AORTE.tsv	99	4272	-	C0104;C8568;C8575	rapprochement_contextuel	Division antérieure et variantes du partage parental. §309, non qualifié.	TA12_AORTE_4272_4278
+P01_AUDIT_TA2_CH12_AORTE.tsv	100	4273	-	C0104;C7019;C8569;C8576	rapprochement_contextuel	Voie segmentaire supérieure et distinction du pôle. §309, non qualifié.	TA12_AORTE_4272_4278
+P01_AUDIT_TA2_CH12_AORTE.tsv	101	4274	-	C0104;C7020;C8570;C8578	rapprochement_contextuel	Voie antérosupérieure, concordance de territoire et projection. §309, non qualifié.	TA12_AORTE_4272_4278
+P01_AUDIT_TA2_CH12_AORTE.tsv	102	4275	-	C0104;C7021;C8571;C8578	rapprochement_contextuel	Voie antéro-inférieure, variantes et concordance des secteurs. §309, non qualifié.	TA12_AORTE_4272_4278
+P01_AUDIT_TA2_CH12_AORTE.tsv	103	4276	-	C0104;C7022;C8572;C8577	rapprochement_contextuel	Voie inférieure et rapports au collecteur. §309, non qualifié.	TA12_AORTE_4272_4278
+P01_AUDIT_TA2_CH12_AORTE.tsv	104	4277	-	C0104;C8573;C8575;C8580	rapprochement_contextuel	Division postérieure et partage variable, développement. §309, non qualifié.	TA12_AORTE_4272_4278
+P01_AUDIT_TA2_CH12_AORTE.tsv	105	4278	-	C0104;C7023;C8574;C8579	rapprochement_contextuel	Voie segmentaire postérieure, continuité éventuelle et multiplicité des apports. §309, non qualifié.	TA12_AORTE_4272_4278

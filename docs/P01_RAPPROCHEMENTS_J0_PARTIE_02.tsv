@@ -3881,3 +3881,5 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	114	4287	-	C0269;C8593;C7193;C7732	rapprochement_co
 P01_AUDIT_TA2_CH12_AORTE.tsv	115	4288	-	C0269;C8594;C8597;C8600;C8601;C8602	rapprochement_contextuel	Voie testiculaire, note 643, origines, connexions et observables par âge. §311, non qualifié.	TA12_AORTE_4285_4290
 P01_AUDIT_TA2_CH12_AORTE.tsv	116	4289	-	C0269;C8595;C8581;C8584	rapprochement_contextuel	Rameaux urétériques testiculaires, connexions à distinguer selon origine. §311, non qualifié.	TA12_AORTE_4285_4290
 P01_AUDIT_TA2_CH12_AORTE.tsv	117	4290	-	C0269;C8596;C7373;C8600	rapprochement_contextuel	Rameaux épididymaires, réseaux régionaux et raccords. §311, non qualifié.	TA12_AORTE_4285_4290
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	2	4299	-	C0279;C8445;C8619	rapprochement_contextuel	Nom de branches lombaires basses à distinguer du territoire du cinquième étage et de la classe C8438 ; pas de conduit permanent imposé.	TA12_313
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	3	4300	-	C0279;C8620;C8621	rapprochement_contextuel	Branches latérales issues de la sacrale médiane ; ne pas les confondre avec TA2 4308 ; connexions anatomiques à instruire, débit non établi.	TA12_313

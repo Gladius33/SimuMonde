@@ -28,10 +28,10 @@ C1823	A07	C1821	region	Segment VII : territoire latéral droit postérieur au se
 C1824	A04	-	vessel	Artère gastrique gauche, origine et connexions variables ; distingue apport gastrique, branches œsophagiennes C1848 et éventuelles contributions non gastriques.	TA12:4212;PMID:20308464;PMID:3369288;PMID:38041847	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1825	A04	-	vessel	Artère hépatique commune, conduit proximal pouvant distribuer des branches non hépatiques ; origine ou présence conditionnelle, distincte du total artériel hépatique C0140 et de l'hépatique propre C1827.	TA12:4214;PMID:20308464;PMID:19540742;PMID:35287937	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1826	A04	-	vessel	Artère gastroduodénale, origine habituellement hépatique commune mais variable, rameaux et arcades à relever ; distinguer conduit proximal, territoire pancréatique et duodénal.	TA12:4215;PMID:17708276;PMID:30714485;PMID:33392701	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
-C1827	A04	C0140	vessel	Artère hépatique propre, distincte du total hépatique	TA12:4227	G05;G16	deferred	NON_EVALUE
-C1828	A04	-	vessel	Artère gastrique droite, origine variable	TA12:4228	G05;G16	deferred	NON_EVALUE
-C1829	A04	C0140	vessel	Artère hépatique droite, origine variable	TA12:4229	G05;G16	deferred	NON_EVALUE
-C1830	A04	-	vessel	Artère cystique, distribution vésiculaire variable	TA12:4230	G05;G16	deferred	NON_EVALUE
+C1827	A04	C0140	vessel	Artère hépatique propre, segment identifiable seulement si configuration présente ; total des entrées artérielles C0140 distinct, compte des branches hors foie à instruire.	TA12:4227;PMID:30714485;PMID:23912370;PMID:40810476	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1828	A04	-	vessel	Artère gastrique droite ; origine variable, notamment branches hépatiques ou gastroduodénale ; distribution gastrique distincte de l'apport hépatique.	TA12:4228;PMID:24477267;PMID:23912370;PMID:23112032	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1829	A04	C0140	vessel	Artère hépatique droite, origine et nombre variables ; territoire de distribution à vérifier séparément du repère de naissance, distinguer artère remplacée et additionnelle.	TA12:4229;PMID:30714485;PMID:23912370;PMID:18481502	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1830	A04	-	vessel	Artère cystique ; multiplicité, origine et territoire vésiculaire ou voisin variables, ne pas imposer un unique conduit issu du côté droit.	TA12:4230;PMID:15121546;PMID:16989149;PMID:10871174	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1831	A04	C0140	vessel	Branche artérielle droite du territoire caudé	TA12:4231	G05;G16	deferred	NON_EVALUE
 C1832	A04	C1829	vessel	Branche hépatique artérielle antérieure droite	TA12:4232	G05;G16	deferred	NON_EVALUE
 C1833	A04	C1829	vessel	Branche hépatique artérielle postérieure droite	TA12:4233	G05;G16	deferred	NON_EVALUE

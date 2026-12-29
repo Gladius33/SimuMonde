@@ -15,9 +15,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4379	rattache	C8760;C0469;C0300	Repère pharyngien TA2 ; appellation d'axe vertébral dans d'autres séries, concordance ouverte par origine et territoire.	A_REVOIR	VERIFIE_SOURCE
 4380	rattache	C8762;C8763;C0870;C0873	Rameaux vasculaires distincts des nerfs ; contributions palatales et pharyngées selon méthodes.	A_REVOIR	VERIFIE_SOURCE
 4381	rattache	C8764;C8765;C4892;C1296	Conduit et réseau médial distincts du canalicule et du nerf ; direction locale observée, aucun débit sain établi.	A_REVOIR	VERIFIE_SOURCE
-4382	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-4383	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4384	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
+4382	rattache	C8767;C8768;C8769;C8770	Note 659 : tronc commun conditionnel ; origines alternatives et géométrie, branches distales non dupliquées.	A_REVOIR	VERIFIE_SOURCE
+4383	rattache	C8770;C8771;C8772;C1311	Origines, trajet et position de la langue, territoire propre à détailler par branche.	A_REVOIR	VERIFIE_SOURCE
+4384	rattache	C8773;C8774;C8743;C5065	Suprahyoïdien lingual distinct de l'infrahyoïdien thyroïdien ; raccords conditionnels et territoire isolé à instruire.	A_REVOIR	VERIFIE_SOURCE
 4385	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4386	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4387	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE

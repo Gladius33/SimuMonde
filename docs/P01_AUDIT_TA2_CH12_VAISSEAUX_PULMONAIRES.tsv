@@ -51,7 +51,7 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4122	rattache	C8294;C6934;C8291;C8299	Retour lingulaire ; partage de tronc et destination supérieure/inférieure conditionnels, sans ajouter un lobe.	A_REVOIR	VERIFIE_SOURCE
 4123	rattache	C8295;C6935;C6880;C8294	Distribution V4 supérieure lingulaire distincte de l'artère A4 et du retour latéral moyen droit.	A_REVOIR	VERIFIE_SOURCE
 4124	rattache	C8296;C6936;C6881;C8294;C8299	Distribution V5 inférieure lingulaire ; destination supérieure/inférieure/atriale à vérifier.	A_REVOIR	VERIFIE_SOURCE
-4125	agrege	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4126	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4127	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
-4128	differe	C0025	Territoire de retour gauche au sein du repère agrégé, pas du lit capillaire	A_REVOIR	VERIFIE_SOURCE
+4125	rattache	C8305;C0025;C8170;C8310;C8311;C8299	Conduit inférieur gauche distinct du collectif, ouvertures et confluences conditionnelles ; retours lingulaires possibles.	A_REVOIR	VERIFIE_SOURCE
+4126	rattache	C8306;C6941;C6883;C8312	Tributaires supérieurs V6, distincts de la voie supérieure gauche ; drainage varié et limite non universelle.	A_REVOIR	VERIFIE_SOURCE
+4127	rattache	C8307;C8309;C8313;C6942;C6944;C6945	Collecteur basal supérieur ; répartition des tributaires et confluence à établir, pas de paire fixe de segments.	A_REVOIR	VERIFIE_SOURCE
+4128	rattache	C8308;C8309;C8313;C6945;C6946	Collecteur basal inférieur ; distinct du conduit inférieur, destinations des tributaires selon configuration.	A_REVOIR	VERIFIE_SOURCE

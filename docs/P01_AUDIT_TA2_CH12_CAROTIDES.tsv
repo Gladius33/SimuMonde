@@ -2,12 +2,12 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4366	rattache	C0287;C8379;C8381;C8733;C8734	Réemploi de la classe et des côtés déjà étudiés ; mesures de lumière, paroi et débit selon âge, sans extrapolation de cohortes.	A_REVOIR	VERIFIE_SOURCE
 4367	rattache	C0288;C8737;C8738;C8739;C8740;C0462	Note 658 : dilatation commune/interne, repère répété non additif ; distinguer bulbe, champ barosensible et corpuscule carotidien C0068.	A_REVOIR	VERIFIE_SOURCE
 4368	rattache	C0289;C8735;C8736;C0290;C0291	Niveau et rapports variables, partition des flux et recirculation locale ; pas de volume indépendant de la continuité artérielle.	A_REVOIR	VERIFIE_SOURCE
-4369	rattache	C0290	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
-4370	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4371	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4372	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4373	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
-4374	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
+4369	rattache	C0290;C8741	Réemploi de la classe C0290 ; topo et origines des branches variables, pas de débit unique.	A_REVOIR	VERIFIE_SOURCE
+4370	rattache	C8742;C8748;C0244	Provenance variable, géométrie et territoire glandulaire distincts ; pas de sécrétion déduite du trajet.	A_REVOIR	VERIFIE_SOURCE
+4371	rattache	C8743;C6063;C6065;C6068	Rameau nommé distinct de la totalité des pédicules des muscles infrahyoïdiens ; preuve du territoire propre à instruire.	A_REVOIR	VERIFIE_SOURCE
+4372	rattache	C8744;C6053	Apports au muscle par niveau et selon origine, pédicules occipitaux et cervicaux distincts.	A_REVOIR	VERIFIE_SOURCE
+4373	rattache	C8745;C8746;C1376	Distinguer artère, branches terminales et trajet nerveux interne ; flux vivant non mesuré.	A_REVOIR	VERIFIE_SOURCE
+4374	rattache	C8747;C1377;C6085	Rameau vasculaire distinct du muscle, du renfort et du rameau nerveux externe ; connexions conditionnelles.	A_REVOIR	VERIFIE_SOURCE
 4375	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4376	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE
 4377	differe	C0290	Trajet cervical ou facial selon le terme ; territoire et branchement à vérifier	A_REVOIR	VERIFIE_SOURCE

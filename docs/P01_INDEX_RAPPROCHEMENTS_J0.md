@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3938 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4365 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8533 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3943 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4374 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8538 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -385,3 +385,5 @@ Le 29 décembre à 17 h 30, deux ancrages TA4362–4363 ajoutés en 02 ; conduit
 Le 29 décembre à 18 h, deux ancrages TA4364–4365 ajoutés en 02 ; relecture séquentielle des 68 positions de la table des axes iliaques achevée, arbitrages scientifiques ouverts.
 
 Le 29 décembre à 18 h 30, trois rapprochements historiques TA4366–4368 affinés en 01a (carotide commune, sinus et bifurcation) ; aucun ajout au dénominateur.
+
+Le 29 décembre à 19 h, TA4369 affiné en 01a et cinq ancrages 4370–4374 ajoutés en 02 ; les six positions étaient déjà liées contextuellement, décisions A_REVOIR.

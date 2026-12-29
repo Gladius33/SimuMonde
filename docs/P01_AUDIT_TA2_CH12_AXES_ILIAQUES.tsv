@@ -58,9 +58,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4354	rattache	C8698;C7495;C8692	Voie dorsale masculine, latéralité et apports profonds complémentaires conditionnels.	A_REVOIR	VERIFIE_SOURCE
 4355	rattache	C8701;C8704;C8705;C8706;C0281	Note 654 : origines et tronc partagé conditionnels ; distinguer glutéale supérieure et branches régionales.	A_REVOIR	VERIFIE_SOURCE
 4356	rattache	C8702;C8703;C8707;C8708;C8709	Artère accompagnante de provenance glutéale, distincte du réseau nourricier et de l'axe persistant.	A_REVOIR	VERIFIE_SOURCE
-4357	rattache	C0282	Objet tracé à son grain ; débit et variations restent à établir	A_REVOIR	VERIFIE_SOURCE
-4358	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE
-4359	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE
+4357	rattache	C0282;C8710;C8711	Réemploi de C0282 ; géométrie, variation d'âge et continuité fémorale à instruire.	A_REVOIR	VERIFIE_SOURCE
+4358	rattache	C8712;C7688;C7706;C8713;C8714	Conduit profond distinct du pli C7688 et des voies superficielles ; origine et distribution variables.	A_REVOIR	VERIFIE_SOURCE
+4359	rattache	C8715;C8654;C8658;C8716	Rameau pubien de provenance épigastrique ; distinct de C8654, connexion C8658 et variante de remplacement.	A_REVOIR	VERIFIE_SOURCE
 4360	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4361	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4362	differe	C0282	Branche de l’axe externe ; ne pas présumer un départ fixe ni un trajet obligatoire	A_REVOIR	VERIFIE_SOURCE

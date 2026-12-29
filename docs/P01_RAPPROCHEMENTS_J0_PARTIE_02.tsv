@@ -3929,3 +3929,5 @@ P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	57	4354	-	C8698;C7495;C8692	ancrage_propose
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	58	4355	-	C8701;C8704;C8705;C8706;C0281	ancrage_propose	Note 654 : origines et tronc partagé conditionnels ; distinguer glutéale supérieure et branches régionales.	TA12_323
 P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	59	4356	-	C8702;C8703;C8707;C8708;C8709	ancrage_propose	Artère accompagnante de provenance glutéale, distincte du réseau nourricier et de l'axe persistant.	TA12_323
 P01_AUDIT_TA2_CH14_PLEXUS_LOMBOSACRAL_ET_COCCYGIEN_6516_6599.tsv	54	6569	-	C8703	ancrage_propose	Repère anticipé du nerf mixte C8703 pour les liaisons vasculonerveuses ; racines et branches restent à instruire, aucun second nerf.	TA12_323
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	61	4358	-	C8712;C7688;C7706;C8713;C8714	ancrage_propose	Conduit profond distinct du pli C7688 et des voies superficielles ; origine et distribution variables.	TA12_324
+P01_AUDIT_TA2_CH12_AXES_ILIAQUES.tsv	62	4359	-	C8715;C8654;C8658;C8716	ancrage_propose	Rameau pubien de provenance épigastrique ; distinct de C8654, connexion C8658 et variante de remplacement.	TA12_324

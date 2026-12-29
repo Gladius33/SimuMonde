@@ -1,10 +1,10 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C1848	A04	C1824	vessel	Branches œsophagiennes de la gastrique gauche	TA12:4213	G05;G16	deferred	NON_EVALUE
-C1849	A04	C1826	vessel	Artère supraduodénale distincte, variante	TA12:4216	G05;G16	deferred	NON_EVALUE
-C1850	A04	C1826	vessel	Artère pancréaticoduodénale supérieure postérieure	TA12:4217	G05;G16	deferred	NON_EVALUE
-C1851	A04	C1850	vessel	Branches pancréatiques du trajet supérieur postérieur	TA12:4218	G05;G16	deferred	NON_EVALUE
-C1852	A04	C1850	vessel	Branches duodénales du trajet supérieur postérieur	TA12:4219	G05;G16	deferred	NON_EVALUE
-C1853	A04	C1826	vessel	Artères rétroduodénales, nombre et origine variables	TA12:4220	G05;G16	deferred	NON_EVALUE
+C1848	A04	C1824	vessel	Branches œsophagiennes de la gastrique gauche, contributions à la jonction et segment abdominal distinctes des branches aortiques C8397 et phréniques C8442.	TA12:4213;PMID:3369288;PMID:9781269	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1849	A04	C1826	vessel	Artère supraduodénale distincte et conditionnelle (TA2 entre parenthèses) ; trajet supérieur duodénal et rapports biliaires, origine variable, ne pas confondre avec synonyme historique de l'axe pancréaticoduodénal supérieur postérieur.	TA12:4216;PMID:2497532;PMID:3369288	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1850	A04	C1826	vessel	Artère pancréaticoduodénale supérieure postérieure, origine usuelle gastroduodénale mais variantes ; parent documentaire non contraignant, distribution régionale distincte de veine homonyme C1895 et d'arcade complète C8462.	TA12:4217;PMID:33392701;PMID:28395109;PMID:39754786	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1851	A04	C1850	vessel	Branches pancréatiques de l'axe supérieur postérieur, instances par territoire de tête, connexions avec autres apports à établir ; pas de fraction exocrine/endocrine imposée.	TA12:4218;PMID:33392701;PMID:39754786;PMID:43123143	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1852	A04	C1850	vessel	Branches duodénales de l'axe supérieur postérieur, distributions et rapports papillaires variables ; distinguer apport pariétal de transit luminal et de drainage veineux.	TA12:4219;PMID:33392701;PMID:21455871;PMID:39754786	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1853	A04	C1826	vessel	Artères rétroduodénales, nombre, origine et voies biliaires adjacentes variables ; ne pas assimiler aux seules branches de l'arcade postérieure ou à l'artère rétroportale.	TA12:4220;PMID:12996197;PMID:39754786;PMID:466017	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1854	A04	C1826	vessel	Artère gastro-omentale droite	TA12:4221	G05;G16	deferred	NON_EVALUE
 C1855	A04	C1854	vessel	Branches gastriques de la gastro-omentale droite	TA12:4222	G05;G16	deferred	NON_EVALUE
 C1856	A04	C1854	vessel	Branches omentales de la gastro-omentale droite	TA12:4223	G05;G16	deferred	NON_EVALUE

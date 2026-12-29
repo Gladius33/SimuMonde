@@ -36,16 +36,16 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4208	rattache	C8438;C8445;C8446;C8448	Collectif par niveau/côté ; note 632, territoire cinquième non réduit à un départ direct constant.	A_REVOIR	VERIFIE_SOURCE
 4209	rattache	C8439;C8438;C8447	Rameau dorsal, trajets et ramifications à distinguer selon nomenclature et territoire.	A_REVOIR	VERIFIE_SOURCE
 4210	rattache	C8440;C8438;C8447;C8430;C0298;C5172	Rameau spinal, territoire osseux/radiculaire distinct du raccord médullaire éventuel.	A_REVOIR	VERIFIE_SOURCE
-4211	rattache	C0270	Correspondance de repère vasculaire, statut logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4212	differe	C0270;C1824	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4213	differe	C0270;C1848	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4214	differe	C0140;C1825	L’artère hépatique commune inclut des départs non hépatiques ; ce n’est pas tout le flux artériel hépatique Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4215	differe	C0270;C1826	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4216	differe	C0270;C1849	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes ; configuration signalée entre parenthèses Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4217	differe	C0270;C1850	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4218	differe	C0270;C1851	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4219	differe	C0270;C1852	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4220	differe	C0270;C1853	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4211	rattache	C0270;C8454;C8455;C8456;C8457	Tronc et configurations de départ, variantes conditionnelles, note 633 ; pas de somme alternative.	A_REVOIR	VERIFIE_SOURCE
+4212	rattache	C1824;C0270;C8458;C8459	Gastrique gauche, départ variable et territoires gastriques/œsophagiens.	A_REVOIR	VERIFIE_SOURCE
+4213	rattache	C1848;C0270;C1824;C8459;C8397;C8442	Branches de la gastrique gauche et autres contributions jonctionnelles distinctes.	A_REVOIR	VERIFIE_SOURCE
+4214	rattache	C1825;C0140;C8460;C1827	Hépatique commune, branches non hépatiques et coexistences ; note 634.	A_REVOIR	VERIFIE_SOURCE
+4215	rattache	C1826;C0270;C8461;C1850;C1857	Conduit gastroduodénal d'origine variable, rapports régionaux et subdivisions.	A_REVOIR	VERIFIE_SOURCE
+4216	differe	C1849;C0270;C1826;C8465	Supraduodénale distincte entre parenthèses, non assimilée au synonyme de l'axe supérieur postérieur.	A_REVOIR	VERIFIE_SOURCE
+4217	rattache	C1850;C0270;C8462;C8466;C1875;C1895	Axe supérieur postérieur, arcade et drainage homonyme distincts.	A_REVOIR	VERIFIE_SOURCE
+4218	rattache	C1851;C0270;C1850;C1716;C8463	Branches pancréatiques, territoires et connexions à distinguer ; pas de flux endocrine déduit.	A_REVOIR	VERIFIE_SOURCE
+4219	rattache	C1852;C0270;C1850;C0126;C8465	Branches duodénales et apport papillaire éventuel, distincts des conduits.	A_REVOIR	VERIFIE_SOURCE
+4220	rattache	C1853;C0270;C8465;C1850;C0146	Rétroduodénales, origines variables, rapports biliaires ; non équivalence rétroportale.	A_REVOIR	VERIFIE_SOURCE
 4221	differe	C0270;C1854	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4222	differe	C0270;C1855	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4223	differe	C0270;C1856	Branche du territoire cœliaque à individualiser, sans imposer l’origine de toutes les variantes Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

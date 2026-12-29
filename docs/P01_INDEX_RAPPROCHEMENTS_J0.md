@@ -349,3 +349,5 @@ Le 29 décembre à 03 h 30, neuf nouvelles dispositions TA2 4187–4195. Origine
 Le 29 décembre à 04 h, neuf dispositions TA2 4196–4204 ont été ajoutées à la partie 02, dont une variante contextuelle non résolue (4200) ; aucune hausse du nombre de positions TA2 reliées.
 
 Le 29 décembre à 04 h 30, TA2 4205 affinée dans 01a et cinq dispositions nouvelles 4206–4210 ajoutées à la partie 02. Couverture TA2 inchangée.
+
+Le 29 décembre à 05 h, dix dispositions TA2 4211–4220 ont été affinées en place dans 01a. Aucun ajout de ligne, compteurs 4000 + 595 + 3860 = 8455 conservés.

@@ -25,9 +25,9 @@ C1820	A07	C1818	region	Segment VIII : territoire médial droit postérieur au se
 C1821	A07	C1817	region	Division latérale droite : territoires VI et VII ; branchement portal et orientation distincts d'un simple découpage sur la surface.	TA05:3078	G05;G16	aggregate	NON_EVALUE
 C1822	A07	C1821	region	Segment VI : territoire latéral droit antérieur au sens TA2 ; afflux et veines courtes/accessoires à relever séparément.	TA05:3079	G05;G16	deferred	NON_EVALUE
 C1823	A07	C1821	region	Segment VII : territoire latéral droit postérieur au sens TA2 ; frontière avec VIII et drainage variables, pas de répartition de débit déduite.	TA05:3080	G05;G16	deferred	NON_EVALUE
-C1824	A04	-	vessel	Artère gastrique gauche, origine variable	TA12:4212	G05;G16	deferred	NON_EVALUE
-C1825	A04	-	vessel	Artère hépatique commune, trajet avant distribution	TA12:4214	G05;G16	deferred	NON_EVALUE
-C1826	A04	-	vessel	Artère gastroduodénale, origine variable	TA12:4215	G05;G16	deferred	NON_EVALUE
+C1824	A04	-	vessel	Artère gastrique gauche, origine et connexions variables ; distingue apport gastrique, branches œsophagiennes C1848 et éventuelles contributions non gastriques.	TA12:4212;PMID:20308464;PMID:3369288;PMID:38041847	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1825	A04	-	vessel	Artère hépatique commune, conduit proximal pouvant distribuer des branches non hépatiques ; origine ou présence conditionnelle, distincte du total artériel hépatique C0140 et de l'hépatique propre C1827.	TA12:4214;PMID:20308464;PMID:19540742;PMID:35287937	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
+C1826	A04	-	vessel	Artère gastroduodénale, origine habituellement hépatique commune mais variable, rameaux et arcades à relever ; distinguer conduit proximal, territoire pancréatique et duodénal.	TA12:4215;PMID:17708276;PMID:30714485;PMID:33392701	G01;G05;G06;G08;G09;G16	deferred	NON_EVALUE
 C1827	A04	C0140	vessel	Artère hépatique propre, distincte du total hépatique	TA12:4227	G05;G16	deferred	NON_EVALUE
 C1828	A04	-	vessel	Artère gastrique droite, origine variable	TA12:4228	G05;G16	deferred	NON_EVALUE
 C1829	A04	C0140	vessel	Artère hépatique droite, origine variable	TA12:4229	G05;G16	deferred	NON_EVALUE

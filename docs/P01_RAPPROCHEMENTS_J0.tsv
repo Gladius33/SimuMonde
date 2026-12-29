@@ -559,16 +559,16 @@ P01_AUDIT_TA2_CH12_AORTE.tsv	4	4177	-	C0266;C8383;C8384;C8386;C8376	ancrage_prop
 P01_AUDIT_TA2_CH12_AORTE.tsv	12	4185	-	C0267;C0268;C0269;C8376	ancrage_propose	Segment descendant, parties thoracique et abdominale non additives.	TA2_4174_4186
 P01_AUDIT_TA2_CH12_AORTE.tsv	13	4186	-	C0268;C0267;C0522;C8392;C8394	ancrage_propose	Portion thoracique descendante, limite diaphragmatique et propriétés régionales.	TA2_4174_4186
 P01_AUDIT_TA2_CH12_AORTE.tsv	32	4205	-	C0269;C0522;C0273;C8449;C8450;C8451;C8452;C8453	rapprochement_contextuel	Repère C0269 conservé, entre passage diaphragmatique et bifurcation ; mesures segmentaires non additives.	TA2_4205_4210
-P01_AUDIT_TA2_CH12_AORTE.tsv	38	4211	-	C0270	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_AORTE.tsv	39	4212	-	C1824	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	segmentation-vasculaire-hepatique
-P01_AUDIT_TA2_CH12_AORTE.tsv	40	4213	-	C1848	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	41	4214	-	C1825	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0140.	segmentation-vasculaire-hepatique
-P01_AUDIT_TA2_CH12_AORTE.tsv	42	4215	-	C1826	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	segmentation-vasculaire-hepatique
-P01_AUDIT_TA2_CH12_AORTE.tsv	43	4216	-	C1849	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	44	4217	-	C1850	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	45	4218	-	C1851	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	46	4219	-	C1852	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques
-P01_AUDIT_TA2_CH12_AORTE.tsv	47	4220	-	C1853	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques
+P01_AUDIT_TA2_CH12_AORTE.tsv	38	4211	-	C0270;C8454;C8455;C8456;C8457	rapprochement_contextuel	Tronc et configurations de départ, variantes conditionnelles, note 633 ; pas de somme alternative.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	39	4212	-	C1824;C0270;C8458;C8459	ancrage_propose	Gastrique gauche, départ variable et territoires gastriques/œsophagiens.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	40	4213	-	C1848;C0270;C1824;C8459;C8397;C8442	ancrage_propose	Branches de la gastrique gauche et autres contributions jonctionnelles distinctes.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	41	4214	-	C1825;C0140;C8460;C1827	ancrage_propose	Hépatique commune, branches non hépatiques et coexistences ; note 634.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	42	4215	-	C1826;C0270;C8461;C1850;C1857	ancrage_propose	Conduit gastroduodénal d'origine variable, rapports régionaux et subdivisions.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	43	4216	-	C1849;C0270;C1826;C8465	variante_conditionnelle	Supraduodénale distincte entre parenthèses, non assimilée au synonyme de l'axe supérieur postérieur.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	44	4217	-	C1850;C0270;C8462;C8466;C1875;C1895	ancrage_propose	Axe supérieur postérieur, arcade et drainage homonyme distincts.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	45	4218	-	C1851;C0270;C1850;C1716;C8463	ancrage_propose	Branches pancréatiques, territoires et connexions à distinguer ; pas de flux endocrine déduit.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	46	4219	-	C1852;C0270;C1850;C0126;C8465	ancrage_propose	Branches duodénales et apport papillaire éventuel, distincts des conduits.	TA2_4211_4220
+P01_AUDIT_TA2_CH12_AORTE.tsv	47	4220	-	C1853;C0270;C8465;C1850;C0146	ancrage_propose	Rétroduodénales, origines variables, rapports biliaires ; non équivalence rétroportale.	TA2_4211_4220
 P01_AUDIT_TA2_CH12_AORTE.tsv	48	4221	-	C1854	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques
 P01_AUDIT_TA2_CH12_AORTE.tsv	49	4222	-	C1855	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques
 P01_AUDIT_TA2_CH12_AORTE.tsv	50	4223	-	C1856	rapprochement_propose	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite. Conserver l'ancien contexte C0270.	vaisseaux-splanchniques

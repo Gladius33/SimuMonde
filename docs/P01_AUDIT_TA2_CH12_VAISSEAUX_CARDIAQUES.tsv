@@ -1,17 +1,17 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-4129	repere	C0030;C0031;C0032;C0263;C0264	Classe des trajets cardiaques ; aucune voie supplémentaire créée	A_REVOIR	VERIFIE_SOURCE
-4130	repere	C0030;C0031	Famille artérielle, branchements variables à détailler	A_REVOIR	VERIFIE_SOURCE
-4131	rattache	C0030	Concordance au grain nommé, état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
-4132	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4133	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4134	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4135	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4136	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4137	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4138	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4139	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4140	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
-4141	differe	C0030	Branche droite à individualiser ; pas de territoire universel induit ; variante signalée	A_REVOIR	VERIFIE_SOURCE
+4129	repere	C0030;C0031;C0032;C0263;C0264	Classe des trajets vasculaires cardiaques, pas de vaisseau ni stock supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+4130	repere	C0030;C0031;C8321	Classe des artères cardiaques, réseaux d'origine et de distribution variables ; pas de conduit supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+4131	rattache	C0030;C8063;C7969;C8326;C8327	Coronaire droite individualisée, origine et trajet, dominance et mesure de débit distinctes.	A_REVOIR	VERIFIE_SOURCE
+4132	rattache	C8315;C8134;C8325;C8319	Branche conale droite et origines alternatives ; distinguer famille de territoire et instance issue de C0030.	A_REVOIR	VERIFIE_SOURCE
+4133	rattache	C8316;C0016;C7970	Branche nodale d'origine droite ; sources gauche ou double possibles, tissu nodal distinct.	A_REVOIR	VERIFIE_SOURCE
+4134	rattache	C8317;C8318;C8331;C0002;C0011	Collectif des branches atriales, interactions entre territoires, pas de nombre imposé.	A_REVOIR	VERIFIE_SOURCE
+4135	rattache	C8318;C8317;C8316	Branche intermédiaire atriale, contribution nodale conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+4136	rattache	C8319;C0003;C8315;C8134	Collectif ventriculaire antérieur droit ; nombre et répartition à observer.	A_REVOIR	VERIFIE_SOURCE
+4137	rattache	C8320;C0003;C8324	Branche marginale droite, trajet et distribution, distincte du bord et de la branche inférolatérale.	A_REVOIR	VERIFIE_SOURCE
+4138	rattache	C8321;C7968;C8326;C0030;C0031	Note 624 : repère interventriculaire inférieur, ancienne descendante/postérieure ; origine droite non universelle.	A_REVOIR	VERIFIE_SOURCE
+4139	rattache	C8322;C8004;C7981;C8332	Perforantes septales issues de l'interventriculaire inférieure, distinctes de sources septales accessoires.	A_REVOIR	VERIFIE_SOURCE
+4140	rattache	C8323;C0017;C8119;C7982	Branche AV d'origine droite ou autre source nodale selon anatomie ; triangle et nœud ne sont pas un vaisseau.	A_REVOIR	VERIFIE_SOURCE
+4141	rattache	C8324;C8320;C8326	Variante entre parenthèses, trajet inférolatéral droit conditionnel et nomenclature à vérifier.	A_REVOIR	VERIFIE_SOURCE
 4142	rattache	C0031	Concordance au grain nommé, état logiciel inchangé	A_REVOIR	VERIFIE_SOURCE
 4143	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE
 4144	differe	C0031	Branche gauche à individualiser ; pas de territoire universel induit	A_REVOIR	VERIFIE_SOURCE

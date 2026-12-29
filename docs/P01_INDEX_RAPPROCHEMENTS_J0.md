@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3789 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4128 (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8384 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 3801 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4141 (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8396 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -335,3 +335,5 @@ Le 29 décembre à 00 h, une clé historique (4115) affinée et trois nouvelles 
 Le 29 décembre à 00 h 30, une clé historique (4119) affinée et cinq nouvelles dispositions 4120–4124. Conduit supérieur gauche, retours apicopostérieur, antérieur et lingulaires ; voies partagées et variantes de destination, distinction de l'orifice. Les six positions étaient déjà liées.
 
 Le 29 décembre à 01 h, clé historique 4125 affinée et trois nouvelles clés 4126–4128 en partie 02. Relecture séquentielle du tableau 4073–4128 achevée, décisions A_REVOIR conservées.
+
+Le 29 décembre à 01 h 30, clé historique 4131 affinée et douze nouvelles clés 4129–4141 en partie 02, dont deux rubriques non additives avec rapprochements contextuels existants. Décisions A_REVOIR conservées.

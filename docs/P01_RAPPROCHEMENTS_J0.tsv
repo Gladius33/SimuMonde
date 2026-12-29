@@ -796,7 +796,7 @@ P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv	22	4963	-	C0349	source_
 P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv	23	4964	-	C0350	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv	38	4979	-	C0351	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_RETOUR_VERTEBRAL_MEMBRE_SUPERIEUR.tsv	41	4982	-	C0352	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	3	4131	-	C0030	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	3	4131	-	C0030;C8063;C7969;C8326;C8327	ancrage_propose	Coronaire droite individualisée, origine et trajet, dominance et mesure de débit distinctes.	TA2_4129_4141
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	14	4142	-	C0031	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	30	4158	-	C0032	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_VAISSEAUX_CARDIAQUES.tsv	40	4168	-	C0263	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

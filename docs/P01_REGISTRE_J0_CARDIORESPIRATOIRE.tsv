@@ -28,7 +28,7 @@ C0026	A04	-	vessel	Aorte	TA12:4175	G01	initial	NON_EVALUE
 C0027	A04	-	vessel	Veine cave supérieure	TA12	G01	aggregate	NON_EVALUE
 C0028	A04	-	vessel	Veine cave inférieure	TA12	G01	aggregate	NON_EVALUE
 C0029	A04	-	compartment	Réseau vasculaire systémique agrégé	OS20	G01	initial	NON_EVALUE
-C0030	A04	-	vessel	Artère coronaire droite	TA12:4131	G01	deferred	NON_EVALUE
+C0030	A04	-	vessel	Artère coronaire droite : origine usuelle au sinus C8063, trajet dans le sillon C7969 et distribution variable C8315–C8320/C8323–C8324 ; l'interventriculaire inférieure C8321 n'en dépend pas universellement.	TA12:4131;PMID:22319132;PMID:4035633	G01	deferred	NON_EVALUE
 C0031	A04	-	vessel	Artère coronaire gauche	TA12:4142	G01	deferred	NON_EVALUE
 C0032	A04	-	vessel	Sinus coronaire	TA12:4158	G01	deferred	NON_EVALUE
 C0033	A06	C6716	structure	Cavités nasales, agrégat latéralisable de passages, surfaces et interfaces C6754–C6763 ; bilan de volume gazeux et flux par frontières définies sans ajouter les volumes des régions, du cadre C4715 ni du nez entier. Géométrie, débit, résistance et état de congestion mesurés séparément.	TA06:3165	G01	aggregate	NON_EVALUE

@@ -72,10 +72,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4436	rattache	C8914;C8915;C8916;C8917;C8843;C8919;C4869	Rameau pétreux, variabilité de présence, microvascularisation géniculée et rapports distincts du canal et du nerf.	A_REVOIR	VERIFIE_SOURCE
 4437	rattache	C8918;C8843;C8841;C8844;C8764;C8883;C8919	Branche tympanique supérieure, apports au réseau facial ; distinguer autres tympaniques, variante stapédienne et maturation.	A_REVOIR	VERIFIE_SOURCE
 4438	rattache	C8920;C8921;C8910;C8911;C4477;C4711	Communication lacrymale spécifique, provenance et territoire distincts ; réemploi à TA4477 seulement selon concordance.	A_REVOIR	VERIFIE_SOURCE
-4439	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4440	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4441	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4442	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4439	rattache	C8922;C8923;C8924;C8925;C8870;C8864;C6011;C5060	Axe massétérique et apports concurrents, faisceau et perfusion locale ; distinction du réseau transversal facial.	A_REVOIR	VERIFIE_SOURCE
+4440	rattache	C8926;C8928;C8929;C8870;C6014;C8869	Temporale profonde antérieure, variantes et distribution ; conserver continuité C8870.	A_REVOIR	VERIFIE_SOURCE
+4441	rattache	C8927;C8928;C8929;C8870;C6014;C5062	Temporale profonde postérieure, variantes communes, apports régionaux ; distinguer débit et calibre.	A_REVOIR	VERIFIE_SOURCE
+4442	rattache	C8930;C8931;C8927;C6015;C6018;C8876;C8908	Repère de provenance postérieure profonde ; preuve primaire spécifique non établie, branches directes et vieillissement distingués.	A_REVOIR	VERIFIE_SOURCE
 4443	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4444	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4445	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

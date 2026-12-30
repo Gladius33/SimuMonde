@@ -59,7 +59,7 @@ C5056	A01	C5054	structure	Canal mandibulaire, trajet intraosseux distinct du ner
 C5057	A01	C5052	region	Sillon mylohyoïdien, empreinte de passage distincte de la ligne d'insertion TA02:848	TA02:868	G05;G06;G11;G13;G15;G01;G08;G12	deferred	NON_EVALUE
 C5058	A01	C5052	region	Processus coronoïde de la mandibule, support insertion du temporal distinct du condyle, note 124	TA02:869	G05;G06;G11;G13;G15	deferred	NON_EVALUE
 C5059	A01	C5058	region	Crête temporale mandibulaire, repère du processus et de la branche, distinct de la crête temporale du crâne	TA02:870	G05;G06;G11;G13;G15	deferred	NON_EVALUE
-C5060	A01	C5052	region	Incisure mandibulaire entre les deux processus, repère de passage et non articulation, note 125	TA02:871	G05;G06;G11;G13;G15	deferred	NON_EVALUE
+C5060	A01	C5052	region	Incisure mandibulaire entre les deux processus, repère de passage et non articulation, note 125 Passage du faisceau C8923 ; ne pas transformer le repère osseux en canal vasculaire.	TA02:871	G05;G06;G11;G13;G15	deferred	NON_EVALUE
 C5061	A01	C5052	region	Processus condylaire, support osseux de la composante mandibulaire de l'ATM	TA02:872	G05;G06;G11;G13;G15	deferred	NON_EVALUE
 C5062	A01	C5061	region	Condyle mandibulaire, tête osseuse dont interface avec disque et temporal est à distinguer	TA02:873	G05;G06;G11;G13;G15	deferred	NON_EVALUE
 C5063	A01	C5061	region	Col mandibulaire, segment de support distinct de la tête	TA02:874	G05;G06;G11;G13;G15	deferred	NON_EVALUE

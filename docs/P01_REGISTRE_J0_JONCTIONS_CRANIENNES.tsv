@@ -44,7 +44,7 @@ C5651	A02	C1011	interface	Synchondrose intra-occipitale postérieure, entre éca
 C5652	A02	C1011	interface	Synchondrose intra-occipitale antérieure, entre partie basilaire et latérale ; stade de développement distinct	TA03:1619	G06;G11;G15	deferred	NON_EVALUE
 C5653	A02	C1011	interface	Synchondrose sphénoethmoïdale, interface cartilagineuse de maturation, distincte de la suture homonyme (note 226)	TA03:1620	G06;G11;G15	deferred	NON_EVALUE
 C5654	A02	C1029	interface	Articulation temporomandibulaire, contact condyle–disque–temporal latéralisé, avec espaces supérieur et inférieur	TA03:1622	G05;G06;G13	deferred	NON_EVALUE
-C5655	A02	C5654	structure	Disque temporomandibulaire, structure interposée séparant cavités, continuité et mouvement à vérifier	TA03:1623	G05;G06;G13	deferred	NON_EVALUE
+C5655	A02	C5654	structure	Disque temporomandibulaire, structure interposée séparant cavités, continuité et mouvement à vérifier Vascularité régionale et maturation C8862 distinctes de dégénérescence et mécanique.	TA03:1623	G05;G06;G13	deferred	NON_EVALUE
 C5656	A02	C5654	structure	Ligament temporomandibulaire latéral, renfort régional de capsule, distinct des autres attaches (note 227)	TA03:1624	G05;G06	deferred	NON_EVALUE
 C5657	A02	C5654	structure	Ligament temporomandibulaire médial, renfort distinct du latéral	TA03:1625	G05;G06	deferred	NON_EVALUE
 C5658	A02	C5654	tissue	Membrane synoviale supérieure de l'ATM, interface d'échange de l'espace supérieur	TA03:1626	G05;G06;G08	deferred	NON_EVALUE

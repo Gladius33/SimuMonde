@@ -46,11 +46,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4410	rattache	C8851;C8840;C8825;C8824;C4486	Rameau de provenance auriculaire postérieure, réseau cutané réemployé sans identifier au rameau d'origine occipitale.	A_REVOIR	VERIFIE_SOURCE
 4411	rattache	C8852;C8840;C8831;C8832;C8825	Rameau occipital de l'axe auriculaire postérieur, concordance des divisions terminales à établir ; réseau recouvrant non additif.	A_REVOIR	VERIFIE_SOURCE
 4412	rattache	C8853;C8854;C8855;C1232;C8842	Apport glandulaire et nourricier nerveux distincts, perfusion globale et sécrétion non attribuées au seul rameau.	A_REVOIR	VERIFIE_SOURCE
-4413	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4414	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4415	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4416	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4417	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4413	rattache	C8856;C8857;C8858;C8859;C0290	Axe terminal externe et variantes, dimensions, plans et paroi ; aucune perfusion déduite.	A_REVOIR	VERIFIE_SOURCE
+4414	rattache	C8860;C8853;C8855;C1232;C1285	Rameau glandulaire temporal distinct des axes traversants et de l'apport de l'auriculaire postérieure ; perfusion globale non attribuée.	A_REVOIR	VERIFIE_SOURCE
+4415	rattache	C8861;C8862;C5654;C5655;C5062	Rameau temporal articulaire distinct des autres sources, perfusion du disque, capsule et os à instruire par âge.	A_REVOIR	VERIFIE_SOURCE
+4416	rattache	C8863;C8864;C1232;C1237;C6011;C8784	Origines et subdivisions transverses, territoire cutané et glandulaire, rapports nerveux et articulaires distincts.	A_REVOIR	VERIFIE_SOURCE
+4417	rattache	C8865;C8866;C8825;C8840;C8851;C4486	Collectif auriculaire antérieur et réseaux connexes, apports postérieurs réemployés sans synonymie ou addition.	A_REVOIR	VERIFIE_SOURCE
 4418	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4419	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4420	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

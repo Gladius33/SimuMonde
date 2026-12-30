@@ -49,6 +49,19 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 434	1	13	TA12:4501	C9138	source_registre_C	Apport minoritaire rapporté, série récente décrit apport postérieur.
 435	1	13	TA12:4501	C3969	contexte	Contexte mésencéphalique seul, preuve primaire spécifique non établie.
 436	1	13	TA12:4501	C9139	source_registre_C	Apport pédonculaire établi, sous-territoires variables.
+438	1	13	TA12:4502	C0293	rattachement	Axe réemployé, note 666.
+439	1	13	TA12:4502	C9140	source_registre_C	A1, réemploi futur TA4519.
+440	1	13	TA12:4503	C9149	source_registre_C	Collectif A1 distinct des branches communicantes.
+441	1	13	TA12:4503	C9150	source_registre_C	Rameaux courts, note 16.
+442	1	13	TA12:4503	C9151	contexte	Distribution supraoptique régionale ; rameau individuel non isolé.
+443	1	13	TA12:4503	C9151	source_registre_C	Perforantes A1, sites d'entrée distincts des territoires.
+444	1	13	TA12:4503	C9151;C1501	contexte	Territoire préoptique, provenance individuelle à instruire.
+450	1	13	TA12:4502	C9141	source_registre_C	Portion distale non additive.
+451	1	13	TA12:4502	C9142	source_registre_C	A2, infracalleux.
+452	1	13	TA12:4503	C9152	source_registre_C	Striée longue récurrente, origine variable.
+466	1	13	TA12:4502	C9143	source_registre_C	A3 précalleux.
+473	1	14	TA12:4502	C9144	source_registre_C	A4 supracalleux.
+476	1	14	TA12:4502	C9145	source_registre_C	A5 postcalleux.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

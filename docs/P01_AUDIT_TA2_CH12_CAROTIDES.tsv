@@ -135,8 +135,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4499	rattache	C9100;C9101;C9102;C9103;C9104;C8872;C9067	Axe frontal médial distinct de supraorbitaire et temporal ; réemploi du réseau frontal, rapports et branches à distinguer.	A_REVOIR	VERIFIE_SOURCE
 4500	rattache	C9105;C9106;C9107;C9108;C9110;C8815;C9098;C9109	Axe dorsal du nez et ses variantes ; réemploi du réseau nasal et du canthus, distinction de la continuation d'origine ethmoïdale.	A_REVOIR	VERIFIE_SOURCE
 4501	rattache	C9111;C9112;C9113;C9114;C9115;C9116;C9117;C9118;C9119;C9120;C9121;C9122;C9123;C9124;C9125;C9126;C9127;C9128;C9129;C9130;C9131;C9132;C9133;C9134;C9135;C9136;C9137;C9138;C9139	Note 665 : axe cérébral et portions, réseau plexal partagé, perforantes et territoires optiques, capsulaires, striés, temporomédiaux et profonds. Relecture TNA403,410–436 terminée ; 412,426,427,429,431,432,435 contextuels, origines conditionnelles ou non établies ; voir §§366–368. Arbitrages scientifiques ouverts.	A_REVOIR	VERIFIE_SOURCE
-4502	rattache	C0293	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
-4503	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
+4502	rattache	C0293;C9140;C9141;C9142;C9143;C9144;C9145;C9146;C9147;C9148	Note 666 : axe C0293 réemployé, segments A1 et A2–A5, variantes et mesures distinctes ; branches dépendantes de la nomenclature détaillée. Voir §369, pas de cumul de stocks ni de flux.	A_REVOIR	VERIFIE_SOURCE
+4503	rattache	C9149;C9150;C9151;C9152	Collectif antéromédial de l'artère cérébrale antérieure ; première tranche A1, striés courts, perforantes et artère longue récurrente, distinction de la communicante. TNA456–462 à poursuivre.	A_REVOIR	VERIFIE_SOURCE
 4504	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
 4505	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
 4506	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE

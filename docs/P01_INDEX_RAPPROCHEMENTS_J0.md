@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4066 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4501 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8661 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4067 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4503 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8662 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -459,3 +459,5 @@ Le 30 décembre à 03 h 30, cinq nouvelles dispositions TA2 4431–4435 ajoutée
 30 décembre, 14 h : TA4501 affiné en place en 02, huit concordances TNA nouvelles (320), aucune position supplémentaire ni lot TNA achevé ; 8661 lignes conservées.
 
 30 décembre, 14 h 30 : TA4501 affiné en place en 02, relecture des trois tranches terminée ; douze concordances TNA nouvelles (332), dont six contextuelles (426,427,429,431,432,435). Aucune position supplémentaire ni lot TNA achevé ; 8661 lignes conservées.
+
+30 décembre, 15 h : TA4502 affiné en 01a, une nouvelle disposition TA4503 en 02 ; 4067 lignes en 02, 8662 au total. Treize concordances TNA nouvelles (345), dont deux contextuelles. TA4503 à poursuivre, aucun lot TNA déclaré complet.

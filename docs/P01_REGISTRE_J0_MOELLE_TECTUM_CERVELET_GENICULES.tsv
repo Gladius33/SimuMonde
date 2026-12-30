@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C3960	A10	-	structure	Moelle épinière, repère longitudinal commun aux régions et niveaux, non additif aux subdivisions	TH08:H3.11.02.0.00001[f96]	G12;G13	deferred	NON_EVALUE
+C3960	A10	-	structure	Moelle épinière, repère longitudinal commun aux régions et niveaux, non additif aux subdivisions Réseau vasculaire artériel C9285 à distinguer de ses subdivisions médullaires, régions C9286 et microvascularisation C9299.	TH08:H3.11.02.0.00001[f96]	G12;G13	deferred	NON_EVALUE
 C3961	A10	C3960	region	Formation réticulée dans le contexte spinal du folio 96, délimitation à revoir	TH08:H3.11.02.0.00002[f96]	G12;G13	deferred	NON_EVALUE
 C3962	T04	C3960	observable	Neurone de corne antérieure, critère de localisation et non rôle exclusif	TH08:H3.11.02.0.00003[f96]	G12;G13	deferred	NON_EVALUE
 C3963	T04	C3962	observable	Motoneurone de corne ventrale, catégorie régionale de C3043, alpha/gamma à distinguer	TH08:H3.11.02.0.00004[f96]	G12;G13	deferred	NON_EVALUE

@@ -1,8 +1,8 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-4524	repere	C0296;C0297	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
-4525	rattache	C0296	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
-4526	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
-4527	rattache	C0297	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4524	rattache	C9285;C9286;C0296;C0297;C0298;C9296;C9298;C9299	Collectif artériel non additif TNA737 ; TNA736 aussi veineux, contextuel. Réseau et évolution d'âge, distinguer moelle, os et méninges. Voir §381.	A_REVOIR	VERIFIE_SOURCE
+4525	rattache	C0296;C9287;C9288;C9289;C9290;C9291;C9292	Axe antérieur TNA738 et branches centrales TNA739 ; TNA540 contextuel à la provenance vertébrale. Voir §381.	A_REVOIR	VERIFIE_SOURCE
+4526	rattache	C9287;C9288;C9289;C0296;C0302	Confluence conditionnelle des branches vertébrales, distincte de C0302 vertébrobasilaire. Voir §381.	A_REVOIR	VERIFIE_SOURCE
+4527	rattache	C0297;C9293;C9294;C9295;C9296;C9297;C9300	Axes postérieurs TNA740, branche de PICA TNA534 contextuelle, origines variables et voie latérale rostrale. TNA741 réseau pial, jonction radiculomédullaire distincte. Voir §381.	A_REVOIR	VERIFIE_SOURCE
 4528	repere	C0296;C0297	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
 4529	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
 4530	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE

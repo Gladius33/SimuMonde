@@ -3003,3 +3003,19 @@ V3001	—	AGE-06;AGE-07;AGE-08	Séries de 28 P1 et 26 cerveaux ; anatomie des po
 V3002	—	AGE-06;AGE-07;AGE-08	Séries dissection du III décrivent plusieurs apports et contacts ; aucun débit ni état fonctionnel validé.	CANDIDATE_NON_QUALIFIEE
 V3003	—	AGE-06;AGE-07;AGE-08	Études d'injection documentent des connexions au sein de chaque ensemble, aucune preuve de débit de redistribution.	CANDIDATE_NON_QUALIFIEE
 V3004	—	AGE-06;AGE-07;AGE-08	TNA570 sous P1 ; étude cadavérique de l'artère de Davidoff et Schechter observe P2 dans la série, pas de preuve du repère P1 individuel. Ne pas assimiler à TNA581.	CANDIDATE_NON_QUALIFIEE
+V3005	—	AGE-06;AGE-07;AGE-08	Microangiographie et dissections humaines ; classification des apports variable selon les auteurs.	CANDIDATE_NON_QUALIFIEE
+V3006	—	AGE-06;AGE-07;AGE-08	Étude de 50 adultes propose sept régions, autres séries décrivent territoires de manière différente ; ne pas en déduire une frontière de perfusion.	CANDIDATE_NON_QUALIFIEE
+V3007	—	AGE-06;AGE-07;AGE-08	Séries cadavériques de 31 et 80 sujets et analyse microanatomique ; pas de débit de chaque entrée.	CANDIDATE_NON_QUALIFIEE
+V3008	—	AGE-06;AGE-07;AGE-08	Variantes bilatérales, unilatérales et anastomose transverse documentées ; existence d'une confluence conditionnelle.	CANDIDATE_NON_QUALIFIEE
+V3009	—	AGE-06;AGE-07;AGE-08	Séries cadavériques distinctes, certaines définissent séparément branches ventrales proximales et axe longitudinal ; ne pas cumuler leurs fréquences.	CANDIDATE_NON_QUALIFIEE
+V3010	—	AGE-00;AGE-06;AGE-07;AGE-08	Cadavres adultes, quatre moulages et 24 fœtus de 15–24 semaines ; calcul de résistance n'est pas mesure de flux, pas d'interpolation à l'enfant.	CANDIDATE_NON_QUALIFIEE
+V3011	—	AGE-00;AGE-06;AGE-07;AGE-08	Microangiographie, réseau pial et données fœtales décrivent organisation, pas de débit capillaire ni de profil complet.	CANDIDATE_NON_QUALIFIEE
+V3012	—	AGE-06;AGE-07;AGE-08	Dissections et microangiographie montrent variation de collatérales, ne pas imposer une anastomose continue sur tout niveau.	CANDIDATE_NON_QUALIFIEE
+V3013	—	AGE-06;AGE-07;AGE-08	Dissections de 30 moelles et série de 26 côtés avec observations opératoires ; ne pas généraliser fréquences de populations différentes.	CANDIDATE_NON_QUALIFIEE
+V3014	—	AGE-06;AGE-07;AGE-08	Études de dissection et angiographie décrivent variations ; ne pas additionner systématiquement la voie latérale aux deux axes postérieurs.	CANDIDATE_NON_QUALIFIEE
+V3015	—	AGE-06;AGE-07;AGE-08	Données anatomiques et microangiographiques de surface, pas de mesure de perfusion tissulaire régionale.	CANDIDATE_NON_QUALIFIEE
+V3016	—	AGE-06;AGE-07;AGE-08	Séries de moulages montrent des connexions de surface; Tveten ne retrouve pas de connexions intramédullaires entre systèmes. Méthodes et compartiments distincts.	CANDIDATE_NON_QUALIFIEE
+V3017	—	AGE-06;AGE-07;AGE-08	Séries de 16 et 32 moelles cadavériques, anatomie et histologie ; fonction compensatoire proposée mais débit non mesuré.	CANDIDATE_NON_QUALIFIEE
+V3018	—	AGE-00	50 fœtus 10–28 semaines de gestation et étude séparée 15–24 semaines ; ne couvre pas début embryonnaire ou transition naissance.	CANDIDATE_NON_QUALIFIEE
+V3019	—	AGE-00;AGE-02;AGE-03	Cinq fœtus 18–34 semaines et six enfants d'un jour à trois ans, données non longitudinales, pas de profil néonatal complet.	CANDIDATE_NON_QUALIFIEE
+V3020	—	AGE-06;AGE-07;AGE-08	Étude de 30 moelles avec variation des niveaux C4–T8 ; ne pas imposer un niveau constant ou extrapoler à tout âge.	CANDIDATE_NON_QUALIFIEE

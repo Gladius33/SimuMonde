@@ -51,10 +51,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4415	rattache	C8861;C8862;C5654;C5655;C5062	Rameau temporal articulaire distinct des autres sources, perfusion du disque, capsule et os à instruire par âge.	A_REVOIR	VERIFIE_SOURCE
 4416	rattache	C8863;C8864;C1232;C1237;C6011;C8784	Origines et subdivisions transverses, territoire cutané et glandulaire, rapports nerveux et articulaires distincts.	A_REVOIR	VERIFIE_SOURCE
 4417	rattache	C8865;C8866;C8825;C8840;C8851;C4486	Collectif auriculaire antérieur et réseaux connexes, apports postérieurs réemployés sans synonymie ou addition.	A_REVOIR	VERIFIE_SOURCE
-4418	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4419	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4420	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4421	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4418	rattache	C8867;C8868;C8858;C8864	Origines et présence variables selon définition, réseau orbitaire latéral à distinguer de la transverse faciale.	A_REVOIR	VERIFIE_SOURCE
+4419	rattache	C8869;C8870;C6014;C6040	Trajet entre couches et apports musculaire et périosté ; connexions profondes et massétériques distinctes.	A_REVOIR	VERIFIE_SOURCE
+4420	rattache	C8871;C8872;C8857;C5969;C8874;C8875	Branche frontale et continuités régionales, réseau orbitaire distinct, perforantes et drainage non superposés.	A_REVOIR	VERIFIE_SOURCE
+4421	rattache	C8873;C8874;C8875;C8832;C8833;C8857	Branche pariétale et perforantes, réseau occipital réemployé et continuité transosseuse conditionnelle, drainage distinct.	A_REVOIR	VERIFIE_SOURCE
 4422	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4423	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4424	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

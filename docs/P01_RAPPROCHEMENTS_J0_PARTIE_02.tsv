@@ -4039,3 +4039,6 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	107	4472	-	C9017;C9011;C9014;C9015	ancrage_prop
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	108	4473	-	C9018;C9011;C9014	ancrage_propose	Branche nasale supérieure intraoculaire et mesure sectorielle, distincte de circulation nasale.	TA12_358
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	109	4474	-	C9019;C9011;C9014	ancrage_propose	Branche nasale inférieure, distinguer calibre et débit du secteur.	TA12_358
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	110	4475	-	C9020;C9021;C9022;C9023;C9015;C9025;C9026;C9027;C9029;C9031	rapprochement_contextuel	Collectif maculaire et trois repères TNA à confirmer individuellement, liens vers plexus et zone avasculaire ; pas de nombre obligatoire.	TA12_358
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	111	4476	-	C9033;C8921;C9034;C9035;C4477	ancrage_propose	Axe lacrymal et distribution glandulaire avec variantes de provenance, distincts de la sécrétion.	TA12_359
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	112	4477	-	C8920;C8910;C8911;C9033;C9007	rapprochement_contextuel	Réemploi de la liaison C8920 (TA4438) sous le repère récurrent lacrymal ; voies directes distinctes, pas de seconde arête.	TA12_359
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	113	4478	-	C9038;C9039;C9040;C9041;C4462	ancrage_propose	Branches latérales et réseaux des deux paupières, distincts des arcades médiales et du signal perfusif local.	TA12_359

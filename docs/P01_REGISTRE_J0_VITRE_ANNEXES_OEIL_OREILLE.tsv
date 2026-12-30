@@ -6,7 +6,7 @@ C4458	T02	C4456	layer	Membrane vitréenne, limite locale dont l'adhérence à la
 C4459	T02	C4456	tissue	Stroma vitréen, organisation du réseau matriciel distincte de la fraction liquide	TH08:H3.11.08.5.00009[f112]	G08;G09;G13	deferred	NON_EVALUE
 C4460	A11	C4456	compartment	Humeur vitrée, contenu hydraté à distinguer de l'humeur aqueuse	TH08:H3.11.08.5.00010[f112]	G08;G09;G13	deferred	NON_EVALUE
 C4461	A11	C4456	structure	Canal hyaloïde, repère de trajet et maturité, pas une circulation permanente supposée Distinct de l'artère transitoire C9013 ; présence du canal ne suffit pas à démontrer une lumière artérielle.	TH08:H3.11.08.5.00011[f112]	G08;G13;G15	deferred	NON_EVALUE
-C4462	A11	C4271	structure	Paupières, protections mobiles et interface de surface ; région paire	TH08:H3.11.08.6.01001[f112]	G09;G13	deferred	NON_EVALUE
+C4462	A11	C4271	structure	Paupières, protections mobiles et interface de surface ; région paire Réseaux artériels distincts C9039/C9040 et microcirculation cutanée C9041 ; réemploi pour la revue des arcades médiales.	TH08:H3.11.08.6.01001[f112];TNA2017:3911	G09;G13	deferred	NON_EVALUE
 C4463	T02	C4462	tissue	Derme de paupière, occurrence régionale de tissu cutané	TH08:H3.11.08.6.01002[f112]	G09;G13	deferred	NON_EVALUE
 C4464	A11	C4462	structure	Tarse palpébral, charpente fibroconjonctive à distinguer du cartilage	TH08:H3.11.08.6.01003[f112]	G09;G13	deferred	NON_EVALUE
 C4465	A13	C4462	structure	Cil palpébral (poil), distinct du cil cellulaire	TH08:H3.11.08.6.01004[f112]	G09;G13	deferred	NON_EVALUE
@@ -21,9 +21,9 @@ C4473	T01	C4471	tissue	Épithélium pavimenteux stratifié non kératinisé conj
 C4474	T01	C4473	cell	Cellule caliciforme conjonctivale, densité et sécrétion de mucine distinctes	TH08:H3.11.08.6.02004[f112]	G09;G13	deferred	NON_EVALUE
 C4475	A11	C4471	structure	Glande conjonctivale, localisation et sécrétion à préciser	TH08:H3.11.08.6.02005[f112]	G09;G13	deferred	NON_EVALUE
 C4476	T02	C4471	tissue	Plan sous-conjonctival, matrice et circulation distinctes	TH08:H3.11.08.6.02006[f112]	G08;G09;G13	deferred	NON_EVALUE
-C4477	A11	C4271	structure	Glande lacrymale principale, distincte des glandes accessoires	TH08:H3.11.08.6.03001[f112]	G09;G13	deferred	NON_EVALUE
+C4477	A11	C4271	structure	Glande lacrymale principale, distincte des glandes accessoires Lobes C9036/C9037 séparés pour comparaison de la vascularisation et de l'histologie ; aucun volume supplémentaire. Contrôler acini, conduits, tissu stromal et fonction séparément.	TH08:H3.11.08.6.03001[f112];TNA2017:3950	G09;G13	deferred	NON_EVALUE
 C4478	A11	C4477	structure	Acinus lacrymal, unité sécrétoire non additive au volume de la glande	TH08:H3.11.08.6.03002[f112]	G09;G13	deferred	NON_EVALUE
-C4479	T01	C4478	cell	Cellule sécrétrice acinaire lacrymale, débit à mesurer	TH08:H3.11.08.6.03003[f112]	G09;G13	deferred	NON_EVALUE
+C4479	T01	C4478	cell	Cellule sécrétrice acinaire lacrymale, débit à mesurer La sécrétion acinaire ne s'identifie pas au débit artériel glandulaire ; une preuve de transport et une mesure de sécrétion sont distinctes.	TH08:H3.11.08.6.03003[f112]	G09;G13	deferred	NON_EVALUE
 C4480	T01	C4478	cell	Cellule myoépithéliale lacrymale, rôle contractile distinct de sécrétion	TH08:H3.11.08.6.03004[f112]	G06;G09;G13	deferred	NON_EVALUE
 C4481	A11	C4477	structure	Conduit intralobulaire lacrymal, sortie locale distincte du débit global	TH08:H3.11.08.6.03005[f112]	G09;G13	deferred	NON_EVALUE
 C4482	A11	C4477	structure	Conduit interlobulaire lacrymal, cheminement à établir	TH08:H3.11.08.6.03006[f112]	G09;G13	deferred	NON_EVALUE

@@ -109,9 +109,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4473	rattache	C9018;C9011;C9014	Branche nasale supérieure intraoculaire et mesure sectorielle, distincte de circulation nasale.	A_REVOIR	VERIFIE_SOURCE
 4474	rattache	C9019;C9011;C9014	Branche nasale inférieure, distinguer calibre et débit du secteur.	A_REVOIR	VERIFIE_SOURCE
 4475	differe	C9020;C9021;C9022;C9023;C9015;C9025;C9026;C9027;C9029;C9031	Collectif maculaire et trois repères TNA à confirmer individuellement, liens vers plexus et zone avasculaire ; pas de nombre obligatoire.	A_REVOIR	VERIFIE_SOURCE
-4476	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4477	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4478	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
+4476	rattache	C9033;C8921;C9034;C9035;C4477	Axe lacrymal et distribution glandulaire avec variantes de provenance, distincts de la sécrétion.	A_REVOIR	VERIFIE_SOURCE
+4477	rattache	C8920;C8910;C8911;C9033;C9007	Réemploi de la liaison C8920 (TA4438) sous le repère récurrent lacrymal ; voies directes distinctes, pas de seconde arête.	A_REVOIR	VERIFIE_SOURCE
+4478	rattache	C9038;C9039;C9040;C9041;C4462	Branches latérales et réseaux des deux paupières, distincts des arcades médiales et du signal perfusif local.	A_REVOIR	VERIFIE_SOURCE
 4479	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4480	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4481	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE

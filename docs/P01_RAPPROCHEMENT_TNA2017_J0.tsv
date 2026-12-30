@@ -256,6 +256,17 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 3837	3	9	TA12:4475	C9022	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
 3838	3	9	TA12:4475	C9023	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
 3882	3	10	-	C9013	rattachement	Artère hyaloïde transitoire ; repère conditionnel distinct du canal C4461.
+3911	3	11	-	C4462	contexte	Organe cible des artères, pas équivalence à l'artère.
+3926	3	11	-	C4463	contexte	Derme palpébral, site du signal C9041.
+3950	3	11	-	C4477	contexte	Glande cible, distincte de son axe artériel.
+3951	3	11	-	C9036	source_registre_C	Lobe orbital anatomique, pas nouvelle glande.
+3952	3	12	-	C9037	source_registre_C	Lobe palpébral, pas équivalence à branche artérielle.
+3953	3	12	-	C4478	contexte	Acinus, unité sécrétoire distincte de perfusion.
+3954	3	12	-	C4479	contexte	Cellule sécrétrice, distincte de la branche glandulaire.
+3955	3	12	-	C4480	contexte	Cellule myoépithéliale, distincte de cellule vasculaire.
+3956	3	12	-	C4481	contexte	Conduit intralobulaire, distinct de vaisseau.
+3957	3	12	-	C4482	contexte	Conduit interlobulaire, distinct du lit artériel.
+3958	3	12	-	C4483	contexte	Conduit excréteur, distinct de drainage nasolacrymal.
 4218	3	18-19	TA15:6998	C0386	rattachement	Labyrinthe vestibulaire.
 4219	3	18-19	TA15:6999	C0388	rattachement	Utricule distinct du saccule.
 4221	3	18-19	TA15:7001	C0389	rattachement	Saccule.

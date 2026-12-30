@@ -8,11 +8,17 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 363	1	11	TA12:4454	C8958;C8959	rattachement	Vidienne réemployée ; origine interne ou raccord conditionnel, pas de second vaisseau.
 367	1	11	TA12:4463	C8984	rattachement	Transition au-dessus du foramen déchiré, note 12.
 368	1	11	TA12:4463	C8985	rattachement	Segment caverneux, distinct du sinus veineux.
-390	1	-	TA12:4467	C1602	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+369	1	11	TA12:4466	C8993	rattachement	Tronc postérieur rapproché de MHT ; vérifier divisions et origines.
+370	1	11	TA12:4466	C8995	rattachement	Rameau méningé postérieur, concordance de chaque subdivision à instruire.
+372	1	11	TA12:4466	C8996	contexte	Territoire basal tentoriel, origine et concordance exacte à vérifier ; non équivalence avec 387.
+386	1	11	TA12:4466	C8994	rattachement	Tronc latéral rapproché du tronc inférolatéral selon provenance.
+387	1	11	TA12:4466	C8996	contexte	Rameau tentoriel marginal, repère distinct de 372 ; concordance selon provenance.
+390	1	12	TA12:4467	C1602;C9000	rattachement	Hypophysaire inférieure, origine variable ; position dans TNA ne fixe pas le tronc d'origine.
 393	1	12	TA12:4463	C8986	rattachement	Segment clinoïdien, limites durales et veines variables.
 394	1	12	TA12:4463	C8987	rattachement	Segment ophtalmique, distinct de la branche C0292.
+395	1	12	TA12:4466	C8998	contexte	Rameau méningé du segment ophtalmique TNA, rapprochement contextuel avec rameau supraclinoïdien ; origine exacte non établie.
 401	1	12	TA12:4463	C8988	rattachement	Segment communicant, pas équivalence avec l'artère communicante.
-404	1	-	TA12:4468	C1594	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+404	1	12	TA12:4468	C1594;C9001	rattachement	Hypophysaires supérieures, origines variables, ne pas imposer le seul segment communicant.
 409	1	12	TA12:4465	C8992	rattachement	Repère non additif selon note 14, limites variables.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.

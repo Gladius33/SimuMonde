@@ -99,9 +99,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4463	rattache	C0291;C8982;C8983;C8984;C8985;C8986;C8987;C8988;C8989;C8990;C0288;C8737;C8959	Axe réemployé, partition TNA en sept segments ; sinus et connexion vidienne réemployés, flux et morphométrie distingués.	A_REVOIR	VERIFIE_SOURCE
 4464	rattache	C8991;C8983;C8844;C8883;C8918;C8959	Rameaux caroticotympaniques et variabilité de présence/détection ; voies tympaniques et vidienne distinctes.	A_REVOIR	VERIFIE_SOURCE
 4465	differe	C8992;C8985;C8986;C8987;C8989;C8990	Repère de courbure non additif selon note 663, limites variables et mesure explicite ; aucun huitième segment.	A_REVOIR	VERIFIE_SOURCE
-4466	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
-4467	differe	C0291;C1602	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
-4468	differe	C0291;C1594	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+4466	rattache	C8993;C8994;C8995;C8996;C8997;C8998;C8999;C8905;C0469	Rameaux méningés internes de provenance caverneuse et supraclinoïdienne, subdivisions TNA conditionnelles ; réemploi du réseau dural.	A_REVOIR	VERIFIE_SOURCE
+4467	rattache	C1602;C9000;C8993;C8994;C0240;C1607;C0342	Réemploi hypophysaire inférieure ; origine et anastomoses variables, distinction capillaires neurohypophysaires et porte.	A_REVOIR	VERIFIE_SOURCE
+4468	rattache	C1594;C9001;C9002;C9003;C1595;C1596;C0342;C1605	Réemploi hypophysaires supérieures, réseau infundibulo-optique et porte ; origine variable, apport direct conditionnel et mesure séparée.	A_REVOIR	VERIFIE_SOURCE
 4469	rattache	C0292	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
 4470	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4471	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE

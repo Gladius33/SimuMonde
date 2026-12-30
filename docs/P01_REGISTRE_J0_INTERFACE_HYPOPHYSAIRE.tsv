@@ -50,19 +50,19 @@ C1590	A10	C1588	component	Dilatation axonale terminale dans la partie nerveuse	T
 C1591	A10	-	component	Matériel neurosecrétoire, à décomposer sans compter la vésicule	TH08:H2.00.06.1.00060	G12	deferred	NON_EVALUE
 C1592	A10	C0241	component	Corpuscule neurosecrétoire du territoire postérieur	TH08:H3.08.02.2.00039	G03;G12	deferred	NON_EVALUE
 C1593	A10	C0241	cell	Pituicyte, cellule de soutien neurohypophysaire ; morphotypes et phénotypes de marquage variables, contacts neurovasculaires à caractériser sans inférer directement une commande ou une vitesse de sécrétion.	TH08:H3.08.02.2.00040;PMID:7188885;PMID:8148959	G03;G08;G12	deferred	NON_EVALUE
-C1594	A04	C0291	vessel	Artère hypophysaire supérieure, branche à variabilité anatomique	TA12:4468;TNA2017:404;TH08:H3.08.02.2.00041	G01;G08;G12	deferred	NON_EVALUE
-C1595	A04	-	vessel	Artère infundibulo-tubérale, origine à préciser	TH08:H3.08.02.2.00042	G01;G08;G12	deferred	NON_EVALUE
-C1596	A04	C0342	structure	Réseau capillaire primaire du système porte	TH08:H3.08.02.2.00043	G08;G12	deferred	NON_EVALUE
+C1594	A04	C0291	vessel	Artères hypophysaires supérieures, nombre et provenance variables le long de la carotide interne ; apport à tige, complexe optique et réseau primaire C1596. Distinguer les branches infundibulaires issues de la communicante postérieure ou ophtalmique ; réemploi C9001. TNA404 est un repère, pas l'origine de toutes les branches.	TA12:4468;TNA2017:404;TH08:H3.08.02.2.00041;PMID:30649535;PMID:30004277;PMID:3344626	G01;G07;G08;G12;G13;G14	deferred	NON_EVALUE
+C1595	A04	-	vessel	Artère infundibulo-tubérale, origine à préciser Réemploi au réseau C9001, mais concordance d'origine avec branches infundibulaires d'une autre nomenclature à vérifier.	TH08:H3.08.02.2.00042	G01;G08;G12	deferred	NON_EVALUE
+C1596	A04	C0342	structure	Réseau capillaire primaire du système porte Apports C1594 et réseau C9001 ; distinguer lit capillaire primaire des conduits artériels.	TH08:H3.08.02.2.00043	G08;G12	deferred	NON_EVALUE
 C1597	A04	C1596	structure	Réseau superficiel primaire, territoire local	TH08:H3.08.02.2.00044	G08;G12	deferred	NON_EVALUE
 C1598	A04	C1596	vessel	Boucle capillaire courte du réseau primaire	TH08:H3.08.02.2.00045	G08;G12	deferred	NON_EVALUE
 C1599	A04	C1596	structure	Réseau profond primaire, territoire local	TH08:H3.08.02.2.00046	G08;G12	deferred	NON_EVALUE
 C1600	A04	C1596	vessel	Boucle capillaire longue du réseau primaire	TH08:H3.08.02.2.00047	G08;G12	deferred	NON_EVALUE
 C1601	A04	C1596	structure	Réseau sous-épendymaire local	TH08:H3.08.02.2.00048	G08;G12	deferred	NON_EVALUE
-C1602	A04	C0291	vessel	Artère hypophysaire inférieure, branche à variabilité anatomique	TA12:4467;TNA2017:390;TH08:H3.08.02.2.00049	G01;G08;G12	deferred	NON_EVALUE
+C1602	A04	C0291	vessel	Artère hypophysaire inférieure, origine variable par tronc partagé ou directe de la carotide caverneuse ; contribution majeure à la partie nerveuse, réseau C9000. TNA390 n'impose pas une origine du tronc latéral ; distinguer artères capsulaires C8997 et veines.	TA12:4467;TNA2017:390;TH08:H3.08.02.2.00049;PMID:39612506;PMID:33887498;PMID:6834114	G01;G03;G07;G08;G12;G14;G15	deferred	NON_EVALUE
 C1603	A04	C0342	vessel	Vaisseau porte hypophysaire long, branche du système local	TH08:H3.08.02.2.00050	G08;G12	deferred	NON_EVALUE
 C1604	A04	C0342	vessel	Vaisseau porte hypophysaire court, branche du système local	TH08:H3.08.02.2.00051	G08;G12	deferred	NON_EVALUE
-C1605	A04	C0342	structure	Réseau capillaire secondaire du système porte	TH08:H3.08.02.2.00052	G08;G12	deferred	NON_EVALUE
+C1605	A04	C0342	structure	Réseau capillaire secondaire du système porte Apports du système porte C0342 et contribution artérielle conditionnelle C9002 ; ne pas supposer l'exclusivité du circuit.	TH08:H3.08.02.2.00052	G08;G12	deferred	NON_EVALUE
 C1606	A04	C1605	vessel	Capillaire sinusoïdal adénohypophysaire, instance régionale	TH08:H3.08.02.2.00053	G08;G12	deferred	NON_EVALUE
-C1607	A04	C0240	vessel	Capillaire neurohypophysaire, instance distincte	TH08:H3.08.02.2.00054	G08;G03;G12	deferred	NON_EVALUE
-C1608	A04	-	vessel	Veine hypophysaire, drainage distinct des branches portes	TH08:H3.08.02.2.00055	G01;G08;G12	deferred	NON_EVALUE
+C1607	A04	C0240	vessel	Capillaire neurohypophysaire, instance distincte Apport inférieur et supérieur à distinguer des veines courtes et du retour local ; réemploi C9000.	TH08:H3.08.02.2.00054	G08;G03;G12	deferred	NON_EVALUE
+C1608	A04	-	vessel	Veine hypophysaire, drainage distinct des branches portes Retour distinct de C0342 et de ses branches ; raccords du drainage à instruire, aucune direction supplémentaire déduite des injections.	TH08:H3.08.02.2.00055	G01;G08;G12	deferred	NON_EVALUE
 C1609	A10	-	interface	Interface neurohémale, catégorie distincte de synapse entre neurones	TH08:H2.00.06.1.06001	G03;G08;G12	deferred	NON_EVALUE

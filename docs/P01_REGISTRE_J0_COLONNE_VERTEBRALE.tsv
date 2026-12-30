@@ -6,12 +6,12 @@ C5163	A01	C5160	region	Lordose cervicale, courbure régionale à distinguer d'un
 C5164	A01	C5160	region	Lordose lombaire, courbure régionale liée au développement et à la posture, note 131	TA02:1007	G06;G11;G15;G02	deferred	NON_EVALUE
 C5165	A01	C5160	compartment	Canal vertébral, passage délimité par les étages osseux et tissulaires ; ne pas additionner lumière, méninges, moelle, LCR et espace épidural	TA02:1009	G06;G11;G15;G08;G12;G09	deferred	NON_EVALUE
 C5166	A01	C5160	structure	Vertèbre générique, type à instancier selon niveau, stade et région sans imposer la morphologie de tous les étages	TA02:1011	G06;G11;G15	deferred	NON_EVALUE
-C5167	A01	C5166	region	Corps vertébral, partie porteuse, interface disco-vertébrale distincte du disque	TA02:1012	G06;G11;G15	deferred	NON_EVALUE
+C5167	A01	C5166	region	Corps vertébral, partie porteuse, interface disco-vertébrale distincte du disque Vascularisation osseuse à relier à C9305, C9304 rétrocorporéal attenant mais non équivalent.	TA02:1012	G06;G11;G15	deferred	NON_EVALUE
 C5168	A01	C5166	region	Arc vertébral, composante postérieure limitant le foramen, pédicules et lames distingués, note 132	TA02:1015	G06;G11;G15	deferred	NON_EVALUE
 C5169	A01	C5168	region	Pédicule de l'arc vertébral, liaison entre corps et partie postérieure, distinct des lames	TA02:1016	G06;G11;G15	deferred	NON_EVALUE
-C5170	A01	C5168	region	Lame de l'arc vertébral, partie postérieure de la limite du canal	TA02:1017	G06;G11;G15	deferred	NON_EVALUE
+C5170	A01	C5168	region	Lame de l'arc vertébral, partie postérieure de la limite du canal Apports régionaux C9306 et position de la branche prélaminaire C8427 distingués des territoires nerveux.	TA02:1017	G06;G11;G15	deferred	NON_EVALUE
 C5171	A01	C5170	region	Portion interarticulaire de la lame, zone comprise entre processus articulaires, note 133	TA02:1018	G06;G11;G15	deferred	NON_EVALUE
-C5172	A01	C5160	interface	Foramen intervertébral, ouverture entre étages adjacents, distinct du foramen central et des racines	TA02:1019	G06;G11;G15;G08;G12	deferred	NON_EVALUE
+C5172	A01	C5160	interface	Foramen intervertébral, ouverture entre étages adjacents, distinct du foramen central et des racines Passage des branches C9302; plusieurs apports possibles C9303.	TA02:1019	G06;G11;G15;G08;G12	deferred	NON_EVALUE
 C5173	A01	C5169	region	Incisure vertébrale supérieure, limite osseuse contribuant à l'ouverture intervertébrale	TA02:1020	G06;G11;G15;G08;G12	deferred	NON_EVALUE
 C5174	A01	C5169	region	Incisure vertébrale inférieure, complément de l'étage adjacent, distincte de l'ouverture complète	TA02:1021	G06;G11;G15;G08;G12	deferred	NON_EVALUE
 C5175	A01	C5166	interface	Foramen vertébral, ouverture locale d'une vertèbre ; leur continuité et les tissus délimitent le canal, non volume supplémentaire	TA02:1022	G06;G11;G15;G08;G12	deferred	NON_EVALUE

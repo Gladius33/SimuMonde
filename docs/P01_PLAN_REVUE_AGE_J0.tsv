@@ -3019,3 +3019,13 @@ V3017	—	AGE-06;AGE-07;AGE-08	Séries de 16 et 32 moelles cadavériques, anatom
 V3018	—	AGE-00	50 fœtus 10–28 semaines de gestation et étude séparée 15–24 semaines ; ne couvre pas début embryonnaire ou transition naissance.	CANDIDATE_NON_QUALIFIEE
 V3019	—	AGE-00;AGE-02;AGE-03	Cinq fœtus 18–34 semaines et six enfants d'un jour à trois ans, données non longitudinales, pas de profil néonatal complet.	CANDIDATE_NON_QUALIFIEE
 V3020	—	AGE-06;AGE-07;AGE-08	Étude de 30 moelles avec variation des niveaux C4–T8 ; ne pas imposer un niveau constant ou extrapoler à tout âge.	CANDIDATE_NON_QUALIFIEE
+V3021	—	AGE-06;AGE-07;AGE-08	Descriptions humaines par injection/dissection, 20 adultes dans PMID23608560 ; représentativité par âge non établie.	CANDIDATE_NON_QUALIFIEE
+V3022	—	AGE-06;AGE-07;AGE-08	Études anatomiques et angiographiques de sources extrinsèques ; pas de débit physiologique mesuré pour chaque branche.	CANDIDATE_NON_QUALIFIEE
+V3023	—	AGE-05;AGE-06	Aortographies postmortem de 38 sujets 17–29 ans pour les variantes thoracolombaires ; pas de prévalence générale.	CANDIDATE_NON_QUALIFIEE
+V3024	—	AGE-02;AGE-06;AGE-07;AGE-08	Note TA629 fixe le repère topographique, les études caractérisent réseaux régionaux sans inventaire individuel sous le nom TA4530 ; continuité précise à instruire.	CANDIDATE_NON_QUALIFIEE
+V3025	—	AGE-05;AGE-06;AGE-07;AGE-08	323 TDM de patients avec cancer colique, âge 15–89 ans, renseignent les trajets régionaux mais non l'homologie exacte à TA4531 ni une population saine.	CANDIDATE_NON_QUALIFIEE
+V3026	—	AGE-02;AGE-06;AGE-07;AGE-08	Études néonatales régionales et 20 cadavres adultes frais pour réseau épidural ; aucune transition longitudinale d'âge ni flux en vie.	CANDIDATE_NON_QUALIFIEE
+V3027	—	AGE-06;AGE-07;AGE-08	Microartériographie de 93 corps vertébraux adultes, zones intra-osseuses distinctes ; nombre de donneurs et classes d'âge à instruire.	CANDIDATE_NON_QUALIFIEE
+V3028	—	AGE-05;AGE-06;AGE-07;AGE-08	323 TDM en contexte de cancer colique, 15–89 ans ; résolution et limites de détection à contrôler, aucun profil sain complet.	CANDIDATE_NON_QUALIFIEE
+V3029	—	AGE-02	Deux études néonatales séparées, effectifs et âge postnatal précis non établis dans le relevé ; ne qualifie pas la transition.	CANDIDATE_NON_QUALIFIEE
+V3030	—	AGE-00	30 fœtus de longueur crânio-caudale 31–180 mm dans l'étude des centres ; série distincte de 19 fœtus. Pas de courbe longitudinale ni de débit.	CANDIDATE_NON_QUALIFIEE

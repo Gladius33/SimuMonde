@@ -3,10 +3,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4525	rattache	C0296;C9287;C9288;C9289;C9290;C9291;C9292	Axe antérieur TNA738 et branches centrales TNA739 ; TNA540 contextuel à la provenance vertébrale. Voir §381.	A_REVOIR	VERIFIE_SOURCE
 4526	rattache	C9287;C9288;C9289;C0296;C0302	Confluence conditionnelle des branches vertébrales, distincte de C0302 vertébrobasilaire. Voir §381.	A_REVOIR	VERIFIE_SOURCE
 4527	rattache	C0297;C9293;C9294;C9295;C9296;C9297;C9300	Axes postérieurs TNA740, branche de PICA TNA534 contextuelle, origines variables et voie latérale rostrale. TNA741 réseau pial, jonction radiculomédullaire distincte. Voir §381.	A_REVOIR	VERIFIE_SOURCE
-4528	repere	C0296;C0297	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
-4529	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
-4530	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
-4531	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4528	rattache	C9301;C9285;C8418;C8425;C8440	Collectif non additif TNA742, réemploi des branches régionales; distinguer classe et instance. Voir §382.	A_REVOIR	VERIFIE_SOURCE
+4529	rattache	C9302;C9303;C8418;C8425;C8440;C5172;C0298	Branche générique, entrée foraminale et provenance ; TNA523 contexte V2, réemploi TA4539 ; distinguer branche et jonction médullaire. Voir §382.	A_REVOIR	VERIFIE_SOURCE
+4530	rattache	C8426;C5167;C5701;C9304;C9305;C9307	Note629 confirme repère postcentral réemployé, réseau rétrocorporéal et osseux distincts; non synonyme C9291. Identité individuelle aux réseaux à instruire. Voir §382.	A_REVOIR	VERIFIE_SOURCE
+4531	rattache	C8427;C5170;C5165;C9306;C9308	Note629 confirme repère prélaminaire réemployé; distinguer voies dorsales ou translaminaires et centres d'ossification, continuité exacte à établir. Voir §382.	A_REVOIR	VERIFIE_SOURCE
 4532	repere	C0296;C0297	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
 4533	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
 4534	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE

@@ -16,10 +16,10 @@ C1419	A10	-	region	Lobe frontal du télencéphale, repère macroscopique	TA14:54
 C1420	A10	C1419	region	Opercule frontal, repère gyral non assimilé à un champ gustatif exclusif	TA14:5446;TNA2017:2012	G12;G13	deferred	NON_EVALUE
 C1421	A10	C1419	region	Gyrus frontal inférieur, ensemble de subdivisions à distinguer	TA14:5447;TNA2017:2013	G12;G13	deferred	NON_EVALUE
 C1422	A10	C1421	region	Partie operculaire du gyrus frontal inférieur, distincte du territoire operculaire entier	TA14:5452;TNA2017:2016	G12;G13	deferred	NON_EVALUE
-C1423	A10	C1419	region	Gyrus précentral, relief cortical à distinguer d'une activité motrice mesurée Partie supérieure : apport paracentral C9169 candidat, sans uniformité du territoire.	TA14:5458;TNA2017:2026	G06;G12;G13	deferred	NON_EVALUE
+C1423	A10	C1419	region	Gyrus précentral, relief cortical à distinguer d'une activité motrice mesurée Partie supérieure : apport paracentral C9169 candidat, sans uniformité du territoire. Apports latéraux précentral C9226 et central C9227, distincts des apports médiaux de provenance cérébrale antérieure.	TA14:5458;TNA2017:2026	G06;G12;G13	deferred	NON_EVALUE
 C1424	A10	-	region	Lobe pariétal du télencéphale, repère macroscopique	TA14:5467;TNA2017:2033	G12;G13	deferred	NON_EVALUE
 C1425	A10	C1424	region	Opercule pariétal, repère distinct de l'opercule frontal selon TA2	TA14:5468	G12;G13	deferred	NON_EVALUE
-C1426	A10	C1424	region	Gyrus postcentral, relief distinct des voies ascendantes Partie supérieure : apport paracentral C9169 candidat, sans uniformité du territoire.	TA14:5469;TNA2017:2034	G12;G13	deferred	NON_EVALUE
+C1426	A10	C1424	region	Gyrus postcentral, relief distinct des voies ascendantes Partie supérieure : apport paracentral C9169 candidat, sans uniformité du territoire. Apports latéraux central C9227 et pariétal antérieur C9230, topologie du rameau postcentral C9229 à instruire ; contribution antérieure médiale distincte.	TA14:5469;TNA2017:2034	G12;G13	deferred	NON_EVALUE
 C1427	A10	-	region	Lobe temporal du télencéphale, repère macroscopique Branches de provenance moyenne C9211 et autres apports, sans supposer une perfusion uniforme du lobe.	TA14:5488	G12;G13	deferred	NON_EVALUE
 C1428	A10	C1427	region	Opercule temporal, territoire voisin de l'insula	TA14:5490	G12;G13	deferred	NON_EVALUE
 C1429	A10	-	region	Insula, territoire cortical et repère macroscopique Trajet M2 C9184 distinct du réseau des petites branches insulaires à instruire. Collectif insulaire C9200, territoire non assimilé à un segment artériel.	TA14:5502;TNA2017:2279	G12;G13	deferred	NON_EVALUE

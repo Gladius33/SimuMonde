@@ -147,8 +147,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4511	rattache	C9197;C9198;C9199;C9159;C9157	Orbitofrontale latérale, départ variable et morphométrie, réemploi du réseau médial–latéral et K2299/V2868 ; TNA500. Voir §374.	A_REVOIR	VERIFIE_SOURCE
 4512	rattache	C9200;C9201;C9202;C9203;C9204;C9205;C9206;C9207;C9208;C9209;C9210;C9184	Collectif insulaire et provenance M1/M2/M3, territoires par troncs, profondeurs de pénétration distinctes, interface operculaire ; TNA490. Voir §374.	A_REVOIR	VERIFIE_SOURCE
 4513	rattache	C9211;C9212;C9213;C9214;C9215;C9216;C9217;C9218;C9219;C9220;C9221;C9222	Collectif temporal, groupe cortical inférieur et tronc commun non additifs ; TNA486–488,493,494–497 ; réemploi C9215 aux deux repères 487/494, réseau uncal commun à distinguer des branches choroïdiennes. Voir §375.	A_REVOIR	VERIFIE_SOURCE
-4514	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE
-4515	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE
+4514	rattache	C9223;C9224;C9225;C9226;C9227;C9197;C9203;C9208	Collectif frontal, groupe supérieur non additif, TNA499/501–503 ; réemploi C9197 TNA500 et C9203/C9208 pour apports insulaires. Voir §376.	A_REVOIR	VERIFIE_SOURCE
+4515	rattache	C9228;C9229;C9230;C9231;C9232;C9212;C9224;C9208	Collectif pariétal, TNA498/504–506 ; 504 et 505 concordance individuelle à instruire, aucun dédoublement systématique. Réemploi C9212 et C9208. Voir §376.	A_REVOIR	VERIFIE_SOURCE
 4516	rattache	C0295	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
 4517	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE
 4518	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE

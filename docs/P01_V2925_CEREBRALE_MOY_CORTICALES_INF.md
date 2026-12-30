@@ -12,7 +12,7 @@
 
 ## Périmètre et limites
 
-Séries de dissection avec divisions variables ; branche nommée par territoire et groupe cortical ne prouvent pas une origine sur le tronc homonyme. TNA498 reste à traiter lors de TA4515.
+Séries de dissection avec divisions variables ; branche nommée par territoire et groupe cortical ne prouvent pas une origine sur le tronc homonyme. TNA498 est rapproché de C9232 au §376 ; même groupe C9212, sans axe supplémentaire.
 
 ## Preuve attendue
 

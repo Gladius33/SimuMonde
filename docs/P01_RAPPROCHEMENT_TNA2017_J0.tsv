@@ -104,7 +104,15 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 495	1	14	TA12:4513	C9219	source_registre_C	Temporale moyenne ; individualisation variable.
 496	1	14	TA12:4513	C9220	source_registre_C	Temporale postérieure provenant de cérébrale moyenne.
 497	1	14	TA12:4513	C9221	source_registre_C	Temporo-occipitale de provenance moyenne.
+498	1	14	TA12:4515	C9232;C9212	rattachement	Angulaire dans groupe inférieur, territoire pariétal ; réemploi C9212.
+499	1	14	TA12:4514	C9224	rattachement	Collectif supérieur non additif, à distinguer du tronc.
 500	1	14	TA12:4511	C9197	source_registre_C	Orbitofrontale latérale, réseau commun déjà C9159.
+501	1	14	TA12:4514	C9225	rattachement	Préfrontale et rameaux insulaires, origine variable.
+502	1	14	TA12:4514	C9226	rattachement	Trajet précentral et apports insulaires documentés.
+503	1	14	TA12:4514	C9227	rattachement	Trajet central, contribution à deux reliefs corticaux et perforantes.
+504	1	14	TA12:4515	C9229;C9230	contexte	Repère postcentral distinct dans TNA ; identité au pariétal antérieur ou départ distinct selon observé, pas de dédoublement imposé.
+505	1	14	TA12:4515	C9230;C9229	rattachement	Pariétale antérieure définie notamment par trajet postcentral ; relation individuelle à vérifier.
+506	1	14	TA12:4515	C9231	rattachement	Pariétale postérieure de provenance moyenne, distincte des péricalleuses.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

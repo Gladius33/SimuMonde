@@ -16,7 +16,7 @@ C4179	T04	C4175	layer	Couche plexiforme rétrospléniale	TH08:H3.11.03.7.00023[f
 C4180	T04	C4175	layer	Couche à pyramides de taille moyenne rétrospléniales	TH08:H3.11.03.7.00024[f102]	G12;G13	deferred	NON_EVALUE
 C4181	T04	C4175	layer	Couche à grandes pyramides rétrospléniales	TH08:H3.11.03.7.00025[f102]	G12;G13	deferred	NON_EVALUE
 C4182	T04	C4175	layer	Couche polymorphe rétrospléniale	TH08:H3.11.03.7.00026[f102]	G12;G13	deferred	NON_EVALUE
-C4183	T04	C1441	region	Organisation histologique du cortex cingulaire, non second gyrus	TH08:H3.11.03.7.00027[f102]	G12;G13	deferred	NON_EVALUE
+C4183	T04	C1441	region	Organisation histologique du cortex cingulaire, non second gyrus Apport cingulaire C9168 à distinguer du réseau cingulocalleux ; aucune perfusion uniforme supposée.	TH08:H3.11.03.7.00027[f102]	G12;G13	deferred	NON_EVALUE
 C4184	T04	C4183	layer	Couche moléculaire cingulaire	TH08:H3.11.03.7.00028[f102]	G12;G13	deferred	NON_EVALUE
 C4185	T04	C4183	layer	Couche à petites cellules du cortex cingulaire	TH08:H3.11.03.7.00029[f102]	G12;G13	deferred	NON_EVALUE
 C4186	T04	C4183	layer	Couche à pyramides de taille moyenne cingulaires	TH08:H3.11.03.7.00030[f102]	G12;G13	deferred	NON_EVALUE

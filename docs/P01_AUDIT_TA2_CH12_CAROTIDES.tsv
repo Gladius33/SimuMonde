@@ -138,8 +138,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4502	rattache	C0293;C9140;C9141;C9142;C9143;C9144;C9145;C9146;C9147;C9148;C9160;C9161	Note 666 : axe C0293, segments A1 et A2–A5, variantes et mesures ; frontopolaire TNA455 et troncs communs détaillés §370. Pas de cumul de stocks ni de flux.	A_REVOIR	VERIFIE_SOURCE
 4503	rattache	C9149;C9150;C9151;C9152;C9153;C9154;C9155;C9156	Collectif antéromédial de l'artère cérébrale antérieure, A1 et A2, striés courts et longue récurrente ; TNA456–462 relus, cinq rapprochements contextuels et subcallosale souvent d'origine communicante. Voir §§369–370, arbitrages ouverts.	A_REVOIR	VERIFIE_SOURCE
 4504	rattache	C9157;C9158;C9159;C9161	Orbitofrontale médiale, postérieure note17, connexions corticales médiale–latérale et origines communes variables ; distinction de la frontopolaire et de l'axe oculaire. Voir §370.	A_REVOIR	VERIFIE_SOURCE
-4505	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
-4506	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
+4505	rattache	C9162;C9163;C9168;C9169;C9143;C9144	Axe callosomarginal et variantes, rameau cingulaire à vérifier individuellement et paracentral conditionnel ; TNA467,471,472, réemploi des segments A3/A4. Voir §371.	A_REVOIR	VERIFIE_SOURCE
+4506	rattache	C9164;C9165;C9166;C9167;C9161	Collectif frontal non additif, TNA468–470, branches internes à provenance variable, réemploi des troncs communs et distinction frontopolaire. Voir §371.	A_REVOIR	VERIFIE_SOURCE
 4507	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
 4508	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
 4509	rattache	C0294	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE

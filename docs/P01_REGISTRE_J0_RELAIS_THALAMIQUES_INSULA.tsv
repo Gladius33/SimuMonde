@@ -34,5 +34,5 @@ C1437	A10	C1429	tissue	Cortex insulaire granulaire, catégorie cytoarchitectoniq
 C1438	A10	C1435	cell	Neurone de projection du contexte insulaire agranulaire, cibles à documenter	TNA2017:2281	G12;G13	deferred	NON_EVALUE
 C1439	A10	C1435	cell	Grand neurone bipolaire de Von Economo en contexte insulaire, fonction non imputée	TNA2017:2282	G12;G13	deferred	NON_EVALUE
 C1440	A10	-	region	Claustrum, structure adjacente distincte du cortex insulaire	TA14:5535;TNA2017:2276	G12;G13	deferred	NON_EVALUE
-C1441	A10	-	region	Gyrus cingulaire, relief de contexte pour les réponses évaluatives Apport subcallosal cingulaire antérieur C9156, pas tout le gyrus.	TA14:5513	G12;G13	deferred	NON_EVALUE
+C1441	A10	-	region	Gyrus cingulaire, relief de contexte pour les réponses évaluatives Apport subcallosal cingulaire antérieur C9156, pas tout le gyrus. Rameau cingulaire C9168, origine à documenter ; distinct des autres apports.	TA14:5513	G12;G13	deferred	NON_EVALUE
 C1442	A10	C1419	region	Gyri orbitaux frontaux, repères morphologiques distincts des champs orbitofrontaux fonctionnels	TA14:5464	G12;G13	deferred	NON_EVALUE

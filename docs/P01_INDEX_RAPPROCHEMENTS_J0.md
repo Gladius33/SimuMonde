@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4043 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4478 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8638 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4048 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4483 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8643 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -441,3 +441,5 @@ Le 30 décembre à 03 h 30, cinq nouvelles dispositions TA2 4431–4435 ajoutée
 30 décembre, 09 h 30 : TA4471–4475, cinq nouvelles dispositions en 02 ; 4040 lignes en 02, 8635 au total. Sept nouvelles concordances TNA (263), dont trois contextuelles individuelles maculaires ; sans clôture des tranches TNA.
 
 30 décembre, 10 h : TA4476–4478, trois nouvelles dispositions en 02 ; 4043 lignes en 02, 8638 au total. Onze concordances TNA contextuelles/anatomiques (274), aucun lot TNA déclaré complet.
+
+30 décembre, 10 h 30 : TA4479–4483, cinq dispositions nouvelles en 02 ; 4048 lignes en 02, 8643 au total. Seize concordances TNA nouvelles (290), aucun lot TNA déclaré complet.

@@ -247,6 +247,22 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 3541	2	24-25	TA14:6714	C0449	rattachement	Nerf hypogastrique.
 3542	2	24-25	TA14:6715	C0450	rattachement	Plexus hypogastrique inférieur.
 3546	2	24-25	TA14:6719	C0451	rattachement	Plexus vésical.
+3639	3	3	-	C4295	rattachement	Choroïde oculaire, non plexus cérébral.
+3643	3	3	-	C4299	rattachement	Lame vasculaire choroïdienne.
+3644	3	3	-	C4300	rattachement	Lame choriocapillaire, non plexus rétinien.
+3645	3	3	-	C4301	rattachement	Complexe basal, non débit.
+3653	3	4	-	C4299;C9055	contexte	Collectif vasculaire choroïdien non additif.
+3656	3	4	-	C9046	source_registre_C	Troncs postérieurs, non simple addition des branches.
+3657	3	4	TA12:4479	C9042	rattachement	Branches courtes.
+3658	3	4	TA12:4480	C9045	rattachement	Cercle vasculaire périneural, non tendineux.
+3659	3	4	-	C9015	rattachement	Artère ciliorétinienne conditionnelle.
+3660	3	4	TA12:4481	C9047	rattachement	Branches longues postérieures.
+3667	3	4	-	C4307	contexte	Corps ciliaire, cible tissulaire.
+3670	3	4	-	C4310	contexte	Processus ciliaire, cible du réseau.
+3683	3	4	-	C4322	contexte	Iris, cible tissulaire.
+3706	3	5	-	C4329	contexte	Couche vasculaire stromale distincte du réseau.
+3707	3	5	TA12:4482	C9048	rattachement	Cercle majeur ; fermeture non imposée.
+3708	3	5	TA12:4483	C9049	rattachement	Cercle mineur distinct de l'arcade pupillaire.
 3831	3	8	TA12:4470	C9011	rattachement	Portion intraoculaire seulement, incluse dans l'axe C9009 ; pas de seconde artère.
 3832	3	8	TA12:4471	C9016	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
 3833	3	9	TA12:4472	C9017	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.

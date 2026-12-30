@@ -32,7 +32,7 @@ C4268	T01	C4259	cell	Cellule basale du revêtement olfactif ; potentiel et état
 C4269	T04	C4257	cell	Glie olfactive associée aux trajets nerveux, distinction des cellules épithéliales	TH08:H3.11.07.0.01010[f106]	G12;G13	deferred	NON_EVALUE
 C4270	A11	C4258	structure	Glande olfactive ; renvoi imprimé discordant, rapprochement par libellé au f57 .00018 et non .00026	TH08:H3.05.00.0.00026[f106]	G09;G13	deferred	NON_EVALUE
 C4271	A11	-	structure	Globe oculaire ; agrégat anatomique non additionné aux enveloppes	TH08:H3.11.08.0.00002[f107]	G13	deferred	NON_EVALUE
-C4272	A10	C4271	structure	Segment intraoculaire du nerf optique distinct du globe et des fibres rétiniennes Arrivée de C9009 via trajet C9010, portion intraoculaire C9011 ; ne pas confondre apport rétinien et perfusion propre du nerf.	TH08:H3.11.08.0.00003[f107]	G12;G13	deferred	NON_EVALUE
+C4272	A10	C4271	structure	Segment intraoculaire du nerf optique distinct du globe et des fibres rétiniennes Arrivée de C9009 via trajet C9010, portion intraoculaire C9011 ; ne pas confondre apport rétinien et perfusion propre du nerf. Apport ciliaire au nerf antérieur, branches paraoptiques C9043 et cercle C9045 conditionnel ; distingue apport au nerf et couche rétinienne superficielle.	TH08:H3.11.08.0.00003[f107]	G12;G13	deferred	NON_EVALUE
 C4273	A11	C4271	region	Enveloppe fibreuse externe ; sclère et cornée comme régions distinctes	TH08:H3.11.08.1.00001[f107]	G13	deferred	NON_EVALUE
 C4274	T02	C4273	tissue	Sclère, charpente fibreuse régionale	TH08:H3.11.08.1.01001[f107]	G06;G13	deferred	NON_EVALUE
 C4275	A11	C4274	layer	Plan épiscléral, interface externe	TH08:H3.11.08.1.01002[f107]	G13	deferred	NON_EVALUE
@@ -55,13 +55,13 @@ C4291	A11	C4283	observable	Arc lipidique périphérique, association à l'âge n
 C4292	A11	C4271	region	Angle iridocornéen, repère de configuration de la chambre et drainage	TH08:H3.11.08.1.02010[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4293	A11	C4292	structure	Ligament pectiné, géométrie et présence humaine à contrôler, ne pas présumer un mécanisme universel	TH08:H3.11.08.1.02011[f107]	G13	deferred	NON_EVALUE
 C4294	A11	C4271	region	Enveloppe vasculaire du globe, distincte de l'enveloppe fibreuse	TH08:H3.11.08.2.00001[f107]	G08;G09;G13	deferred	NON_EVALUE
-C4295	A11	C4294	tissue	Choroïde, territoire vasculaire à distinguer de rétine et sclère Distinguer apports choroïdiens et rétiniens ; contribution ciliorétinienne conditionnelle C9015 à instruire, flux distinct C9014.	TH08:H3.11.08.2.01001[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4295	A11	C4294	tissue	Choroïde, territoire vasculaire à distinguer de rétine et sclère Distinguer apports choroïdiens et rétiniens ; contribution ciliorétinienne conditionnelle C9015 à instruire, flux distinct C9014. Apports courts C9042–C9044 et longs C9047, choriocapillaire C9055 et mesure de perfusion C9051 séparés. Distincte des plexus choroïdes cérébraux.	TH08:H3.11.08.2.01001[f107];TNA2017:3639	G08;G09;G13	deferred	NON_EVALUE
 C4296	T02	C4295	cell	Mélanocyte choroïdien, population territoriale distincte	TH08:H3.11.08.2.01002[f107]	G09;G13	deferred	NON_EVALUE
 C4297	T02	C4295	layer	Lame suprachoroïdienne, frontière externe de la choroïde	TH08:H3.11.08.2.01003[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4298	A11	C4295	compartment	Espace périchoroïdien, occurrence et volume à instruire	TH08:H3.11.08.2.01004[f107]	G08;G09;G13	deferred	NON_EVALUE
-C4299	A11	C4295	layer	Lame vasculaire choroïdienne, géométrie distincte de perfusion	TH08:H3.11.08.2.01005[f107]	G08;G09;G13	deferred	NON_EVALUE
-C4300	A11	C4295	layer	Lame choriocapillaire, densité et signal de flux non interchangeables Distinguer plexus rétiniens C9025–C9027 et zone C9029 ; ne pas additionner indices OCTA entre lits.	TH08:H3.11.08.2.01006[f107]	G08;G09;G13	deferred	NON_EVALUE
-C4301	A11	C4295	interface	Complexe basal choroïdien, interface composite à distinguer de ses feuillets	TH08:H3.11.08.2.01007[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4299	A11	C4295	layer	Lame vasculaire choroïdienne, géométrie distincte de perfusion Lits choroïdiens et communication avec choriocapillaire C9055 ; réemploi pour le retour veineux.	TH08:H3.11.08.2.01005[f107];TNA2017:3643	G08;G09;G13	deferred	NON_EVALUE
+C4300	A11	C4295	layer	Lame choriocapillaire, densité et signal de flux non interchangeables Distinguer plexus rétiniens C9025–C9027 et zone C9029 ; ne pas additionner indices OCTA entre lits. Architecture régionale C9055, mesures histologiques (6–100 ans) et OCTA selon âge à comparer séparément de la perfusion C9051.	TH08:H3.11.08.2.01006[f107];TNA2017:3644;PMID:8188481;PMID:34881677	G08;G09;G13	deferred	NON_EVALUE
+C4301	A11	C4295	interface	Complexe basal choroïdien, interface composite à distinguer de ses feuillets Comparer géométrie du complexe basal selon âge et la densité capillaire distinctement ; ne pas convertir épaisseur en débit.	TH08:H3.11.08.2.01007[f107];TNA2017:3645;PMID:8188481	G08;G09;G13	deferred	NON_EVALUE
 C4302	T02	C4301	layer	Lame basale du côté épithélium pigmentaire	TH08:H3.11.08.2.01008[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4303	T02	C4301	layer	Strate fibreuse interne du complexe basal	TH08:H3.11.08.2.01009[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4304	T02	C4301	layer	Strate élastique du complexe basal	TH08:H3.11.08.2.01010[f107]	G08;G09;G13	deferred	NON_EVALUE

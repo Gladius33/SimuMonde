@@ -4042,3 +4042,8 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	110	4475	-	C9020;C9021;C9022;C9023;C9015;C9025;
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	111	4476	-	C9033;C8921;C9034;C9035;C4477	ancrage_propose	Axe lacrymal et distribution glandulaire avec variantes de provenance, distincts de la sécrétion.	TA12_359
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	112	4477	-	C8920;C8910;C8911;C9033;C9007	rapprochement_contextuel	Réemploi de la liaison C8920 (TA4438) sous le repère récurrent lacrymal ; voies directes distinctes, pas de seconde arête.	TA12_359
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	113	4478	-	C9038;C9039;C9040;C9041;C4462	ancrage_propose	Branches latérales et réseaux des deux paupières, distincts des arcades médiales et du signal perfusif local.	TA12_359
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	114	4479	-	C9042;C9043;C9044;C9046;C9055;C4300	ancrage_propose	Branches courtes, paraoptiques/distales, distinction troncs et lits tissulaires.	TA12_360
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	115	4480	-	C9045;C9043;C4272;C9024	ancrage_propose	Cercle artériel conditionnel, distinct du plexus radial capillaire.	TA12_360
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	116	4481	-	C9047;C9046;C9048;C4307	ancrage_propose	Branches longues vers segment antérieur et réseau majeur.	TA12_360
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	117	4482	-	C9048;C9047;C9052;C9053;C4322	ancrage_propose	Réseau majeur ciliaire, alimentation mixte et continuité non imposée.	TA12_360
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	118	4483	-	C9049;C9050;C4329	ancrage_propose	Cercle mineur à la collerette distinct de l'arcade du bord pupillaire.	TA12_360

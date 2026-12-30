@@ -93,9 +93,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4457	rattache	C8968;C8969;C8970;C8971;C8972;C8943;C8956;C8763	Grande palatine, communications et apports osseux/dentaires à distinguer du réseau pulpaire, perfusion locale et sites du palais dur.	A_REVOIR	VERIFIE_SOURCE
 4458	rattache	C8973;C8966;C8763;C5007;C5016	Petites palatines, nombre et distribution variables, réseau du voile réemployé.	A_REVOIR	VERIFIE_SOURCE
 4459	differe	C8974;C8963;C8964;C8762	Rameau de provenance descendante à confirmer, autres voies pharyngées distinctes ; pas de synonymie déduite d'un territoire.	A_REVOIR	VERIFIE_SOURCE
-4460	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4461	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4462	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4460	rattache	C8975;C8976;C4725;C5004;C8876	Axe terminal et ramifications variables, distinguer nombre de conduits et ouvertures.	A_REVOIR	VERIFIE_SOURCE
+4461	rattache	C8977;C8939;C6724;C6730;C6732;C8980	Provenance sphénopalatine et distribution latérale, réemploi du réseau sinusal distinct.	A_REVOIR	VERIFIE_SOURCE
+4462	rattache	C8978;C8979;C8969;C8970;C6718;C8815	Branches septales et carrefour intranasal, réemploi raccord incisif et distinction des apports osseux et cutanés.	A_REVOIR	VERIFIE_SOURCE
 4463	rattache	C0291	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
 4464	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
 4465	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE

@@ -4027,3 +4027,6 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	91	4456	-	C8965;C8966;C8967;C4688;C1369	ancrage
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	92	4457	-	C8968;C8969;C8970;C8971;C8972;C8943;C8956;C8763	ancrage_propose	Grande palatine, communications et apports osseux/dentaires à distinguer du réseau pulpaire, perfusion locale et sites du palais dur.	TA12_353
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	93	4458	-	C8973;C8966;C8763;C5007;C5016	ancrage_propose	Petites palatines, nombre et distribution variables, réseau du voile réemployé.	TA12_353
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	94	4459	-	C8974;C8963;C8964;C8762	rapprochement_contextuel	Rameau de provenance descendante à confirmer, autres voies pharyngées distinctes ; pas de synonymie déduite d'un territoire.	TA12_353
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	95	4460	-	C8975;C8976;C4725;C5004;C8876	ancrage_propose	Axe terminal et ramifications variables, distinguer nombre de conduits et ouvertures.	TA12_354
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	96	4461	-	C8977;C8939;C6724;C6730;C6732;C8980	ancrage_propose	Provenance sphénopalatine et distribution latérale, réemploi du réseau sinusal distinct.	TA12_354
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	97	4462	-	C8978;C8979;C8969;C8970;C6718;C8815	ancrage_propose	Branches septales et carrefour intranasal, réemploi raccord incisif et distinction des apports osseux et cutanés.	TA12_354

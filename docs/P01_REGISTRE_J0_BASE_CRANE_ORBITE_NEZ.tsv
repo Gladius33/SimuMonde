@@ -50,4 +50,4 @@ C4721	A01	C4715	region	Méat nasal commun osseux, espace entre cornets et cloiso
 C4722	A01	C4715	region	Récessus sphéno-ethmoïdal osseux, territoire à distinguer de la lumière du sinus et de son orifice	TA02:499	G01;G02;G09;G13	deferred	NON_EVALUE
 C4723	A01	C4715	region	Méat nasopharyngé du crâne, portion postérieure de la cavité osseuse ; distinct du nasopharynx tissulaire C0876	TA02:500	G01;G02;G09	deferred	NON_EVALUE
 C4724	A01	C4715	interface	Choane du crâne, ouverture osseuse postérieure, distincte du calibre du passage respiratoire in vivo, note 74	TA02:501	G01;G02;G06;G09	deferred	NON_EVALUE
-C4725	A01	C4715	interface	Foramen sphénopalatin, communication osseuse entre région nasale et fosse ptérygopalatine C4657 ; ne pas assimiler à débit ou trajet nerveux	TA02:502	G01;G08;G12;G13	deferred	NON_EVALUE
+C4725	A01	C4715	interface	Foramen sphénopalatin, communication osseuse entre région nasale et fosse ptérygopalatine C4657 ; ne pas assimiler à débit ou trajet nerveux Distinguer les branches C8975/C8976 et leur multiplicité du nombre d'ouvertures osseuses.	TA02:502	G01;G08;G12;G13	deferred	NON_EVALUE

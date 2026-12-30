@@ -92,10 +92,18 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 483	1	14	TA12:4510	C9190	source_registre_C	Collectif note19 ; groupe intermédiaire des dissections non ajouté aux deux classes TNA.
 484	1	14	TA12:4510	C9191	source_registre_C	Classe médiale TNA, équivalence individuelle à vérifier selon classification.
 485	1	14	TA12:4510	C9192	source_registre_C	Classe latérale TNA, origine et territoire variables.
+486	1	14	TA12:4513	C9214	source_registre_C	Temporopolaire, présence et origine variables.
+487	1	14	TA12:4513	C9215	source_registre_C	Temporale antérieure, origine précoce possible.
+488	1	14	TA12:4513	C9216	source_registre_C	Uncale de provenance moyenne, à distinguer des autres provenances.
 489	1	14	TA12:4509	C9184	source_registre_C	M2 insulaire, non synonyme du tronc secondaire.
 490	1	14	TA12:4512	C9200	source_registre_C	Collectif insulaire, sous-types anatomiques non additifs.
 491	1	14	TA12:4509	C9185	source_registre_C	M3 operculaire.
 492	1	14	TA12:4509	C9186	source_registre_C	M4 cortical, non additif vis-à-vis des branches.
+493	1	14	TA12:4513	C9212	source_registre_C	Groupe cortical inférieur, non additif, inclut aussi TNA498.
+494	1	14	TA12:4513	C9215	rattachement	Même classe temporale antérieure que 487 ; individualisation et provenance à vérifier, pas de duplication imposée.
+495	1	14	TA12:4513	C9219	source_registre_C	Temporale moyenne ; individualisation variable.
+496	1	14	TA12:4513	C9220	source_registre_C	Temporale postérieure provenant de cérébrale moyenne.
+497	1	14	TA12:4513	C9221	source_registre_C	Temporo-occipitale de provenance moyenne.
 500	1	14	TA12:4511	C9197	source_registre_C	Orbitofrontale latérale, réseau commun déjà C9159.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.

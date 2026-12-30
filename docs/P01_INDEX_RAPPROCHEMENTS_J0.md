@@ -7,8 +7,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
 | 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4072 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4508 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 3 | Nouvelles dispositions TA4510–4512 ; les parties antérieures restent disponibles pour affinements |
-| Total | Union des quatre fichiers | 8670 | Clés historiques et nouvelles dispositions conservées |
+| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 4 | Nouvelles dispositions TA4510–4513 ; les parties antérieures restent disponibles pour affinements |
+| Total | Union des quatre fichiers | 8671 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -472,3 +472,5 @@ Le 30 décembre à 03 h 30, cinq nouvelles dispositions TA2 4431–4435 ajoutée
 30 décembre, 17 h : TA4509 historique affinée en 01a ; ouverture de 03 avec une disposition nouvelle TA4510. Partie 02 conservée intégralement (4072 lignes), 03 contient une ligne, total 8668. Huit concordances TNA nouvelles (378), aucun lot TNA achevé. Pour la suite chercher chaque clé dans les quatre fichiers.
 
 30 décembre, 17 h 30 : TA4511–4512 ajoutées en 03, trois lignes en 03, 8670 total. Deux concordances TNA490 et 500 nouvelles (380), aucun lot TNA achevé. Réemploi du réseau orbitofrontal commun C9159.
+
+30 décembre, 18 h : TA4513 ajoutée en 03, quatre lignes en 03, 8671 total. Huit concordances TNA nouvelles (388), dont 494 rapprochement vers la même classe que 487. Aucun lot TNA achevé.

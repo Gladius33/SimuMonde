@@ -20,7 +20,7 @@ C1423	A10	C1419	region	Gyrus précentral, relief cortical à distinguer d'une ac
 C1424	A10	-	region	Lobe pariétal du télencéphale, repère macroscopique	TA14:5467;TNA2017:2033	G12;G13	deferred	NON_EVALUE
 C1425	A10	C1424	region	Opercule pariétal, repère distinct de l'opercule frontal selon TA2	TA14:5468	G12;G13	deferred	NON_EVALUE
 C1426	A10	C1424	region	Gyrus postcentral, relief distinct des voies ascendantes Partie supérieure : apport paracentral C9169 candidat, sans uniformité du territoire.	TA14:5469;TNA2017:2034	G12;G13	deferred	NON_EVALUE
-C1427	A10	-	region	Lobe temporal du télencéphale, repère macroscopique	TA14:5488	G12;G13	deferred	NON_EVALUE
+C1427	A10	-	region	Lobe temporal du télencéphale, repère macroscopique Branches de provenance moyenne C9211 et autres apports, sans supposer une perfusion uniforme du lobe.	TA14:5488	G12;G13	deferred	NON_EVALUE
 C1428	A10	C1427	region	Opercule temporal, territoire voisin de l'insula	TA14:5490	G12;G13	deferred	NON_EVALUE
 C1429	A10	-	region	Insula, territoire cortical et repère macroscopique Trajet M2 C9184 distinct du réseau des petites branches insulaires à instruire. Collectif insulaire C9200, territoire non assimilé à un segment artériel.	TA14:5502;TNA2017:2279	G12;G13	deferred	NON_EVALUE
 C1430	A10	C1429	region	Sillon circulaire insulaire, frontière topographique Apports de limite insulaire C9202/C9210, aucune artère axiale imposée.	TA14:5444	G12;G13	deferred	NON_EVALUE

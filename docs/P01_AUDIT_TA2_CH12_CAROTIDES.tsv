@@ -89,10 +89,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4453	rattache	C8956;C8957;C8943;C8897;C3350;C8803	Rameaux péridentaires, réseaux muqueux et périostés, apports labiaux et infraorbitaires distincts ; origine précise à instruire.	A_REVOIR	VERIFIE_SOURCE
 4454	rattache	C8958;C8959;C8960;C8961;C4847;C1368;C0291	Note 662 : axe vidien, communications conditionnelles avec carotide interne, faisceau et géométrie osseuse selon âge distincts.	A_REVOIR	VERIFIE_SOURCE
 4455	differe	C8962;C8963;C8964;C8762;C0878	Rameau de provenance vidienne à confirmer ; artère ptérygovaginale distincte ou tronc commun, réseau pharyngotubaire réemployé sans identifier les deux origines.	A_REVOIR	VERIFIE_SOURCE
-4456	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4457	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4458	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4459	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4456	rattache	C8965;C8966;C8967;C4688;C1369	Tronc descendant et divisions variables, distingués du canal et de ses variations d'âge.	A_REVOIR	VERIFIE_SOURCE
+4457	rattache	C8968;C8969;C8970;C8971;C8972;C8943;C8956;C8763	Grande palatine, communications et apports osseux/dentaires à distinguer du réseau pulpaire, perfusion locale et sites du palais dur.	A_REVOIR	VERIFIE_SOURCE
+4458	rattache	C8973;C8966;C8763;C5007;C5016	Petites palatines, nombre et distribution variables, réseau du voile réemployé.	A_REVOIR	VERIFIE_SOURCE
+4459	differe	C8974;C8963;C8964;C8762	Rameau de provenance descendante à confirmer, autres voies pharyngées distinctes ; pas de synonymie déduite d'un territoire.	A_REVOIR	VERIFIE_SOURCE
 4460	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4461	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4462	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

@@ -44,7 +44,7 @@ C3212	A07	C3209	tissue	Couche nerveuse de l'organe juxta-oral, présence de stru
 C3213	A07	C3209	tissue	Enveloppe fibreuse externe de l'organe juxta-oral, distincte de la couche interne	TH08:H3.04.01.0.00023	G09;G13	deferred	NON_EVALUE
 C3214	T02	C3206	region	Zone de tissu adipeux jugal, territoire régional à distinguer de l'organe juxta-oral et du stock générique C2973	TH08:H3.04.01.0.00024	G05;G09	deferred	NON_EVALUE
 C3215	A07	C3206	structure	Corps adipeux jugal, structure localisée à distinguer de toute zone adipeuse de la joue Réseaux artériels et veineux distincts C8934/C8935.	TH08:H3.04.01.0.00025	G05;G09;G06	deferred	NON_EVALUE
-C3216	A07	C1351	tissue	Muqueuse du palais dur, occurrence régionale de muqueuse masticatoire ; distinguer épithélium et tissu sous-jacent	TH08:H3.04.01.0.00028	G05;G06;G09	deferred	NON_EVALUE
+C3216	A07	C1351	tissue	Muqueuse du palais dur, occurrence régionale de muqueuse masticatoire ; distinguer épithélium et tissu sous-jacent Architecture C8971 et signaux régionaux C8972, sans déduire la perfusion de l'épaisseur muqueuse.	TH08:H3.04.01.0.00028	G05;G06;G09	deferred	NON_EVALUE
 C3217	T02	C3216	region	Zone fibreuse de la muqueuse palatine dure, composition et attaches à déterminer localement	TH08:H3.04.01.0.00029	G05;G06;G09	deferred	NON_EVALUE
 C3218	T02	C3216	region	Zone adipeuse palatine distincte du stock adipeux générique	TH08:H3.04.01.0.00030	G05;G09	deferred	NON_EVALUE
 C3219	A07	C3216	region	Couche glandulaire du palais dur, territoire contenant des glandes dont C1254, pas synonyme d'une glande	TH08:H3.04.01.0.00031	G05;G09	deferred	NON_EVALUE

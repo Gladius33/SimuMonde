@@ -4010,3 +4010,7 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	74	4439	-	C8922;C8923;C8924;C8925;C8870;C8864;C
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	75	4440	-	C8926;C8928;C8929;C8870;C6014;C8869	ancrage_propose	Temporale profonde antérieure, variantes et distribution ; conserver continuité C8870.	TA12_348
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	76	4441	-	C8927;C8928;C8929;C8870;C6014;C5062	ancrage_propose	Temporale profonde postérieure, variantes communes, apports régionaux ; distinguer débit et calibre.	TA12_348
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	77	4442	-	C8930;C8931;C8927;C6015;C6018;C8876;C8908	ancrage_propose	Repère de provenance postérieure profonde ; preuve primaire spécifique non établie, branches directes et vieillissement distingués.	TA12_348
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	78	4443	-	C8932;C8933;C8934;C8935;C8936;C5997;C3215	ancrage_propose	Branche buccale maxillaire, plans jugaux, drainage, corps adipeux et microcirculation régionale.	TA12_349
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	79	4444	-	C8937;C8938;C8939;C8940;C4993;C6767	ancrage_propose	Axe alvéolaire supérieur postérieur, arcades distinctes, géométrie du sinus et dentition.	TA12_349
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	80	4445	-	C8941;C8942;C8892;C8893;C8894;C8895;C8938	ancrage_propose	Rameaux dentaires maxillaires, développement et réemploi du réseau pulpaire sans provenance mandibulaire.	TA12_349
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	81	4446	-	C8943;C8897;C8896;C1009;C3350;C8939	ancrage_propose	Apports péridentaires présumés régionaux, connexions et territoires à établir pour cette provenance ; réseau gingival réemployé.	TA12_349

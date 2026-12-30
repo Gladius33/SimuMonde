@@ -76,10 +76,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4440	rattache	C8926;C8928;C8929;C8870;C6014;C8869	Temporale profonde antérieure, variantes et distribution ; conserver continuité C8870.	A_REVOIR	VERIFIE_SOURCE
 4441	rattache	C8927;C8928;C8929;C8870;C6014;C5062	Temporale profonde postérieure, variantes communes, apports régionaux ; distinguer débit et calibre.	A_REVOIR	VERIFIE_SOURCE
 4442	rattache	C8930;C8931;C8927;C6015;C6018;C8876;C8908	Repère de provenance postérieure profonde ; preuve primaire spécifique non établie, branches directes et vieillissement distingués.	A_REVOIR	VERIFIE_SOURCE
-4443	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4444	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4445	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4446	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4443	rattache	C8932;C8933;C8934;C8935;C8936;C5997;C3215	Branche buccale maxillaire, plans jugaux, drainage, corps adipeux et microcirculation régionale.	A_REVOIR	VERIFIE_SOURCE
+4444	rattache	C8937;C8938;C8939;C8940;C4993;C6767	Axe alvéolaire supérieur postérieur, arcades distinctes, géométrie du sinus et dentition.	A_REVOIR	VERIFIE_SOURCE
+4445	rattache	C8941;C8942;C8892;C8893;C8894;C8895;C8938	Rameaux dentaires maxillaires, développement et réemploi du réseau pulpaire sans provenance mandibulaire.	A_REVOIR	VERIFIE_SOURCE
+4446	rattache	C8943;C8897;C8896;C1009;C3350;C8939	Apports péridentaires présumés régionaux, connexions et territoires à établir pour cette provenance ; réseau gingival réemployé.	A_REVOIR	VERIFIE_SOURCE
 4447	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4448	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4449	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

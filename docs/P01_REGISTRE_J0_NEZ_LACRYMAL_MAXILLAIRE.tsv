@@ -49,7 +49,7 @@ C4989	A01	C4988	region	Crête nasale du maxillaire, limite médiane du processus
 C4990	A01	C4988	structure	Canaux incisifs du maxillaire, trajets osseux oro-nasaux de contenus neurovasculaires variables, pas une communication aérienne libre	TA02:788	G01;G05;G08;G12;G15	deferred	NON_EVALUE
 C4991	A01	C4988	region	Épines palatines, repères osseux locaux distincts des attaches muqueuses et du canal palatin	TA02:789	G05;G06;G09	deferred	NON_EVALUE
 C4992	A01	C4988	region	Sillons palatins du processus palatin, empreintes régionales distinctes du grand sillon sur le corps maxillaire TA02:779 et des vaisseaux	TA02:790	G01;G05;G08;G12	deferred	NON_EVALUE
-C4993	A01	C4959	region	Processus alvéolaire du maxillaire, support osseux dentaire dont présence et remodelage dépendent de la dentition, non dent ni gencive	TA02:791	G05;G06;G11;G15	deferred	NON_EVALUE
+C4993	A01	C4959	region	Processus alvéolaire du maxillaire, support osseux dentaire dont présence et remodelage dépendent de la dentition, non dent ni gencive Apports intraosseux et péridentaires C8938/C8943 distincts du remodelage.	TA02:791	G05;G06;G11;G15	deferred	NON_EVALUE
 C4994	A01	C4993	region	Arc alvéolaire du maxillaire, géométrie collective du support, distinct de l'arcade des dents et de l'occlusion	TA02:792	G05;G06;G11;G15	deferred	NON_EVALUE
 C4995	A01	C4993	compartment	Alvéoles dentaires maxillaires, ensemble régional du logement générique C3345, instancier par dent et stade sans dupliquer l'espace	TA02:793	G05;G06;G09;G11;G15	deferred	NON_EVALUE
 C4996	A01	C4993	structure	Septa interalvéolaires du maxillaire, cloisons séparant les logements de dents adjacentes, distinctes du ligament parodontal	TA02:794	G05;G06;G11;G15	deferred	NON_EVALUE

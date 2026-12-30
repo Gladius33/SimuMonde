@@ -40,5 +40,5 @@ C5993	A03	C3174	structure	Releveur nasolabial, trajet labial et nasal ; ne pas a
 C5994	A03	C3174	structure	Abaisseur de lèvre inférieure, trajet vers lèvre et continuité avec les muscles voisins ; distinguer de l'abaisseur de commissure.	TA04:2083	G05;G06;G12;G13	deferred	NON_EVALUE
 C5995	A03	C3174	structure	Releveur de commissure labiale, trajet profond vers l'angle de bouche ; distinguer de l'élévation de lèvre supérieure seule.	TA04:2084	G05;G06;G12;G13	deferred	NON_EVALUE
 C5996	A03	C3202	interface	Modiolus de l'angle oral, convergence de fibres et continuités commissurales ; pas un actionneur contractile séparé ni le modiolus cochléaire.	TA04:2085	G05;G06;G12;G13	deferred	NON_EVALUE
-C5997	A03	C3208	structure	Buccinateur, muscle de la paroi jugale en continuité vers la commissure et les lèvres ; différencier pression du bol et fermeture mandibulaire.	TA04:2086	G05;G06;G12;G13	deferred	NON_EVALUE
+C5997	A03	C3208	structure	Buccinateur, muscle de la paroi jugale en continuité vers la commissure et les lèvres ; différencier pression du bol et fermeture mandibulaire. Raccord C8932/C8933 distinct de la commande musculaire.	TA04:2086	G05;G06;G12;G13	deferred	NON_EVALUE
 C5998	A03	C3174	structure	Mentonnier, effet local sur peau du menton et lèvre inférieure, distinguer du transverse du menton.	TA04:2087	G05;G06;G12;G13	deferred	NON_EVALUE

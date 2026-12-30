@@ -6,6 +6,6 @@ C0472	A10	-	structure	Pie-mère, enveloppe en contact avec le système nerveux c
 C0473	A10	-	compartment	Espace sous-arachnoïdien, à subdiviser sans duplication de volume	TA14:5387	G08;G12	deferred	NON_EVALUE
 C0474	A10	-	fluid	Liquide cérébrospinal, contenu des espaces à distinguer	TA14:5388	G08;G12	deferred	NON_EVALUE
 C0475	A10	C0471	structure	Granulations arachnoïdiennes, territoire et interface à détailler	TA14:5389	G08;G12	deferred	NON_EVALUE
-C0476	A10	-	structure	Plexus choroïdes, repères tissulaires à détailler par ventricule. Apports au plexus latéral C9117–C9119 à distinguer du réseau épithélial et de la sécrétion.	TA14:5409	G08;G12	deferred	NON_EVALUE
+C0476	A10	-	structure	Plexus choroïdes, repères tissulaires à détailler par ventricule. Apports au plexus latéral C9117–C9119 à distinguer du réseau épithélial et de la sécrétion. Réseau IV C9360 séparé du plexus latéral C9118 et du III.	TA14:5409;PMID:6966327	G08;G12	deferred	NON_EVALUE
 C0477	A10	-	tissue	Épendyme, revêtement à décrire par territoire	TA14:5368	G12	deferred	NON_EVALUE
 C0478	A10	-	compartment	Espace épidural spinal distinct de l'espace contenant le LCR	TA14:5383	G12	deferred	NON_EVALUE

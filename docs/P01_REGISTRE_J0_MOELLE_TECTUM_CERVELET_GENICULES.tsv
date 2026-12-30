@@ -18,9 +18,9 @@ C3975	T04	C3974	layer	Couche 1 du cortex dorsal dans la nomenclature du folio 96
 C3976	T04	C3974	layer	Couche 2 du cortex dorsal dans la nomenclature du folio 96, frontière régionale à contrôler	TH08:H3.11.03.3.01007[f96]	G12;G13	deferred	NON_EVALUE
 C3977	T04	C3974	layer	Couche 3 du cortex dorsal dans la nomenclature du folio 96, frontière régionale à contrôler	TH08:H3.11.03.3.01008[f96]	G12;G13	deferred	NON_EVALUE
 C3978	T04	C3974	layer	Couche 4 du cortex dorsal dans la nomenclature du folio 96, frontière régionale à contrôler	TH08:H3.11.03.3.01009[f96]	G12;G13	deferred	NON_EVALUE
-C3979	A10	C3968	structure	Cervelet, repère global distinct des composants de ses circuits	TH08:H3.11.03.4.00001[f96]	G12;G13	deferred	NON_EVALUE
+C3979	A10	C3968	structure	Cervelet, repère global distinct des composants de ses circuits Territoires PICA C9352–C9357, apport non exclusif au cervelet.	TH08:H3.11.03.4.00001[f96];PMID:7070615;PMID:23820436	G12;G13	deferred	NON_EVALUE
 C3980	A10	C3979	region	Arbre de substance blanche cérébelleuse, image de ramification non volume ajouté	TH08:H3.11.03.4.00002[f96]	G12;G13	deferred	NON_EVALUE
-C3981	A10	C3979	region	Cortex du cervelet, couches à distinguer du territoire nucléaire profond	TH08:H3.11.03.4.01001[f96]	G12;G13	deferred	NON_EVALUE
+C3981	A10	C3979	region	Cortex du cervelet, couches à distinguer du territoire nucléaire profond Branchage cortical C9352 distinct des couches, perfusion C9357 à mesurer.	TH08:H3.11.03.4.01001[f96];PMID:7070615	G12;G13	deferred	NON_EVALUE
 C3982	T04	C3981	layer	Couche granulaire du cortex cérébelleux	TH08:H3.11.03.4.01002[f96]	G12;G13	deferred	NON_EVALUE
 C3983	T04	C3982	cell	Cellule fusiforme horizontale de la couche granulaire, repère historique dit de Lugaro	TH08:H3.11.03.4.01003[f96]	G12;G13	deferred	NON_EVALUE
 C3984	T04	C3982	cell	Grande cellule étoilée du territoire granulaire, classification morphologique historique	TH08:H3.11.03.4.01004[f96]	G12;G13	deferred	NON_EVALUE

@@ -8,4 +8,4 @@ C0484	A10	-	interface	Ouvertures latérales du quatrième ventricule, par côté
 C0485	A10	-	interface	Ouverture médiane du quatrième ventricule	TA14:5970	G08;G12	deferred	NON_EVALUE
 C0486	A10	C0476	structure	Plexus choroïdes latéraux, par territoire. Entrée plexale C9115, réseau C9118 partagé, contribution du glomus C9119.	TA14:5654	G08;G12	deferred	NON_EVALUE
 C0487	A10	C0476	structure	Plexus choroïde du troisième ventricule. TNA412 évoque des rameaux antérieurs conditionnels ; preuve directe non établie, le réseau médial postérieur de la toile est documenté (PMID:6399831), ne pas imputer au réseau latéral.	TA14:5786	G08;G12	deferred	NON_EVALUE
-C0488	A10	C0476	structure	Plexus choroïde du quatrième ventricule	TA14:5980	G08;G12	deferred	NON_EVALUE
+C0488	A10	C0476	structure	Plexus choroïde du quatrième ventricule Réseau régional partagé C9360, branches PICA C9359, apports AICA/SCA variables et drainage C9362 ; distinct de volume LCR C0483.	TA14:5980;PMID:6966327;PMID:16228955;PMID:801319	G08;G12	deferred	NON_EVALUE

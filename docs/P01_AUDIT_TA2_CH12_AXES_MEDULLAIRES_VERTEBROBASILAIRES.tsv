@@ -17,9 +17,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4539	rattache	C9331;C9302;C9309;C0298;C8428;C8429;C9313;C9314;C9326	TNA523 sous-ensemble V2, 524/525 destinations contextuelles, réemploi des branches génériques ; répartition par étage variable et flux non déduit. Voir §384.	A_REVOIR	VERIFIE_SOURCE
 4540	rattache	C9333;C9334;C9335;C8836;C9326;C9327	TNA526/530 distinguent V2/V3, réemploi C8836 ; branches et destinations musculaires distinctes des branches spinales, débit non déduit. Voir §385.	A_REVOIR	VERIFIE_SOURCE
 4541	rattache	C9338;C9336;C9337;C9339;C9340;C8760;C8905;C8999	TNA528/532, origine V3/V4 distinguée du repère TA4379 ; branche ascendante antérieure de territoire mixte, réseau dural partagé et variante piale à instruire. Voir §385.	A_REVOIR	VERIFIE_SOURCE
-4542	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
-4543	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
-4544	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4542	rattache	C9342;C9343;C9344;C9345;C9346;C9347;C9348;C9349;C9350;C9351;C9352;C9353;C9354;C9355;C9356;C9357;C9358;C9361;C9294	TNA533/535–537, 539 conditionnel ; origines, segments, branches, territoire ASL et morphogenèse distincts ; tronc commun C9344 réemploi AICA. Voir §386.	A_REVOIR	VERIFIE_SOURCE
+4543	rattache	C9293;C0297;C9294;C9342;C9300	TNA534 provenance PICA conditionnelle ; réemploie le repère longitudinal et distingue première jonction segmentaire. Voir §386.	A_REVOIR	VERIFIE_SOURCE
+4544	rattache	C9359;C9360;C9362;C0488;C3916;C3955	TNA538 ; rameaux PICA et réseau du plexus IV partagé PICA/AICA/SCA ; drainage distinct du LCR, réemploi futur AICA et veines. Voir §386.	A_REVOIR	VERIFIE_SOURCE
 4545	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
 4546	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
 4547	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE

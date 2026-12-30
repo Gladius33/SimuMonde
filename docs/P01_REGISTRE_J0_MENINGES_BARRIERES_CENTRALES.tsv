@@ -4,7 +4,7 @@ C3912	T04	C2989	region	Territoire de substance blanche, faisceaux et glie sans c
 C3913	T04	C3000	observable	Fibre centrale avec myéline, distinguer prolongement et enveloppe C3144	TH08:H3.11.01.0.00004[f94]	G12;G13	deferred	NON_EVALUE
 C3914	T04	C3000	observable	Fibre centrale sans myéline, localisation distincte de la cellule de Schwann périphérique	TH08:H3.11.01.0.00005[f94]	G12;G13	deferred	NON_EVALUE
 C3915	T04	-	interface	Interface sang vers parenchyme cérébral, territoire neurovasculaire et barrière endothéliale	TH08:H3.11.01.0.00006[f94]	G08;G12	deferred	NON_EVALUE
-C3916	T04	-	interface	Interface sang vers liquide cérébrospinal, séparer notamment épithélium choroïdien et parenchyme. Réseau artériel C9118, pas équivalence entre flux sanguin et production de LCR.	TH08:H3.11.01.0.00007[f94]	G08;G12	deferred	NON_EVALUE
+C3916	T04	-	interface	Interface sang vers liquide cérébrospinal, séparer notamment épithélium choroïdien et parenchyme. Réseau artériel C9118, pas équivalence entre flux sanguin et production de LCR. Contexte IV C9360, distinguer flux artériel, transport transépithélial et production LCR ; C9118 concerne plexus latéral.	TH08:H3.11.01.0.00007[f94];PMID:6966327	G08;G12	deferred	NON_EVALUE
 C3917	T04	C3043	observable	Motoneurone alpha, cible musculaire extrafusale à établir par circuit	TH08:H3.11.01.0.00008[f94]	G12;G13	deferred	NON_EVALUE
 C3918	T04	C3043	observable	Motoneurone gamma, cible intrafusale à établir par circuit	TH08:H3.11.01.0.00009[f94]	G12;G13	deferred	NON_EVALUE
 C3919	T04	C3043	observable	Motoneurone viscéral dans la terminologie préganglionnaire du folio 94	TH08:H3.11.01.0.00010[f94]	G12;G13	deferred	NON_EVALUE
@@ -43,7 +43,7 @@ C3951	A10	C0472	compartment	Repère d'espace subpial, ouverture et communication
 C3952	A10	C0472	region	Territoire de pie-mère crânienne	TH08:H3.11.01.1.02025[f95]	G08;G12	deferred	NON_EVALUE
 C3953	A10	C0472	region	Territoire de pie-mère spinale	TH08:H3.11.01.1.02026[f95]	G08;G12	deferred	NON_EVALUE
 C3954	A10	C3953	structure	Ligament dentelé spinal, ancrages et géométrie à documenter	TH08:H3.11.01.1.02027[f95]	G12	deferred	NON_EVALUE
-C3955	T01	C0476	tissue	Épithélium choroïdien, distinguer couche polarisée et stroma vasculaire. Apport C9118 et interface C3916 distincts du transport actif et de la sécrétion.	TH08:H3.11.01.1.02029[f95]	G08;G12	deferred	NON_EVALUE
+C3955	T01	C0476	tissue	Épithélium choroïdien, distinguer couche polarisée et stroma vasculaire. Apport C9118 et interface C3916 distincts du transport actif et de la sécrétion. Contexte IV C9360, épithélium séparé du réseau vasculaire ; C9118 réseau latéral, non attribution au IV.	TH08:H3.11.01.1.02029[f95];PMID:6966327	G08;G12	deferred	NON_EVALUE
 C3956	T04	C0476	cell	Cellule épiplexale sur la surface du plexus, identité et état à documenter	TH08:H3.11.01.1.02031[f95]	G08;G12	deferred	NON_EVALUE
 C3957	T02	C0476	component	Corps d'inclusion de type psammome dans le plexus, occurrence conditionnelle non obligatoire	TH08:H3.11.01.1.02032[f95]	G08;G12	deferred	NON_EVALUE
 C3958	A10	C0476	region	Glomus choroïdien, géométrie et composition locales. Apports vasculaires C9119, distincts de la composition du glomus.	TH08:H3.11.01.1.02033[f95]	G08;G12	deferred	NON_EVALUE

@@ -69,9 +69,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4433	rattache	C8909;C8903;C4673;C8910;C8913	Frontale durale, tunnel variable et continuité orbitaire, distincte du rameau temporal homonyme.	A_REVOIR	VERIFIE_SOURCE
 4434	rattache	C8910;C8911;C4711;C4695;C4477;C8902	Passages orbitaires, territoire périorbitaire/lacrymal, variantes de provenance distinctes des connexions ; réemploi futur TA4438.	A_REVOIR	VERIFIE_SOURCE
 4435	rattache	C8912;C8913;C4728;C4741;C8874;C8833;C8873	Pariétale durale, dominance morphologique et connexion transosseuse réemployée sans double instance.	A_REVOIR	VERIFIE_SOURCE
-4436	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4437	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4438	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4436	rattache	C8914;C8915;C8916;C8917;C8843;C8919;C4869	Rameau pétreux, variabilité de présence, microvascularisation géniculée et rapports distincts du canal et du nerf.	A_REVOIR	VERIFIE_SOURCE
+4437	rattache	C8918;C8843;C8841;C8844;C8764;C8883;C8919	Branche tympanique supérieure, apports au réseau facial ; distinguer autres tympaniques, variante stapédienne et maturation.	A_REVOIR	VERIFIE_SOURCE
+4438	rattache	C8920;C8921;C8910;C8911;C4477;C4711	Communication lacrymale spécifique, provenance et territoire distincts ; réemploi à TA4477 seulement selon concordance.	A_REVOIR	VERIFIE_SOURCE
 4439	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4440	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4441	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

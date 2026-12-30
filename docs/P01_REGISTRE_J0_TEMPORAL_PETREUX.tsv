@@ -19,7 +19,7 @@ C4865	A01	C4863	interface	Cloison du canal musculo-tubaire, frontière osseuse e
 C4866	A01	C4850	region	Face antérieure de la portion pétreuse, surface régionale vers la fosse moyenne, non deuxième volume de tissu	TA02:659	G06;G12;G13	deferred	NON_EVALUE
 C4867	A01	C4866	interface	Tegmen tympani, toit osseux de la caisse C4493, distinct de la muqueuse et du contenu de la fosse moyenne	TA02:660	G06;G09;G12;G13	deferred	NON_EVALUE
 C4868	A01	C4866	region	Éminence arquée, relief pétreux, ne pas l'assimiler directement au canal semi-circulaire contenu ni à la fonction vestibulaire	TA02:661	G06;G13	deferred	NON_EVALUE
-C4869	A01	C4866	interface	Hiatus osseux du grand nerf pétreux, ouverture distincte du nerf C1367 et de la sortie du facial (note 97)	TA02:662	G08;G12;G13	deferred	NON_EVALUE
+C4869	A01	C4866	interface	Hiatus osseux du grand nerf pétreux, ouverture distincte du nerf C1367 et de la sortie du facial (note 97) Passage possible C8914/C8917 ; présence osseuse ne prouve pas continuité artérielle.	TA02:662	G08;G12;G13	deferred	NON_EVALUE
 C4870	A01	C4866	region	Sillon du grand nerf pétreux, trajet osseux distinct de son hiatus et du nerf	TA02:663	G08;G12;G13	deferred	NON_EVALUE
 C4871	A01	C4866	interface	Hiatus du petit nerf pétreux, ouverture distincte du grand nerf et de la voie C1298	TA02:664	G08;G12;G13	deferred	NON_EVALUE
 C4872	A01	C4866	region	Sillon du petit nerf pétreux, repère de trajet distinct de son hiatus et de la fibre	TA02:665	G08;G12;G13	deferred	NON_EVALUE

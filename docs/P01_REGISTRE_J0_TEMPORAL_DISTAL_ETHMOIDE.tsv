@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C4894	A01	C4850	structure	Canal facial osseux, chemin intratemporal distinct du nerf facial C1285, de ses branches et de la sortie stylo-mastoïdienne C4891 ; note 99 Raccords vasculaires C8841/C8843 à distinguer du conduit osseux.	TA02:688	G01;G08;G12;G13;G15	deferred	NON_EVALUE
+C4894	A01	C4850	structure	Canal facial osseux, chemin intratemporal distinct du nerf facial C1285, de ses branches et de la sortie stylo-mastoïdienne C4891 ; note 99 Raccords vasculaires C8841/C8843 à distinguer du conduit osseux. Raccord maturation C8919 : ossification distincte du réseau nourricier.	TA02:688	G01;G08;G12;G13;G15	deferred	NON_EVALUE
 C4895	A01	C4894	region	Genou du canal facial, changement de direction géométrique distinct du ganglion géniculé et de son activité	TA02:689	G06;G12;G13	deferred	NON_EVALUE
 C4896	A01	C4894	structure	Canalicule tympanique postérieur, voie osseuse d'entrée de la corde du tympan C1288 dans la caisse depuis le canal facial selon note 100	TA02:690	G05;G08;G12;G13	deferred	NON_EVALUE
 C4897	A01	C4850	structure	Canalicule tympanique antérieur, voie de sortie de la corde du tympan de la caisse vers la fissure pétrotympanique, note 100 ; distinct du canalicule inférieur C4892	TA02:691	G05;G08;G12;G13	deferred	NON_EVALUE

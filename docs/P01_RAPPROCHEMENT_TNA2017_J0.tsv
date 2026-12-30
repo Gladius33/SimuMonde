@@ -248,6 +248,13 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 3542	2	24-25	TA14:6715	C0450	rattachement	Plexus hypogastrique inférieur.
 3546	2	24-25	TA14:6719	C0451	rattachement	Plexus vésical.
 3831	3	8	TA12:4470	C9011	rattachement	Portion intraoculaire seulement, incluse dans l'axe C9009 ; pas de seconde artère.
+3832	3	8	TA12:4471	C9016	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
+3833	3	9	TA12:4472	C9017	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
+3834	3	9	TA12:4473	C9018	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
+3835	3	9	TA12:4474	C9019	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
+3836	3	9	TA12:4475	C9021	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
+3837	3	9	TA12:4475	C9022	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
+3838	3	9	TA12:4475	C9023	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
 3882	3	10	-	C9013	rattachement	Artère hyaloïde transitoire ; repère conditionnel distinct du canal C4461.
 4218	3	18-19	TA15:6998	C0386	rattachement	Labyrinthe vestibulaire.
 4219	3	18-19	TA15:6999	C0388	rattachement	Utricule distinct du saccule.

@@ -104,11 +104,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4468	rattache	C1594;C9001;C9002;C9003;C1595;C1596;C0342;C1605	Réemploi hypophysaires supérieures, réseau infundibulo-optique et porte ; origine variable, apport direct conditionnel et mesure séparée.	A_REVOIR	VERIFIE_SOURCE
 4469	rattache	C0292;C9004;C9005;C9006;C9007;C9008;C8902;C8910;C8911;C8920;C8921	Axe ophtalmique réemployé, portions et variantes de provenance, réseaux orbitoméningés conservés ; distinction des mesures.	A_REVOIR	VERIFIE_SOURCE
 4470	rattache	C9009;C9010;C9011;C9012;C9013;C9014;C9015;C4272;C4345	Axe central rétinien, trajet dans le nerf et portion intraoculaire ; développement hyaloïdien distinct, mesures et contribution ciliorétinienne conditionnelle.	A_REVOIR	VERIFIE_SOURCE
-4471	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4472	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4473	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4474	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4475	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
+4471	rattache	C9016;C9011;C9014	Branche temporale supérieure distincte et mesures de secteur, pas de territoire exclusif.	A_REVOIR	VERIFIE_SOURCE
+4472	rattache	C9017;C9011;C9014;C9015	Branche temporale inférieure, distribution variable et mesures séparées.	A_REVOIR	VERIFIE_SOURCE
+4473	rattache	C9018;C9011;C9014	Branche nasale supérieure intraoculaire et mesure sectorielle, distincte de circulation nasale.	A_REVOIR	VERIFIE_SOURCE
+4474	rattache	C9019;C9011;C9014	Branche nasale inférieure, distinguer calibre et débit du secteur.	A_REVOIR	VERIFIE_SOURCE
+4475	differe	C9020;C9021;C9022;C9023;C9015;C9025;C9026;C9027;C9029;C9031	Collectif maculaire et trois repères TNA à confirmer individuellement, liens vers plexus et zone avasculaire ; pas de nombre obligatoire.	A_REVOIR	VERIFIE_SOURCE
 4476	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4477	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4478	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE

@@ -60,7 +60,7 @@ C4296	T02	C4295	cell	Mélanocyte choroïdien, population territoriale distincte	
 C4297	T02	C4295	layer	Lame suprachoroïdienne, frontière externe de la choroïde	TH08:H3.11.08.2.01003[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4298	A11	C4295	compartment	Espace périchoroïdien, occurrence et volume à instruire	TH08:H3.11.08.2.01004[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4299	A11	C4295	layer	Lame vasculaire choroïdienne, géométrie distincte de perfusion	TH08:H3.11.08.2.01005[f107]	G08;G09;G13	deferred	NON_EVALUE
-C4300	A11	C4295	layer	Lame choriocapillaire, densité et signal de flux non interchangeables	TH08:H3.11.08.2.01006[f107]	G08;G09;G13	deferred	NON_EVALUE
+C4300	A11	C4295	layer	Lame choriocapillaire, densité et signal de flux non interchangeables Distinguer plexus rétiniens C9025–C9027 et zone C9029 ; ne pas additionner indices OCTA entre lits.	TH08:H3.11.08.2.01006[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4301	A11	C4295	interface	Complexe basal choroïdien, interface composite à distinguer de ses feuillets	TH08:H3.11.08.2.01007[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4302	T02	C4301	layer	Lame basale du côté épithélium pigmentaire	TH08:H3.11.08.2.01008[f107]	G08;G09;G13	deferred	NON_EVALUE
 C4303	T02	C4301	layer	Strate fibreuse interne du complexe basal	TH08:H3.11.08.2.01009[f107]	G08;G09;G13	deferred	NON_EVALUE

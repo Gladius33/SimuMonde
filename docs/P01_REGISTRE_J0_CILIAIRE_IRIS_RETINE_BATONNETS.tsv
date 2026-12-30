@@ -37,10 +37,10 @@ C4341	A11	C4340	region	Bord postérieur de la partie irienne selon hiérarchie i
 C4342	T01	C4341	tissue	Revêtement cubique pigmenté simple du bord postérieur	TH08:H3.11.08.3.01005[f108]	G09;G13	deferred	NON_EVALUE
 C4343	T02	C4342	layer	Membrane basale superficielle, note 135 : côté cristallin et non face stromale habituelle en raison du développement	TH08:H3.11.08.3.01006[f108]	G09;G13;G15	deferred	NON_EVALUE
 C4344	T01	C4342	cell	Cellule pigmentée dans le contexte du bord postérieur	TH08:H3.11.08.3.01007[f109]	G09;G13	deferred	NON_EVALUE
-C4345	A11	C4338	region	Partie optique rétinienne, distincte des territoires non visuels Apport du réseau central C9009 et variante C9015, mesures C9014 ; distinguer perfusion rétinienne et choroïdienne.	TH08:H3.11.08.3.01010[f109]	G13	deferred	NON_EVALUE
+C4345	A11	C4338	region	Partie optique rétinienne, distincte des territoires non visuels Apport du réseau central C9009 et variante C9015, mesures C9014 ; distinguer perfusion rétinienne et choroïdienne. Plexus rétiniens C9024–C9028, développement C9030, observables et réponse C9031/C9032 ; distinguer couche neurale et lit sanguin.	TH08:H3.11.08.3.01010[f109]	G13	deferred	NON_EVALUE
 C4346	T01	C4345	layer	Couche pigmentaire de la rétine optique, interface externe avec choroïde	TH08:H3.11.08.3.01011[f109]	G08;G09;G13	deferred	NON_EVALUE
 C4347	T01	C4346	cell	Cellule pigmentaire de la rétine optique, distinguer cellule et mélanosomes	TH08:H3.11.08.3.01012[f109]	G08;G09;G13	deferred	NON_EVALUE
-C4348	T04	C4345	layer	Couche neurale rétinienne, catégorie englobante non additive	TH08:H3.11.08.3.01013[f109]	G12;G13	deferred	NON_EVALUE
+C4348	T04	C4345	layer	Couche neurale rétinienne, catégorie englobante non additive Réseaux associés C9024–C9028 et réponse C9032, sans ajouter les volumes des couches.	TH08:H3.11.08.3.01013[f109]	G12;G13	deferred	NON_EVALUE
 C4349	T04	C4348	layer	Couche des bâtonnets et cônes, segments internes/externes, ne pas additionner aux cellules entières	TH08:H3.11.08.3.01014[f109]	G12;G13	deferred	NON_EVALUE
 C4350	T04	C4348	layer	Limite externe rétinienne, distinguer jonctions et simple membrane libre	TH08:H3.11.08.3.01015[f109]	G09;G12;G13	deferred	NON_EVALUE
 C4351	T04	C4348	layer	Couche nucléaire externe, corps cellulaires des photorécepteurs	TH08:H3.11.08.3.01016[f109]	G12;G13	deferred	NON_EVALUE
@@ -50,9 +50,9 @@ C4354	T04	C4348	layer	Couche plexiforme interne, territoire de contacts distinct
 C4355	T04	C4348	layer	Couche ganglionnaire rétinienne, distincte du ganglion périphérique	TH08:H3.11.08.3.01020[f109]	G12;G13	deferred	NON_EVALUE
 C4356	T04	C4348	layer	Couche des fibres nerveuses rétiniennes, ne pas assimiler au nerf optique intraoculaire	TH08:H3.11.08.3.01021[f109]	G12;G13	deferred	NON_EVALUE
 C4357	T04	C4348	layer	Limite interne rétinienne, frontière vitréenne à détailler	TH08:H3.11.08.3.01022[f109]	G09;G12;G13	deferred	NON_EVALUE
-C4358	A11	C4345	region	Macula, territoire distinct du reste de la rétine	TH08:H3.11.08.3.01023[f109]	G13	deferred	NON_EVALUE
-C4359	A11	C4358	region	Fovéa centrale, géométrie régionale distincte de l'acuité	TH08:H3.11.08.3.01024[f109]	G13	deferred	NON_EVALUE
-C4360	A11	C4359	region	Fovéola, territoire central de la dépression fovéale	TH08:H3.11.08.3.01025[f109]	G13	deferred	NON_EVALUE
+C4358	A11	C4345	region	Macula, territoire distinct du reste de la rétine Collectif des artérioles C9020 et repères C9021–C9023 conditionnels ; distinguer macula et zone avasculaire C9029.	TH08:H3.11.08.3.01023[f109]	G13	deferred	NON_EVALUE
+C4359	A11	C4358	region	Fovéa centrale, géométrie régionale distincte de l'acuité Raccord C9029, avascularité rétinienne distincte de l'absence d'apport choroïdien.	TH08:H3.11.08.3.01024[f109]	G13	deferred	NON_EVALUE
+C4360	A11	C4359	region	Fovéola, territoire central de la dépression fovéale Raccord C9029 ; la zone avasculaire varie selon méthode, ne pas assimiler au seul contour fovéolaire.	TH08:H3.11.08.3.01025[f109]	G13	deferred	NON_EVALUE
 C4361	T01	C4360	layer	Couche pigmentaire en contexte fovéolaire, occurrence régionale de la couche optique	TH08:H3.11.08.3.01026[f109]	G08;G09;G13	deferred	NON_EVALUE
 C4362	T04	C4360	layer	Couche neurale en contexte fovéolaire, épaisseur et architecture locales	TH08:H3.11.08.3.01027[f109]	G12;G13	deferred	NON_EVALUE
 C4363	T04	C4362	layer	Couche de cônes fovéolaires, spécialisation régionale distincte du nombre de cônes	TH08:H3.11.08.3.01028[f109]	G12;G13	deferred	NON_EVALUE

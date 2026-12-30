@@ -69,6 +69,9 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 460	1	13	TA12:4503	C4154;C9156	contexte	Fornix, repère partiel ; apport A2 direct non établi.
 461	1	13	TA12:4503	C9154;C9152	contexte	Rameaux A2 vers substance perforée ; ne pas confondre courts et longue.
 462	1	13	TA12:4503	C9155	source_registre_C	Subcallosale conditionnelle, note18 ; origine souvent communicante, non A2 imposée.
+463	1	13	TA12:4507	C9170	source_registre_C	Axe non additif vis-à-vis de C9141.
+464	1	13	TA12:4507	C9172	source_registre_C	Rameaux calleux courts.
+465	1	13	TA12:4507	C9173	source_registre_C	Rameaux calleux longs.
 466	1	13	TA12:4502	C9143	source_registre_C	A3 précalleux.
 467	1	13	TA12:4505	C9162	source_registre_C	Callosomarginale, présence et origine variables.
 468	1	13–14	TA12:4506	C9165	source_registre_C	Frontale anteromédiale ; provenance documentée variable.
@@ -77,7 +80,13 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 471	1	14	TA12:4505	C9168;C1441;C4183	contexte	Rameau cingulaire à individualiser, aucun trajet réalisé déduit des seuls repères.
 472	1	14	TA12:4505	C9169	source_registre_C	Paracentral conditionnel ; réemploi au repère 474 sans présumer deux branches.
 473	1	14	TA12:4502	C9144	source_registre_C	A4 supracalleux.
+474	1	14	TA12:4508	C9169	rattachement	Réemploi du paracentral, provenance A4 et C9162 variable ; pas de duplication du repère 472.
+475	1	14	TA12:4508	C9180;C9178;C9179	contexte	Complexe précunéal ; correspondance du repère et du fournisseur principal à confirmer.
 476	1	14	TA12:4502	C9145	source_registre_C	A5 postcalleux.
+477	1	14	TA12:4508	C9178	source_registre_C	Branche pariétale supérieure.
+478	1	14	TA12:4508	C9179	source_registre_C	Branche pariétale inférieure.
+479	1	14	TA12:4508	C9181	contexte	Rameaux pariéto-occipitaux d'origine antérieure, preuve individuelle manquante ; pas de synonymie avec l'axe postérieur.
+480	1	14	TA12:4507	C9176;C9172;C9173;C9174;C9175	contexte	Rameaux calleux inférieurs, identité à établir et distinguer des classes courtes, longues et cingulocalleuses.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

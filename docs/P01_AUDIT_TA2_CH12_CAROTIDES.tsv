@@ -140,8 +140,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4504	rattache	C9157;C9158;C9159;C9161	Orbitofrontale médiale, postérieure note17, connexions corticales médiale–latérale et origines communes variables ; distinction de la frontopolaire et de l'axe oculaire. Voir §370.	A_REVOIR	VERIFIE_SOURCE
 4505	rattache	C9162;C9163;C9168;C9169;C9143;C9144	Axe callosomarginal et variantes, rameau cingulaire à vérifier individuellement et paracentral conditionnel ; TNA467,471,472, réemploi des segments A3/A4. Voir §371.	A_REVOIR	VERIFIE_SOURCE
 4506	rattache	C9164;C9165;C9166;C9167;C9161	Collectif frontal non additif, TNA468–470, branches internes à provenance variable, réemploi des troncs communs et distinction frontopolaire. Voir §371.	A_REVOIR	VERIFIE_SOURCE
-4507	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
-4508	differe	C0293	Branche du segment antérieur ; ne pas déduire une circulation collatérale	A_REVOIR	VERIFIE_SOURCE
+4507	rattache	C9170;C9171;C9172;C9173;C9174;C9175;C9176;C9141;C9163	Axe péricalleux et variantes, rameaux calleux courts et longs, cingulocalleux et réseau pial commun ; TNA463–465 directes et 480 contexte ; non additif vis-à-vis des segments et variantes. Voir §372.	A_REVOIR	VERIFIE_SOURCE
+4508	rattache	C9177;C9178;C9179;C9180;C9181;C9182;C9169	Collectif pariétal, branches supérieure et inférieure, complexe précunéal et connexions, observable d'âge. TNA474 avec C9169 réemployé, 475 et 479 contextuels, 477/478 directs. Voir §372.	A_REVOIR	VERIFIE_SOURCE
 4509	rattache	C0294	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
 4510	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE
 4511	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE

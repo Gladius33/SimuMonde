@@ -29,7 +29,7 @@ C1005	A02	C1004	interface	Syndesmose, catégorie de jonction fibreuse	TH08:H3.02
 C1006	A02	C1005	structure	Ligament interosseux, instance régionale à distinguer du ligament générique	TH08:H3.02.00.0.01003	G06	deferred	NON_EVALUE
 C1007	A02	C1006	component	Fibre collagénique du contexte ligament interosseux	TH08:H3.02.00.0.01004	G06	deferred	NON_EVALUE
 C1008	A02	C1004	interface	Gomphose, jonction dentaire à distinguer des jonctions locomotrices	TH08:H3.02.00.0.01005	G05;G06	deferred	NON_EVALUE
-C1009	A02	C1008	tissue	Desmodonte, tissu d'interface dentaire distinct de la dent	TH08:H3.02.00.0.01006	G05;G06	deferred	NON_EVALUE
+C1009	A02	C1008	tissue	Desmodonte, tissu d'interface dentaire distinct de la dent Apports péridentaires C8896 distincts des branches pulpaires ; microarchitecture et réponse à la charge à vérifier.	TH08:H3.02.00.0.01006	G05;G06	deferred	NON_EVALUE
 C1010	A02	-	interface	Jonction cartilagineuse, catégorie de liaison	TH08:H3.02.00.0.02001	G06	deferred	NON_EVALUE
 C1011	A02	C1010	interface	Synchondrose, jonction cartilagineuse primaire	TH08:H3.02.00.0.02002	G06;G11	deferred	NON_EVALUE
 C1012	A02	C0960	tissue	Cartilage de croissance bipolaire, organisation décrite en contexte de synchondrose	TH08:H3.02.00.0.02003	G11	deferred	NON_EVALUE

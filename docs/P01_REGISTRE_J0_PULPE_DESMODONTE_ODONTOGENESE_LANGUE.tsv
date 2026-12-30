@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C3326	A07	C3267	tissue	Pulpe dentaire, tissu vivant contenu dans les espaces C3271, vascularisation et innervation distinctes de la cavité	TH08:H3.04.01.0.02060;TH08_folio:47	G05;G09;G01;G12	deferred	NON_EVALUE
+C3326	A07	C3267	tissue	Pulpe dentaire, tissu vivant contenu dans les espaces C3271, vascularisation et innervation distinctes de la cavité Réseau C8892, états radiculaires C8894 et microcirculation selon âge C8895 distincts de l'espace pulpaire.	TH08:H3.04.01.0.02060;TH08_folio:47	G05;G09;G01;G12	deferred	NON_EVALUE
 C3327	A07	C3326	cell	Cellule pulpaire selon catégorie histologique, sous-populations et phénotypes à distinguer	TH08:H3.04.01.0.02061;TH08_folio:47	G05;G09	deferred	NON_EVALUE
 C3328	A07	C3326	cell	Odontoblaste, cellule formatrice de dentine dont prolongement C3294 est distinct	TH08:H3.04.01.0.02062;TH08_folio:47	G05;G09;G11;G15	deferred	NON_EVALUE
 C3329	A07	C3326	tissue	Couche sous-odontoblastique, territoire cellulaire distinct de la bordure odontoblastique	TH08:H3.04.01.0.02063;TH08_folio:47	G05;G09	deferred	NON_EVALUE

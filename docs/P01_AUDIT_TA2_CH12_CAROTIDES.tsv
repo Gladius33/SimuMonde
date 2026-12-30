@@ -129,9 +129,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4493	rattache	C9083;C9082;C8905;C8999;C9073	Apport dural régional de provenance ethmoïdale postérieure, distinct de la méningée postérieure ; réemploi des lits partagés.	A_REVOIR	VERIFIE_SOURCE
 4494	rattache	C9084;C6718;C6744;C8979;C8978	Ancrage du repère de provenance ; contribution au carrefour C8979 reste hypothèse à vérifier sans recréer de réseau.	A_REVOIR	VERIFIE_SOURCE
 4495	rattache	C9085;C6724;C6757;C6773;C8977	Ancrage des latérales postérieures ethmoïdales ; séparation origine sphénopalatine et territoire muqueux, raccords à confirmer.	A_REVOIR	VERIFIE_SOURCE
-4496	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4497	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4498	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
+4496	rattache	C9088;C9089;C9090;C9038;C9098	Collectif médial et branches par paupière, provenance et raccords variables ; distinction de l'apport lacrymal latéral.	A_REVOIR	VERIFIE_SOURCE
+4497	rattache	C9039;C9091;C9092;C9093;C9094;C9097;C9089	Réemploi du réseau supérieur existant K2165 ; repère TA nommé singulier, subdivisions anatomiques distinctes, homologie exacte à contrôler.	A_REVOIR	VERIFIE_SOURCE
+4498	rattache	C9040;C9095;C9096;C9090;C9099	Réemploi du réseau inférieur K2166 ; distinction marginale et périphérique, présence et raccords variables sans assimiler le collectif au seul repère.	A_REVOIR	VERIFIE_SOURCE
 4499	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4500	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4501	differe	C0291	Branche distincte du territoire de l’axe ophtalmique ; à territorialiser	A_REVOIR	VERIFIE_SOURCE

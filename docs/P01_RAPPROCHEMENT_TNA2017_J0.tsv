@@ -282,7 +282,12 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 3906	3	10	TA12:4484	C5965	contexte	Oblique inférieur, cible tissulaire.
 3907	3	10	TA12:4484	C5966	contexte	Releveur, cible tissulaire distincte des six muscles rotateurs.
 3911	3	11	-	C4462	contexte	Organe cible des artères, pas équivalence à l'artère.
+3912	3	11	TA12:4497	C4462	contexte	Cible supérieure, distincte du réseau C9039.
+3913	3	11	TA12:4498	C4462	contexte	Cible inférieure, distincte du réseau C9040.
+3921	3	11	TA12:4496	C9098	contexte	Angle médial : repère de région du réseau, pas équivalence artérielle.
 3926	3	11	-	C4463	contexte	Derme palpébral, site du signal C9041.
+3927	3	11	TA12:4497	C4464	contexte	Support tarsal supérieur, distinct de l'arcade.
+3928	3	11	TA12:4498	C4464	contexte	Support tarsal inférieur, distinct de l'arcade.
 3950	3	11	-	C4477	contexte	Glande cible, distincte de son axe artériel.
 3951	3	11	-	C9036	source_registre_C	Lobe orbital anatomique, pas nouvelle glande.
 3952	3	12	-	C9037	source_registre_C	Lobe palpébral, pas équivalence à branche artérielle.

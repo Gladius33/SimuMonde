@@ -26,7 +26,7 @@ C4917	A02	C4916	interface	Surface articulaire de la fosse mandibulaire, région 
 C4918	A01	C4907	region	Tubercule articulaire du temporal, relief osseux distinct de l'éminence articulaire selon note 102	TA02:714	G05;G06;G13;G15	deferred	NON_EVALUE
 C4919	A01	C4918	region	Éminence articulaire, relief de guidage mandibulaire distinct du tubercule selon note 102, pente et contact variables	TA02:715	G05;G06;G13;G15	deferred	NON_EVALUE
 C4920	A01	C4907	region	Face cérébrale de l'écaille temporale, frontière osseuse en regard du contenu cérébral, pas une couche supplémentaire	TA02:716	G06;G12	deferred	NON_EVALUE
-C4921	A01	C4849	interface	Fissure pétrotympanique, repère de sortie de la corde du tympan via le canalicule antérieur ; distincte du nerf et de l'activité gustative	TA02:717	G05;G08;G12;G13	deferred	NON_EVALUE
+C4921	A01	C4849	interface	Fissure pétrotympanique, repère de sortie de la corde du tympan via le canalicule antérieur ; distincte du nerf et de l'activité gustative Passage de l'antérieure tympanique C8884 à distinguer du trajet nerveux.	TA02:717	G05;G08;G12;G13	deferred	NON_EVALUE
 C4922	A01	C4849	interface	Fissure pétrosquameuse, jonction entre portions pétreuse et squameuse ; distinguer état de continuité et perméabilité	TA02:718	G06;G11;G15	deferred	NON_EVALUE
 C4923	A01	C4849	interface	Fissure tympanosquameuse, limite osseuse dont la continuité médiale avec les fissures pétrotympanique et pétrosquameuse est décrite note 103	TA02:719	G06;G11;G12;G15	deferred	NON_EVALUE
 C4924	A01	C4849	interface	Fissure tympanomastoïdienne, repère de jonction osseuse distinct des cavités et des fibres voisines	TA02:720	G06;G11;G12;G13;G15	deferred	NON_EVALUE

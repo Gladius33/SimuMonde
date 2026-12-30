@@ -43,7 +43,7 @@ C4495	T01	C4494	tissue	Épithélium cylindrique simple tympanique, distribution 
 C4496	T01	C4495	cell	Cellule épithéliale ciliée tympanique, activité et direction à mesurer	TH08:H3.11.09.2.01004[f113]	G09;G13	deferred	NON_EVALUE
 C4497	T01	C4494	tissue	Épithélium pavimenteux simple tympanique, distinct de la région cylindrique	TH08:H3.11.09.2.01005[f113]	G09;G13	deferred	NON_EVALUE
 C4498	A11	C4492	interface	Membrane tympanique secondaire (fenêtre ronde), distincte de la membrane tympanique principale	TH08:H3.11.09.2.01006[f113]	G13	deferred	NON_EVALUE
-C4499	A11	C4492	interface	Membrane tympanique principale, interface entre conduit externe et cavité	TH08:H3.11.09.2.01007[f113]	G13	deferred	NON_EVALUE
+C4499	A11	C4492	interface	Membrane tympanique principale, interface entre conduit externe et cavité Réseaux par face C8881 et apport muqueux aux osselets C8886, distincts des propriétés mécaniques.	TH08:H3.11.09.2.01007[f113]	G13	deferred	NON_EVALUE
 C4500	T01	C4499	layer	Strate muqueuse du tympan, face interne	TH08:H3.11.09.2.01008[f113]	G09;G13	deferred	NON_EVALUE
 C4501	T02	C4499	layer	Strate fibreuse tympanique, géométrie et module distincts	TH08:H3.11.09.2.01009[f113]	G06;G13	deferred	NON_EVALUE
 C4502	T02	C4501	observable	Fibres internes circulaires du tympan, orientation imprimée sans somme de populations	TH08:H3.11.09.2.01010[f113]	G06;G13	deferred	NON_EVALUE

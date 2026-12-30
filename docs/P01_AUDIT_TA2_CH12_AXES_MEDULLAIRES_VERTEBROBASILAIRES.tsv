@@ -12,9 +12,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4534	rattache	C8429;C9311;C9312;C9314;C9300	Réemploi C8429 TNA745, réseau ganglionnaire et connexion postérieure distincts ; C9300 première jonction. Voir §383.	A_REVOIR	VERIFIE_SOURCE
 4535	rattache	C0298;C8430;C9313;C9314;C9315;C9300;C9318;C9298	Classe, TNA746/747 sous-types ; TNA525 provenance V2 contextuelle, réemploi C8430/C9300 ; ne pas doubler le remodelage. Voir §383.	A_REVOIR	VERIFIE_SOURCE
 4536	rattache	C9316;C9317;C9319;C9320;C9321;C9313;C9290	Apport dominant antérieur TNA744 ; note667 niveau usuel non invariant, multiplicité et morphométrie prénatale distinctes ; C9318 postérieure distincte. Voir §383.	A_REVOIR	VERIFIE_SOURCE
-4537	rattache	C0299	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
-4538	rattache	C0300	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
-4539	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4537	rattache	C0299;C8380;C8382;C9323;C9324	Réemploi classe et instances latéralisées ; naissance vertébrale variable, réponse de diamètre/vitesse selon posture distincte de perfusion. Voir §384.	A_REVOIR	VERIFIE_SOURCE
+4538	rattache	C0300;C9322;C9324;C9325;C9326;C9327;C9328;C9329;C9330;C9332;C8836;C9293;C9294	TNA520/521/522/527/531 ; TNA519 regroupement contextuel non additif. Origines, limites de segments, passage dural, géométrie et flux distincts ; réemploi connexions. Voir §384.	A_REVOIR	VERIFIE_SOURCE
+4539	rattache	C9331;C9302;C9309;C0298;C8428;C8429;C9313;C9314;C9326	TNA523 sous-ensemble V2, 524/525 destinations contextuelles, réemploi des branches génériques ; répartition par étage variable et flux non déduit. Voir §384.	A_REVOIR	VERIFIE_SOURCE
 4540	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
 4541	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
 4542	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE

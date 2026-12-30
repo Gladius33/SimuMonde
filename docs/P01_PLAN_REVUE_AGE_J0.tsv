@@ -3044,3 +3044,15 @@ V3042	—	AGE-06;AGE-07;AGE-08	50 moelles fixées et injectées ; présence dans
 V3043	—	AGE-07;AGE-08	190 cadavres âgés, dont 16 avec anévrisme ; distinction des populations et mesures fonctionnelles manquantes.	CANDIDATE_NON_QUALIFIEE
 V3044	—	AGE-06;AGE-07;AGE-08	70 patients vasculaires en première série, 63 avec repère visualisé et 20 avec trajet complet ; pas cohorte saine.	CANDIDATE_NON_QUALIFIEE
 V3045	—	AGE-00	28 spécimens fœtaux (4 moulages et 24 dissections), 15–24 semaines ; aucune trajectoire individuelle.	CANDIDATE_NON_QUALIFIEE
+V3046	—	AGE-06;AGE-07;AGE-08	Séries angiographiques et cadavériques ; origines des vertébrales, pas une mesure de tous les débits subclaviers.	CANDIDATE_NON_QUALIFIEE
+V3047	—	AGE-06	31 volontaires sains, moyenne 25 ans, postures standardisées et Doppler ; pas de profil pédiatrique ni de débit cérébral mesuré.	CANDIDATE_NON_QUALIFIEE
+V3048	—	AGE-06;AGE-07;AGE-08	300 adultes sains, classes d'âge et Doppler transcrânien ; mesure de vitesse, pas de bilan volumique complet des branches.	CANDIDATE_NON_QUALIFIEE
+V3049	—	AGE-06;AGE-07;AGE-08	2287 patients japonais en majorité avec suspicion ou maladie cerebrovasculaire ; seconde étude 266 cadavres ; aucune fréquence universelle saine.	CANDIDATE_NON_QUALIFIEE
+V3050	—	AGE-06;AGE-07;AGE-08	266 cadavres ; autre série 112 personnes 19–83 ans, 224 artères ; morphologie et non perfusion.	CANDIDATE_NON_QUALIFIEE
+V3051	—	AGE-06;AGE-07;AGE-08	500 trajets en imagerie ; six rachis cadavériques injectés, 12 côtés ; pas de relation dynamique saine ni de généralisation pédiatrique.	CANDIDATE_NON_QUALIFIEE
+V3052	—	AGE-06	30 cadavres adultes, 59 côtés, autre série 49 pièces sous-occipitales ; anatomie statique et asymétries, aucune mesure en mouvement.	CANDIDATE_NON_QUALIFIEE
+V3053	—	AGE-06;AGE-07;AGE-08	IRM 94 patients pour le passage dural ; deuxième étude anatomique, origine PICA/PSA variable ; aucune mesure globale du débit.	CANDIDATE_NON_QUALIFIEE
+V3054	—	AGE-06	94 examens IRM, histologie qualitative sur six pièces adultes préservées ; pas de mécanique de paroi in vivo.	CANDIDATE_NON_QUALIFIEE
+V3055	—	AGE-06;AGE-07;AGE-08	78 adultes sains 20–85 ans, 96 adultes sains 20–80 ans, autre série 96 volontaires 20–95 ans ; conclusions différentes sur l'âge, exclusion/techniques différentes.	CANDIDATE_NON_QUALIFIEE
+V3056	—	AGE-06	Six rachis injectés, 12 côtés ; seconde série 20 artères de dix cadavres adultes, pas de branches radiculaires ou médullaires observées en V3 dans cet échantillon ; pas une absence universelle.	CANDIDATE_NON_QUALIFIEE
+V3057	—	AGE-06;AGE-07;AGE-08	Séries d'imagerie 2287 patients, 500 artères et 112 personnes ; populations et protocoles différents, pas une fréquence généralisable à l'enfant.	CANDIDATE_NON_QUALIFIEE

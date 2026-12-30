@@ -120,11 +120,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4484	rattache	C9056;C9057;C9058;C5956;C5957;C5958;C5959;C5962;C5965;C5966	Pédicules musculaires variables, distincts des ciliaires antérieures et des effecteurs.	A_REVOIR	VERIFIE_SOURCE
 4485	rattache	C9059;C9060;C9061;C9062;C9063;C9064;C9053;C9048	Branches antérieures et réseaux superficiels/perforants, réemploi des cercles existants.	A_REVOIR	VERIFIE_SOURCE
 4486	rattache	C9065;C9066;C9067;C9068;C4748;C8872	Axe supraorbitaire, passage et réseau partagé distincts de la temporale superficielle.	A_REVOIR	VERIFIE_SOURCE
-4487	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4488	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4489	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4490	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4491	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+4487	rattache	C9069;C9070;C9071;C9072;C9078;C4708	Axe et portions contiguës, origine et trajet variables ; mesure de géométrie distincte de présence et de perfusion.	A_REVOIR	VERIFIE_SOURCE
+4488	rattache	C9073;C9072;C8905;C8999;C0469	Rameau antérieur vers dure : réemploi du lit dural régional sans équivalence à une branche méningée moyenne.	A_REVOIR	VERIFIE_SOURCE
+4489	rattache	C9074;C8979;C6718;C6744	Rameaux septaux de provenance ethmoïdale, réemploi du carrefour antérieur démontré en dissection, pas de deuxième réseau.	A_REVOIR	VERIFIE_SOURCE
+4490	rattache	C9075;C9076;C6724;C6732;C8977	Branches latérales intranasales et raccord de conque inférieure ; distinguer provenance, territoire muqueux et réseau externe.	A_REVOIR	VERIFIE_SOURCE
+4491	rattache	C9077;C9071;C4708;C4709	Variante note 664 : dissection et imagerie distinctes ; vérifier contenu vasculaire indépendamment de l'orifice osseux, pas de présence imposée.	A_REVOIR	VERIFIE_SOURCE
 4492	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4493	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4494	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE

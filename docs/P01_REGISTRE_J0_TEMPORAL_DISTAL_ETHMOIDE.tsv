@@ -31,7 +31,7 @@ C4922	A01	C4849	interface	Fissure pétrosquameuse, jonction entre portions pétr
 C4923	A01	C4849	interface	Fissure tympanosquameuse, limite osseuse dont la continuité médiale avec les fissures pétrotympanique et pétrosquameuse est décrite note 103	TA02:719	G06;G11;G12;G15	deferred	NON_EVALUE
 C4924	A01	C4849	interface	Fissure tympanomastoïdienne, repère de jonction osseuse distinct des cavités et des fibres voisines	TA02:720	G06;G11;G12;G13;G15	deferred	NON_EVALUE
 C4925	A01	C4651	structure	Ethmoïde, os de la base antérieure, cavité nasale et parois orbitaires ; distinguer matériau, cavités et maturation	TA02:721	G01;G02;G06;G09;G12;G13;G15	deferred	NON_EVALUE
-C4926	A01	C4925	structure	Lame criblée ethmoïdale, barrière perforée entre base antérieure et cavité nasale, distincte de la lame criblée sclérale C4279	TA02:722	G06;G08;G09;G12;G13;G15	deferred	NON_EVALUE
+C4926	A01	C4925	structure	Lame criblée ethmoïdale, barrière perforée entre base antérieure et cavité nasale, distincte de la lame criblée sclérale C4279 Rapports des portions C9072 distincts du passage des filets olfactifs et de la cavité nasale.	TA02:722	G06;G08;G09;G12;G13;G15	deferred	NON_EVALUE
 C4927	A01	C4926	interface	Foramens criblés, ensemble d'ouvertures osseuses pour des trajets notamment olfactifs C4266 ; distinguer nombre, surface et passage des fibres	TA02:723	G08;G12;G13;G15	deferred	NON_EVALUE
 C4928	A01	C4925	region	Crista galli de l'ethmoïde, relief médian et repère d'attache méningée distinct de la lame criblée	TA02:724	G06;G12;G15	deferred	NON_EVALUE
 C4929	A01	C4928	region	Aile de la crista galli, extension latérale variable, distincte de la crête et de la suture	TA02:725	G06;G12;G15	deferred	NON_EVALUE

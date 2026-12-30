@@ -22,7 +22,7 @@ C1425	A10	C1424	region	Opercule pariétal, repère distinct de l'opercule fronta
 C1426	A10	C1424	region	Gyrus postcentral, relief distinct des voies ascendantes Partie supérieure : apport paracentral C9169 candidat, sans uniformité du territoire.	TA14:5469;TNA2017:2034	G12;G13	deferred	NON_EVALUE
 C1427	A10	-	region	Lobe temporal du télencéphale, repère macroscopique	TA14:5488	G12;G13	deferred	NON_EVALUE
 C1428	A10	C1427	region	Opercule temporal, territoire voisin de l'insula	TA14:5490	G12;G13	deferred	NON_EVALUE
-C1429	A10	-	region	Insula, territoire cortical et repère macroscopique	TA14:5502;TNA2017:2279	G12;G13	deferred	NON_EVALUE
+C1429	A10	-	region	Insula, territoire cortical et repère macroscopique Trajet M2 C9184 distinct du réseau des petites branches insulaires à instruire.	TA14:5502;TNA2017:2279	G12;G13	deferred	NON_EVALUE
 C1430	A10	C1429	region	Sillon circulaire insulaire, frontière topographique	TA14:5444	G12;G13	deferred	NON_EVALUE
 C1431	A10	C1429	region	Seuil de l'insula, relief de transition distinct d'une limite cytoarchitectonique	TA14:5503	G12;G13	deferred	NON_EVALUE
 C1432	A10	C1429	region	Gyri courts de l'insula, ensemble de reliefs	TA14:5504	G12;G13	deferred	NON_EVALUE

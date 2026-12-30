@@ -87,8 +87,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4451	rattache	C8952;C8953;C8954;C8942;C8948;C8944	Axe antérieur distinct des canaux osseux et du nerf, origine et présence sensibles au stade et aux variantes ; réemploi C8942/C8948.	A_REVOIR	VERIFIE_SOURCE
 4452	rattache	C8955;C8941;C8892;C8894;C8895;C3276	Rameaux dentaires antérieurs, réemploi des tissus et observables, provenance par dent et stade à instruire.	A_REVOIR	VERIFIE_SOURCE
 4453	rattache	C8956;C8957;C8943;C8897;C3350;C8803	Rameaux péridentaires, réseaux muqueux et périostés, apports labiaux et infraorbitaires distincts ; origine précise à instruire.	A_REVOIR	VERIFIE_SOURCE
-4454	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4455	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4454	rattache	C8958;C8959;C8960;C8961;C4847;C1368;C0291	Note 662 : axe vidien, communications conditionnelles avec carotide interne, faisceau et géométrie osseuse selon âge distincts.	A_REVOIR	VERIFIE_SOURCE
+4455	differe	C8962;C8963;C8964;C8762;C0878	Rameau de provenance vidienne à confirmer ; artère ptérygovaginale distincte ou tronc commun, réseau pharyngotubaire réemployé sans identifier les deux origines.	A_REVOIR	VERIFIE_SOURCE
 4456	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4457	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4458	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

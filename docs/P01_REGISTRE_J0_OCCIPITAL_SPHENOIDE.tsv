@@ -77,5 +77,5 @@ C4843	A01	C4842	region	Sillon palatovaginal du processus vaginal, contribution �
 C4844	A01	C4842	region	Sillon vomérovaginal du processus vaginal, contribution à la paroi du canal C4692 dans le crâne articulé (note 92), pas canal indépendant	TA02:636	G06;G08;G12	deferred	NON_EVALUE
 C4845	A01	C4838	structure	Hamulus ptérygoïde, crochet osseux régional de la lame médiale, géométrie et variation à distinguer du tendon	TA02:637	G02;G05;G06;G13	deferred	NON_EVALUE
 C4846	A01	C4845	region	Sillon du hamulus ptérygoïde, repère de passage tendineux, distinct du déplacement et de la tension du voile	TA02:638	G02;G05;G06;G13	deferred	NON_EVALUE
-C4847	A01	C4836	structure	Canal ptérygoïdien, passage osseux distinct du nerf du canal C1368, des vaisseaux et de leurs signaux	TA02:639	G01;G05;G08;G12;G13	deferred	NON_EVALUE
+C4847	A01	C4836	structure	Canal ptérygoïdien, passage osseux distinct du nerf du canal C1368, des vaisseaux et de leurs signaux Raccord C8958–C8961 : axe et connexions vasculaires, géométrie osseuse et faisceau séparés.	TA02:639	G01;G05;G08;G12;G13	deferred	NON_EVALUE
 C4848	A01	C4836	region	Processus ptérygospineux, relief à présence et configuration régionale à contrôler ; ne pas imposer un pont ou canal osseux	TA02:640	G06;G12;G13	deferred	NON_EVALUE

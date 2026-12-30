@@ -17,7 +17,7 @@ C1364	A10	C1361	structure	Division maxillaire du trijumeau (V2), modalités de f
 C1365	A10	C1364	structure	Rameaux de communication entre V2 et ganglion ptérygopalatin	TA14:6218;TNA2017:2801	G05;G12;G13	deferred	NON_EVALUE
 C1366	A10	-	structure	Ganglion ptérygopalatin, relais autonome distinct des trajets sensitifs de passage	TA14:6665;TNA2017:3483	G05;G12;G13	deferred	NON_EVALUE
 C1367	A10	C1285	structure	Grand nerf pétreux, composantes autonomes et afférentes à différencier	TA14:6289;TNA2017:2859	G05;G12;G13	deferred	NON_EVALUE
-C1368	A10	-	structure	Nerf du canal ptérygoïdien, trajet de convergence à décrire	TA14:6290;TNA2017:2860	G05;G12;G13	deferred	NON_EVALUE
+C1368	A10	-	structure	Nerf du canal ptérygoïdien, trajet de convergence à décrire Raccord C8960, distinguer fibres en continuité des vaisseaux et de leurs signaux.	TA14:6290;TNA2017:2860	G05;G12;G13	deferred	NON_EVALUE
 C1369	A10	-	structure	Grand nerf palatin, trajet régional distinct des petits palatins	TA14:6224;TNA2017:3491	G05;G12;G13	deferred	NON_EVALUE
 C1370	A10	-	structure	Petits nerfs palatins, ensemble de trajets à préciser	TA14:6227;TNA2017:3493	G05;G12;G13	deferred	NON_EVALUE
 C1371	A10	C1370	structure	Nerf palatin moyen, repère de subdivision	TA14:6228	G05;G12;G13	deferred	NON_EVALUE

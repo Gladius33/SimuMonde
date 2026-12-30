@@ -16,7 +16,7 @@ C4687	A01	C4684	structure	Palais osseux, support du palais dur C1351 et de la mu
 C4688	A01	C4687	structure	Grand canal palatin, trajet osseux distinct du grand nerf palatin C1369 et des vaisseaux	TA02:462	G01;G05;G08;G12	deferred	NON_EVALUE
 C4689	A01	C4688	interface	Grand foramen palatin, ouverture à distinguer du canal et de ses contenus	TA02:463	G01;G05;G08;G12	deferred	NON_EVALUE
 C4690	A01	C4687	region	Fosse incisive, dépression osseuse médiane distincte de la papille incisive C1356 ; nombre d'ouvertures variable selon note 69	TA02:464	G05;G06;G12	deferred	NON_EVALUE
-C4691	A01	C4684	structure	Canal palatovaginal, trajet osseux local, distinct du canal vomérovaginal même si des synonymes imprimés se recouvrent	TA02:466	G01;G08;G12	deferred	NON_EVALUE
+C4691	A01	C4684	structure	Canal palatovaginal, trajet osseux local, distinct du canal vomérovaginal même si des synonymes imprimés se recouvrent C8963 décrit la voie ptérygovaginale ; distinguer canal de l'artère et vérifier les variantes de provenance.	TA02:466	G01;G08;G12	deferred	NON_EVALUE
 C4692	A01	C4684	structure	Canal vomérovaginal, repère distinct du palatovaginal et du vomérorostral	TA02:467	G01;G08;G12	deferred	NON_EVALUE
 C4693	A01	C4684	structure	Canal vomérorostral, passage entre vomer et rostre sphénoïdal selon note 70	TA02:468	G01;G08;G12	deferred	NON_EVALUE
 C4694	A01	C4651	region	Orbite osseuse, ensemble des parois par côté, non additionnable aux os constitutifs ; distinct du globe C4271	TA02:469	G06;G12;G13;G15	deferred	NON_EVALUE

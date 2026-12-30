@@ -41,11 +41,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4405	rattache	C8838;C8839;C8840;C8824;C8825;C0290	Axe auriculaire postérieur distinct du rameau occipital, géométrie et territoires avec possibilités de remplacement ; aucune réserve déduite.	A_REVOIR	VERIFIE_SOURCE
 4406	rattache	C8841;C8842;C8843;C4891;C4894;C1285	Provenances alternatives et réseaux nerveux intra/extratemporaux ; distinguer artère, canal et nerf.	A_REVOIR	VERIFIE_SOURCE
 4407	rattache	C8844;C8845;C4896;C1288;C4493;C8764	Ancrage proposé, relation à la corde du tympan citée par revue à vérifier sur source primaire ; microvascularisation régionale distincte de provenance.	A_REVOIR	VERIFIE_SOURCE
-4408	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4409	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-4410	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4411	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4412	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4408	rattache	C8846;C8847;C8848;C8844;C8822;C4854	Collectif mastoïdien de provenance tympanique postérieure, confirmation primaire de distribution requise ; microcanaux et apport occipital distincts.	A_REVOIR	VERIFIE_SOURCE
+4409	rattache	C8849;C8850;C6010;C5083;C8844	Repère entre parenthèses, apport musculaire non établi par les études de l'étrier osseux ou de l'artère embryonnaire persistante.	A_REVOIR	VERIFIE_SOURCE
+4410	rattache	C8851;C8840;C8825;C8824;C4486	Rameau de provenance auriculaire postérieure, réseau cutané réemployé sans identifier au rameau d'origine occipitale.	A_REVOIR	VERIFIE_SOURCE
+4411	rattache	C8852;C8840;C8831;C8832;C8825	Rameau occipital de l'axe auriculaire postérieur, concordance des divisions terminales à établir ; réseau recouvrant non additif.	A_REVOIR	VERIFIE_SOURCE
+4412	rattache	C8853;C8854;C8855;C1232;C8842	Apport glandulaire et nourricier nerveux distincts, perfusion globale et sécrétion non attribuées au seul rameau.	A_REVOIR	VERIFIE_SOURCE
 4413	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4414	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4415	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

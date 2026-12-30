@@ -10,7 +10,7 @@ C6006	A03	C4486	structure	Muscle antitragique, trajet du relief antitragique, di
 C6007	A03	C4486	structure	Muscle transverse du pavillon, faisceaux de la face postérieure ; distinguer activité associée au regard et mouvement du pavillon.	TA04:2099	G06;G12;G13	deferred	NON_EVALUE
 C6008	A03	C4486	structure	Muscle oblique du pavillon, trajet postérieur à mesurer distinct du transverse ; continuités et présence à vérifier.	TA04:2100	G06;G12;G13	deferred	NON_EVALUE
 C6009	A03	C4492	structure	Tenseur du tympan, trajet dans son semi-canal C4864 vers marteau ; innervation et action mécanique distinctes du stapédien. Ne pas déduire contraction du seul signal d'impédance.	TA04:2102	G06;G12;G13	deferred	NON_EVALUE
-C6010	A03	C4492	structure	Stapédien, muscle attaché à l'étrier ; commande réflexe et mouvement ossiculaire à distinguer du tenseur du tympan.	TA04:2103	G06;G12;G13	deferred	NON_EVALUE
+C6010	A03	C4492	structure	Stapédien, muscle attaché à l'étrier ; commande réflexe et mouvement ossiculaire à distinguer du tenseur du tympan. Le rameau C8849 est conditionnel ; les mesures de réponse C8850 n'attestent pas sa présence.	TA04:2103	G06;G12;G13	deferred	NON_EVALUE
 C6011	A03	C3174	structure	Masséter, muscle en rapport avec arcade zygomatique et mandibule ; parties décrites non additionnées à son volume agrégé.	TA04:2105	G05;G06;G12;G13	deferred	NON_EVALUE
 C6012	A03	C6011	region	Partie superficielle du masséter, orientation et attaches propres ; architecture lamellaire réelle et recrutement par tâche à vérifier.	TA04:2106	G05;G06;G12;G13	deferred	NON_EVALUE
 C6013	A03	C6011	region	Partie profonde du masséter, orientation et attaches profondes ; ne pas réduire toute la région à une subdivision bipartite fixe.	TA04:2107	G05;G06;G12;G13	deferred	NON_EVALUE

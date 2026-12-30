@@ -5,7 +5,7 @@ C1545	A10	-	structure	Organe sous-commissural, repère à préciser selon matura
 C1546	A10	C0242	region	Éminence médiane, territoire d'interface neuroendocrine	TA14:5784;TNA2017:1746;TH08:H3.08.02.2.00028	G03;G12;G14	deferred	NON_EVALUE
 C1547	A10	-	boundary	Lame terminale, limite du troisième ventricule Apports subcallosaux candidats C9155/C9156, repère de lame terminale distinct du septum. Distribution C9156 réemployée sous collectif C9239, pas de dédoublement de branche sur TNA448.	TA14:5776;TNA2017:1748	G12	deferred	NON_EVALUE
 C1548	A10	-	structure	Toile choroïdienne du troisième ventricule	TA14:5787;TNA2017:1737	G08;G12	deferred	NON_EVALUE
-C1549	A10	C0242	region	Tuber cinereum, repère basal hypothalamique TNA431 conditionnel, branche spécifique non établie.	TNA2017:1731	G12	deferred	NON_EVALUE
+C1549	A10	C0242	region	Tuber cinereum, repère basal hypothalamique TNA431 conditionnel, branche spécifique non établie. Apports de provenance communicante postérieure C9263, distinguer référence choroïdienne TNA431 conditionnelle.	TNA2017:1731	G12	deferred	NON_EVALUE
 C1550	A09	-	structure	Ensemble endocrinien dispersé, repère non additif	TH08:H3.08.01.0.00001	G05;G12	deferred	NON_EVALUE
 C1551	A09	C1098	cell	Cellule endocrine gastro-entéro-pancréatique, famille territoriale	TH08:H3.08.01.0.00003	G05;G12	deferred	NON_EVALUE
 C1552	A10	C0242	region	Regroupement parvocellulaire, délimitation à instruire	TH08:H3.08.02.1.00002	G12	deferred	NON_EVALUE
@@ -51,7 +51,7 @@ C1591	A10	-	component	Matériel neurosecrétoire, à décomposer sans compter la
 C1592	A10	C0241	component	Corpuscule neurosecrétoire du territoire postérieur	TH08:H3.08.02.2.00039	G03;G12	deferred	NON_EVALUE
 C1593	A10	C0241	cell	Pituicyte, cellule de soutien neurohypophysaire ; morphotypes et phénotypes de marquage variables, contacts neurovasculaires à caractériser sans inférer directement une commande ou une vitesse de sécrétion.	TH08:H3.08.02.2.00040;PMID:7188885;PMID:8148959	G03;G08;G12	deferred	NON_EVALUE
 C1594	A04	C0291	vessel	Artères hypophysaires supérieures, nombre et provenance variables le long de la carotide interne ; apport à tige, complexe optique et réseau primaire C1596. Distinguer les branches infundibulaires issues de la communicante postérieure ou ophtalmique ; réemploi C9001. TNA404 est un repère, pas l'origine de toutes les branches.	TA12:4468;TNA2017:404;TH08:H3.08.02.2.00041;PMID:30649535;PMID:30004277;PMID:3344626	G01;G07;G08;G12;G13;G14	deferred	NON_EVALUE
-C1595	A04	-	vessel	Artère infundibulo-tubérale, origine à préciser Réemploi au réseau C9001, mais concordance d'origine avec branches infundibulaires d'une autre nomenclature à vérifier.	TH08:H3.08.02.2.00042	G01;G08;G12	deferred	NON_EVALUE
+C1595	A04	-	vessel	Artère infundibulo-tubérale, origine à préciser Réemploi au réseau C9001, mais concordance d'origine avec branches infundibulaires d'une autre nomenclature à vérifier. TNA512 apports tubéraux C9263 documentés ; concordance au rameau infundibulo-tubéral non démontrée.	TH08:H3.08.02.2.00042	G01;G08;G12	deferred	NON_EVALUE
 C1596	A04	C0342	structure	Réseau capillaire primaire du système porte Apports C1594 et réseau C9001 ; distinguer lit capillaire primaire des conduits artériels.	TH08:H3.08.02.2.00043	G08;G12	deferred	NON_EVALUE
 C1597	A04	C1596	structure	Réseau superficiel primaire, territoire local	TH08:H3.08.02.2.00044	G08;G12	deferred	NON_EVALUE
 C1598	A04	C1596	vessel	Boucle capillaire courte du réseau primaire	TH08:H3.08.02.2.00045	G08;G12	deferred	NON_EVALUE

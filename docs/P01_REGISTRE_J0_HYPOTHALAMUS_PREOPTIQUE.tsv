@@ -19,7 +19,7 @@ C1510	A10	C1507	region	Noyau périfornical	TA14:5727;TNA2017:1938	G12	deferred	N
 C1511	A10	C1507	region	Noyau dorsomédial de l’hypothalamus	TA14:5728;TNA2017:1931	G12	deferred	NON_EVALUE
 C1512	A10	C1507	region	Noyau ventromédial de l’hypothalamus	TA14:5729;TNA2017:1937	G12	deferred	NON_EVALUE
 C1513	A10	C1500	region	Secteur tubéral de la zone latérale hypothalamique	TA14:5730;TNA2017:1939	G12	deferred	NON_EVALUE
-C1514	A10	C0242	region	Région hypothalamique postérieure	TA14:5731;TNA2017:1940	G12	deferred	NON_EVALUE
+C1514	A10	C0242	region	Région hypothalamique postérieure Apports C9267 de prémamillaire à distinguer des branches directes et des noyaux individuels.	TA14:5731;TNA2017:1940	G12	deferred	NON_EVALUE
 C1515	A10	C1522	region	Noyau médial du corps mamillaire	TA14:5732;TNA2017:1946	G12	deferred	NON_EVALUE
 C1516	A10	C1522	region	Noyau latéral du corps mamillaire	TA14:5733;TNA2017:1945	G12	deferred	NON_EVALUE
 C1517	A10	C1514	region	Noyau tubéromamillaire	TA14:5734;TNA2017:1944	G12	deferred	NON_EVALUE
@@ -27,7 +27,7 @@ C1518	A10	C0242	region	Noyau tubéral latéral, repère à préciser	TA14:5735;T
 C1519	A10	C1500	region	Secteur postérieur de la zone latérale hypothalamique	TA14:5736;TNA2017:1941	G12	deferred	NON_EVALUE
 C1520	A10	C0242	region	Région dorsale hypothalamique	TA14:5737	G12	deferred	NON_EVALUE
 C1521	A10	C1514	region	Noyau postérieur de l’hypothalamus	TA14:5738;TNA2017:1948	G12	deferred	NON_EVALUE
-C1522	A10	C1514	region	Corps mamillaire, repère englobant ses noyaux	TNA2017:1723	G12	deferred	NON_EVALUE
+C1522	A10	C1514	region	Corps mamillaire, repère englobant ses noyaux Apports mamillaires C9268 de prémamillaire ou directs, territoire global distinct des noyaux.	TNA2017:1723	G12	deferred	NON_EVALUE
 C1523	A10	C1501	region	Noyau antérieur hypothalamique distinct de la région entière	TNA2017:1920	G12	deferred	NON_EVALUE
 C1524	A10	C1504	region	Secteur dorsolatéral supraoptique	TNA2017:1925	G12	deferred	NON_EVALUE
 C1525	A10	C1504	region	Secteur dorsomédial supraoptique	TNA2017:1926	G12	deferred	NON_EVALUE

@@ -3,6 +3,7 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 350	1	10	TA12:4463	C0291	rattachement	Répétition de l'axe dans le cercle, pas de nouvel axe.
 351	1	11	TA12:4516	C0293;C9140	contexte	Axe cérébral antérieur dans liste du cercle ; segment précommunicant à distinguer de l'axe entier.
 352	1	11	TA12:4517	C9237	rattachement	Même classe que TNA445, pas deux connexions obligatoires.
+353	1	11	TA12:4521	C9254	rattachement	Même classe dans le cercle.
 357	1	11	TA12:4463	C0291	rattachement	Axe détaillé selon note 12 ; même identifiant que 350.
 358	1	11	TA12:4463	C8982	rattachement	Segment cervical, frontières à valider.
 359	1	11	TA12:4367;TA12:4463	C0288;C8737;C8738	rattachement	Sinus et bulbe déjà répertoriés, champ barosensible distinct.
@@ -26,6 +27,7 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 399	1	12	TA12:4463	C9253;C9001	contexte	Apport du nerf optique, distinction branches directes/hypophysaires et portion exacte.
 400	1	12	TA12:4463	C9251;C9246	contexte	Tractus sous C6 dans TNA ; preuve directe pour portion communicante C7 distincte ; pas de rameau C6 individualisé démontré.
 401	1	12	TA12:4463;TA12:4520	C8988	rattachement	Segment C7, deux sous-portions C9243/C9244 non additives ; pas équivalence avec l'artère communicante.
+402	1	12	TA12:4521	C9254	rattachement	Même classe au départ carotidien.
 403	1	12	TA12:4501	C9111	rattachement	Repère de départ carotidien, même axe que 410.
 404	1	12	TA12:4468	C1594;C9001	rattachement	Hypophysaires supérieures, origines variables, ne pas imposer le seul segment communicant.
 405	1	12	TA12:4520	C9245	rattachement	Collectif direct C7, non additif.
@@ -129,6 +131,18 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 504	1	14	TA12:4515	C9229;C9230	contexte	Repère postcentral distinct dans TNA ; identité au pariétal antérieur ou départ distinct selon observé, pas de dédoublement imposé.
 505	1	14	TA12:4515	C9230;C9229	rattachement	Pariétale antérieure définie notamment par trajet postcentral ; relation individuelle à vérifier.
 506	1	14	TA12:4515	C9231	rattachement	Pariétale postérieure de provenance moyenne, distincte des péricalleuses.
+507	1	14	TA12:4521	C9254	rattachement	Même classe détaillée par les branches.
+508	1	14	TA12:4522	C9258	contexte	Postérolatérales TNA, postéromédiales TA ; provenance commune, partition à instruire.
+509	1	14	TA12:4522	C9259	contexte	Classe antérieure à comparer au regroupement à trois secteurs.
+510	1	14	TA12:4522	C9261	contexte	Classe postérieure à comparer au regroupement à trois secteurs.
+511	1	14	TA12:4522	C9262;C9001	rattachement	Apport chiasmatique de provenance communicante, réseau partagé réemployé.
+512	1	14	TA12:4522	C9263;C1595	rattachement	Territoire tubéral attesté, concordance de branche infundibulo-tubérale non présumée.
+513	1	15	TA12:4522	C9263;C9264	contexte	Directions médiales du collectif, filiation précise non démontrée.
+514	1	15	TA12:4522	C9263;C9264	contexte	Directions latérales du collectif, filiation précise non démontrée.
+515	1	15	TA12:4522	C9266	rattachement	Prémamillaire, origine alternative cérébrale postérieure possible.
+516	1	15	TA12:4522	C9267	rattachement	Apport hypothalamique issu de la prémamillaire.
+517	1	15	TA12:4522	C9268	rattachement	Apport mamillaire issu de la prémamillaire.
+518	1	15	TA12:4522	C9254;C9266	contexte	Proximité du III, preuves nourricières P1/P2 ; origine spécifique prémamillaire non démontrée.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

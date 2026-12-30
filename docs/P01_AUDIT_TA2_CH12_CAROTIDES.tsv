@@ -154,6 +154,6 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4518	rattache	C9239;C9240;C9241;C9242;C9155;C9156	Perforantes de provenance communicante ; TNA446–449, 447/448 contextuels, réemploi subcallosale et distribution C9155/C9156, distinction callosale médiane ; K2295/V2864 et K2296/V2865. Voir §377.	A_REVOIR	VERIFIE_SOURCE
 4519	rattache	C9140;C9237;C0293;C9146;C9149	Réemploi de la portion précommunicante A1 C9140 et K2276/V2845 ; TNA439 déjà présent. Voir §378.	A_REVOIR	VERIFIE_SOURCE
 4520	rattache	C8988;C9243;C9244;C9245;C9246;C9247;C9248;C9249;C9250;C9111;C1594;C9001	C7 partition Gibo en deux sous-portions non additives ; TNA401/403/404 réemployés, 405–408 détaillés, 407 contextuel ; distinct des rameaux directs C6. Voir §378.	A_REVOIR	VERIFIE_SOURCE
-4521	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE
-4522	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE
+4521	rattache	C9254;C9255;C9256;C9257;C0295;C8988;C9233;C9236	Communicante postérieure, TNA353/402/507 même classe, variantes dont type fœtal et limites de mesure de perfusion ; réemploi cercle et C7. Voir §379.	A_REVOIR	VERIFIE_SOURCE
+4522	rattache	C9258;C9259;C9260;C9261;C9262;C9263;C9264;C9265;C9266;C9267;C9268;C9269;C9001;C1595	Collectif de provenance communicante, TA postéromédiales/TNA postérolatérales contexte sans synonymie imposée ; TNA508–518, certains repères contextuels ; prémamillaire et connexions distinctes. Voir §379.	A_REVOIR	VERIFIE_SOURCE
 4523	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE

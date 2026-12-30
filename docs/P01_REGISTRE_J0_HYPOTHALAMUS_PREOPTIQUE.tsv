@@ -6,7 +6,7 @@ C1497	A10	C1494	region	Noyau préoptique latéral	TA14:5713;TNA2017:1980	G12	def
 C1498	A10	C0242	region	Zone hypothalamique proche du ventricule	TA14:5715;TNA2017:1950	G12	deferred	NON_EVALUE
 C1499	A10	C0242	region	Zone hypothalamique médiale	TA14:5716;TNA2017:1951	G12	deferred	NON_EVALUE
 C1500	A10	C0242	region	Zone hypothalamique latérale	TA14:5717;TNA2017:1952	G12	deferred	NON_EVALUE
-C1501	A10	C0242	region	Région hypothalamique antérieure Rameaux A1 C9151 à distinguer des branches de la communicante antérieure.	TA14:5718;TNA2017:1919	G12	deferred	NON_EVALUE
+C1501	A10	C0242	region	Région hypothalamique antérieure Rameaux A1 C9151 à distinguer des branches de la communicante antérieure. Rameaux C9241 de provenance communicante antérieure attestés sur région, pas sur chaque noyau.	TA14:5718;TNA2017:1919	G12	deferred	NON_EVALUE
 C1502	A10	C1501	region	Noyau périventriculaire hypothalamique antérieur	TA14:5719;TNA2017:1921	G12	deferred	NON_EVALUE
 C1503	A10	C1501	region	Noyau suprachiasmatique	TA14:5720;TNA2017:1923	G12;G13;G07	deferred	NON_EVALUE
 C1504	A10	C1501	region	Noyau supraoptique	TA14:5721;TNA2017:1924	G12;G03	deferred	NON_EVALUE

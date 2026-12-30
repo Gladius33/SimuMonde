@@ -1,5 +1,8 @@
 tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
+349	1	10	TA12:4516	C0295	rattachement	Même ensemble topologique, non additif.
 350	1	10	TA12:4463	C0291	rattachement	Répétition de l'axe dans le cercle, pas de nouvel axe.
+351	1	11	TA12:4516	C0293;C9140	contexte	Axe cérébral antérieur dans liste du cercle ; segment précommunicant à distinguer de l'axe entier.
+352	1	11	TA12:4517	C9237	rattachement	Même classe que TNA445, pas deux connexions obligatoires.
 357	1	11	TA12:4463	C0291	rattachement	Axe détaillé selon note 12 ; même identifiant que 350.
 358	1	11	TA12:4463	C8982	rattachement	Segment cervical, frontières à valider.
 359	1	11	TA12:4367;TA12:4463	C0288;C8737;C8738	rattachement	Sinus et bulbe déjà répertoriés, champ barosensible distinct.
@@ -56,6 +59,11 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 442	1	13	TA12:4503	C9151	contexte	Distribution supraoptique régionale ; rameau individuel non isolé.
 443	1	13	TA12:4503	C9151	source_registre_C	Perforantes A1, sites d'entrée distincts des territoires.
 444	1	13	TA12:4503	C9151;C1501	contexte	Territoire préoptique, provenance individuelle à instruire.
+445	1	13	TA12:4517	C9237	rattachement	Communicante antérieure, même repère que TNA352.
+446	1	13	TA12:4518	C9239	rattachement	Collectif propre à la communicante, distinct d'A1.
+447	1	13	TA12:4518	C9240	contexte	Repère suprachiasmatique ; provenance et territoire documentés, concordance individuelle à vérifier.
+448	1	13	TA12:4518	C9156;C9239	contexte	Rameau commissural médian nommé par TNA, distribution commissurale documentée sans preuve de concordance exacte.
+449	1	13	TA12:4518	C9242	rattachement	Callosale médiane conditionnelle, extension distale distincte de la subcallosale ; configurations à vérifier.
 450	1	13	TA12:4502	C9141	source_registre_C	Portion distale non additive.
 451	1	13	TA12:4502	C9142	source_registre_C	A2, infracalleux.
 452	1	13	TA12:4503	C9152	source_registre_C	Striée longue récurrente, origine variable.

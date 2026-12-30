@@ -7,11 +7,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4529	rattache	C9302;C9303;C8418;C8425;C8440;C5172;C0298	Branche générique, entrée foraminale et provenance ; TNA523 contexte V2, réemploi TA4539 ; distinguer branche et jonction médullaire. Voir §382.	A_REVOIR	VERIFIE_SOURCE
 4530	rattache	C8426;C5167;C5701;C9304;C9305;C9307	Note629 confirme repère postcentral réemployé, réseau rétrocorporéal et osseux distincts; non synonyme C9291. Identité individuelle aux réseaux à instruire. Voir §382.	A_REVOIR	VERIFIE_SOURCE
 4531	rattache	C8427;C5170;C5165;C9306;C9308	Note629 confirme repère prélaminaire réemployé; distinguer voies dorsales ou translaminaires et centres d'ossification, continuité exacte à établir. Voir §382.	A_REVOIR	VERIFIE_SOURCE
-4532	repere	C0296;C0297	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE
-4533	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
-4534	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
-4535	rattache	C0298	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
-4536	differe	C0296;C0297;C0298	Origine, racine et pénétration médullaire à distinguer par niveau avant d’attribuer un trajet	A_REVOIR	VERIFIE_SOURCE
+4532	rattache	C9309;C8428;C8429;C9302;C9310;C9311	Collectif non additif, TNA524 contexte V2; distinguer rameaux nourriciers et afférences axiales. Voir §383.	A_REVOIR	VERIFIE_SOURCE
+4533	rattache	C8428;C9310;C9309;C9313	Réemploi C8428, TNA743 ; distinguer terminaison radiculaire et continuité médullaire. Voir §383.	A_REVOIR	VERIFIE_SOURCE
+4534	rattache	C8429;C9311;C9312;C9314;C9300	Réemploi C8429 TNA745, réseau ganglionnaire et connexion postérieure distincts ; C9300 première jonction. Voir §383.	A_REVOIR	VERIFIE_SOURCE
+4535	rattache	C0298;C8430;C9313;C9314;C9315;C9300;C9318;C9298	Classe, TNA746/747 sous-types ; TNA525 provenance V2 contextuelle, réemploi C8430/C9300 ; ne pas doubler le remodelage. Voir §383.	A_REVOIR	VERIFIE_SOURCE
+4536	rattache	C9316;C9317;C9319;C9320;C9321;C9313;C9290	Apport dominant antérieur TNA744 ; note667 niveau usuel non invariant, multiplicité et morphométrie prénatale distinctes ; C9318 postérieure distincte. Voir §383.	A_REVOIR	VERIFIE_SOURCE
 4537	rattache	C0299	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
 4538	rattache	C0300	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
 4539	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE

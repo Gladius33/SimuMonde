@@ -3029,3 +3029,18 @@ V3027	—	AGE-06;AGE-07;AGE-08	Microartériographie de 93 corps vertébraux adul
 V3028	—	AGE-05;AGE-06;AGE-07;AGE-08	323 TDM en contexte de cancer colique, 15–89 ans ; résolution et limites de détection à contrôler, aucun profil sain complet.	CANDIDATE_NON_QUALIFIEE
 V3029	—	AGE-02	Deux études néonatales séparées, effectifs et âge postnatal précis non établis dans le relevé ; ne qualifie pas la transition.	CANDIDATE_NON_QUALIFIEE
 V3030	—	AGE-00	30 fœtus de longueur crânio-caudale 31–180 mm dans l'étude des centres ; série distincte de 19 fœtus. Pas de courbe longitudinale ni de débit.	CANDIDATE_NON_QUALIFIEE
+V3031	—	AGE-00;AGE-02;AGE-06	Séries anatomiques distinctes, pas de cohorte exhaustive selon âge.	CANDIDATE_NON_QUALIFIEE
+V3032	—	AGE-02;AGE-06	Onze périnates lumbosacrés et 15 cadavres adultes cervicothoraciques dans études séparées.	CANDIDATE_NON_QUALIFIEE
+V3033	—	AGE-00;AGE-06;AGE-07	Études différentes de la racine, du ganglion fœtal et de la moelle ; aucune identité des réseaux présumée.	CANDIDATE_NON_QUALIFIEE
+V3034	—	AGE-02	Onze périnates injectés, queue de cheval lumbosacrée ; pas de courbes longitudinales ni de généralisation cervicale.	CANDIDATE_NON_QUALIFIEE
+V3035	—	AGE-06;AGE-07;AGE-08	140 préparations de ganglions humains d'âges différents ; effectifs par classe et flux à déterminer.	CANDIDATE_NON_QUALIFIEE
+V3036	—	AGE-00	Fœtus humains 17–24 semaines, moulages et microscopie électronique.	CANDIDATE_NON_QUALIFIEE
+V3037	—	AGE-06;AGE-07;AGE-08	20 adultes cadavériques et 9 patients dans une série, 25 cadavres dans une autre ; pas de référence saine uniforme.	CANDIDATE_NON_QUALIFIEE
+V3038	—	AGE-06;AGE-07;AGE-08	30 moelles en série anatomique et 20 cadavres dans autre étude ; aucune continuité imposée.	CANDIDATE_NON_QUALIFIEE
+V3039	—	AGE-06;AGE-07;AGE-08	Série angiographique clinique, présence d'un contributeur T3–T7 observée dans 43 patients, 86 % de la série ; pas invariant.	CANDIDATE_NON_QUALIFIEE
+V3040	—	AGE-06;AGE-07;AGE-08	30 moelles injectées et 25 cadavres dans séries distinctes ; définition de dominance à préciser.	CANDIDATE_NON_QUALIFIEE
+V3041	—	AGE-06;AGE-07;AGE-08	25 cadavres et 27 grandes artères selon définition de la série, variations de multiplicité ; pas fréquence universelle.	CANDIDATE_NON_QUALIFIEE
+V3042	—	AGE-06;AGE-07;AGE-08	50 moelles fixées et injectées ; présence dans 36 cas, non constante, âge par classe à instruire.	CANDIDATE_NON_QUALIFIEE
+V3043	—	AGE-07;AGE-08	190 cadavres âgés, dont 16 avec anévrisme ; distinction des populations et mesures fonctionnelles manquantes.	CANDIDATE_NON_QUALIFIEE
+V3044	—	AGE-06;AGE-07;AGE-08	70 patients vasculaires en première série, 63 avec repère visualisé et 20 avec trajet complet ; pas cohorte saine.	CANDIDATE_NON_QUALIFIEE
+V3045	—	AGE-00	28 spécimens fœtaux (4 moulages et 24 dissections), 15–24 semaines ; aucune trajectoire individuelle.	CANDIDATE_NON_QUALIFIEE

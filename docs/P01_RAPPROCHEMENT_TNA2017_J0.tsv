@@ -145,6 +145,8 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 517	1	15	TA12:4522	C9268	rattachement	Apport mamillaire issu de la prémamillaire.
 518	1	15	TA12:4522	C9254;C9266	contexte	Proximité du III, preuves nourricières P1/P2 ; origine spécifique prémamillaire non démontrée.
 523	1	15	TA12:4529;TA12:4539	C9302	contexte	Provenance V2 cervicale, rapprochement contextuel au type générique, instance individuelle à réemployer en TA4539.
+524	1	15	TA12:4532	C9309	contexte	Rameaux radiculaires de provenance V2, sous-ensemble cervical du collectif.
+525	1	15	TA12:4535	C0298	contexte	Afférence segmentaire de provenance cervicale V2, ne pas assimiler à la totalité des afférences.
 534	1	15	TA12:4527	C0297;C9293	contexte	Spinale postérieure sous PICA, origine alternative vertébrale ; même classe longitudinale, provenance à vérifier.
 540	1	15	TA12:4525	C0296;C9287	contexte	Spinale antérieure sous V4, branche d'alimentation à distinguer de l'axe longitudinal.
 568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1.
@@ -162,6 +164,11 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 740	1	20	TA12:4527	C0297	rattachement	Axes longitudinaux postérieurs réemployés.
 741	1	20	TA12:4527	C9296;C9297	rattachement	Réseau pial, distinguer connexions de surface et réseau du cône.
 742	1	20	TA12:4528	C9301	rattachement	Collectif de branches spinales non additif ; ne pas réduire aux apports intramédullaires.
+743	1	20	TA12:4533	C8428	rattachement	Repère antérieur, continuité médullaire non présumée.
+744	1	20	TA12:4536	C9316	rattachement	Grande radiculaire antérieure, non la grande postérieure.
+745	1	20	TA12:4534	C8429	rattachement	Repère postérieur, distinguer C9314.
+746	1	20	TA12:4535	C9313	rattachement	Sous-type segmentaire médullaire antérieur.
+747	1	20	TA12:4535	C9314	rattachement	Sous-type segmentaire médullaire postérieur, jonction C9300.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.
 862	1	24-25	TA14:6084	C0459	rattachement	Noyau pudendal spinal, distinct du nerf périphérique.

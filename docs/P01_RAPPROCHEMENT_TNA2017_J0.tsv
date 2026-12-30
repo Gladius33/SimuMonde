@@ -19,8 +19,16 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 395	1	12	TA12:4466	C8998	contexte	Rameau méningé du segment ophtalmique TNA, rapprochement contextuel avec rameau supraclinoïdien ; origine exacte non établie.
 396	1	12	TA12:4469	C0292	rattachement	Axe ophtalmique, provenance variable, ne pas confondre segment carotide homonyme.
 401	1	12	TA12:4463	C8988	rattachement	Segment communicant, pas équivalence avec l'artère communicante.
+403	1	12	TA12:4501	C9111	rattachement	Repère de départ carotidien, même axe que 410.
 404	1	12	TA12:4468	C1594;C9001	rattachement	Hypophysaires supérieures, origines variables, ne pas imposer le seul segment communicant.
 409	1	12	TA12:4465	C8992	rattachement	Repère non additif selon note 14, limites variables.
+410	1	12	TA12:4501	C9111	rattachement	Axe détaillé, réemploi 403.
+411	1	12	TA12:4501	C9117	source_registre_C	Rameaux pour plexus latéral, apport postérieur à distinguer.
+412	1	12	TA12:4501	C0487	contexte	Repère conditionnel : branche antérieure non confirmée par étude directe ; réseau de toile surtout postérieur (PMID:6399831).
+413	1	12	TA12:4501	C9120	source_registre_C	Collectif perforantes, pas de stock ajouté.
+414	1	12	TA12:4501	C9121	source_registre_C	Rameaux à provenance choroïdienne antérieure, distincts des lenticulostriés.
+416	1	12	TA12:4501	C9122	source_registre_C	Rameaux du tractus optique d'origine choroïdienne, distincts des carotidiens directs.
+417	1	12	TA12:4501	C9123	source_registre_C	Rameaux du genouillé latéral, tissu C4013 distinct.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

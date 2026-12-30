@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0469	A10	-	structure	Dure-mère crânienne	TA14:5371	G12	deferred	NON_EVALUE
+C0469	A10	-	structure	Dure-mère crânienne Apports méningés C8901/C8760, couches et réseaux vasculaires C8905, rapports nerveux et mastocytes C8906 distincts du parenchyme cérébral.	TA14:5371	G12	deferred	NON_EVALUE
 C0470	A10	-	structure	Dure-mère spinale	TA14:5382	G12	deferred	NON_EVALUE
 C0471	A10	-	structure	Arachnoïde, repère commun aux territoires crânien et spinal	TA14:5386	G12	deferred	NON_EVALUE
 C0472	A10	-	structure	Pie-mère, enveloppe en contact avec le système nerveux central	TA14:5405	G12	deferred	NON_EVALUE

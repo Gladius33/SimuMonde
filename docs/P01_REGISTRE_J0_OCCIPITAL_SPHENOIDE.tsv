@@ -63,7 +63,7 @@ C4829	A01	C4820	interface	Bord pariétal de la grande aile, jonction avec parié
 C4830	A01	C4820	interface	Bord squameux de la grande aile, jonction avec portion squameuse temporale ; une interface de contact à définir par stade, pas une nouvelle suture	TA02:620	G06;G11;G15	deferred	NON_EVALUE
 C4831	A01	C4820	structure	Foramen rond, canal osseux distinct du trajet de la division maxillaire du trijumeau et de son activité	TA02:621	G06;G08;G12;G13;G15	deferred	NON_EVALUE
 C4832	A01	C4820	interface	Foramen ovale sphénoïdal, ouverture osseuse pour structures notamment mandibulaires, distincte du foramen ovale cardiaque C0416	TA02:622	G06;G08;G12;G13;G15	deferred	NON_EVALUE
-C4833	A01	C4820	interface	Foramen épineux, ouverture osseuse distincte du trajet de l'artère méningée moyenne et de son débit	TA02:624	G01;G08;G12;G15	deferred	NON_EVALUE
+C4833	A01	C4820	interface	Foramen épineux, ouverture osseuse distincte du trajet de l'artère méningée moyenne et de son débit Raccord topographique proposé C8901/C8902 ; absence osseuse non preuve suffisante de l'origine.	TA02:624	G01;G08;G12;G15	deferred	NON_EVALUE
 C4834	A01	C4820	region	Épine du sphénoïde, relief d'attaches locales, distinct du ligament ou du muscle	TA02:626	G06;G13	deferred	NON_EVALUE
 C4835	A01	C4820	region	Sillon de la trompe auditive sur sphénoïde, repère osseux distinct de la trompe tissulaire C4508/C4512 et de son ouverture	TA02:627	G06;G09;G13	deferred	NON_EVALUE
 C4836	A01	C4797	structure	Processus ptérygoïde, constituant sphénoïdal, lames et attaches distinctes	TA02:628	G05;G06;G13;G15	deferred	NON_EVALUE

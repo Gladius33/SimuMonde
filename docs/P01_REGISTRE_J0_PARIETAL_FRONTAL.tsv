@@ -1,7 +1,7 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C4726	A01	C4663	structure	Os pariétal, élément latéralisable de la voûte C4663, propriétés et maturation par site	TA02:504	G06;G11;G12;G15	deferred	NON_EVALUE
 C4727	A01	C4726	region	Face interne du pariétal, limite régionale en regard de la dure-mère, sans épaisseur autonome	TA02:505	G06;G12	deferred	NON_EVALUE
-C4728	A01	C4727	region	Sillon pariétal de l'artère méningée moyenne, instance régionale d'empreinte C4673 distincte du vaisseau	TA02:506	G01;G08;G12	deferred	NON_EVALUE
+C4728	A01	C4727	region	Sillon pariétal de l'artère méningée moyenne, instance régionale d'empreinte C4673 distincte du vaisseau Rameau C8912 et variation de dominance C8913 ; empreinte distincte de lumière et débit.	TA02:506	G01;G08;G12	deferred	NON_EVALUE
 C4729	A01	C4726	region	Face externe du pariétal, limite régionale en regard du péricrâne C4652, non nouvelle table osseuse	TA02:507	G06;G11	deferred	NON_EVALUE
 C4730	A01	C4729	region	Ligne temporale supérieure du pariétal, repère d'attache fasciale distinct du tendon et de la force	TA02:508	G06	deferred	NON_EVALUE
 C4731	A01	C4729	region	Ligne temporale inférieure du pariétal, repère de limite musculaire distinct de la ligne supérieure	TA02:509	G06	deferred	NON_EVALUE
@@ -14,7 +14,7 @@ C4737	A01	C4726	region	Angle frontal du pariétal, jonction géométrique à rap
 C4738	A01	C4726	region	Angle occipital du pariétal, jonction géométrique à rapprocher de lambda et C4660 selon stade ; non identité avec la fontanelle	TA02:516	G06;G11;G15	deferred	NON_EVALUE
 C4739	A01	C4726	region	Angle sphénoïdal du pariétal, jonction géométrique à rapprocher de ptérion et C4661 selon stade ; non identité avec la fontanelle	TA02:517	G06;G11;G15	deferred	NON_EVALUE
 C4740	A01	C4726	region	Angle mastoïdien du pariétal, jonction géométrique à rapprocher de astérion et C4662 selon stade ; non identité avec la fontanelle	TA02:518	G06;G11;G15	deferred	NON_EVALUE
-C4741	A01	C4726	interface	Foramen pariétal, orifice inconstant éventuellement associé à une veine émissaire ; présence et nombre par côté distincts du flux	TA02:519	G01;G08;G12	deferred	NON_EVALUE
+C4741	A01	C4726	interface	Foramen pariétal, orifice inconstant éventuellement associé à une veine émissaire ; présence et nombre par côté distincts du flux Communication artérielle conditionnelle C8874 distincte de veine émissaire, sans imposer contenu constant.	TA02:519	G01;G08;G12	deferred	NON_EVALUE
 C4742	A01	C4651	structure	Os frontal, constituant de la voûte, base et orbite ; compartiments et état de fusion à distinguer	TA02:520	G06;G11;G12;G13;G15	deferred	NON_EVALUE
 C4743	A01	C4742	region	Écaille frontale, portion de l'os frontal, non masse additionnelle	TA02:521	G06;G11;G15	deferred	NON_EVALUE
 C4744	A01	C4743	region	Face externe de l'écaille frontale, frontière osseuse avec les tissus de revêtement	TA02:522	G06;G11	deferred	NON_EVALUE

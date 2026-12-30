@@ -69,5 +69,5 @@ C4088	T04	C4082	observable	Neurone multiforme dans la nomenclature historique de
 C4089	T04	C4082	observable	Neurone en touffe dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01065[f99]	G12;G13	deferred	NON_EVALUE
 C4090	T04	C4082	observable	Neurone pyramidal dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01066[f99]	G12;G13	deferred	NON_EVALUE
 C4091	T04	C4082	observable	Neurone étoilé dans la nomenclature historique de l'allocortex	TH08:H3.11.03.6.01067[f99]	G12;G13	deferred	NON_EVALUE
-C4092	A10	C4024	structure	Bulbe olfactif, territoire de réception et relais à détailler	TH08:H3.11.03.6.01068[f99]	G12;G13	deferred	NON_EVALUE
+C4092	A10	C4024	structure	Bulbe olfactif, territoire de réception et relais à détailler Apports orbitofrontaux médiaux et postérieurs C9157/C9158, réseau partagé C9159 sans déduire apport homogène.	TH08:H3.11.03.6.01068[f99]	G12;G13	deferred	NON_EVALUE
 C4093	T04	C4092	observable	Cellule dite olfactive dans le contexte du bulbe au folio 99	TH08:H3.11.03.6.01069[f99]	G12;G13	deferred	NON_EVALUE

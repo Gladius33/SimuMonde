@@ -59,7 +59,7 @@ C4150	T04	C4148	layer	Couche pyramidale du subiculum	TH08:H3.11.03.6.01126[f101]
 C4151	T04	C4148	layer	Couche polymorphe du subiculum	TH08:H3.11.03.6.01127[f101]	G12;G13	deferred	NON_EVALUE
 C4152	T04	C4148	structure	Trajet traversant décrit près du subiculum, voie perforante à vérifier	TH08:H3.11.03.6.01128[f101]	G12;G13	deferred	NON_EVALUE
 C4153	T04	C4138	structure	Alveus de l'hippocampe, couche de fibres	TH08:H3.11.03.6.01129[f101]	G12;G13	deferred	NON_EVALUE
-C4154	T04	C4024	structure	Commissure du fornix, repère de trajet distinct de l'alveus Repère partiel seulement pour TNA427, origine choroïdienne antérieure précise à vérifier.	TH08:H3.11.03.6.01130[f101]	G12;G13	deferred	NON_EVALUE
+C4154	T04	C4024	structure	Commissure du fornix, repère de trajet distinct de l'alveus Repère partiel seulement pour TNA427, origine choroïdienne antérieure précise à vérifier. Apports au fornix C9156 ; provenance A2 directe TNA460 à vérifier.	TH08:H3.11.03.6.01130[f101]	G12;G13	deferred	NON_EVALUE
 C4155	T04	C4154	observable	Faisceaux dorsaux commissuraux, qualification comparative à vérifier	TH08:H3.11.03.6.01131[f101]	G12;G13	deferred	NON_EVALUE
 C4156	T04	C4154	observable	Faisceaux ventraux commissuraux, qualification comparative à vérifier	TH08:H3.11.03.6.01132[f101]	G12;G13	deferred	NON_EVALUE
 C4157	A10	C4024	region	Cortex entorhinal, interface régionale non assimilée à tout allocortex	TH08:H3.11.03.7.00001[f101]	G12;G13	deferred	NON_EVALUE

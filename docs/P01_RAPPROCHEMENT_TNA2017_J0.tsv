@@ -59,6 +59,16 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 450	1	13	TA12:4502	C9141	source_registre_C	Portion distale non additive.
 451	1	13	TA12:4502	C9142	source_registre_C	A2, infracalleux.
 452	1	13	TA12:4503	C9152	source_registre_C	Striée longue récurrente, origine variable.
+453	1	13	TA12:4504	C9157	source_registre_C	Orbitofrontale médiale distincte de la latérale.
+454	1	13	TA12:4504	C9158	source_registre_C	Postérieure note17, relation de branchement avec médiale à arbitrer.
+455	1	13	TA12:4502	C9160	source_registre_C	Frontopolaire distincte, origine variable.
+456	1	13	TA12:4503	C9153	source_registre_C	Collectif A2, provenance distincte de communicante.
+457	1	13	TA12:4503	C9153;C1501	contexte	Distribution régionale, rameau A2 hypothalamique non isolé.
+458	1	13	TA12:4503	C9153;C9156	contexte	Apports septaux documentés depuis communicante, branche A2 directe non établie.
+459	1	13	TA12:4503	C9153;C9156	contexte	Commissure antérieure cérébrale, provenance A2 à confirmer.
+460	1	13	TA12:4503	C4154;C9156	contexte	Fornix, repère partiel ; apport A2 direct non établi.
+461	1	13	TA12:4503	C9154;C9152	contexte	Rameaux A2 vers substance perforée ; ne pas confondre courts et longue.
+462	1	13	TA12:4503	C9155	source_registre_C	Subcallosale conditionnelle, note18 ; origine souvent communicante, non A2 imposée.
 466	1	13	TA12:4502	C9143	source_registre_C	A3 précalleux.
 473	1	14	TA12:4502	C9144	source_registre_C	A4 supracalleux.
 476	1	14	TA12:4502	C9145	source_registre_C	A5 postcalleux.

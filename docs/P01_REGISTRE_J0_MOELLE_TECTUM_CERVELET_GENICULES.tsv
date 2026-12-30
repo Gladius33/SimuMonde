@@ -8,10 +8,10 @@ C3965	T04	C3960	observable	Neurone de corne dorsale, distinguer afférence et re
 C3966	T04	C3047	observable	Interneurone spinal, classe régionale sans signe synaptique imposé	TH08:H3.11.02.0.00007[f96]	G12;G13	deferred	NON_EVALUE
 C3967	T04	C3960	observable	Neurone de faisceau spinal, destination et liaisons à préciser	TH08:H3.11.02.0.00008[f96]	G12;G13	deferred	NON_EVALUE
 C3968	A10	-	region	Encéphale comme repère global non additif, territoire à subdiviser	TH08:H3.11.03.0.00001[f96]	G12;G13	deferred	NON_EVALUE
-C3969	A10	C3968	region	Mésencéphale, territoire macroscopique non additif Contexte de C9138/C9139 et TNA435 ; distinguer base du pédoncule, substance noire et noyau rouge.	TH08:H3.11.03.3.00001[f96]	G12;G13	deferred	NON_EVALUE
-C3970	A10	C3969	region	Toit du mésencéphale, subdiviser les territoires colliculaires	TH08:H3.11.03.3.01001[f96]	G12;G13	deferred	NON_EVALUE
-C3971	A10	C3970	structure	Colliculus supérieur, repérer couches et voies rétiniennes et autres afférences	TH08:H3.11.03.3.01002[f96]	G12;G13	deferred	NON_EVALUE
-C3972	A10	C3970	structure	Colliculus inférieur, distinguer territoires du relais auditif	TH08:H3.11.03.3.01003[f96]	G12;G13	deferred	NON_EVALUE
+C3969	A10	C3968	region	Mésencéphale, territoire macroscopique non additif Contexte de C9138/C9139 et TNA435 ; distinguer base du pédoncule, substance noire et noyau rouge. Apports P1 C9276/C9278 et circumférentiels C9279/C9280, pas de perfusion uniforme.	TH08:H3.11.03.3.00001[f96]	G12;G13	deferred	NON_EVALUE
+C3970	A10	C3969	region	Toit du mésencéphale, subdiviser les territoires colliculaires Colliculaire C9281, territoire général à distinguer des apports des autres axes.	TH08:H3.11.03.3.01001[f96]	G12;G13	deferred	NON_EVALUE
+C3971	A10	C3970	structure	Colliculus supérieur, repérer couches et voies rétiniennes et autres afférences Apports colliculaires C9281 à préciser par couches ; pas de correspondance sélective démontrée.	TH08:H3.11.03.3.01002[f96]	G12;G13	deferred	NON_EVALUE
+C3972	A10	C3970	structure	Colliculus inférieur, distinguer territoires du relais auditif Apports colliculaires C9281 à préciser par noyaux ; pas de correspondance sélective démontrée.	TH08:H3.11.03.3.01003[f96]	G12;G13	deferred	NON_EVALUE
 C3973	A10	C3972	region	Noyau central du colliculus inférieur, distinguer noyau et coque	TH08:H3.11.03.3.01004[f96]	G12;G13	deferred	NON_EVALUE
 C3974	A10	C3972	region	Cortex dorsal du colliculus inférieur, délimitation et couches de la nomenclature	TH08:H3.11.03.3.01005[f96]	G12;G13	deferred	NON_EVALUE
 C3975	T04	C3974	layer	Couche 1 du cortex dorsal dans la nomenclature du folio 96, frontière régionale à contrôler	TH08:H3.11.03.3.01006[f96]	G12;G13	deferred	NON_EVALUE

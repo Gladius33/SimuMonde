@@ -4,6 +4,7 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 351	1	11	TA12:4516	C0293;C9140	contexte	Axe cérébral antérieur dans liste du cercle ; segment précommunicant à distinguer de l'axe entier.
 352	1	11	TA12:4517	C9237	rattachement	Même classe que TNA445, pas deux connexions obligatoires.
 353	1	11	TA12:4521	C9254	rattachement	Même classe dans le cercle.
+355	1	11	TA12:4523	C0303;C9270	contexte	Axe cérébral postérieur listé dans le cercle ; portion P1 seule composante longitudinale précommunicante.
 357	1	11	TA12:4463	C0291	rattachement	Axe détaillé selon note 12 ; même identifiant que 350.
 358	1	11	TA12:4463	C8982	rattachement	Segment cervical, frontières à valider.
 359	1	11	TA12:4367;TA12:4463	C0288;C8737;C8738	rattachement	Sinus et bulbe déjà répertoriés, champ barosensible distinct.
@@ -143,6 +144,13 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 516	1	15	TA12:4522	C9267	rattachement	Apport hypothalamique issu de la prémamillaire.
 517	1	15	TA12:4522	C9268	rattachement	Apport mamillaire issu de la prémamillaire.
 518	1	15	TA12:4522	C9254;C9266	contexte	Proximité du III, preuves nourricières P1/P2 ; origine spécifique prémamillaire non démontrée.
+568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1.
+569	1	16	TA12:4523	C9270	rattachement	Segment précommunicant distinct de l'axe.
+570	1	16	TA12:4523	C9270	contexte	Rameau méningé P1 nommé ; étude de Davidoff et Schechter décrit P2, concordance non démontrée.
+571	1	16	TA12:4523	C9272;C9273	contexte	Collectif central paramédian de P1 ; concordance individuelle à vérifier.
+572	1	16	TA12:4523	C9279	rattachement	Circumférentielles courtes, distinctes des inter-pédonculaires courtes.
+573	1	16	TA12:4523	C9273;C9275	rattachement	Thalamoperforantes, variante conditionnelle Percheron.
+574	1	16	TA12:4523	C9281	rattachement	Colliculaire, provenance P1 ou P2 selon observation, ne pas dupliquer.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

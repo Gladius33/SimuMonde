@@ -35,7 +35,7 @@ C4271	A11	-	structure	Globe oculaire ; agrégat anatomique non additionné aux e
 C4272	A10	C4271	structure	Segment intraoculaire du nerf optique distinct du globe et des fibres rétiniennes Arrivée de C9009 via trajet C9010, portion intraoculaire C9011 ; ne pas confondre apport rétinien et perfusion propre du nerf. Apport ciliaire au nerf antérieur, branches paraoptiques C9043 et cercle C9045 conditionnel ; distingue apport au nerf et couche rétinienne superficielle.	TH08:H3.11.08.0.00003[f107]	G12;G13	deferred	NON_EVALUE
 C4273	A11	C4271	region	Enveloppe fibreuse externe ; sclère et cornée comme régions distinctes	TH08:H3.11.08.1.00001[f107]	G13	deferred	NON_EVALUE
 C4274	T02	C4273	tissue	Sclère, charpente fibreuse régionale	TH08:H3.11.08.1.01001[f107]	G06;G13	deferred	NON_EVALUE
-C4275	A11	C4274	layer	Plan épiscléral, interface externe	TH08:H3.11.08.1.01002[f107]	G13	deferred	NON_EVALUE
+C4275	A11	C4274	layer	Plan épiscléral, interface externe Réseau vasculaire C9062 à distinguer du plan tissulaire, des branches perforantes et du retour veineux.	TH08:H3.11.08.1.01002[f107]	G13	deferred	NON_EVALUE
 C4276	T02	C4274	tissue	Substance propre sclérale, distinguer géométrie et résistance	TH08:H3.11.08.1.01003[f107]	G06;G13	deferred	NON_EVALUE
 C4277	A11	C4274	observable	Lame fusca sclérale en latin, traduction anglaise désignant une lame suprachoroïdienne de cornée : discordance maintenue	TH08:H3.11.08.1.01004[f107]	G13	deferred	NON_EVALUE
 C4278	T02	C4274	cell	Cellule pigmentée en contexte scléral, localisation à confirmer	TH08:H3.11.08.1.01005[f107]	G09;G13	deferred	NON_EVALUE

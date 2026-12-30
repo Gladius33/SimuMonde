@@ -252,6 +252,7 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 3644	3	3	-	C4300	rattachement	Lame choriocapillaire, non plexus rétinien.
 3645	3	3	-	C4301	rattachement	Complexe basal, non débit.
 3653	3	4	-	C4299;C9055	contexte	Collectif vasculaire choroïdien non additif.
+3655	3	4	TA12:4485	C9059	rattachement	Artères ciliaires antérieures, distinguer pédicules musculaires.
 3656	3	4	-	C9046	source_registre_C	Troncs postérieurs, non simple addition des branches.
 3657	3	4	TA12:4479	C9042	rattachement	Branches courtes.
 3658	3	4	TA12:4480	C9045	rattachement	Cercle vasculaire périneural, non tendineux.
@@ -272,6 +273,14 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 3837	3	9	TA12:4475	C9022	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
 3838	3	9	TA12:4475	C9023	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
 3882	3	10	-	C9013	rattachement	Artère hyaloïde transitoire ; repère conditionnel distinct du canal C4461.
+3896	3	10	TA12:4484	C0392	contexte	Collectif des effecteurs cibles, distinct des artères.
+3897	3	10	TA12:4484	C5956	contexte	Droit supérieur, cible tissulaire.
+3898	3	10	TA12:4484	C5957	contexte	Droit inférieur, cible tissulaire.
+3899	3	10	TA12:4484	C5958	contexte	Droit médial, cible tissulaire.
+3900	3	10	TA12:4484	C5959	contexte	Droit latéral, cible tissulaire.
+3903	3	10	TA12:4484	C5962	contexte	Oblique supérieur, cible tissulaire.
+3906	3	10	TA12:4484	C5965	contexte	Oblique inférieur, cible tissulaire.
+3907	3	10	TA12:4484	C5966	contexte	Releveur, cible tissulaire distincte des six muscles rotateurs.
 3911	3	11	-	C4462	contexte	Organe cible des artères, pas équivalence à l'artère.
 3926	3	11	-	C4463	contexte	Derme palpébral, site du signal C9041.
 3950	3	11	-	C4477	contexte	Glande cible, distincte de son axe artériel.

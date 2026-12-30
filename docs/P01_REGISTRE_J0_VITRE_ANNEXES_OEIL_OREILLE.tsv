@@ -20,7 +20,7 @@ C4472	A11	C4471	compartment	Film lacrymal, compartiment de surface dynamique dis
 C4473	T01	C4471	tissue	Épithélium pavimenteux stratifié non kératinisé conjonctival	TH08:H3.11.08.6.02003[f112]	G09;G13	deferred	NON_EVALUE
 C4474	T01	C4473	cell	Cellule caliciforme conjonctivale, densité et sécrétion de mucine distinctes	TH08:H3.11.08.6.02004[f112]	G09;G13	deferred	NON_EVALUE
 C4475	A11	C4471	structure	Glande conjonctivale, localisation et sécrétion à préciser	TH08:H3.11.08.6.02005[f112]	G09;G13	deferred	NON_EVALUE
-C4476	T02	C4471	tissue	Plan sous-conjonctival, matrice et circulation distinctes	TH08:H3.11.08.6.02006[f112]	G08;G09;G13	deferred	NON_EVALUE
+C4476	T02	C4471	tissue	Plan sous-conjonctival, matrice et circulation distinctes Raccord épiscléral et conjonctival C9062, distinct du flux de l'humeur aqueuse.	TH08:H3.11.08.6.02006[f112]	G08;G09;G13	deferred	NON_EVALUE
 C4477	A11	C4271	structure	Glande lacrymale principale, distincte des glandes accessoires Lobes C9036/C9037 séparés pour comparaison de la vascularisation et de l'histologie ; aucun volume supplémentaire. Contrôler acini, conduits, tissu stromal et fonction séparément.	TH08:H3.11.08.6.03001[f112];TNA2017:3950	G09;G13	deferred	NON_EVALUE
 C4478	A11	C4477	structure	Acinus lacrymal, unité sécrétoire non additive au volume de la glande	TH08:H3.11.08.6.03002[f112]	G09;G13	deferred	NON_EVALUE
 C4479	T01	C4478	cell	Cellule sécrétrice acinaire lacrymale, débit à mesurer La sécrétion acinaire ne s'identifie pas au débit artériel glandulaire ; une preuve de transport et une mesure de sécrétion sont distinctes.	TH08:H3.11.08.6.03003[f112]	G09;G13	deferred	NON_EVALUE

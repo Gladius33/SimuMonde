@@ -4047,3 +4047,6 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	115	4480	-	C9045;C9043;C4272;C9024	ancrage_prop
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	116	4481	-	C9047;C9046;C9048;C4307	ancrage_propose	Branches longues vers segment antérieur et réseau majeur.	TA12_360
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	117	4482	-	C9048;C9047;C9052;C9053;C4322	ancrage_propose	Réseau majeur ciliaire, alimentation mixte et continuité non imposée.	TA12_360
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	118	4483	-	C9049;C9050;C4329	ancrage_propose	Cercle mineur à la collerette distinct de l'arcade du bord pupillaire.	TA12_360
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	119	4484	-	C9056;C9057;C9058;C5956;C5957;C5958;C5959;C5962;C5965;C5966	ancrage_propose	Pédicules musculaires variables, distincts des ciliaires antérieures et des effecteurs.	TA12_361
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	120	4485	-	C9059;C9060;C9061;C9062;C9063;C9064;C9053;C9048	ancrage_propose	Branches antérieures et réseaux superficiels/perforants, réemploi des cercles existants.	TA12_361
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	121	4486	-	C9065;C9066;C9067;C9068;C4748;C8872	ancrage_propose	Axe supraorbitaire, passage et réseau partagé distincts de la temporale superficielle.	TA12_361

@@ -117,9 +117,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4481	rattache	C9047;C9046;C9048;C4307	Branches longues vers segment antérieur et réseau majeur.	A_REVOIR	VERIFIE_SOURCE
 4482	rattache	C9048;C9047;C9052;C9053;C4322	Réseau majeur ciliaire, alimentation mixte et continuité non imposée.	A_REVOIR	VERIFIE_SOURCE
 4483	rattache	C9049;C9050;C4329	Cercle mineur à la collerette distinct de l'arcade du bord pupillaire.	A_REVOIR	VERIFIE_SOURCE
-4484	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4485	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4486	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
+4484	rattache	C9056;C9057;C9058;C5956;C5957;C5958;C5959;C5962;C5965;C5966	Pédicules musculaires variables, distincts des ciliaires antérieures et des effecteurs.	A_REVOIR	VERIFIE_SOURCE
+4485	rattache	C9059;C9060;C9061;C9062;C9063;C9064;C9053;C9048	Branches antérieures et réseaux superficiels/perforants, réemploi des cercles existants.	A_REVOIR	VERIFIE_SOURCE
+4486	rattache	C9065;C9066;C9067;C9068;C4748;C8872	Axe supraorbitaire, passage et réseau partagé distincts de la temporale superficielle.	A_REVOIR	VERIFIE_SOURCE
 4487	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4488	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4489	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE

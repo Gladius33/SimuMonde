@@ -21,7 +21,7 @@ C4744	A01	C4743	region	Face externe de l'écaille frontale, frontière osseuse a
 C4745	A01	C4744	region	Éminence frontale, relief externe à distinguer de la glabelle et de l'arc sourcilier	TA02:523	G06;G15	deferred	NON_EVALUE
 C4746	A01	C4744	region	Arc sourcilier osseux, relief local distinct du sourcil et des tissus mous	TA02:524	G06;G13	deferred	NON_EVALUE
 C4747	A01	C4744	region	Glabelle, territoire entre les arcs sourciliers au-dessus de la racine du nez selon la convention de la note 75 ; ne pas confondre avec un point métrique sans convention	TA02:525	G06;G13	deferred	NON_EVALUE
-C4748	A01	C4700	interface	Foramen supraorbitaire, forme variable de sortie du rebord supérieur C4700 ; distinguer trajet osseux et contenus nerveux/vasculaires, note 76 historique	TA02:527	G01;G08;G12;G13	deferred	NON_EVALUE
+C4748	A01	C4700	interface	Foramen supraorbitaire, forme variable de sortie du rebord supérieur C4700 ; distinguer trajet osseux et contenus nerveux/vasculaires, note 76 historique Raccord faisceau C9066 : la topologie du passage osseux ne définit ni un nerf ni une artère obligatoire.	TA02:527	G01;G08;G12;G13	deferred	NON_EVALUE
 C4749	A01	C4742	region	Face temporale du frontal, territoire osseux contribuant aux limites de la fosse temporale C4654	TA02:531	G06;G12	deferred	NON_EVALUE
 C4750	A01	C4742	interface	Bord pariétal du frontal, contrepartie du bord frontal du pariétal ; une jonction coronale, pas deux	TA02:532	G06;G11;G15	deferred	NON_EVALUE
 C4751	A01	C4749	region	Ligne temporale sur le frontal, continuité régionale à préciser avec les deux lignes du pariétal, pas un ancrage additionnel universel	TA02:533	G06	deferred	NON_EVALUE

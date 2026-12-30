@@ -96,9 +96,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4460	rattache	C8975;C8976;C4725;C5004;C8876	Axe terminal et ramifications variables, distinguer nombre de conduits et ouvertures.	A_REVOIR	VERIFIE_SOURCE
 4461	rattache	C8977;C8939;C6724;C6730;C6732;C8980	Provenance sphénopalatine et distribution latérale, réemploi du réseau sinusal distinct.	A_REVOIR	VERIFIE_SOURCE
 4462	rattache	C8978;C8979;C8969;C8970;C6718;C8815	Branches septales et carrefour intranasal, réemploi raccord incisif et distinction des apports osseux et cutanés.	A_REVOIR	VERIFIE_SOURCE
-4463	rattache	C0291	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
-4464	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
-4465	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
+4463	rattache	C0291;C8982;C8983;C8984;C8985;C8986;C8987;C8988;C8989;C8990;C0288;C8737;C8959	Axe réemployé, partition TNA en sept segments ; sinus et connexion vidienne réemployés, flux et morphométrie distingués.	A_REVOIR	VERIFIE_SOURCE
+4464	rattache	C8991;C8983;C8844;C8883;C8918;C8959	Rameaux caroticotympaniques et variabilité de présence/détection ; voies tympaniques et vidienne distinctes.	A_REVOIR	VERIFIE_SOURCE
+4465	differe	C8992;C8985;C8986;C8987;C8989;C8990	Repère de courbure non additif selon note 663, limites variables et mesure explicite ; aucun huitième segment.	A_REVOIR	VERIFIE_SOURCE
 4466	differe	C0291	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère	A_REVOIR	VERIFIE_SOURCE
 4467	differe	C0291;C1602	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
 4468	differe	C0291;C1594	Repère sur l’axe interne ou branche locale ; ne pas créer un débit à partir du repère Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE

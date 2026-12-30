@@ -4030,3 +4030,5 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	94	4459	-	C8974;C8963;C8964;C8762	rapprochement
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	95	4460	-	C8975;C8976;C4725;C5004;C8876	ancrage_propose	Axe terminal et ramifications variables, distinguer nombre de conduits et ouvertures.	TA12_354
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	96	4461	-	C8977;C8939;C6724;C6730;C6732;C8980	ancrage_propose	Provenance sphénopalatine et distribution latérale, réemploi du réseau sinusal distinct.	TA12_354
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	97	4462	-	C8978;C8979;C8969;C8970;C6718;C8815	ancrage_propose	Branches septales et carrefour intranasal, réemploi raccord incisif et distinction des apports osseux et cutanés.	TA12_354
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	99	4464	-	C8991;C8983;C8844;C8883;C8918;C8959	ancrage_propose	Rameaux caroticotympaniques et variabilité de présence/détection ; voies tympaniques et vidienne distinctes.	TA12_355
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	100	4465	-	C8992;C8985;C8986;C8987;C8989;C8990	rapprochement_contextuel	Repère de courbure non additif selon note 663, limites variables et mesure explicite ; aucun huitième segment.	TA12_355

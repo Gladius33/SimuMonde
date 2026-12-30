@@ -656,7 +656,7 @@ P01_AUDIT_TA2_CH12_CAROTIDES.tsv	1	4366	-	C0287;C8379;C8381;C8733;C8734	ancrage_
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	2	4367	-	C0288;C8737;C8738;C8739;C8740;C0462	ancrage_propose	Note 658 : dilatation commune/interne, repère répété non additif ; distinguer bulbe, champ barosensible et corpuscule carotidien C0068.	TA12_328
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	3	4368	-	C0289;C8735;C8736;C0290;C0291	ancrage_propose	Niveau et rapports variables, partition des flux et recirculation locale ; pas de volume indépendant de la continuité artérielle.	TA12_328
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	4	4369	-	C0290;C8741	rapprochement_contextuel	Réemploi de la classe C0290 ; topo et origines des branches variables, pas de débit unique.	TA12_329
-P01_AUDIT_TA2_CH12_CAROTIDES.tsv	98	4463	-	C0291	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_CAROTIDES.tsv	98	4463	-	C0291;C8982;C8983;C8984;C8985;C8986;C8987;C8988;C8989;C8990;C0288;C8737;C8959	ancrage_propose	Axe réemployé, partition TNA en sept segments ; sinus et connexion vidienne réemployés, flux et morphométrie distingués.	TA12_355
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	102	4467	-	C1602	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	103	4468	-	C1594	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_CAROTIDES.tsv	104	4469	-	C0292	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

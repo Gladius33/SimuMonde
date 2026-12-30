@@ -11,7 +11,7 @@ C4682	A01	C4680	region	Sillon osseux du sinus pétreux inférieur, distinct du s
 C4683	A01	C4680	region	Sillon du sinus sigmoïde, distinct du vaisseau C0337 ; note 66, terminologie historique transverse/sigmoïde ne fusionne pas les trajets	TA02:456	G01;G08;G12	deferred	NON_EVALUE
 C4684	A01	C4674	region	Face externe de la base, limite géométrique et non seconde masse osseuse	TA02:457	G06;G12	deferred	NON_EVALUE
 C4685	A01	C4684	interface	Foramen jugulaire, ouverture osseuse variée par côté ; contenu veineux et nerveux distinct, raccord à C0337 et C0334 à instruire	TA02:458	G01;G08;G12;G13	deferred	NON_EVALUE
-C4686	A01	C4684	interface	Foramen déchiré, repère ostéologique comblé de cartilage in vivo selon note 67 ; ne pas créer un canal aérien ou un lumen libre	TA02:459	G06;G08;G12	deferred	NON_EVALUE
+C4686	A01	C4684	interface	Foramen déchiré, repère ostéologique comblé de cartilage in vivo selon note 67 ; ne pas créer un canal aérien ou un lumen libre Le segment C8984 passe au-dessus du cartilage, pas dans un lumen osseux libre.	TA02:459	G06;G08;G12	deferred	NON_EVALUE
 C4687	A01	C4684	structure	Palais osseux, support du palais dur C1351 et de la muqueuse C3216 ; distinct de l'ensemble des tissus du palais	TA02:461	G02;G05;G06;G09	deferred	NON_EVALUE
 C4688	A01	C4687	structure	Grand canal palatin, trajet osseux distinct du grand nerf palatin C1369 et des vaisseaux Raccord C8965–C8967 : divisions et morphométrie osseuse distinctes des lumières.	TA02:462	G01;G05;G08;G12	deferred	NON_EVALUE
 C4689	A01	C4688	interface	Grand foramen palatin, ouverture à distinguer du canal et de ses contenus	TA02:463	G01;G05;G08;G12	deferred	NON_EVALUE

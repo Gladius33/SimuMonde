@@ -1,6 +1,19 @@
 tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
+350	1	10	TA12:4463	C0291	rattachement	Répétition de l'axe dans le cercle, pas de nouvel axe.
+357	1	11	TA12:4463	C0291	rattachement	Axe détaillé selon note 12 ; même identifiant que 350.
+358	1	11	TA12:4463	C8982	rattachement	Segment cervical, frontières à valider.
+359	1	11	TA12:4367;TA12:4463	C0288;C8737;C8738	rattachement	Sinus et bulbe déjà répertoriés, champ barosensible distinct.
+361	1	11	TA12:4463	C8983	rattachement	Segment pétreux selon note 12 ; distinct du canal.
+362	1	11	TA12:4464	C8991	rattachement	Rameaux caroticotympaniques, présence et détection variables.
+363	1	11	TA12:4454	C8958;C8959	rattachement	Vidienne réemployée ; origine interne ou raccord conditionnel, pas de second vaisseau.
+367	1	11	TA12:4463	C8984	rattachement	Transition au-dessus du foramen déchiré, note 12.
+368	1	11	TA12:4463	C8985	rattachement	Segment caverneux, distinct du sinus veineux.
 390	1	-	TA12:4467	C1602	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+393	1	12	TA12:4463	C8986	rattachement	Segment clinoïdien, limites durales et veines variables.
+394	1	12	TA12:4463	C8987	rattachement	Segment ophtalmique, distinct de la branche C0292.
+401	1	12	TA12:4463	C8988	rattachement	Segment communicant, pas équivalence avec l'artère communicante.
 404	1	-	TA12:4468	C1594	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+409	1	12	TA12:4465	C8992	rattachement	Repère non additif selon note 14, limites variables.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

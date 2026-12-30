@@ -23,8 +23,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4545	rattache	C9287;C0296;C9288;C9289;C9328;C9372	Réemploi branche d'apport et axe longitudinal, TNA540 contexte V4 ; convergence conditionnelle et apports bulbaires distincts. Voir §387.	A_REVOIR	VERIFIE_SOURCE
 4546	rattache	C9363;C9364;C9365;C9368;C9369;C9372	TNA541/542/543 note20 ; groupe médial, sous-groupes et provenance réelle différenciés, distinction de centrales spinales. Voir §387.	A_REVOIR	VERIFIE_SOURCE
 4547	rattache	C9366;C9367;C9356;C9368;C9369;C9370;C9371	TNA544 direct, 545 postérieures contextuelles sans synonymie stricte ; sources PICA/PSA/VA et connexions à distinguer, pas de déduction de débit. Voir §387.	A_REVOIR	VERIFIE_SOURCE
-4548	rattache	C0301	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
-4549	rattache	C0302	Même repère au grain proposé ; aucune preuve de perfusion	A_REVOIR	VERIFIE_SOURCE
+4548	rattache	C0301;C9322;C9373;C9374;C9375;C9376;C9377;C9378;C9379;C9380;C9381;C9235;C9256	TNA546 réemploi, repères de mesure non additifs, forme, variantes, développement, calibre/débit et vitesse selon âge et état distincts. Voir §388.	A_REVOIR	VERIFIE_SOURCE
+4549	rattache	C0302;C9382;C9383;C9384;C9385;C9386;C0300;C0301;C9342	Réemploi confluence, topologie à deux apports conditionnelle, géométrie et distribution des flux, fantôme distinct du vivant ; variante connexion supplémentaire. Voir §388.	A_REVOIR	VERIFIE_SOURCE
 4550	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
 4551	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
 4552	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE

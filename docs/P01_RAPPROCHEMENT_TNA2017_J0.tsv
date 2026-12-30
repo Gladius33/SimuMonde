@@ -27,8 +27,16 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 412	1	12	TA12:4501	C0487	contexte	Repère conditionnel : branche antérieure non confirmée par étude directe ; réseau de toile surtout postérieur (PMID:6399831).
 413	1	12	TA12:4501	C9120	source_registre_C	Collectif perforantes, pas de stock ajouté.
 414	1	12	TA12:4501	C9121	source_registre_C	Rameaux à provenance choroïdienne antérieure, distincts des lenticulostriés.
+415	1	12	TA12:4501	C9125	source_registre_C	Apport possible et non constant, distinguer TNA398.
 416	1	12	TA12:4501	C9122	source_registre_C	Rameaux du tractus optique d'origine choroïdienne, distincts des carotidiens directs.
 417	1	12	TA12:4501	C9123	source_registre_C	Rameaux du genouillé latéral, tissu C4013 distinct.
+418	1	12	TA12:4501	C9126	source_registre_C	Apport antérieur identifié, autres segments non assimilés.
+419	1	12	TA12:4501	C9127	source_registre_C	Collectif, sous-territoires séparés.
+420	1	12	TA12:4501	C9128	source_registre_C	Provenance variable, distincte du genou artériel.
+421	1	12	TA12:4501	C9129	source_registre_C	Apport postérieur démontré anatomiquement, étendue variable.
+422	1	12	TA12:4501	C9130	source_registre_C	Territoire capsulaire distinct du trajet optique.
+423	1	12	TA12:4501	C9131	source_registre_C	Apports pallidaux variables, tissu C1467–C1470 distinct.
+424	1	12	TA12:4501	C9132	source_registre_C	Tissu C1462 distinct, apports alternatifs à instruire.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

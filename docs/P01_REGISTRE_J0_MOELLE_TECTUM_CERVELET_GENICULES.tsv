@@ -52,7 +52,7 @@ C4009	T04	C3979	region	Substance blanche cérébelleuse, territoire de compositi
 C4010	T04	C4009	region	Lame blanche du cervelet, subdiviser trajets	TH08:H3.11.03.4.03002[f97]	G12;G13	deferred	NON_EVALUE
 C4011	T04	C4009	structure	Fibre ascendante dite afférente corticale cérébelleuse, préciser origine et cible	TH08:H3.11.03.4.03003[f97]	G12;G13	deferred	NON_EVALUE
 C4012	T04	C4009	structure	Fibre descendante dite efférente corticale cérébelleuse, préciser origine et cible	TH08:H3.11.03.4.03004[f97]	G12;G13	deferred	NON_EVALUE
-C4013	A10	C1408	structure	Corps genouillé latéral, territoire visuel à subdiviser. Apports choroïdiens antérieurs C9123 distincts des couches neuronales et des autres apports.	TH08:H3.11.03.5.00002[f97]	G12;G13	deferred	NON_EVALUE
+C4013	A10	C1408	structure	Corps genouillé latéral, territoire visuel à subdiviser. Apports choroïdiens antérieurs C9123 distincts des couches neuronales et des autres apports. Distinguer noyau, apport C9123 et radiation C9126.	TH08:H3.11.03.5.00002[f97]	G12;G13	deferred	NON_EVALUE
 C4014	T04	C4013	layer	Couche 1 magnocellulaire parahilaire du corps genouillé latéral selon la source	TH08:H3.11.03.5.00003[f97]	G12;G13	deferred	NON_EVALUE
 C4015	T04	C4013	layer	Couche 2 magnocellulaire du corps genouillé latéral selon la source	TH08:H3.11.03.5.00004[f97]	G12;G13	deferred	NON_EVALUE
 C4016	T04	C4013	layer	Couche 3 parvocellulaire ventrale du corps genouillé latéral selon la source	TH08:H3.11.03.5.00005[f97]	G12;G13	deferred	NON_EVALUE

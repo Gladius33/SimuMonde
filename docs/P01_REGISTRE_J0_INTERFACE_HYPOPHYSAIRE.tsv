@@ -5,7 +5,7 @@ C1545	A10	-	structure	Organe sous-commissural, repère à préciser selon matura
 C1546	A10	C0242	region	Éminence médiane, territoire d'interface neuroendocrine	TA14:5784;TNA2017:1746;TH08:H3.08.02.2.00028	G03;G12;G14	deferred	NON_EVALUE
 C1547	A10	-	boundary	Lame terminale, limite du troisième ventricule	TA14:5776;TNA2017:1748	G12	deferred	NON_EVALUE
 C1548	A10	-	structure	Toile choroïdienne du troisième ventricule	TA14:5787;TNA2017:1737	G08;G12	deferred	NON_EVALUE
-C1549	A10	C0242	region	Tuber cinereum, repère basal hypothalamique	TNA2017:1731	G12	deferred	NON_EVALUE
+C1549	A10	C0242	region	Tuber cinereum, repère basal hypothalamique TNA431 conditionnel, branche spécifique non établie.	TNA2017:1731	G12	deferred	NON_EVALUE
 C1550	A09	-	structure	Ensemble endocrinien dispersé, repère non additif	TH08:H3.08.01.0.00001	G05;G12	deferred	NON_EVALUE
 C1551	A09	C1098	cell	Cellule endocrine gastro-entéro-pancréatique, famille territoriale	TH08:H3.08.01.0.00003	G05;G12	deferred	NON_EVALUE
 C1552	A10	C0242	region	Regroupement parvocellulaire, délimitation à instruire	TH08:H3.08.02.1.00002	G12	deferred	NON_EVALUE

@@ -8,7 +8,7 @@ C3965	T04	C3960	observable	Neurone de corne dorsale, distinguer afférence et re
 C3966	T04	C3047	observable	Interneurone spinal, classe régionale sans signe synaptique imposé	TH08:H3.11.02.0.00007[f96]	G12;G13	deferred	NON_EVALUE
 C3967	T04	C3960	observable	Neurone de faisceau spinal, destination et liaisons à préciser	TH08:H3.11.02.0.00008[f96]	G12;G13	deferred	NON_EVALUE
 C3968	A10	-	region	Encéphale comme repère global non additif, territoire à subdiviser	TH08:H3.11.03.0.00001[f96]	G12;G13	deferred	NON_EVALUE
-C3969	A10	C3968	region	Mésencéphale, territoire macroscopique non additif	TH08:H3.11.03.3.00001[f96]	G12;G13	deferred	NON_EVALUE
+C3969	A10	C3968	region	Mésencéphale, territoire macroscopique non additif Contexte de C9138/C9139 et TNA435 ; distinguer base du pédoncule, substance noire et noyau rouge.	TH08:H3.11.03.3.00001[f96]	G12;G13	deferred	NON_EVALUE
 C3970	A10	C3969	region	Toit du mésencéphale, subdiviser les territoires colliculaires	TH08:H3.11.03.3.01001[f96]	G12;G13	deferred	NON_EVALUE
 C3971	A10	C3970	structure	Colliculus supérieur, repérer couches et voies rétiniennes et autres afférences	TH08:H3.11.03.3.01002[f96]	G12;G13	deferred	NON_EVALUE
 C3972	A10	C3970	structure	Colliculus inférieur, distinguer territoires du relais auditif	TH08:H3.11.03.3.01003[f96]	G12;G13	deferred	NON_EVALUE

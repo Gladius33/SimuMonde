@@ -3,7 +3,7 @@ C1443	A10	-	structure	Complexe magnocellulaire basal du télencéphale, regroupe
 C1444	A10	C1443	structure	Noyau basal de Meynert, distinct des populations cholinergiques qui y résident	TA14:5546;TNA2017:2532	G12;G13	deferred	NON_EVALUE
 C1445	A10	-	structure	Bande diagonale, repère à distinguer du noyau et de ses populations	TA14:5547;TNA2017:2540	G12;G13	deferred	NON_EVALUE
 C1446	A10	-	structure	Ensemble des noyaux septaux	TA14:5548;TNA2017:2545	G12;G13	deferred	NON_EVALUE
-C1447	A10	-	structure	Complexe amygdalien, repère anatomique composite	TA14:5549;TNA2017:2504	G12;G13	deferred	NON_EVALUE
+C1447	A10	-	structure	Complexe amygdalien, repère anatomique composite Apports artériels candidats C9136, origines et dominance variables.	TA14:5549;TNA2017:2504	G12;G13	deferred	NON_EVALUE
 C1448	A10	-	region	Cortex périamygdalien, territoire de transition distinct du complexe nucléaire	TA14:5550;TNA2017:2529	G12;G13	deferred	NON_EVALUE
 C1449	A10	C1447	structure	Groupe amygdalien basolatéral	TA14:5551;TNA2017:2505	G12;G13	deferred	NON_EVALUE
 C1450	A10	C1447	structure	Groupe amygdalien centromédial	TA14:5552;TNA2017:2510	G12;G13	deferred	NON_EVALUE

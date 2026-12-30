@@ -457,3 +457,5 @@ Le 30 décembre à 03 h 30, cinq nouvelles dispositions TA2 4431–4435 ajoutée
 30 décembre, 13 h 30 : TA4501, une disposition nouvelle en 02 ; 4066 lignes en 02, 8661 au total. Huit concordances TNA nouvelles (312), branches distales à poursuivre ; aucun lot TNA déclaré complet.
 
 30 décembre, 14 h : TA4501 affiné en place en 02, huit concordances TNA nouvelles (320), aucune position supplémentaire ni lot TNA achevé ; 8661 lignes conservées.
+
+30 décembre, 14 h 30 : TA4501 affiné en place en 02, relecture des trois tranches terminée ; douze concordances TNA nouvelles (332), dont six contextuelles (426,427,429,431,432,435). Aucune position supplémentaire ni lot TNA achevé ; 8661 lignes conservées.

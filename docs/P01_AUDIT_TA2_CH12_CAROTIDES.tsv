@@ -96,7 +96,7 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4460	rattache	C8975;C8976;C4725;C5004;C8876	Axe terminal et ramifications variables, distinguer nombre de conduits et ouvertures.	A_REVOIR	VERIFIE_SOURCE
 4461	rattache	C8977;C8939;C6724;C6730;C6732;C8980	Provenance sphénopalatine et distribution latérale, réemploi du réseau sinusal distinct.	A_REVOIR	VERIFIE_SOURCE
 4462	rattache	C8978;C8979;C8969;C8970;C6718;C8815	Branches septales et carrefour intranasal, réemploi raccord incisif et distinction des apports osseux et cutanés.	A_REVOIR	VERIFIE_SOURCE
-4463	rattache	C0291;C8982;C8983;C8984;C8985;C8986;C8987;C8988;C8989;C8990;C0288;C8737;C8959	Axe réemployé, partition TNA en sept segments ; sinus et connexion vidienne réemployés, flux et morphométrie distingués.	A_REVOIR	VERIFIE_SOURCE
+4463	rattache	C0291;C8982;C8983;C8984;C8985;C8986;C8987;C8988;C8989;C8990;C0288;C8737;C8959;C9251;C9252;C9253;C9001	Axe réemployé, partition TNA en sept segments ; sinus et connexion vidienne réemployés, flux et morphométrie distingués. Rameaux directs de C6 détaillés au §378, TNA397–400 dont 398–400 contextuels ; distinguer C7.	A_REVOIR	VERIFIE_SOURCE
 4464	rattache	C8991;C8983;C8844;C8883;C8918;C8959	Rameaux caroticotympaniques et variabilité de présence/détection ; voies tympaniques et vidienne distinctes.	A_REVOIR	VERIFIE_SOURCE
 4465	differe	C8992;C8985;C8986;C8987;C8989;C8990	Repère de courbure non additif selon note 663, limites variables et mesure explicite ; aucun huitième segment.	A_REVOIR	VERIFIE_SOURCE
 4466	rattache	C8993;C8994;C8995;C8996;C8997;C8998;C8999;C8905;C0469	Rameaux méningés internes de provenance caverneuse et supraclinoïdienne, subdivisions TNA conditionnelles ; réemploi du réseau dural.	A_REVOIR	VERIFIE_SOURCE
@@ -152,8 +152,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4516	rattache	C0295;C9233;C9234;C9235;C9236;C9140;C8988;C0303	Topologie du cercle, variantes, morphométrie, débits entrants et répartition fonctionnelle distingués ; réemplois C0295/C9140/C8988 ; TNA349/351. Voir §377.	A_REVOIR	VERIFIE_SOURCE
 4517	rattache	C9237;C9238;C9140;C9142;C0295	Communicante antérieure et variantes, TNA352/445 même classe ; distincte des axes A1/A2. Voir §377.	A_REVOIR	VERIFIE_SOURCE
 4518	rattache	C9239;C9240;C9241;C9242;C9155;C9156	Perforantes de provenance communicante ; TNA446–449, 447/448 contextuels, réemploi subcallosale et distribution C9155/C9156, distinction callosale médiane ; K2295/V2864 et K2296/V2865. Voir §377.	A_REVOIR	VERIFIE_SOURCE
-4519	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE
-4520	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE
+4519	rattache	C9140;C9237;C0293;C9146;C9149	Réemploi de la portion précommunicante A1 C9140 et K2276/V2845 ; TNA439 déjà présent. Voir §378.	A_REVOIR	VERIFIE_SOURCE
+4520	rattache	C8988;C9243;C9244;C9245;C9246;C9247;C9248;C9249;C9250;C9111;C1594;C9001	C7 partition Gibo en deux sous-portions non additives ; TNA401/403/404 réemployés, 405–408 détaillés, 407 contextuel ; distinct des rameaux directs C6. Voir §378.	A_REVOIR	VERIFIE_SOURCE
 4521	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE
 4522	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE
 4523	differe	C0295	Composant du réseau communicant ; présence, calibre et continuité à vérifier	A_REVOIR	VERIFIE_SOURCE

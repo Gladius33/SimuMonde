@@ -21,9 +21,17 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 394	1	12	TA12:4463	C8987	rattachement	Segment ophtalmique, distinct de la branche C0292.
 395	1	12	TA12:4466	C8998	contexte	Rameau méningé du segment ophtalmique TNA, rapprochement contextuel avec rameau supraclinoïdien ; origine exacte non établie.
 396	1	12	TA12:4469	C0292	rattachement	Axe ophtalmique, provenance variable, ne pas confondre segment carotide homonyme.
-401	1	12	TA12:4463	C8988	rattachement	Segment communicant, pas équivalence avec l'artère communicante.
+397	1	12	TA12:4463	C9251	rattachement	Collectif de provenance ophtalmique carotidienne, limites Gibo/TNA à distinguer.
+398	1	12	TA12:4463	C9252;C9001	contexte	Apport chiasmatique carotidien constaté, origine précise C6 et identité individuelle à instruire.
+399	1	12	TA12:4463	C9253;C9001	contexte	Apport du nerf optique, distinction branches directes/hypophysaires et portion exacte.
+400	1	12	TA12:4463	C9251;C9246	contexte	Tractus sous C6 dans TNA ; preuve directe pour portion communicante C7 distincte ; pas de rameau C6 individualisé démontré.
+401	1	12	TA12:4463;TA12:4520	C8988	rattachement	Segment C7, deux sous-portions C9243/C9244 non additives ; pas équivalence avec l'artère communicante.
 403	1	12	TA12:4501	C9111	rattachement	Repère de départ carotidien, même axe que 410.
 404	1	12	TA12:4468	C1594;C9001	rattachement	Hypophysaires supérieures, origines variables, ne pas imposer le seul segment communicant.
+405	1	12	TA12:4520	C9245	rattachement	Collectif direct C7, non additif.
+406	1	12	TA12:4520	C9246	rattachement	Branches du tractus de portion proximale attestées.
+407	1	12	TA12:4520	C9250;C9245	contexte	Corticale directe attestée en région temporale, identité avec rameau uncal ou autre rameau à vérifier.
+408	1	12	TA12:4520	C9250	rattachement	Uncale de provenance directe carotidienne ; distincte des autres axes.
 409	1	12	TA12:4465	C8992	rattachement	Repère non additif selon note 14, limites variables.
 410	1	12	TA12:4501	C9111	rattachement	Axe détaillé, réemploi 403.
 411	1	12	TA12:4501	C9117	source_registre_C	Rameaux pour plexus latéral, apport postérieur à distinguer.
@@ -53,7 +61,7 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 435	1	13	TA12:4501	C3969	contexte	Contexte mésencéphalique seul, preuve primaire spécifique non établie.
 436	1	13	TA12:4501	C9139	source_registre_C	Apport pédonculaire établi, sous-territoires variables.
 438	1	13	TA12:4502	C0293	rattachement	Axe réemployé, note 666.
-439	1	13	TA12:4502	C9140	source_registre_C	A1, réemploi futur TA4519.
+439	1	13	TA12:4502;TA12:4519	C9140	rattachement	A1 réemployé, même repère C9140.
 440	1	13	TA12:4503	C9149	source_registre_C	Collectif A1 distinct des branches communicantes.
 441	1	13	TA12:4503	C9150	source_registre_C	Rameaux courts, note 16.
 442	1	13	TA12:4503	C9151	contexte	Distribution supraoptique régionale ; rameau individuel non isolé.

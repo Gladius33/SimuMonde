@@ -17,6 +17,7 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 393	1	12	TA12:4463	C8986	rattachement	Segment clinoïdien, limites durales et veines variables.
 394	1	12	TA12:4463	C8987	rattachement	Segment ophtalmique, distinct de la branche C0292.
 395	1	12	TA12:4466	C8998	contexte	Rameau méningé du segment ophtalmique TNA, rapprochement contextuel avec rameau supraclinoïdien ; origine exacte non établie.
+396	1	12	TA12:4469	C0292	rattachement	Axe ophtalmique, provenance variable, ne pas confondre segment carotide homonyme.
 401	1	12	TA12:4463	C8988	rattachement	Segment communicant, pas équivalence avec l'artère communicante.
 404	1	12	TA12:4468	C1594;C9001	rattachement	Hypophysaires supérieures, origines variables, ne pas imposer le seul segment communicant.
 409	1	12	TA12:4465	C8992	rattachement	Repère non additif selon note 14, limites variables.
@@ -246,6 +247,8 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 3541	2	24-25	TA14:6714	C0449	rattachement	Nerf hypogastrique.
 3542	2	24-25	TA14:6715	C0450	rattachement	Plexus hypogastrique inférieur.
 3546	2	24-25	TA14:6719	C0451	rattachement	Plexus vésical.
+3831	3	8	TA12:4470	C9011	rattachement	Portion intraoculaire seulement, incluse dans l'axe C9009 ; pas de seconde artère.
+3882	3	10	-	C9013	rattachement	Artère hyaloïde transitoire ; repère conditionnel distinct du canal C4461.
 4218	3	18-19	TA15:6998	C0386	rattachement	Labyrinthe vestibulaire.
 4219	3	18-19	TA15:6999	C0388	rattachement	Utricule distinct du saccule.
 4221	3	18-19	TA15:7001	C0389	rattachement	Saccule.

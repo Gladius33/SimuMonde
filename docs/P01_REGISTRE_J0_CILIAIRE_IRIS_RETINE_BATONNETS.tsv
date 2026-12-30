@@ -37,7 +37,7 @@ C4341	A11	C4340	region	Bord postérieur de la partie irienne selon hiérarchie i
 C4342	T01	C4341	tissue	Revêtement cubique pigmenté simple du bord postérieur	TH08:H3.11.08.3.01005[f108]	G09;G13	deferred	NON_EVALUE
 C4343	T02	C4342	layer	Membrane basale superficielle, note 135 : côté cristallin et non face stromale habituelle en raison du développement	TH08:H3.11.08.3.01006[f108]	G09;G13;G15	deferred	NON_EVALUE
 C4344	T01	C4342	cell	Cellule pigmentée dans le contexte du bord postérieur	TH08:H3.11.08.3.01007[f109]	G09;G13	deferred	NON_EVALUE
-C4345	A11	C4338	region	Partie optique rétinienne, distincte des territoires non visuels	TH08:H3.11.08.3.01010[f109]	G13	deferred	NON_EVALUE
+C4345	A11	C4338	region	Partie optique rétinienne, distincte des territoires non visuels Apport du réseau central C9009 et variante C9015, mesures C9014 ; distinguer perfusion rétinienne et choroïdienne.	TH08:H3.11.08.3.01010[f109]	G13	deferred	NON_EVALUE
 C4346	T01	C4345	layer	Couche pigmentaire de la rétine optique, interface externe avec choroïde	TH08:H3.11.08.3.01011[f109]	G08;G09;G13	deferred	NON_EVALUE
 C4347	T01	C4346	cell	Cellule pigmentaire de la rétine optique, distinguer cellule et mélanosomes	TH08:H3.11.08.3.01012[f109]	G08;G09;G13	deferred	NON_EVALUE
 C4348	T04	C4345	layer	Couche neurale rétinienne, catégorie englobante non additive	TH08:H3.11.08.3.01013[f109]	G12;G13	deferred	NON_EVALUE

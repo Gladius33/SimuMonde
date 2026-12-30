@@ -46,7 +46,7 @@ C4812	A01	C4811	interface	Ouverture osseuse du sinus sphénoïdal, distincte du 
 C4813	A01	C4798	interface	Cloison entre sinus sphénoïdaux, paroi variable ; ne pas présumer deux cavités symétriques	TA02:602	G02;G06;G09;G15	deferred	NON_EVALUE
 C4814	A01	C4798	structure	Conque sphénoïdale osseuse, repère de paroi distinct des cornets nasaux et du revêtement muqueux	TA02:603	G02;G06;G09;G15	deferred	NON_EVALUE
 C4815	A01	C4797	region	Petite aile du sphénoïde, support de la base antérieure et de l'orbite (note 83), non organe indépendant	TA02:604	G06;G12;G13;G15	deferred	NON_EVALUE
-C4816	A01	C4815	structure	Canal optique, court canal osseux plutôt qu'un simple orifice (note 84), distinct du nerf et de l'axe ophtalmique C0292	TA02:605	G01;G08;G12;G13;G15	deferred	NON_EVALUE
+C4816	A01	C4815	structure	Canal optique, court canal osseux plutôt qu'un simple orifice (note 84), distinct du nerf et de l'axe ophtalmique C0292 Raccord C9005 ; les trajets alternatifs C9007 n'empruntent pas nécessairement ce canal.	TA02:605	G01;G08;G12;G13;G15	deferred	NON_EVALUE
 C4817	A01	C4815	region	Tubercule infra-optique, repère d'attache tendineuse sur la barre entre canal optique et fissure orbitaire supérieure C4711 (note 85)	TA02:606	G06;G13	deferred	NON_EVALUE
 C4818	A01	C4815	region	Processus clinoïde antérieur, relief de la petite aile distinct du postérieur	TA02:607	G06;G12;G13	deferred	NON_EVALUE
 C4819	A01	C4815	region	Crête alaire de la petite aile, repère osseux de limite à localiser, distinct d'une structure neurovasculaire	TA02:609	G06;G12;G13	deferred	NON_EVALUE

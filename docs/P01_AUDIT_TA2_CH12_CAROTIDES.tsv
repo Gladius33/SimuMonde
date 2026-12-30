@@ -102,8 +102,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4466	rattache	C8993;C8994;C8995;C8996;C8997;C8998;C8999;C8905;C0469	Rameaux méningés internes de provenance caverneuse et supraclinoïdienne, subdivisions TNA conditionnelles ; réemploi du réseau dural.	A_REVOIR	VERIFIE_SOURCE
 4467	rattache	C1602;C9000;C8993;C8994;C0240;C1607;C0342	Réemploi hypophysaire inférieure ; origine et anastomoses variables, distinction capillaires neurohypophysaires et porte.	A_REVOIR	VERIFIE_SOURCE
 4468	rattache	C1594;C9001;C9002;C9003;C1595;C1596;C0342;C1605	Réemploi hypophysaires supérieures, réseau infundibulo-optique et porte ; origine variable, apport direct conditionnel et mesure séparée.	A_REVOIR	VERIFIE_SOURCE
-4469	rattache	C0292	Repère du même grain ; latéralité et périmètre à contrôler	A_REVOIR	VERIFIE_SOURCE
-4470	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
+4469	rattache	C0292;C9004;C9005;C9006;C9007;C9008;C8902;C8910;C8911;C8920;C8921	Axe ophtalmique réemployé, portions et variantes de provenance, réseaux orbitoméningés conservés ; distinction des mesures.	A_REVOIR	VERIFIE_SOURCE
+4470	rattache	C9009;C9010;C9011;C9012;C9013;C9014;C9015;C4272;C4345	Axe central rétinien, trajet dans le nerf et portion intraoculaire ; développement hyaloïdien distinct, mesures et contribution ciliorétinienne conditionnelle.	A_REVOIR	VERIFIE_SOURCE
 4471	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4472	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4473	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE

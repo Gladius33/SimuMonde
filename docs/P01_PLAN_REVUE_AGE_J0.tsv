@@ -3056,3 +3056,14 @@ V3054	—	AGE-06	94 examens IRM, histologie qualitative sur six pièces adultes 
 V3055	—	AGE-06;AGE-07;AGE-08	78 adultes sains 20–85 ans, 96 adultes sains 20–80 ans, autre série 96 volontaires 20–95 ans ; conclusions différentes sur l'âge, exclusion/techniques différentes.	CANDIDATE_NON_QUALIFIEE
 V3056	—	AGE-06	Six rachis injectés, 12 côtés ; seconde série 20 artères de dix cadavres adultes, pas de branches radiculaires ou médullaires observées en V3 dans cet échantillon ; pas une absence universelle.	CANDIDATE_NON_QUALIFIEE
 V3057	—	AGE-06;AGE-07;AGE-08	Séries d'imagerie 2287 patients, 500 artères et 112 personnes ; populations et protocoles différents, pas une fréquence généralisable à l'enfant.	CANDIDATE_NON_QUALIFIEE
+V3058	—	AGE-06	20 artères de dix cadavres adultes, répartition anatomique par niveau et tissu ; pas de débit de chaque muscle.	CANDIDATE_NON_QUALIFIEE
+V3059	—	AGE-06	Six rachis injectés, 12 côtés ; deuxième série de dix cadavres adultes. Les destinations varient selon le niveau.	CANDIDATE_NON_QUALIFIEE
+V3060	—	AGE-06	14 pièces cadavériques pour portion atlantique ; 20 vertébrales dans autre série et 12 occipitales de six adultes injectés.	CANDIDATE_NON_QUALIFIEE
+V3061	—	AGE-02;AGE-06	Six têtes adultes injectées et observations décrites chez sujets matures et nouveau-nés ; pas de loi de maturation ni de mesure fonctionnelle.	CANDIDATE_NON_QUALIFIEE
+V3062	—	AGE-06	Cinq complexes tête-cou adultes et cinq rachis cervicaux après injection ; limite anatomique, pas une mesure de la contribution en vivo.	CANDIDATE_NON_QUALIFIEE
+V3063	—	AGE-06	Même étude anatomique ; les connexions injectées ne prouvent ni débit ni compensation et ne sont pas une preuve indépendante de V3062.	CANDIDATE_NON_QUALIFIEE
+V3064	—	AGE-06;AGE-07;AGE-08	Dissections injectées et série clinique de 300 cas d'origines de la méningée postérieure ; populations distinctes, aucun profil sain complet.	CANDIDATE_NON_QUALIFIEE
+V3065	—	AGE-06	Étude anatomique sur 14 pièces, série clinique d'origines et documentation microanatomique ; pas de mesure de perfusion saine globale.	CANDIDATE_NON_QUALIFIEE
+V3066	—	AGE-06;AGE-07;AGE-08	Série clinique de 300 cas et exemples anatomiques/angiographiques de connexions pio-durales ; cas pathologiques non extrapolables.	CANDIDATE_NON_QUALIFIEE
+V3067	—	AGE-06;AGE-07;AGE-08	Origines anatomiques variables et exemples cliniques ; preuves réemployées, ne pas prendre provenance et territoire comme synonymes.	CANDIDATE_NON_QUALIFIEE
+V3068	—	AGE-06;AGE-07;AGE-08	Onze cas rétrospectifs sélectionnés de persistance et cas individuels, dont un patient âgé ; anomalies associées. Aucune prévalence saine ni cinétique de développement.	CANDIDATE_NON_QUALIFIEE

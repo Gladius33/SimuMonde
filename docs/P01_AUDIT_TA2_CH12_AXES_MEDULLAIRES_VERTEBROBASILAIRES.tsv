@@ -15,8 +15,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4537	rattache	C0299;C8380;C8382;C9323;C9324	Réemploi classe et instances latéralisées ; naissance vertébrale variable, réponse de diamètre/vitesse selon posture distincte de perfusion. Voir §384.	A_REVOIR	VERIFIE_SOURCE
 4538	rattache	C0300;C9322;C9324;C9325;C9326;C9327;C9328;C9329;C9330;C9332;C8836;C9293;C9294	TNA520/521/522/527/531 ; TNA519 regroupement contextuel non additif. Origines, limites de segments, passage dural, géométrie et flux distincts ; réemploi connexions. Voir §384.	A_REVOIR	VERIFIE_SOURCE
 4539	rattache	C9331;C9302;C9309;C0298;C8428;C8429;C9313;C9314;C9326	TNA523 sous-ensemble V2, 524/525 destinations contextuelles, réemploi des branches génériques ; répartition par étage variable et flux non déduit. Voir §384.	A_REVOIR	VERIFIE_SOURCE
-4540	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
-4541	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
+4540	rattache	C9333;C9334;C9335;C8836;C9326;C9327	TNA526/530 distinguent V2/V3, réemploi C8836 ; branches et destinations musculaires distinctes des branches spinales, débit non déduit. Voir §385.	A_REVOIR	VERIFIE_SOURCE
+4541	rattache	C9338;C9336;C9337;C9339;C9340;C8760;C8905;C8999	TNA528/532, origine V3/V4 distinguée du repère TA4379 ; branche ascendante antérieure de territoire mixte, réseau dural partagé et variante piale à instruire. Voir §385.	A_REVOIR	VERIFIE_SOURCE
 4542	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
 4543	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE
 4544	differe	C0300	Branche locale vertébrale ; ne pas confondre territoire vertébral et débit basilaire	A_REVOIR	VERIFIE_SOURCE

@@ -151,8 +151,13 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 523	1	15	TA12:4529;TA12:4539	C9331;C9302	rattachement	Sous-ensemble V2 du type générique, réemploi TA4539 ; pas de nouveau vaisseau pour chaque désignation.
 524	1	15	TA12:4532;TA12:4539	C9331;C9309;C8428;C8429	contexte	Destination radiculaire du sous-ensemble V2 ; instancier et distinguer antérieure/postérieure.
 525	1	15	TA12:4535;TA12:4539	C9331;C0298;C9313;C9314	contexte	Destination médullaire segmentaire du sous-ensemble V2 ; jonction effective à vérifier.
+526	1	15	TA12:4540	C9334	rattachement	Sous-ensemble musculaire de provenance V2.
 527	1	15	TA12:4538	C9327	rattachement	Portion atlantique V3, limite durale et trajectoire variables.
+528	1	15	TA12:4541;TA12:4379	C9339;C8760	contexte	Rameau de provenance V3 ; le repère TA4379 sous axe pharyngien ne fixe pas cette provenance.
+529	1	15	TA12:4538	C9341	contexte	Variante proatlantique conditionnelle ; pas d'équivalence directe à une vertébrale standard.
+530	1	15	TA12:4540	C9335	rattachement	Sous-ensemble musculaire de provenance V3 ; réemploi C8836 selon connexion.
 531	1	15	TA12:4538	C9328	rattachement	Portion intracrânienne V4 ; origines des branches à vérifier.
+532	1	15	TA12:4541	C9340	rattachement	Sous-ensemble méningé de provenance V4, variante de départ direct ; TNA539 sous PICA à instruire.
 534	1	15	TA12:4527	C0297;C9293	contexte	Spinale postérieure sous PICA, origine alternative vertébrale ; même classe longitudinale, provenance à vérifier.
 540	1	15	TA12:4525	C0296;C9287	contexte	Spinale antérieure sous V4, branche d'alimentation à distinguer de l'axe longitudinal.
 568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1.

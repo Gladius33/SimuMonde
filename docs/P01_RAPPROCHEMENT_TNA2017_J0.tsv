@@ -165,7 +165,12 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 537	1	15	TA12:4542	C9354	rattachement	Rameau cortical tonsillaire, distinct du rameau plexal.
 538	1	15	TA12:4544	C9359	rattachement	Provenance PICA pour rameaux choroïdiens IV ; réseau C9360 partagé.
 539	1	15	TA12:4542;TA12:4541	C9361;C8760	contexte	Rameau méningé conditionnel via PICA, provenance distincte d'un départ vertébral direct.
-540	1	15	TA12:4525	C0296;C9287	contexte	Spinale antérieure sous V4, branche d'alimentation à distinguer de l'axe longitudinal.
+540	1	15;72	TA12:4525;TA12:4545	C0296;C9287	contexte	Origine V4 et branche d'apport distinctes de l'axe longitudinal ; réemploi TA4545.
+541	1	15;72	TA12:4546	C9363	rattachement	Collectif médial sous vertébrale, note20 nuances de provenance.
+542	1	15;72	TA12:4546	C9364;C9372	contexte	Groupe antéromédial ; provenance VA ou spinale antérieure selon variante, note20.
+543	1	15;72	TA12:4546	C9365;C9372	contexte	Groupe antérolatéral, provenance réelle à distinguer de position ; note20.
+544	1	15;72	TA12:4547	C9366	rattachement	Latérales courtes d'origine vertébrale, distinguer homologues PICA.
+545	1	15;72	TA12:4547	C9367;C9371	contexte	Groupe postérieur long, non synonyme du groupe latéral TA4547 ; provenance et connexions variables.
 568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1.
 569	1	16	TA12:4523	C9270	rattachement	Segment précommunicant distinct de l'axe.
 570	1	16	TA12:4523	C9270	contexte	Rameau méningé P1 nommé ; étude de Davidoff et Schechter décrit P2, concordance non démontrée.

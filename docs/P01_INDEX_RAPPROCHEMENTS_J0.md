@@ -6,8 +6,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 |---|---|---:|---|
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
-| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4056 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4491 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| Total | Union des trois fichiers | 8651 | Clés historiques et nouvelles dispositions conservées |
+| 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4060 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4495 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
+| Total | Union des trois fichiers | 8655 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -447,3 +447,5 @@ Le 30 décembre à 03 h 30, cinq nouvelles dispositions TA2 4431–4435 ajoutée
 30 décembre, 11 h : TA4484–4486, trois dispositions nouvelles en 02 ; 4051 lignes en 02, 8646 au total. Neuf nouvelles concordances TNA (299), aucun lot TNA déclaré complet.
 
 30 décembre, 11 h 30 : TA4487–4491, cinq dispositions nouvelles en 02 ; 4056 lignes en 02, 8651 au total. Note 664 relue, variante moyenne conditionnelle ; aucun nouveau rapprochement TNA direct établi.
+
+30 décembre, 12 h : TA4492–4495, quatre dispositions nouvelles en 02 ; 4060 lignes en 02, 8655 au total. Distinction de provenance et territoire, aucun nouveau rapprochement TNA direct établi.

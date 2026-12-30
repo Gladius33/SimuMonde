@@ -125,10 +125,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4489	rattache	C9074;C8979;C6718;C6744	Rameaux septaux de provenance ethmoïdale, réemploi du carrefour antérieur démontré en dissection, pas de deuxième réseau.	A_REVOIR	VERIFIE_SOURCE
 4490	rattache	C9075;C9076;C6724;C6732;C8977	Branches latérales intranasales et raccord de conque inférieure ; distinguer provenance, territoire muqueux et réseau externe.	A_REVOIR	VERIFIE_SOURCE
 4491	rattache	C9077;C9071;C4708;C4709	Variante note 664 : dissection et imagerie distinctes ; vérifier contenu vasculaire indépendamment de l'orifice osseux, pas de présence imposée.	A_REVOIR	VERIFIE_SOURCE
-4492	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4493	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4494	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
-4495	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
+4492	rattache	C9079;C9080;C9081;C9082;C9086;C9087;C4709	Axe et portions contiguës, origine et présence variables ; distinguer mesure anatomique, canal et visibilité.	A_REVOIR	VERIFIE_SOURCE
+4493	rattache	C9083;C9082;C8905;C8999;C9073	Apport dural régional de provenance ethmoïdale postérieure, distinct de la méningée postérieure ; réemploi des lits partagés.	A_REVOIR	VERIFIE_SOURCE
+4494	rattache	C9084;C6718;C6744;C8979;C8978	Ancrage du repère de provenance ; contribution au carrefour C8979 reste hypothèse à vérifier sans recréer de réseau.	A_REVOIR	VERIFIE_SOURCE
+4495	rattache	C9085;C6724;C6757;C6773;C8977	Ancrage des latérales postérieures ethmoïdales ; séparation origine sphénopalatine et territoire muqueux, raccords à confirmer.	A_REVOIR	VERIFIE_SOURCE
 4496	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4497	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE
 4498	differe	C0292	Branche orbitale ou prolongement ; précision de territoire requise	A_REVOIR	VERIFIE_SOURCE

@@ -34,7 +34,7 @@ C4705	A01	C4694	region	Paroi inférieure (plancher) de l'orbite, frontière osse
 C4706	A01	C4694	region	Paroi latérale de l'orbite, frontière osseuse à distinguer du périoste et du contenu	TA02:481	G06;G13	deferred	NON_EVALUE
 C4707	A01	C4694	region	Paroi médiale de l'orbite, interface régionale avec la cavité nasale, distincte du contenu des cavités	TA02:483	G06;G13	deferred	NON_EVALUE
 C4708	A01	C4707	interface	Foramen ethmoïdal antérieur, canal de la suture fronto-ethmoïdale et contenu vasculonerveux distincts, note 72 Contenu artériel C9071 à vérifier par observation indépendante du canal et de ses parois.	TA02:484	G01;G08;G12;G13	deferred	NON_EVALUE
-C4709	A01	C4707	interface	Foramen ethmoïdal postérieur, passage distinct de l'antérieur	TA02:485	G01;G08;G12;G13	deferred	NON_EVALUE
+C4709	A01	C4707	interface	Foramen ethmoïdal postérieur, passage distinct de l'antérieur. Contenu vasculonerveux C9081 et position C9087 distincts de l'ouverture.	TA02:485	G01;G08;G12;G13	deferred	NON_EVALUE
 C4710	A01	C4707	region	Fosse du sac lacrymal, support osseux distinct du sac, de sa lumière et du drainage	TA02:486	G06;G08;G09;G13	deferred	NON_EVALUE
 C4711	A01	C4694	interface	Fissure orbitaire supérieure, trajet géométrique et contenus vasculonerveux séparés	TA02:488	G01;G08;G12;G13	deferred	NON_EVALUE
 C4712	A01	C4694	interface	Fissure orbitaire inférieure, passage distinct de la supérieure en relation notamment avec les régions infratemporale/ptérygopalatine	TA02:489	G01;G08;G12;G13	deferred	NON_EVALUE

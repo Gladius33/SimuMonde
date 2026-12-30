@@ -144,8 +144,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4508	rattache	C9177;C9178;C9179;C9180;C9181;C9182;C9169	Collectif pariétal, branches supérieure et inférieure, complexe précunéal et connexions, observable d'âge. TNA474 avec C9169 réemployé, 475 et 479 contextuels, 477/478 directs. Voir §372.	A_REVOIR	VERIFIE_SOURCE
 4509	rattache	C0294;C9183;C9184;C9185;C9186;C9187;C9188;C9189	Axe moyen C0294 et quatre segments M1–M4, variantes de division et de provenance, observables d'âge ; TNA481/482/489/491/492. Branches spécifiques à suivre TA4511–4515. Voir §373.	A_REVOIR	VERIFIE_SOURCE
 4510	rattache	C9190;C9191;C9192;C9193;C9194;C9195;C9196	Collectif de provenance cérébrale moyenne, classes médiale et latérale TNA483–485, groupe intermédiaire descriptif non cumulable, origines multiples et territoires. Voir §373.	A_REVOIR	VERIFIE_SOURCE
-4511	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE
-4512	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE
+4511	rattache	C9197;C9198;C9199;C9159;C9157	Orbitofrontale latérale, départ variable et morphométrie, réemploi du réseau médial–latéral et K2299/V2868 ; TNA500. Voir §374.	A_REVOIR	VERIFIE_SOURCE
+4512	rattache	C9200;C9201;C9202;C9203;C9204;C9205;C9206;C9207;C9208;C9209;C9210;C9184	Collectif insulaire et provenance M1/M2/M3, territoires par troncs, profondeurs de pénétration distinctes, interface operculaire ; TNA490. Voir §374.	A_REVOIR	VERIFIE_SOURCE
 4513	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE
 4514	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE
 4515	differe	C0294	Branche du segment moyen ; ne pas la compter comme segment du cercle	A_REVOIR	VERIFIE_SOURCE

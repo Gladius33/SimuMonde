@@ -22,17 +22,17 @@ C1425	A10	C1424	region	Opercule pariétal, repère distinct de l'opercule fronta
 C1426	A10	C1424	region	Gyrus postcentral, relief distinct des voies ascendantes Partie supérieure : apport paracentral C9169 candidat, sans uniformité du territoire.	TA14:5469;TNA2017:2034	G12;G13	deferred	NON_EVALUE
 C1427	A10	-	region	Lobe temporal du télencéphale, repère macroscopique	TA14:5488	G12;G13	deferred	NON_EVALUE
 C1428	A10	C1427	region	Opercule temporal, territoire voisin de l'insula	TA14:5490	G12;G13	deferred	NON_EVALUE
-C1429	A10	-	region	Insula, territoire cortical et repère macroscopique Trajet M2 C9184 distinct du réseau des petites branches insulaires à instruire.	TA14:5502;TNA2017:2279	G12;G13	deferred	NON_EVALUE
-C1430	A10	C1429	region	Sillon circulaire insulaire, frontière topographique	TA14:5444	G12;G13	deferred	NON_EVALUE
-C1431	A10	C1429	region	Seuil de l'insula, relief de transition distinct d'une limite cytoarchitectonique	TA14:5503	G12;G13	deferred	NON_EVALUE
-C1432	A10	C1429	region	Gyri courts de l'insula, ensemble de reliefs	TA14:5504	G12;G13	deferred	NON_EVALUE
-C1433	A10	C1429	region	Sillon central de l'insula, séparation topographique	TA14:5505	G12;G13	deferred	NON_EVALUE
-C1434	A10	C1429	region	Gyrus long de l'insula dans TA2, variations de segmentation à préciser	TA14:5506	G12;G13	deferred	NON_EVALUE
+C1429	A10	-	region	Insula, territoire cortical et repère macroscopique Trajet M2 C9184 distinct du réseau des petites branches insulaires à instruire. Collectif insulaire C9200, territoire non assimilé à un segment artériel.	TA14:5502;TNA2017:2279	G12;G13	deferred	NON_EVALUE
+C1430	A10	C1429	region	Sillon circulaire insulaire, frontière topographique Apports de limite insulaire C9202/C9210, aucune artère axiale imposée.	TA14:5444	G12;G13	deferred	NON_EVALUE
+C1431	A10	C1429	region	Seuil de l'insula, relief de transition distinct d'une limite cytoarchitectonique Apports C9201/C9204, distinguer provenance des branches.	TA14:5503	G12;G13	deferred	NON_EVALUE
+C1432	A10	C1429	region	Gyri courts de l'insula, ensemble de reliefs Apports candidats C9203, détails des gyri à relire.	TA14:5504	G12;G13	deferred	NON_EVALUE
+C1433	A10	C1429	region	Sillon central de l'insula, séparation topographique Région centrale à provenances variables C9205, sans anastomose présumée.	TA14:5505	G12;G13	deferred	NON_EVALUE
+C1434	A10	C1429	region	Gyrus long de l'insula dans TA2, variations de segmentation à préciser Provenances C9204/C9205 selon portion, longue perforante C9208.	TA14:5506	G12;G13	deferred	NON_EVALUE
 C1435	A10	C1429	tissue	Cortex insulaire agranulaire, catégorie cytoarchitectonique	TNA2017:2280	G12;G13	deferred	NON_EVALUE
 C1436	A10	C1429	tissue	Cortex insulaire dysgranulaire, catégorie cytoarchitectonique	TNA2017:2283	G12;G13	deferred	NON_EVALUE
 C1437	A10	C1429	tissue	Cortex insulaire granulaire, catégorie cytoarchitectonique	TNA2017:2284	G12;G13	deferred	NON_EVALUE
 C1438	A10	C1435	cell	Neurone de projection du contexte insulaire agranulaire, cibles à documenter	TNA2017:2281	G12;G13	deferred	NON_EVALUE
 C1439	A10	C1435	cell	Grand neurone bipolaire de Von Economo en contexte insulaire, fonction non imputée	TNA2017:2282	G12;G13	deferred	NON_EVALUE
-C1440	A10	-	region	Claustrum, structure adjacente distincte du cortex insulaire	TA14:5535;TNA2017:2276	G12;G13	deferred	NON_EVALUE
+C1440	A10	-	region	Claustrum, structure adjacente distincte du cortex insulaire Apports insulaires intermédiaires C9207 variables, distincts du tissu.	TA14:5535;TNA2017:2276	G12;G13	deferred	NON_EVALUE
 C1441	A10	-	region	Gyrus cingulaire, relief de contexte pour les réponses évaluatives Apport subcallosal cingulaire antérieur C9156, pas tout le gyrus. Rameau cingulaire C9168, origine à documenter ; distinct des autres apports. Apports cingulocalleux C9174 et paracentral C9169 à distinguer de C9168.	TA14:5513	G12;G13	deferred	NON_EVALUE
 C1442	A10	C1419	region	Gyri orbitaux frontaux, repères morphologiques distincts des champs orbitofrontaux fonctionnels	TA14:5464	G12;G13	deferred	NON_EVALUE

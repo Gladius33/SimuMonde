@@ -93,8 +93,10 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 484	1	14	TA12:4510	C9191	source_registre_C	Classe médiale TNA, équivalence individuelle à vérifier selon classification.
 485	1	14	TA12:4510	C9192	source_registre_C	Classe latérale TNA, origine et territoire variables.
 489	1	14	TA12:4509	C9184	source_registre_C	M2 insulaire, non synonyme du tronc secondaire.
+490	1	14	TA12:4512	C9200	source_registre_C	Collectif insulaire, sous-types anatomiques non additifs.
 491	1	14	TA12:4509	C9185	source_registre_C	M3 operculaire.
 492	1	14	TA12:4509	C9186	source_registre_C	M4 cortical, non additif vis-à-vis des branches.
+500	1	14	TA12:4511	C9197	source_registre_C	Orbitofrontale latérale, réseau commun déjà C9159.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
 861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.

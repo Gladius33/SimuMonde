@@ -18,7 +18,7 @@ C4958	A01	C4954	region	Partie cunéiforme du vomer, portion osseuse distincte de
 C4959	A01	C4651	structure	Maxillaire, os latéralisable du massif facial, constituant des limites orbitaires, nasales et palatines et du support dentaire	TA02:756	G01;G02;G05;G06;G11;G13;G15	deferred	NON_EVALUE
 C4960	A01	C4959	region	Corps du maxillaire, partie porteuse autour du sinus, distinct des processus et de la cavité contenue	TA02:757	G01;G02;G05;G06;G11;G15	deferred	NON_EVALUE
 C4961	A01	C4960	region	Face orbitaire du corps maxillaire, constituant du plancher C4705 et non deuxième paroi ajoutée	TA02:758	G06;G09;G13	deferred	NON_EVALUE
-C4962	A01	C4961	structure	Canal infraorbitaire, trajet osseux en relation avec sinus et plancher, distinct des vaisseaux et fibres de la division maxillaire du trijumeau C1364	TA02:759	G01;G08;G12;G13;G15	deferred	NON_EVALUE
+C4962	A01	C4961	structure	Canal infraorbitaire, trajet osseux en relation avec sinus et plancher, distinct des vaisseaux et fibres de la division maxillaire du trijumeau C1364 Distinguer le canalis sinuosus C8953 et ses canaux accessoires C8954 du tronc canal infraorbitaire.	TA02:759	G01;G08;G12;G13;G15	deferred	NON_EVALUE
 C4963	A01	C4961	region	Sillon infraorbitaire, portion ouverte du trajet osseux à distinguer du canal et des contenus	TA02:760	G01;G08;G12;G13	deferred	NON_EVALUE
 C4964	A01	C4960	region	Face antérieure du corps maxillaire, frontière régionale avec la face et ses tissus mous	TA02:762	G06;G09;G13	deferred	NON_EVALUE
 C4965	A01	C4964	interface	Foramen infraorbitaire, sortie osseuse du trajet infraorbitaire, distinct de la lumière vasculaire et de l'activité nerveuse	TA02:763	G01;G08;G12;G13;G15	deferred	NON_EVALUE

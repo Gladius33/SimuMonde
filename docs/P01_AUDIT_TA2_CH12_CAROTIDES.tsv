@@ -84,9 +84,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4448	differe	C8949;C8942;C8938	Note 661 : territoire prémolaire et gingival habituel ; branche moyenne à individualiser, preuve artérielle primaire spécifique encore manquante.	A_REVOIR	VERIFIE_SOURCE
 4449	differe	C8950;C8941;C8892;C8894;C8895	Rameaux dentaires si branche moyenne individualisée ; pulpe et stades existants réemployés, provenance spécifique à établir.	A_REVOIR	VERIFIE_SOURCE
 4450	differe	C8951;C8943;C8897;C3350	Rameaux péridentaires si branche moyenne individualisée ; tissu de soutien, gencive et provenance spécifique à établir.	A_REVOIR	VERIFIE_SOURCE
-4451	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4452	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
-4453	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
+4451	rattache	C8952;C8953;C8954;C8942;C8948;C8944	Axe antérieur distinct des canaux osseux et du nerf, origine et présence sensibles au stade et aux variantes ; réemploi C8942/C8948.	A_REVOIR	VERIFIE_SOURCE
+4452	rattache	C8955;C8941;C8892;C8894;C8895;C3276	Rameaux dentaires antérieurs, réemploi des tissus et observables, provenance par dent et stade à instruire.	A_REVOIR	VERIFIE_SOURCE
+4453	rattache	C8956;C8957;C8943;C8897;C3350;C8803	Rameaux péridentaires, réseaux muqueux et périostés, apports labiaux et infraorbitaires distincts ; origine précise à instruire.	A_REVOIR	VERIFIE_SOURCE
 4454	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4455	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE
 4456	differe	C0290	Trajet pariétal ou branche terminale de l’axe externe ; pas de débit attribué	A_REVOIR	VERIFIE_SOURCE

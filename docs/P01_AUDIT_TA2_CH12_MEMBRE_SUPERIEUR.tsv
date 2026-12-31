@@ -38,8 +38,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4652	rattache	C0314;C9980;C9981;C9982;C9983;C9984;C9987;C9988;C9989;C9991;C9992;C9993;C9994;C9932;C9948	Arcade profonde C0314 conservée, topologie, variants, liens carpe/dos et tissus, développement et mesures ; non équivalente à superficielle.	A_REVOIR	VERIFIE_SOURCE
 4653	rattache	C0314;C9985;C9986;C9987;C9988;C9989;C9991;C9967;C9974;C9955;C9957	Collectif métacarpien palmaire et remplacements digitaux, lits partagés et liens perforants, équivalence princeps conditionnelle.	A_REVOIR	VERIFIE_SOURCE
 4654	rattache	C0314;C9990;C9991;C9994;C9955;C9948;C9956;C9985	Rameaux perforants et raccords dorsaux variables, origine directe ou métacarpienne, aucun flux déduit du trajet.	A_REVOIR	VERIFIE_SOURCE
-4655	rattache	C0313	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4656	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+4655	rattache	C0313;C9995;C9996;C9997;C9998;C9999;C10000;C10001;C10002;C10003;C10004;C10005;C10006;C9913;C9918;C9926	Axe déjà C0313, segments, variantes, rapports, lits partagés et observables, maturation ; pas de second conduit si continuité.	A_REVOIR	VERIFIE_SOURCE
+4656	rattache	C0313;C10007;C10008;C10009;C9901;C9902;C9903;C9905;C9892	Repère conditionnel, tronc commun non systématique, origine variable et raccords des deux branches distinctes ; réemploi réseau commun.	A_REVOIR	VERIFIE_SOURCE
 4657	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
 4658	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
 4659	repere	C0313	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE

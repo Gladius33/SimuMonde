@@ -502,3 +502,5 @@ Le 31 décembre à 03 h, TA4562 est détaillé (partie 03, une clé nouvelle) ; 
 Le 31 décembre à 03 h 30, TA4563 est détaillé (partie 03, une clé nouvelle) ; origine, segments SCA, branches et territoires partagés distingués.
 
 Le 31 décembre à 04 h, TA4564 est détaillé (partie 03, une clé nouvelle) ; repère terminal non additif, géométrie, provenance, paroi et mesures séparées.
+
+Le 31 décembre à 04 h 30, TA4565 est détaillé en affinant la clé historique 01a (aucune ligne ajoutée) ; axe, segments, variations et mesures distingués.

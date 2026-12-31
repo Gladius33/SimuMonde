@@ -2,7 +2,7 @@ id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propo
 C4022	A10	C4020	region	Noyau ventral du corps genouillé médial, distinguer territoire médial et dorsal	TH08:H3.11.03.5.00011[f98]	G12;G13	deferred	NON_EVALUE
 C4023	A10	C4020	region	Noyau dorsal du corps genouillé médial, distinct du noyau ventral	TH08:H3.11.03.5.00012[f98]	G12;G13	deferred	NON_EVALUE
 C4024	A10	C3968	region	Télencéphale, regroupement spatial non additif aux lobes et noyaux	TH08:H3.11.03.6.00001[f98]	G12;G13	deferred	NON_EVALUE
-C4025	A10	C4024	region	Cortex cérébral, régions et couches à distinguer du volume cérébral total	TH08:H3.11.03.6.01001[f98]	G12;G13	deferred	NON_EVALUE
+C4025	A10	C4024	region	Cortex cérébral, régions et couches à distinguer du volume cérébral total C9488 portion corticale PCA, territoire anatomique distinct du lit.	TH08:H3.11.03.6.01001[f98]	G12;G13	deferred	NON_EVALUE
 C4026	T04	C3107	observable	Neuroglie du cortex cérébral, catégorie régionale non nouvelle population	TH08:H3.11.03.6.01002[f98]	G12;G13	deferred	NON_EVALUE
 C4027	T04	C4025	observable	Organisation laminaire de l'isocortex, catégorie de référence à instancier selon région et âge	TH08:H3.11.03.6.01003[f98]	G12;G13	deferred	NON_EVALUE
 C4028	T04	C4027	layer	Couche I moléculaire du territoire isocortical	TH08:H3.11.03.6.01004[f98]	G12;G13	deferred	NON_EVALUE
@@ -46,7 +46,7 @@ C4065	T04	C4053	layer	Couche infrastriée 6 de la classification des fibres	TH08
 C4066	T04	C4065	layer	Sous-couche 6a substriée de la classification des fibres	TH08:H3.11.03.6.01042[f99]	G12;G13	deferred	NON_EVALUE
 C4067	T04	C4065	layer	Sous-couche 6b limitante de la classification des fibres	TH08:H3.11.03.6.01043[f99]	G12;G13	deferred	NON_EVALUE
 C4068	T04	C4053	observable	Strie verticale des fibres, orientation à distinguer des bandes tangentielles	TH08:H3.11.03.6.01044[f99]	G12;G13	deferred	NON_EVALUE
-C4069	A10	C4025	region	Cortex visuel primaire, territoire strié V1 à identifier anatomiquement et fonctionnellement	TH08:H3.11.03.6.01045[f99]	G12;G13	deferred	NON_EVALUE
+C4069	A10	C4025	region	Cortex visuel primaire, territoire strié V1 à identifier anatomiquement et fonctionnellement C9495/C9496 couplage visuel et observables vitesse/diamètre, pas de réponse neuronale mesurée par Doppler.	TH08:H3.11.03.6.01045[f99]	G12;G13	deferred	NON_EVALUE
 C4070	T04	C4069	observable	Strie occipitale ou ligne de Gennari du territoire visuel primaire	TH08:H3.11.03.6.01046[f99]	G12;G13	deferred	NON_EVALUE
 C4071	T04	C4069	observable	Colonne de dominance oculaire, domaine défini par réponse relative des yeux et méthode	TH08:H3.11.03.6.01047[f99]	G12;G13	deferred	NON_EVALUE
 C4072	T04	C4069	observable	Colonne d'orientation, sélectivité fonctionnelle et protocole à préciser	TH08:H3.11.03.6.01048[f99]	G12;G13	deferred	NON_EVALUE

@@ -1005,3 +1005,15 @@ V3503	—	AGE-06	33 corps adultes avec artériographie et reconstruction CT ; 13
 V3504	—	AGE-04;AGE-05;AGE-06	85 épaules de 49 patients 6–20 ans sans douleur acromiale, 85 enfants 102 IRM jusqu'à 18 ans ; chronologie de maturation par catégorie d'âge à instruire, aucune mesure vasculaire enfant.	CANDIDATE_NON_QUALIFIEE
 V3505	—	AGE-06	13 thorax bilatéraux, 30 épaules de 15 corps sans pathologie d'épaule, 20 épaules d'une autre étude et cinq patients de lambeau ; conditions ex vivo sans Doppler ne valident pas mesure dynamique.	CANDIDATE_NON_QUALIFIEE
 V3506	—	AGE-06	40 membres de 21 corps avec erratum ; cinq patients de lambeau et étude 18 corps plus 40 volontaires jeunes pour les vaisseaux pectoraux. Ne pas extrapoler à toutes branches du tronc ni utiliser la taille de la veine comme débit.	CANDIDATE_NON_QUALIFIEE
+V3507	—	AGE-06	55 angio-TDM de patients et séries de 17 pièces de dix corps puis dix corps ; absence de débit attribuable à TA4622 seul.	CANDIDATE_NON_QUALIFIEE
+V3508	—	AGE-06;AGE-07	17 pièces de dix corps injectées et dix corps d'une autre étude ; aucune fraction relative de perfusion au vivant établie.	CANDIDATE_NON_QUALIFIEE
+V3509	—	AGE-06;AGE-07	17 pièces de dix corps, dix corps et 317 clavicules macérées (foramen dominant détecté sur 300) ; méthodes non équivalentes. Âges détaillés et débit médullaire à instruire.	CANDIDATE_NON_QUALIFIEE
+V3510	—	AGE-07	15 corps non embaumés, âge moyen 71,5 ans ; données de position anatomique, pas une norme de perfusion âgée ou pédiatrique.	CANDIDATE_NON_QUALIFIEE
+V3511	—	AGE-06	60 corps frais et 50 pièces fixées ; 40 épaules dans une autre étude avec 15 observations radiographiques ; pas de débit physiologique.	CANDIDATE_NON_QUALIFIEE
+V3512	—	AGE-06	40 épaules injectées et étude des aisselles de 83 corps pour origines alternatives ; distribution anatomique, pas de bilan dynamique des trois secteurs.	CANDIDATE_NON_QUALIFIEE
+V3513	—	AGE-06	33 corps pour réseau acromial ; 54 régions deltoïdiennes de 27 patients en CTA avant chirurgie ; 27 corps dans étude de lambeau distincte. Ne pas présumer indépendance des échantillons ou débit cutané normal.	CANDIDATE_NON_QUALIFIEE
+V3514	—	AGE-06	70 côtés disséqués, étude distincte des trajets et sept dissections/dix angiogrammes ; conventions des tiges partagées à contrôler.	CANDIDATE_NON_QUALIFIEE
+V3515	—	AGE-06	70 côtés et étude anatomique distincte, plus un cas de division en T opératoire ; aucun taux clinique ni distribution des âges sains inféré.	CANDIDATE_NON_QUALIFIEE
+V3516	—	AGE-06	12 côtés de huit corps frais, plus une pièce injectée en résine, étude sur 17 pièces et autre série 60 corps frais/50 fixés ; contexte lambeau, pas de redistribution mesurée dans organisme sain.	CANDIDATE_NON_QUALIFIEE
+V3517	—	AGE-00;AGE-06	30 fœtus 20–36 semaines et 30 corps frais dans une étude ; 112 embryons pour contexte artériel général distinct. Pas de suivi longitudinal ni de profil de débit validé.	CANDIDATE_NON_QUALIFIEE
+V3518	—	AGE-06	18 corps et 40 jeunes volontaires féminines, 100 faces musculaires examinées au total selon l'article ; seuils 1/2 mm selon méthode. Pas de norme débit par âge.	CANDIDATE_NON_QUALIFIEE

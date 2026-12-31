@@ -24,7 +24,7 @@ C5293	A01	C5290	structure	Tubercule infraglénoïdien, repère d'attache tendine
 C5294	A01	C5272	region	Col scapulaire, transition entre corps et région glénoïde	TA02:1165	G06	deferred	NON_EVALUE
 C5295	A01	C5272	region	Bord latéral de la scapula, repère de la région axillaire	TA02:1166	G06	deferred	NON_EVALUE
 C5296	A01	C5272	region	Angle inférieur scapulaire, repère de géométrie suivi lors des mouvements	TA02:1167	G06	deferred	NON_EVALUE
-C5297	A01	-	structure	Clavicule, os pair assurant une continuité mécanique sternum–scapula ; développement propre C9769 contexte périosté, C9773 maturation ; à préciser dans prochaine tranche TA4622.	TA02:1168	G06;G11	deferred	NON_EVALUE
+C5297	A01	-	structure	Clavicule, os pair assurant une continuité mécanique sternum–scapula ; développement propre C9769 contexte périosté, C9773 maturation ; à préciser dans prochaine tranche TA4622. TA4622 : C9776 provenance conditionnelle, C9777 territoire périosté, C9778 distinction canal osseux et artère ; C9779 repères, sans fusion avec l'acromion.	TA02:1168	G06;G11	deferred	NON_EVALUE
 C5298	A01	C5297	structure	Extrémité sternale de la clavicule, distinguer maturation et contact	TA02:1169	G06;G11	deferred	NON_EVALUE
 C5299	A01	C5298	interface	Surface articulaire sternale de clavicule, en regard de l'incisure C5266 ; ne pas créer un contact distinct	TA02:1170	G06	deferred	NON_EVALUE
 C5300	A01	C5298	region	Empreinte du ligament costoclaviculaire, relief d'attache et non ligament (note 156)	TA02:1171	G06	deferred	NON_EVALUE

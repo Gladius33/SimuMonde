@@ -5,9 +5,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4619	rattache	C0310;C9763;C9764;C9765;C9766;C9759;C9760;C9761;C9775	Tronc axillaire, configurations et présence, mesures, origine distale variante, raccords pectoraux et veineux distincts.	A_REVOIR	VERIFIE_SOURCE
 4620	rattache	C0310;C9767;C9768;C9769;C9771;C9774;C9686;C9687;C9688	Rameau thoracoacromial, distinct des rameaux suprascapulaire et transverse cervical, territoires osseux et autres à vérifier.	A_REVOIR	VERIFIE_SOURCE
 4621	repere	C0310;C9687;C9688;C9770;C9771;C9772;C9773;C9769	Réseau partagé non additif ; distinguer sous-acromial, cutané, osseux et tendon ; aucun anneau constant ni flux imposé.	A_REVOIR	VERIFIE_SOURCE
-4622	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
-4623	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
-4624	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
+4622	rattache	C0310;C9776;C9777;C9778;C9779;C9769;C5297	Branche claviculaire et territoire périosté commun ; distinguer origine, canal nutritif et vaisseaux voisins ; foramen isolé non probant.	A_REVOIR	VERIFIE_SOURCE
+4623	rattache	C0310;C9780;C9781;C9782;C9768;C9772;C6262;C9688	Rameau deltoïdien, configurations de tige, réseau musculaire partagé avec circonflexes et voies cutanées distinctes ; réemploi futur.	A_REVOIR	VERIFIE_SOURCE
+4624	rattache	C0310;C9783;C9784;C9785;C9786;C9787;C9760;C9761;C9597;C9775	Collectif pectoral, variantes, connexions aux perforantes, contexte prénatal et mesures ; distinguer petit/grand pectoral et retour veineux.	A_REVOIR	VERIFIE_SOURCE
 4625	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
 4626	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
 4627	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE

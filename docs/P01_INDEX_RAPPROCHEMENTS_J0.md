@@ -522,3 +522,5 @@ Le 31 décembre à 08 h, TA4582–4584 : 3 nouvelles dispositions ciblées, lien
 Le 31 décembre à 08 h 30, TA4585–4587 : trois nouvelles dispositions ciblées, variante conditionnelle et réseaux pariétal/diaphragmatique ; compteur TA2 inchangé.
 
 Le 31 décembre à 09 h, TA4588–4589 : une clé historique (01a) affinée, une nouvelle disposition en 03 ; réseau épigastrique, passage thoracoabdominal, variante latérale distincte ; compteur TA2 inchangé.
+
+Le 31 décembre à 09 h 30, TA4590–4591 : deux clés historiques 01a affinées, aucune ligne ajoutée ; origine, tronc, rapports et perfusion distincts.

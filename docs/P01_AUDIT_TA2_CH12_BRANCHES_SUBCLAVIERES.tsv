@@ -8,9 +8,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4582	rattache	C9590;C9591;C9592;C9593;C9594;C9569;C8401	Branches sternales, périoste et os, tiges partagées et apport postérieur, remaniement pédiatrique ; §403.	A_REVOIR	VERIFIE_SOURCE
 4583	rattache	C9595;C9596;C9597;C9569;C9592	Perforantes, sites, géométrie, visibilité, connexions et troncs partagés distincts ; §403.	A_REVOIR	VERIFIE_SOURCE
 4584	rattache	C9598;C9599;C9600;C9601;C9602;C9603;C9604;C9605;C8433;C8421	Rameaux mammaires médiaux distincts des perforantes, lit partagé, variations sexuelles et hormonales, Doppler, lactation, retour ; §403.	A_REVOIR	VERIFIE_SOURCE
-4585	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-4586	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire	A_REVOIR	VERIFIE_SOURCE
-4587	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire	A_REVOIR	VERIFIE_SOURCE
+4585	rattache	C0304;C9606;C9607;C9608;C9609	Rameau latéral conditionnel, connexions, détection et retour séparés ; distinction TA4589 à contrôler ; §404.	A_REVOIR	VERIFIE_SOURCE
+4586	rattache	C9610;C9611;C9612;C9613;C9569;C9592;C9593;C8401	Branches antérieures, réseau pariétal, niveaux et origines, perfusion régionale distincte du flux individuel ; §404.	A_REVOIR	VERIFIE_SOURCE
+4587	rattache	C9614;C9615;C9616;C9568;C9587;C9571;C9612;C8422;C8436	Musculophrénique, territoire commun et division prénatale ; §404.	A_REVOIR	VERIFIE_SOURCE
 4588	rattache	C0306	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE
 4589	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4590	rattache	C0307	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE

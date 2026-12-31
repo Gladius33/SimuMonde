@@ -1,7 +1,7 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C6177	A03	C0059	region	Hémidiaphragme droit, territoire latéralisé incluant tissu contractile et support tendineux ; le centre est partagé, ne pas sommer deux volumes indépendants.	TA04:2328	G02;G06;G12;G13;G15	deferred	NON_EVALUE
 C6178	A03	C0059	region	Hémidiaphragme gauche, territoire latéralisé incluant tissu contractile et support tendineux ; appuis et excursions ne sont pas imposés symétriques.	TA04:2329	G02;G06;G12;G13;G15	deferred	NON_EVALUE
-C6179	A03	C6177	region	Musculature de l'hémidiaphragme droit, partie contractile à distinguer du centre tendineux ; partitions régionales non additives.	TA04:2330	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6179	A03	C6177	region	Musculature de l'hémidiaphragme droit, partie contractile à distinguer du centre tendineux ; partitions régionales non additives. Territoire de perfusion C9615 sans augmentation de masse contractile.	TA04:2330	G02;G06;G12;G13;G15	deferred	NON_EVALUE
 C6180	A03	C6179	region	Partie lombaire droite, territoire contractile à attaches postérieures ; bras de levier et charge par région à établir.	TA04:2331	G02;G06;G12;G13;G15	deferred	NON_EVALUE
 C6181	A03	C6180	structure	Pilier droit du diaphragme, faisceaux et attaches lombaires, contribution variable à la bordure œsophagienne ; ne pas assimiler crus et hiatus.	TA04:2332	G02;G06;G12;G13;G15	deferred	NON_EVALUE
 C6182	A03	C6181	interface	Passage droit des nerfs splanchniques thoraciques, topologie variable, note 334 ; un passage commun peut précéder la divergence des nerfs. Aucun débit d'air.	TA04:2333	G02;G05;G12;G15	deferred	NON_EVALUE
@@ -12,7 +12,7 @@ C6186	A03	C6179	region	Partie sternale droite, fibres antérieures au voisinage 
 C6187	A03	C6177	region	Triangle sternocostal droit, limite régionale entre attaches antérieures et costales ; pas de brèche pathologique, de conduit ou de pompe par défaut.	TA04:2338	G02;G06;G15	deferred	NON_EVALUE
 C6188	A03	C6177	region	Triangle lombocostal droit, limite postérolatérale entre territoires musculaires ; ne pas transformer un repère en communication thoracoabdominale ouverte.	TA04:2339	G02;G06;G15	deferred	NON_EVALUE
 C6189	A03	C0059	structure	Arc médian, réunion fibreuse à proximité de la limite aortique, note 337 ; géométrie et continuité des piliers variables, aucune compression imposée.	TA04:2343	G02;G06;G08;G15	deferred	NON_EVALUE
-C6190	A03	C6178	region	Musculature de l'hémidiaphragme gauche, partition contractile distincte du centre ; ne pas dédoubler la masse de l'organe.	TA04:2345	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6190	A03	C6178	region	Musculature de l'hémidiaphragme gauche, partition contractile distincte du centre ; ne pas dédoubler la masse de l'organe. Territoire de perfusion C9615 sans augmentation de masse contractile.	TA04:2345	G02;G06;G12;G13;G15	deferred	NON_EVALUE
 C6191	A03	C6190	region	Partie lombaire gauche, territoire postérieur ; attaches et mécanique distinctes du côté droit.	TA04:2346	G02;G06;G12;G13;G15	deferred	NON_EVALUE
 C6192	A03	C6191	structure	Pilier gauche du diaphragme, attaches lombaires et faisceaux à participation variable à la limite du hiatus œsophagien.	TA04:2347	G02;G06;G12;G13;G15	deferred	NON_EVALUE
 C6193	A03	C6192	interface	Passage gauche des nerfs splanchniques thoraciques ; branches et sites de traversée variables, distinguer nerfs et limite régionale.	TA04:2348	G02;G05;G12;G15	deferred	NON_EVALUE

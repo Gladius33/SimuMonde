@@ -17,9 +17,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4591	rattache	C0308;C9633;C9634;C9635;C9636;C9637;C9638;C9639;C9640;C9641;C8753;C8755;C8756;C7867;C8378;C9573	Axe déjà C0308 ; origine, absence, trajet et rapports, stade prénatal, mesure Doppler et partage parathyroïdien ; note670, §406.	A_REVOIR	VERIFIE_SOURCE
 4592	rattache	C0308;C9642;C9643;C9644;C9645;C8745;C8746;C8747;C0468;C9636;C9637	Provenance inférieure, branche paracommissurale, réseau commun et apport nourricier distal ; anatomie et flux distincts.	A_REVOIR	VERIFIE_SOURCE
 4593	rattache	C0308;C9646;C9647;C9648;C9649;C9650;C0244;C8750;C8753;C7867;C9641;C1627;C8757	Branches glandulaires, points d'entrée, trajets et multiplicité parathyroïdienne, raccord macro-micro à vérifier ; note670.	A_REVOIR	VERIFIE_SOURCE
-4594	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE
-4595	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE
-4596	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE
+4594	rattache	C0308;C9651;C9652;C9653;C9658;C0888;C6080;C8762	Provenance inférieure, jonction pharyngée et sphincter, plexus veineux distinct, variante propre au tronc.	A_REVOIR	VERIFIE_SOURCE
+4595	rattache	C0308;C9654;C9655;C9656;C9658;C9659;C9660;C1945;C8397;C9581	Apports cervicaux, variantes sous-clavières, pédicule partagé et voies nourricières nerveuses, microvascularisation à raccorder.	A_REVOIR	VERIFIE_SOURCE
+4596	rattache	C0308;C9656;C9657;C9658;C9659;C9661;C9579;C9580;C9581;C9582;C8408	Apport régional de provenance inférieure, réseau existant C9580, branche supplémentaire distincte et raccord à instruire.	A_REVOIR	VERIFIE_SOURCE
 4597	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
 4598	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
 4599	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE

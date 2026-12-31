@@ -15,4 +15,4 @@
 
 ## Preuve attendue
 
-C9917/C0312 Contrôler provenance, méthode et incertitude. Aucune valeur importée, aucun calcul ou profil qualifié.
+Comparer diamètre et profondeur ulnaires et radiaux par site, poids, âge et état clinique ; distinguer mesures sous anesthésie et état sain, sans mise à l'échelle adulte. Contrôler provenance, méthode et incertitude. Aucune valeur importée, aucun calcul ou profil qualifié.

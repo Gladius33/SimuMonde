@@ -40,9 +40,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4654	rattache	C0314;C9990;C9991;C9994;C9955;C9948;C9956;C9985	Rameaux perforants et raccords dorsaux variables, origine directe ou métacarpienne, aucun flux déduit du trajet.	A_REVOIR	VERIFIE_SOURCE
 4655	rattache	C0313;C9995;C9996;C9997;C9998;C9999;C10000;C10001;C10002;C10003;C10004;C10005;C10006;C9913;C9918;C9926	Axe déjà C0313, segments, variantes, rapports, lits partagés et observables, maturation ; pas de second conduit si continuité.	A_REVOIR	VERIFIE_SOURCE
 4656	rattache	C0313;C10007;C10008;C10009;C9901;C9902;C9903;C9905;C9892	Repère conditionnel, tronc commun non systématique, origine variable et raccords des deux branches distinctes ; réemploi réseau commun.	A_REVOIR	VERIFIE_SOURCE
-4657	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
-4658	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
-4659	repere	C0313	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
+4657	rattache	C0313;C10010;C10011;C10012;C10007;C10008;C9901;C10000	Branche antérieure distincte ; provenance, afférences musculaires et raccord médial conditionnels, réseau partagé.	A_REVOIR	VERIFIE_SOURCE
+4658	rattache	C0313;C10013;C10014;C10015;C10016;C10017;C10000;C9902;C9903;C9905;C10009	Branche postérieure distincte ; apports muscle, nerf, os, peau, sans double comptage du réseau.	A_REVOIR	VERIFIE_SOURCE
+4659	repere	C0313;C9892;C9885;C9893;C9901;C9904;C9905;C9922;C10009;C10018;C10019;C10020	Réseau partagé C9892, repère non additif ; connexions, maturation, mesures et retour distincts.	A_REVOIR	VERIFIE_SOURCE
 4660	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
 4661	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
 4662	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE

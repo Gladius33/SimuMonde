@@ -21,10 +21,10 @@ C5261	A01	C5260	structure	Tubercule costal, relief postérieur lorsque présent,
 C5262	A01	C5261	interface	Facette articulaire du tubercule costal, surface en regard de la vertèbre, distincte de C0494	TA02:1126	G02;G06	deferred	NON_EVALUE
 C5263	A01	C5260	region	Angle de la côte, repère de courbure locale ; pas un pivot ajouté	TA02:1127	G02;G06	deferred	NON_EVALUE
 C5264	A01	C5260	region	Sillon costal, repère du trajet vasculonerveux intercostal, distinct des conduits réels	TA02:1128	G01;G06;G09	deferred	NON_EVALUE
-C5265	A01	C0491	structure	Manubrium sternal, segment supérieur dont la maturation et les contacts sont à distinguer	TA02:1130	G02;G06;G11;G15	deferred	NON_EVALUE
+C5265	A01	C0491	structure	Manubrium sternal, segment supérieur dont la maturation et les contacts sont à distinguer Apport sternal C9590/C9591 à territorialiser, âge C9594.	TA02:1130;PMID:3400420	G02;G06;G11;G15	deferred	NON_EVALUE
 C5266	A01	C5265	interface	Incisure claviculaire du manubrium, surface du contact sternoclaviculaire et non une articulation supplémentaire	TA02:1131	G06	deferred	NON_EVALUE
 C5267	A01	C5265	region	Incisure jugulaire du manubrium, repère sur l'os et non os suprasternal (note 151)	TA02:1132	G06	deferred	NON_EVALUE
 C5268	A01	C0491	region	Angle sternal, repère de géométrie autour de la jonction manubriosternale C0500	TA02:1133	G02;G06	deferred	NON_EVALUE
-C5269	A01	C0491	structure	Corps sternal, segment formé de pièces dont état d'ossification et fusion varient avec l'âge	TA02:1134	G02;G06;G11;G15	deferred	NON_EVALUE
+C5269	A01	C0491	structure	Corps sternal, segment formé de pièces dont état d'ossification et fusion varient avec l'âge Variation de vascularisation du corps sternal C9594 distincte de fusion des pièces.	TA02:1134;PMID:3400420	G02;G06;G11;G15	deferred	NON_EVALUE
 C5270	A01	C0491	structure	Processus xiphoïde, composant caudal variable en forme et état d'ossification ; jonction C0499 distincte	TA02:1135	G02;G06;G11;G15	deferred	NON_EVALUE
 C5271	A01	C0491	interface	Incisures costales sternales, surfaces selon niveau ; jonctions C0496 et C0497 distinctes	TA02:1136	G02;G06	deferred	NON_EVALUE

@@ -1,7 +1,7 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C0489	A01	-	structure	Côtes, instances par numéro et côté, reliefs attachés	TA02:1118	G02;G06	deferred	NON_EVALUE
 C0490	A02	-	structure	Cartilages costaux, par niveau et côté	TA02:1140	G02;G06	deferred	NON_EVALUE
-C0491	A01	-	structure	Sternum, parties et état de maturation distingués	TA02:1129	G02;G06	deferred	NON_EVALUE
+C0491	A01	-	structure	Sternum, parties et état de maturation distingués Apport périosté C9591 et remaniement microvasculaire C9594 distincts de maturation géométrique.	TA02:1129;PMID:8493494;PMID:3400420	G02;G06	deferred	NON_EVALUE
 C0492	A01	-	structure	Vertèbres thoraciques, instances selon le niveau	TA02:1059	G02;G06	deferred	NON_EVALUE
 C0493	A02	-	interface	Contact postérieur par la tête costale	TA03:1721	G02;G06	deferred	NON_EVALUE
 C0494	A02	-	interface	Contact postérieur par le tubercule costal	TA03:1724	G02;G06	deferred	NON_EVALUE

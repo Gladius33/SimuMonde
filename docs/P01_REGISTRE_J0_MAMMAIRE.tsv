@@ -1,9 +1,9 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C2340	A13	-	organ	Sein, repère régional de l'organe et de ses enveloppes, distinct de la glande seule Raccord apports mammaire médial C9598 et lit régional C9599, retour C9605 ; C8433 conservé.	TH08:H3.12.00.4.00001;TA16:7097;PMID:15633023;PMID:21364409	G14;G09	deferred	NON_EVALUE
+C2340	A13	-	organ	Sein, repère régional de l'organe et de ses enveloppes, distinct de la glande seule Raccord apports mammaire médial C9598 et lit régional C9599, retour C9605 ; C8433 conservé. TA4626 C9795 collectif des rameaux latéraux et C9796 raccord du septum mammaire, distinct du lit commun C9599 ; C9797 voie brachiale conditionnelle sans identité démontrée avec C9790.	TH08:H3.12.00.4.00001;TA16:7097;PMID:15633023;PMID:21364409	G14;G09	deferred	NON_EVALUE
 C2341	A13	C2340	tissue	Peau mammaire, occurrence régionale de C0205 sans double stock	TH08:H3.12.00.4.00002	G09;G14	deferred	NON_EVALUE
 C2342	T02	C2340	tissue	Tissu adipeux mammaire, compartiment régional distinct du parenchyme	TH08:H3.12.00.4.00003	G09;G14;G05	deferred	NON_EVALUE
 C2343	T02	C2340	tissue	Tissu fibreux mammaire, soutien distinct du produit sécrétoire	TH08:H3.12.00.4.00004	G09;G14;G06	deferred	NON_EVALUE
-C2344	A13	C2366	structure	Glande mammaire, parenchyme et conduits distincts de l'organe extérieur Débit mammaire en lactation C9603 et variation C9604 distincts du parenchyme et produit.	TH08:H3.12.00.4.00005;TA16:7099;PMID:22526342;PMID:3250187	G14;G09	deferred	NON_EVALUE
+C2344	A13	C2366	structure	Glande mammaire, parenchyme et conduits distincts de l'organe extérieur Débit mammaire en lactation C9603 et variation C9604 distincts du parenchyme et produit. TA4626 C9795 collectif des rameaux latéraux et C9796 raccord du septum mammaire, distinct du lit commun C9599 ; C9797 voie brachiale conditionnelle sans identité démontrée avec C9790.	TH08:H3.12.00.4.00005;TA16:7099;PMID:22526342;PMID:3250187	G14;G09	deferred	NON_EVALUE
 C2345	A13	C2344	region	Lobe glandulaire, topologie et multiplicité à renseigner	TH08:H3.12.00.4.00006;TA16:7101	G14;G09	deferred	NON_EVALUE
 C2346	A13	C2345	region	Lobule mammaire ; portée du rapprochement avec unité ducto-lobulaire terminale à arbitrer	TH08:H3.12.00.4.00007;TA16:7102	G14;G09	deferred	NON_EVALUE
 C2347	T02	C2345	structure	Cloison interlobulaire conjonctive, ne pas déduire d'étanchéité	TH08:H3.12.00.4.00008	G14;G09	deferred	NON_EVALUE
@@ -15,12 +15,12 @@ C2352	T01	C2348	tissue	Couche myoépithéliale mammaire, occurrences de C1195, c
 C2353	A13	C2345	compartment	Canal extralobulaire, lumière et paroi à distinguer	TH08:H3.12.00.4.00014	G14;G09	deferred	NON_EVALUE
 C2354	A13	C2346	compartment	Canal intralobulaire, trajet local distinct du canal extralobulaire	TH08:H3.12.00.4.00015	G14;G09	deferred	NON_EVALUE
 C2355	A13	C2344	compartment	Canal lactifère, voie de sortie avec ramifications à établir	TH08:H3.12.00.4.00016;TA16:7103	G14;G09	deferred	NON_EVALUE
-C2356	A13	C2340	region	Mamelon, territoire de sortie et de sensibilité Lit apical et sous-cutané C9599, retour C9605 ; distinct de plexus nerveux C2365.	TH08:H3.12.00.4.00017;TA16:7105;PMID:15633023;PMID:21364409	G14;G09;G13	deferred	NON_EVALUE
+C2356	A13	C2340	region	Mamelon, territoire de sortie et de sensibilité Lit apical et sous-cutané C9599, retour C9605 ; distinct de plexus nerveux C2365. TA4626 C9795 collectif des rameaux latéraux et C9796 raccord du septum mammaire, distinct du lit commun C9599 ; C9797 voie brachiale conditionnelle sans identité démontrée avec C9790.	TH08:H3.12.00.4.00017;TA16:7105;PMID:15633023;PMID:21364409	G14;G09;G13	deferred	NON_EVALUE
 C2357	A13	C2355	region	Dilatation lactifère nommée par la nomenclature ; existence, position et rôle de stockage à contrôler	TH08:H3.12.00.4.00018;TA16:7104	G14;G09	deferred	NON_EVALUE
 C2358	T03	C2356	cell	Cellule musculaire lisse longitudinalement orientée du mamelon	TH08:H3.12.00.4.00019	G14;G09;G12	deferred	NON_EVALUE
 C2359	T03	C2356	structure	Organisation sphinctérienne papillaire citée, mécanisme et fermeture à vérifier	TH08:H3.12.00.4.00020	G14;G09;G12	deferred	NON_EVALUE
 C2360	A13	C2356	boundary	Orifice papillaire, bilan de sortie sans nombre universel	TH08:H3.12.00.4.00021	G14;G09	deferred	NON_EVALUE
-C2361	A13	C2340	region	Aréole mammaire, zone cutanée régionale Lit aréolaire C9599 et retour sous-aréolaire C9605, pas de nouvelle aréole.	TH08:H3.12.00.4.00022;TA16:7106;PMID:7652057;PMID:21364409	G14;G09;G13	deferred	NON_EVALUE
+C2361	A13	C2340	region	Aréole mammaire, zone cutanée régionale Lit aréolaire C9599 et retour sous-aréolaire C9605, pas de nouvelle aréole. TA4626 C9795 collectif des rameaux latéraux et C9796 raccord du septum mammaire, distinct du lit commun C9599 ; C9797 voie brachiale conditionnelle sans identité démontrée avec C9790.	TH08:H3.12.00.4.00022;TA16:7106;PMID:7652057;PMID:21364409	G14;G09;G13	deferred	NON_EVALUE
 C2362	A13	C2361	structure	Glande aréolaire, nature et voies de sécrétion à préciser	TH08:H3.12.00.4.00023;TA16:7107	G14;G09	deferred	NON_EVALUE
 C2363	A12	C2344	compartment	Réseau lymphatique interlobulaire, distinct des conduits lactés	TH08:H3.12.00.4.00024	G14;G08;G09	deferred	NON_EVALUE
 C2364	A10	C2344	structure	Plexus nerveux interlobulaire, modalités de fibres inconnues	TH08:H3.12.00.4.00025	G14;G12;G13	deferred	NON_EVALUE

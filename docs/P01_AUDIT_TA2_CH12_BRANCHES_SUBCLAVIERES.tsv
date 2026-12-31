@@ -30,8 +30,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4604	rattache	C0307;C9689;C9703;C9704;C9696;C9706	Branche descendante et connexion variable au réseau partagé ; non-identité automatique avec TA4605. Note671 ; §412.	A_REVOIR	VERIFIE_SOURCE
 4605	rattache	C0307;C9689;C9690;C9705;C9706;C9707;C9704	Provenance conditionnelle de la dorsale, même continuité selon origine réelle, non-additive. Note672 ; §412.	A_REVOIR	VERIFIE_SOURCE
 4606	rattache	C0307;C0299;C9705;C9706;C9707;C9708;C9709;C9710;C9711;C9712;C9704;C9677;C9681;C9696;C9697	Axe et origines, rapports et territoires ; mêmes réseaux déjà recensés. Note673 ; §412.	A_REVOIR	VERIFIE_SOURCE
-4607	rattache	C0309	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE
-4608	differe	C0309	Branche cervicale ou intercostale ; contribution médullaire éventuelle à vérifier	A_REVOIR	VERIFIE_SOURCE
+4607	rattache	C0309;C9713;C9714;C9715;C9716;C9717;C9665;C9666;C9307;C9324;C9668;C9669	Tronc déjà C0309 ; configurations et racines, morphométrie, apport néonatal et variante bronchique ; note674, §413.	A_REVOIR	VERIFIE_SOURCE
+4608	rattache	C0309;C9718;C9719;C9720;C9721;C9722;C9723;C9724;C9725;C9705;C9665;C9672;C8835;C8836;C9302;C9313	Axe distinct de la profonde transverse et de l'accessoire ascendante ; tissus, branches foraminales, jonction médullaire, retour et détection. §413.	A_REVOIR	VERIFIE_SOURCE
 4609	differe	C0309	Branche cervicale ou intercostale ; contribution médullaire éventuelle à vérifier	A_REVOIR	VERIFIE_SOURCE
 4610	differe	C0309	Branche cervicale ou intercostale ; contribution médullaire éventuelle à vérifier	A_REVOIR	VERIFIE_SOURCE
 4611	differe	C0309	Branche cervicale ou intercostale ; contribution médullaire éventuelle à vérifier	A_REVOIR	VERIFIE_SOURCE

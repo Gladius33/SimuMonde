@@ -12,7 +12,7 @@
 
 ## Périmètre et limites
 
-Distinguer preuve de continuité antérieure ou postérieure et simple présence de branche au premier espace. Réemploi C9300/C9313/C9314/C9315 ; le contributeur thoracique supérieur de von Haller n'est pas automatiquement la première intercostale. Étude angiographique du contributeur antérieur supérieur, 30 moelles pour jonctions postérieures de C4 à T8, 50 pour découpage régional. Les niveaux de jonction ne donnent pas nécessairement l'ostium d'origine et aucun flux normatif n'est établi.
+Distinguer preuve de continuité antérieure ou postérieure et simple présence de branche au premier espace. Réemploi C9300/C9313/C9314/C9315 ; le contributeur thoracique supérieur de von Haller n'est pas automatiquement la première intercostale. Étude de 50 angiogrammes du contributeur antérieur supérieur limitée aux origines T3–T7 : ne couvre pas T1/T2 ; 30 moelles pour jonctions postérieures de C4 à T8, 50 pour découpage régional. Les niveaux de jonction ne donnent pas nécessairement l'ostium d'origine et aucun flux normatif n'est établi.
 
 ## Preuve attendue
 

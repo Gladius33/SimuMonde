@@ -6,4 +6,4 @@ C0389	A11	C0386	structure	Saccule, repère distinct de l’utricule	TA15:7001	G1
 C0390	A10	-	structure	Nerf vestibulaire, trajet afférent	TA14:6308	G13	aggregate	NON_EVALUE
 C0391	A10	-	structure	Noyaux vestibulaires du tronc cérébral, repère de relais	TA14:5933	G13;L05	aggregate	NON_EVALUE
 C0392	A03	-	interface	Effecteurs oculomoteurs, sortie de commande à détailler	PMID:31042447	G13	deferred	NON_EVALUE
-C0393	A10	-	structure	Tronc sympathique, repère périphérique sans équivalence directe avec une mesure globale Apports C9668 et retour C9669 documentés, signal sympathique distinct.	TA14:6602	G12;L05	deferred	NON_EVALUE
+C0393	A10	-	structure	Tronc sympathique, repère périphérique sans équivalence directe avec une mesure globale Apports C9668 et retour C9669 documentés, signal sympathique distinct. C9744 rapports artériels régionaux, connexions nerveuses à instruire séparément lors de la revue TA14.	TA14:6602	G12;L05	deferred	NON_EVALUE

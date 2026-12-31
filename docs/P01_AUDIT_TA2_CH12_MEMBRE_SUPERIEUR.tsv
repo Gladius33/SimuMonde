@@ -2,9 +2,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4616	rattache	C0310;C9749;C9750;C9751;C9752;C9753;C9754;C9755;C9757;C9762	Axe déjà référencé ; segments, origines et variantes de continuité, maturation, rapports neurovasculaires, mesures positionnelles et effort, apport articulaire conditionnel et retour distinct.	A_REVOIR	VERIFIE_SOURCE
 4617	rattache	C0310;C9756;C9710;C6269	Rameaux directs de l'axillaire au subscapulaire, distinguer TA4627 et provenance vers même réseau musculaire.	A_REVOIR	VERIFIE_SOURCE
 4618	rattache	C0310;C9758;C9759;C9760;C9761	Thoracique supérieure axillaire, origine et multiplicité variables, territoires pectoraux partagés, distincte de TA4609.	A_REVOIR	VERIFIE_SOURCE
-4619	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
-4620	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
-4621	repere	C0310	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
+4619	rattache	C0310;C9763;C9764;C9765;C9766;C9759;C9760;C9761;C9775	Tronc axillaire, configurations et présence, mesures, origine distale variante, raccords pectoraux et veineux distincts.	A_REVOIR	VERIFIE_SOURCE
+4620	rattache	C0310;C9767;C9768;C9769;C9771;C9774;C9686;C9687;C9688	Rameau thoracoacromial, distinct des rameaux suprascapulaire et transverse cervical, territoires osseux et autres à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4621	repere	C0310;C9687;C9688;C9770;C9771;C9772;C9773;C9769	Réseau partagé non additif ; distinguer sous-acromial, cutané, osseux et tendon ; aucun anneau constant ni flux imposé.	A_REVOIR	VERIFIE_SOURCE
 4622	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
 4623	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
 4624	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE

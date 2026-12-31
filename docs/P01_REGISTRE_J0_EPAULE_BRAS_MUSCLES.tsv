@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C6262	A03	-	structure	Deltoïde : effecteur scapulohuméral à plusieurs territoires selon architecture ; insertion humérale commune C5321, participation au mouvement et centrage à mesurer selon posture.	TA04:2452	G06;G12;G13;G15	deferred	NON_EVALUE
+C6262	A03	-	structure	Deltoïde : effecteur scapulohuméral à plusieurs territoires selon architecture ; insertion humérale commune C5321, participation au mouvement et centrage à mesurer selon posture. C9768 tige deltoacromiale et C9772 perforantes du réseau cutané, à reprendre TA4623.	TA04:2452	G06;G12;G13;G15	deferred	NON_EVALUE
 C6263	A03	C6262	region	Partie claviculaire du deltoïde : origine claviculaire, direction de traction dépendant de posture et rotation ; ne pas lui attribuer une commande indépendante par défaut.	TA04:2453	G06;G12;G13;G15	deferred	NON_EVALUE
 C6264	A03	C6262	region	Partie acromiale du deltoïde : attaches acromiales C5281 et architecture interne à instruire, action non réductible à une direction fixe.	TA04:2454	G06;G12;G13;G15	deferred	NON_EVALUE
 C6265	A03	C6262	region	Partie spinale scapulaire du deltoïde : origine épineuse, orientation postérieure régionale, participation à extension et rotation selon configuration.	TA04:2455	G06;G12;G13;G15	deferred	NON_EVALUE

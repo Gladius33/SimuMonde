@@ -11,8 +11,8 @@ C5280	A01	C5275	region	Fosse infraépineuse au-dessous de l'épine, territoire d
 C5281	A01	C5276	structure	Acromion, prolongement latéral de l'épine, maturation des centres d'ossification propre C9686 branche acromiale, C9687 réseau sous-acromial, C9688 cutané distincts.	TA02:1152	G06;G11	deferred	NON_EVALUE
 C5282	A01	C5281	interface	Facette claviculaire de l'acromion, surface de la future jonction acromioclaviculaire et non contact supplémentaire	TA02:1153	G06	deferred	NON_EVALUE
 C5283	A01	C5281	region	Angle acromial, repère à la transition entre acromion et épine (note 153)	TA02:1154	G06	deferred	NON_EVALUE
-C5284	A01	C5272	region	Bord médial de la scapula, repère orienté vers rachis (note 154), distinct des attaches	TA02:1155	G06	deferred	NON_EVALUE
-C5285	A01	C5272	region	Angle supérieur scapulaire, repère topographique distinct du bord (note 155)	TA02:1156	G06	deferred	NON_EVALUE
+C5284	A01	C5272	region	Bord médial de la scapula, repère orienté vers rachis (note 154), distinct des attaches C9709 topologie des branches médiales et distinction de perfusion osseuse.	TA02:1155	G06	deferred	NON_EVALUE
+C5285	A01	C5272	region	Angle supérieur scapulaire, repère topographique distinct du bord (note 155) C9709 trajets dorsaux variables proches de l'angle.	TA02:1156	G06	deferred	NON_EVALUE
 C5286	A01	C5272	region	Bord supérieur scapulaire, limite osseuse contenant l'incisure supérieure	TA02:1157	G06	deferred	NON_EVALUE
 C5287	A01	C5286	region	Incisure scapulaire supérieure, trajet vasculonerveux à instruire, distincte de l'incisure spinoglénoïdienne C9678 rapports des trois éléments, C9684 détection distincte de présence.	TA02:1158	G06	deferred	NON_EVALUE
 C5288	A01	C5272	structure	Processus coracoïde, relief d'attaches et maturation à distinguer du processus glénoïde	TA02:1159	G06;G11	deferred	NON_EVALUE

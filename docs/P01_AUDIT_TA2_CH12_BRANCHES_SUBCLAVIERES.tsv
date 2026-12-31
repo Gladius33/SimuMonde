@@ -26,10 +26,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4600	rattache	C0307;C9675;C9686;C9687;C9688;C5281;C6373;C5736	Rameau acromial de provenance suprascapulaire, réseau sous-acromial et cutané ; distinguer les autres rameaux homonymes.	A_REVOIR	VERIFIE_SOURCE
 4601	rattache	C0307;C9689;C9690;C9691;C9693;C9694;C9695;C9696;C9698;C9699;C9663;C9665;C9666;C9677;C9688	Axe et racines variables, rapports, apport partagé et retour distinct ; réemploi de l'absence C9677. Note671 ; §411.	A_REVOIR	VERIFIE_SOURCE
 4602	rattache	C0307;C9689;C9690;C9692;C9696;C9697;C9688;C6113	Rameau conditionnel ou axe superficiel indépendant à distinguer selon origine réelle ; lit musculaire et perforantes. Note671 ; §411.	A_REVOIR	VERIFIE_SOURCE
-4603	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
-4604	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
-4605	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-4606	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
+4603	rattache	C0307;C9689;C9692;C9700;C9701;C9702;C9696;C8834	Repère directionnel, branches supérieures et réseau cervical ; correspondance individuelle à C9692 et connexion spécifique à confirmer. Note671 ; §412.	A_REVOIR	VERIFIE_SOURCE
+4604	rattache	C0307;C9689;C9703;C9704;C9696;C9706	Branche descendante et connexion variable au réseau partagé ; non-identité automatique avec TA4605. Note671 ; §412.	A_REVOIR	VERIFIE_SOURCE
+4605	rattache	C0307;C9689;C9690;C9705;C9706;C9707;C9704	Provenance conditionnelle de la dorsale, même continuité selon origine réelle, non-additive. Note672 ; §412.	A_REVOIR	VERIFIE_SOURCE
+4606	rattache	C0307;C0299;C9705;C9706;C9707;C9708;C9709;C9710;C9711;C9712;C9704;C9677;C9681;C9696;C9697	Axe et origines, rapports et territoires ; mêmes réseaux déjà recensés. Note673 ; §412.	A_REVOIR	VERIFIE_SOURCE
 4607	rattache	C0309	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE
 4608	differe	C0309	Branche cervicale ou intercostale ; contribution médullaire éventuelle à vérifier	A_REVOIR	VERIFIE_SOURCE
 4609	differe	C0309	Branche cervicale ou intercostale ; contribution médullaire éventuelle à vérifier	A_REVOIR	VERIFIE_SOURCE

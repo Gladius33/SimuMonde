@@ -1,6 +1,6 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C7924	A04	C0648	vessel	Veine accompagnant une artère, nombre et confluences dépendants du territoire ; absence de paire constante.	TA12:3905;PMID:8410787;PMID:17533591	G01;G08	deferred	NON_EVALUE
-C7925	A04	C0648	vessel	Veine de drainage cutané, territoire de collecte distinct de profondeur et de proximité artérielle.	TA12:3906;PMID:11083557;PMID:11428774	G01;G07;G08;G09	deferred	NON_EVALUE
+C7925	A04	C0648	vessel	Veine de drainage cutané, territoire de collecte distinct de profondeur et de proximité artérielle. C9711 drainage cutané scapulaire régional, réemploi au chapitre veineux.	TA12:3906;PMID:11083557;PMID:11428774	G01;G07;G08;G09	deferred	NON_EVALUE
 C7926	A04	C0648	vessel	Veine nourricière : drainage osseux et connexions extraosseuses selon site, distincte de l'artère nourricière.	TA12:3907;PMID:133958;PMID:12652364;PMID:1810919	G01;G08;G10	deferred	NON_EVALUE
 C7927	A04	C0648	vessel	Veine perforante, franchissement de limite fasciale selon territoire ; valvulation et orientation de flux à vérifier localement.	TA12:3908;PMID:35134574;PMID:35503236	G01;G06;G08	deferred	NON_EVALUE
 C7928	A04	C0648	vessel	Veine profonde, relation au fascia et structures locales ; ne pas assimiler toute veine profonde à une veine satellite.	TA12:3909;PMID:35134574;PMID:11083557	G01;G06;G08	deferred	NON_EVALUE

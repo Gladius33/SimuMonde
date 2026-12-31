@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C6045	A03	C3174	structure	Platysma, nappe musculaire superficielle à rapports cutanés et fasciaux ; continuités et croisement médian variables, ne pas confondre mouvement de peau et rachis.	TA04:2147	G06;G09;G12;G13;G15	deferred	NON_EVALUE
+C6045	A03	C3174	structure	Platysma, nappe musculaire superficielle à rapports cutanés et fasciaux ; continuités et croisement médian variables, ne pas confondre mouvement de peau et rachis. C9702 réseau vasculaire de profondeur distincte de la peau ; continuité mécanique non déduite.	TA04:2147	G06;G09;G12;G13;G15	deferred	NON_EVALUE
 C6046	A03	C3174	structure	Long du cou, faisceaux prévertébraux à attaches segmentaires ; distinguer couple de flexion et stabilisation suivant l'appui.	TA04:2148	G06;G12;G13	deferred	NON_EVALUE
 C6047	A03	C3174	structure	Long de la tête, trajet prévertébral cervical vers base occipitale ; distinct du long du cou, note 307 historique de classement.	TA04:2149	G06;G12;G13	deferred	NON_EVALUE
 C6048	A03	C3174	structure	Droit antérieur de la tête, petit trajet atlas-occiput à distinguer du long de la tête ; ne pas supposer commande isolée.	TA04:2150	G06;G12;G13	deferred	NON_EVALUE

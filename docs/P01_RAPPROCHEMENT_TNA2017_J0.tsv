@@ -183,6 +183,12 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 555	1	16;72	TA12:4560	C9436	contexte	Classe régionale antérolatérale, non identique à une seule branche TA4560.
 556	1	16;72	TA12:4561	C9437	contexte	Latérales courtes, non synonymes du long circonférentiel TA4561.
 557	1	16;72	TA12:4561	C9438	contexte	Postérieures longues, alias long partagé mais territoire et origine à distinguer.
+558	1	16;72	TA12:4562	C9445;C9446;C9452	rattachement	Collectif régional, origine BA directe distinguée de P1/SCA.
+559	1	16;72	TA12:4562	C9447	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+560	1	16;72	TA12:4562	C9448	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+561	1	16;72	TA12:4562	C9449	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+562	1	16;72	TA12:4562	C9450	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+563	1	16;72	TA12:4562	C9451	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
 568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1.
 569	1	16	TA12:4523	C9270	rattachement	Segment précommunicant distinct de l'axe.
 570	1	16	TA12:4523	C9270	contexte	Rameau méningé P1 nommé ; étude de Davidoff et Schechter décrit P2, concordance non démontrée.

@@ -15,20 +15,20 @@ C4537	A11	C4530	cell	Cellule vestibulaire de type I, morphologie piriforme et id
 C4538	T04	C0390	interface	Calice nerveux afférent, contact avec récepteur de type I sans présumer gain ni délai	TH08:H3.11.09.3.03010[f114]	G12;G13	deferred	NON_EVALUE
 C4539	A11	C4530	cell	Cellule vestibulaire de type II, morphologie cylindrique distincte de type I	TH08:H3.11.09.3.03011[f114]	G12;G13	deferred	NON_EVALUE
 C4540	T01	C0386	cell	Cellule de soutien vestibulaire, distincte du récepteur sensoriel	TH08:H3.11.09.3.03012[f114]	G09;G13	deferred	NON_EVALUE
-C4541	A11	C0389	region	Macule sacculaire, territoire récepteur distinct du saccule entier	TH08:H3.11.09.3.03013[f114]	G06;G13;L05	deferred	NON_EVALUE
-C4542	A11	C0388	region	Macule utriculaire, territoire récepteur distinct de l'utricule entier	TH08:H3.11.09.3.03014[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4541	A11	C0389	region	Macule sacculaire, territoire récepteur distinct du saccule entier Contribution sacculaire antérieure variable C9411, lit microvasculaire C9412 ; distinguer branche postérieure à instruire.	TH08:H3.11.09.3.03013[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4542	A11	C0388	region	Macule utriculaire, territoire récepteur distinct de l'utricule entier Apports vestibulaires antérieurs C9411 et lit capillaire C9412.	TH08:H3.11.09.3.03014[f114]	G06;G13;L05	deferred	NON_EVALUE
 C4543	A11	C0386	structure	Membrane otoconiale des macules, localisation régionale à distinguer de ses cristaux	TH08:H3.11.09.3.03015[f114]	G06;G13;L05	deferred	NON_EVALUE
 C4544	A11	C4543	layer	Enveloppe externe de la membrane otoconiale, épaisseur et matériau à préciser	TH08:H3.11.09.3.03016[f114]	G06;G13	deferred	NON_EVALUE
 C4545	A11	C4543	structure	Otoconie, composant minéralisé de la membrane, masse et nombre distincts	TH08:H3.11.09.3.03017[f114]	G06;G13	deferred	NON_EVALUE
 C4546	A11	C4543	layer	Couche gélatineuse interne otoconiale, transmission et viscoélasticité à instruire	TH08:H3.11.09.3.03018[f114]	G06;G13	deferred	NON_EVALUE
 C4547	A11	C0386	region	Striola, zone spécialisée du territoire maculaire, frontières et orientations locales à établir	TH08:H3.11.09.3.03019[f114]	G06;G13	deferred	NON_EVALUE
-C4548	A11	C0387	region	Crête ampullaire, territoire sensoriel dans l'ampoule, distinct du conduit entier	TH08:H3.11.09.3.03020[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4548	A11	C0387	region	Crête ampullaire, territoire sensoriel dans l'ampoule, distinct du conduit entier Crêtes desservies selon branche et canal, C9411/C9412 ; aucun territoire fixe.	TH08:H3.11.09.3.03020[f114]	G06;G13;L05	deferred	NON_EVALUE
 C4549	A11	C4548	region	Sillon ampullaire, repère de géométrie locale	TH08:H3.11.09.3.03021[f114]	G13	deferred	NON_EVALUE
 C4550	A11	C4548	structure	Cupule ampullaire, structure gélatineuse distincte de la membrane otoconiale	TH08:H3.11.09.3.03022[f114]	G06;G13	deferred	NON_EVALUE
 C4551	A11	C4548	region	Plan semi-lunaire ampullaire, transition régionale sans fonction quantitative présumée	TH08:H3.11.09.3.03023[f114]	G13	deferred	NON_EVALUE
 C4552	A11	C0386	region	Surface labyrinthique non sensorielle, territoire à distinguer des macules et crêtes	TH08:H3.11.09.3.03024[f114]	G09;G13	deferred	NON_EVALUE
 C4553	T01	C4552	tissue	Épithélium cubique simple du territoire labyrinthique non sensoriel, architecture locale	TH08:H3.11.09.3.03025[f114]	G09;G13	deferred	NON_EVALUE
-C4554	A11	C4527	structure	Sac endolymphatique, compartiment et continuité avec conduit à préciser ; apport vasculaire régional C8823 distinct du transport endolymphatique et de la totalité du labyrinthe.	TH08:H3.11.09.3.03026[f114]	G08;G13	deferred	NON_EVALUE
+C4554	A11	C4527	structure	Sac endolymphatique, compartiment et continuité avec conduit à préciser ; apport vasculaire régional C8823 distinct du transport endolymphatique et de la totalité du labyrinthe. Réemploi C8823 pour sac, distinct des apports sensoriels C9403–C9414.	TH08:H3.11.09.3.03026[f114]	G08;G13	deferred	NON_EVALUE
 C4555	T01	C4554	cell	Cellule sombre du sac endolymphatique, distinction de coloration non loi de transport	TH08:H3.11.09.3.03027[f114]	G08;G09;G13	deferred	NON_EVALUE
 C4556	T01	C4554	cell	Cellule claire du sac endolymphatique, identité moléculaire à instruire	TH08:H3.11.09.3.03028[f114]	G08;G09;G13	deferred	NON_EVALUE
 C4557	T02	C4554	layer	Couche vasculaire lâche du sac, support et échanges locaux distincts	TH08:H3.11.09.3.03029[f114]	G08;G13	deferred	NON_EVALUE
@@ -46,7 +46,7 @@ C4568	T01	C4567	cell	Cellule marginale striale, transport et polarité à docume
 C4569	A11	C4566	cell	Cellule intermédiaire mélanocytaire striale, distincte de la cellule marginale	TH08:H3.11.09.3.04011[f115]	G08;G09;G13	deferred	NON_EVALUE
 C4570	A16	C4569	structure	Granule de mélanine strial, contenu pigmentaire sans flux ionique inféré	TH08:H3.11.09.3.04012[f115]	G09;G13	deferred	NON_EVALUE
 C4571	T01	C4566	cell	Cellule basale striale, barrière et jonctions à instruire	TH08:H3.11.09.3.04013[f115]	G08;G09;G13	deferred	NON_EVALUE
-C4572	A04	C4566	vessel	Plexus capillaire de la strie, géométrie distincte de perfusion et échange	TH08:H3.11.09.3.04014[f115]	G01;G08;G13	deferred	NON_EVALUE
+C4572	A04	C4566	vessel	Plexus capillaire de la strie, géométrie distincte de perfusion et échange Raccord branches cochléaires proximales C9413/C9414 ; distinguer territoire capillaire et tronc de provenance, détailler TA4557–4558.	TH08:H3.11.09.3.04014[f115]	G01;G08;G13	deferred	NON_EVALUE
 C4573	A11	C4561	region	Saillie spirale sur la paroi cochléaire latérale, repère anatomique	TH08:H3.11.09.3.04015[f115]	G13	deferred	NON_EVALUE
 C4574	A04	C4573	vessel	Vaisseau de la saillie spirale, trajet distinct du plexus strial	TH08:H3.11.09.3.04016[f115]	G01;G08;G13	deferred	NON_EVALUE
 C4575	A11	C4560	structure	Membrane spirale cochléaire, structure d'ensemble à différencier de ses composants	TH08:H3.11.09.3.04017[f115]	G06;G13	deferred	NON_EVALUE

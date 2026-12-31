@@ -173,6 +173,7 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 545	1	15;72	TA12:4547	C9367;C9371	contexte	Groupe postérieur long, non synonyme du groupe latéral TA4547 ; provenance et connexions variables.
 546	1	15	TA12:4548	C0301	rattachement	Axe basilaire distinct du regroupement TNA519 et de la jonction TA4549 ; formes et segments conditionnels.
 547	1	15	TA12:4550	C9387	rattachement	AICA axe, départ conditionnel C9388.
+548	1	15	TA12:4551	C9403	rattachement	Même classe que TNA4366 ; départ variable, ne pas assimiler à subarcuata.
 549	1	15	TA12:4550	C9399	rattachement	Subarcuata, branche osseuse et source conditionnelle, distincte de labyrinthique.
 550	1	15	TA12:4550	C9396	rattachement	Collectif cortical AICA, non additif.
 551	1	15;16	TA12:4550	C9398	rattachement	Perforantes AICA, distinctes des branches directes basilaire.
@@ -477,3 +478,8 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 4222	3	18-19	TA15:7009	C0387	rattachement	Conduits semi-circulaires, sans déduction de propriétés communes.
 4349	3	22-23	TA14:6308	C0390	contexte	Ganglion vestibulaire, reprise du contexte 2880, non équivalence au nerf.
 4355	3	22-23	TA14:6308	C0390	rattachement	Nerf vestibulaire, récurrence avec 2879 dans un chapitre distinct.
+4365	3	22	TA12:4551	C9402	contexte	Collectif vasculaire non additif, plus large que le seul axe.
+4366	3	22	TA12:4551	C9403	rattachement	Même classe que TNA548, pas de deuxième artère.
+4367	3	22	TA12:4552	C9410	rattachement	Artère antérieure, distincte de branche conditionnelle 4370.
+4368	3	22	TA12:4553	C9413	rattachement	Tronc commun ; branches réelles selon configuration.
+4369	3	22	TA12:4554	C9414	rattachement	Artère mixte, distincte du nerf et des branches ultérieures.

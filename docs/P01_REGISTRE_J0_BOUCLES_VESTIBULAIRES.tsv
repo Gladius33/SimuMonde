@@ -1,6 +1,6 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0386	A11	-	structure	Labyrinthe vestibulaire, repère sensoriel	TA15:6998	G13	aggregate	NON_EVALUE
-C0387	A11	C0386	structure	Conduits semi-circulaires du labyrinthe membraneux	TA15:7009	G13	aggregate	NON_EVALUE
+C0386	A11	-	structure	Labyrinthe vestibulaire, repère sensoriel Territoires artériels C9411 et lit capillaire C9412 distincts ; retour veineux à traiter.	TA15:6998	G13	aggregate	NON_EVALUE
+C0387	A11	C0386	structure	Conduits semi-circulaires du labyrinthe membraneux C9411/C9412 distribution régionale des crêtes selon branche et côté.	TA15:7009	G13	aggregate	NON_EVALUE
 C0388	A11	C0386	structure	Utricule, repère distinct du saccule	TA15:6999	G13;L05	deferred	NON_EVALUE
 C0389	A11	C0386	structure	Saccule, repère distinct de l’utricule	TA15:7001	G13;L05	deferred	NON_EVALUE
 C0390	A10	-	structure	Nerf vestibulaire, trajet afférent	TA14:6308	G13	aggregate	NON_EVALUE

@@ -43,9 +43,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4565	rattache	C0303;C9484;C9485;C9486;C9487;C9488;C9489;C9490;C9491;C9492;C9493;C9494;C9495;C9496;C9497;C9498;C9499;C9500;C9270;C9271;C9254;C9256;C9257;C9473;C9384;C9382;C4069;C4025;C9181;C9218;C9281;C9282;C1408	PCA : C0303 réemployée, P1 C9270, segments P2–P5 selon conventions, variantes, mesures âge/vision/CO2, provenance et compliance. Voir §396.	A_REVOIR	VERIFIE_SOURCE
 4566	rattache	C9501;C9502;C9503;C9511;C9512;C9513;C9514;C9272;C9273;C9274;C9275;C9276;C9277;C9278;C9279;C9280;C9281;C9282;C9283;C9284;C9266;C9269	Collectif postéromédial, P1 TNA571 et P2 TNA576 contextuel, réemploi C9272–C9284 et provenance variable ; voir §397.	A_REVOIR	VERIFIE_SOURCE
 4567	rattache	C9504;C9505;C9506;C9507;C9508;C9509;C9510;C9512;C9513;C9514;C9282;C9123;C9137;C9139;C4013;C4020;C1408	Collectif postérolatéral, TNA577 et TNA580 contextuels, branches, territoires, connexions, provenance ASL ; voir §397.	A_REVOIR	VERIFIE_SOURCE
-4568	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
-4569	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
-4570	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4568	rattache	C9515;C9282;C9520;C9111;C9118;C9519;C9526;C9527;C9528;C9529	Collectif note668 non additif, provenance, réseaux et mesures distincts ; voir §398.	A_REVOIR	VERIFIE_SOURCE
+4569	rattache	C9282;C9516;C9517;C9518;C9519;C9527;C9509;C9503;C9513;C0487	TNA578 contextuel P2, P1 possible ; portions, toile III, connexions et retour séparés ; voir §398.	A_REVOIR	VERIFIE_SOURCE
+4570	rattache	C9520;C9521;C9522;C9523;C9524;C9525;C9526;C9528;C9529;C9118;C9119;C9513;C9123	TNA579 contextuel P2, P3 possible ; segments, variantes, rameaux extrachoroïdiens, réseau latéral et mesures distincts ; voir §398.	A_REVOIR	VERIFIE_SOURCE
 4571	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
 4572	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
 4573	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE

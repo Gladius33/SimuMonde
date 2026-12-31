@@ -744,3 +744,18 @@ V3242	—	AGE-06	58 patients en 3D-RA avec pathologie éloignée de PCA, études
 V3243	—	AGE-06	58 patients avec pathologies éloignées de PCA ; cinq configurations fœtales décrites avec départ controlatéral, 26 cerveaux fixés dans autre étude. Pas de fréquence saine ni débit.	CANDIDATE_NON_QUALIFIEE
 V3244	—	AGE-06	24 hémisphères et études anatomiques historiques, observations cliniques de territoires variants non assimilées à atlas sain. Apport antérieur différent entre séries, pas de taux imposé.	CANDIDATE_NON_QUALIFIEE
 V3245	—	AGE-06;AGE-07	119/159 patients évaluables dans étude de territoire, 18 témoins sains séparés de deux groupes de sténose dans autre, 84 patients sans lésion radiologique dans troisième. Pas de carte individuelle saine complète ni de débit par noyau.	CANDIDATE_NON_QUALIFIEE
+V3246	—	AGE-06	26 cerveaux humains injectés dans la série de 1995 et 12 têtes post mortem pour la latérale ; ne pas assimiler multiplicité et fraction de flux.	CANDIDATE_NON_QUALIFIEE
+V3247	—	AGE-06	26 cerveaux injectés pour les trois portions ; 28 segments P1 dans l'autre étude, dix médiales issues de P1. Ne pas généraliser l'origine à P2.	CANDIDATE_NON_QUALIFIEE
+V3248	—	AGE-06	26 cerveaux injectés ; une observation clinique de double branche avec anévrisme ne fournit pas une fréquence normale.	CANDIDATE_NON_QUALIFIEE
+V3249	—	AGE-06	Dissections de 26 cerveaux, étude humaine de la toile du III ; aucune mesure de sécrétion ou de débit dans ces résultats.	CANDIDATE_NON_QUALIFIEE
+V3250	—	AGE-06	Étude humaine de la vascularisation du III, revue terminologique sur frontières de toile et plexus ; pas d'égalité entre couche histologique et lit vasculaire.	CANDIDATE_NON_QUALIFIEE
+V3251	—	AGE-06	26 hémisphères injectés et 168 angiographies dans étude 2024, 12 têtes dans étude 2021 ; présence, provenance, effectifs et angiographie à séparer.	CANDIDATE_NON_QUALIFIEE
+V3252	—	AGE-06	12 têtes, 23 hémisphères avec latérale, et 26 hémisphères d'une autre étude ; fréquences par préparation et par définition différentes.	CANDIDATE_NON_QUALIFIEE
+V3253	—	AGE-06	12 têtes après injection, 25 têtes dans étude de fissure ; géométrie post mortem, pas de débit.	CANDIDATE_NON_QUALIFIEE
+V3254	—	AGE-06	12 têtes pour segmentation, 26 hémisphères pour collatérales ; ne pas convertir longueur ou contact en perfusion neuronale.	CANDIDATE_NON_QUALIFIEE
+V3255	—	AGE-06	12 têtes pour segmentation, 26 hémisphères pour branches, autre série 24 hémisphères pour groupes thalamiques ; attribution nucléaire non uniforme.	CANDIDATE_NON_QUALIFIEE
+V3256	—	AGE-06	26 hémisphères injectés, 168 angiographies et autre série 24 hémisphères ; la présence observée de certains rameaux ne définit pas la perfusion saine individuelle.	CANDIDATE_NON_QUALIFIEE
+V3257	—	AGE-06	20 hémisphères injectés en 2005 ; 100 patients avec infarctus lacunaires pour imagerie séparée. 26 hémisphères injectés en 2024, indépendance des échantillons non établie.	CANDIDATE_NON_QUALIFIEE
+V3258	—	AGE-06	Étude anatomique humaine de la toile du III ; pas de débit ni mesure de pression de la veine démontrée.	CANDIDATE_NON_QUALIFIEE
+V3259	—	AGE-06;AGE-07;AGE-08	77 participants sains 21–86 ans, 641 sains 36–90 ans, 155 cognitivement indemnes 21–94 ans dans études transversales ; segmentation et grandeurs différentes ; pas de trajectoire individuelle.	CANDIDATE_NON_QUALIFIEE
+V3260	—	AGE-06	Sept volontaires sains en ASL multi-délais, autre étude 77 adultes sains 21–86 ans ; modèles de signal différents de débit de chaque artère.	CANDIDATE_NON_QUALIFIEE

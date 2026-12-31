@@ -1,7 +1,7 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-4576	rattache	C0304	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE
-4577	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire	A_REVOIR	VERIFIE_SOURCE
-4578	rattache	C0305	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE
+4576	rattache	C0304;C9565;C9566;C9567;C9568;C9569;C9570;C9571	Ancienne mammaire interne, note669 ; axe, variantes, trajet, division, troncs, observables et morphométrie fœtale ; §401.	A_REVOIR	VERIFIE_SOURCE
+4577	rattache	C9572;C9569;C0304	Collectif médiastinal, troncs partagés ou rameaux isolés, limites de distribution ; §401.	A_REVOIR	VERIFIE_SOURCE
+4578	rattache	C0305;C9573;C9574;C9575;C9576;C0332	Apport de provenance thoracique, réseau commun, variantes autres axes, microvascularisation et retour distinct ; §401.	A_REVOIR	VERIFIE_SOURCE
 4579	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4580	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4581	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire	A_REVOIR	VERIFIE_SOURCE

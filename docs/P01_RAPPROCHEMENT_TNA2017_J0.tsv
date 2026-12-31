@@ -177,6 +177,12 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 549	1	15	TA12:4550	C9399	rattachement	Subarcuata, branche osseuse et source conditionnelle, distincte de labyrinthique.
 550	1	15	TA12:4550	C9396	rattachement	Collectif cortical AICA, non additif.
 551	1	15;16	TA12:4550	C9398	rattachement	Perforantes AICA, distinctes des branches directes basilaire.
+552	1	16;72	TA12:4559	C9430	rattachement	Collectif des branches pontines, distinguer apports cérébelleux.
+553	1	16;72	TA12:4560	C9432;C9434	rattachement	Médial et alias paramédian, typologie distingue médian de paramédian.
+554	1	16;72	TA12:4560	C9435	contexte	Classe régionale antéromédiale, provenance variable.
+555	1	16;72	TA12:4560	C9436	contexte	Classe régionale antérolatérale, non identique à une seule branche TA4560.
+556	1	16;72	TA12:4561	C9437	contexte	Latérales courtes, non synonymes du long circonférentiel TA4561.
+557	1	16;72	TA12:4561	C9438	contexte	Postérieures longues, alias long partagé mais territoire et origine à distinguer.
 568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1.
 569	1	16	TA12:4523	C9270	rattachement	Segment précommunicant distinct de l'axe.
 570	1	16	TA12:4523	C9270	contexte	Rameau méningé P1 nommé ; étude de Davidoff et Schechter décrit P2, concordance non démontrée.

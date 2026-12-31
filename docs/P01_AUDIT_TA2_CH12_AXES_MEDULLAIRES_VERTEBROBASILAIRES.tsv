@@ -34,9 +34,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4556	rattache	C9419;C9415;C9422;C9423;C9424;C9429	TNA4372 branche cochléaire, réseau spiral partagé et provenance variable ; retour distinct. Voir §391.	A_REVOIR	VERIFIE_SOURCE
 4557	rattache	C9420;C9413;C9415;C9421;C9422;C9425	TNA4373 voie cochléaire propre, continuité avec repère spiral à examiner sans double apport. Voir §391.	A_REVOIR	VERIFIE_SOURCE
 4558	rattache	C9421;C9422;C9423;C9424;C9425;C9427;C9428;C9429;C4572;C4525;C4526	TNA4374 repère spiral, canal partagé distinct de lumière, réseau radial, barrière et retour, maturation et variations non qualifiées. Voir §391.	A_REVOIR	VERIFIE_SOURCE
-4559	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
-4560	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
-4561	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4559	rattache	C9430;C9431;C9439;C9441;C9442;C9443;C9444;C0301;C0063;C9398;C9370	TNA552 collectif direct basilaire, niveau de naissance, type mixte, interfaces pontique et ponto-bulbaire, apports cérébelleux distincts et visibilité. Voir §392.	A_REVOIR	VERIFIE_SOURCE
+4560	rattache	C9432;C9433;C9434;C9435;C9436;C9439;C9440	TNA553 médial ; 554/555 contextes régionaux, pas égalité du territoire et de l'origine ; médian, paramédian et bilatéral conditionnel. Voir §392.	A_REVOIR	VERIFIE_SOURCE
+4561	rattache	C9437;C9438;C9439;C9442;C9443	TA latérales/longues, TNA556 courtes et 557 postérieures longues, rapprocher sans équivalence automatique de tous les territoires. Voir §392.	A_REVOIR	VERIFIE_SOURCE
 4562	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
 4563	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
 4564	repere	C0301	Repère de classement ou de connexion ; aucun stock ou débit ajouté	A_REVOIR	VERIFIE_SOURCE

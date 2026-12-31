@@ -196,11 +196,14 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1. Réemploi TA4565 §396, axe et P1 distincts.
 569	1	16	TA12:4523	C9270	rattachement	Segment précommunicant distinct de l'axe. Réemploi TA4565 §396, axe et P1 distincts.
 570	1	16	TA12:4523	C9270	contexte	Rameau méningé P1 nommé ; étude de Davidoff et Schechter décrit P2, concordance non démontrée.
-571	1	16	TA12:4523	C9272;C9273	contexte	Collectif central paramédian de P1 ; concordance individuelle à vérifier.
+571	1	16	TA12:4523	C9272;C9273	contexte	Collectif central paramédian de P1 ; concordance individuelle à vérifier. Réemploi TA4566 §397, distinguer P2 homonyme et branche colliculaire accessoire.
 572	1	16	TA12:4523	C9279	rattachement	Circumférentielles courtes, distinctes des inter-pédonculaires courtes.
-573	1	16	TA12:4523	C9273;C9275	rattachement	Thalamoperforantes, variante conditionnelle Percheron.
-574	1	16	TA12:4523	C9281	rattachement	Colliculaire, provenance P1 ou P2 selon observation, ne pas dupliquer.
+573	1	16	TA12:4523	C9273;C9275	rattachement	Thalamoperforantes, variante conditionnelle Percheron. Réemploi TA4566 §397, distinguer P2 homonyme et branche colliculaire accessoire.
+574	1	16	TA12:4523	C9281	rattachement	Colliculaire, provenance P1 ou P2 selon observation, ne pas dupliquer. Réemploi TA4566 §397, distinguer P2 homonyme et branche colliculaire accessoire.
 575	1	16	TA12:4565	C9484	rattachement	P2 postcommunicante, limite distale selon convention. Voir §396.
+576	1	16	TA12:4566	C9502	contexte	Postéromédiales sous P2 ; nomenclature homonyme de P1, identité individuelle non établie.
+577	1	16	TA12:4567	C9505	contexte	Thalamogéniculées classées P2, origines variables ; non-synonymie de tout le collectif TA.
+580	1	16	TA12:4567	C9510	contexte	Pédonculaires postcommunicantes, rapprochement contextuel ; distinctes d'interpédonculaires courtes et de toutes centrales postérolatérales.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 736	1	20	TA12:4524	C9285	contexte	Vascularisation médullaire inclut les veines, ne pas considérer collectif artériel exhaustif.
 737	1	20	TA12:4524	C9285	rattachement	Collectif artériel non additif.

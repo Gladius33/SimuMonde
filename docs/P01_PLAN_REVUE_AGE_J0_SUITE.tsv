@@ -730,3 +730,17 @@ V3228	—	AGE-06;AGE-07	30 hommes/30 femmes appariés par âge, 45 volontaires s
 V3229	—	AGE-07;AGE-08	385 sujets âgés sains 68,9–90,4 ans, 46 configurations intermédiaires exclues de l'analyse ; autre étude 325 adultes sains par IRM de flux. Pas de causalité individuelle ni norme de tous âges.	CANDIDATE_NON_QUALIFIEE
 V3230	—	AGE-06;AGE-07	115 sujets d'âge moyen 58 ans pour cartographie sélective, petit échantillon de volontaires pour VA et autre étude ASL sur variantes fœtales ; aucun flux territorial universel.	CANDIDATE_NON_QUALIFIEE
 V3231	—	AGE-06	Volontaires sains, ASL pulsé à délais courts et pression brachiale non invasive ; estimation de compliance territoriale, pas mesure directe de chaque segment.	CANDIDATE_NON_QUALIFIEE
+V3232	—	AGE-06	69 PCA pour perforantes interpédonculaires, autre classification historique des systèmes thalamo-choroïdiens. Correspondance exacte des classes non résolue.	CANDIDATE_NON_QUALIFIEE
+V3233	—	AGE-06	Classification historique des types thalamo-choroïdiens et angiographies 3D de 58 patients avec pathologies éloignées de PCA ; aucune identification individuelle de TNA576 démontrée.	CANDIDATE_NON_QUALIFIEE
+V3234	—	AGE-06	Classification historique et dissection de 30 hémisphères pour connexions thalamogéniculées ; pas de correspondance individuelle systématique entre nomenclatures.	CANDIDATE_NON_QUALIFIEE
+V3235	—	AGE-06	30 hémisphères pour thalamogéniculées, 24 hémisphères injectés pour groupes thalamiques ; CT d'infarctus uniquement pour contexte, pas référence saine.	CANDIDATE_NON_QUALIFIEE
+V3236	—	AGE-06	30 hémisphères microdisséqués, 24 hémisphères d'une autre étude (origines PCA ou choroïdiennes), 58 patients en 3D-RA. Modalités et conventions différentes ; pas de débit.	CANDIDATE_NON_QUALIFIEE
+V3237	—	AGE-06	30 hémisphères en dissection, groupes de provenance dans 24 hémisphères injectés ; populations et définitions non superposables.	CANDIDATE_NON_QUALIFIEE
+V3238	—	AGE-06	30 hémisphères et 24 hémisphères ; la seconde série décrit des branches pulvinariennes surtout de provenance choroïdienne latérale. Aucun débit nucléaire.	CANDIDATE_NON_QUALIFIEE
+V3239	—	AGE-06	30 hémisphères et 24 hémisphères, fréquence de pénétration et fréquence des collatérales ne sont pas mêmes grandeurs. Aucun effet sensoriel calculé.	CANDIDATE_NON_QUALIFIEE
+V3240	—	AGE-06	30 hémisphères pour connexions décrites en dissection et 24 pour classes et branches thalamiques ; aucune pression ou conductance vérifiée.	CANDIDATE_NON_QUALIFIEE
+V3241	—	AGE-06	37 cerveaux pour segment distal et études cisternales du III, provenance précise à tracer selon segment et collatérale.	CANDIDATE_NON_QUALIFIEE
+V3242	—	AGE-06	58 patients en 3D-RA avec pathologie éloignée de PCA, études de dissection cisternale et 37 cerveaux. Aucun nombre obligatoire ni débit tectal.	CANDIDATE_NON_QUALIFIEE
+V3243	—	AGE-06	58 patients avec pathologies éloignées de PCA ; cinq configurations fœtales décrites avec départ controlatéral, 26 cerveaux fixés dans autre étude. Pas de fréquence saine ni débit.	CANDIDATE_NON_QUALIFIEE
+V3244	—	AGE-06	24 hémisphères et études anatomiques historiques, observations cliniques de territoires variants non assimilées à atlas sain. Apport antérieur différent entre séries, pas de taux imposé.	CANDIDATE_NON_QUALIFIEE
+V3245	—	AGE-06;AGE-07	119/159 patients évaluables dans étude de territoire, 18 témoins sains séparés de deux groupes de sténose dans autre, 84 patients sans lésion radiologique dans troisième. Pas de carte individuelle saine complète ni de débit par noyau.	CANDIDATE_NON_QUALIFIEE

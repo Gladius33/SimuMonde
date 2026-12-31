@@ -1,7 +1,7 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
 C1406	A10	C1283	structure	Extrémité rostrale du complexe solitaire, noyau ovale décrit dans le contexte pontique	TNA2017:1224	G12;G13	deferred	NON_EVALUE
 C1407	A10	-	region	Diencéphale, ensemble régional de repérage non additif	TA14:5661	G12;G13	deferred	NON_EVALUE
-C1408	A10	C1407	structure	Thalamus dorsal, ensemble nucléaire à distinguer du préthalamus Apport thalamique candidat C9137, ne couvre pas tous les noyaux. C9499 contexte de provenance pour thalamus, pas de perfusion de tous noyaux.	TA14:5678	G12;G13	deferred	NON_EVALUE
+C1408	A10	C1407	structure	Thalamus dorsal, ensemble nucléaire à distinguer du préthalamus Apport thalamique candidat C9137, ne couvre pas tous les noyaux. C9499 contexte de provenance pour thalamus, pas de perfusion de tous noyaux. C9507/C9508/C9513/C9514 distinguent origine, territoire et mesure de provenance, pas d'association à tous noyaux.	TA14:5678	G12;G13	deferred	NON_EVALUE
 C1409	A10	C1408	structure	Groupe des noyaux thalamiques médiaux	TA14:5680	G12;G13	deferred	NON_EVALUE
 C1410	A10	C1409	structure	Noyau médiodorsal thalamique, distinct du noyau ventropostéromédial	TA14:5681	G12;G13	deferred	NON_EVALUE
 C1411	A10	C1408	structure	Groupe des noyaux ventraux du thalamus	TA14:5687	G12;G13	deferred	NON_EVALUE

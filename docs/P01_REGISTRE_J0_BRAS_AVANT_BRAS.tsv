@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C5308	A01	-	structure	Humérus, os long du bras latéralisable ; croissance et géométrie propres C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635.	TA02:1180	G06;G11	deferred	NON_EVALUE
+C5308	A01	-	structure	Humérus, os long du bras latéralisable ; croissance et géométrie propres C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635. C9877/C9878 réseau diaphysaire et connexions à épiphyse, distingue stade foetal et croissance.	TA02:1180	G06;G11	deferred	NON_EVALUE
 C5309	A01	C5308	interface	Tête humérale, surface en regard de la glène C5291 ; cartilage et joint distincts C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635.	TA02:1181	G06;G11	deferred	NON_EVALUE
 C5310	A01	C5308	region	Col anatomique, limite de la tête et des reliefs tuberculaires	TA02:1182	G06	deferred	NON_EVALUE
 C5311	A01	C5308	region	Col chirurgical, transition métaphysaire vers la diaphyse, distinct du col anatomique C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635.	TA02:1183	G06	deferred	NON_EVALUE
@@ -8,15 +8,15 @@ C5313	A01	C5308	structure	Petit tubercule huméral, relief d'attache distinct du
 C5314	A01	C5308	region	Sillon intertuberculaire, trajet tendineux entre tubercules, distinct du tendon C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635.	TA02:1186	G06	deferred	NON_EVALUE
 C5315	A01	C5312	region	Crête du grand tubercule, lèvre latérale du sillon et repère d'attache	TA02:1187	G06	deferred	NON_EVALUE
 C5316	A01	C5313	region	Crête du petit tubercule, lèvre médiale du sillon et repère d'attache	TA02:1188	G06	deferred	NON_EVALUE
-C5317	A01	C5308	structure	Corps huméral, diaphyse longue dont forme et matériau sont à caractériser	TA02:1189	G06;G11	deferred	NON_EVALUE
+C5317	A01	C5308	structure	Corps huméral, diaphyse longue dont forme et matériau sont à caractériser C9874–C9878 précisent entrées nourricières, canal et réseau diaphysaire, communications et maturation ; distinguer de l'arquée épiphysaire.	TA02:1189	G06;G11	deferred	NON_EVALUE
 C5318	A01	C5317	region	Face antéromédiale de la diaphyse humérale, surface d'attaches	TA02:1190	G06	deferred	NON_EVALUE
 C5319	A01	C5317	region	Bord antérieur huméral, limite entre faces	TA02:1191	G06	deferred	NON_EVALUE
 C5320	A01	C5317	region	Face antérolatérale humérale, surface distincte de l'antéromédiale	TA02:1192	G06	deferred	NON_EVALUE
-C5321	A01	C5320	structure	Tubérosité deltoïdienne humérale, insertion distincte du tubercule scapulaire C5277	TA02:1193	G06	deferred	NON_EVALUE
+C5321	A01	C5320	structure	Tubérosité deltoïdienne humérale, insertion distincte du tubercule scapulaire C5277 C9880 raccord insertion deltoïdienne et voies conditionnelles, distinction couche et vaisseau.	TA02:1193	G06	deferred	NON_EVALUE
 C5322	A01	C5317	region	Bord latéral huméral, limite diaphysaire	TA02:1194	G06	deferred	NON_EVALUE
 C5323	A01	C5322	region	Crête supracondylaire latérale, relief distal du bord latéral	TA02:1195	G06	deferred	NON_EVALUE
 C5324	A01	C5317	region	Face postérieure humérale, territoire du sillon radial	TA02:1196	G06	deferred	NON_EVALUE
-C5325	A01	C5324	region	Repère dit sillon du nerf radial (note 158), dépression osseuse non constante ; distinguer trajet nerveux, périoste et tissu interposé	TA02:1197	G06	deferred	NON_EVALUE
+C5325	A01	C5324	region	Repère dit sillon du nerf radial (note 158), dépression osseuse non constante ; distinguer trajet nerveux, périoste et tissu interposé C9870 rapports nerveux et C9876 entrée nourricière accessoire, sillon osseux non constant.	TA02:1197	G06	deferred	NON_EVALUE
 C5326	A01	C5317	region	Bord médial huméral, limite diaphysaire distincte du latéral	TA02:1198	G06	deferred	NON_EVALUE
 C5327	A01	C5326	region	Crête supracondylaire médiale, relief distal du bord médial	TA02:1199	G06	deferred	NON_EVALUE
 C5328	A01	C5308	structure	Condyle huméral au sens collectif de l'extrémité distale (note 159), sans masse additionnelle	TA02:1201	G06;G11	deferred	NON_EVALUE

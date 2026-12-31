@@ -28,9 +28,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4642	rattache	C0312;C9921;C9922;C9923;C9910;C9911;C9915;C9888;C9892;C9893;C9895	Récurrente distincte, origine/nombre variables, réseau commun et lits os/tendon, retour ; ne pas répliquer l'arcade du coude.	A_REVOIR	VERIFIE_SOURCE
 4643	rattache	C0312;C9924;C9925;C9926;C9927;C9928;C9929;C9930;C9893;C9923;C5337	Nourricière du radius, origine interosseuse/ulnaire fréquente malgré classement, canal et apports osseux distincts, maturation ; destination non parent.	A_REVOIR	VERIFIE_SOURCE
 4644	rattache	C0312;C9931;C9932;C9933;C9934;C9935;C9936;C9937;C9929;C9915	Rameau palmaire note677, présence variable, réseau carpien partagé et raccord interosseux, os du carpe distincts et limites de perfusion.	A_REVOIR	VERIFIE_SOURCE
-4645	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE
-4646	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE
-4647	repere	C0312	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
+4645	rattache	C0312;C9938;C9939;C9940;C9941;C9942;C9943;C0315;C7938	Rameau superficiel, variantes, rapports, lit thénar et connexions de la main ; mesures fonctionnelles distinctes.	A_REVOIR	VERIFIE_SOURCE
+4646	rattache	C0312;C9944;C9945;C9946;C9947;C9948;C9949;C9950;C9951;C9932	Rameau dorsal et raccord au réseau commun, plans et apports osseux/cutanés, relations mécaniques et retour.	A_REVOIR	VERIFIE_SOURCE
+4647	repere	C0312;C9932;C9945;C9946;C9947;C9948;C9949;C9950;C9951;C9934;C9935;C9936	Sous-réseau dorsal non additif du réseau carpien commun ; connexions radial/ulnaire/interosseuses/palmaires et lits distincts.	A_REVOIR	VERIFIE_SOURCE
 4648	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE
 4649	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE
 4650	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE

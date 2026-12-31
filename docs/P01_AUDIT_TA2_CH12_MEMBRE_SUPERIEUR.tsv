@@ -20,8 +20,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4634	rattache	C0311;C9866;C9867;C9868;C9869;C9870;C9871;C9872;C9873;C9881;C9839;C9848;C9853	Conduit profond, origine, double ou absent et redistribution, rapports au radial et à l'humérus, lit du triceps, communication, mesures et retour. Distinguer axe de variante.	A_REVOIR	VERIFIE_SOURCE
 4635	rattache	C0311;C9874;C9875;C9876;C9877;C9878;C9842;C9849;C5317	Collectif note676 : origine brachiale directe principale, collatérale radiale accessoire conditionnelle ; canaux, réseau diaphysaire et maturation ; ne pas assimiler foramen à artère ni dupliquer le lit.	A_REVOIR	VERIFIE_SOURCE
 4636	rattache	C0311;C9879;C9880;C9846;C9781;C6262;C5321	Rameau deltoïdien profond, voies alternatives et insertion ; lit commun, provenance et destination vérifiées séparément.	A_REVOIR	VERIFIE_SOURCE
-4637	differe	C0311	Branche du bras ; ne pas assimiler nutrition osseuse et débit du trajet principal	A_REVOIR	VERIFIE_SOURCE
-4638	differe	C0311	Branche du bras ; ne pas assimiler nutrition osseuse et débit du trajet principal	A_REVOIR	VERIFIE_SOURCE
+4637	rattache	C0311;C9882;C9883;C9884;C9885;C9890;C9891;C9892;C9896;C9871;C9868	Moyenne postérolatérale, origine et variantes, territoire triceps, jonction transversale et réseaux régionaux ; distinguer des collatérales ulnaires.	A_REVOIR	VERIFIE_SOURCE
+4638	rattache	C0311;C9886;C9887;C9888;C9889;C9890;C9891;C9892;C9893;C9894;C9895;C9896;C9839;C9873;C9876;C9880	Tronc collatéral radial et divisions, variantes, lit cutané et afférences nerveuses, arcades et os/tendon, maturation et mesure/retour ; distinct de TA4641.	A_REVOIR	VERIFIE_SOURCE
 4639	differe	C0311	Branche du bras ; ne pas assimiler nutrition osseuse et débit du trajet principal	A_REVOIR	VERIFIE_SOURCE
 4640	differe	C0311	Branche du bras ; ne pas assimiler nutrition osseuse et débit du trajet principal	A_REVOIR	VERIFIE_SOURCE
 4641	rattache	C0312	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE

@@ -3116,3 +3116,18 @@ V3114	—	AGE-06;AGE-07;AGE-08	80 patients et 80 témoins sains par MRA dans pre
 V3115	—	AGE-06	20 volontaires, 15 à anatomie habituelle, marquage sélectif ; IRM/CFD 5 modèles/12 géométries et étude 4D IRM de six sains. Les méthodes ne mesurent pas le même champ.	CANDIDATE_NON_QUALIFIEE
 V3116	—	AGE-06	Modèles expérimentaux d'angles et CFD ; fantôme agrandi d'une géométrie adulte saine, mesures PIV sous débit stationnaire à deux régimes. Pas de validation physiologique complète.	CANDIDATE_NON_QUALIFIEE
 V3117	—	AGE-06	50 cerveaux injectés, variante anatomique de communication vertébrale rapportée ; ni occurrence universelle ni débit mesuré.	CANDIDATE_NON_QUALIFIEE
+V3118	—	AGE-06	Études anatomiques directes, comparaisons de provenance et trajets ; aucune mesure de débit local par ces seules dissections.	CANDIDATE_NON_QUALIFIEE
+V3119	—	AGE-06	22 cerveaux, 44 côtés dans étude des contacts VI ; autre série anatomique et IRM ; rare variante carotidienne documentée en cas isolé, non norme.	CANDIDATE_NON_QUALIFIEE
+V3120	—	AGE-06	31 cerveaux adultes masculins, 27 cerveaux non fixés injectés dans autre série ; variabilité et conventions de mesures, pas de règle d'âge.	CANDIDATE_NON_QUALIFIEE
+V3121	—	AGE-06	Nomenclature publiée et dissection latex de 22 cerveaux ; rapports avec VI variables, pas de seuil de perfusion.	CANDIDATE_NON_QUALIFIEE
+V3122	—	AGE-06	50 angles de 25 adultes et 52 de 26 adultes ; conventions de subdivisions et fréquences de branches divergentes.	CANDIDATE_NON_QUALIFIEE
+V3123	—	AGE-06	Nomenclature segmentaire et 32 cervelets injectés étudiés par dissection/radiographie ; les limites de trajet ne sont pas limites de perfusion.	CANDIDATE_NON_QUALIFIEE
+V3124	—	AGE-06	Nomenclature et 60 cervelets de 20 à 60 ans examinés par dissection et injection ; pas de cinétique en vivant.	CANDIDATE_NON_QUALIFIEE
+V3125	—	AGE-06	Trois séries de 50,52 et 50 côtés adultes, dissection et comparaison IRM ; valeurs à comparer selon définition du contact et de la boucle.	CANDIDATE_NON_QUALIFIEE
+V3126	—	AGE-06	Dissection du complexe méatique dont 20 cadavres dans PMID1570063 ; partir de ramification observée, non de topologie fixe.	CANDIDATE_NON_QUALIFIEE
+V3127	—	AGE-06	26 cervelets injectés, territoires examinés sur huit ; 60 autres cervelets de 20–60 ans. Pas de mesure fonctionnelle ni frontière universelle.	CANDIDATE_NON_QUALIFIEE
+V3128	—	AGE-06	Étude des territoires et anastomoses sur huit cervelets parmi 26 injectés ; dissection/corrosion séparées, aucune compensation ni capacité de recrutement mesurées.	CANDIDATE_NON_QUALIFIEE
+V3129	—	AGE-06	50 et 52 angles ponto-cérébelleux adultes, 20 cadavres autour du méat ; catégorie et occurrences, aucun débit par branche.	CANDIDATE_NON_QUALIFIEE
+V3130	—	AGE-06	12 cadavres et 35 os temporaux secs en étude radioanatomique ; origine AICA ou auditive interne observée. Ne pas traiter les os secs comme preuve de débit.	CANDIDATE_NON_QUALIFIEE
+V3131	—	AGE-06	25 cadavres et 15 blocs injectés dans deux séries ; compartimentation vasculaire régionale, ni perfusion vivante ni sécrétion de LCR déduite.	CANDIDATE_NON_QUALIFIEE
+V3132	—	AGE-00	Deux embryons de longueur 22,5 et 23 mm dans étude de morphogenèse PICA ; étude fœtale de labyrinthique séparée, aucune trajectoire longitudinale AICA ni norme d'âge.	CANDIDATE_NON_QUALIFIEE

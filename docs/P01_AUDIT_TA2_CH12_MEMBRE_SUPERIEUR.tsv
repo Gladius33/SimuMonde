@@ -35,9 +35,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4649	rattache	C0312;C9958;C9959;C9960;C9961;C9962;C9963;C9964;C9965;C9966;C9955;C9956	Collectif digital dorsal et apports palmaires, joints, pouce, appareil unguéal, âge et dynamique, retour ; ne pas assimiler territoire à provenance.	A_REVOIR	VERIFIE_SOURCE
 4650	rattache	C0312;C9967;C9968;C9969;C9970;C9971;C9972;C9973;C9975;C9978;C9979;C9961;C9941	Princeps repère à identité conditionnelle ; origines, digitales propres, premier espace, tissus, variations et retour.	A_REVOIR	VERIFIE_SOURCE
 4651	rattache	C0312;C9974;C9975;C9976;C9977;C9971;C9979;C9939;C9955;C9969	Radialis indicis repère de destination, continuité ou remplacement, variations, dominance, lit tendineux et raccords.	A_REVOIR	VERIFIE_SOURCE
-4652	rattache	C0314	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4653	differe	C0314	Distribution palmaire profonde, distincte de l’arcade prise comme ensemble	A_REVOIR	VERIFIE_SOURCE
-4654	differe	C0314	Distribution palmaire profonde, distincte de l’arcade prise comme ensemble	A_REVOIR	VERIFIE_SOURCE
+4652	rattache	C0314;C9980;C9981;C9982;C9983;C9984;C9987;C9988;C9989;C9991;C9992;C9993;C9994;C9932;C9948	Arcade profonde C0314 conservée, topologie, variants, liens carpe/dos et tissus, développement et mesures ; non équivalente à superficielle.	A_REVOIR	VERIFIE_SOURCE
+4653	rattache	C0314;C9985;C9986;C9987;C9988;C9989;C9991;C9967;C9974;C9955;C9957	Collectif métacarpien palmaire et remplacements digitaux, lits partagés et liens perforants, équivalence princeps conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+4654	rattache	C0314;C9990;C9991;C9994;C9955;C9948;C9956;C9985	Rameaux perforants et raccords dorsaux variables, origine directe ou métacarpienne, aucun flux déduit du trajet.	A_REVOIR	VERIFIE_SOURCE
 4655	rattache	C0313	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4656	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
 4657	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE

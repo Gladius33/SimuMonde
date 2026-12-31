@@ -2,9 +2,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4576	rattache	C0304;C9565;C9566;C9567;C9568;C9569;C9570;C9571	Ancienne mammaire interne, note669 ; axe, variantes, trajet, division, troncs, observables et morphométrie fœtale ; §401.	A_REVOIR	VERIFIE_SOURCE
 4577	rattache	C9572;C9569;C0304	Collectif médiastinal, troncs partagés ou rameaux isolés, limites de distribution ; §401.	A_REVOIR	VERIFIE_SOURCE
 4578	rattache	C0305;C9573;C9574;C9575;C9576;C0332	Apport de provenance thoracique, réseau commun, variantes autres axes, microvascularisation et retour distinct ; §401.	A_REVOIR	VERIFIE_SOURCE
-4579	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-4580	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
-4581	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire	A_REVOIR	VERIFIE_SOURCE
+4579	rattache	C0304;C9577;C9578;C8396;C8406;C8407	Rameaux de provenance thoracique interne entre parenthèses ; origine bronchique ectopique observée, distinguer collatérales non bronchiques et réseau généralement aortique ; §402.	A_REVOIR	VERIFIE_SOURCE
+4580	rattache	C0304;C9579;C9580;C9581;C9582;C9583	Rameaux conditionnels ; pédicules trachéaux, réseau latéral et segmentaire, microvascularisation fœtale et retour séparé ; §402.	A_REVOIR	VERIFIE_SOURCE
+4581	rattache	C9584;C9585;C9586;C9587;C9588;C9589;C9567	Artère péricardiacophrénique, origine/rapports et nutrition phrénique, territoire diaphragmatique, retour et repérage séparés ; §402.	A_REVOIR	VERIFIE_SOURCE
 4582	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire	A_REVOIR	VERIFIE_SOURCE
 4583	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire	A_REVOIR	VERIFIE_SOURCE
 4584	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire	A_REVOIR	VERIFIE_SOURCE

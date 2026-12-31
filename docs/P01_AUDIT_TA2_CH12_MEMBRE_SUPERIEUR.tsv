@@ -33,8 +33,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4647	repere	C0312;C9932;C9945;C9946;C9947;C9948;C9949;C9950;C9951;C9934;C9935;C9936	Sous-réseau dorsal non additif du réseau carpien commun ; connexions radial/ulnaire/interosseuses/palmaires et lits distincts.	A_REVOIR	VERIFIE_SOURCE
 4648	rattache	C0312;C9952;C9953;C9954;C9955;C9956;C9957;C9945;C9947;C9948	Collectif métacarpien, variantes, raccords palmaires, peau et lits os/muscle distincts.	A_REVOIR	VERIFIE_SOURCE
 4649	rattache	C0312;C9958;C9959;C9960;C9961;C9962;C9963;C9964;C9965;C9966;C9955;C9956	Collectif digital dorsal et apports palmaires, joints, pouce, appareil unguéal, âge et dynamique, retour ; ne pas assimiler territoire à provenance.	A_REVOIR	VERIFIE_SOURCE
-4650	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE
-4651	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE
+4650	rattache	C0312;C9967;C9968;C9969;C9970;C9971;C9972;C9973;C9975;C9978;C9979;C9961;C9941	Princeps repère à identité conditionnelle ; origines, digitales propres, premier espace, tissus, variations et retour.	A_REVOIR	VERIFIE_SOURCE
+4651	rattache	C0312;C9974;C9975;C9976;C9977;C9971;C9979;C9939;C9955;C9969	Radialis indicis repère de destination, continuité ou remplacement, variations, dominance, lit tendineux et raccords.	A_REVOIR	VERIFIE_SOURCE
 4652	rattache	C0314	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4653	differe	C0314	Distribution palmaire profonde, distincte de l’arcade prise comme ensemble	A_REVOIR	VERIFIE_SOURCE
 4654	differe	C0314	Distribution palmaire profonde, distincte de l’arcade prise comme ensemble	A_REVOIR	VERIFIE_SOURCE

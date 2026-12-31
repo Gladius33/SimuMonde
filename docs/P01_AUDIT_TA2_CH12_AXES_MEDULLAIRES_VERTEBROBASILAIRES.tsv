@@ -30,10 +30,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4552	rattache	C9410;C9411;C9412;C0386;C4541;C4542;C4548	TNA4367, artère antérieure et territoires variables ; distinguer TNA4370 branche conditionnelle différente, lit microvasculaire partagé. Voir §390.	A_REVOIR	VERIFIE_SOURCE
 4553	rattache	C9413;C9415;C4559;C4525;C4572	TNA4368 tronc commun, distinguer propre/cochléaire et vestibulocochléaire, variantes distales et conventions de regroupement. Voir §390.	A_REVOIR	VERIFIE_SOURCE
 4554	rattache	C9414;C9415;C9412;C4541;C4559	TNA4369 artère mixte, branchement effectif distinct du nerf VIII ; subdivisions TNA4370–4372 à poursuivre. Voir §390.	A_REVOIR	VERIFIE_SOURCE
-4555	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
-4556	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
-4557	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
-4558	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
+4555	rattache	C9417;C9418;C9412;C9416;C9426;C4541;C4548	TNA4371 branche postérieure, 4370 repère conditionnel distinct non établi ; territoires et barrière utriculaire séparés, pas de règle de perfusion. Voir §391.	A_REVOIR	VERIFIE_SOURCE
+4556	rattache	C9419;C9415;C9422;C9423;C9424;C9429	TNA4372 branche cochléaire, réseau spiral partagé et provenance variable ; retour distinct. Voir §391.	A_REVOIR	VERIFIE_SOURCE
+4557	rattache	C9420;C9413;C9415;C9421;C9422;C9425	TNA4373 voie cochléaire propre, continuité avec repère spiral à examiner sans double apport. Voir §391.	A_REVOIR	VERIFIE_SOURCE
+4558	rattache	C9421;C9422;C9423;C9424;C9425;C9427;C9428;C9429;C4572;C4525;C4526	TNA4374 repère spiral, canal partagé distinct de lumière, réseau radial, barrière et retour, maturation et variations non qualifiées. Voir §391.	A_REVOIR	VERIFIE_SOURCE
 4559	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
 4560	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE
 4561	differe	C0301	Branche locale de cette tranche ; préciser territoire et origine, sans présumer une branche constante	A_REVOIR	VERIFIE_SOURCE

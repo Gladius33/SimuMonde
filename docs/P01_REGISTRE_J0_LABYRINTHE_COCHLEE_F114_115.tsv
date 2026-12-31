@@ -1,6 +1,6 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C4525	A11	C4523	structure	Modiolus, axe osseux de la cochlée, distinct du canal qu'il contient	TH08:H3.11.09.3.01008[f114]	G13	deferred	NON_EVALUE
-C4526	A11	C4525	structure	Canal spiral du modiolus, trajet intramodiolaire à préciser	TH08:H3.11.09.3.01009[f114]	G13	deferred	NON_EVALUE
+C4525	A11	C4523	structure	Modiolus, axe osseux de la cochlée, distinct du canal qu'il contient Réseau spiral C9422 et drainage C9429, distinction de l'os et de la lumière.	TH08:H3.11.09.3.01008[f114]	G13	deferred	NON_EVALUE
+C4526	A11	C4525	structure	Canal spiral du modiolus, trajet intramodiolaire à préciser Canal spiral ganglionnaire et apports C9424, non équivalence du TASF artériel.	TH08:H3.11.09.3.01009[f114]	G13	deferred	NON_EVALUE
 C4527	A11	C4517	structure	Labyrinthe membraneux de l'oreille interne, ensemble vestibulaire et cochléaire	TH08:H3.11.09.3.02001[f114]	G13	deferred	NON_EVALUE
 C4528	A11	C4527	compartment	Espace endolymphatique, limites et continuité à distinguer du liquide	TH08:H3.11.09.3.02002[f114]	G08;G13	deferred	NON_EVALUE
 C4529	A11	C4528	compartment	Endolymphe, contenu liquidien distinct de la périlymphe, composition et volume à instruire	TH08:H3.11.09.3.02003[f114]	G08;G13	deferred	NON_EVALUE
@@ -15,8 +15,8 @@ C4537	A11	C4530	cell	Cellule vestibulaire de type I, morphologie piriforme et id
 C4538	T04	C0390	interface	Calice nerveux afférent, contact avec récepteur de type I sans présumer gain ni délai	TH08:H3.11.09.3.03010[f114]	G12;G13	deferred	NON_EVALUE
 C4539	A11	C4530	cell	Cellule vestibulaire de type II, morphologie cylindrique distincte de type I	TH08:H3.11.09.3.03011[f114]	G12;G13	deferred	NON_EVALUE
 C4540	T01	C0386	cell	Cellule de soutien vestibulaire, distincte du récepteur sensoriel	TH08:H3.11.09.3.03012[f114]	G09;G13	deferred	NON_EVALUE
-C4541	A11	C0389	region	Macule sacculaire, territoire récepteur distinct du saccule entier Contribution sacculaire antérieure variable C9411, lit microvasculaire C9412 ; distinguer branche postérieure à instruire.	TH08:H3.11.09.3.03013[f114]	G06;G13;L05	deferred	NON_EVALUE
-C4542	A11	C0388	region	Macule utriculaire, territoire récepteur distinct de l'utricule entier Apports vestibulaires antérieurs C9411 et lit capillaire C9412.	TH08:H3.11.09.3.03014[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4541	A11	C0389	region	Macule sacculaire, territoire récepteur distinct du saccule entier Contribution sacculaire antérieure variable C9411, lit microvasculaire C9412 ; distinguer branche postérieure à instruire. Apports vestibulaires postérieurs C9418, variabilité territoriale.	TH08:H3.11.09.3.03013[f114]	G06;G13;L05	deferred	NON_EVALUE
+C4542	A11	C0388	region	Macule utriculaire, territoire récepteur distinct de l'utricule entier Apports vestibulaires antérieurs C9411 et lit capillaire C9412. Barrière utriculaire C9426, architecture distincte de l'activation des cellules ciliées.	TH08:H3.11.09.3.03014[f114]	G06;G13;L05	deferred	NON_EVALUE
 C4543	A11	C0386	structure	Membrane otoconiale des macules, localisation régionale à distinguer de ses cristaux	TH08:H3.11.09.3.03015[f114]	G06;G13;L05	deferred	NON_EVALUE
 C4544	A11	C4543	layer	Enveloppe externe de la membrane otoconiale, épaisseur et matériau à préciser	TH08:H3.11.09.3.03016[f114]	G06;G13	deferred	NON_EVALUE
 C4545	A11	C4543	structure	Otoconie, composant minéralisé de la membrane, masse et nombre distincts	TH08:H3.11.09.3.03017[f114]	G06;G13	deferred	NON_EVALUE
@@ -40,13 +40,13 @@ C4562	T02	C4561	structure	Ligament spiral cochléaire, soutien et transport loca
 C4563	T02	C4562	cell	Fibrocyte spiral de type I, classe régionale histologique non exhaustive	TH08:H3.11.09.3.04005[f115]	G08;G13	deferred	NON_EVALUE
 C4564	T02	C4562	cell	Fibrocyte spiral de type II, distinct de type I, localisation et transport à préciser	TH08:H3.11.09.3.04006[f115]	G08;G13	deferred	NON_EVALUE
 C4565	T02	C4562	cell	Fibrocyte spiral de type III, conserver classe imprimée sans exclure autres classes	TH08:H3.11.09.3.04007[f115]	G08;G13	deferred	NON_EVALUE
-C4566	A11	C4561	region	Strie vasculaire, territoire épithélial vascularisé, gradient ionique et fonction électrique à instruire	TH08:H3.11.09.3.04008[f115]	G08;G13	deferred	NON_EVALUE
+C4566	A11	C4561	region	Strie vasculaire, territoire épithélial vascularisé, gradient ionique et fonction électrique à instruire Barrière sang-interstitium C9425 distincte de l'épithélium marginal et du potentiel, V0159 conservée.	TH08:H3.11.09.3.04008[f115]	G08;G13	deferred	NON_EVALUE
 C4567	T01	C4566	tissue	Épithélium marginal de la strie, frontière avec endolymphe	TH08:H3.11.09.3.04009[f115]	G08;G09;G13	deferred	NON_EVALUE
 C4568	T01	C4567	cell	Cellule marginale striale, transport et polarité à documenter	TH08:H3.11.09.3.04010[f115]	G08;G09;G13	deferred	NON_EVALUE
 C4569	A11	C4566	cell	Cellule intermédiaire mélanocytaire striale, distincte de la cellule marginale	TH08:H3.11.09.3.04011[f115]	G08;G09;G13	deferred	NON_EVALUE
 C4570	A16	C4569	structure	Granule de mélanine strial, contenu pigmentaire sans flux ionique inféré	TH08:H3.11.09.3.04012[f115]	G09;G13	deferred	NON_EVALUE
 C4571	T01	C4566	cell	Cellule basale striale, barrière et jonctions à instruire	TH08:H3.11.09.3.04013[f115]	G08;G09;G13	deferred	NON_EVALUE
-C4572	A04	C4566	vessel	Plexus capillaire de la strie, géométrie distincte de perfusion et échange Raccord branches cochléaires proximales C9413/C9414 ; distinguer territoire capillaire et tronc de provenance, détailler TA4557–4558.	TH08:H3.11.09.3.04014[f115]	G01;G08;G13	deferred	NON_EVALUE
+C4572	A04	C4566	vessel	Plexus capillaire de la strie, géométrie distincte de perfusion et échange Raccord branches cochléaires proximales C9413/C9414 ; distinguer territoire capillaire et tronc de provenance, détailler TA4557–4558. Réemploi V0159 pour longueur capillaire et volume strial ; arterioles C9423 et interface sang-interstitium C9425.	TH08:H3.11.09.3.04014[f115]	G01;G08;G13	deferred	NON_EVALUE
 C4573	A11	C4561	region	Saillie spirale sur la paroi cochléaire latérale, repère anatomique	TH08:H3.11.09.3.04015[f115]	G13	deferred	NON_EVALUE
 C4574	A04	C4573	vessel	Vaisseau de la saillie spirale, trajet distinct du plexus strial	TH08:H3.11.09.3.04016[f115]	G01;G08;G13	deferred	NON_EVALUE
 C4575	A11	C4560	structure	Membrane spirale cochléaire, structure d'ensemble à différencier de ses composants	TH08:H3.11.09.3.04017[f115]	G06;G13	deferred	NON_EVALUE

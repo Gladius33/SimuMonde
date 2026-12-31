@@ -68,4 +68,4 @@ C4520	T02	C4519	tissue	Tissu réticulaire lâche périlymphatique, architecture 
 C4521	T02	C4519	structure	Trabécule périlymphatique, repère structural non débit	TH08:H3.11.09.3.01004[f113]	G08;G13	deferred	NON_EVALUE
 C4522	A11	C4519	compartment	Périlymphe, liquide distinct de l'endolymphe et du liquide cérébrospinal	TH08:H3.11.09.3.01005[f113]	G08;G13	deferred	NON_EVALUE
 C4523	A11	C4518	structure	Canal spiral de la cochlée, repère osseux distinct du conduit cochléaire membraneux	TH08:H3.11.09.3.01006[f113]	G13	deferred	NON_EVALUE
-C4524	A11	C4523	structure	Lame spirale osseuse cochléaire, support mécanique à préciser	TH08:H3.11.09.3.01007[f113]	G06;G13	deferred	NON_EVALUE
+C4524	A11	C4523	structure	Lame spirale osseuse cochléaire, support mécanique à préciser Artérioles radiantes C9423, branchement et destination variables.	TH08:H3.11.09.3.01007[f113]	G06;G13	deferred	NON_EVALUE

@@ -21,7 +21,7 @@ C4622	A11	C4612	cell	Cellule ciliée cochléaire interne, transduction et affér
 C4623	A11	C4612	cell	Cellule ciliée cochléaire externe, mécanique et chemin de signal distincts de l'interne	TH08:H3.11.09.3.04065[f116]	G06;G12;G13	deferred	NON_EVALUE
 C4624	A16	C4612	structure	Citerne subsynaptique, domaine intracellulaire à distinguer de la fente et de la plaque cuticulaire	TH08:H3.11.09.3.04066[f116]	G12;G13	deferred	NON_EVALUE
 C4625	A11	C4591	compartment	Espace intermédiaire entre pilier et cellule ciliée, distinct des tunnels interne et externe	TH08:H3.11.09.3.04067[f116]	G06;G13	deferred	NON_EVALUE
-C4626	A10	C4525	region	Ganglion spiral de la cochlée, relais neuronal distinct du ganglion vestibulaire et du nerf entier	TH08:H3.11.09.3.04068[f116]	G12;G13	deferred	NON_EVALUE
+C4626	A10	C4525	region	Ganglion spiral de la cochlée, relais neuronal distinct du ganglion vestibulaire et du nerf entier Réseau capillaire C9424 et drainage distinct C9429, pas d'excitabilité présumée.	TH08:H3.11.09.3.04068[f116]	G12;G13	deferred	NON_EVALUE
 C4627	T04	C4626	cell	Neurone bipolaire du ganglion spiral, classe régionale sans attribution automatique à une seule afférence	TH08:H3.11.09.3.04069[f116]	G12;G13	deferred	NON_EVALUE
 C4628	A16	C4627	region	Soma non myélinisé au sein du ganglion spiral, ne pas déduire le statut de son axone	TH08:H3.11.09.3.04070[f116]	G12;G13	deferred	NON_EVALUE
 C4629	A16	C4627	region	Soma myélinisé au sein du ganglion spiral, distinguer gaine somatique et fibre nerveuse	TH08:H3.11.09.3.04071[f116]	G12;G13	deferred	NON_EVALUE

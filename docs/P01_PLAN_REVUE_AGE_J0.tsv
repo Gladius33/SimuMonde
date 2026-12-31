@@ -3184,3 +3184,21 @@ V3182	—	AGE-06	Dissections de SCA et région interpédonculaire ; limites des 
 V3183	—	AGE-06	56 hémisphères, 100 cerveaux injectés, 14 troncs injectés ; populations et classes ne sont pas un échantillon commun. Les hypothèses embryologiques ne sont pas une preuve longitudinale.	CANDIDATE_NON_QUALIFIEE
 V3184	—	AGE-06	Dix mésencéphales en coupes, trois microdisséqués et deux injectés/clarifiés ; répartition qualitative, pas de mesure de réponse ou de débit.	CANDIDATE_NON_QUALIFIEE
 V3185	—	AGE-06	100 cerveaux injectés et 50 cerveaux fixés ; 37622393 décrit un cas clinique exceptionnel, non une fréquence ni une série fœtale.	CANDIDATE_NON_QUALIFIEE
+V3186	—	AGE-06	50 artères dans étude anatomique historique, 44 SCA de 20 têtes dans l'étude proximale. Pas de débit.	CANDIDATE_NON_QUALIFIEE
+V3187	—	AGE-06	Dissections et séries d'angiographie, cas carotidien isolé ; catégories de tronc commun non nécessairement homologues entre séries, type fœtal n'est pas âge prénatal.	CANDIDATE_NON_QUALIFIEE
+V3188	—	AGE-06	200 sujets sans pathologie intracrânienne dans 25168320 (388 SCA repérées), autres séries d'imagerie distinctes ; non-visibilité n'est pas absence.	CANDIDATE_NON_QUALIFIEE
+V3189	—	AGE-06	50 SCA disséquées et étude proximale de 44 SCA ; numérotation s1–s4 proposée dans nomenclature segmentaire, sans nouveau débit.	CANDIDATE_NON_QUALIFIEE
+V3190	—	AGE-06	20 bases crâniennes adultes disséquées bilatéralement et 20 préparations supplémentaires pour racine trigéminale, autre étude 50 SCA.	CANDIDATE_NON_QUALIFIEE
+V3191	—	AGE-06	Microdissection anatomique, nomenclature segmentaire ; pas de perfusion locale mesurée.	CANDIDATE_NON_QUALIFIEE
+V3192	—	AGE-06	50 SCA, étude de 26 cervelets injectés dont huit pour territoires et connexions ; pas de perfusion in vivo.	CANDIDATE_NON_QUALIFIEE
+V3193	—	AGE-06	Dissections 50 SCA, 44 SCA proximales, 26 cervelets dont huit pour réseau. Données structurelles, non norme hémodynamique.	CANDIDATE_NON_QUALIFIEE
+V3194	—	AGE-06	Dissections et observation isolée de branche vermienne depuis PCA ; pas de fréquence ni de territoire invariant.	CANDIDATE_NON_QUALIFIEE
+V3195	—	AGE-06	50 SCA et 44 SCA proximales, territoires dans huit cervelets de l'étude de 26 ; pas de territoire fixé par une lésion clinique.	CANDIDATE_NON_QUALIFIEE
+V3196	—	AGE-06	50 SCA, 26 cervelets avec huit cartographies territoriales, 60 cervelets 20–60 ans d'autre série. Pas de répartition de débit.	CANDIDATE_NON_QUALIFIEE
+V3197	—	AGE-06	44 SCA de 20 têtes, 50 SCA autre dissection et 56 hémisphères pour zone interpédonculaire. Pas d'assimilation des classes selon convention.	CANDIDATE_NON_QUALIFIEE
+V3198	—	AGE-06	50 SCA, 15 têtes injectées et 23 troncs cérébraux préparés dans étude zones interpédonculaires cérébelleuses. Pas de flux déterminé.	CANDIDATE_NON_QUALIFIEE
+V3199	—	AGE-06	60 cervelets adultes 20–60 ans et 26 injectés dont huit pour territoires ; pas de débit des noyaux ni de fonction motrice.	CANDIDATE_NON_QUALIFIEE
+V3200	—	AGE-06	25 cerveaux de cadavres adultes, un seul avec branche provenant de SCA. Non preuve d'absence dans autre configuration ou de sécrétion.	CANDIDATE_NON_QUALIFIEE
+V3201	—	AGE-06;AGE-07;AGE-08	200 sujets sans pathologie intracrânienne et autre série CTA 96 patients/188 hémifaces, corrélations d'âge chez hommes à instruire, pas de norme saine par âge.	CANDIDATE_NON_QUALIFIEE
+V3202	—	AGE-00	172 fœtus de croissance appropriée 17–41 semaines, groupe petit pour âge gestationnel séparé ; 25 acquisitions 3D de 12,3–36,3 semaines, petits vaisseaux souvent non visualisés. Aucune valeur importée.	CANDIDATE_NON_QUALIFIEE
+V3203	—	AGE-06	Dissections injectées documentent voies, pas une attribution exclusive à SCA ni débit. Distinguer rapports veineux de drainage démontré.	CANDIDATE_NON_QUALIFIEE

@@ -189,6 +189,10 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 561	1	16;72	TA12:4562	C9449	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
 562	1	16;72	TA12:4562	C9450	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
 563	1	16;72	TA12:4562	C9451	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+564	1	16	TA12:4563	C9455	rattachement	Axe SCA, origine alternative conditionnelle.
+565	1	16	TA12:4563	C9462	rattachement	Branche médiale, rapprochement tronc rostral selon série.
+566	1	16	TA12:4563	C9463	rattachement	Rameau vermien supérieur, provenance PCA conditionnelle distincte.
+567	1	16	TA12:4563	C9464	rattachement	Branche latérale, rapprochement tronc caudal selon série.
 568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1.
 569	1	16	TA12:4523	C9270	rattachement	Segment précommunicant distinct de l'axe.
 570	1	16	TA12:4523	C9270	contexte	Rameau méningé P1 nommé ; étude de Davidoff et Schechter décrit P2, concordance non démontrée.

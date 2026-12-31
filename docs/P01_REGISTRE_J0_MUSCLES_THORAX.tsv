@@ -1,8 +1,8 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0505	A03	-	structure	Grand pectoral, parties et appuis distincts	TA04:2301	G02;G06	deferred	NON_EVALUE
-C0506	A03	-	structure	Petit pectoral	TA04:2305	G02;G06	deferred	NON_EVALUE
+C0505	A03	-	structure	Grand pectoral, parties et appuis distincts C9761 rattachement territorial vasculaire, C9597 réseau commun.	TA04:2301	G02;G06	deferred	NON_EVALUE
+C0506	A03	-	structure	Petit pectoral C9760 rattachement vasculaire propre, TA4618 C9758 contribution haute conditionnelle.	TA04:2305	G02;G06	deferred	NON_EVALUE
 C0507	A03	-	structure	Subclavier	TA04:2306	G02;G06	deferred	NON_EVALUE
-C0508	A03	-	structure	Dentelé antérieur, appui scapulaire à préciser C9732 cas d'apport première intercostale, provenance antérieure/postérieure exacte à contrôler.	TA04:2307	G02;G06	deferred	NON_EVALUE
+C0508	A03	-	structure	Dentelé antérieur, appui scapulaire à préciser C9732 cas d'apport première intercostale, provenance antérieure/postérieure exacte à contrôler. C9732 et C9762 distinguent origine intercostale et retour sous-scapulaire.	TA04:2307	G02;G06	deferred	NON_EVALUE
 C0509	A03	-	structure	Muscles élévateurs costaux, courts et longs distingués	TA04:2308	G02;G06	deferred	NON_EVALUE
 C0510	A03	-	structure	Couche intercostale intime	TA04:2313	G02;G06	deferred	NON_EVALUE
 C0511	A03	-	structure	Muscles subcostaux	TA04:2314	G02;G06	deferred	NON_EVALUE

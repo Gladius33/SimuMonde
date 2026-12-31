@@ -11,7 +11,7 @@ C5383	A01	-	structure	Capitatum, os central de la rangée distale, contacts mult
 C5384	A01	-	structure	Hamatum, os distal du versant ulnaire	TA02:1259	G06;G11	deferred	NON_EVALUE
 C5385	A01	C5384	structure	Hamulus de l'hamatum, relief palmaire et non os séparé	TA02:1260	G06	deferred	NON_EVALUE
 C5386	A01	-	region	Gouttière carpienne, repère osseux des limites du tunnel carpien ; distinct du canal complet, du rétinaculum et des contenus	TA02:1261	G06	deferred	NON_EVALUE
-C5387	A01	-	structure	Type métacarpien, instances par rayon I–V et côté, maturation et géométrie propres	TA02:1265	G06;G11	deferred	NON_EVALUE
+C5387	A01	-	structure	Type métacarpien, instances par rayon I–V et côté, maturation et géométrie propres C9957 lit périosté métacarpien et apports musculaires.	TA02:1265	G06;G11	deferred	NON_EVALUE
 C5388	A01	C5387	interface	Base métacarpienne, région proximale en regard du carpe, surfaces selon rayon	TA02:1266	G06	deferred	NON_EVALUE
 C5389	A01	C5387	structure	Corps métacarpien, diaphyse et section variables par rayon	TA02:1267	G06;G11	deferred	NON_EVALUE
 C5390	A01	C5387	interface	Tête métacarpienne, surface distale vers la phalange proximale	TA02:1268	G06	deferred	NON_EVALUE

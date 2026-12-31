@@ -43,7 +43,7 @@ C4134	A10	C4024	region	Organisation stratifiée du gyrus denté, regroupement no
 C4135	T04	C4134	layer	Couche moléculaire du gyrus denté	TH08:H3.11.03.6.01111[f101]	G12;G13	deferred	NON_EVALUE
 C4136	T04	C4134	layer	Couche granulaire du gyrus denté	TH08:H3.11.03.6.01112[f101]	G12;G13	deferred	NON_EVALUE
 C4137	T04	C4134	layer	Couche polymorphe du gyrus denté, hile selon nomenclature	TH08:H3.11.03.6.01113[f101]	G12;G13	deferred	NON_EVALUE
-C4138	A10	C4024	region	Hippocampe propre ou corne d'Ammon, distinct du gyrus denté Apport hippocampique antérieur candidat C9133, autres origines distinctes.	TH08:H3.11.03.6.01114[f101]	G12;G13	deferred	NON_EVALUE
+C4138	A10	C4024	region	Hippocampe propre ou corne d'Ammon, distinct du gyrus denté Apport hippocampique antérieur candidat C9133, autres origines distinctes. C9540–9548 distinguent apport, arcade, retour et mesures de tissu.	TH08:H3.11.03.6.01114[f101]	G12;G13	deferred	NON_EVALUE
 C4139	T04	C4138	layer	Couche moléculaire de l'hippocampe propre	TH08:H3.11.03.6.01115[f101]	G12;G13	deferred	NON_EVALUE
 C4140	T04	C4139	layer	Sous-couche eumoléculaire de la couche précédente	TH08:H3.11.03.6.01116[f101]	G12;G13	deferred	NON_EVALUE
 C4141	T04	C4139	layer	Sous-couche lacunaire de la couche moléculaire hippocampique	TH08:H3.11.03.6.01117[f101]	G12;G13	deferred	NON_EVALUE
@@ -53,7 +53,7 @@ C4144	T04	C4138	layer	Sous-couche claire hippocampique, distincte de la radiée	
 C4145	T04	C4138	observable	Fibre moussue du territoire hippocampique, non fibre cérébelleuse	TH08:H3.11.03.6.01121[f101]	G12;G13	deferred	NON_EVALUE
 C4146	T04	C4138	layer	Couche des cellules pyramidales dans l'hippocampe propre	TH08:H3.11.03.6.01122[f101]	G12;G13	deferred	NON_EVALUE
 C4147	T04	C4138	layer	Couche oriens de l'hippocampe propre	TH08:H3.11.03.6.01123[f101]	G12;G13	deferred	NON_EVALUE
-C4148	A10	C4024	region	Subiculum, interface régionale de la formation hippocampique	TH08:H3.11.03.6.01124[f101]	G12;G13	deferred	NON_EVALUE
+C4148	A10	C4024	region	Subiculum, interface régionale de la formation hippocampique C9540 réseau partagé, ne pas déduire perfusion du subiculum entier.	TH08:H3.11.03.6.01124[f101]	G12;G13	deferred	NON_EVALUE
 C4149	T04	C4148	layer	Couche moléculaire du subiculum	TH08:H3.11.03.6.01125[f101]	G12;G13	deferred	NON_EVALUE
 C4150	T04	C4148	layer	Couche pyramidale du subiculum	TH08:H3.11.03.6.01126[f101]	G12;G13	deferred	NON_EVALUE
 C4151	T04	C4148	layer	Couche polymorphe du subiculum	TH08:H3.11.03.6.01127[f101]	G12;G13	deferred	NON_EVALUE

@@ -46,8 +46,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4568	rattache	C9515;C9282;C9520;C9111;C9118;C9519;C9526;C9527;C9528;C9529	Collectif note668 non additif, provenance, réseaux et mesures distincts ; voir §398.	A_REVOIR	VERIFIE_SOURCE
 4569	rattache	C9282;C9516;C9517;C9518;C9519;C9527;C9509;C9503;C9513;C0487	TNA578 contextuel P2, P1 possible ; portions, toile III, connexions et retour séparés ; voir §398.	A_REVOIR	VERIFIE_SOURCE
 4570	rattache	C9520;C9521;C9522;C9523;C9524;C9525;C9526;C9528;C9529;C9118;C9119;C9513;C9123	TNA579 contextuel P2, P3 possible ; segments, variantes, rameaux extrachoroïdiens, réseau latéral et mesures distincts ; voir §398.	A_REVOIR	VERIFIE_SOURCE
-4571	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
-4572	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
-4573	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
+4571	rattache	C9530;C9531;C9532;C9181;C9487;C9488;C9491	TNA594, axe postérieur distinct de réseau précunéal réemployé, rapport P3/P4 contextuel et connexions cunéales ; §399.	A_REVOIR	VERIFIE_SOURCE
+4572	rattache	C9533;C9531;C9534;C9538;C9488;C9491	TNA596 axe latéral, variantes et naissance des branches temporales, distinction P4 et branche ; §399.	A_REVOIR	VERIFIE_SOURCE
+4573	rattache	C9534;C9535;C9536;C9537;C9538;C9540;C9541;C9542;C9543;C9544;C9545;C9546;C9547;C9548;C9218;C9133	TNA585–588 et 597–600 contextes de provenance différents ; réseau hippocampique 589–592 fonctionnel, non sous-ensemble obligatoire du tronc latéral ; §399.	A_REVOIR	VERIFIE_SOURCE
 4574	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE
 4575	differe	C0303	Départ ou territoire cérébral postérieur à préciser avant affectation de flux	A_REVOIR	VERIFIE_SOURCE

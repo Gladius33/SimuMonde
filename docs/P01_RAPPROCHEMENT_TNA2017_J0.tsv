@@ -206,6 +206,24 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 578	1	16	TA12:4569	C9282	contexte	Classe médiale, TNA sous P2 mais origine P1 documentée ; rapprochement contextuel au segment.
 579	1	16	TA12:4570	C9520	contexte	Classe latérale, TNA sous P2 mais origine P3 documentée ; rapprochement contextuel au segment.
 580	1	16	TA12:4567	C9510	contexte	Pédonculaires postcommunicantes, rapprochement contextuel ; distinctes d'interpédonculaires courtes et de toutes centrales postérolatérales.
+581	1	16	TA12:4565	C9539	rattachement	Branche durale postcommunicante P2 documentée, distincte repère P1 TNA570.
+582	1	16	TA12:4565	C9531	contexte	Collectif cortical sous P2, pas ensemble exclusif de toutes distales.
+585	1	16	TA12:4573	C9534	contexte	Temporales inférieures postcommunicantes, origine latérale non obligatoire.
+586	1	16	TA12:4573	C9535	contexte	Type antérieur inférieur, provenance précise variable.
+587	1	16	TA12:4573	C9536	contexte	Type intermédiaire inférieur, ne pas assimiler à 599 par seule localisation.
+588	1	16	TA12:4573	C9537	contexte	Type postérieur inférieur, origine variable.
+589	1	16	TA12:4565	C9540	contexte	Collectif hippocampal classé sous P2, apports mixtes possibles.
+590	1	16	TA12:4565	C9543	contexte	Rameau postérieur, distinct du complexe caudal entier.
+591	1	17	TA12:4565	C9542	contexte	Rameau moyen, distinct du complexe du corps.
+592	1	17	TA12:4565	C9541	contexte	Rameau antérieur, distinct du complexe de tête.
+593	1	17	TA12:4565	C9487	rattachement	P3 quadrigéminal, bornes selon convention.
+594	1	17	TA12:4571	C9530	rattachement	Pariéto-occipitale, naissance segmentaire à vérifier.
+595	1	17	TA12:4565	C9488	rattachement	P4 cortical, bornes selon convention.
+596	1	17	TA12:4572	C9533	rattachement	Occipitale latérale, distinction du segment P4.
+597	1	17	TA12:4573	C9534	contexte	Collectif cortical sous latérale, non identique à tous rameaux temporaux.
+598	1	17	TA12:4573	C9535	contexte	Type antérieur sous latérale ; contexte de provenance à vérifier.
+599	1	17	TA12:4573	C9536	contexte	Type moyen sous latérale ; contexte de provenance à vérifier.
+600	1	17	TA12:4573	C9537	contexte	Type postérieur sous latérale ; contexte de provenance à vérifier.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 736	1	20	TA12:4524	C9285	contexte	Vascularisation médullaire inclut les veines, ne pas considérer collectif artériel exhaustif.
 737	1	20	TA12:4524	C9285	rattachement	Collectif artériel non additif.

@@ -11,8 +11,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4585	rattache	C0304;C9606;C9607;C9608;C9609	Rameau latéral conditionnel, connexions, détection et retour séparés ; distinction TA4589 à contrôler ; §404.	A_REVOIR	VERIFIE_SOURCE
 4586	rattache	C9610;C9611;C9612;C9613;C9569;C9592;C9593;C8401	Branches antérieures, réseau pariétal, niveaux et origines, perfusion régionale distincte du flux individuel ; §404.	A_REVOIR	VERIFIE_SOURCE
 4587	rattache	C9614;C9615;C9616;C9568;C9587;C9571;C9612;C8422;C8436	Musculophrénique, territoire commun et division prénatale ; §404.	A_REVOIR	VERIFIE_SOURCE
-4588	rattache	C0306	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE
-4589	differe	C0304	Branche de la tranche thoracique ; préciser trajet et territoire ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+4588	rattache	C0306;C9617;C9618;C9619;C9620;C9621;C9622;C9623;C9624;C8713;C9568;C9616	Axe déjà C0306, trajet hors triangle sternocostal, ramification, réseau partagé, géométrie, signal et retour ; variante xiphoïdienne distincte ; §405.	A_REVOIR	VERIFIE_SOURCE
+4589	rattache	C9625;C9626;C9627;C9606;C9607;C0304	Axe latéral inconstant attesté à tronc commun sous-clavier ; origine, trajet et concordance avec branches accessoires à distinguer ; §405.	A_REVOIR	VERIFIE_SOURCE
 4590	rattache	C0307	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE
 4591	rattache	C0308	Repère régional sans débit attribué	A_REVOIR	VERIFIE_SOURCE
 4592	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE

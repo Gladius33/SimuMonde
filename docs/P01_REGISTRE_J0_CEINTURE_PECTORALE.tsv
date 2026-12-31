@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C5272	A01	-	structure	Scapula, os pair mobile en regard de la paroi thoracique ; distinguer surfaces, contacts et mouvement	TA02:1143	G06;G11	deferred	NON_EVALUE
+C5272	A01	-	structure	Scapula, os pair mobile en regard de la paroi thoracique ; distinguer surfaces, contacts et mouvement C9812 angulaire thoracodorsale et C9813 réseau osseux partagé avec branche circonflexe scapulaire descendante ; distinct du réseau infraépineux C9681, réemploi TA4629.	TA02:1143	G06;G11	deferred	NON_EVALUE
 C5273	A01	C5272	region	Face costale de la scapula, surface antérieure orientée vers la paroi, sans articulation synoviale ajoutée	TA02:1144	G06	deferred	NON_EVALUE
 C5274	A01	C5273	region	Fosse subscapulaire, territoire de l'attache musculaire et non muscle	TA02:1145	G06	deferred	NON_EVALUE
 C5275	A01	C5272	region	Face postérieure de la scapula, surface de repérage des fosses et de l'épine	TA02:1146	G06	deferred	NON_EVALUE
@@ -23,7 +23,7 @@ C5292	A01	C5290	structure	Tubercule supraglénoïdien, repère d'attache tendine
 C5293	A01	C5290	structure	Tubercule infraglénoïdien, repère d'attache tendineuse distinct du précédent	TA02:1164	G06	deferred	NON_EVALUE
 C5294	A01	C5272	region	Col scapulaire, transition entre corps et région glénoïde	TA02:1165	G06	deferred	NON_EVALUE
 C5295	A01	C5272	region	Bord latéral de la scapula, repère de la région axillaire	TA02:1166	G06	deferred	NON_EVALUE
-C5296	A01	C5272	region	Angle inférieur scapulaire, repère de géométrie suivi lors des mouvements	TA02:1167	G06	deferred	NON_EVALUE
+C5296	A01	C5272	region	Angle inférieur scapulaire, repère de géométrie suivi lors des mouvements C9812 angulaire thoracodorsale et C9813 réseau osseux partagé avec branche circonflexe scapulaire descendante ; distinct du réseau infraépineux C9681, réemploi TA4629.	TA02:1167	G06	deferred	NON_EVALUE
 C5297	A01	-	structure	Clavicule, os pair assurant une continuité mécanique sternum–scapula ; développement propre C9769 contexte périosté, C9773 maturation ; à préciser dans prochaine tranche TA4622. TA4622 : C9776 provenance conditionnelle, C9777 territoire périosté, C9778 distinction canal osseux et artère ; C9779 repères, sans fusion avec l'acromion.	TA02:1168	G06;G11	deferred	NON_EVALUE
 C5298	A01	C5297	structure	Extrémité sternale de la clavicule, distinguer maturation et contact	TA02:1169	G06;G11	deferred	NON_EVALUE
 C5299	A01	C5298	interface	Surface articulaire sternale de clavicule, en regard de l'incisure C5266 ; ne pas créer un contact distinct	TA02:1170	G06	deferred	NON_EVALUE

@@ -1029,3 +1029,21 @@ V3527	—	AGE-06	28 pièces mammaires féminines et série de sept corps fémini
 V3528	—	AGE-06	126 patients non traités atteints de cancer du sein et une observation de duplication distincte ; pas de prévalence saine ou d'équivalence nominale déduite.	CANDIDATE_NON_QUALIFIEE
 V3529	—	AGE-06;AGE-07	CTA 284 seins masculins, série CTA féminine, duplex 229 femmes/458 seins BIRADS I/II ; 55 femmes allaitantes et suivi grossesse/sevrage d'une femme. Pas d'égalité des seuils ni de profils qualifiés.	CANDIDATE_NON_QUALIFIEE
 V3530	—	AGE-06	16 pièces mammaires fraîches, 40 membres de 21 corps avec erratum et description opératoire du rapport pectoral ; ne pas assimiler direction du contraste et débit.	CANDIDATE_NON_QUALIFIEE
+V3531	—	AGE-06	60 côtés cadavériques adultes, 200 systèmes de 100 patients CTA, autre étude sur 100 dissections ; définitions et unités non identiques.	CANDIDATE_NON_QUALIFIEE
+V3532	—	AGE-06	CTA 100 patients adultes, 25/200 systèmes sans tronc selon définition, étude 60 côtés et 100 dissections ; recrutement et visibilité différentiels.	CANDIDATE_NON_QUALIFIEE
+V3533	—	AGE-06	83 corps dans étude axillaire, 106 membres fixés d'une autre étude et cas isolés. Pas de fréquence conjointe ni de profil d'âge.	CANDIDATE_NON_QUALIFIEE
+V3534	—	AGE-00;AGE-06;AGE-08	Organisation sur 49 aisselles de 41 corps, cas masculin de 87 ans, série embryonnaire générale de 112 embryons ; aucune observation longitudinale du même trajet.	CANDIDATE_NON_QUALIFIEE
+V3535	—	AGE-06	49 aisselles de 41 corps pour les artères ; étude distincte de 464 cas de cancer pour lymphographie, non population saine et non mesure des artères.	CANDIDATE_NON_QUALIFIEE
+V3536	—	AGE-06;AGE-07	60 côtés, dix pièces conservées pour étude régionale et cas homme estimé 60–70 ans ; aucune fraction de perfusion du muscle attribuable à chaque axe.	CANDIDATE_NON_QUALIFIEE
+V3537	—	AGE-06	60 côtés, 200 systèmes de 100 patients, aisselles de 83 corps et étude par injection ; aucune donnée de débit normal par âge.	CANDIDATE_NON_QUALIFIEE
+V3538	—	AGE-06;AGE-07	Cas femme de 68 ans, autre cas de perforante atypique et 20 corps frais pour les branches habituelles. Pas de prévalence saine estimée.	CANDIDATE_NON_QUALIFIEE
+V3539	—	AGE-06	20 corps frais, 40 dissections morphométriques, étude d'injection et dix muscles de cinq corps frais en injection sélective. Pas de part de débit au vivant.	CANDIDATE_NON_QUALIFIEE
+V3540	—	AGE-06	Étude humaine par injection, 7 corps humains frais dans comparaison avec 5 chiens (seul humain retenu), dix muscles de cinq corps et 20 muscles de 13 corps. Indépendance des séries à vérifier.	CANDIDATE_NON_QUALIFIEE
+V3541	—	AGE-06	36 muscles de 18 corps (26 pour nerf/artère, 10 pour artère/veine), 50 dissections fraîches, 42 muscles de 21 corps ; pas de preuve de flux nerveux ni d'activation.	CANDIDATE_NON_QUALIFIEE
+V3542	—	AGE-06	15 aisselles adultes, 100 dissections et 60 côtés, un cas d'apport latéral. Définitions branche de dentelé et branches terminales à distinguer.	CANDIDATE_NON_QUALIFIEE
+V3543	—	AGE-06	135 échantillons, 81 dissections dont étude sélective sur 11 côtés de six corps frais, 20 demi-corps et 36 dissections adultes (14 cadavres,22 opératoires). Types et dénominateurs différents.	CANDIDATE_NON_QUALIFIEE
+V3544	—	AGE-06	13 corps frais ; 11 côtés de six corps pour injection sélective et histologie, sept côtés de six corps dans une autre étude, 14 épaules de sept corps. Pas de flux physiologique, ni développement en âge établi.	CANDIDATE_NON_QUALIFIEE
+V3545	—	AGE-06	20 corps frais, 100 dissections et 12 corps féminins injectés, plus un cas accessoire. Seuil de 0,5 mm et définitions des voies directes différents.	CANDIDATE_NON_QUALIFIEE
+V3546	—	AGE-06	Études par injection et 12 corps sur 96 espaces intercostaux pour perforantes dorsolatérales ; définition de l'espace d'origine différente de l'émergence cutanée.	CANDIDATE_NON_QUALIFIEE
+V3547	—	AGE-04;AGE-06;AGE-07	40 dissections, MDCT de 19 patients 10–75 ans avant lambeau, CTA de 100 adultes ; enfant observé dans plage de recrutement ne constitue pas norme saine.	CANDIDATE_NON_QUALIFIEE
+V3548	—	AGE-06	40 dissections avec morphométrie artérioveineuse, 10 pièces pour comparaison artère/veine dans série 36 muscles, 40 membres de 21 corps avec erratum. Pas de direction ou débit vivant déduit.	CANDIDATE_NON_QUALIFIEE

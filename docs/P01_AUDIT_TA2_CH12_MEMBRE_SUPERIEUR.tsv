@@ -10,8 +10,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4624	rattache	C0310;C9783;C9784;C9785;C9786;C9787;C9760;C9761;C9597;C9775	Collectif pectoral, variantes, connexions aux perforantes, contexte prénatal et mesures ; distinguer petit/grand pectoral et retour veineux.	A_REVOIR	VERIFIE_SOURCE
 4625	rattache	C0310;C9788;C9789;C9790;C9791;C9792;C9793;C9794;C9760;C9761;C9597;C9785;C9799	Axe thoracique latéral, variantes et absence, rapport veineux, réseau dentelé et perforantes ; réemploi des territoires pectoraux.	A_REVOIR	VERIFIE_SOURCE
 4626	rattache	C0310;C9795;C9796;C9797;C9798;C9799;C9599;C9600;C9601;C9602;C9603;C9604;C9605;C8433	Collectif mammaire de provenance latérale, septum, apport brachial distinct conditionnel, détection et retour ; réemploi des états hormonaux et du lit commun.	A_REVOIR	VERIFIE_SOURCE
-4627	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
-4628	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
+4627	rattache	C0310;C9800;C9801;C9802;C9803;C9804;C9805;C9756;C9710;C9676;C9817	Tronc sous-scapulaire, absence et branches indépendantes, tiges partagées, trajet superficiel, ganglions et muscle ; réemploi des réseaux et retour.	A_REVOIR	VERIFIE_SOURCE
+4628	rattache	C0310;C9806;C9807;C9808;C9809;C9810;C9811;C9812;C9813;C9814;C9815;C9816;C9817;C9793;C9794;C9732	Axe thoracodorsal, variantes, divisions du grand dorsal, hile, dentelé et angulaire, réseaux musculaire/osseux/cutané, détection et retour.	A_REVOIR	VERIFIE_SOURCE
 4629	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
 4630	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE
 4631	differe	C0310	Branche de la région axillaire ; préciser les territoires et variantes	A_REVOIR	VERIFIE_SOURCE

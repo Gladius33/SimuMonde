@@ -48,7 +48,7 @@ C5353	A01	C5337	structure	Tubercule dorsal du radius, relief de guidage tendineu
 C5354	A01	C5337	region	Sillons des tendons extenseurs, repères osseux distaux distincts des gaines et tendons	TA02:1227	G06	deferred	NON_EVALUE
 C5355	A01	C5337	interface	Incisure ulnaire du radius distal, surface en regard de la tête ulnaire	TA02:1228	G06	deferred	NON_EVALUE
 C5356	A01	C5337	interface	Surface articulaire carpienne radiale, contact proximal du carpe à instruire	TA02:1229	G06	deferred	NON_EVALUE
-C5357	A01	-	structure	Ulna, os pair de l'avant-bras, distinct du radius par géométrie et croissance C9926 sources partagées distinctes des destinations, C9930 particularité distale en croissance.	TA02:1230	G06;G11	deferred	NON_EVALUE
+C5357	A01	-	structure	Ulna, os pair de l'avant-bras, distinct du radius par géométrie et croissance C9926 sources partagées distinctes des destinations, C9930 particularité distale en croissance. C10021–C10027 détaillent apports régionaux et limites de croissance ; aucune norme de flux d'âge.	TA02:1230	G06;G11	deferred	NON_EVALUE
 C5358	A01	C5357	structure	Olécrâne, relief proximal d'attache tricipitale et limite de l'incisure trochléaire	TA02:1231	G06;G11	deferred	NON_EVALUE
 C5359	A01	C5357	structure	Processus coronoïde ulnaire, relief proximal antérieur distinct de l'olécrâne	TA02:1232	G06	deferred	NON_EVALUE
 C5360	A01	C5359	structure	Tubérosité ulnaire, relief distal du processus coronoïde et attache musculaire	TA02:1233	G06	deferred	NON_EVALUE

@@ -9,7 +9,7 @@ C5765	A02	C5762	structure	Ligament annulaire radial, enveloppe fibreuse autour d
 C5766	A02	C5762	structure	Ligament carré, renfort entre bord inférieur de l'incisure radiale ulnaire et col du radius (note 252), distinct de l'annulaire	TA03:1779	G06	deferred	NON_EVALUE
 C5767	A02	C5759	region	Récessus sacciforme du coude en continuité avec la cavité proximale ; pas un volume synovial additionnel par défaut	TA03:1780	G06;G08	deferred	NON_EVALUE
 C5768	A02	C1029	interface	Jonction radio-ulnaire distale entre incisure C5355 et circonférence C5373, couplée à la proximale par l'avant-bras	TA03:1781	G06	deferred	NON_EVALUE
-C5769	A02	C5768	structure	Disque articulaire radio-ulnaire distal, partie du complexe fibrocartilagineux triangulaire et non le complexe entier ; sépare interfaces régionales selon continuité	TA03:1782	G06	deferred	NON_EVALUE
+C5769	A02	C5768	structure	Disque articulaire radio-ulnaire distal, partie du complexe fibrocartilagineux triangulaire et non le complexe entier ; sépare interfaces régionales selon continuité C10026 distingue marge vasculaire et centre du disque, sans norme quantitative.	TA03:1782	G06	deferred	NON_EVALUE
 C5770	A02	C5768	region	Récessus sacciforme distal radio-ulnaire, extension de cavité ; distinguer de celui du coude	TA03:1783	G06;G08	deferred	NON_EVALUE
 C5771	A02	C5768	structure	Renforcement radio-ulnaire dorsal distal, distinguer portions profondes et superficielles et continuité du disque	TA03:1784	G06	deferred	NON_EVALUE
 C5772	A02	C5768	structure	Renforcement radio-ulnaire palmaire distal, distinct du dorsal ; géométrie et mise en tension dépendantes de la rotation et charge	TA03:1785	G06	deferred	NON_EVALUE

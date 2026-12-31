@@ -43,8 +43,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4657	rattache	C0313;C10010;C10011;C10012;C10007;C10008;C9901;C10000	Branche antérieure distincte ; provenance, afférences musculaires et raccord médial conditionnels, réseau partagé.	A_REVOIR	VERIFIE_SOURCE
 4658	rattache	C0313;C10013;C10014;C10015;C10016;C10017;C10000;C9902;C9903;C9905;C10009	Branche postérieure distincte ; apports muscle, nerf, os, peau, sans double comptage du réseau.	A_REVOIR	VERIFIE_SOURCE
 4659	repere	C0313;C9892;C9885;C9893;C9901;C9904;C9905;C9922;C10009;C10018;C10019;C10020	Réseau partagé C9892, repère non additif ; connexions, maturation, mesures et retour distincts.	A_REVOIR	VERIFIE_SOURCE
-4660	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
-4661	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
+4660	rattache	C0313;C10021;C10022;C10023;C10024;C10025;C10026;C10027;C9905;C9926;C10016	Nourricière nommée par destination ; origines variables, lits proximaux/diaphysaires/distaux, disque et croissance distincts.	A_REVOIR	VERIFIE_SOURCE
+4661	rattache	C0313;C10028;C10029;C10030;C10031;C10032;C10033;C10008;C10004	Tronc commun distinct des deux branches, variantes hautes/radiales et absence possible ; interfaces et maturation à instruire.	A_REVOIR	VERIFIE_SOURCE
 4662	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
 4663	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
 4664	rattache	C0316	Repère de même grain ; ne renseigne ni débit ni continuité universelle ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE

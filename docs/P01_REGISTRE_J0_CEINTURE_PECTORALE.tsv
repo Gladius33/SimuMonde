@@ -5,20 +5,20 @@ C5274	A01	C5273	region	Fosse subscapulaire, territoire de l'attache musculaire e
 C5275	A01	C5272	region	Face postérieure de la scapula, surface de repérage des fosses et de l'épine	TA02:1146	G06	deferred	NON_EVALUE
 C5276	A01	C5275	structure	Épine scapulaire, relief de séparation des fosses et d'attache ; continue vers acromion	TA02:1147	G06	deferred	NON_EVALUE
 C5277	A01	C5276	structure	Tubercule deltoïdien de l'épine, relief d'attache du deltoïde	TA02:1148	G06	deferred	NON_EVALUE
-C5278	A01	C5276	region	Incisure spinoglénoïdienne entre base de l'épine et processus glénoïde, distincte de l'incisure supérieure (note 152)	TA02:1149	G06	deferred	NON_EVALUE
+C5278	A01	C5276	region	Incisure spinoglénoïdienne entre base de l'épine et processus glénoïde, distincte de l'incisure supérieure (note 152) C9681 connexions vers fosse infraépineuse, distinct de l'incisure supérieure C5287.	TA02:1149	G06	deferred	NON_EVALUE
 C5279	A01	C5275	region	Fosse supraépineuse au-dessus de l'épine, territoire d'attache distinct du muscle	TA02:1150	G06	deferred	NON_EVALUE
 C5280	A01	C5275	region	Fosse infraépineuse au-dessous de l'épine, territoire d'attache distinct du muscle	TA02:1151	G06	deferred	NON_EVALUE
-C5281	A01	C5276	structure	Acromion, prolongement latéral de l'épine, maturation des centres d'ossification propre	TA02:1152	G06;G11	deferred	NON_EVALUE
+C5281	A01	C5276	structure	Acromion, prolongement latéral de l'épine, maturation des centres d'ossification propre C9686 branche acromiale, C9687 réseau sous-acromial, C9688 cutané distincts.	TA02:1152	G06;G11	deferred	NON_EVALUE
 C5282	A01	C5281	interface	Facette claviculaire de l'acromion, surface de la future jonction acromioclaviculaire et non contact supplémentaire	TA02:1153	G06	deferred	NON_EVALUE
 C5283	A01	C5281	region	Angle acromial, repère à la transition entre acromion et épine (note 153)	TA02:1154	G06	deferred	NON_EVALUE
 C5284	A01	C5272	region	Bord médial de la scapula, repère orienté vers rachis (note 154), distinct des attaches	TA02:1155	G06	deferred	NON_EVALUE
 C5285	A01	C5272	region	Angle supérieur scapulaire, repère topographique distinct du bord (note 155)	TA02:1156	G06	deferred	NON_EVALUE
 C5286	A01	C5272	region	Bord supérieur scapulaire, limite osseuse contenant l'incisure supérieure	TA02:1157	G06	deferred	NON_EVALUE
-C5287	A01	C5286	region	Incisure scapulaire supérieure, trajet vasculonerveux à instruire, distincte de l'incisure spinoglénoïdienne	TA02:1158	G06	deferred	NON_EVALUE
+C5287	A01	C5286	region	Incisure scapulaire supérieure, trajet vasculonerveux à instruire, distincte de l'incisure spinoglénoïdienne C9678 rapports des trois éléments, C9684 détection distincte de présence.	TA02:1158	G06	deferred	NON_EVALUE
 C5288	A01	C5272	structure	Processus coracoïde, relief d'attaches et maturation à distinguer du processus glénoïde	TA02:1159	G06;G11	deferred	NON_EVALUE
 C5289	A01	C5272	region	Angle latéral scapulaire, région articulaire, pas une articulation supplémentaire	TA02:1160	G06	deferred	NON_EVALUE
 C5290	A01	C5289	structure	Processus glénoïde de la scapula, support de la surface articulaire	TA02:1161	G06;G11	deferred	NON_EVALUE
-C5291	A01	C5290	interface	Fosse glénoïde, surface de contact huméral distincte du labrum, cartilage et capsule	TA02:1162	G06	deferred	NON_EVALUE
+C5291	A01	C5290	interface	Fosse glénoïde, surface de contact huméral distincte du labrum, cartilage et capsule C9683 apports régionaux, ne pas déduire débit de surface.	TA02:1162	G06	deferred	NON_EVALUE
 C5292	A01	C5290	structure	Tubercule supraglénoïdien, repère d'attache tendineuse et non tendon	TA02:1163	G06	deferred	NON_EVALUE
 C5293	A01	C5290	structure	Tubercule infraglénoïdien, repère d'attache tendineuse distinct du précédent	TA02:1164	G06	deferred	NON_EVALUE
 C5294	A01	C5272	region	Col scapulaire, transition entre corps et région glénoïde	TA02:1165	G06	deferred	NON_EVALUE

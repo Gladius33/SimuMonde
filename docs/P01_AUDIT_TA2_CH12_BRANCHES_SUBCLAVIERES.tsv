@@ -15,8 +15,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4589	rattache	C9625;C9626;C9627;C9606;C9607;C0304	Axe latéral inconstant attesté à tronc commun sous-clavier ; origine, trajet et concordance avec branches accessoires à distinguer ; §405.	A_REVOIR	VERIFIE_SOURCE
 4590	rattache	C0307;C9628;C9629;C9630;C9631;C9632;C9565;C9571	Tronc déjà C0307, configuration, absence, troncs partagés et morphométrie ; §406.	A_REVOIR	VERIFIE_SOURCE
 4591	rattache	C0308;C9633;C9634;C9635;C9636;C9637;C9638;C9639;C9640;C9641;C8753;C8755;C8756;C7867;C8378;C9573	Axe déjà C0308 ; origine, absence, trajet et rapports, stade prénatal, mesure Doppler et partage parathyroïdien ; note670, §406.	A_REVOIR	VERIFIE_SOURCE
-4592	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE
-4593	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE
+4592	rattache	C0308;C9642;C9643;C9644;C9645;C8745;C8746;C8747;C0468;C9636;C9637	Provenance inférieure, branche paracommissurale, réseau commun et apport nourricier distal ; anatomie et flux distincts.	A_REVOIR	VERIFIE_SOURCE
+4593	rattache	C0308;C9646;C9647;C9648;C9649;C9650;C0244;C8750;C8753;C7867;C9641;C1627;C8757	Branches glandulaires, points d'entrée, trajets et multiplicité parathyroïdienne, raccord macro-micro à vérifier ; note670.	A_REVOIR	VERIFIE_SOURCE
 4594	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE
 4595	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE
 4596	differe	C0308	Branche de distribution locale ; ne pas assimiler débit tissulaire et sécrétion	A_REVOIR	VERIFIE_SOURCE

@@ -871,3 +871,12 @@ V3369	—	AGE-00	200 fœtus dans série de dissection du cou ; autre série 132 
 V3370	—	AGE-06;AGE-07	84 sujets de 20 ans ou plus après exclusion de maladie thyroïdienne, région sans carence iodée ; 48 et 13 contrôles sains dans deux séries cliniques séparées. La série 17374471 pédiatrique et 29692519 adulte mesurent la supérieure, non preuve pour inférieure.	CANDIDATE_NON_QUALIFIEE
 V3371	—	AGE-06	119 femmes en comparaison d'usages actuel et passé de contraception orale, volume différent sans différence de mesure de flux ; 30 témoins enceintes euthyroïdiennes dans autre série clinique. Pas de loi d'évolution pendant toute grossesse ou de causalité.	CANDIDATE_NON_QUALIFIEE
 V3372	—	AGE-06	53 glandes dites normales chez 45 patients en chirurgie, réponse sous occlusion locale ; étude injectée de 52 cadavres. Pas de fraction fixe du débit pour chaque glande ni équivalence entre anatomie et perfusion.	CANDIDATE_NON_QUALIFIEE
+V3373	—	AGE-06	21 cadavres pour les trajectoires vasculonerveuses ; 20 préparations adultes pour les connexions. Pas de norme de débit ni d'âge pédiatrique.	CANDIDATE_NON_QUALIFIEE
+V3374	—	AGE-06	22 hémilarynx de 11 donneurs injectés ; trajet et calibre accessibles, pas de perfusion chez sujet vivant.	CANDIDATE_NON_QUALIFIEE
+V3375	—	AGE-06	20 préparations adultes, autre étude sur 22 hémilarynx injectés. Fréquences de connexions propres à chaque série, sans mesure de réserve.	CANDIDATE_NON_QUALIFIEE
+V3376	—	AGE-06	21 cadavres ; origine de vascularisation rapportée dans le résumé, pas de mesure de débit endoneural ou conduction, pas de norme d'âge.	CANDIDATE_NON_QUALIFIEE
+V3377	—	AGE-06	30 donneurs, 110 parathyroïdes reconnues ; dissection/canulation des axes. La note 670 TA2 enregistre l'ajout du repère, pas sa physiologie.	CANDIDATE_NON_QUALIFIEE
+V3378	—	AGE-06	30 donneurs dans la série de dissection, connexions sur 20 préparations dans autre étude. Pas de débit observé ni distribution par âge.	CANDIDATE_NON_QUALIFIEE
+V3379	—	AGE-06	110 glandes de 30 donneurs, multiplicité observée séparément selon glande supérieure ou inférieure ; pas d'équivalence nombre-débit.	CANDIDATE_NON_QUALIFIEE
+V3380	—	AGE-06	Série de 30 donneurs avec localisations glandulaires variables et observation de trajets trans-parenchymateux ; ne pas universaliser.	CANDIDATE_NON_QUALIFIEE
+V3381	—	AGE-06	Imagerie confocale de matériel thyroïdien humain avec tissus non tumoraux comparés aux cas néoplasiques ; série anatomique distincte de 30 donneurs. Ni continuité macro-micro suivie ni référence saine par âge démontrée.	CANDIDATE_NON_QUALIFIEE

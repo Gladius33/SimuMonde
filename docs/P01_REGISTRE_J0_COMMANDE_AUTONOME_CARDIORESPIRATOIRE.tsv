@@ -6,4 +6,4 @@ C0464	A10	-	structure	Plexus nerveux cardiaque	TA14:6688	G01;G12	deferred	NON_EV
 C0465	A10	C0464	structure	Ganglions cardiaques, ensemble régional à préciser	TA14:6689	G01;G12	deferred	NON_EVALUE
 C0466	A10	-	structure	Plexus nerveux pulmonaire	TA14:6691	G02;G12	deferred	NON_EVALUE
 C0467	A10	C0463	structure	Nerf laryngé supérieur et repère de ses divisions	TA14:6339	G02;G12	deferred	NON_EVALUE
-C0468	A10	C0463	structure	Nerf laryngé récurrent, trajet et ramifications Rapports C9636/C9638, réseau voisin C9637 ; vascularisation effective et conduction à démontrer.	TA14:6344	G02;G12	deferred	NON_EVALUE
+C0468	A10	C0463	structure	Nerf laryngé récurrent, trajet et ramifications Rapports C9636/C9638, réseau voisin C9637 ; vascularisation effective et conduction à démontrer. C9645 décrit apport distal du récurrent selon PMID 11564255 ; débit et conduction restent non établis.	TA14:6344	G02;G12	deferred	NON_EVALUE

@@ -4,6 +4,6 @@ C0346	A04	C0345	vessel	Plexus vertébral interne antérieur, repère distinct de
 C0347	A04	-	vessel	Veine subclavière, repère latéralisable distinct de l’artère	TA12:4953	G01;G08	aggregate	NON_EVALUE
 C0348	A04	-	vessel	Jugulaire externe, retour cervical superficiel	TA12:4956	G01	aggregate	NON_EVALUE
 C0349	A04	C0347	vessel	Collecteur axillaire veineux	TA12:4963	G01	aggregate	NON_EVALUE
-C0350	A04	-	vessel	Trajet veineux céphalique, repère superficiel	TA12:4964	G01	deferred	NON_EVALUE
-C0351	A04	-	vessel	Trajet veineux basilique, repère superficiel	TA12:4979	G01	deferred	NON_EVALUE
+C0350	A04	-	vessel	Trajet veineux céphalique, repère superficiel C9915 retour superficiel antébrachial et communications profondes.	TA12:4964	G01	deferred	NON_EVALUE
+C0351	A04	-	vessel	Trajet veineux basilique, repère superficiel C9915 retour cutané partagé, réemploi dans revue veines.	TA12:4979	G01	deferred	NON_EVALUE
 C0352	A04	C0349	vessel	Veines brachiales, retour profond distinct de l’axe artériel C9865 réemploi retour profond brachial et communications avec veines superficielles au coude ; distinguer de l'axe artériel. C9881 raccord veine profonde brachiale simple ou paire et confluences variables, à reprendre dans la revue du retour. C9908 retour segmentaire médial, à reprendre dans revue veineuse.	TA12:4982	G01	aggregate	NON_EVALUE

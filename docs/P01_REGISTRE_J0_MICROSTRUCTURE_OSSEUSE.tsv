@@ -38,7 +38,7 @@ C0933	A01	C0921	interface	Ligne d'interruption de formation décrite dans la sou
 C0934	A01	C0922	structure	Lamelle interstitielle, organisation distincte du canal central	TH08:H2.00.03.7.00037	G06	deferred	NON_EVALUE
 C0935	A01	C0909	structure	Canal transversal, relation de continuité à vérifier localement	TH08:H2.00.03.7.00038	G01;G08;G11	deferred	NON_EVALUE
 C0936	A01	C0909	structure	Canal perforant, distinct du canal central sans topologie universelle imposée	TH08:H2.00.03.7.00039	G01;G08;G11	deferred	NON_EVALUE
-C0937	A01	C0909	structure	Canal nourricier, trajet osseux distinct de son contenu vasculaire	TH08:H2.00.03.7.00040	G01;G08;G11	deferred	NON_EVALUE
+C0937	A01	C0909	structure	Canal nourricier, trajet osseux distinct de son contenu vasculaire C9925 distingue le canal radial et l'orifice du contenu vasculaire.	TH08:H2.00.03.7.00040	G01;G08;G11	deferred	NON_EVALUE
 C0938	A01	C0898	tissue	Os à fibres entrecroisées, catégorie d'organisation non assimilée à tout os en croissance	TH08:H2.00.03.7.00041	G06;G11	deferred	NON_EVALUE
 C0939	A01	C0898	tissue	Os fasciculé, catégorie histologique de la source	TH08:H2.00.03.7.00042	G06;G11	deferred	NON_EVALUE
 C0940	A01	C0898	tissue	Os trabéculaire, territoire distinct du stock médullaire	TH08:H2.00.03.7.00043	G06;G10;G11	deferred	NON_EVALUE

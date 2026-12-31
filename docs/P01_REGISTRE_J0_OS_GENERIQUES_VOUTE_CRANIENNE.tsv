@@ -7,7 +7,7 @@ C4646	A01	C4644	observable	Trace épiphysaire, repère de la maturation distinct
 C4647	A01	-	region	Apophyse, relief ou centre régional à contextualiser avant d'attribuer une croissance	TA02:397	G06;G11;G15	deferred	NON_EVALUE
 C4648	A02	-	interface	Surface articulaire générique, contact situé à instancier selon articulation	TA02:398	G06	deferred	NON_EVALUE
 C4649	A02	-	region	Fosse articulaire générique, géométrie de contact distincte de la surface opposée	TA02:399	G06	deferred	NON_EVALUE
-C4650	A01	-	interface	Orifice nourricier osseux, frontière géométrique distincte du vaisseau et du canal C0937	TA02:401	G01;G08;G11	deferred	NON_EVALUE
+C4650	A01	-	interface	Orifice nourricier osseux, frontière géométrique distincte du vaisseau et du canal C0937 C9925 entrée diaphysaire du radius, morphométrie sans flux.	TA02:401	G01;G08;G11	deferred	NON_EVALUE
 C4651	A01	-	region	Ensemble crânien, agrégat de constituants osseux non additif	TA02:406	G06;G12;G15	deferred	NON_EVALUE
 C4652	A01	C4651	tissue	Périoste externe crânien, instance régionale du périoste C0915, distinct de la couche dure-mérienne C3929	TA02:412	G06;G11;G12	deferred	NON_EVALUE
 C4653	A01	C4651	compartment	Cavité du crâne, espace délimité par les parois, distinct du contenu cérébral, méningé et liquidien	TA02:413	G06;G08;G12;G15	deferred	NON_EVALUE

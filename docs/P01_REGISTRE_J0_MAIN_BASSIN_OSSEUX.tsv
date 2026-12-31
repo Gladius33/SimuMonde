@@ -1,7 +1,7 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C5375	A01	-	structure	Scaphoïde du carpe, rangée proximale ; distinct du naviculaire du pied (note 164)	TA02:1250	G06;G11	deferred	NON_EVALUE
+C5375	A01	-	structure	Scaphoïde du carpe, rangée proximale ; distinct du naviculaire du pied (note 164) C9935 raccords intraosseux et entrées variables scaphoïde.	TA02:1250	G06;G11	deferred	NON_EVALUE
 C5376	A01	C5375	structure	Tubercule du scaphoïde carpien, relief palmaire d'attaches	TA02:1251	G06	deferred	NON_EVALUE
-C5377	A01	-	structure	Lunatum, os de la rangée proximale, contacts radio-carpien et intercarpiens à instruire	TA02:1252	G06;G11	deferred	NON_EVALUE
+C5377	A01	-	structure	Lunatum, os de la rangée proximale, contacts radio-carpien et intercarpiens à instruire C9936 vascularisation des deux pôles et connexions internes.	TA02:1252	G06;G11	deferred	NON_EVALUE
 C5378	A01	-	structure	Triquétrum, os proximal distinct du pisiforme	TA02:1253	G06;G11	deferred	NON_EVALUE
 C5379	A01	-	structure	Pisiforme, élément osseux de la rangée proximale dans le tendon fléchisseur ulnaire ; statut sesamoïde discuté (note 165), une seule instance	TA02:1254	G06;G11	deferred	NON_EVALUE
 C5380	A01	-	structure	Trapèze, os distal en regard du premier métacarpien, distinct du trapézoïde (note 166)	TA02:1255	G06;G11	deferred	NON_EVALUE

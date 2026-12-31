@@ -13,7 +13,7 @@ C5769	A02	C5768	structure	Disque articulaire radio-ulnaire distal, partie du com
 C5770	A02	C5768	region	Récessus sacciforme distal radio-ulnaire, extension de cavité ; distinguer de celui du coude	TA03:1783	G06;G08	deferred	NON_EVALUE
 C5771	A02	C5768	structure	Renforcement radio-ulnaire dorsal distal, distinguer portions profondes et superficielles et continuité du disque	TA03:1784	G06	deferred	NON_EVALUE
 C5772	A02	C5768	structure	Renforcement radio-ulnaire palmaire distal, distinct du dorsal ; géométrie et mise en tension dépendantes de la rotation et charge	TA03:1785	G06	deferred	NON_EVALUE
-C5773	A02	C1029	interface	Jonction radiocarpienne entre le radius distal, le disque et les surfaces de rangée proximale selon posture ; ne pas créer un contact osseux ulna–carpe universel	TA03:1786	G06	deferred	NON_EVALUE
+C5773	A02	C1029	interface	Jonction radiocarpienne entre le radius distal, le disque et les surfaces de rangée proximale selon posture ; ne pas créer un contact osseux ulna–carpe universel C9932 réseau carpien commun, C9934–C9936 liens aux lits osseux.	TA03:1786	G06	deferred	NON_EVALUE
 C5774	A02	C5773	structure	Renforcement radiocarpien dorsal, attaches régionales et orientations à distinguer du renforcement intercarpien dorsal	TA03:1787	G06	deferred	NON_EVALUE
 C5775	A02	C5773	structure	Ensemble ligamentaire radiocarpien palmaire, zone de continuité capsulaire ; décrire composants sans cumuler leurs forces et masses	TA03:1788	G06	deferred	NON_EVALUE
 C5776	A02	C5775	structure	Renforcement radioscaphocapitatum, liaison palmaire radius–scaphoïde–capitatum ; variation des attaches à instruire	TA03:1789	G06	deferred	NON_EVALUE

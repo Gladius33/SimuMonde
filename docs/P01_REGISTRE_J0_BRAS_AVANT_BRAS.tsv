@@ -28,7 +28,7 @@ C5333	A01	C5328	region	Fosse radiale humérale, dépression antérieure en regar
 C5334	A01	C5308	structure	Épicondyle médial, relief d'attaches distinct de la surface trochléaire	TA02:1207	G06;G11	deferred	NON_EVALUE
 C5335	A01	C5334	region	Sillon ulnaire sur le versant médial, repère de trajet du nerf et non conduit autonome	TA02:1208	G06	deferred	NON_EVALUE
 C5336	A01	C5308	structure	Épicondyle latéral, relief d'attaches distinct du capitulum	TA02:1209	G06;G11	deferred	NON_EVALUE
-C5337	A01	-	structure	Radius, os pair de l'avant-bras, couplé à l'ulna et au carpe	TA02:1210	G06;G11	deferred	NON_EVALUE
+C5337	A01	-	structure	Radius, os pair de l'avant-bras, couplé à l'ulna et au carpe C9924–C9930 précisent pédicules, lits et maturation, ne pas déduire une origine du nom.	TA02:1210	G06;G11	deferred	NON_EVALUE
 C5338	A01	C5337	structure	Tête radiale proximale, support de la fovéa et de la circonférence C9893 réseau de tête et col radiaux à reprendre avec TA4642.	TA02:1211	G06;G11	deferred	NON_EVALUE
 C5339	A01	C5338	interface	Fovéa articulaire de la tête radiale, en regard du capitulum huméral	TA02:1212	G06	deferred	NON_EVALUE
 C5340	A01	C5338	interface	Circonférence articulaire radiale, vers incisure radiale ulnaire et ligament annulaire	TA02:1213	G06	deferred	NON_EVALUE
@@ -48,7 +48,7 @@ C5353	A01	C5337	structure	Tubercule dorsal du radius, relief de guidage tendineu
 C5354	A01	C5337	region	Sillons des tendons extenseurs, repères osseux distaux distincts des gaines et tendons	TA02:1227	G06	deferred	NON_EVALUE
 C5355	A01	C5337	interface	Incisure ulnaire du radius distal, surface en regard de la tête ulnaire	TA02:1228	G06	deferred	NON_EVALUE
 C5356	A01	C5337	interface	Surface articulaire carpienne radiale, contact proximal du carpe à instruire	TA02:1229	G06	deferred	NON_EVALUE
-C5357	A01	-	structure	Ulna, os pair de l'avant-bras, distinct du radius par géométrie et croissance	TA02:1230	G06;G11	deferred	NON_EVALUE
+C5357	A01	-	structure	Ulna, os pair de l'avant-bras, distinct du radius par géométrie et croissance C9926 sources partagées distinctes des destinations, C9930 particularité distale en croissance.	TA02:1230	G06;G11	deferred	NON_EVALUE
 C5358	A01	C5357	structure	Olécrâne, relief proximal d'attache tricipitale et limite de l'incisure trochléaire	TA02:1231	G06;G11	deferred	NON_EVALUE
 C5359	A01	C5357	structure	Processus coronoïde ulnaire, relief proximal antérieur distinct de l'olécrâne	TA02:1232	G06	deferred	NON_EVALUE
 C5360	A01	C5359	structure	Tubérosité ulnaire, relief distal du processus coronoïde et attache musculaire	TA02:1233	G06	deferred	NON_EVALUE

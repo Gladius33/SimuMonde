@@ -3,7 +3,7 @@ C5759	A02	C1029	interface	Complexe du coude, trois contacts dans une enveloppe a
 C5760	A02	C5759	interface	Contact huméro-ulnaire entre trochlée C5330 et incisure C5362 ; ne pas assimiler aux deux autres contacts du complexe	TA03:1773	G06	deferred	NON_EVALUE
 C5761	A02	C5759	interface	Contact huméro-radial entre capitulum C5329 et fovéa radiale C5339 ; surface de contact variable selon posture	TA03:1774	G06	deferred	NON_EVALUE
 C5762	A02	C5759	interface	Contact radio-ulnaire proximal entre circonférence C5340 et incisure C5361 ; coordonné mais distinct du distal	TA03:1775	G06	deferred	NON_EVALUE
-C5763	A02	C5759	structure	Renforcement collatéral ulnaire du coude, complexe médial dont portions et tensions varient selon posture	TA03:1776	G06	deferred	NON_EVALUE
+C5763	A02	C5759	structure	Renforcement collatéral ulnaire du coude, complexe médial dont portions et tensions varient selon posture C9906 lit vasculaire régional distinct du vaisseau collatéral ulnaire.	TA03:1776	G06	deferred	NON_EVALUE
 C5764	A02	C5759	structure	Renforcement collatéral radial du coude, distinguer son propre territoire du complexe latéral et de sa continuité annulaire	TA03:1777	G06	deferred	NON_EVALUE
 C5765	A02	C5762	structure	Ligament annulaire radial, enveloppe fibreuse autour de la tête radiale fixée à l'ulna ; distinguer contact cartilagineux et membrane	TA03:1778	G06	deferred	NON_EVALUE
 C5766	A02	C5762	structure	Ligament carré, renfort entre bord inférieur de l'incisure radiale ulnaire et col du radius (note 252), distinct de l'annulaire	TA03:1779	G06	deferred	NON_EVALUE

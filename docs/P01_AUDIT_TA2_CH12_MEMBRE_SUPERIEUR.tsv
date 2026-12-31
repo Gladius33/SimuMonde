@@ -22,8 +22,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4636	rattache	C0311;C9879;C9880;C9846;C9781;C6262;C5321	Rameau deltoïdien profond, voies alternatives et insertion ; lit commun, provenance et destination vérifiées séparément.	A_REVOIR	VERIFIE_SOURCE
 4637	rattache	C0311;C9882;C9883;C9884;C9885;C9890;C9891;C9892;C9896;C9871;C9868	Moyenne postérolatérale, origine et variantes, territoire triceps, jonction transversale et réseaux régionaux ; distinguer des collatérales ulnaires.	A_REVOIR	VERIFIE_SOURCE
 4638	rattache	C0311;C9886;C9887;C9888;C9889;C9890;C9891;C9892;C9893;C9894;C9895;C9896;C9839;C9873;C9876;C9880	Tronc collatéral radial et divisions, variantes, lit cutané et afférences nerveuses, arcades et os/tendon, maturation et mesure/retour ; distinct de TA4641.	A_REVOIR	VERIFIE_SOURCE
-4639	differe	C0311	Branche du bras ; ne pas assimiler nutrition osseuse et débit du trajet principal	A_REVOIR	VERIFIE_SOURCE
-4640	differe	C0311	Branche du bras ; ne pas assimiler nutrition osseuse et débit du trajet principal	A_REVOIR	VERIFIE_SOURCE
+4639	rattache	C0311;C9897;C9898;C9899;C9901;C9902;C9903;C9905;C9908;C9868;C9892	Supérieure distincte, variantes du parent et afférences nerveuses, arcade médiale et apports osseux, mesures et retour distincts.	A_REVOIR	VERIFIE_SOURCE
+4640	rattache	C0311;C9900;C9901;C9902;C9903;C9904;C9905;C9906;C9907;C9908;C9885;C9892;C9894	Inférieure distincte, réseau commun et jonction transversale, lits nerveux et osseux, ligament, maturation et retour ; pas de débit constant.	A_REVOIR	VERIFIE_SOURCE
 4641	rattache	C0312	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4642	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE
 4643	differe	C0312	Branche radiale ou repère de la main ; préciser l’origine avant liaison	A_REVOIR	VERIFIE_SOURCE

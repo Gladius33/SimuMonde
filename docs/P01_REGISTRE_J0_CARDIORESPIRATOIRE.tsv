@@ -62,7 +62,7 @@ C0060	A03	-	structure	Muscles intercostaux externes	OS22.3	G02	aggregate	NON_EVA
 C0061	A03	-	structure	Muscles intercostaux internes	OS22.3	G02	deferred	NON_EVALUE
 C0062	A10	-	structure	Bulbe rachidien Carte artérielle régionale C9368/C9369, sources multiples et connexions C9370 ; distinguer de la physiologie de commande respiratoire. Interface de jonction C9441 distincte du tissu bulbaire et du réseau pial C9370.	OS22.3;PMID:7815141;PMID:23303018;PMID:37162608	G02	initial	NON_EVALUE
 C0063	A10	-	structure	Pont Portions AICA C9390/C9391 et perforantes C9398, ne pas inférer fonction du pont par trajet. Collectif C9430, territoires C9435/C9436 et contributions cérébelleuses C9443 ; connexions C9442, ne pas confondre avec physiologie de commande.	OS22.3	G02	aggregate	NON_EVALUE
-C0064	A10	-	structure	Nerfs phréniques Vascularisation thoracique C9586 par péricardiacophrénique C9584 ; distinguer croisement proximal C9567 et activité nerveuse.	OS22.3;PMID:21993978	G02	aggregate	NON_EVALUE
+C0064	A10	-	structure	Nerfs phréniques Vascularisation thoracique C9586 par péricardiacophrénique C9584 ; distinguer croisement proximal C9567 et activité nerveuse. Rapports cervicaux de C9667 sans preuve de nutrition ; C9586 exclusivement thoracique dans sa série.	OS22.3;PMID:21993978	G02	aggregate	NON_EVALUE
 C0065	A06	-	compartment	Espace mort ventilatoire physiologique	OS22.3	G01	aggregate	NON_EVALUE
 C0066	A16	-	compartment	Compartiment tissulaire consommateur d’oxygène	OS22.4	G01	initial	NON_EVALUE
 C0067	A10	-	interface	Chémorécepteurs centraux	OS22.3	G02	initial	NON_EVALUE

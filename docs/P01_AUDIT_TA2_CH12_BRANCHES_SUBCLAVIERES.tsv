@@ -20,8 +20,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4594	rattache	C0308;C9651;C9652;C9653;C9658;C0888;C6080;C8762	Provenance inférieure, jonction pharyngée et sphincter, plexus veineux distinct, variante propre au tronc.	A_REVOIR	VERIFIE_SOURCE
 4595	rattache	C0308;C9654;C9655;C9656;C9658;C9659;C9660;C1945;C8397;C9581	Apports cervicaux, variantes sous-clavières, pédicule partagé et voies nourricières nerveuses, microvascularisation à raccorder.	A_REVOIR	VERIFIE_SOURCE
 4596	rattache	C0308;C9656;C9657;C9658;C9659;C9661;C9579;C9580;C9581;C9582;C8408	Apport régional de provenance inférieure, réseau existant C9580, branche supplémentaire distincte et raccord à instruire.	A_REVOIR	VERIFIE_SOURCE
-4597	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
-4598	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
+4597	rattache	C0307;C0308;C9662;C9663;C9664;C9665;C9666;C9667;C9668;C9669;C9674;C8819;C8836	Axe ascendant, origines conditionnelles, accessoire distinct, rapports et territoires ; développement à instruire.	A_REVOIR	VERIFIE_SOURCE
+4598	rattache	C0307;C9670;C9671;C9672;C9673;C9674;C9665;C9302;C9309;C9331;C0298;C9313;C9314	Classe de provenance ascendante, niveaux et connexions ; distinguer artères radiculaires et jonction médullaire réelle.	A_REVOIR	VERIFIE_SOURCE
 4599	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
 4600	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE
 4601	differe	C0307	Branche cervicale ou scapulaire ; conserver l’incertitude de rattachement	A_REVOIR	VERIFIE_SOURCE

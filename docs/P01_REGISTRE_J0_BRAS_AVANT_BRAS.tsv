@@ -1,11 +1,11 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C5308	A01	-	structure	Humérus, os long du bras latéralisable ; croissance et géométrie propres	TA02:1180	G06;G11	deferred	NON_EVALUE
-C5309	A01	C5308	interface	Tête humérale, surface en regard de la glène C5291 ; cartilage et joint distincts	TA02:1181	G06;G11	deferred	NON_EVALUE
+C5308	A01	-	structure	Humérus, os long du bras latéralisable ; croissance et géométrie propres C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635.	TA02:1180	G06;G11	deferred	NON_EVALUE
+C5309	A01	C5308	interface	Tête humérale, surface en regard de la glène C5291 ; cartilage et joint distincts C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635.	TA02:1181	G06;G11	deferred	NON_EVALUE
 C5310	A01	C5308	region	Col anatomique, limite de la tête et des reliefs tuberculaires	TA02:1182	G06	deferred	NON_EVALUE
-C5311	A01	C5308	region	Col chirurgical, transition métaphysaire vers la diaphyse, distinct du col anatomique	TA02:1183	G06	deferred	NON_EVALUE
+C5311	A01	C5308	region	Col chirurgical, transition métaphysaire vers la diaphyse, distinct du col anatomique C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635.	TA02:1183	G06	deferred	NON_EVALUE
 C5312	A01	C5308	structure	Grand tubercule huméral, relief d'attaches tendineuses et maturation propre	TA02:1184	G06;G11	deferred	NON_EVALUE
 C5313	A01	C5308	structure	Petit tubercule huméral, relief d'attache distinct du grand tubercule	TA02:1185	G06;G11	deferred	NON_EVALUE
-C5314	A01	C5308	region	Sillon intertuberculaire, trajet tendineux entre tubercules, distinct du tendon	TA02:1186	G06	deferred	NON_EVALUE
+C5314	A01	C5308	region	Sillon intertuberculaire, trajet tendineux entre tubercules, distinct du tendon C9833/C9835/C9836 apport antérieur et continuation arquée, C9838 postérieur, C9842 réseau osseux partagé, C9843 comparabilité des contributions ex vivo, C9849 maturation physaire ; distinct de l'artère nourricière diaphysaire à revoir TA4635.	TA02:1186	G06	deferred	NON_EVALUE
 C5315	A01	C5312	region	Crête du grand tubercule, lèvre latérale du sillon et repère d'attache	TA02:1187	G06	deferred	NON_EVALUE
 C5316	A01	C5313	region	Crête du petit tubercule, lèvre médiale du sillon et repère d'attache	TA02:1188	G06	deferred	NON_EVALUE
 C5317	A01	C5308	structure	Corps huméral, diaphyse longue dont forme et matériau sont à caractériser	TA02:1189	G06;G11	deferred	NON_EVALUE

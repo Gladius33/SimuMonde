@@ -7,8 +7,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
 | 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4072 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4508 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 104 | Nouvelles dispositions TA4510–4629 (4548–4549 et autres clés historiques affinées en 01a) ; les parties antérieures restent disponibles pour affinements |
-| Total | Union des quatre fichiers | 8771 | Clés historiques et nouvelles dispositions conservées |
+| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 106 | Nouvelles dispositions TA4510–4631 (4548–4549 et autres clés historiques affinées en 01a) ; les parties antérieures restent disponibles pour affinements |
+| Total | Union des quatre fichiers | 8773 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -554,3 +554,5 @@ Le 31 décembre à 16 h, TA4625–4626 : deux dispositions ajoutées en 03, 8768
 Le 31 décembre à 16 h 30, TA4627–4628 : deux dispositions ajoutées en 03, 8770 lignes ; subscapulaire et thoracodorsale, tronc variable, territoires partagés et limites documentaires. Compteur TA2 inchangé.
 
 Le 31 décembre à 17 h, TA4629 : une disposition ajoutée en 03, 8771 lignes ; circonflexe scapulaire, territoires et réseaux partagés, variantes et bornes documentaires. Compteur TA2 inchangé.
+
+Le 31 décembre à 17 h 30, TA4630–4631 : deux dispositions ajoutées en 03, 8773 lignes ; circonflexes humérales distinctes, réseaux partagés et limites documentaires. Compteur TA2 inchangé.

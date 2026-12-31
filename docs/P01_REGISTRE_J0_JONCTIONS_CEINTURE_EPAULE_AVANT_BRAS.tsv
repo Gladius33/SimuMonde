@@ -18,7 +18,7 @@ C5749	A02	C1001	structure	Ligament interclaviculaire, continuité supérieure en
 C5750	A02	C5603	structure	Membrane interosseuse de l'avant-bras, continuité entre bords C5345 et C5367 ; faisceaux et charge dépendant de posture	TA03:1761	G06	deferred	NON_EVALUE
 C5751	A02	C1005	structure	Corde oblique de l'avant-bras, distincte de la membrane et de son faisceau oblique dorsal accessoire ; variation et nomenclature à vérifier	TA03:1762	G06	deferred	NON_EVALUE
 C5752	A02	C1029	interface	Jonction glénohumérale entre tête C5309 et glène C5291 ; cartilage, capsule et labrum distincts	TA03:1764	G06	deferred	NON_EVALUE
-C5753	A02	C5752	structure	Labrum glénoïdien, rebord périphérique en continuité locale avec capsule et attaches ; déformation et mouvement à mesurer	TA03:1765	G06	deferred	NON_EVALUE
+C5753	A02	C5752	structure	Labrum glénoïdien, rebord périphérique en continuité locale avec capsule et attaches ; déformation et mouvement à mesurer C9845 réseau glénohuméral et labrum distinct du tissu osseux et de la branche articulaire directe ; réemploi C9683.	TA03:1765	G06	deferred	NON_EVALUE
 C5754	A02	C5752	structure	Renforcement glénohuméral supérieur de la face interne capsulaire ; anatomie régionale avant contrainte mécanique	TA03:1767	G06	deferred	NON_EVALUE
 C5755	A02	C5752	structure	Renforcement glénohuméral moyen, présence, forme et continuité variables ; pas de bande universelle imposée	TA03:1768	G06	deferred	NON_EVALUE
 C5756	A02	C5752	structure	Complexe glénohuméral inférieur, continuité capsulaire et sous-régions à instruire, tension dépendante de posture	TA03:1769	G06	deferred	NON_EVALUE

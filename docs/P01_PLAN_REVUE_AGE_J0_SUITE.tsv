@@ -778,3 +778,19 @@ V3276	—	AGE-06	17 hémisphères pour microanatomie et 150 hémisphères pour d
 V3277	—	AGE-06;AGE-07	Jeunes adultes en TOF haute résolution ; groupe âgé de 27 témoins distinct de 17 patients avec maladie des petits vaisseaux. Classification et association transversale, pas de causalité ni perfusion.	CANDIDATE_NON_QUALIFIEE
 V3278	—	AGE-06	47 hémisphères injectés, trois voies de drainage décrites ; pas de volume ou pression veineuse mesuré.	CANDIDATE_NON_QUALIFIEE
 V3279	—	AGE-06;AGE-07	19 volontaires sains 20–74 ans ; densité et susceptibilité sont des indices, pas mesure directe de consommation absolue.	CANDIDATE_NON_QUALIFIEE
+V3280	—	AGE-06	180 cerveaux pour branches visuelles, 70 hémisphères pour segmentation et 31 cerveaux pour territoire ; ne pas assimiler toutes divisions terminales à deux troncs constants.	CANDIDATE_NON_QUALIFIEE
+V3281	—	AGE-06	31 cerveaux pour branches occipitales, 94 hémisphères retenus après exclusions sur 100 pour divisions ; conventions à distinguer.	CANDIDATE_NON_QUALIFIEE
+V3282	—	AGE-06	15 têtes pour pariéto-occipitale et étude précunéale complémentaire ; ne permettent pas de fixer l'identité de la branche TNA604.	CANDIDATE_NON_QUALIFIEE
+V3283	—	AGE-06	31 cerveaux, 180 cerveaux, 100 cerveaux dont 20 injectés, 37 cerveaux dans séries distinctes ; ne pas imposer origine P2/P4 unique.	CANDIDATE_NON_QUALIFIEE
+V3284	—	AGE-06	180 cerveaux ; la phrase sur origines multiples concerne l'accessoire dans le résumé, pas toutes calcarines. Répartition d'âge et fréquence précise à instruire.	CANDIDATE_NON_QUALIFIEE
+V3285	—	AGE-06	100 cerveaux dont 20 injectés, 180 cerveaux autre étude, 60 sujets sains à fenêtre acoustique favorable pour mesures Doppler ; ne pas confondre visibilité et origine.	CANDIDATE_NON_QUALIFIEE
+V3286	—	AGE-06	31 cerveaux, autre étude 37 cerveaux ; branche spécifique rapportée dans une minorité, pas d'absence de territoire si branche absente.	CANDIDATE_NON_QUALIFIEE
+V3287	—	AGE-06	37 cerveaux, 30 hémisphères pour apports hippocampiques, 60 hémisphères pour vascularisation spléniale, 46 préparations pour péricalleuse ; nomenclatures non superposables.	CANDIDATE_NON_QUALIFIEE
+V3288	—	AGE-06	60 hémisphères issus de 30 cerveaux adultes autopsiés, autre étude 20 cerveaux cadavériques ; fréquence de présence ne donne pas fraction de débit.	CANDIDATE_NON_QUALIFIEE
+V3289	—	AGE-06	30 cerveaux/60 hémisphères pour splénium, deux séries de 20 cerveaux (indépendance à vérifier) pour réseau ; ne pas sommer fréquences ni assimiler territoire rétrosplénial.	CANDIDATE_NON_QUALIFIEE
+V3290	—	AGE-06	100 cerveaux dont 20 injectés, 31 cerveaux, 15 têtes pour connexions ; anatomie de surface et pénétrations distinctes du débit et de l'activation.	CANDIDATE_NON_QUALIFIEE
+V3291	—	AGE-06	Deux patients avec origines inhabituelles, comparaison 70 hémisphères pour segmentation ; pas de taux sain ni équivalence à configuration fœtale habituelle.	CANDIDATE_NON_QUALIFIEE
+V3292	—	AGE-06	60 sujets sains sélectionnés sur bonne fenêtre acoustique ; branches détectées à différents taux. IRM TOF d'autre étude sur diamètre, pas de débit absolu ni rôle neuronal individuel.	CANDIDATE_NON_QUALIFIEE
+V3293	—	AGE-03;AGE-04;AGE-05;AGE-06	86 sujets sains de 3 à 30 ans ; analyse du développement de vitesse, autres séries adultes. Mesures transversales, pas de norme à la naissance ni trajectoire individuelle.	CANDIDATE_NON_QUALIFIEE
+V3294	—	AGE-06	PET/IRM avec plusieurs excentricités, relation proposée bornée au champ central ; 23 sains pour morphométrie indépendante, sept sujets pour volume sanguin IRM. Pas de relation universelle ni mesure identique.	CANDIDATE_NON_QUALIFIEE
+V3295	—	AGE-06	20 cerveaux injectés pour vascularisation calleuse, autre description anatomique ; pas de débit ni mesure de pression veineuse.	CANDIDATE_NON_QUALIFIEE

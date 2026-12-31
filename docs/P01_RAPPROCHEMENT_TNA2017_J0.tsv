@@ -208,6 +208,8 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 580	1	16	TA12:4567	C9510	contexte	Pédonculaires postcommunicantes, rapprochement contextuel ; distinctes d'interpédonculaires courtes et de toutes centrales postérolatérales.
 581	1	16	TA12:4565	C9539	rattachement	Branche durale postcommunicante P2 documentée, distincte repère P1 TNA570.
 582	1	16	TA12:4565	C9531	contexte	Collectif cortical sous P2, pas ensemble exclusif de toutes distales.
+583	1	16	TA12:4565	C9556	contexte	Rameau splénial classé P2, provenance PCA documentée, identité avec toute péricalleuse postérieure non imposée.
+584	1	16	TA12:4575	C9552	contexte	Calcarine sous P2, contexte d'origine à vérifier, même classe topographique que 605.
 585	1	16	TA12:4573	C9534	contexte	Temporales inférieures postcommunicantes, origine latérale non obligatoire.
 586	1	16	TA12:4573	C9535	contexte	Type antérieur inférieur, provenance précise variable.
 587	1	16	TA12:4573	C9536	contexte	Type intermédiaire inférieur, ne pas assimiler à 599 par seule localisation.
@@ -224,6 +226,12 @@ tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
 598	1	17	TA12:4573	C9535	contexte	Type antérieur sous latérale ; contexte de provenance à vérifier.
 599	1	17	TA12:4573	C9536	contexte	Type moyen sous latérale ; contexte de provenance à vérifier.
 600	1	17	TA12:4573	C9537	contexte	Type postérieur sous latérale ; contexte de provenance à vérifier.
+601	1	17	TA12:4574	C9549	rattachement	Occipitale médiale, repère de tronc cortical distinct de P4.
+602	1	17	TA12:4574	C9558	contexte	Rameau dorsal calleux sous médiale, rapprochement de territoire splénial sans identité individuelle démontrée.
+603	1	17	TA12:4575	C9550	rattachement	Collectif cortical sous médiale, ne pas additionner aux membres.
+604	1	17	TA12:4575	C9551	contexte	Pariétal de provenance médiale, identité avec pariéto-occipitale non établie.
+605	1	17	TA12:4575	C9552	contexte	Calcarine sous médiale, même classe topographique que 584 mais origine précise à vérifier.
+606	1	17	TA12:4575	C9554	rattachement	Occipitotemporal, distinguer territoire et provenance, pas d'équivalence à toute temporale postérieure.
 731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
 736	1	20	TA12:4524	C9285	contexte	Vascularisation médullaire inclut les veines, ne pas considérer collectif artériel exhaustif.
 737	1	20	TA12:4524	C9285	rattachement	Collectif artériel non additif.

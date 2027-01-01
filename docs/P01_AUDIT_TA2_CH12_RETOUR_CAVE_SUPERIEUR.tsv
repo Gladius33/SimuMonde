@@ -27,8 +27,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4769	differe	C0328;C10699;C10700;C10701;C10702	Phrénique supérieure gauche : distinguer repère, autres sorties veineuses, perfusion et développement ; trajet, flux et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4770	differe	C0328;C10703;C10704;C10705;C10706	Subcostale gauche : identité par niveau, racine dorsale conditionnelle, destinations atypiques et lacunes de flux et d'âge.	A_REVOIR	VERIFIE_SOURCE
 4771	differe	C0328;C10707;C10708;C10709;C10710;C10711;C10712	Lombaire ascendante gauche : repères, confluences rénales et voies réno-hémi-azygos distinctes, continuité, valvules conditionnelles, compensation et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
-4772	repere	C0330;C0331	Catégorie ou réseau ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
-4773	rattache	C0332	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4772	repere	C0330;C0331;C10713;C10714;C10715;C10716;C10717;C10718;C10719	Catégorie brachiocéphalique non additive, note 690 : confluences, repères pédiatriques, variantes, géométrie fœtale et néonatale, flux par âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4773	rattache	C0332;C10720;C10721;C10722;C10723;C10724;C10725;C10726	Collectif thymique : destinations et connexions thyro-thymiques, développement, visibilité non équivalente à présence, microvascularisation et involution distinctes, flux sanguin et cellulaire non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4774	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE
 4775	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE
 4776	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE

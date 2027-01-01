@@ -21,9 +21,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4693	rattache	C0318;C10239;C10240;C10241;C10242;C10243;C10245;C10246;C10247;C10248;C6419;C6416;C6417;C10219	Rameau ascendant, pédicules et connexions accessoires, muscles/glutéaux, capsule, peau, repères nerveux et maturation ; aucun lit dupliqué.	A_REVOIR	VERIFIE_SOURCE
 4694	rattache	C0318;C10237;C10250;C10252;C10253;C10257;C10258;C10263;C10264;C10238;C10245;C6419;C0207;C0210	Division transverse distincte de l'homonyme médiale, concordances et branche oblique conditionnelle ; contributions cutanées et musculaires sans doublon.	A_REVOIR	VERIFIE_SOURCE
 4695	rattache	C0318;C10237;C10251;C10252;C10254;C10255;C10256;C10257;C10258;C10259;C10260;C10261;C10262;C10263;C10264;C10203;C10240;C6433;C6429;C0319	Division descendante à origine variable, muscle, peau, nerfs, connexions distales conditionnelles, pression expérimentale, retour et maturation ; aucune compensation supposée.	A_REVOIR	VERIFIE_SOURCE
-4696	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4697	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4698	repere	C0318	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
+4696	rattache	C0318;C10199;C10265;C10266;C10267;C10268;C10269;C10270;C10271;C10200;C10201;C10203;C10260	Collectif des perforantes, note 679 sans numérotation fixe ; repères, muscles, peau, nerfs, connexions distales conditionnelles.	A_REVOIR	VERIFIE_SOURCE
+4697	rattache	C0318;C10202;C10272;C10273;C10274;C10275;C10276;C10277;C10278;C10279;C7911;C0937;C5472;C5473;C0182;C0943	Collectif des nourricières diaphysaires par destination, origines variables, canal et vaisseaux distincts ; périoste, moelle, perfusion, maturation et retour.	A_REVOIR	VERIFIE_SOURCE
+4698	rattache	C0318;C10219;C10280;C10281;C10282;C10203;C10230;C10244;C10218;C10243;C8701;C8636;C10207;C10237;C10265	Réseau articulaire unique C10219, connexions conditionnelles et distinction des territoires, méthodes et âges ; pas de doublon ni compensation imposée.	A_REVOIR	VERIFIE_SOURCE
 4699	rattache	C0319	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4700	differe	C0319	Branche périarticulaire ou musculaire ; ne pas assimiler à la continuité de l’axe poplité	A_REVOIR	VERIFIE_SOURCE
 4701	differe	C0319	Branche périarticulaire ou musculaire ; ne pas assimiler à la continuité de l’axe poplité	A_REVOIR	VERIFIE_SOURCE

@@ -7,8 +7,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
 | 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4072 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4508 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 158 | Nouvelles dispositions TA4510–4691 (4548–4549 et autres clés historiques affinées en 01a) ; les parties antérieures restent disponibles pour affinements |
-| Total | Union des quatre fichiers | 8825 | Clés historiques et nouvelles dispositions conservées |
+| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 160 | Nouvelles dispositions TA4510–4693 (4548–4549 et autres clés historiques affinées en 01a) ; les parties antérieures restent disponibles pour affinements |
+| Total | Union des quatre fichiers | 8827 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -614,3 +614,5 @@ Le 1er janvier à 06 h 30, TA4685 affinée dans P01_RAPPROCHEMENTS_J0.tsv. C0318
 Le 1er janvier à 07 h, TA4686–4688 ajoutées en 03. Trois nouvelles clés, 8 822 lignes et 8 775 clés distinctes au total, 47 lignes contextuelles héritées. Quinze positions du membre inférieur relues sur 70 ; compteur TA2 inchangé.
 
 Le 1er janvier à 07 h 30, TA4689–4691 ajoutées en 03. Trois nouvelles clés, 8 825 lignes et 8 778 clés distinctes au total, 47 lignes contextuelles héritées. Dix-huit positions du membre inférieur relues sur 70 ; compteur TA2 inchangé.
+
+Le 1er janvier à 08 h, TA4692–4693 ajoutées en 03. Deux nouvelles clés, 8 827 lignes et 8 780 clés distinctes au total, 47 lignes contextuelles héritées. Vingt positions du membre inférieur relues sur 70 ; compteur TA2 inchangé.

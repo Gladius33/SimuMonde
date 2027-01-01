@@ -17,8 +17,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4689	rattache	C0318;C10222;C10225;C10226;C10227;C10228;C10236;C8655;C8659;C5854;C5464	Rameau acétabulaire circonflexe, passage et fovéa, développement et apports osseux ; distingué du rameau obturateur.	A_REVOIR	VERIFIE_SOURCE
 4690	rattache	C0318;C10223;C10229;C10230;C10231;C10232;C10233;C10236;C10209;C10210;C10219;C5852	Rameau ascendant, trajets musculaires, trochantère, capsule et col, anneau et microvascularisation labrale ; correspondance de noms non additive.	A_REVOIR	VERIFIE_SOURCE
 4691	rattache	C0318;C10224;C10234;C10235;C10236;C10217;C10210;C10200;C6451	Rameau descendant, alias transverse TA2 et correspondance à vérifier dans les études ; apports postérieurs et rétinaculaire inférieur réemployé.	A_REVOIR	VERIFIE_SOURCE
-4692	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4693	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
+4692	rattache	C0318;C10237;C10238;C10244;C10249;C10194;C10137;C10218;C10230	Axe latéral et division variable, repères régionaux de perfusion et retour distinct ; topologie partagée C10194.	A_REVOIR	VERIFIE_SOURCE
+4693	rattache	C0318;C10239;C10240;C10241;C10242;C10243;C10245;C10246;C10247;C10248;C6419;C6416;C6417;C10219	Rameau ascendant, pédicules et connexions accessoires, muscles/glutéaux, capsule, peau, repères nerveux et maturation ; aucun lit dupliqué.	A_REVOIR	VERIFIE_SOURCE
 4694	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4695	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4696	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE

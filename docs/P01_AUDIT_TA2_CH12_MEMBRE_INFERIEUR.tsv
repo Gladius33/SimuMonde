@@ -10,7 +10,7 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4682	rattache	C0317;C10177;C10178;C10181;C10182;C10189;C10191;C10192;C10142;C10143;C0319	Tronc conditionnel, origines indépendantes, branche musculaire, morphométrie, retour et vitesse ; réseau du genou partagé.	A_REVOIR	VERIFIE_SOURCE
 4683	rattache	C0317;C10179;C10178;C10183;C10184;C10185;C10189;C10141;C0364;C0322	Rameau saphène, variations, rapports nerveux et veineux, perforantes cutanées et connexions distales ; distinct du nerf/veine.	A_REVOIR	VERIFIE_SOURCE
 4684	rattache	C0317;C10180;C10186;C10187;C10188;C10190;C10192;C5481;C0399;C0319;C0960	Collectif articulaire, apports périostés et intraosseux, arcades patellaires et plexus périarticulaire, croissance et conditions de perfusion.	A_REVOIR	VERIFIE_SOURCE
-4685	rattache	C0318	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4685	rattache	C0318;C10193;C10194;C10195;C10196;C10197;C10198;C10199;C10200;C10201;C10202;C10203;C10204;C10205;C10206;C10137;C10138;C10143;C8720;C0319;C5472	Repère unique C0318 et note 678, topologie, variantes, rapports, territoires musculaire/cutané/osseux, perforantes et connexions, réactivité, âge, retour ; pas de tronc double compté.	A_REVOIR	VERIFIE_SOURCE
 4686	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4687	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4688	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE

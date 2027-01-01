@@ -608,3 +608,5 @@ Le 1er janvier à 05 h, TA4675–4676 ajoutées en 03. Deux nouvelles clés, 8 8
 Le 1er janvier à 05 h 30, TA4677–4681 ajoutées en 03. Cinq nouvelles clés, 8 816 lignes et 8 769 clés distinctes au total, 47 lignes contextuelles héritées. Huit positions du membre inférieur relues sur 70 ; compteur TA2 inchangé.
 
 Le 1er janvier à 06 h, TA4682–4684 ajoutées en 03. Trois nouvelles clés, 8 819 lignes et 8 772 clés distinctes au total, 47 lignes contextuelles héritées. Onze positions du membre inférieur relues sur 70 ; compteur TA2 inchangé.
+
+Le 1er janvier à 06 h 30, TA4685 affinée dans P01_RAPPROCHEMENTS_J0.tsv. C0318 reste unique, note 678 et topologie conditionnelle précisées. Douze positions du membre inférieur relues sur 70 ; 8 819 lignes, 8 772 clés distinctes et compteur TA2 inchangés.

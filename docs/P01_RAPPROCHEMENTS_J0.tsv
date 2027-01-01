@@ -689,7 +689,7 @@ P01_AUDIT_TA2_CH12_COEUR.tsv	91	4022	-	C0002	rapprochement_contextuel	Chambre dr
 P01_AUDIT_TA2_CH12_COEUR.tsv	107	4038	-	C0003	rapprochement_contextuel	Chambre droite unique ; secteurs et structures distincts.	ta2-coeur-ventricule-droit
 P01_AUDIT_TA2_CH12_COEUR.tsv	123	4054	-	C0004	rapprochement_contextuel	Chambre gauche unique ; secteurs et orifices distingués.	ta2-coeur-atrium-gauche
 P01_AUDIT_TA2_CH12_COEUR.tsv	131	4062	-	C0005	ancrage_propose	Chambre unique, agrégat C0005 affiné sans double compte des secteurs.	TA12_ventricule_gauche
-P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv	1	4674	-	C0317	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv	1	4674	-	C0317;C10135;C10136;C10137;C10138;C10139;C10140;C10141;C10142;C10143;C10144;C10145;C10146;C10147;C10148;C10149;C0282;C0318;C0319;C6427;C6521;C8720;C8710;C8711	ancrage_propose	Axe continu segmenté, frontière, bifurcation et variantes, triangle/gaine, canal, hiatus, rapports nerveux et musculaires, géométrie, débit, développement, âge et retour ; réseau unique.	TA12_444
 P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv	12	4685	-	C0318	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv	26	4699	-	C0319	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_MEMBRE_INFERIEUR.tsv	35	4708	-	C0320	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

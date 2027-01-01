@@ -600,3 +600,5 @@ Le 1er janvier à 03 h, TA4671 affinée en 01a : C0315 et sa clé restent unique
 Le 1er janvier à 03 h 30, TA4672 ajoutée en 03. Une nouvelle clé de position, 8 808 lignes et 8 761 clés distinctes au total, 47 lignes contextuelles héritées préexistantes. Les communes restent distinctes des propres ; origine et territoire ne doivent pas être sommés. Compteur TA2 inchangé.
 
 Le 1er janvier à 04 h, TA4673 ajoutée en 03. Une nouvelle clé de position, 8 809 lignes et 8 762 clés distinctes au total, 47 lignes contextuelles héritées préexistantes. Les 58 positions du tableau membre supérieur ont une revue détaillée, pas une qualification physiologique. Compteur TA2 inchangé.
+
+Le 1er janvier à 04 h 30, TA4674 affinée en 01a. L'axe fémoral reste en continuité de l'iliaque externe, segmentation non additive, bifurcations et interfaces explicites. Une position de membre inférieur sur 70 relue. Compteurs de raccordement et de lignes inchangés.

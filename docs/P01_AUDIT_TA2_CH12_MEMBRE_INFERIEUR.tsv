@@ -45,9 +45,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4717	differe	C0321;C10417;C10418;C10419;C10410;C10413	Arciforme conditionnelle distincte du réseau dorsal, provenance et variantes, données d'âge limitées.	A_REVOIR	VERIFIE_SOURCE
 4718	differe	C0321;C10420;C10421;C10422;C10423;C10424;C10425;C10426;C10427;C10428;C10405;C10413;C0324	Collectif métatarsiennes dorsales, branches par espace, territoires musculaires, osseux et articulaires, connexions et maturation.	A_REVOIR	VERIFIE_SOURCE
 4719	differe	C0321;C10420;C10429;C10430;C10431;C10432;C10433;C10434;C10409;C0324	Collectif digitales dorsales, apports dorsaux et plantaires par orteil, ongle, pulpe, microcirculation selon âge et retour.	A_REVOIR	VERIFIE_SOURCE
-4720	differe	C0321	Trajet antérieur ou dorsal ; préciser l’interface avec la distribution plantaire	A_REVOIR	VERIFIE_SOURCE
-4721	rattache	C0322	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4722	differe	C0322	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
+4720	differe	C0321;C10435;C10436;C10437;C10438;C10405;C10427;C0324	Branche plantaire profonde distincte de l'arcade, trajet premier espace, connexions, territoires et perméabilité à mesurer.	A_REVOIR	VERIFIE_SOURCE
+4721	rattache	C0322;C10439;C10440;C10441;C10442;C10443;C10444;C10445;C10446;C10447;C10448;C10449;C10450;C10290;C10376	Axe tibial postérieur unique, variantes, trajet, apports musculaires, cutanés, tendineux, nerveux et osseux, débit et retour.	A_REVOIR	VERIFIE_SOURCE
+4722	differe	C0322;C10451;C10452;C10383;C10384;C10381;C0323;C5524	Rameau circonflexe fibulaire, note 681 ; identité selon trajet, origine et territoires à confronter sans assimilation à récurrente ou axe fibulaire.	A_REVOIR	VERIFIE_SOURCE
 4723	differe	C0322	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
 4724	differe	C0322	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
 4725	repere	C0322	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE

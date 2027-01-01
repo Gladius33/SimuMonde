@@ -2,11 +2,11 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4674	rattache	C0317;C10135;C10136;C10137;C10138;C10139;C10140;C10141;C10142;C10143;C10144;C10145;C10146;C10147;C10148;C10149;C0282;C0318;C0319;C6427;C6521;C8720;C8710;C8711	Axe continu segmenté, frontière, bifurcation et variantes, triangle/gaine, canal, hiatus, rapports nerveux et musculaires, géométrie, débit, développement, âge et retour ; réseau unique.	A_REVOIR	VERIFIE_SOURCE
 4675	rattache	C0317;C10150;C10152;C10153;C10154;C10155;C10159;C10161;C8712;C2382;C2383;C2384	Axe épigastrique superficiel, variantes de départ, visibilité/calibre, plans et territoire cutané, réseau veineux et limites d'âge ; distinct de C8712.	A_REVOIR	VERIFIE_SOURCE
 4676	rattache	C0317;C10151;C10152;C10156;C10157;C10158;C10160;C10161;C8726;C8727;C8729;C6426;C5426	Circonflexe superficielle et divisions, origine partagée, territoires cutané/musculaire/osseux, retour et lymphatiques ; division profonde distincte de C8726.	A_REVOIR	VERIFIE_SOURCE
-4677	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4678	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4679	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4680	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4681	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
+4677	rattache	C0317;C10162;C10166;C10167;C10168;C10169;C10170;C10172;C10173;C10175;C10152;C2169	Axe externe superficiel, origine et duplication, morphométrie, couches et territoires, jonctions, retour et maturation ; distinct de la pudendale interne.	A_REVOIR	VERIFIE_SOURCE
+4678	rattache	C0317;C10163;C10166;C10169;C10171;C10173;C10174;C10175;C10176;C2169;C8687	Axe externe profond, ramifications et connexions conditionnelles, plans et retour ; la branche superficielle de la profonde n'est pas TA4677.	A_REVOIR	VERIFIE_SOURCE
+4679	rattache	C0317;C10164;C10170;C10174;C10175;C8684;C0378	Rameaux labiaux antérieurs, contributions grande/petite lèvre et réseau postérieur commun ; attribution précise à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4680	rattache	C0317;C10165;C10171;C10173;C10175;C8685;C0385;C8594	Rameaux scrotaux antérieurs, lit d'enveloppe et connexions avec branches postérieures ; ne pas assimiler à l'apport gonadique.	A_REVOIR	VERIFIE_SOURCE
+4681	rattache	C0317;C10176;C10163;C10168;C10169;C10150;C10151;C6521	Rameaux inguinaux de la profonde, collectif conditionnel et lit cutané partagé ; identification exacte à instruire.	A_REVOIR	VERIFIE_SOURCE
 4682	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4683	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4684	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE

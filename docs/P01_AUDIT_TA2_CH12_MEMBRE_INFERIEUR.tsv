@@ -7,9 +7,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4679	rattache	C0317;C10164;C10170;C10174;C10175;C8684;C0378	Rameaux labiaux antérieurs, contributions grande/petite lèvre et réseau postérieur commun ; attribution précise à vérifier.	A_REVOIR	VERIFIE_SOURCE
 4680	rattache	C0317;C10165;C10171;C10173;C10175;C8685;C0385;C8594	Rameaux scrotaux antérieurs, lit d'enveloppe et connexions avec branches postérieures ; ne pas assimiler à l'apport gonadique.	A_REVOIR	VERIFIE_SOURCE
 4681	rattache	C0317;C10176;C10163;C10168;C10169;C10150;C10151;C6521	Rameaux inguinaux de la profonde, collectif conditionnel et lit cutané partagé ; identification exacte à instruire.	A_REVOIR	VERIFIE_SOURCE
-4682	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4683	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4684	differe	C0317	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
+4682	rattache	C0317;C10177;C10178;C10181;C10182;C10189;C10191;C10192;C10142;C10143;C0319	Tronc conditionnel, origines indépendantes, branche musculaire, morphométrie, retour et vitesse ; réseau du genou partagé.	A_REVOIR	VERIFIE_SOURCE
+4683	rattache	C0317;C10179;C10178;C10183;C10184;C10185;C10189;C10141;C0364;C0322	Rameau saphène, variations, rapports nerveux et veineux, perforantes cutanées et connexions distales ; distinct du nerf/veine.	A_REVOIR	VERIFIE_SOURCE
+4684	rattache	C0317;C10180;C10186;C10187;C10188;C10190;C10192;C5481;C0399;C0319;C0960	Collectif articulaire, apports périostés et intraosseux, arcades patellaires et plexus périarticulaire, croissance et conditions de perfusion.	A_REVOIR	VERIFIE_SOURCE
 4685	rattache	C0318	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4686	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4687	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE

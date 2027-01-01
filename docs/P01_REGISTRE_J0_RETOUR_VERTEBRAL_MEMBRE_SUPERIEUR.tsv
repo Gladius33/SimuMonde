@@ -1,5 +1,5 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0345	A04	-	structure	Réseau veineux vertébral, repère de classement anatomique	TA12:4942	G01	aggregate	NON_EVALUE
+C0345	A04	-	structure	Réseau veineux vertébral, repère de classement anatomique C10609 précise les communications avec les intercostales postérieures droites, sans imposer une direction de flux.	TA12:4942	G01	aggregate	NON_EVALUE
 C0346	A04	C0345	vessel	Plexus vertébral interne antérieur, repère distinct de l’axe artériel	TA12:4947	G01	deferred	NON_EVALUE
 C0347	A04	-	vessel	Veine subclavière, repère latéralisable distinct de l’artère	TA12:4953	G01;G08	aggregate	NON_EVALUE
 C0348	A04	-	vessel	Jugulaire externe, retour cervical superficiel	TA12:4956	G01	aggregate	NON_EVALUE

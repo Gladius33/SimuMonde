@@ -64,8 +64,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4736	differe	C0324;C10518;C10519;C10520;C10521;C10522;C10523;C0322;C10425;C10415;C10438;C6484	Branche superficielle médiale conditionnelle, perforantes, os du premier rayon, arcade alternative et flux/retour.	A_REVOIR	VERIFIE_SOURCE
 4737	differe	C0324;C10524;C10525;C10526;C10527;C10528;C10529;C10530;C10531;C10532;C0322;C10435;C10446;C10506;C10513;C5591	Axe latéral unique, branche profonde et superficielle, muscle, nerf/fascia, peau, os, âge/appui et retour.	A_REVOIR	VERIFIE_SOURCE
 4738	rattache	C0324;C10533;C10534;C10535;C10536;C10537;C10538;C10539;C10540;C10541;C10435;C10436;C10438;C10516;C10521;C10525	Arcade unique et non additive selon note 684, géométrie, dominance, sources dorsales/médiales, tissus, perméabilité, âge et retour.	A_REVOIR	VERIFIE_SOURCE
-4739	differe	C0324	Distribution plantaire ; distinguer branche et arcade	A_REVOIR	VERIFIE_SOURCE
-4740	differe	C0324	Distribution plantaire ; distinguer branche et arcade	A_REVOIR	VERIFIE_SOURCE
+4739	differe	C0324;C10542;C10543;C10544;C10545;C10546;C10547;C10548;C10549;C10550;C10551;C10420;C10425;C10426;C10520;C10530;C10538	Collectif métatarsiennes plantaires I–IV par espace, connexions, os/capsules et muscles, âge et retour.	A_REVOIR	VERIFIE_SOURCE
+4740	differe	C0324;C10552;C10553;C10554;C10555;C10556;C10557;C10558;C10427;C10435;C10480;C10536;C10539;C10529	Collectif perforantes, correspondances proximales et distales conditionnelles, distinction cutanée et neurovasculaire, fonction et maturation.	A_REVOIR	VERIFIE_SOURCE
 4741	differe	C0324	Distribution plantaire ; distinguer branche et arcade	A_REVOIR	VERIFIE_SOURCE
 4742	differe	C0324	Distribution plantaire ; distinguer branche et arcade	A_REVOIR	VERIFIE_SOURCE
 4743	differe	C0324	Distribution plantaire ; distinguer branche et arcade ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE

@@ -24,9 +24,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4766	differe	C0328;C10686;C10687;C10688;C10689;C10690	Affluents œsophagiens : plexus commun, sorties pulmonaires, voies portales et observations pathologiques distinctes, débit et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4767	differe	C0328;C10691;C10692;C10693;C10694	Affluents péricardiques : distinguer réseau microvasculaire, autres sorties sanguines, retour myocardique et lymphatique ; preuves directes et flux par âge à instruire.	A_REVOIR	VERIFIE_SOURCE
 4768	differe	C0328;C10695;C10696;C10697;C10698	Affluents médiastinaux : provenance, continuité et visibilité, rapports avec canal thoracique et rares connexions lymphoveineuses non établies pour TA4768 ; débit et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
-4769	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
-4770	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
-4771	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
+4769	differe	C0328;C10699;C10700;C10701;C10702	Phrénique supérieure gauche : distinguer repère, autres sorties veineuses, perfusion et développement ; trajet, flux et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4770	differe	C0328;C10703;C10704;C10705;C10706	Subcostale gauche : identité par niveau, racine dorsale conditionnelle, destinations atypiques et lacunes de flux et d'âge.	A_REVOIR	VERIFIE_SOURCE
+4771	differe	C0328;C10707;C10708;C10709;C10710;C10711;C10712	Lombaire ascendante gauche : repères, confluences rénales et voies réno-hémi-azygos distinctes, continuité, valvules conditionnelles, compensation et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4772	repere	C0330;C0331	Catégorie ou réseau ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
 4773	rattache	C0332	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4774	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE

@@ -7,8 +7,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
 | 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4072 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4508 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 210 | Nouvelles dispositions TA4510–4752 (4548–4549 et autres clés historiques affinées en 01a) ; les parties antérieures restent disponibles pour affinements |
-| Total | Union des quatre fichiers | 8877 | Clés historiques et nouvelles dispositions conservées |
+| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 213 | Nouvelles dispositions TA4510–4755 (4548–4549 et autres clés historiques affinées en 01a) ; les parties antérieures restent disponibles pour affinements |
+| Total | Union des quatre fichiers | 8880 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -660,3 +660,5 @@ Le 1er janvier à 18 h, TA4744–4745 ajoutées en 03, TA4746 affinée à sa cl�
 Le 1er janvier à 18 h 30, TA4747–4748 affinées à leurs clés historiques 4–5 en 01a, TA4749 ajoutée en 03. Une nouvelle clé, 8 874 lignes, 8 827 clés distinctes, 47 lignes contextuelles héritées. Six positions du retour cave supérieur relues sur 56 ; compteur TA2 inchangé.
 
 Le 1er janvier à 19 h, TA4750–4752 ajoutées en 03. Trois nouvelles clés, 8 877 lignes, 8 830 clés distinctes, 47 lignes contextuelles héritées. Neuf positions du retour cave supérieur relues sur 56 ; compteur TA2 inchangé.
+
+Le 1er janvier à 19 h 30, TA4753–4755 ajoutées en 03. Trois nouvelles clés, 8 880 lignes, 8 833 clés distinctes, 47 lignes contextuelles héritées. Douze positions du retour cave supérieur relues sur 56 ; compteur TA2 inchangé.

@@ -8,9 +8,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4750	differe	C0326;C10606;C10607;C10608;C10609;C10610;C10611;C10612	Collectif par niveau, limites et connexions variables ; paroi, réseau vertébral, fonction thermique hypothétique et âge. Note 686, aucun débit par espace qualifié.	A_REVOIR	VERIFIE_SOURCE
 4751	differe	C0326;C10613;C10614;C10615;C10616;C10617	Affluents œsophagiens distincts des réseaux pariétal, pulmonaire et portal ; âge et flux non établis.	A_REVOIR	VERIFIE_SOURCE
 4752	differe	C0326;C8410;C10618;C10619;C10620;C10621	Affluents bronchiques systémiques et communications pulmonaires, réemploi du plexus C8410 ; aucune fraction animale transposée.	A_REVOIR	VERIFIE_SOURCE
-4753	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
-4754	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
-4755	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
+4753	differe	C0326;C10622;C10623;C10624;C10625	Affluents péricardiques directs nommés ; distinguer microvascularisation, retours myocardique, brachiocéphalique et lymphatique. Connexions précises, flux et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4754	differe	C0326;C10626;C10627;C10628;C10629	Affluents médiastinaux distincts des veines organiques et lymphatiques, topologie par région et limites d'imagerie, débit et âge non établis.	A_REVOIR	VERIFIE_SOURCE
+4755	differe	C0326;C10630;C10631;C10632;C10633	Veine phrénique supérieure droite, note 687 : nom parallèle à l'artère, non trajet imposé. Autres retours distincts, perfusion du diaphragme non équivalente au débit veineux ; preuves spécifiques à rechercher.	A_REVOIR	VERIFIE_SOURCE
 4756	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4757	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4758	rattache	C0329	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE

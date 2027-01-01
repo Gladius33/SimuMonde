@@ -21,9 +21,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4763	differe	C0329;C10671;C10672;C10673;C10674;C10675	Affluents médiastinaux accessoires : distinguer repères, structures non résolues, voies sanguines/lymphatiques et retours organiques ; aucune symétrie ni débit inféré.	A_REVOIR	VERIFIE_SOURCE
 4764	rattache	C0328;C10676;C10677;C10678;C10679;C10680;C10681	Collecteur hémi-azygos : identité, racines dorsale et ventrale distinctes, jonctions variables, retours alternatifs, débit et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4765	differe	C0328;C10682;C10683;C10684;C10685	Collectif intercostal inférieur gauche : territoire par espace, destinations variables, connexions vertébrales et pariétales, débit et âge non établis.	A_REVOIR	VERIFIE_SOURCE
-4766	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
-4767	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
-4768	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
+4766	differe	C0328;C10686;C10687;C10688;C10689;C10690	Affluents œsophagiens : plexus commun, sorties pulmonaires, voies portales et observations pathologiques distinctes, débit et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4767	differe	C0328;C10691;C10692;C10693;C10694	Affluents péricardiques : distinguer réseau microvasculaire, autres sorties sanguines, retour myocardique et lymphatique ; preuves directes et flux par âge à instruire.	A_REVOIR	VERIFIE_SOURCE
+4768	differe	C0328;C10695;C10696;C10697;C10698	Affluents médiastinaux : provenance, continuité et visibilité, rapports avec canal thoracique et rares connexions lymphoveineuses non établies pour TA4768 ; débit et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4769	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4770	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4771	differe	C0328	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE

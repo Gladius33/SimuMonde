@@ -56,9 +56,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4728	differe	C0323;C10480;C10481;C10482;C10483;C10387;C10386;C10389;C10400	Perforante interosseuse nommée, connexions syndesmotiques, alternative dorsale et peau distinctes des autres perforantes cutanées.	A_REVOIR	VERIFIE_SOURCE
 4729	differe	C0323;C10484;C10485;C0322;C0320;C10395;C10440	Rameau communicant, niveau et origine variables, distinguer potentiel anatomique de débit et direction mesurés.	A_REVOIR	VERIFIE_SOURCE
 4730	differe	C0323;C10486;C10487;C10488;C10489;C10394;C10396;C10397;C5538;C10466	Collectif rameaux latéraux fibulaires distinct du réseau malléolaire, os/tendons, peau/nerf, âge sans attribution exclusive.	A_REVOIR	VERIFIE_SOURCE
-4731	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
-4732	repere	C0323	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
-4733	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
+4731	differe	C0323;C10490;C10491;C10492;C10493;C10466;C10467;C10468;C10469;C10486	Collectif rameaux calcanéens fibulaires, provenance, apports osseux, peau et nerfs ; réemploi des mêmes territoires.	A_REVOIR	VERIFIE_SOURCE
+4732	repere	C0323;C10494;C10495;C10496;C10497;C10498;C10466;C10467;C10468;C10470;C10471;C10472;C10394	Réseau partagé non additif, définitions divergentes de branche latérale, connexions osseuses et externes, ligaments, âge/appui et retour.	A_REVOIR	VERIFIE_SOURCE
+4733	differe	C0323;C10499;C10500;C10501;C10502;C10503;C10504;C10505;C10475;C5528;C10453;C10458	Nourricière fibulaire, nombre conditionnel, trajet, orifice différent du vaisseau, endoste/périoste, maturation et retour.	A_REVOIR	VERIFIE_SOURCE
 4734	differe	C0324	Distribution plantaire ; distinguer branche et arcade	A_REVOIR	VERIFIE_SOURCE
 4735	differe	C0324	Distribution plantaire ; distinguer branche et arcade	A_REVOIR	VERIFIE_SOURCE
 4736	differe	C0324	Distribution plantaire ; distinguer branche et arcade	A_REVOIR	VERIFIE_SOURCE

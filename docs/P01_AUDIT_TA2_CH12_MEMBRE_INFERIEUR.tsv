@@ -52,10 +52,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4724	differe	C0322;C10460;C10461;C10462;C10390;C10391;C10392	Collectif rameaux médiaux postérieurs, branches individuelles conditionnelles, territoires ligamentaires et osseux.	A_REVOIR	VERIFIE_SOURCE
 4725	repere	C0322;C10463;C10464;C10465;C10460;C10390;C10414;C10444	Réseau médial non additif, note 682 corrige le placement historique, connexions neurocutanées et maturation à instruire.	A_REVOIR	VERIFIE_SOURCE
 4726	differe	C0322;C10466;C10467;C10468;C10469;C10470;C10471;C10472;C10448;C0411;C10446	Collectif rameaux calcanéens tibiaux postérieurs, provenance, os, peau/septa, nerfs, appui, âge et retour.	A_REVOIR	VERIFIE_SOURCE
-4727	rattache	C0323	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4728	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
-4729	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
-4730	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
+4727	rattache	C0323;C10473;C10474;C10475;C10476;C10477;C10478;C10479;C10440;C5523;C10442;C10443	Axe fibulaire unique, variantes de trajet et terminaison, os, muscle, peau, maturation et retour ; parent éditorial sans origine constante.	A_REVOIR	VERIFIE_SOURCE
+4728	differe	C0323;C10480;C10481;C10482;C10483;C10387;C10386;C10389;C10400	Perforante interosseuse nommée, connexions syndesmotiques, alternative dorsale et peau distinctes des autres perforantes cutanées.	A_REVOIR	VERIFIE_SOURCE
+4729	differe	C0323;C10484;C10485;C0322;C0320;C10395;C10440	Rameau communicant, niveau et origine variables, distinguer potentiel anatomique de débit et direction mesurés.	A_REVOIR	VERIFIE_SOURCE
+4730	differe	C0323;C10486;C10487;C10488;C10489;C10394;C10396;C10397;C5538;C10466	Collectif rameaux latéraux fibulaires distinct du réseau malléolaire, os/tendons, peau/nerf, âge sans attribution exclusive.	A_REVOIR	VERIFIE_SOURCE
 4731	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
 4732	repere	C0323	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
 4733	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE

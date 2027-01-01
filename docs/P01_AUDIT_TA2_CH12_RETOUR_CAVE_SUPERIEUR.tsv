@@ -11,8 +11,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4753	differe	C0326;C10622;C10623;C10624;C10625	Affluents péricardiques directs nommés ; distinguer microvascularisation, retours myocardique, brachiocéphalique et lymphatique. Connexions précises, flux et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4754	differe	C0326;C10626;C10627;C10628;C10629	Affluents médiastinaux distincts des veines organiques et lymphatiques, topologie par région et limites d'imagerie, débit et âge non établis.	A_REVOIR	VERIFIE_SOURCE
 4755	differe	C0326;C10630;C10631;C10632;C10633	Veine phrénique supérieure droite, note 687 : nom parallèle à l'artère, non trajet imposé. Autres retours distincts, perfusion du diaphragme non équivalente au débit veineux ; preuves spécifiques à rechercher.	A_REVOIR	VERIFIE_SOURCE
-4756	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
-4757	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
+4756	differe	C0326;C10634;C10635;C10636;C10637	Subcostale droite, note 688 : distinguer repère, jonctions dorsales, connexions régionales et débit ; pas de transposition artérielle ni de couverture d'âge.	A_REVOIR	VERIFIE_SOURCE
+4757	differe	C0326;C10638;C10639;C10640;C10641;C10642;C10643	Lombaire ascendante droite, note 689 : continuité, repères, variantes des raccords, valvules et débits signés ; voie collatérale non garantie, âge non qualifié.	A_REVOIR	VERIFIE_SOURCE
 4758	rattache	C0329	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4759	differe	C0329	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4760	differe	C0329	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE

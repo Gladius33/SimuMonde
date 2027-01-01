@@ -594,3 +594,5 @@ Le 1er janvier à 02 h, TA4668–4669 ajoutées en 03. Rameaux distincts, résea
 Le 1er janvier à 02 h 30, TA4670 ajoutée en 03. Origines et morphotypes, divergence de classification, lits partagés et raccords non additifs. Compteur TA2 inchangé.
 
 Contrôle 02 h 30 : 8 807 lignes de dispositions, 8 760 clés de position distinctes (47 lignes contextuelles en plus déjà présentes avant cette tranche, notamment rattachements d'une même structure à plusieurs contextes). TA4670 apporte une seule clé nouvelle. Ne pas utiliser le nombre de dispositions comme nombre de structures.
+
+Le 1er janvier à 03 h, TA4671 affinée en 01a : C0315 et sa clé restent uniques, apports et lits partagés explicités. Aucun changement de nombre de lignes ou de raccordements TA2.

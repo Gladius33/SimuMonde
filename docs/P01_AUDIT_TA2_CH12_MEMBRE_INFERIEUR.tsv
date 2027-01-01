@@ -11,9 +11,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4683	rattache	C0317;C10179;C10178;C10183;C10184;C10185;C10189;C10141;C0364;C0322	Rameau saphène, variations, rapports nerveux et veineux, perforantes cutanées et connexions distales ; distinct du nerf/veine.	A_REVOIR	VERIFIE_SOURCE
 4684	rattache	C0317;C10180;C10186;C10187;C10188;C10190;C10192;C5481;C0399;C0319;C0960	Collectif articulaire, apports périostés et intraosseux, arcades patellaires et plexus périarticulaire, croissance et conditions de perfusion.	A_REVOIR	VERIFIE_SOURCE
 4685	rattache	C0318;C10193;C10194;C10195;C10196;C10197;C10198;C10199;C10200;C10201;C10202;C10203;C10204;C10205;C10206;C10137;C10138;C10143;C8720;C0319;C5472	Repère unique C0318 et note 678, topologie, variantes, rapports, territoires musculaire/cutané/osseux, perforantes et connexions, réactivité, âge, retour ; pas de tronc double compté.	A_REVOIR	VERIFIE_SOURCE
-4686	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4687	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
-4688	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
+4686	rattache	C0318;C10207;C10210;C10211;C10212;C10213;C10217;C10219;C10220;C10221;C10194;C8701;C5463;C5465	Axe et variantes, concordance de branches, territoires adducteurs/cutanés, répartition de perfusion, connexions, développement/retour ; parent d'origine conditionnel.	A_REVOIR	VERIFIE_SOURCE
+4687	rattache	C0318;C10208;C10210;C10212;C10213;C6441;C6442;C6449	Rameau superficiel, trajet pectiné–long adducteur selon Gautier, concordance des noms et contributions musculocutanées à préciser.	A_REVOIR	VERIFIE_SOURCE
+4688	rattache	C0318;C10209;C10210;C10214;C10215;C10216;C10217;C10218;C10219;C10220;C5463;C5465;C5845	Rameau profond vers tête/col, plans, rétinacula, orifices, apport inférieur et connexions ; distinct de la profonde de cuisse.	A_REVOIR	VERIFIE_SOURCE
 4689	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4690	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE
 4691	differe	C0318	Branche de la cuisse ou de la paroi ; territoire et variantes à préciser	A_REVOIR	VERIFIE_SOURCE

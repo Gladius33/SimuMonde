@@ -48,10 +48,10 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4720	differe	C0321;C10435;C10436;C10437;C10438;C10405;C10427;C0324	Branche plantaire profonde distincte de l'arcade, trajet premier espace, connexions, territoires et perméabilité à mesurer.	A_REVOIR	VERIFIE_SOURCE
 4721	rattache	C0322;C10439;C10440;C10441;C10442;C10443;C10444;C10445;C10446;C10447;C10448;C10449;C10450;C10290;C10376	Axe tibial postérieur unique, variantes, trajet, apports musculaires, cutanés, tendineux, nerveux et osseux, débit et retour.	A_REVOIR	VERIFIE_SOURCE
 4722	differe	C0322;C10451;C10452;C10383;C10384;C10381;C0323;C5524	Rameau circonflexe fibulaire, note 681 ; identité selon trajet, origine et territoires à confronter sans assimilation à récurrente ou axe fibulaire.	A_REVOIR	VERIFIE_SOURCE
-4723	differe	C0322	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
-4724	differe	C0322	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
-4725	repere	C0322	Réseau local sans compartiment supplémentaire ; connexions à établir	A_REVOIR	VERIFIE_SOURCE
-4726	differe	C0322	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
+4723	differe	C0322;C10453;C10454;C10455;C10456;C10457;C10458;C10459;C0937;C4650;C10376	Nourricière tibiale, origines variables, trajectoire et canal distincts, réseau médullaire et périoste, maturation et retour.	A_REVOIR	VERIFIE_SOURCE
+4724	differe	C0322;C10460;C10461;C10462;C10390;C10391;C10392	Collectif rameaux médiaux postérieurs, branches individuelles conditionnelles, territoires ligamentaires et osseux.	A_REVOIR	VERIFIE_SOURCE
+4725	repere	C0322;C10463;C10464;C10465;C10460;C10390;C10414;C10444	Réseau médial non additif, note 682 corrige le placement historique, connexions neurocutanées et maturation à instruire.	A_REVOIR	VERIFIE_SOURCE
+4726	differe	C0322;C10466;C10467;C10468;C10469;C10470;C10471;C10472;C10448;C0411;C10446	Collectif rameaux calcanéens tibiaux postérieurs, provenance, os, peau/septa, nerfs, appui, âge et retour.	A_REVOIR	VERIFIE_SOURCE
 4727	rattache	C0323	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4728	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE
 4729	differe	C0323	Distribution postérieure ou fibulaire ; ne pas fixer une origine universelle	A_REVOIR	VERIFIE_SOURCE

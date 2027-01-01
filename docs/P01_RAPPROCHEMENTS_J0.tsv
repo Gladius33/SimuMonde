@@ -718,7 +718,7 @@ P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv	42	5032	-	C2173	enrichir le rattach
 P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv	43	5033	-	C2174	enrichir le rattachement contextuel existant	Rapprochement de repérage documentaire, à revoir ; pas de propriété fonctionnelle déduite.	canal-anal-continence
 P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv	56	5046	-	C0429	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_RETOUR_CAVE_INFERIEUR.tsv	57	5047	-	C0430	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
-P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv	3	4746	-	C0325	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
+P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv	3	4746	-	C0325;C10588;C10589;C10590	ancrage_propose	Interface de convergence conditionnelle ; géométrie, variantes et conservation locale non déduites de la nomenclature.	TA12_471
 P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv	4	4747	-	C0326	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv	5	4748	-	C0327	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C
 P01_AUDIT_TA2_CH12_RETOUR_CAVE_SUPERIEUR.tsv	15	4758	-	C0329	source_registre_C	Référence déclarée dans la fiche C ; rattachement documentaire, pas une équivalence fonctionnelle acquise.	registre_C

@@ -1,7 +1,7 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-4744	repere	C0027;C0028	Catégorie ou réseau ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
-4745	rattache	C0027	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4746	rattache	C0325	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4744	repere	C0027;C0028;C10577	Catégorie systémique non additive ; bilan aux frontières caves, coronaire et atriale, sans assimiler le retour pulmonaire.	A_REVOIR	VERIFIE_SOURCE
+4745	rattache	C0027;C10578;C10579;C10580;C10581;C10582;C10583;C10584;C10585;C10586;C10587	Conduit et repères distincts, variantes, géométrie, débit, tissus et âge ; fonction et paramètres non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4746	rattache	C0325;C10588;C10589;C10590	Interface de convergence conditionnelle ; géométrie, variantes et conservation locale non déduites de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
 4747	rattache	C0326	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4748	rattache	C0327	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4749	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE

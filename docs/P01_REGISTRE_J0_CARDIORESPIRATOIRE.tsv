@@ -25,7 +25,7 @@ C0023	A04	-	compartment	Lit capillaire pulmonaire agrégé	OS22.4	G01	initial	NO
 C0024	A04	-	vessel	Collectif des veines pulmonaires droites, comprenant les voies supérieure C8264 et inférieure C8279 et leurs tributaires ; pas un conduit individuel ni un orifice atrial.	TA12:4107;TA12:4108;TA12:4115;TA12_note:623	G01	aggregate	NON_EVALUE
 C0025	A04	-	vessel	Collectif des veines pulmonaires gauches, comprenant les voies supérieure C8291 et inférieure C8305 et leurs tributaires ; pas un conduit individuel ni un orifice atrial.	TA12:4107;TA12:4119;TA12:4125;TA12_note:623	G01	aggregate	NON_EVALUE
 C0026	A04	-	vessel	Aorte, conduit artériel continu entre racine et division distale ; segments C0265/C0266/C0267 et régions de transition non additifs. Relier paroi, flux et branches sans comptabiliser deux fois sang ou débit.	TA12:4175;PMID:30102443;PMID:20354753	G01;G06;G08;G09	initial	NON_EVALUE
-C0027	A04	-	vessel	Veine cave supérieure	TA12	G01	aggregate	NON_EVALUE
+C0027	A04	-	vessel	Veine cave supérieure, conduit unique dans la configuration usuelle ; C10578–C10587 instruisent limites, réflexion, géométrie, débit, tissus, variantes et âge. Raccord C0325 en amont et C8112 en aval, affluents distincts. Aucune valeur ni connexion universelle acquise.	TA12:4745	G01	aggregate	NON_EVALUE
 C0028	A04	-	vessel	Veine cave inférieure	TA12	G01	aggregate	NON_EVALUE
 C0029	A04	-	compartment	Réseau vasculaire systémique agrégé	OS20	G01	initial	NON_EVALUE
 C0030	A04	-	vessel	Artère coronaire droite : origine usuelle au sinus C8063, trajet dans le sillon C7969 et distribution variable C8315–C8320/C8323–C8324 ; l'interventriculaire inférieure C8321 n'en dépend pas universellement.	TA12:4131;PMID:22319132;PMID:4035633	G01	deferred	NON_EVALUE

@@ -4,7 +4,7 @@ Statut : **J0 en cours, carte de haut niveau à relire**. Les lignes ci-dessous 
 
 La [matrice de périmètre J0](P01_MATRICE_PERIMETRE_J0.md) relie les 16 chapitres TA2 et détaille les contrôles nécessaires avant de déclarer l’inventaire achevé.
 
-**Lecture de la carte :** la [suite, à partir du §260 et de K1327](P01_CARTOGRAPHIE_ORGANISME_SUITE.md), prolonge ce fichier. Compter les identifiants K dans l'union des deux documents, sans renumérotation ni double comptage.
+**Lecture de la carte :** la [suite, à partir du §260 et de K1327](P01_CARTOGRAPHIE_ORGANISME_SUITE.md), prolonge ce fichier jusqu'au §457 et K3510 ; la [partie 03](P01_CARTOGRAPHIE_ORGANISME_PARTIE_03.md) commence au §458 et K3511. Compter les identifiants K dans l'union des trois documents, sans renumérotation ni double comptage.
 
 ## 1. Deux cartes, reliées par des identifiants
 

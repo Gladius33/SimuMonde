@@ -48,9 +48,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4662	rattache	C0313;C10034;C10035;C10036;C10037;C10038;C10039;C10040;C10041;C10042;C10043;C10044;C10045;C10046;C10028;C9926;C9933;C10024;C10025;C10026;C10032	Axe antérieur distinct, variations, rapports et branches, lits musculaires/os/capsule/cutané partagés, perforantes et raccords, maturation et retour.	A_REVOIR	VERIFIE_SOURCE
 4663	rattache	C0313;C10047;C10048;C10049;C10050;C10051;C10055;C10060;C10034	Satellite médian générique, formes et provenance variables, afférences nerveuses/musculaires et retour distincts.	A_REVOIR	VERIFIE_SOURCE
 4664	rattache	C0316;C10047;C10052;C10053;C10054;C10055;C10056;C10057;C10058;C10059;C10060;C9969;C10004	Persistance conditionnelle, formes et apports palmaires/digitaux, rapports, maturation et mesures distinctes ; pas de deuxième conduit.	A_REVOIR	VERIFIE_SOURCE
-4665	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
-4666	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
-4667	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
+4665	rattache	C0313;C10061;C10062;C10063;C10064;C10065;C10066;C10072;C10073;C10028;C10032;C10041;C10049;C10024;C10025;C10026	Axe et variantes, jonction distale et identité discutée, rapports, lits partagés, maturation et retour.	A_REVOIR	VERIFIE_SOURCE
+4666	rattache	C0313;C10067;C10068;C10069;C9892;C10018;C9893;C9905;C10016	Branche récurrente distincte, raccords au réseau partagé du coude, apports régionaux cutanés et os/capsule.	A_REVOIR	VERIFIE_SOURCE
+4667	rattache	C0313;C10070;C10071;C10041;C10042;C9947;C10063	Perforante de la postérieure distincte des perforantes de l'antérieure ; pluralité des branches et lit dorsal partagé.	A_REVOIR	VERIFIE_SOURCE
 4668	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
 4669	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE
 4670	differe	C0313	Distribution ulnaire ou interosseuse ; ne pas retenir une origine universelle à partir de la table	A_REVOIR	VERIFIE_SOURCE

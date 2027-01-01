@@ -39,9 +39,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4711	differe	C0320;C10385;C10386;C10387;C10388;C10389;C10371;C0323;C10374	Branche latérale, variations d'origine, syndesmose, ligaments et perforantes ; distinguer apport et simple proximité.	A_REVOIR	VERIFIE_SOURCE
 4712	differe	C0320;C10390;C10391;C10392;C10393;C5517;C5882;C0322	Branche médiale, origine, interfaces deltoïde, os et peau ; contribution postérieure et tarsale distincte.	A_REVOIR	VERIFIE_SOURCE
 4713	repere	C0320;C10385;C10394;C10395;C10396;C10397;C10398;C10399;C0323;C0321	Réseau latéral non additif, connexions conditionnelles, tendons et talus, âge et retour ; pas de flux imputé.	A_REVOIR	VERIFIE_SOURCE
-4714	rattache	C0321	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4715	differe	C0321	Trajet antérieur ou dorsal ; préciser l’interface avec la distribution plantaire	A_REVOIR	VERIFIE_SOURCE
-4716	differe	C0321	Trajet antérieur ou dorsal ; préciser l’interface avec la distribution plantaire	A_REVOIR	VERIFIE_SOURCE
+4714	rattache	C0321;C10400;C10401;C10402;C10403;C10404;C10405;C10406;C10407;C10408;C10409;C10371;C0324	Axe dorsal unique, variantes, branches, nerf, peau et tendons, continuité plantaire, âge et débit selon angle, microcirculation et retour.	A_REVOIR	VERIFIE_SOURCE
+4715	differe	C0321;C10410;C10411;C10412;C10413;C10394;C6483	Branche tarsale latérale, pédicule musculaire, apports ligamentaires et osseux, connexions discrètes et arciforme conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+4716	differe	C0321;C10414;C10415;C10416;C10390;C10375;C5576;C5578	Collectif tarsales médiales non additif, provenance partagée, interfaces osseuses et tendineuses ; occurrence distincte de la branche malléolaire.	A_REVOIR	VERIFIE_SOURCE
 4717	differe	C0321	Trajet antérieur ou dorsal ; préciser l’interface avec la distribution plantaire	A_REVOIR	VERIFIE_SOURCE
 4718	differe	C0321	Trajet antérieur ou dorsal ; préciser l’interface avec la distribution plantaire	A_REVOIR	VERIFIE_SOURCE
 4719	differe	C0321	Trajet antérieur ou dorsal ; préciser l’interface avec la distribution plantaire	A_REVOIR	VERIFIE_SOURCE

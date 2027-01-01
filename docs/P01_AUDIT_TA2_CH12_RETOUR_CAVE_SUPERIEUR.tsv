@@ -2,9 +2,9 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4744	repere	C0027;C0028;C10577	Catégorie systémique non additive ; bilan aux frontières caves, coronaire et atriale, sans assimiler le retour pulmonaire.	A_REVOIR	VERIFIE_SOURCE
 4745	rattache	C0027;C10578;C10579;C10580;C10581;C10582;C10583;C10584;C10585;C10586;C10587	Conduit et repères distincts, variantes, géométrie, débit, tissus et âge ; fonction et paramètres non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4746	rattache	C0325;C10588;C10589;C10590	Interface de convergence conditionnelle ; géométrie, variantes et conservation locale non déduites de la nomenclature.	A_REVOIR	VERIFIE_SOURCE
-4747	rattache	C0326	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4748	rattache	C0327	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4749	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
+4747	rattache	C0326;C10591;C10592;C10593;C10594;C10595;C10596;C10597;C10598	Collecteur distinct : racines dorsale et ventrale conditionnelles, trajet et affluents variables, flux et âge à instruire, note 685.	A_REVOIR	VERIFIE_SOURCE
+4748	rattache	C0327;C10599;C10600;C10601;C10602	Région terminale non additive au collecteur ; trajet, valvules conditionnelles, dynamique et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4749	differe	C0326;C9748;C10603;C10604;C10605	Collecteur intercostal supérieur droit : niveaux et raccords variables, réemploi du réseau C9748, flux et âge non établis.	A_REVOIR	VERIFIE_SOURCE
 4750	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4751	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4752	differe	C0326	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE

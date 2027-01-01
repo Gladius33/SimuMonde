@@ -13,8 +13,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4755	differe	C0326;C10630;C10631;C10632;C10633	Veine phrénique supérieure droite, note 687 : nom parallèle à l'artère, non trajet imposé. Autres retours distincts, perfusion du diaphragme non équivalente au débit veineux ; preuves spécifiques à rechercher.	A_REVOIR	VERIFIE_SOURCE
 4756	differe	C0326;C10634;C10635;C10636;C10637	Subcostale droite, note 688 : distinguer repère, jonctions dorsales, connexions régionales et débit ; pas de transposition artérielle ni de couverture d'âge.	A_REVOIR	VERIFIE_SOURCE
 4757	differe	C0326;C10638;C10639;C10640;C10641;C10642;C10643	Lombaire ascendante droite, note 689 : continuité, repères, variantes des raccords, valvules et débits signés ; voie collatérale non garantie, âge non qualifié.	A_REVOIR	VERIFIE_SOURCE
-4758	rattache	C0329	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4759	differe	C0329	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
+4758	rattache	C0329;C10644;C10645;C10646;C10647;C10648;C10649;C10650	Collecteur accessoire : distinguer raccords transversaux, continuité, destination brachiocéphalique, latéralité, âge et débit ; variantes anatomiques sans qualification fonctionnelle.	A_REVOIR	VERIFIE_SOURCE
+4759	differe	C0329;C10651;C10652;C10653;C10654;C10655	Retours moyens gauches : limites par niveau conditionnelles, branches partagées et réseaux pariétal/vertébral à vérifier, pas de symétrie ni de flux présumé.	A_REVOIR	VERIFIE_SOURCE
 4760	differe	C0329	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4761	differe	C0329	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE
 4762	differe	C0329	Affluent thoracique ou lombaire à identifier par niveau, côté et connexion effective	A_REVOIR	VERIFIE_SOURCE

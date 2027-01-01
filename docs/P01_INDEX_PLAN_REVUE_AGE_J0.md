@@ -5,7 +5,7 @@ Le plan documentaire est réparti en deux fichiers TSV de même en-tête, à lir
 | Partie | Fichier | Lignes | Intervalle |
 |---|---|---:|---|
 | 01 | [Historique](P01_PLAN_REVUE_AGE_J0.tsv) | 2500 | V0001–V2500 |
-| 02 | [Suite](P01_PLAN_REVUE_AGE_J0_SUITE.tsv) | 1957 | V2501–V4457 |
-| Total | Union des deux | 4457 | V0001–V4457 |
+| 02 | [Suite](P01_PLAN_REVUE_AGE_J0_SUITE.tsv) | 1968 | V2501–V4468 |
+| Total | Union des deux | 4468 | V0001–V4468 |
 
 La séparation du 31 décembre à 04 h a été vérifiée par reconstruction exacte des lignes du plan avant séparation. Le [plan fonctionnel](P01_PLAN_REVUE_FONCTIONNELLE_J0.tsv) conserve tous les liens. Les 320 fichiers de scripts et workflows présents sur cette révision ont été relus pour rechercher le nom de plan ; aucune référence correspondante détectée. Aucun script ni code modifié.

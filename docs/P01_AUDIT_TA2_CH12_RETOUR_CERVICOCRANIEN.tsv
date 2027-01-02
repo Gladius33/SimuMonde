@@ -15,8 +15,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4813	rattache	C0334;C10958;C10959;C10960;C10961;C10962;C10963	Veine laryngée supérieure, rapports variables, connexions, microvascularisation partagée, dynamique et âge ; distincte du nerf, de l'artère et des lymphatiques.	A_REVOIR	VERIFIE_SOURCE
 4814	rattache	C0334;C10964;C10965;C10966;C10967;C10968;C10969	Veine thyroïdienne moyenne, note 696/alias Kocher, présence et terminaisons conditionnelles, développement et bilan hormonal partagé.	A_REVOIR	VERIFIE_SOURCE
 4815	rattache	C0334;C10970;C10971;C10972;C10973;C10974;C10975	Veine sternocléidomastoïdienne, territoire musculaire, rapports nerveux et drainage des tissus voisins distincts ; dynamique et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
-4816	rattache	C0335	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4817	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4816	rattache	C0335;C10976;C10977;C10978;C10979;C10980;C10981	Collecteur facial commun C0335, note 697 : confluence et terminaisons conditionnelles, morphométrie, affluents, âge et bilan sans duplication.	A_REVOIR	VERIFIE_SOURCE
+4817	rattache	C0335;C10982;C10983;C10984;C10985;C10986;C10987;C10988	Veine faciale distincte de C0335 et de l'artère, rapports, sorties, lit régional, valvules, dynamique et âge à instruire.	A_REVOIR	VERIFIE_SOURCE
 4818	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4819	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4820	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

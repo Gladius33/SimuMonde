@@ -13,8 +13,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4811	rattache	C0334;C10946;C10947;C10948;C10949;C10950	Veine profonde linguale, territoire veineux distinct de l'apport artériel, sorties, mécanique et âge à instruire.	A_REVOIR	VERIFIE_SOURCE
 4812	rattache	C0334;C10951;C10952;C10953;C10954;C10955;C10956;C10957	Veine thyroïdienne supérieure, confluences conditionnelles, lit capillaire partagé, bilan hormonal et âge ; aucun débit déduit du volume.	A_REVOIR	VERIFIE_SOURCE
 4813	rattache	C0334;C10958;C10959;C10960;C10961;C10962;C10963	Veine laryngée supérieure, rapports variables, connexions, microvascularisation partagée, dynamique et âge ; distincte du nerf, de l'artère et des lymphatiques.	A_REVOIR	VERIFIE_SOURCE
-4814	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4815	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4814	rattache	C0334;C10964;C10965;C10966;C10967;C10968;C10969	Veine thyroïdienne moyenne, note 696/alias Kocher, présence et terminaisons conditionnelles, développement et bilan hormonal partagé.	A_REVOIR	VERIFIE_SOURCE
+4815	rattache	C0334;C10970;C10971;C10972;C10973;C10974;C10975	Veine sternocléidomastoïdienne, territoire musculaire, rapports nerveux et drainage des tissus voisins distincts ; dynamique et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4816	rattache	C0335	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4817	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4818	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

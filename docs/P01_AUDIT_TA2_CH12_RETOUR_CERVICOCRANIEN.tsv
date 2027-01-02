@@ -17,8 +17,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4815	rattache	C0334;C10970;C10971;C10972;C10973;C10974;C10975	Veine sternocléidomastoïdienne, territoire musculaire, rapports nerveux et drainage des tissus voisins distincts ; dynamique et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4816	rattache	C0335;C10976;C10977;C10978;C10979;C10980;C10981	Collecteur facial commun C0335, note 697 : confluence et terminaisons conditionnelles, morphométrie, affluents, âge et bilan sans duplication.	A_REVOIR	VERIFIE_SOURCE
 4817	rattache	C0335;C10982;C10983;C10984;C10985;C10986;C10987;C10988	Veine faciale distincte de C0335 et de l'artère, rapports, sorties, lit régional, valvules, dynamique et âge à instruire.	A_REVOIR	VERIFIE_SOURCE
-4818	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4819	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4818	rattache	C0335;C10989;C10990;C10991;C10992;C10993;C10994	Veine angulaire : segment facial partagé, communications intercanthales/orbitaires conditionnelles, valvules des affluents, mécanique et hypothèse thermique contradictoire, âge et bilan.	A_REVOIR	VERIFIE_SOURCE
+4819	rattache	C0335;C10995;C10996;C10997;C10998;C10999;C11000	Veines supratrochléaires (ancien nom frontal), pluralité des collecteurs, réseau cutané partagé, géométrie, sorties variables, âge et bilan distincts.	A_REVOIR	VERIFIE_SOURCE
 4820	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4821	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4822	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

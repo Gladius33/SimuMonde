@@ -47,8 +47,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4789	rattache	C0330;C0331;C10813;C10814;C10815;C10816	Musculophréniques : repère TA2, jonctions et territoire à confirmer, distinctes des autres veines phréniques et artères ; perfusion costale indirecte, âge et flux non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4790	rattache	C0330;C0331;C10817;C10818;C10819;C10820;C10821;C10822	Intercostales antérieures : collecteurs par niveau, territoires et perforantes, continuités veineuses à démontrer, perfusion indirecte et comparaison anatomique d'âge distincte, flux non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4791	rattache	C0330;C0331;C9748;C10823;C10824;C10825;C10826;C10827	Intercostale suprême : première postérieure distinguée des collecteurs supérieurs plurisegmentaires, terminaison à démontrer, anciens noms ambigus, rapports et valves non établis, âge et débit non qualifiés.	A_REVOIR	VERIFIE_SOURCE
-4792	rattache	C0330	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4793	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+4792	rattache	C0330;C10828;C10829;C10830;C10831;C10832	Brachiocéphalique droite : formation et confluence, rapports latéralisés, repères pédiatriques distincts, paroi et bilan non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4793	rattache	C0330;C0331;C0333;C10833;C10834;C10835;C10836;C10837;C10838	Thyroïdienne inférieure droite conditionnelle : individualisation, destinations variables et tronc commun, rapport prétrachéal, connexions prénatales thyro-thymiques, morphométrie, débit et transport non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4794	rattache	C0331	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4795	rattache	C0333	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
 4796	repere	C0333	Catégorie ou réseau ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE

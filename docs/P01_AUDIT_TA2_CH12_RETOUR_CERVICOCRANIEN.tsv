@@ -7,8 +7,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4805	repere	C0334;C10909;C10910;C10911;C10912;C10913;C10914	Plexus pharyngien non additif ; sous-régions hypopharyngées, interfaces rétropharyngées et terminaisons à démontrer ; mécanique et âge à instruire.	A_REVOIR	VERIFIE_SOURCE
 4806	repere	C0334;C10915;C10916;C10917;C10918;C10919;C10920	Collectif des veines pharyngiennes, rattachements et valvules conditionnels, rapports nerveux et flux régionaux à vérifier ; non additif.	A_REVOIR	VERIFIE_SOURCE
 4807	rattache	C0334;C10921;C10922;C10923;C10924;C10925;C10926;C10927	Veine linguale, confluences conditionnelles, territoires, valvules, microcirculation, mouvement et âge ; ne pas assimiler aux apports artériels.	A_REVOIR	VERIFIE_SOURCE
-4808	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4809	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4808	repere	C0334;C10928;C10929;C10930;C10931;C10932;C10933	Collectif dorsal non additif, lits papillaires partagés et sorties à démontrer ; maturation et perfusion distinctes.	A_REVOIR	VERIFIE_SOURCE
+4809	rattache	C0334;C10934;C10935;C10936;C10937;C10938;C10939	Veine satellite du XII linguale, rapports, voies du plancher et terminaison conditionnelle ; distincte des émissaires crâniens et du nerf.	A_REVOIR	VERIFIE_SOURCE
 4810	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4811	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4812	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

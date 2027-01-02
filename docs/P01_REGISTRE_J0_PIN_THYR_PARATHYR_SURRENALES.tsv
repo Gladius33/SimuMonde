@@ -16,7 +16,7 @@ C1623	A09	C0244	cell	Thyréocyte C, population distincte des cellules T	TH08:H3.
 C1624	A09	C1620	component	Colloïde du follicule thyroïdien, distinct de C1567	TH08:H3.08.02.4.00010	G12;G07	deferred	NON_EVALUE
 C1625	A09	C1624	component	Bulle colloïdale, repère morphologique sans volume imposé	TH08:H3.08.02.4.00011	G12	deferred	NON_EVALUE
 C1626	A09	-	organ	Glande thyroïdienne accessoire, occurrence conditionnelle anatomique distincte de prolongement pyramidal continu ; pas de sécrétion supposée.	TH08:H3.08.02.4.00012;TA11:3869	G12;G07	deferred	NON_EVALUE
-C1627	A04	C0244	compartment	Réseau capillaire périfolliculaire de la thyroïde ; distinguer le compartiment et les associations angiofolliculaires C8757, sans loi de sécrétion déduite. Raccord macro-micro avec C9646 à instruire via C9650 ; ne pas dupliquer le lit.	TH08:H3.08.02.4.00013	G08;G12	deferred	NON_EVALUE
+C1627	A04	C0244	compartment	Réseau capillaire périfolliculaire de la thyroïde ; distinguer le compartiment et les associations angiofolliculaires C8757, sans loi de sécrétion déduite. Raccord macro-micro avec C9646 à instruire via C9650 ; ne pas dupliquer le lit. TA4812 C10953 : continuité veinulaire supérieure à instruire sans second lit.	TH08:H3.08.02.4.00013	G08;G12	deferred	NON_EVALUE
 C1628	A12	C0244	compartment	Réseau lymphocapillaire périvasculaire thyroïdien	TH08:H3.08.02.4.00014	G08;G12	deferred	NON_EVALUE
 C1629	A09	C0245	cell	Cellule endocrine parathyroïdienne, catégorie ; différencier morphotypes, contenu, activité et dosage circulant.	TH08:H3.08.02.5.00002	G11;G12	deferred	NON_EVALUE
 C1630	A09	C1629	cell	Cellule principale parathyroïdienne claire, aspect histologique dépendant de méthode ; pas d'état sécrétoire imposé.	TH08:H3.08.02.5.00003	G11;G12	deferred	NON_EVALUE

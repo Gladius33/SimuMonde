@@ -23,8 +23,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4821	rattache	C0335;C11007;C11008;C11009;C11010;C11011;C11012	Veines palpébrales supérieures : groupe distinct, lits et apports artériels, lymphatiques, sorties propres à vérifier, microcirculation et clignement selon âge.	A_REVOIR	VERIFIE_SOURCE
 4822	rattache	C0335;C11013;C11014;C11015;C11016;C11017;C11018;C11019	Veines nasales externes : groupe et ancien nom dorsal, plans, pont intercanthal partagé, tissu sous la pointe, lymphe et muqueuse distinguées, perfusion et âge.	A_REVOIR	VERIFIE_SOURCE
 4823	rattache	C0335;C11020;C11021;C11022;C11023;C11024;C11025	Veines palpébrales inférieures : groupe, variantes du collecteur, plans, sorties profondes et lymphatiques séparées, dynamique et bilan par âge.	A_REVOIR	VERIFIE_SOURCE
-4824	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4825	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4824	rattache	C0335;C11026;C11027;C11028;C11029;C11030;C11031;C11032	Veine labiale supérieure : identité, plans cutané/muqueux, affluents, valvules, microvascularisation périnatale, variations et dynamique.	A_REVOIR	VERIFIE_SOURCE
+4825	rattache	C0335;C11033;C11034;C11035;C11036;C11037;C11038;C11039	Veines labiales inférieures : groupe, sorties, lits communs, valvules, développement séparé des lymphatiques, perfusion et mécanique.	A_REVOIR	VERIFIE_SOURCE
 4826	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4827	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4828	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

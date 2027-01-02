@@ -7,8 +7,8 @@ Pour garder les fichiers documentaires lisibles et transportables, le compagnon 
 | 01a | [Historique, première partie](P01_RAPPROCHEMENTS_J0.tsv) | 4000 | 4 000 premières lignes de l'historique original, avec affinements versionnés en place |
 | 01b | [Historique, suite](P01_RAPPROCHEMENTS_J0_HISTORIQUE_SUITE.tsv) | 595 | 595 dernières lignes de l'historique original, ordre conservé jusqu'à TH08 f96–97 |
 | 02 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_02.tsv) | 4072 | TH08 f98–117, rubrique f121, TA2, nouveaux rapprochements jusqu’à 4508 (et repère anticipé 6569) (raccordements historiques affinés en 01a) |
-| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 273 | Nouvelles dispositions TA4510–4823 (4548–4549 et autres clés historiques affinées en 01a) ; les parties antérieures restent disponibles pour affinements |
-| Total | Union des quatre fichiers | 8940 | Clés historiques et nouvelles dispositions conservées |
+| 03 | [Suite](P01_RAPPROCHEMENTS_J0_PARTIE_03.tsv) | 275 | Nouvelles dispositions TA4510–4825 (4548–4549 et autres clés historiques affinées en 01a) ; les parties antérieures restent disponibles pour affinements |
+| Total | Union des quatre fichiers | 8942 | Clés historiques et nouvelles dispositions conservées |
 
 Le [compagnon H309](P01_RAPPROCHEMENT_TH08_CARDIAQUE_H309.tsv) reste distinct : 161 lignes documentaires, 160 avec C. Les fichiers sources et le plan de revue restent les dénominateurs de référence. Les parties du compagnon ne sont pas des dénominateurs anatomiques ou fonctionnels.
 
@@ -728,3 +728,5 @@ Le 2 janvier à 11 h, TA4818 et TA4819 détaillées. 2 nouvelles clés ; 8936 li
 Le 2 janvier à 11 h 30, TA4820 et TA4821 détaillées. 2 nouvelles clés ; 8938 lignes, 8891 clés distinctes, 47 lignes contextuelles héritées. Vingt-deux positions cervicocrâniennes relues sur 142 ; compteur TA2 inchangé.
 
 Le 2 janvier à 12 h, TA4822 et TA4823 détaillées. 2 nouvelles clés ; 8940 lignes, 8893 clés distinctes, 47 lignes contextuelles héritées. Vingt-quatre positions cervicocrâniennes relues sur 142 ; compteur TA2 inchangé.
+
+Le 2 janvier à 12 h 30, TA4824 et TA4825 détaillées. 2 nouvelles clés ; 8942 lignes, 8895 clés distinctes, 47 lignes contextuelles héritées. Vingt-six positions cervicocrâniennes relues sur 142 ; compteur TA2 inchangé.

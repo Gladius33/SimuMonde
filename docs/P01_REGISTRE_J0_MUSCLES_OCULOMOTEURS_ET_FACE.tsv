@@ -27,7 +27,7 @@ C5980	A03	C4467	region	Partie palpébrale profonde (Horner), trajet derrière r�
 C5981	A03	C5978	region	Portion orbitaire de l'orbiculaire, contour palpébral externe ; recrutement et fermeture selon tâche.	TA04:2070	G06;G12;G13	deferred	NON_EVALUE
 C5982	A03	C3174	structure	Corrugateur du sourcil, trajet interdigitant avec les plans voisins ; contribution au mouvement sourcilier selon tâche.	TA04:2071	G06;G12;G13	deferred	NON_EVALUE
 C5983	A03	C3174	structure	Abaisseur du sourcil, limites et variations individualisées ; ne pas l'assimiler au corrugateur ou à l'orbiculaire.	TA04:2072	G06;G12;G13	deferred	NON_EVALUE
-C5984	A03	C3174	structure	Orbiculaire des lèvres, réseau de fibres et continuités commissurales ; distinguer ouverture de bouche et fermeture mandibulaire.	TA04:2073	G05;G06;G12;G13	deferred	NON_EVALUE
+C5984	A03	C3174	structure	Orbiculaire des lèvres, réseau de fibres et continuités commissurales ; distinguer ouverture de bouche et fermeture mandibulaire. TA4824–4825 C11027/C11032/C11039 : rapports des collecteurs et mécanique labiale ; couplage débit–contraction non établi.	TA04:2073	G05;G06;G12;G13	deferred	NON_EVALUE
 C5985	A03	C5984	region	Portion marginale de l'orbiculaire des lèvres ; géométrie et déformation du bord labial.	TA04:2074	G05;G06;G12;G13	deferred	NON_EVALUE
 C5986	A03	C5984	region	Portion labiale de l'orbiculaire, distribution des fibres distincte du bord marginal.	TA04:2075	G05;G06;G12;G13	deferred	NON_EVALUE
 C5987	A03	C3174	structure	Abaisseur de l'angle de la bouche, insertion commissurale, déplacement à mesurer selon coactivation.	TA04:2076	G05;G06;G12;G13	deferred	NON_EVALUE

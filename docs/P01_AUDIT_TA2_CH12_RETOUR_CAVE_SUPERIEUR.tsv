@@ -33,8 +33,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4775	rattache	C0330;C0331;C9588;C10732;C10733;C10734;C10735;C10736;C10737	Collectif péricardiacophrénique note 691 : territoires partagés, latéralité et terminaisons directes ou indirectes, rapports phréniques, valves conditionnelles, âge et flux inconnus. Pas d'identité automatique avec TA4755/4769.	A_REVOIR	VERIFIE_SOURCE
 4776	rattache	C0330;C0331;C10738;C10739;C10740;C10741;C10742	Affluents médiastinaux brachiocéphaliques : distinguer territoires déjà nommés, réseau partagé, lymphe et collatérales pathologiques. Débit et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4777	rattache	C0330;C0331;C8410;C10743;C10744;C10745;C10746;C10747	Affluents bronchiques brachiocéphaliques : terminaison nommée, plexus, drainage pulmonaire et systémique distincts, anomalies et obstruction hors sain, flux et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
-4778	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE
-4779	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE
+4778	rattache	C0330;C0331;C9583;C10748;C10749;C10750;C10751;C10752;C10753	Veines trachéales : lit mural, retours prétrachéaux et thyroïdiens distingués, connexion pulmonaire distale, vascularisation fœtale, âge et flux non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4779	rattache	C0330;C0331;C0436;C10754;C10755;C10756;C10757;C10758;C10759	Affluents œsophagiens brachiocéphaliques : territoire cervical, plexus, drainage thoracique pulmonaire et frontière portale distincts, âge et flux non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4780	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE
 4781	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE
 4782	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE

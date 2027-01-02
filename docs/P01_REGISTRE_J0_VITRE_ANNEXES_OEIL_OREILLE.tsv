@@ -11,7 +11,7 @@ C4463	T02	C4462	tissue	Derme de paupière, occurrence régionale de tissu cutan�
 C4464	A11	C4462	structure	Tarse palpébral, charpente fibroconjonctive à distinguer du cartilage. Réseaux C9091/C9092/C9095/C9096 en rapport avec le tarse, pas de nouveau tarse.	TH08:H3.11.08.6.01003[f112]	G09;G13	deferred	NON_EVALUE
 C4465	A13	C4462	structure	Cil palpébral (poil), distinct du cil cellulaire	TH08:H3.11.08.6.01004[f112]	G09;G13	deferred	NON_EVALUE
 C4466	A11	C4462	structure	Glande sébacée ciliaire de la paupière, distincte de glande tarsale	TH08:H3.11.08.6.01005[f112]	G09;G13	deferred	NON_EVALUE
-C4467	T03	C4462	structure	Partie palpébrale de l'orbiculaire de l'œil ; fermeture mécanique à relier au film. Branches perforantes C9097 à distinguer de la commande de fermeture.	TH08:H3.11.08.6.01006[f112]	G06;G12;G13	deferred	NON_EVALUE
+C4467	T03	C4462	structure	Partie palpébrale de l'orbiculaire de l'œil ; fermeture mécanique à relier au film. Branches perforantes C9097 à distinguer de la commande de fermeture. TA4821 C11012 : cinématique de fermeture et retour veineux palpébral à vérifier conjointement, sans effet de pompe présumé.	TH08:H3.11.08.6.01006[f112]	G06;G12;G13	deferred	NON_EVALUE
 C4468	A11	C4462	structure	Glande lacrymale accessoire, localisation et nombre variables	TH08:H3.11.08.6.01007[f112]	G09;G13	deferred	NON_EVALUE
 C4469	A11	C4462	structure	Glande sudoripare palpébrale ou ciliaire, sécrétion distincte du sébum et des larmes	TH08:H3.11.08.6.01008[f112]	G09;G13	deferred	NON_EVALUE
 C4470	A11	C4462	structure	Glande sébacée tarsale, distinguer acini, orifice et sécrétion lipidique	TH08:H3.11.08.6.01009[f112]	G09;G13	deferred	NON_EVALUE

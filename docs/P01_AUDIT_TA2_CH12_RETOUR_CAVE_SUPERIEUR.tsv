@@ -37,8 +37,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4779	rattache	C0330;C0331;C0436;C10754;C10755;C10756;C10757;C10758;C10759	Affluents œsophagiens brachiocéphaliques : territoire cervical, plexus, drainage thoracique pulmonaire et frontière portale distincts, âge et flux non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4780	rattache	C0330;C0331;C0345;C10760;C10761;C10762;C10763;C10764;C10765;C10766;C10767	Veine vertébrale : organisation plexiforme, variantes segmentaires et terminales, raccords craniocervicaux, posture, vitesse et débit distincts, âge non qualifié.	A_REVOIR	VERIFIE_SOURCE
 4781	rattache	C0330;C0331;C9724;C10768;C10769;C10770;C10771;C10772	Veine occipitale : retour superficiel, veine satellite inconstante, connexion suboccipitale à vérifier, émissaires distinctes, débit et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
-4782	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE
-4783	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+4782	rattache	C0330;C0331;C9724;C10773;C10774;C10775;C10776;C10777	Veine vertébrale antérieure note 692 : trajet extra-foraminal, sorties suboccipitales, relations segmentaires et craniocervicales, flux et âge non qualifiés.	A_REVOIR	VERIFIE_SOURCE
+4783	rattache	C0330;C0331;C10760;C10778;C10779;C10780;C10781;C10782	Veine vertébrale accessoire inconstante (parenthèses, note 693) : passage C7 et terminaison à démontrer ensemble, distinguer contenu de C7 et dédoublement terminal, hypothèses de développement, âge et débit non qualifiés.	A_REVOIR	VERIFIE_SOURCE
 4784	repere	C0330;C0331	Catégorie ou réseau ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
 4785	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE
 4786	differe	C0330;C0331	Affluent de cette tranche ; préciser territoire et côté sans appliquer un drainage symétrique	A_REVOIR	VERIFIE_SOURCE

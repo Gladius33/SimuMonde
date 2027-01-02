@@ -21,8 +21,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4819	rattache	C0335;C10995;C10996;C10997;C10998;C10999;C11000	Veines supratrochléaires (ancien nom frontal), pluralité des collecteurs, réseau cutané partagé, géométrie, sorties variables, âge et bilan distincts.	A_REVOIR	VERIFIE_SOURCE
 4820	rattache	C0335;C11001;C11002;C11003;C11004;C11005;C11006	Veine supraorbitaire : identité, transverse, connexion diploïque conditionnelle, sorties orbitaires, lit frontal et bilan à instruire.	A_REVOIR	VERIFIE_SOURCE
 4821	rattache	C0335;C11007;C11008;C11009;C11010;C11011;C11012	Veines palpébrales supérieures : groupe distinct, lits et apports artériels, lymphatiques, sorties propres à vérifier, microcirculation et clignement selon âge.	A_REVOIR	VERIFIE_SOURCE
-4822	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4823	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4822	rattache	C0335;C11013;C11014;C11015;C11016;C11017;C11018;C11019	Veines nasales externes : groupe et ancien nom dorsal, plans, pont intercanthal partagé, tissu sous la pointe, lymphe et muqueuse distinguées, perfusion et âge.	A_REVOIR	VERIFIE_SOURCE
+4823	rattache	C0335;C11020;C11021;C11022;C11023;C11024;C11025	Veines palpébrales inférieures : groupe, variantes du collecteur, plans, sorties profondes et lymphatiques séparées, dynamique et bilan par âge.	A_REVOIR	VERIFIE_SOURCE
 4824	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4825	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4826	differe	C0335	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

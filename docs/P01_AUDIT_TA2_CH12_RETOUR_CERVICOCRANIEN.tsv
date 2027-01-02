@@ -3,8 +3,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4801	rattache	C0334;C10883;C10884;C10885;C10886;C10887;C10888	Bulbe supérieur segment non additif ; morphométrie, variantes, développement et flux à distinguer ; aucune règle absolue d'apparition chez le nouveau-né.	A_REVOIR	VERIFIE_SOURCE
 4802	rattache	C0334;C10889;C10890;C10891;C10892;C10893;C10894;C10895	Collecteur cochléaire inférieur, canal accessoire et drainage cochléovestibulaire ; continuité terminale individuelle à instruire sans assimiler périlymphe et sang.	A_REVOIR	VERIFIE_SOURCE
 4803	rattache	C0334;C10896;C10897;C10898;C10899;C10900;C10901	Bulbe inférieur segment non additif ; morphométrie, valvule et confluence distinctes ; compétence et reflux conditionnels.	A_REVOIR	VERIFIE_SOURCE
-4804	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4805	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4804	repere	C0334;C10902;C10903;C10904;C10905;C10906;C10907;C10908	Collectif des veines méningées, issues durales distinctes du retour cérébral, voies diploïques et extracrâniennes conditionnelles ; non additif.	A_REVOIR	VERIFIE_SOURCE
+4805	repere	C0334;C10909;C10910;C10911;C10912;C10913;C10914	Plexus pharyngien non additif ; sous-régions hypopharyngées, interfaces rétropharyngées et terminaisons à démontrer ; mécanique et âge à instruire.	A_REVOIR	VERIFIE_SOURCE
 4806	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4807	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4808	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

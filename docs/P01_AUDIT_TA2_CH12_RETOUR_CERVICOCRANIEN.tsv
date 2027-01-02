@@ -9,8 +9,8 @@ ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_dec
 4807	rattache	C0334;C10921;C10922;C10923;C10924;C10925;C10926;C10927	Veine linguale, confluences conditionnelles, territoires, valvules, microcirculation, mouvement et âge ; ne pas assimiler aux apports artériels.	A_REVOIR	VERIFIE_SOURCE
 4808	repere	C0334;C10928;C10929;C10930;C10931;C10932;C10933	Collectif dorsal non additif, lits papillaires partagés et sorties à démontrer ; maturation et perfusion distinctes.	A_REVOIR	VERIFIE_SOURCE
 4809	rattache	C0334;C10934;C10935;C10936;C10937;C10938;C10939	Veine satellite du XII linguale, rapports, voies du plancher et terminaison conditionnelle ; distincte des émissaires crâniens et du nerf.	A_REVOIR	VERIFIE_SOURCE
-4810	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
-4811	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4810	rattache	C0334;C10940;C10941;C10942;C10943;C10944;C10945	Veine sublinguale, satellite du conduit glandulaire distinct, connexions et bilan à démontrer ; lit local C8783 réutilisé.	A_REVOIR	VERIFIE_SOURCE
+4811	rattache	C0334;C10946;C10947;C10948;C10949;C10950	Veine profonde linguale, territoire veineux distinct de l'apport artériel, sorties, mécanique et âge à instruire.	A_REVOIR	VERIFIE_SOURCE
 4812	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4813	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4814	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

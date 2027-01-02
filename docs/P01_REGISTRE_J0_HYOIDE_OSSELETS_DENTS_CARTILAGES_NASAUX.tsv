@@ -1,0 +1,53 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5065	A01	-	structure	Os hyoïde, support mobilisable de la langue et du larynx ; position relative et attaches à distinguer de leurs commandes	TA02:876	G02;G05;G06;G12;G15	deferred	NON_EVALUE
+C5066	A01	C5065	region	Corps de l'hyoïde, support médian dont jonctions aux cornes dépendent du stade	TA02:877	G02;G05;G06;G12;G15	deferred	NON_EVALUE
+C5067	A01	C5065	region	Petite corne hyoïdienne, relief latéralisable distinct de la grande corne	TA02:878	G02;G05;G06;G12;G15	deferred	NON_EVALUE
+C5068	A01	C5065	region	Grande corne hyoïdienne, relief latéralisable et jonction au corps d'état variable	TA02:879	G02;G05;G06;G12;G15	deferred	NON_EVALUE
+C5069	A01	C4506	structure	Marteau, élément de chaîne ossiculaire solidaire de la membrane par ses attaches ; pas une source sonore	TA02:881	G06;G08;G13;G15	deferred	NON_EVALUE
+C5070	A01	C5069	region	Manche du marteau, liaison à la membrane tympanique C4499, mouvement relatif à mesurer	TA02:882	G06;G08;G13;G15	deferred	NON_EVALUE
+C5071	A01	C5069	region	Tête du marteau, support de la jonction avec l'enclume	TA02:883	G06;G08;G13;G15	deferred	NON_EVALUE
+C5072	A01	C5071	interface	Surface articulaire de la tête du marteau, distincte de la surface opposée de l'enclume et de l'articulation entière	TA02:884	G06;G08;G13;G15	deferred	NON_EVALUE
+C5073	A01	C5069	region	Col du marteau, segment porteur entre tête et manche	TA02:885	G06;G08;G13;G15	deferred	NON_EVALUE
+C5074	A01	C5069	region	Processus latéral du marteau, relief régional en rapport avec la membrane tympanique	TA02:886	G06;G08;G13;G15	deferred	NON_EVALUE
+C5075	A01	C5069	region	Processus antérieur du marteau, support régional des attaches, distinct du canal facial	TA02:887	G06;G08;G13;G15	deferred	NON_EVALUE
+C5076	A01	C4506	structure	Enclume, maillon intermédiaire latéralisable entre marteau et étrier	TA02:888	G06;G08;G13;G15	deferred	NON_EVALUE
+C5077	A01	C5076	region	Corps de l'enclume, support de la surface articulaire avec le marteau	TA02:889	G06;G08;G13;G15	deferred	NON_EVALUE
+C5078	A01	C5077	interface	Surface articulaire malléaire de l'enclume, contrepartie de TA02:884 ; non deuxième articulation	TA02:890	G06;G08;G13;G15	deferred	NON_EVALUE
+C5079	A01	C5076	region	Longue branche de l'enclume, segment de transmission jusqu'au relief lenticulaire	TA02:891	G06;G08;G13;G15	deferred	NON_EVALUE
+C5080	A01	C5079	region	Processus lenticulaire de l'enclume, relief terminal distinct de l'étrier	TA02:892	G06;G08;G13;G15	deferred	NON_EVALUE
+C5081	A01	C5080	interface	Surface articulaire stapédienne du processus lenticulaire, opposée à celle de la tête de l'étrier	TA02:893	G06;G08;G13;G15	deferred	NON_EVALUE
+C5082	A01	C5076	region	Courte branche de l'enclume, support de fixation régionale distinct de la branche longue	TA02:894	G06;G08;G13;G15	deferred	NON_EVALUE
+C5083	A01	C4506	structure	Étrier, troisième élément de transmission ossiculaire ; interface cochléaire à distinguer du liquide	TA02:895	G06;G08;G13;G15	deferred	NON_EVALUE
+C5084	A01	C5083	region	Tête de l'étrier, support de l'interface avec l'enclume	TA02:896	G06;G08;G13;G15	deferred	NON_EVALUE
+C5085	A01	C5084	interface	Surface articulaire de la tête de l'étrier, face opposée à TA02:893	TA02:897	G06;G08;G13;G15	deferred	NON_EVALUE
+C5086	A01	C5083	region	Branche antérieure de l'étrier, bras osseux distinct de la branche postérieure	TA02:898	G06;G08;G13;G15	deferred	NON_EVALUE
+C5087	A01	C5083	region	Branche postérieure de l'étrier, bras osseux distinct de l'antérieure	TA02:899	G06;G08;G13;G15	deferred	NON_EVALUE
+C5088	A01	C5083	interface	Platine de l'étrier, frontière mécanique avec fenêtre vestibulaire et ligament annulaire ; ne pas assimiler déplacement, pression et volume liquidien	TA02:900	G06;G08;G13;G15	deferred	NON_EVALUE
+C5089	A01	-	region	Arcade dentaire maxillaire, arrangement collectif de dents selon leur stade ; distinct de l'arc alvéolaire C4994	TA02:902	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5090	A01	-	region	Arcade dentaire mandibulaire, arrangement collectif de dents selon leur stade ; distinct de l'arc alvéolaire C5045	TA02:903	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5091	A01	C3267	structure	Incisive, type de dent dont identité, site et stade d'éruption définissent l'instance	TA02:906	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5092	A01	C3267	structure	Canine, type de dent distinct de l'incisive et de ses propres éléments tissulaires	TA02:907	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5093	A01	C3267	structure	Prémolaire, type de dent de dentition permanente ; ne pas la créer dans la dentition temporaire	TA02:909	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5094	A01	C3267	structure	Molaire, type de dent à contextualiser selon dentition temporaire ou permanente	TA02:910	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5095	A01	C5094	structure	Troisième molaire permanente, présence, formation et éruption variables ; aucune instance imposée	TA02:911	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5096	A01	C3268	interface	Surface occlusale dentaire, interface masticatoire distincte du contact effectivement chargé ; forme selon type	TA02:916	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5097	A01	C3268	region	Face vestibulaire de la dent, repère orienté vers le vestibule	TA02:917	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5098	A01	C5097	region	Face labiale, spécialisation du repère vestibulaire en territoire antérieur	TA02:918	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5099	A01	C5097	region	Face buccale, spécialisation du repère vestibulaire en territoire postérieur	TA02:919	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5100	A01	C3268	region	Face palatine d'une dent maxillaire, à distinguer de la face linguale mandibulaire	TA02:920	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5101	A01	C3268	region	Face linguale d'une dent mandibulaire, repère orienté vers la langue	TA02:921	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5102	A01	C3268	interface	Face proximale, relation géométrique entre dents voisines et non contact systématique, note 126	TA02:922	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5103	A01	C5102	region	Face mésiale, orientation vers la médiane de l'arcade, convention dépendant de la position	TA02:923	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5104	A01	C5102	region	Face distale, orientation à l'opposé de la médiane de l'arcade	TA02:924	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5105	A01	C3268	region	Cuspide dentaire, relief de la couronne ; distinct des prolongements de la chambre et de la pulpe C3273/C3332	TA02:925	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5106	A01	C3270	region	Apex radiculaire, extrémité de racine distincte du foramen apical C3276 et de l'état de formation	TA02:928	G05;G06;G09;G11;G15	deferred	NON_EVALUE
+C5107	A01	-	structure	Grand cartilage alaire, support déformable latéralisable, non lumière ni valve complète	TA02:940	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5108	A01	C5107	region	Branche médiale du grand cartilage alaire, contribution à la région columellaire	TA02:941	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5109	A01	C6718	region	Partie membraneuse/mobile du septum nasal, territoire conjonctivo-cutanéo-muqueux entre bord caudal du cartilage septal et région columellaire ; synonymie TA2 avec columella, mais séparation clinique entre membrane et columelle entière. Distincte des branches médiales C5108.	TA02:942;TA06:3138	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5110	A01	C5107	region	Branche latérale du grand cartilage alaire, appui mobile de la paroi nasale	TA02:943	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5111	A01	-	structure	Petits cartilages alaires, ensemble régional de supports variables ; instancier selon morphologie	TA02:944	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5112	A01	-	structure	Cartilages nasaux accessoires, supports inconstants du tissu mou ; présence et nombre conditionnels	TA02:945	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5113	A01	C6718	structure	Cartilage de la cloison nasale, support septal distinct de C4714 (partie osseuse), C5109 (membraneuse), vomer C4954 et lame perpendiculaire C4930 ; proportions variables selon l'âge.	TA02:946;TA06:3139	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5114	A01	C5113	region	Processus latéral du cartilage septal nasal, support de paroi et relation à la région valvaire	TA02:947	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5115	A01	C5113	region	Processus postérieur du cartilage septal, suit la lame perpendiculaire et les limites vomériennes, note 128 ; longueur non imposée	TA02:948	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE
+C5116	A01	-	structure	Cartilage voméronasal, repère local de support distinct de l'organe voméronasal C6719 et de son ouverture éventuelle ; présence et morphologie à vérifier, aucune fonction chimiosensorielle déduite.	TA02:949	G01;G02;G06;G09;G13;G15	deferred	NON_EVALUE

@@ -1,0 +1,69 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4298	rattache	C0279;C8618;C8621;C8622	Origine médiane ou variant conditionnel ; les rapports au plan sagittal, connexions et maturation sont distincts.	A_REVOIR	VERIFIE_SOURCE
+4299	rattache	C0279;C8445;C8619	Nom de branches lombaires basses à distinguer du territoire du cinquième étage et de la classe C8438 ; pas de conduit permanent imposé.	A_REVOIR	VERIFIE_SOURCE
+4300	rattache	C0279;C8620;C8621	Branches latérales issues de la sacrale médiane ; ne pas les confondre avec TA2 4308 ; connexions anatomiques à instruire, débit non établi.	A_REVOIR	VERIFIE_SOURCE
+4301	rattache	C0280;C8623;C8625	Segment par côté, géométrie et mesures selon âge ; connexions et flux phasiques à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4302	rattache	C0281;C8624;C8625	Note 645 : ancien nom hypogastrique non additif ; distributions variables, référence de flux à instruire.	A_REVOIR	VERIFIE_SOURCE
+4303	repere	C0281;C8624;C8626	Note 646 : collectif de voies, tronc commun conditionnel, pas de débit additionnel ; départs indépendants possibles.	A_REVOIR	VERIFIE_SOURCE
+4304	rattache	C0281;C8626;C8627;C8631	Origines iliolombaires et rapports neurovasculaires à instancier par côté ; ne pas imposer provenance postérieure.	A_REVOIR	VERIFIE_SOURCE
+4305	rattache	C8627;C8628;C8619;C8632	Rameau lombaire et réseau segmentaire inférieur ; branche indépendante possible, perfusion effective à établir.	A_REVOIR	VERIFIE_SOURCE
+4306	rattache	C8627;C8629;C8631	Rameau spinal à distinguer d'un nerf, géométrie foraminale et destination à documenter, non preuve de perfusion médullaire.	A_REVOIR	VERIFIE_SOURCE
+4307	rattache	C8627;C8630;C5426;C6230	Rameau iliaque et territoire osseux/musculaire, distingue apport et mesure de débit ; branche indépendante possible.	A_REVOIR	VERIFIE_SOURCE
+4308	rattache	C0281;C8626;C8633;C8635;C8642	Note 647 : supérieur et inférieur habituellement, nombre/origine variables, distinct des rameaux de sacrale médiane TA2 4300.	A_REVOIR	VERIFIE_SOURCE
+4309	rattache	C8633;C8634;C5228;C5229;C5232	Rameaux spinaux sacrés : passage foraminal, niveau et voisinage neural ; aucune alimentation médullaire globale présumée.	A_REVOIR	VERIFIE_SOURCE
+4310	rattache	C0281;C8626;C8636;C6415;C6416;C6417	Glutéale supérieure, provenance et trajet variables ; ancien nom cranial non additif.	A_REVOIR	VERIFIE_SOURCE
+4311	rattache	C8636;C8637;C6415;C8641	Superficiel : arborisation musculaire et perforantes, territoire cutané non exclusif.	A_REVOIR	VERIFIE_SOURCE
+4312	rattache	C8636;C8638;C6416;C6417	Profond : distribution aux plans glutéaux et rapports neurovasculaires ; distinguer ramifications.	A_REVOIR	VERIFIE_SOURCE
+4313	rattache	C8638;C8639;C6416;C6417	Branche supérieure, rapprochement au trajet profond supérieur décrit, nombres de perforantes non imposés.	A_REVOIR	VERIFIE_SOURCE
+4314	rattache	C8638;C8640;C6416;C6417	Branche inférieure de l'axe supérieur, rapprochement au trajet profond inférieur décrit ; ne pas confondre avec glutéale inférieure.	A_REVOIR	VERIFIE_SOURCE
+4315	repere	C0281;C8624;C8643	Note 648 : collectif non additif à branches et configurations variables selon anatomie et profil ; pas de tronc toujours présent.	A_REVOIR	VERIFIE_SOURCE
+4316	rattache	C0283;C8644;C8645;C8650;C8651	Trajet ombilical selon stade ; séparer développement, flux fœtal, fermeture funiculaire et remodelage intra-abdominal.	A_REVOIR	VERIFIE_SOURCE
+4317	rattache	C0284;C8646;C8648;C8651	Portion proximale perméable : patence réelle, départ des branches et remodelage distaux distincts.	A_REVOIR	VERIFIE_SOURCE
+4318	rattache	C8646;C8600;C8649;C0381	Note 649 origine ombilicale souvent citée ; études emploient origines vésicales différentes ; arbitrage par origine observée, pas de doublon avec voie régionale.	A_REVOIR	VERIFIE_SOURCE
+4319	rattache	C8646;C8647;C7043;C7045	Rameaux urétériques de provenance déférentielle à distinguer des autres apports ; trajet et débit restent à établir.	A_REVOIR	VERIFIE_SOURCE
+4320	rattache	C8648;C0284;C0085;C7043	Branches vésicales supérieures : nomenclature et provenance réelle, nombre et territoire pariétal à instruire.	A_REVOIR	VERIFIE_SOURCE
+4321	rattache	C0285;C8650;C8651	Portion oblitérée distincte d'une fermeture fonctionnelle funiculaire aiguë ; étape tissulaire postnatale à instruire.	A_REVOIR	VERIFIE_SOURCE
+4322	rattache	C0286;C7685;C7691;C8652	Note 650 : ancien nom latéral non additif, ligament médial distinct du pli et du ligament médian de l'ouraque.	A_REVOIR	VERIFIE_SOURCE
+4323	rattache	C8653;C8658;C0281;C5826	Note 651 : origine variable et trajet propre, pas de rang obligatoire ni fusion avec les variantes 4360–4361.	A_REVOIR	VERIFIE_SOURCE
+4324	rattache	C8654;C8658;C5450	Rameau pubien distinct du réseau rétropubien et des variantes de connexion ; distinguer artère et veine.	A_REVOIR	VERIFIE_SOURCE
+4325	rattache	C8655;C8659;C8660;C5415;C5854	Rameau acétabulaire, pédicule fœtal et voies ligamentaires : anatomie et perfusion différentes.	A_REVOIR	VERIFIE_SOURCE
+4326	rattache	C8656;C5418;C6439	Rameau antérieur : territoire et bifurcation à confronter, distinct du nerf homonyme.	A_REVOIR	VERIFIE_SOURCE
+4327	rattache	C8657;C5412;C6450	Rameau postérieur distinct d'un départ depuis division iliaque postérieure.	A_REVOIR	VERIFIE_SOURCE
+4328	rattache	C8661;C0085;C0281	Marquage masculin de TA2 ; observation anatomique dans les deux sexes avec origine et territoire variables.	A_REVOIR	VERIFIE_SOURCE
+4329	rattache	C8662;C8663;C0383	Rameaux prostatiques de provenance vésicale inférieure, pas ensemble universel des pédicules.	A_REVOIR	VERIFIE_SOURCE
+4330	rattache	C0427;C0281;C0373;C8670	Réemploi de l'artère utérine générale, état maternel gestationnel distinct ; origine réelle à contrôler.	A_REVOIR	VERIFIE_SOURCE
+4331	rattache	C8664;C8669;C0428;C3579	Repère hélicin, microvascularisation endométriale et état placentaire non synonymes automatiques ; grain à revoir.	A_REVOIR	VERIFIE_SOURCE
+4332	rattache	C8665;C8671;C0377	Rameaux vaginaux de provenance utérine, connexions avec apport vaginal indépendant.	A_REVOIR	VERIFIE_SOURCE
+4333	differe	C8666;C0377;C8671	Variante parenthétique ; réseau longitudinal documenté, identité exacte du repère à instruire, aucune instance obligatoire.	A_REVOIR	VERIFIE_SOURCE
+4334	rattache	C8667;C8598;C8591	Rameau ovarique de provenance utérine, raccord à l'arc déjà documenté sans duplication.	A_REVOIR	VERIFIE_SOURCE
+4335	rattache	C8668;C8593;C0372	Rameau tubaire de provenance utérine, par opposition à ovarique, direction et partage de débit non imposés.	A_REVOIR	VERIFIE_SOURCE
+4336	rattache	C8672;C8665;C0427;C0377	Note 652 : provenance iliaque ou utérine, coexistence possible, distinguer branches et instances selon continuité réelle.	A_REVOIR	VERIFIE_SOURCE
+4337	rattache	C8673;C8661;C8672;C0085	Branche de provenance vaginale, pas synonymie automatique avec vésicale inférieure ; spécificité à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4338	rattache	C2168;C8674;C8678;C8679;C8611	Réemploi de la voie moyenne, alias non additifs ; présence, provenance, trajets et seuils d'identification variables.	A_REVOIR	VERIFIE_SOURCE
+4339	rattache	C8675;C2168;C8672;C0377	Rameaux vaginaux de provenance anorectale, destination à constater et distinguer des apports utérins.	A_REVOIR	VERIFIE_SOURCE
+4340	rattache	C8676;C2168;C8662;C8663	Rameaux prostatiques d'origine anorectale, distinguer d'un tronc commun et d'une origine vésicale.	A_REVOIR	VERIFIE_SOURCE
+4341	rattache	C2169;C8680;C8681;C2167	Réemploi, note 653 terminaison masculine et membrane ; provenance et rapports variables, distincts des voies accessoires.	A_REVOIR	VERIFIE_SOURCE
+4342	rattache	C2170;C8682;C6259;C8679	Réemploi, trajet et nombre régionaux, alias non additifs ; raccords pariétaux distincts de débit.	A_REVOIR	VERIFIE_SOURCE
+4343	rattache	C8683;C8687;C2169;C6257	Artère périnéale, branches et territoires à différencier des perforantes de provenance autre.	A_REVOIR	VERIFIE_SOURCE
+4344	rattache	C8684;C3630;C3634;C8687	Branches postérieures de provenance périnéale, distinguer grandes/petites lèvres et branchements externes.	A_REVOIR	VERIFIE_SOURCE
+4345	rattache	C8685;C0385;C3899;C8687	Branches scrotales postérieures, peau et septum distincts des apports testiculaires ; aucune thermorégulation déduite.	A_REVOIR	VERIFIE_SOURCE
+4346	rattache	C8688;C2169	Territoire vestibulaire distinct de C3653 et C7299, provenance précise à instruire.	A_REVOIR	VERIFIE_SOURCE
+4347	rattache	C8689;C2169	Bulbaire masculine distincte de l'urétrale ; rameaux glandulaires et variations à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4348	rattache	C8690;C2169	TA2 non sexué ; distinguer conduit nommé, réseaux muraux féminins et masculins.	A_REVOIR	VERIFIE_SOURCE
+4349	rattache	C8691;C2169	Voie profonde féminine distincte du réseau dorsal, rapport à la cloison à confirmer.	A_REVOIR	VERIFIE_SOURCE
+4350	rattache	C8692;C2169	Voie caverneuse masculine, apport dorsal complémentaire et origines variables.	A_REVOIR	VERIFIE_SOURCE
+4351	rattache	C3864;C8692;C8695	Réemploi de la classe histologique C3864, branches profondes, nombre et visibilité à distinguer.	A_REVOIR	VERIFIE_SOURCE
+4352	rattache	C8696;C8699;C8692	Perforantes, origine, traversée et destination à distinguer ; correspondance exacte avec TA2 à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+4353	rattache	C8697;C7318;C8691	Voie dorsale féminine, distincte du nerf et de la voie profonde.	A_REVOIR	VERIFIE_SOURCE
+4354	rattache	C8698;C7495;C8692	Voie dorsale masculine, latéralité et apports profonds complémentaires conditionnels.	A_REVOIR	VERIFIE_SOURCE
+4355	rattache	C8701;C8704;C8705;C8706;C0281	Note 654 : origines et tronc partagé conditionnels ; distinguer glutéale supérieure et branches régionales.	A_REVOIR	VERIFIE_SOURCE
+4356	rattache	C8702;C8703;C8707;C8708;C8709	Artère accompagnante de provenance glutéale, distincte du réseau nourricier et de l'axe persistant.	A_REVOIR	VERIFIE_SOURCE
+4357	rattache	C0282;C8710;C8711	Réemploi de C0282 ; géométrie, variation d'âge et continuité fémorale à instruire.	A_REVOIR	VERIFIE_SOURCE
+4358	rattache	C8712;C7688;C7706;C8713;C8714	Conduit profond distinct du pli C7688 et des voies superficielles ; origine et distribution variables.	A_REVOIR	VERIFIE_SOURCE
+4359	rattache	C8715;C8654;C8658;C8716	Rameau pubien de provenance épigastrique ; distinct de C8654, connexion C8658 et variante de remplacement.	A_REVOIR	VERIFIE_SOURCE
+4360	rattache	C8717;C8653;C8658;C8712	Note 655 : apport épigastrique supplémentaire à côté de la voie habituelle, présence conditionnelle ; ne pas assimiler toute connexion pubienne à ce conduit.	A_REVOIR	VERIFIE_SOURCE
+4361	rattache	C8718;C8653;C8712;C8719	Note 656 : remplacement par une branche épigastrique si voie habituelle absente ; distinguer autres origines aberrantes au sens large et trajet effectivement observé.	A_REVOIR	VERIFIE_SOURCE
+4362	rattache	C8721;C8722;C8723;C8600;C8601;C7388;C6217	Ancien nom spermatique externe non additif ; branche distincte du muscle et des apports testiculaire/déférentiel, présence et connexions par stade.	A_REVOIR	VERIFIE_SOURCE
+4363	rattache	C8724;C8725;C7779;C7792;C7793	Voie artérielle utéro-inguinale distincte du ligament ; origines variables, apport utérin conditionnel, données cliniques ne fixent pas une norme saine.	A_REVOIR	VERIFIE_SOURCE
+4364	rattache	C8726;C8728;C8729;C8731;C8732;C0282	Note 657 ; origine et topographie variables, distinction circonflexe superficielle et rameau profond de celle-ci, apports régionaux et connexions à instruire.	A_REVOIR	VERIFIE_SOURCE
+4365	rattache	C8727;C8730;C6216;C6218	Note 657 : trajet ascendant intermusculaire, nombre et point d'émergence variables, distinguer territoire musculaire et perforantes.	A_REVOIR	VERIFIE_SOURCE

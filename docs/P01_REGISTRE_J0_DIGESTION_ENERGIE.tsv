@@ -1,0 +1,35 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0124	A07	-	organ	Estomac (gaster, note 430) : organe gastrique, réservoir et transit vers le duodénum, lumière C2021, paroi et territoires régionaux non additifs ; volume d'aliment, sécrétions, gaz et volume géométrique distincts.	TA05:2901;TH08:H3.04.02.1.00019	G05;G06;G12;G13;G15	aggregate	NON_EVALUE
+C0125	A07	-	organ	Intestin grêle, agrégat anatomique comprenant duodénum, jéjunum et iléon ; continuité luminale C0130, paroi et territoires régionaux non additifs. Note 435 : couches communes réutilisées par région, pas de duplication d'agrégat. Longueur, diamètre, remplissage, surface et transit distincts.	TA05:2933;TH08:H3.04.03.0.00001	G05;G06;G08;G09;G12;G13;G15	aggregate	NON_EVALUE
+C0126	A07	C0125	region	Duodénum, premier segment du grêle entre orifice pylorique C1996 et flexure duodénojéjunale C2037 ; portions, voisinages pancréatiques, couverture péritonéale régionale et apports biliaires/pancréatiques variables. Les conduits entrants ne sont pas de nouveaux segments du transit.	TA05:2944;TH08:H3.04.03.0.00030	G04;G05;G06;G08;G09;G12;G13;G15	initial	NON_EVALUE
+C0127	A07	C0125	region	Jéjunum, région proximale après flexure C2037 ; limites vers iléon sans coupure macroscopique universelle, épaisseur muqueuse, plis, vascularisation, absorption et motricité à mesurer par secteur et âge. Continuité de C0130, pas un stock supplémentaire.	TA05:2958;TH08:H3.04.03.0.00033	G05;G06;G08;G09;G12;G13;G15;G16	initial	NON_EVALUE
+C0128	A07	C0125	region	Iléon, région distale en continuité avec jéjunum, comprenant territoire terminal C2042 et plaques C2041 ; distinguer longueur, transit, transport actif/passif, tissu lymphoïde et variations d'âge. Un seul flux sortant au carrefour iléocæcal.	TA05:2959;TH08:H3.04.03.0.00034	G05;G06;G08;G09;G12;G13;G15;G16	initial	NON_EVALUE
+C0129	A07	-	organ	Gros intestin, agrégat anatomique comprenant cæcum, appendice, côlon, rectum et canal anal selon périmètre TA2 ; distinguer géométrie, paroi, territoires emboîtés et lumière C2119. Couverture péritonéale, activité de transport et motricité régionales, sans stock supplémentaire.	TA05:2963;TH08:H3.04.04.0.00001	G03;G05;G06;G08;G09;G12;G13;G15;G16	aggregate	NON_EVALUE
+C0130	A07	C0125	compartment	Lumière digestive du grêle, segmentée	OS23.7	G05	initial	NON_EVALUE
+C0131	A07	C0125	structure	Villosités intestinales, reliefs de muqueuse avec épithélium et chorion C2049, réseau sanguin C0135 et lymphatique C0136 ; distinguer hauteur, largeur, microvillosités C0134, surface, perfusion, renouvellement et flux absorbé.	TA05:2941;TH08:H3.04.03.0.00003	G05;G08;G09;G13;G15;G16	aggregate	NON_EVALUE
+C0132	A07	C0125	structure	Cryptes du grêle, invaginations épithéliales vers chorion, population et états de différenciation à distinguer du relief villositaire ; longueur, bifurcation, prolifération, migration et sécrétion sont mesures différentes, ne pas déduire une cinétique de la seule morphologie.	TA05:2942;TH08:H3.04.03.0.00015	G05;G07;G09;G13;G15	deferred	NON_EVALUE
+C0133	A07	C0131	cell	Entérocytes absorbants du grêle	OS23.7	G05	initial	NON_EVALUE
+C0134	A07	C0133	interface	Bordure en brosse, interface côté lumière	OS23.7	G05	aggregate	NON_EVALUE
+C0135	A04	C0131	compartment	Lit capillaire des villosités	OS23.7	G05	initial	NON_EVALUE
+C0136	A05	C0131	vessel	Capillaires lymphatiques des villosités	OS23.7	G05;G08	initial	NON_EVALUE
+C0137	A05	-	vessel	Canal thoracique, sortie lymphatique	OS23.7	G05;G08	aggregate	NON_EVALUE
+C0138	A04	-	vessel	Veine porte hépatique	OS20.5	G05;G16	initial	NON_EVALUE
+C0139	A07	-	organ	Foie, organe agrégé : lobes de surface, divisions portobiliaires et microarchitecture ne sont pas trois parenchymes superposés. Note 446 : découpages non coïncidents ; volume, perfusion, masse fonctionnelle et activité métabolique distincts.	TA05:3023;TH08:H3.04.05.0.00001	G03;G05;G07;G08;G15;G16	aggregate	NON_EVALUE
+C0140	A04	C0139	vessel	Apport artériel hépatique	TA12:4227[rapprochement];OS23.6	G05;G16	aggregate	NON_EVALUE
+C0141	A04	C0139	compartment	Sinusoïdes hépatiques, compartiment agrégé	OS23.6	G05;G16	initial	NON_EVALUE
+C0142	A04	C0139	vessel	Retour des veines hépatiques	OS23.6	G05;G16	aggregate	NON_EVALUE
+C0143	A07	C0139	cell	Hépatocytes	OS23.6;TH08:H3.04.05.0.00006	G05;G16	initial	NON_EVALUE
+C0144	A07	C0139	structure	Canalicules biliaires et conduits proximaux	OS23.6	G05	aggregate	NON_EVALUE
+C0145	A07	-	organ	Vésicule biliaire : organe de stockage transitoire et transformation du contenu biliaire ; volume net, entrées, sorties et transfert épithélial sont distincts. Note 453 terminologique, pas de segmentation fonctionnelle déduite.	OS23.6;TA05:3081;TH08:H3.04.06.0.00001	G05	initial	NON_EVALUE
+C0146	A07	C1747	structure	Cholédoque, conduit biliaire terminal à partir du raccord cystico-hépatique vers duodénum ; quatre portions topographiques selon note 455, lumière continue non quatre stocks.	OS23.6;TA05:3103;TH08:H3.04.06.0.00013	G05	aggregate	NON_EVALUE
+C0147	A07	-	organ	Pancréas commun, parenchyme exocrine et endocrine distribués dans les mêmes régions anatomiques, volumes et composition tissulaire distincts ; aucun ajout de masse pour les repères tête, col, corps et queue.	OS23.6;TA05:3114;TH08:H3.04.07.0.00001	G05	aggregate	NON_EVALUE
+C0148	A07	C1698	tissue	Acini exocrines, unités glandulaires organisées en lobules ; distinguer production enzymatique, sortie luminale et milieu interstitiel vascularisé.	OS23.6;TH08:H3.04.07.0.00005	G05	aggregate	NON_EVALUE
+C0149	A07	C1698	structure	Réseau canalaire exocrine pancréatique, conduits intercalaires, intra/interlobulaires et voies terminales de topologie variable ; bicarbonate, eau, enzymes et sécrétions endocrines ne sont pas le même flux.	OS23.6	G05	aggregate	NON_EVALUE
+C0150	A09	C1655	tissue	Îlots endocrines du pancréas, agrégats cellulaires vascularisés distribués dans les régions glandulaires ; composition et géométrie varient selon taille, âge et donneur. Les signaux circulants ne sont pas un flux canalaire.	OS24.5;TA05:3128	G05	aggregate	NON_EVALUE
+C0151	A09	C0150	signal	Insuline circulante	OS24.5	G05	initial	NON_EVALUE
+C0152	A09	C0150	signal	Glucagon circulant	OS24.5	G05	initial	NON_EVALUE
+C0153	A07	C0143	state	Réserve de glycogène hépatique	OS24.5	G05	initial	NON_EVALUE
+C0154	A03	-	state	Réserve de glycogène musculaire	OS24.5	G05;G06	initial	NON_EVALUE
+C0155	T02	-	state	Réserve de triglycérides du tissu adipeux	OS24.5	G05	initial	NON_EVALUE
+C0156	A07	C2119	interface	Récupération colique d’eau, frontière G03	OS23.7	G03;G05	aggregate	NON_EVALUE
+C0157	A04	-	vessel	Retour veineux gauche au débouché du canal thoracique	OS20.5;OS23.7	G05;G08	aggregate	NON_EVALUE

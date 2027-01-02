@@ -1,0 +1,17 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7214	A14	C0374	region	Portion supravaginale du col, au-dessus de l'insertion vaginale ; rapport aux plans de soutien et vaisseaux distinct de la lumière.	TA09:3509	G06;G09;G14	deferred	NON_EVALUE
+C7215	A14	C0373	region	Isthme utérin, région de transition corps-col, distincte de l'isthme tubaire ; muqueuse C3581 et limites anatomique C7208/histologique C3603 distinguées selon note510.	TA09:3510	G06;G09;G14;G15	deferred	NON_EVALUE
+C7216	A14	C0374	region	Portion vaginale du col, saillie dans le vagin ; distinguer exocol, orifice et fornix.	TA09:3511	G06;G09;G14	deferred	NON_EVALUE
+C7217	A14	C7216	boundary	Orifice anatomique externe, contextualisé par C3610 histologique ; note511 historique conservée sans abolir le repère interne TA2 3507.	TA09:3512	G06;G09;G14	deferred	NON_EVALUE
+C7218	A14	C7217	region	Lèvre antérieure de l'orifice externe du col, contour variable ; pas d'organe ou de compartiment indépendant.	TA09:3513	G09;G14	deferred	NON_EVALUE
+C7219	A14	C7217	region	Lèvre postérieure de l'orifice externe du col, contour variable distinct de l'antérieure.	TA09:3514	G09;G14	deferred	NON_EVALUE
+C7220	A14	C0374	compartment	Canal cervical, lumière délimitée par le revêtement endocervical et ses interfaces ; distinct de la cavité du corps et du tissu du col.	TA09:3515	G09;G14	deferred	NON_EVALUE
+C7221	A14	C3604	structure	Plis palmés endocervicaux, reliefs de paroi et crêtes longitudinales, non cloisons fermant le canal.	TA09:3516	G09;G14	deferred	NON_EVALUE
+C7222	A14	C0374	observable	Dimensions du col et du canal, distance droite ou curviligne, repères interne/externe et âge, parité, méthode et grossesse distincts.	PMID:33011508;39328260;20145939;11942884	G06;G09;G14;G15	deferred	NON_EVALUE
+C7223	A14	C7215	state	Transformation gestationnelle de la région isthmique et du segment inférieur utérin, limites et épaisseurs régionales ; pas identité intemporelle ou échéance imposée.	TA09:3510;PMID:27032737;35314585;3563288	G06;G09;G14;G15	deferred	NON_EVALUE
+C7224	T02	C0374	observable	Propriétés mécaniques régionales du col et du soutien stromal ; vitesse d'onde, force, organisation de fibres et raideur propres à leurs conditions de mesure.	PMID:34057917;27166013;29226548	G06;G09;G14;G15	deferred	NON_EVALUE
+C7225	A14	C3608	observable	Étendue échographique de la zone glandulaire, distincte de longueur anatomique du col et du nombre de glandes ; changements en grossesse à instruire.	PMID:36869610	G09;G14;G15	deferred	NON_EVALUE
+C7226	A14	C0374	state	Maturation prénatale du revêtement cervical et de ses jonctions, différenciation régionale et état hormonal, aucun cycle adulte supposé.	PMID:9690119	G09;G14;G15	deferred	NON_EVALUE
+C7227	A14	C7220	fluid	Mucus libre du canal, distinct du produit intracellulaire, des cryptes et du bouchon contextuel C3613 ; quantité, composition et rhéologie distinctes.	PMID:12923128;11000497;974053	G09;G14;G15	deferred	NON_EVALUE
+C7228	A14	C3606	observable	Composition et distribution des glycoprotéines de mucus selon cellule, cryptes et phase ; distinguer histochimie et flux sécrétoire.	PMID:511259;2463939;12923128	G09;G14	deferred	NON_EVALUE
+C7229	A14	C7216	observable	Surface ectocervicale et rapports au fornix selon état non gestationnel, grossesse et post-partum ; surface observée distincte d'aire d'orifice.	PMID:26864001	G06;G09;G14;G15	deferred	NON_EVALUE

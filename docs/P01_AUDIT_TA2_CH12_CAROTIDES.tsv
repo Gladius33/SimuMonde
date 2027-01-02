@@ -1,0 +1,159 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4366	rattache	C0287;C8379;C8381;C8733;C8734	Réemploi de la classe et des côtés déjà étudiés ; mesures de lumière, paroi et débit selon âge, sans extrapolation de cohortes.	A_REVOIR	VERIFIE_SOURCE
+4367	rattache	C0288;C8737;C8738;C8739;C8740;C0462	Note 658 : dilatation commune/interne, repère répété non additif ; distinguer bulbe, champ barosensible et corpuscule carotidien C0068.	A_REVOIR	VERIFIE_SOURCE
+4368	rattache	C0289;C8735;C8736;C0290;C0291	Niveau et rapports variables, partition des flux et recirculation locale ; pas de volume indépendant de la continuité artérielle.	A_REVOIR	VERIFIE_SOURCE
+4369	rattache	C0290;C8741	Réemploi de la classe C0290 ; topo et origines des branches variables, pas de débit unique.	A_REVOIR	VERIFIE_SOURCE
+4370	rattache	C8742;C8748;C0244	Provenance variable, géométrie et territoire glandulaire distincts ; pas de sécrétion déduite du trajet.	A_REVOIR	VERIFIE_SOURCE
+4371	rattache	C8743;C6063;C6065;C6068	Rameau nommé distinct de la totalité des pédicules des muscles infrahyoïdiens ; preuve du territoire propre à instruire.	A_REVOIR	VERIFIE_SOURCE
+4372	rattache	C8744;C6053	Apports au muscle par niveau et selon origine, pédicules occipitaux et cervicaux distincts.	A_REVOIR	VERIFIE_SOURCE
+4373	rattache	C8745;C8746;C1376	Distinguer artère, branches terminales et trajet nerveux interne ; flux vivant non mesuré.	A_REVOIR	VERIFIE_SOURCE
+4374	rattache	C8747;C1377;C6085	Rameau vasculaire distinct du muscle, du renfort et du rameau nerveux externe ; connexions conditionnelles.	A_REVOIR	VERIFIE_SOURCE
+4375	rattache	C8749;C8752;C8754;C1618	Branche antérieure, subdivisions et raccord sus-isthmique à distinguer ; apport variable au rameau nerveux externe.	A_REVOIR	VERIFIE_SOURCE
+4376	rattache	C8750;C8753;C8754;C7867	Branche postérieure, connexions rétrolobaires et pédicules parathyroïdiens distincts ; apport nerveux variable.	A_REVOIR	VERIFIE_SOURCE
+4377	rattache	C8751;C1618;C8742	Repère latéral TA2 ; équivalence exacte avec antérolatéral des études non résolue, territoire propre à instruire.	A_REVOIR	VERIFIE_SOURCE
+4378	rattache	C8758;C8759;C8761;C8766	Origines, racines, topologie et territoires divers à distinguer.	A_REVOIR	VERIFIE_SOURCE
+4379	rattache	C8760;C0469;C0300	Repère pharyngien TA2 ; appellation d'axe vertébral dans d'autres séries, concordance ouverte par origine et territoire.	A_REVOIR	VERIFIE_SOURCE
+4380	rattache	C8762;C8763;C0870;C0873	Rameaux vasculaires distincts des nerfs ; contributions palatales et pharyngées selon méthodes.	A_REVOIR	VERIFIE_SOURCE
+4381	rattache	C8764;C8765;C4892;C1296	Conduit et réseau médial distincts du canalicule et du nerf ; direction locale observée, aucun débit sain établi.	A_REVOIR	VERIFIE_SOURCE
+4382	rattache	C8767;C8768;C8769;C8770	Note 659 : tronc commun conditionnel ; origines alternatives et géométrie, branches distales non dupliquées.	A_REVOIR	VERIFIE_SOURCE
+4383	rattache	C8770;C8771;C8772;C1311	Origines, trajet et position de la langue, territoire propre à détailler par branche.	A_REVOIR	VERIFIE_SOURCE
+4384	rattache	C8773;C8774;C8743;C5065	Suprahyoïdien lingual distinct de l'infrahyoïdien thyroïdien ; raccords conditionnels et territoire isolé à instruire.	A_REVOIR	VERIFIE_SOURCE
+4385	rattache	C8775;C8782;C1314;C1316	Rameaux dorsaux de la racine distincts de la profonde et réseau papillaire sous-muqueux.	A_REVOIR	VERIFIE_SOURCE
+4386	rattache	C8776;C8777;C8778;C8783;C1239	Origines et remplacements selon classification, traversées musculaires, territoires ventraux et microcirculation distincts.	A_REVOIR	VERIFIE_SOURCE
+4387	rattache	C8779;C8780;C8781;C6592	Axe intralingual profond, géométrie et connexions périphériques ou septales conditionnelles ; divergence préservée.	A_REVOIR	VERIFIE_SOURCE
+4388	rattache	C8784;C8785;C8786;C8767;C8769	Origines directes ou partagées, trajet et géométrie distincts des terminaisons ; variantes conditionnelles.	A_REVOIR	VERIFIE_SOURCE
+4389	rattache	C8787;C8788;C8763;C1352	Axe palatin ascendant et subdivisions conditionnelles, réseau de plusieurs origines déjà C8763 ; dominance débattue.	A_REVOIR	VERIFIE_SOURCE
+4390	rattache	C8789;C8790;C8791;C0851	Rameau facial tonsillaire, apports associés, microvascularisation et indice pédiatrique distincts du débit.	A_REVOIR	VERIFIE_SOURCE
+4391	rattache	C8792;C8793;C8794;C8795;C8776;C8777;C8778	Axe submental, rapports et territoires cutanéo-musculaires, connexions et remplacements conditionnels coordonnés avec voie sublinguale.	A_REVOIR	VERIFIE_SOURCE
+4392	rattache	C8796;C8797;C8798;C8799;C1242	Branches glandulaires, variantes de provenance, réseaux intra-glandulaires et réponse vasculaire distincte du débit salivaire.	A_REVOIR	VERIFIE_SOURCE
+4393	rattache	C8800;C8801;C8802;C8804;C8805;C8806;C3202	Axe inférieur, apports labio-mentaux, origines conditionnelles et réseau régional distincts ; définitions et dominance divergentes.	A_REVOIR	VERIFIE_SOURCE
+4394	rattache	C8803;C8804;C8805;C8806;C8807;C8808;C3202	Axe supérieur, origines et plans variables, réseau et microvascularisation régionale selon stade et méthode ; pas de débit déduit.	A_REVOIR	VERIFIE_SOURCE
+4395	rattache	C8809;C8810;C8803;C6718	Rameau septal et variantes columellaires : distinction origine, parcours, territoires et présence ; ne pas assimiler à l'ensemble du septum.	A_REVOIR	VERIFIE_SOURCE
+4396	rattache	C8811;C8812;C8784;C6717	Rameau facial nasal latéral, origine et distribution conditionnelles, perforantes et autres axes nasaux distincts.	A_REVOIR	VERIFIE_SOURCE
+4397	rattache	C8813;C8814;C8815;C0292;C8786	Axe angulaire à origines variables, distinguer continuation faciale et contribution ophtalmique ; continuités ex vivo sans preuve de réserve.	A_REVOIR	VERIFIE_SOURCE
+4398	rattache	C8819;C8820;C8821;C4856;C0290	Axe occipital extracrânien, variantes d'origine et parcours distincts ; réemploi de l'empreinte osseuse sans double lumière.	A_REVOIR	VERIFIE_SOURCE
+4399	rattache	C8822;C8823;C4852;C4857	Rameau de provenance occipitale, trajet osseux et apport endolymphatique à distinguer des branches de provenance auriculaire postérieure ; concordance du canal à instruire.	A_REVOIR	VERIFIE_SOURCE
+4400	rattache	C8824;C8825;C4486	Contribution auriculaire postérieure éventuelle issue de l'occipitale ; distinguer branche directe, autre axe et connexions.	A_REVOIR	VERIFIE_SOURCE
+4401	rattache	C8828;C8829;C8830;C8744;C6053	Rameaux occipitaux et pédicules du SCM distincts, réseau et rapport neurovasculaire sans perfusion ni commande déduites.	A_REVOIR	VERIFIE_SOURCE
+4402	rattache	C8831;C8832;C8825;C2388	Rameaux terminaux et territoires cutanés, recouvrement régional et couches distinctes.	A_REVOIR	VERIFIE_SOURCE
+4403	rattache	C8833;C8822;C8823;C8760	Variante entre parenthèses ; contexte de provenance occipitale et réseau dural, pas de correspondance automatique avec rameau mastoïdien ou méningée postérieure.	A_REVOIR	VERIFIE_SOURCE
+4404	rattache	C8834;C8835;C8836;C0300	Note 660 : dénomination du rameau descendant, les subdivisions superficielle et profonde sont décrites par les études ; pas de troisième conduit, connexion vertébrale à instruire.	A_REVOIR	VERIFIE_SOURCE
+4405	rattache	C8838;C8839;C8840;C8824;C8825;C0290	Axe auriculaire postérieur distinct du rameau occipital, géométrie et territoires avec possibilités de remplacement ; aucune réserve déduite.	A_REVOIR	VERIFIE_SOURCE
+4406	rattache	C8841;C8842;C8843;C4891;C4894;C1285	Provenances alternatives et réseaux nerveux intra/extratemporaux ; distinguer artère, canal et nerf.	A_REVOIR	VERIFIE_SOURCE
+4407	rattache	C8844;C8845;C4896;C1288;C4493;C8764	Ancrage proposé, relation à la corde du tympan citée par revue à vérifier sur source primaire ; microvascularisation régionale distincte de provenance.	A_REVOIR	VERIFIE_SOURCE
+4408	rattache	C8846;C8847;C8848;C8844;C8822;C4854	Collectif mastoïdien de provenance tympanique postérieure, confirmation primaire de distribution requise ; microcanaux et apport occipital distincts.	A_REVOIR	VERIFIE_SOURCE
+4409	rattache	C8849;C8850;C6010;C5083;C8844	Repère entre parenthèses, apport musculaire non établi par les études de l'étrier osseux ou de l'artère embryonnaire persistante.	A_REVOIR	VERIFIE_SOURCE
+4410	rattache	C8851;C8840;C8825;C8824;C4486	Rameau de provenance auriculaire postérieure, réseau cutané réemployé sans identifier au rameau d'origine occipitale.	A_REVOIR	VERIFIE_SOURCE
+4411	rattache	C8852;C8840;C8831;C8832;C8825	Rameau occipital de l'axe auriculaire postérieur, concordance des divisions terminales à établir ; réseau recouvrant non additif.	A_REVOIR	VERIFIE_SOURCE
+4412	rattache	C8853;C8854;C8855;C1232;C8842	Apport glandulaire et nourricier nerveux distincts, perfusion globale et sécrétion non attribuées au seul rameau.	A_REVOIR	VERIFIE_SOURCE
+4413	rattache	C8856;C8857;C8858;C8859;C0290	Axe terminal externe et variantes, dimensions, plans et paroi ; aucune perfusion déduite.	A_REVOIR	VERIFIE_SOURCE
+4414	rattache	C8860;C8853;C8855;C1232;C1285	Rameau glandulaire temporal distinct des axes traversants et de l'apport de l'auriculaire postérieure ; perfusion globale non attribuée.	A_REVOIR	VERIFIE_SOURCE
+4415	rattache	C8861;C8862;C5654;C5655;C5062	Rameau temporal articulaire distinct des autres sources, perfusion du disque, capsule et os à instruire par âge.	A_REVOIR	VERIFIE_SOURCE
+4416	rattache	C8863;C8864;C1232;C1237;C6011;C8784	Origines et subdivisions transverses, territoire cutané et glandulaire, rapports nerveux et articulaires distincts.	A_REVOIR	VERIFIE_SOURCE
+4417	rattache	C8865;C8866;C8825;C8840;C8851;C4486	Collectif auriculaire antérieur et réseaux connexes, apports postérieurs réemployés sans synonymie ou addition.	A_REVOIR	VERIFIE_SOURCE
+4418	rattache	C8867;C8868;C8858;C8864	Origines et présence variables selon définition, réseau orbitaire latéral à distinguer de la transverse faciale.	A_REVOIR	VERIFIE_SOURCE
+4419	rattache	C8869;C8870;C6014;C6040	Trajet entre couches et apports musculaire et périosté ; connexions profondes et massétériques distinctes.	A_REVOIR	VERIFIE_SOURCE
+4420	rattache	C8871;C8872;C8857;C5969;C8874;C8875	Branche frontale et continuités régionales, réseau orbitaire distinct, perforantes et drainage non superposés.	A_REVOIR	VERIFIE_SOURCE
+4421	rattache	C8873;C8874;C8875;C8832;C8833;C8857	Branche pariétale et perforantes, réseau occipital réemployé et continuité transosseuse conditionnelle, drainage distinct.	A_REVOIR	VERIFIE_SOURCE
+4422	rattache	C8876;C8877;C8878;C8879;C0290;C6015	Axe et portions contiguës, rapports ptérygoïdiens, variantes conditionnelles et voisinage neurovasculaire.	A_REVOIR	VERIFIE_SOURCE
+4423	rattache	C8880;C8881;C8825;C4901;C5123;C4499	Provenance maxillaire et tronc partagé possibles, apports régionaux du conduit et du tympan distingués des auriculaires superficielles.	A_REVOIR	VERIFIE_SOURCE
+4424	rattache	C8882;C8861;C8862;C5654;C5655;C8885	Rameau de provenance auriculaire profonde distinct du rameau temporal, présence variable ; réemploi réseau discal et relation fœtale.	A_REVOIR	VERIFIE_SOURCE
+4425	rattache	C8883;C8884;C8885;C8886;C8844;C4921;C4493;C8881	Origines et multiplicité latéralisées, trajet rétroarticulaire et fissure, relation fœtale et apports ossiculaires à distinguer.	A_REVOIR	VERIFIE_SOURCE
+4426	rattache	C8887;C8888;C8889;C8890;C5056;C8876	Axe et origine habituelle, variantes, trajet intraosseux et territoires recouvrants distincts des structures osseuses.	A_REVOIR	VERIFIE_SOURCE
+4427	rattache	C8795;C8777;C8792;C6061;C5057;C8887;C8890	Réemploi C8795/K1909 : branche désignée comme anastomose sur étude primaire, distincte de traversée et connexion osseuse ; aucun nouvel axe pour ce nom.	A_REVOIR	VERIFIE_SOURCE
+4428	rattache	C8891;C8892;C8893;C8894;C8895;C3326;C3276	Rameaux dentaires, apports alternatifs, réseau pulpaire, développement et paramètres d'âge/site ; pas de loi de débit transférée.	A_REVOIR	VERIFIE_SOURCE
+4429	rattache	C8896;C8897;C1009;C3350;C3227;C8889	Rameaux péridentaires et compartiments du parodonte, réseaux recouvrants et microcirculation gingivale distincte de la pulpe.	A_REVOIR	VERIFIE_SOURCE
+4430	rattache	C8898;C8899;C8900;C5038;C8806;C8794	Sortie mentonnière, continuation incisive distincte, réseaux labio-mentaux réemployés ; distinguer signal vasculaire, âge, dentition et pathologie.	A_REVOIR	VERIFIE_SOURCE
+4431	rattache	C8901;C8902;C8903;C8904;C8905;C8906;C4833;C0469	Axe et variantes, morphométrie distincte de débit, couches durales et relations neurovasculaires séparées.	A_REVOIR	VERIFIE_SOURCE
+4432	rattache	C8907;C8908;C4832;C8876;C1284	Branche ptérygoméningée, origines alternatives, distribution musculaire et durale, passage variable ; pas de quota de débit.	A_REVOIR	VERIFIE_SOURCE
+4433	rattache	C8909;C8903;C4673;C8910;C8913	Frontale durale, tunnel variable et continuité orbitaire, distincte du rameau temporal homonyme.	A_REVOIR	VERIFIE_SOURCE
+4434	rattache	C8910;C8911;C4711;C4695;C4477;C8902	Passages orbitaires, territoire périorbitaire/lacrymal, variantes de provenance distinctes des connexions ; réemploi futur TA4438.	A_REVOIR	VERIFIE_SOURCE
+4435	rattache	C8912;C8913;C4728;C4741;C8874;C8833;C8873	Pariétale durale, dominance morphologique et connexion transosseuse réemployée sans double instance.	A_REVOIR	VERIFIE_SOURCE
+4436	rattache	C8914;C8915;C8916;C8917;C8843;C8919;C4869	Rameau pétreux, variabilité de présence, microvascularisation géniculée et rapports distincts du canal et du nerf.	A_REVOIR	VERIFIE_SOURCE
+4437	rattache	C8918;C8843;C8841;C8844;C8764;C8883;C8919	Branche tympanique supérieure, apports au réseau facial ; distinguer autres tympaniques, variante stapédienne et maturation.	A_REVOIR	VERIFIE_SOURCE
+4438	rattache	C8920;C8921;C8910;C8911;C4477;C4711	Communication lacrymale spécifique, provenance et territoire distincts ; réemploi à TA4477 seulement selon concordance.	A_REVOIR	VERIFIE_SOURCE
+4439	rattache	C8922;C8923;C8924;C8925;C8870;C8864;C6011;C5060	Axe massétérique et apports concurrents, faisceau et perfusion locale ; distinction du réseau transversal facial.	A_REVOIR	VERIFIE_SOURCE
+4440	rattache	C8926;C8928;C8929;C8870;C6014;C8869	Temporale profonde antérieure, variantes et distribution ; conserver continuité C8870.	A_REVOIR	VERIFIE_SOURCE
+4441	rattache	C8927;C8928;C8929;C8870;C6014;C5062	Temporale profonde postérieure, variantes communes, apports régionaux ; distinguer débit et calibre.	A_REVOIR	VERIFIE_SOURCE
+4442	rattache	C8930;C8931;C8927;C6015;C6018;C8876;C8908	Repère de provenance postérieure profonde ; preuve primaire spécifique non établie, branches directes et vieillissement distingués.	A_REVOIR	VERIFIE_SOURCE
+4443	rattache	C8932;C8933;C8934;C8935;C8936;C5997;C3215	Branche buccale maxillaire, plans jugaux, drainage, corps adipeux et microcirculation régionale.	A_REVOIR	VERIFIE_SOURCE
+4444	rattache	C8937;C8938;C8939;C8940;C4993;C6767	Axe alvéolaire supérieur postérieur, arcades distinctes, géométrie du sinus et dentition.	A_REVOIR	VERIFIE_SOURCE
+4445	rattache	C8941;C8942;C8892;C8893;C8894;C8895;C8938	Rameaux dentaires maxillaires, développement et réemploi du réseau pulpaire sans provenance mandibulaire.	A_REVOIR	VERIFIE_SOURCE
+4446	rattache	C8943;C8897;C8896;C1009;C3350;C8939	Apports péridentaires présumés régionaux, connexions et territoires à établir pour cette provenance ; réseau gingival réemployé.	A_REVOIR	VERIFIE_SOURCE
+4447	rattache	C8944;C8945;C8946;C8947;C8948;C8938;C8939;C8815	Axe et faisceau infraorbitaire, rameau orbitaire et réseaux terminaux ; réemploi des arcades sinusiennes C8938/C8939 et du réseau nasal C8815.	A_REVOIR	VERIFIE_SOURCE
+4448	differe	C8949;C8942;C8938	Note 661 : territoire prémolaire et gingival habituel ; branche moyenne à individualiser, preuve artérielle primaire spécifique encore manquante.	A_REVOIR	VERIFIE_SOURCE
+4449	differe	C8950;C8941;C8892;C8894;C8895	Rameaux dentaires si branche moyenne individualisée ; pulpe et stades existants réemployés, provenance spécifique à établir.	A_REVOIR	VERIFIE_SOURCE
+4450	differe	C8951;C8943;C8897;C3350	Rameaux péridentaires si branche moyenne individualisée ; tissu de soutien, gencive et provenance spécifique à établir.	A_REVOIR	VERIFIE_SOURCE
+4451	rattache	C8952;C8953;C8954;C8942;C8948;C8944	Axe antérieur distinct des canaux osseux et du nerf, origine et présence sensibles au stade et aux variantes ; réemploi C8942/C8948.	A_REVOIR	VERIFIE_SOURCE
+4452	rattache	C8955;C8941;C8892;C8894;C8895;C3276	Rameaux dentaires antérieurs, réemploi des tissus et observables, provenance par dent et stade à instruire.	A_REVOIR	VERIFIE_SOURCE
+4453	rattache	C8956;C8957;C8943;C8897;C3350;C8803	Rameaux péridentaires, réseaux muqueux et périostés, apports labiaux et infraorbitaires distincts ; origine précise à instruire.	A_REVOIR	VERIFIE_SOURCE
+4454	rattache	C8958;C8959;C8960;C8961;C4847;C1368;C0291	Note 662 : axe vidien, communications conditionnelles avec carotide interne, faisceau et géométrie osseuse selon âge distincts.	A_REVOIR	VERIFIE_SOURCE
+4455	differe	C8962;C8963;C8964;C8762;C0878	Rameau de provenance vidienne à confirmer ; artère ptérygovaginale distincte ou tronc commun, réseau pharyngotubaire réemployé sans identifier les deux origines.	A_REVOIR	VERIFIE_SOURCE
+4456	rattache	C8965;C8966;C8967;C4688;C1369	Tronc descendant et divisions variables, distingués du canal et de ses variations d'âge.	A_REVOIR	VERIFIE_SOURCE
+4457	rattache	C8968;C8969;C8970;C8971;C8972;C8943;C8956;C8763	Grande palatine, communications et apports osseux/dentaires à distinguer du réseau pulpaire, perfusion locale et sites du palais dur.	A_REVOIR	VERIFIE_SOURCE
+4458	rattache	C8973;C8966;C8763;C5007;C5016	Petites palatines, nombre et distribution variables, réseau du voile réemployé.	A_REVOIR	VERIFIE_SOURCE
+4459	differe	C8974;C8963;C8964;C8762	Rameau de provenance descendante à confirmer, autres voies pharyngées distinctes ; pas de synonymie déduite d'un territoire.	A_REVOIR	VERIFIE_SOURCE
+4460	rattache	C8975;C8976;C4725;C5004;C8876	Axe terminal et ramifications variables, distinguer nombre de conduits et ouvertures.	A_REVOIR	VERIFIE_SOURCE
+4461	rattache	C8977;C8939;C6724;C6730;C6732;C8980	Provenance sphénopalatine et distribution latérale, réemploi du réseau sinusal distinct.	A_REVOIR	VERIFIE_SOURCE
+4462	rattache	C8978;C8979;C8969;C8970;C6718;C8815	Branches septales et carrefour intranasal, réemploi raccord incisif et distinction des apports osseux et cutanés.	A_REVOIR	VERIFIE_SOURCE
+4463	rattache	C0291;C8982;C8983;C8984;C8985;C8986;C8987;C8988;C8989;C8990;C0288;C8737;C8959;C9251;C9252;C9253;C9001	Axe réemployé, partition TNA en sept segments ; sinus et connexion vidienne réemployés, flux et morphométrie distingués. Rameaux directs de C6 détaillés au §378, TNA397–400 dont 398–400 contextuels ; distinguer C7.	A_REVOIR	VERIFIE_SOURCE
+4464	rattache	C8991;C8983;C8844;C8883;C8918;C8959	Rameaux caroticotympaniques et variabilité de présence/détection ; voies tympaniques et vidienne distinctes.	A_REVOIR	VERIFIE_SOURCE
+4465	differe	C8992;C8985;C8986;C8987;C8989;C8990	Repère de courbure non additif selon note 663, limites variables et mesure explicite ; aucun huitième segment.	A_REVOIR	VERIFIE_SOURCE
+4466	rattache	C8993;C8994;C8995;C8996;C8997;C8998;C8999;C8905;C0469	Rameaux méningés internes de provenance caverneuse et supraclinoïdienne, subdivisions TNA conditionnelles ; réemploi du réseau dural.	A_REVOIR	VERIFIE_SOURCE
+4467	rattache	C1602;C9000;C8993;C8994;C0240;C1607;C0342	Réemploi hypophysaire inférieure ; origine et anastomoses variables, distinction capillaires neurohypophysaires et porte.	A_REVOIR	VERIFIE_SOURCE
+4468	rattache	C1594;C9001;C9002;C9003;C1595;C1596;C0342;C1605	Réemploi hypophysaires supérieures, réseau infundibulo-optique et porte ; origine variable, apport direct conditionnel et mesure séparée.	A_REVOIR	VERIFIE_SOURCE
+4469	rattache	C0292;C9004;C9005;C9006;C9007;C9008;C8902;C8910;C8911;C8920;C8921	Axe ophtalmique réemployé, portions et variantes de provenance, réseaux orbitoméningés conservés ; distinction des mesures.	A_REVOIR	VERIFIE_SOURCE
+4470	rattache	C9009;C9010;C9011;C9012;C9013;C9014;C9015;C4272;C4345	Axe central rétinien, trajet dans le nerf et portion intraoculaire ; développement hyaloïdien distinct, mesures et contribution ciliorétinienne conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+4471	rattache	C9016;C9011;C9014	Branche temporale supérieure distincte et mesures de secteur, pas de territoire exclusif.	A_REVOIR	VERIFIE_SOURCE
+4472	rattache	C9017;C9011;C9014;C9015	Branche temporale inférieure, distribution variable et mesures séparées.	A_REVOIR	VERIFIE_SOURCE
+4473	rattache	C9018;C9011;C9014	Branche nasale supérieure intraoculaire et mesure sectorielle, distincte de circulation nasale.	A_REVOIR	VERIFIE_SOURCE
+4474	rattache	C9019;C9011;C9014	Branche nasale inférieure, distinguer calibre et débit du secteur.	A_REVOIR	VERIFIE_SOURCE
+4475	differe	C9020;C9021;C9022;C9023;C9015;C9025;C9026;C9027;C9029;C9031	Collectif maculaire et trois repères TNA à confirmer individuellement, liens vers plexus et zone avasculaire ; pas de nombre obligatoire.	A_REVOIR	VERIFIE_SOURCE
+4476	rattache	C9033;C8921;C9034;C9035;C4477	Axe lacrymal et distribution glandulaire avec variantes de provenance, distincts de la sécrétion.	A_REVOIR	VERIFIE_SOURCE
+4477	rattache	C8920;C8910;C8911;C9033;C9007	Réemploi de la liaison C8920 (TA4438) sous le repère récurrent lacrymal ; voies directes distinctes, pas de seconde arête.	A_REVOIR	VERIFIE_SOURCE
+4478	rattache	C9038;C9039;C9040;C9041;C4462	Branches latérales et réseaux des deux paupières, distincts des arcades médiales et du signal perfusif local.	A_REVOIR	VERIFIE_SOURCE
+4479	rattache	C9042;C9043;C9044;C9046;C9055;C4300	Branches courtes, paraoptiques/distales, distinction troncs et lits tissulaires.	A_REVOIR	VERIFIE_SOURCE
+4480	rattache	C9045;C9043;C4272;C9024	Cercle artériel conditionnel, distinct du plexus radial capillaire.	A_REVOIR	VERIFIE_SOURCE
+4481	rattache	C9047;C9046;C9048;C4307	Branches longues vers segment antérieur et réseau majeur.	A_REVOIR	VERIFIE_SOURCE
+4482	rattache	C9048;C9047;C9052;C9053;C4322	Réseau majeur ciliaire, alimentation mixte et continuité non imposée.	A_REVOIR	VERIFIE_SOURCE
+4483	rattache	C9049;C9050;C4329	Cercle mineur à la collerette distinct de l'arcade du bord pupillaire.	A_REVOIR	VERIFIE_SOURCE
+4484	rattache	C9056;C9057;C9058;C5956;C5957;C5958;C5959;C5962;C5965;C5966	Pédicules musculaires variables, distincts des ciliaires antérieures et des effecteurs.	A_REVOIR	VERIFIE_SOURCE
+4485	rattache	C9059;C9060;C9061;C9062;C9063;C9064;C9053;C9048	Branches antérieures et réseaux superficiels/perforants, réemploi des cercles existants.	A_REVOIR	VERIFIE_SOURCE
+4486	rattache	C9065;C9066;C9067;C9068;C4748;C8872	Axe supraorbitaire, passage et réseau partagé distincts de la temporale superficielle.	A_REVOIR	VERIFIE_SOURCE
+4487	rattache	C9069;C9070;C9071;C9072;C9078;C4708	Axe et portions contiguës, origine et trajet variables ; mesure de géométrie distincte de présence et de perfusion.	A_REVOIR	VERIFIE_SOURCE
+4488	rattache	C9073;C9072;C8905;C8999;C0469	Rameau antérieur vers dure : réemploi du lit dural régional sans équivalence à une branche méningée moyenne.	A_REVOIR	VERIFIE_SOURCE
+4489	rattache	C9074;C8979;C6718;C6744	Rameaux septaux de provenance ethmoïdale, réemploi du carrefour antérieur démontré en dissection, pas de deuxième réseau.	A_REVOIR	VERIFIE_SOURCE
+4490	rattache	C9075;C9076;C6724;C6732;C8977	Branches latérales intranasales et raccord de conque inférieure ; distinguer provenance, territoire muqueux et réseau externe.	A_REVOIR	VERIFIE_SOURCE
+4491	rattache	C9077;C9071;C4708;C4709	Variante note 664 : dissection et imagerie distinctes ; vérifier contenu vasculaire indépendamment de l'orifice osseux, pas de présence imposée.	A_REVOIR	VERIFIE_SOURCE
+4492	rattache	C9079;C9080;C9081;C9082;C9086;C9087;C4709	Axe et portions contiguës, origine et présence variables ; distinguer mesure anatomique, canal et visibilité.	A_REVOIR	VERIFIE_SOURCE
+4493	rattache	C9083;C9082;C8905;C8999;C9073	Apport dural régional de provenance ethmoïdale postérieure, distinct de la méningée postérieure ; réemploi des lits partagés.	A_REVOIR	VERIFIE_SOURCE
+4494	rattache	C9084;C6718;C6744;C8979;C8978	Ancrage du repère de provenance ; contribution au carrefour C8979 reste hypothèse à vérifier sans recréer de réseau.	A_REVOIR	VERIFIE_SOURCE
+4495	rattache	C9085;C6724;C6757;C6773;C8977	Ancrage des latérales postérieures ethmoïdales ; séparation origine sphénopalatine et territoire muqueux, raccords à confirmer.	A_REVOIR	VERIFIE_SOURCE
+4496	rattache	C9088;C9089;C9090;C9038;C9098	Collectif médial et branches par paupière, provenance et raccords variables ; distinction de l'apport lacrymal latéral.	A_REVOIR	VERIFIE_SOURCE
+4497	rattache	C9039;C9091;C9092;C9093;C9094;C9097;C9089	Réemploi du réseau supérieur existant K2165 ; repère TA nommé singulier, subdivisions anatomiques distinctes, homologie exacte à contrôler.	A_REVOIR	VERIFIE_SOURCE
+4498	rattache	C9040;C9095;C9096;C9090;C9099	Réemploi du réseau inférieur K2166 ; distinction marginale et périphérique, présence et raccords variables sans assimiler le collectif au seul repère.	A_REVOIR	VERIFIE_SOURCE
+4499	rattache	C9100;C9101;C9102;C9103;C9104;C8872;C9067	Axe frontal médial distinct de supraorbitaire et temporal ; réemploi du réseau frontal, rapports et branches à distinguer.	A_REVOIR	VERIFIE_SOURCE
+4500	rattache	C9105;C9106;C9107;C9108;C9110;C8815;C9098;C9109	Axe dorsal du nez et ses variantes ; réemploi du réseau nasal et du canthus, distinction de la continuation d'origine ethmoïdale.	A_REVOIR	VERIFIE_SOURCE
+4501	rattache	C9111;C9112;C9113;C9114;C9115;C9116;C9117;C9118;C9119;C9120;C9121;C9122;C9123;C9124;C9125;C9126;C9127;C9128;C9129;C9130;C9131;C9132;C9133;C9134;C9135;C9136;C9137;C9138;C9139	Note 665 : axe cérébral et portions, réseau plexal partagé, perforantes et territoires optiques, capsulaires, striés, temporomédiaux et profonds. Relecture TNA403,410–436 terminée ; 412,426,427,429,431,432,435 contextuels, origines conditionnelles ou non établies ; voir §§366–368. Arbitrages scientifiques ouverts.	A_REVOIR	VERIFIE_SOURCE
+4502	rattache	C0293;C9140;C9141;C9142;C9143;C9144;C9145;C9146;C9147;C9148;C9160;C9161	Note 666 : axe C0293, segments A1 et A2–A5, variantes et mesures ; frontopolaire TNA455 et troncs communs détaillés §370. Pas de cumul de stocks ni de flux.	A_REVOIR	VERIFIE_SOURCE
+4503	rattache	C9149;C9150;C9151;C9152;C9153;C9154;C9155;C9156	Collectif antéromédial de l'artère cérébrale antérieure, A1 et A2, striés courts et longue récurrente ; TNA456–462 relus, cinq rapprochements contextuels et subcallosale souvent d'origine communicante. Voir §§369–370, arbitrages ouverts.	A_REVOIR	VERIFIE_SOURCE
+4504	rattache	C9157;C9158;C9159;C9161	Orbitofrontale médiale, postérieure note17, connexions corticales médiale–latérale et origines communes variables ; distinction de la frontopolaire et de l'axe oculaire. Voir §370.	A_REVOIR	VERIFIE_SOURCE
+4505	rattache	C9162;C9163;C9168;C9169;C9143;C9144	Axe callosomarginal et variantes, rameau cingulaire à vérifier individuellement et paracentral conditionnel ; TNA467,471,472, réemploi des segments A3/A4. Voir §371.	A_REVOIR	VERIFIE_SOURCE
+4506	rattache	C9164;C9165;C9166;C9167;C9161	Collectif frontal non additif, TNA468–470, branches internes à provenance variable, réemploi des troncs communs et distinction frontopolaire. Voir §371.	A_REVOIR	VERIFIE_SOURCE
+4507	rattache	C9170;C9171;C9172;C9173;C9174;C9175;C9176;C9141;C9163	Axe péricalleux et variantes, rameaux calleux courts et longs, cingulocalleux et réseau pial commun ; TNA463–465 directes et 480 contexte ; non additif vis-à-vis des segments et variantes. Voir §372.	A_REVOIR	VERIFIE_SOURCE
+4508	rattache	C9177;C9178;C9179;C9180;C9181;C9182;C9169	Collectif pariétal, branches supérieure et inférieure, complexe précunéal et connexions, observable d'âge. TNA474 avec C9169 réemployé, 475 et 479 contextuels, 477/478 directs. Voir §372.	A_REVOIR	VERIFIE_SOURCE
+4509	rattache	C0294;C9183;C9184;C9185;C9186;C9187;C9188;C9189	Axe moyen C0294 et quatre segments M1–M4, variantes de division et de provenance, observables d'âge ; TNA481/482/489/491/492. Branches spécifiques à suivre TA4511–4515. Voir §373.	A_REVOIR	VERIFIE_SOURCE
+4510	rattache	C9190;C9191;C9192;C9193;C9194;C9195;C9196	Collectif de provenance cérébrale moyenne, classes médiale et latérale TNA483–485, groupe intermédiaire descriptif non cumulable, origines multiples et territoires. Voir §373.	A_REVOIR	VERIFIE_SOURCE
+4511	rattache	C9197;C9198;C9199;C9159;C9157	Orbitofrontale latérale, départ variable et morphométrie, réemploi du réseau médial–latéral et K2299/V2868 ; TNA500. Voir §374.	A_REVOIR	VERIFIE_SOURCE
+4512	rattache	C9200;C9201;C9202;C9203;C9204;C9205;C9206;C9207;C9208;C9209;C9210;C9184	Collectif insulaire et provenance M1/M2/M3, territoires par troncs, profondeurs de pénétration distinctes, interface operculaire ; TNA490. Voir §374.	A_REVOIR	VERIFIE_SOURCE
+4513	rattache	C9211;C9212;C9213;C9214;C9215;C9216;C9217;C9218;C9219;C9220;C9221;C9222	Collectif temporal, groupe cortical inférieur et tronc commun non additifs ; TNA486–488,493,494–497 ; réemploi C9215 aux deux repères 487/494, réseau uncal commun à distinguer des branches choroïdiennes. Voir §375.	A_REVOIR	VERIFIE_SOURCE
+4514	rattache	C9223;C9224;C9225;C9226;C9227;C9197;C9203;C9208	Collectif frontal, groupe supérieur non additif, TNA499/501–503 ; réemploi C9197 TNA500 et C9203/C9208 pour apports insulaires. Voir §376.	A_REVOIR	VERIFIE_SOURCE
+4515	rattache	C9228;C9229;C9230;C9231;C9232;C9212;C9224;C9208	Collectif pariétal, TNA498/504–506 ; 504 et 505 concordance individuelle à instruire, aucun dédoublement systématique. Réemploi C9212 et C9208. Voir §376.	A_REVOIR	VERIFIE_SOURCE
+4516	rattache	C0295;C9233;C9234;C9235;C9236;C9140;C8988;C0303	Topologie du cercle, variantes, morphométrie, débits entrants et répartition fonctionnelle distingués ; réemplois C0295/C9140/C8988 ; TNA349/351. Voir §377.	A_REVOIR	VERIFIE_SOURCE
+4517	rattache	C9237;C9238;C9140;C9142;C0295	Communicante antérieure et variantes, TNA352/445 même classe ; distincte des axes A1/A2. Voir §377.	A_REVOIR	VERIFIE_SOURCE
+4518	rattache	C9239;C9240;C9241;C9242;C9155;C9156	Perforantes de provenance communicante ; TNA446–449, 447/448 contextuels, réemploi subcallosale et distribution C9155/C9156, distinction callosale médiane ; K2295/V2864 et K2296/V2865. Voir §377.	A_REVOIR	VERIFIE_SOURCE
+4519	rattache	C9140;C9237;C0293;C9146;C9149	Réemploi de la portion précommunicante A1 C9140 et K2276/V2845 ; TNA439 déjà présent. Voir §378.	A_REVOIR	VERIFIE_SOURCE
+4520	rattache	C8988;C9243;C9244;C9245;C9246;C9247;C9248;C9249;C9250;C9111;C1594;C9001	C7 partition Gibo en deux sous-portions non additives ; TNA401/403/404 réemployés, 405–408 détaillés, 407 contextuel ; distinct des rameaux directs C6. Voir §378.	A_REVOIR	VERIFIE_SOURCE
+4521	rattache	C9254;C9255;C9256;C9257;C0295;C8988;C9233;C9236	Communicante postérieure, TNA353/402/507 même classe, variantes dont type fœtal et limites de mesure de perfusion ; réemploi cercle et C7. Voir §379.	A_REVOIR	VERIFIE_SOURCE
+4522	rattache	C9258;C9259;C9260;C9261;C9262;C9263;C9264;C9265;C9266;C9267;C9268;C9269;C9001;C1595	Collectif de provenance communicante, TA postéromédiales/TNA postérolatérales contexte sans synonymie imposée ; TNA508–518, certains repères contextuels ; prémamillaire et connexions distinctes. Voir §379.	A_REVOIR	VERIFIE_SOURCE
+4523	rattache	C9270;C9271;C9272;C9273;C9274;C9275;C9276;C9277;C9278;C9279;C9280;C9281;C9282;C9283;C9284;C0303;C9256;C9266;C9269	P1 distinct de l'axe, variantes, perforantes et connexions ; TNA355/568–574, 570/571 contextuels, réemploi C9256/C9266/C9269. C9281/C9282 à réemployer lors de la revue P2. Voir §380.	A_REVOIR	VERIFIE_SOURCE

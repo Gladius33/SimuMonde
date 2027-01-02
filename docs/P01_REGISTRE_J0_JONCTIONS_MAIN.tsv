@@ -1,0 +1,39 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5787	A02	C1029	interface	Famille des contacts intercarpiens, instances définies par paire de surfaces et continuité cavitaire, non une articulation en plus	TA03:1803	G06	deferred	NON_EVALUE
+C5788	A02	C5787	interface	Complexe médiocarpien entre les deux rangées (note 253), sous-contacts à typer sans ajouter une force ou un espace global	TA03:1804	G06	deferred	NON_EVALUE
+C5789	A02	C5787	structure	Ligament rayonné du carpe, organisation palmaire en faisceaux convergeant vers le carpe central ; ne pas sommer avec faisceaux décrits séparément	TA03:1805	G06	deferred	NON_EVALUE
+C5790	A02	C5787	structure	Renforcement scaphotriquétral dorsal, trajectoire entre os de rangée proximale ; distinguer la partie du complexe dorsal des contacts locaux	TA03:1807	G06	deferred	NON_EVALUE
+C5791	A02	C5787	structure	Renforcement palmaire scapho-trapézo-trapézoïdien, distinguer les branches vers trapèze et trapézoïde selon les insertions	TA03:1809	G06	deferred	NON_EVALUE
+C5792	A02	C5787	structure	Renforcement scaphocapitatum, liaison palmaire entre scaphoïde et capitatum distincte du radioscaphocapitatum C5776	TA03:1810	G06	deferred	NON_EVALUE
+C5793	A02	C5787	structure	Renforcement scaphotriquétral palmaire, face différente du dorsal ; continuités avec les autres fibres à établir	TA03:1811	G06	deferred	NON_EVALUE
+C5794	A02	C5787	structure	Renforcement triquétrocapitatum palmaire, trajet entre triquétrum et capitatum ; relation avec ensemble rayonné à préciser	TA03:1812	G06	deferred	NON_EVALUE
+C5795	A02	C5787	structure	Renforcement triquétrohamatum palmaire, distinct de la liaison triquétrocapitatum selon les insertions	TA03:1813	G06	deferred	NON_EVALUE
+C5796	A02	C5805	structure	Ligament pisotriquétral, renfort de la jonction du pisiforme ; préciser portions radiale et ulnaire sans double comptage	TA03:1814	G06	deferred	NON_EVALUE
+C5797	A02	C5787	structure	Ligament capitohamatum palmaire, renfort superficiel du contact entre capitatum et hamatum distinct de l'interosseux	TA03:1815	G06	deferred	NON_EVALUE
+C5798	A02	C5787	structure	Ligament trapézoïde-capitatum palmaire, retenir le trapézoïde comme terme canonique de 1816 ; synonymies trapèze à vérifier, pas de deuxième trajet présumé	TA03:1816	G06	deferred	NON_EVALUE
+C5799	A02	C5787	structure	Ligament lunotriquétral palmaire, continuité possible avec portion palmaire de l'interosseux ; identité des couches à établir avant un calcul séparé	TA03:1817	G06	deferred	NON_EVALUE
+C5800	A02	C5787	structure	Ligament scapholunaire interosseux, régions dorsale, proximale et palmaire ; distinguer le radioscapholunaire neurovasculaire C5779	TA03:1819	G06	deferred	NON_EVALUE
+C5801	A02	C5787	structure	Ligament trapèze–trapézoïde interosseux, liaison entre deux os distincts de rangée distale	TA03:1820	G06	deferred	NON_EVALUE
+C5802	A02	C5787	structure	Ligament capitohamatum interosseux, distinct de la désignation palmaire 1815, continuité réelle à documenter	TA03:1821	G06	deferred	NON_EVALUE
+C5803	A02	C5787	structure	Ligament trapézoïde-capitatum interosseux, conserver identité canonique et ambiguïté des anciens noms ; distinct de 1816 par région	TA03:1822	G06	deferred	NON_EVALUE
+C5804	A02	C5787	structure	Ligament lunotriquétral interosseux, organisation régionale incluant partie palmaire possible ; ne pas cumuler avec 1817 sans délimitation	TA03:1823	G06	deferred	NON_EVALUE
+C5805	A02	C5787	interface	Contact pisotriquétral entre pisiforme C5379 et triquétrum C5378, distinct des interfaces radiocarpienne et médiocarpienne	TA03:1824	G06	deferred	NON_EVALUE
+C5806	A02	C5805	structure	Ligament pisohamatum, liaison du pisiforme à l'hamatum, distinguer tendon et insertion sur hamulus	TA03:1825	G06	deferred	NON_EVALUE
+C5807	A02	C5805	structure	Ligament pisométacarpien, liaison vers base du cinquième métacarpien ; continuité avec tendon fléchisseur ulnaire à délimiter	TA03:1826	G06	deferred	NON_EVALUE
+C5808	A02	C1029	interface	Type de contacts carpométacarpiens, qualifier chaque rayon et surface ; spécialisation du pouce incluse et non sixième contact	TA03:1827	G06	deferred	NON_EVALUE
+C5809	A02	C5808	structure	Renforts carpométacarpiens dorsaux, familles à instancier par insertion et rayon, pas une bande uniforme	TA03:1828	G06	deferred	NON_EVALUE
+C5810	A02	C5808	structure	Renforts carpométacarpiens palmaires (note 254), distinguer faces et continuités, mêmes précautions par rayon	TA03:1829	G06	deferred	NON_EVALUE
+C5811	A02	C5808	interface	Contact trapèze–premier métacarpien du pouce, modèle spécifique de la mobilité et de la charge, ne pas appliquer à tous les rayons	TA03:1830	G06	deferred	NON_EVALUE
+C5812	A02	C1029	interface	Type de jonctions intermétacarpiennes des bases, instances par paire adjacente réellement en contact ; ne pas imposer liaison du premier rayon	TA03:1831	G06	deferred	NON_EVALUE
+C5813	A02	C5812	structure	Renforts dorsaux des bases métacarpiennes, morphologie et insertions propres à chaque paire	TA03:1832	G06	deferred	NON_EVALUE
+C5814	A02	C5812	structure	Renforts palmaires des bases métacarpiennes, non ligament profond des têtes	TA03:1833	G06	deferred	NON_EVALUE
+C5815	A02	C5812	structure	Renforts interosseux des bases métacarpiennes, distincts des renforts dorsaux/palmaires et de la membrane d'avant-bras	TA03:1834	G06	deferred	NON_EVALUE
+C5816	A02	C1029	interface	Type de contacts métacarpophalangiens, tête et base phalangienne proximale par rayon et côté ; distinguer le pouce	TA03:1835	G06	deferred	NON_EVALUE
+C5817	A02	C5816	structure	Collatéraux métacarpophalangiens, portions radial/ulnaire et principal/accessoire à mesurer selon rayon et flexion	TA03:1836	G06	deferred	NON_EVALUE
+C5818	A02	C5816	structure	Plaques et renforts palmaires métacarpophalangiens, épaississement capsulaire en continuité locale avec gaine tendineuse (note 255), pas un tendon supplémentaire	TA03:1837	G06	deferred	NON_EVALUE
+C5819	A02	C5816	structure	Ligament transverse métacarpien profond, continuité entre plaques palmaires des rayons II–V (note 256), distinguer bases et têtes, pas de liaison du pouce imposée	TA03:1838	G06	deferred	NON_EVALUE
+C5820	A02	C1029	interface	Type de contacts interphalangiens proximaux des doigts II–V entre phalanges proximale et moyenne, absent du pouce	TA03:1840	G06	deferred	NON_EVALUE
+C5821	A02	C1029	interface	Type de contacts interphalangiens distaux des doigts II–V entre phalanges moyenne et distale, distinct du contact proximal	TA03:1841	G06	deferred	NON_EVALUE
+C5822	A02	C1029	interface	Contact interphalangien unique du pouce entre phalanges proximale et distale, ne pas lui attribuer deux articulations	TA03:1842	G06	deferred	NON_EVALUE
+C5823	A02	C1001	structure	Renforts collatéraux interphalangiens selon côté, rayon et niveau ; ne pas appliquer le même jeu de paramètres aux trois types de contacts	TA03:1843	G06	deferred	NON_EVALUE
+C5824	A02	C1001	structure	Plaques et renforts palmaires interphalangiens, continuités avec capsule et gaines à distinguer du collatéral et des tendons	TA03:1844	G06	deferred	NON_EVALUE

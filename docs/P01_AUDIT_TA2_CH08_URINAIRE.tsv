@@ -1,0 +1,111 @@
+ta2_2_07_ch08_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3357	rattache	C3382	Collectif anatomique non additif, note493 ; réemploi de la rubrique TH08.	A_REVOIR	VERIFIE_SOURCE
+3358	rattache	C0071;C0072;C0073	Classe générique plus deux instances latérales, un bilan par rein sans premier stock générique.	A_REVOIR	VERIFIE_SOURCE
+3359	rattache	C7007	Bord latéral, contour par côté, non nouveau volume.	A_REVOIR	VERIFIE_SOURCE
+3360	rattache	C7008	Bord médial, orientation et encoche hilaire distinctes de la région interne.	A_REVOIR	VERIFIE_SOURCE
+3361	rattache	C0076	Hile, interface de passage, ordre des structures variable en dissection.	A_REVOIR	VERIFIE_SOURCE
+3362	rattache	C0077	Sinus, région interne avec contenus vasculaires, lymphatiques, nerveux, graisse et collecteur.	A_REVOIR	VERIFIE_SOURCE
+3363	rattache	C7009	Face antérieure et rapports par côté, non flux par contiguïté.	A_REVOIR	VERIFIE_SOURCE
+3364	rattache	C7010	Face postérieure et relations rétropéritonéales, déplacement respiratoire.	A_REVOIR	VERIFIE_SOURCE
+3365	rattache	C7011	Extrémité supérieure selon axe propre ; non segment vasculaire ou surrénale.	A_REVOIR	VERIFIE_SOURCE
+3366	rattache	C7012	Extrémité inférieure selon axe propre ; non segment de perfusion.	A_REVOIR	VERIFIE_SOURCE
+3367	rattache	C0078	Capsule fibreuse propre, distincte de graisse C3383 et des couches C7016/C7017.	A_REVOIR	VERIFIE_SOURCE
+3368	rattache	C0074	Cortex, prolongements entre pyramides et rayons, volume non ajouté à celui du rein.	A_REVOIR	VERIFIE_SOURCE
+3369	rattache	C0075	Médulla, zones interne/externe et pyramides ; rayons corticaux distincts.	A_REVOIR	VERIFIE_SOURCE
+3370	rattache	C3391	Colonnes corticales inter-pyramidales ; réemploi TH08, non septum universel.	A_REVOIR	VERIFIE_SOURCE
+3371	rattache	C7019	Territoire vasculaire supérieur selon TA2, variation de branches note494.	A_REVOIR	VERIFIE_SOURCE
+3372	rattache	C7020	Territoire antérosupérieur, variations et limites selon vascularisation.	A_REVOIR	VERIFIE_SOURCE
+3373	rattache	C7021	Territoire antéro-inférieur, pas une région histologique autonome.	A_REVOIR	VERIFIE_SOURCE
+3374	rattache	C7022	Territoire inférieur distinct du pôle ; extension variable.	A_REVOIR	VERIFIE_SOURCE
+3375	rattache	C7023	Territoire postérieur distinct de la face ; pas de vascularisation unique imposée.	A_REVOIR	VERIFIE_SOURCE
+3376	rattache	C3384	Lobe, pyramide avec territoire cortical ; indépendant de classification vasculaire.	A_REVOIR	VERIFIE_SOURCE
+3377	rattache	C7024	Partie corticale du lobe, vue imbriquée dans lobe et cortex.	A_REVOIR	VERIFIE_SOURCE
+3378	rattache	C3387	Rayons dans cortex, continuité tubulaire vers médulla, non pyramides.	A_REVOIR	VERIFIE_SOURCE
+3379	rattache	C0079	Pyramide médullaire, base et relation terminale variable selon papilles.	A_REVOIR	VERIFIE_SOURCE
+3380	rattache	C3396	Base de pyramide vers cortex, repère non interface de débit unique.	A_REVOIR	VERIFIE_SOURCE
+3381	rattache	C0080	Papille en continuité avec un ou plusieurs lobes, variantes C7025/C7026.	A_REVOIR	VERIFIE_SOURCE
+3382	rattache	C3398	Surface criblée de la papille, région des ouvertures sans stock.	A_REVOIR	VERIFIE_SOURCE
+3383	rattache	C3399	Orifices des collecteurs papillaires, passage vers calices ; mesurer flux.	A_REVOIR	VERIFIE_SOURCE
+3384	rattache	C0083	Bassinet, cavité et paroi séparées ; configuration ramifiée citée avec 3384, autres formes non exclues.	A_REVOIR	VERIFIE_SOURCE
+3385	rattache	C0082	Confluences majeures, nombre et raccordement variables ; pas de double stock.	A_REVOIR	VERIFIE_SOURCE
+3386	rattache	C7028	Confluence supérieure, pas équivalence artérielle.	A_REVOIR	VERIFIE_SOURCE
+3387	rattache	C7029	Confluence moyenne conditionnelle, drainage direct ou croisé selon topologie.	A_REVOIR	VERIFIE_SOURCE
+3388	rattache	C7030	Confluence inférieure, géométrie propre à chaque côté.	A_REVOIR	VERIFIE_SOURCE
+3389	rattache	C0081	Calices mineurs, relations aux papilles et aux confluences à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3390	rattache	C7031	Variante ampullaire entre parenthèses ; classe conditionnelle, pas organe supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3391	rattache	C7032	Adventice externe, soutien et rapports conjonctifs, non volume urinaire.	A_REVOIR	VERIFIE_SOURCE
+3392	rattache	C7033	Musculeuse : distinguer structure, activité électrique, contraction et flux.	A_REVOIR	VERIFIE_SOURCE
+3393	rattache	C7034	Muqueuse, support et revêtement urothélial régional C7035 ; perméabilité à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3394	rattache	C0084;C7040;C7041	Classe et instances latéralisées ; aucun troisième conduit, note495.	A_REVOIR	VERIFIE_SOURCE
+3395	rattache	C7042	Portion abdominale, courbure variable et croisement iliaque ; pas rétrécissement universel.	A_REVOIR	VERIFIE_SOURCE
+3396	rattache	C7043	Portion pelvienne, rapports régionaux par côté et morphologie individuelle.	A_REVOIR	VERIFIE_SOURCE
+3397	rattache	C7044	Portion intramurale, trajet oblique en paroi vésicale ; ni urètre ni orifice terminal.	A_REVOIR	VERIFIE_SOURCE
+3398	rattache	C7045	Adventice externe avec soutien et réseaux ; gaine régionale non imposée.	A_REVOIR	VERIFIE_SOURCE
+3399	rattache	C7046	Musculeuse en faisceaux interminglés ; note495 exclut trois strates nettement séparées.	A_REVOIR	VERIFIE_SOURCE
+3400	rattache	C7047	Muqueuse et support, urothélium régional C7049, distincts de la lumière.	A_REVOIR	VERIFIE_SOURCE
+3401	rattache	C0085	Réservoir unique et régions ; note496 historique, pas effecteur supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3402	rattache	C7053	Apex antérosupérieur, position avec remplissage.	A_REVOIR	VERIFIE_SOURCE
+3403	rattache	C7054	Corps déformable, sans stock distinct.	A_REVOIR	VERIFIE_SOURCE
+3404	rattache	C7055	Fundus basal/postérieur, pas synonyme du seul trigone.	A_REVOIR	VERIFIE_SOURCE
+3405	rattache	C7056	Col à géométrie variable, distinguer conduit et ouverture.	A_REVOIR	VERIFIE_SOURCE
+3406	rattache	C7057	Relief uvulaire, pas sphincter additionnel.	A_REVOIR	VERIFIE_SOURCE
+3407	rattache	C7058	Séreuse régionale, non couverture de toutes les faces.	A_REVOIR	VERIFIE_SOURCE
+3408	rattache	C7059	Sous-séreuse, support et non deuxième revêtement.	A_REVOIR	VERIFIE_SOURCE
+3409	rattache	C7060	Musculeuse globale, faisceaux, note495 : pas trois strates universelles.	A_REVOIR	VERIFIE_SOURCE
+3410	rattache	C7067	Collectif musculaire trigonal, pas stock supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3411	rattache	C7068	Superficiel, continuité urétérale à contrôler selon série.	A_REVOIR	VERIFIE_SOURCE
+3412	rattache	C7069	Profond, affiliations anatomiques divergentes à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+3413	rattache	C0453	Détrusor sous musculeuse C7060, note497 historique ; portions distinctes.	A_REVOIR	VERIFIE_SOURCE
+3414	rattache	C7070	Portion non stratifiée, faisceaux entrecroisés.	A_REVOIR	VERIFIE_SOURCE
+3415	rattache	C7071	Portion cervicale, au col, pas nouvel effecteur autonome.	A_REVOIR	VERIFIE_SOURCE
+3416	rattache	C7072	Orientation longitudinale externe régionale.	A_REVOIR	VERIFIE_SOURCE
+3417	rattache	C7073	Orientation circulaire régionale, pas sphincter ajouté.	A_REVOIR	VERIFIE_SOURCE
+3418	rattache	C7074	Orientation longitudinale interne régionale.	A_REVOIR	VERIFIE_SOURCE
+3419	rattache	C7080	Sous-muqueuse, frontière avec chorion variable.	A_REVOIR	VERIFIE_SOURCE
+3420	rattache	C7081	Muqueuse avec revêtement C7088 et chorion C7089.	A_REVOIR	VERIFIE_SOURCE
+3421	rattache	C7082	Trigone interne, distinct du muscle et fundus.	A_REVOIR	VERIFIE_SOURCE
+3422	rattache	C7083	Relief interurétéral, non faisceau supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3423	rattache	C7084;C7086;C7087	Classe et deux ouvertures latéralisées, aucune troisième entrée.	A_REVOIR	VERIFIE_SOURCE
+3424	rattache	C7085	Orifice interne unique, géométrie dynamique et note498.	A_REVOIR	VERIFIE_SOURCE
+3425	rattache	C0086	Classe du conduit, anatomies féminine et masculine distinctes.	A_REVOIR	VERIFIE_SOURCE
+3426	rattache	C7098	Trajet féminin propre, pas simple redimensionnement.	A_REVOIR	VERIFIE_SOURCE
+3427	rattache	C7099	Intramurale, transition dynamique avec col.	A_REVOIR	VERIFIE_SOURCE
+3428	rattache	C7100	Sphincter interne lisse féminin, limites et continuités à instruire.	A_REVOIR	VERIFIE_SOURCE
+3429	rattache	C7101	Portion membranacée féminine, distincte du terme masculin.	A_REVOIR	VERIFIE_SOURCE
+3430	rattache	C7102	Crête et replis, note499, distincte du colliculus.	A_REVOIR	VERIFIE_SOURCE
+3431	rattache	C0455	Externe strié déjà référencé TA04:2422, collectif et composantes sans double masse.	A_REVOIR	VERIFIE_SOURCE
+3432	rattache	C7103	Méat externe, distinguer sortie interne et glandes.	A_REVOIR	VERIFIE_SOURCE
+3433	rattache	C7110	Enveloppe musculaire collective, composantes lisses distinctes des sphincters.	A_REVOIR	VERIFIE_SOURCE
+3434	rattache	C7111	Orientation circulaire lisse ; variation morphométrique selon âge, non force.	A_REVOIR	VERIFIE_SOURCE
+3435	rattache	C7112	Orientation longitudinale lisse ; frontières régionales à instruire.	A_REVOIR	VERIFIE_SOURCE
+3436	rattache	C7113	Sous-muqueuse vascularisée ; distinction du corps spongieux masculin.	A_REVOIR	VERIFIE_SOURCE
+3437	rattache	C7114	Muqueuse et phénotypes régionaux ; pas de revêtement unique.	A_REVOIR	VERIFIE_SOURCE
+3438	rattache	C7115	Lacunes à localiser, non équivalence masculine.	A_REVOIR	VERIFIE_SOURCE
+3439	rattache	C7116	Glandes urétrales distinctes de la classe paraurétrale ; topologie à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+3440	rattache	C7117	Glandes paraurétrales ; détection et marqueurs variables, pas d'équivalence fonctionnelle.	A_REVOIR	VERIFIE_SOURCE
+3441	rattache	C7118	Conduits paraurétraux ; ramifications et débouchés variables.	A_REVOIR	VERIFIE_SOURCE
+3442	rattache	C3872	Trajet masculin distinct, réemploi TH08.	A_REVOIR	VERIFIE_SOURCE
+3443	rattache	C3873	Portion intramurale préprostatique distincte de la proximale prostatique.	A_REVOIR	VERIFIE_SOURCE
+3444	rattache	C3874	Repère sphinctérien lisse, note500 ; pas de deuxième anneau.	A_REVOIR	VERIFIE_SOURCE
+3445	rattache	C3875	Conduit à travers la glande, distinct du tissu prostatique.	A_REVOIR	VERIFIE_SOURCE
+3446	rattache	C7125	Crête masculine, note501.	A_REVOIR	VERIFIE_SOURCE
+3447	rattache	C3876	Région supérieure/proximale, distinction du trajet intramural.	A_REVOIR	VERIFIE_SOURCE
+3448	rattache	C7126	Relief local de crête, note501, distinct de sa glande.	A_REVOIR	VERIFIE_SOURCE
+3449	rattache	C3881	Utricule et ouverture indépendants, origine discutée.	A_REVOIR	VERIFIE_SOURCE
+3450	rattache	C7127	Orifices des conduits éjaculateurs, à distinguer de l'utricule et de l'urètre.	A_REVOIR	VERIFIE_SOURCE
+3451	rattache	C7128	Récessus recevant les canalicules prostatiques, note502.	A_REVOIR	VERIFIE_SOURCE
+3452	rattache	C3877	Région inférieure/distale, continuités sous-colliculaires à préciser.	A_REVOIR	VERIFIE_SOURCE
+3453	rattache	C3882	Portion intermédiaire, note503, limites distinctes de la seule membrane périnéale.	A_REVOIR	VERIFIE_SOURCE
+3454	rattache	C0454	Sphincter strié externe, TA04:2421 et TA08:3454 même fiche, sans double masse.	A_REVOIR	VERIFIE_SOURCE
+3455	rattache	C3888	Segment au sein du corps spongieux, note504, lumière distincte des espaces sanguins.	A_REVOIR	VERIFIE_SOURCE
+3456	rattache	C3890	Fosse naviculaire distale, distincte du méat et de la lacune majeure.	A_REVOIR	VERIFIE_SOURCE
+3457	rattache	C7135	Variante entre parenthèses : repli de la fosse, pas clapet fonctionnel ni présence obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3458	rattache	C7136	Orifice externe masculin, frontière distale distincte de la fosse.	A_REVOIR	VERIFIE_SOURCE
+3459	rattache	C7145	Collectif musculaire non additif, secteurs régionaux conservés.	A_REVOIR	VERIFIE_SOURCE
+3460	rattache	C7146	Orientation circulaire lisse, non équivalence sphincter.	A_REVOIR	VERIFIE_SOURCE
+3461	rattache	C7147	Orientation longitudinale lisse, continuités à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3462	rattache	C7148	Collectif muqueux régional non additif.	A_REVOIR	VERIFIE_SOURCE
+3463	rattache	C3893	Lacunes masculines, réemploi TH08 et distinction lacune majeure.	A_REVOIR	VERIFIE_SOURCE
+3464	rattache	C3894	Glandes urétrales masculines, réemploi TH08 ; distinction prostate.	A_REVOIR	VERIFIE_SOURCE
+3465	rattache	C7149	Catégorie paraurétrale masculine TA2, correspondances à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+3466	rattache	C3897	Conduits paraurétraux masculins TH08, note505.	A_REVOIR	VERIFIE_SOURCE

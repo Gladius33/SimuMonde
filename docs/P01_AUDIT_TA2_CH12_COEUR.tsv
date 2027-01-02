@@ -1,0 +1,142 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3932	rattache	C0001	Organe composite, régions non additives.	A_REVOIR	VERIFIE_SOURCE
+3933	differe	C0001;C7957	Base cardiaque distincte du plan basal ventriculaire.	A_REVOIR	VERIFIE_SOURCE
+3934	differe	C0001;C7958	Face sternocostale, repère de surface.	A_REVOIR	VERIFIE_SOURCE
+3935	differe	C0001;C7959	Face inférieure, note 575 : orientation et synonymie.	A_REVOIR	VERIFIE_SOURCE
+3936	differe	C0001;C7960	Face pulmonaire droite, non ensemble des cavités droites.	A_REVOIR	VERIFIE_SOURCE
+3937	differe	C0001;C7961	Face pulmonaire gauche, non ensemble des cavités gauches.	A_REVOIR	VERIFIE_SOURCE
+3938	differe	C0001;C7962	Bord droit note 576 : contour apparent distinct d'une arête.	A_REVOIR	VERIFIE_SOURCE
+3939	differe	C0001;C7963	Bord inférieur aigu : géométrie à préciser.	A_REVOIR	VERIFIE_SOURCE
+3940	differe	C0001;C7964	Bord gauche obtus : géométrie à préciser.	A_REVOIR	VERIFIE_SOURCE
+3941	differe	C0001;C7965	Pointe externe distincte du repère apical de cavité.	A_REVOIR	VERIFIE_SOURCE
+3942	differe	C0001;C7966	Incisure apicale, morphométrie primaire spécifique manquante.	A_REVOIR	VERIFIE_SOURCE
+3943	differe	C0001;C7967	Sillon antérieur, note 577, repère distinct des vaisseaux.	A_REVOIR	VERIFIE_SOURCE
+3944	differe	C0001;C7968	Sillon inférieur anciennement postérieur, note 577.	A_REVOIR	VERIFIE_SOURCE
+3945	differe	C0001;C7969	Sillon atrioventriculaire, distinct du sinus coronaire.	A_REVOIR	VERIFIE_SOURCE
+3946	differe	C0001;C7970	Sillon terminal externe, note 578 ; distinct de la crête interne.	A_REVOIR	VERIFIE_SOURCE
+3947	rattache	C0014	Feuillet viscéral, équivalence TA3351 ; deux couches détaillées sans double comptage.	A_REVOIR	VERIFIE_SOURCE
+3948	differe	C0014;C7978	Couche séreuse viscérale, instance de C6986, distincte de l'ensemble du sac.	A_REVOIR	VERIFIE_SOURCE
+3949	differe	C0014;C7979	Sous-séreuse viscérale, tissu de soutien et dépôts locaux ; instance de C0606.	A_REVOIR	VERIFIE_SOURCE
+3950	rattache	C0012	Note 579 : tissus contractiles et conduction dans le même propriétaire tissulaire.	A_REVOIR	VERIFIE_SOURCE
+3951	differe	C0012;C7980	Architecture myocardique apicale, non vortex du sang de la chambre.	A_REVOIR	VERIFIE_SOURCE
+3952	repere	C0016;C0017;C0018;C0019;C7981	Collectif des structures conductrices, pas de masse additionnelle.	A_REVOIR	VERIFIE_SOURCE
+3953	rattache	C0016	Repère nodal distinct des cellules automatiques et de leur activité.	A_REVOIR	VERIFIE_SOURCE
+3954	rattache	C0017	Domaine nodal atrioventriculaire distinct du faisceau.	A_REVOIR	VERIFIE_SOURCE
+3955	rattache	C0018;C7982	Tronc individualisé de l'agrégat historique ; limites segmentaires à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3956	differe	C0018;C7983	Trajet proximal droit distinct du réseau terminal.	A_REVOIR	VERIFIE_SOURCE
+3957	differe	C0018;C7984	Trajet gauche, note 580 ; organisation variable.	A_REVOIR	VERIFIE_SOURCE
+3958	differe	C0018;C7985	Antérieur/supérieur selon note 580 ; territoire conditionnel.	A_REVOIR	VERIFIE_SOURCE
+3959	differe	C0018;C7986	Intermédiaire/septal selon note 580 ; branche isolable non universelle.	A_REVOIR	VERIFIE_SOURCE
+3960	differe	C0018;C7987	Postérieur/inférieur selon note 580 ; territoire conditionnel.	A_REVOIR	VERIFIE_SOURCE
+3961	rattache	C0019	Ramifications conductrices subendocardiques ; réseau distal, continuité et extensions à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3962	rattache	C0013	Paroi endocardique, distinguer couches histologiques et réseau conducteur voisin.	A_REVOIR	VERIFIE_SOURCE
+3963	repere	C0010;C0011;C7999;C8003	Collectif non additif des cloisons ; partie atrioventriculaire distincte.	A_REVOIR	VERIFIE_SOURCE
+3964	rattache	C0011	Séparation interatriale ; vrais septa et plis à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3965	differe	C0417;C8000	Dépression sur face atriale droite, distincte du passage conditionnel.	A_REVOIR	VERIFIE_SOURCE
+3966	differe	C0417;C8001	Rebord aux limites variables ; une partie est un repli pariétal.	A_REVOIR	VERIFIE_SOURCE
+3967	rattache	C0011;C0416	Ouverture conditionnelle (parenthèses TA2), physiologique prénatale ; fermeture fonctionnelle/anatomique distinguées.	A_REVOIR	VERIFIE_SOURCE
+3968	rattache	C0418	Clapet interatrial, non valve atrioventriculaire.	A_REVOIR	VERIFIE_SOURCE
+3969	differe	C8002;C8003	Note 581 : portion membraneuse entre atrium droit et ventricule gauche au-dessus de l'insertion septale tricuspide.	A_REVOIR	VERIFIE_SOURCE
+3970	rattache	C0010	Agrégat fonctionnel ; portion musculaire et membraneuse interventriculaire.	A_REVOIR	VERIFIE_SOURCE
+3971	differe	C0010;C8004	Note 582 : partie musculaire ; rapports des sillons aux limites.	A_REVOIR	VERIFIE_SOURCE
+3972	differe	C0010;C8002;C8005	Note 583 : portion membraneuse interventriculaire, propriétaire commun distinct ; développement et rapport tricuspide.	A_REVOIR	VERIFIE_SOURCE
+3973	repere	C0006;C0007;C0008;C0009;C8017	Note 584 : mécanismes valvulaires et racines artérielles, collectif non additif.	A_REVOIR	VERIFIE_SOURCE
+3974	rattache	C0599	Note 585 : charpente fibreuse, continuités régionales, pas quatre anneaux fermés.	A_REVOIR	VERIFIE_SOURCE
+3975	differe	C0599;C8018	Support droit hétérogène ; distinguer tissu et contour de l'insertion.	A_REVOIR	VERIFIE_SOURCE
+3976	differe	C0599;C8019	Support gauche sectoriel ; distinguer bande fibreuse et anneau géométrique.	A_REVOIR	VERIFIE_SOURCE
+3977	differe	C0599;C8020	Trigone gauche, note 586 et continuité aorticomitrale.	A_REVOIR	VERIFIE_SOURCE
+3978	differe	C0599;C8021	Centre fibreux et rapports au septum membraneux/axe de conduction.	A_REVOIR	VERIFIE_SOURCE
+3979	differe	C8021;C8022	Trigone droit, note 587 ; chevauchement avec centre à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3980	differe	C0001;C8023	Note 588 : espace occupé de tissu fibroadipeux, non cavité sanguine.	A_REVOIR	VERIFIE_SOURCE
+3981	differe	C8023;C8024	Note 589 : prolongement fibreux, individualisation et variation à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3982	rattache	C0006	Mécanisme droit complet, note 590 ; ne pas assimiler au seul feuillet ni à l'orifice.	A_REVOIR	VERIFIE_SOURCE
+3983	rattache	C8034	Orifice droit distinct du mécanisme, note 591 ; aire instantanée et effective à instruire.	A_REVOIR	VERIFIE_SOURCE
+3984	rattache	C8035	Feuillet supérieur ou antérieur, position et limites à contrôler.	A_REVOIR	VERIFIE_SOURCE
+3985	rattache	C8036	Feuillet inférieur ou postérieur, territoire variable selon délimitation.	A_REVOIR	VERIFIE_SOURCE
+3986	rattache	C8037	Feuillet septal droit, insertion distincte du septum membraneux.	A_REVOIR	VERIFIE_SOURCE
+3987	rattache	C0008	Mécanisme gauche complet ; note 592, mitral est synonyme, non second mécanisme.	A_REVOIR	VERIFIE_SOURCE
+3988	rattache	C8038	Orifice gauche distinct du mécanisme et du contour annulaire.	A_REVOIR	VERIFIE_SOURCE
+3989	rattache	C8039	Feuillet antérieur ou aortique, distinct de la valve aortique.	A_REVOIR	VERIFIE_SOURCE
+3990	rattache	C8040	Feuillet postérieur ou mural, subdivisions variables.	A_REVOIR	VERIFIE_SOURCE
+3991	rattache	C8041	Feuillets commissuraux accessoires (note 593), présence et nombre à vérifier selon définition.	A_REVOIR	VERIFIE_SOURCE
+3992	rattache	C8054	Racine aortique, territoire de transition distinct de la seule valve.	A_REVOIR	VERIFIE_SOURCE
+3993	rattache	C0009	Valva : mécanisme complet, notes 594–595, pas uniquement les feuillets.	A_REVOIR	VERIFIE_SOURCE
+3994	rattache	C8055	Orifice, aire instantanée distincte du contour racinaire.	A_REVOIR	VERIFIE_SOURCE
+3995	rattache	C8056	Feuillet coronaire droit, orientation dépendante du stade et convention.	A_REVOIR	VERIFIE_SOURCE
+3996	rattache	C8057	Feuillet coronaire gauche, identité par sinus.	A_REVOIR	VERIFIE_SOURCE
+3997	rattache	C8058	Feuillet non coronaire, ancien repère postérieur non absolu.	A_REVOIR	VERIFIE_SOURCE
+3998	rattache	C8059	Nodules, épaississements usuels, distincts des lésions et excroissances ; note 596.	A_REVOIR	VERIFIE_SOURCE
+3999	rattache	C8060	Lunules, régions marginales, non surfaces de contact constantes ; note 596.	A_REVOIR	VERIFIE_SOURCE
+4000	rattache	C8061	Commissures, attaches locales distinctes de toute la coaptation.	A_REVOIR	VERIFIE_SOURCE
+4001	rattache	C8062	Collectif des sinus aortiques, pas de volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+4002	rattache	C8063	Sinus coronaire droit, rapport avec feuillet et origine coronaire droite.	A_REVOIR	VERIFIE_SOURCE
+4003	rattache	C8064	Sinus coronaire gauche, rapport avec feuillet et origine coronaire gauche.	A_REVOIR	VERIFIE_SOURCE
+4004	rattache	C8065	Sinus non coronaire, identité et flux distincts.	A_REVOIR	VERIFIE_SOURCE
+4005	rattache	C8066	Triangles intervalvulaires, note 597 ; trois territoires détaillés C8068–C8070.	A_REVOIR	VERIFIE_SOURCE
+4006	rattache	C8067	Crête supravalvulaire et jonction sinotubulaire, même repère terminologique mais conventions de mesure à distinguer.	A_REVOIR	VERIFIE_SOURCE
+4007	rattache	C8080	Racine du tronc artériel pulmonaire, distincte du hile des poumons.	A_REVOIR	VERIFIE_SOURCE
+4008	rattache	C0007	Mécanisme pulmonaire complet, note 598, distinct des feuillets.	A_REVOIR	VERIFIE_SOURCE
+4009	rattache	C8081	Orifice du tronc unique, note 599 ; aire d'ouverture à mesurer.	A_REVOIR	VERIFIE_SOURCE
+4010	rattache	C8082	Feuillet droit ou adjacent droit ; orientation fœtale/adulte selon note 600.	A_REVOIR	VERIFIE_SOURCE
+4011	rattache	C8083	Feuillet gauche ou adjacent gauche, nom non équivalent à direction adulte fixe.	A_REVOIR	VERIFIE_SOURCE
+4012	rattache	C8084	Feuillet antérieur ou non adjacent, repère dépendant de convention.	A_REVOIR	VERIFIE_SOURCE
+4013	rattache	C8085	Nodules pulmonaires distincts des aortiques ; mesure spécifique manquante.	A_REVOIR	VERIFIE_SOURCE
+4014	rattache	C8086	Lunules pulmonaires : preuve régionale spécifique à compléter.	A_REVOIR	VERIFIE_SOURCE
+4015	rattache	C8087	Commissures : attaches locales distinctes de toute coaptation.	A_REVOIR	VERIFIE_SOURCE
+4016	rattache	C8088	Collectif des sinus, ne pas sommer ensemble et parties.	A_REVOIR	VERIFIE_SOURCE
+4017	rattache	C8089	Sinus droit ou adjacent droit, correspondance d'orientation à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4018	rattache	C8090	Sinus gauche ou adjacent gauche, correspondance à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4019	rattache	C8091	Sinus antérieur ou non adjacent, convention à préserver.	A_REVOIR	VERIFIE_SOURCE
+4020	rattache	C8092	Triangles intervalvulaires pulmonaires ; trois instances C8094–C8096.	A_REVOIR	VERIFIE_SOURCE
+4021	rattache	C8093	Crête supravalvulaire ou jonction sinotubulaire ; repère et plan d'imagerie distingués.	A_REVOIR	VERIFIE_SOURCE
+4022	rattache	C0002	Chambre droite unique, région et jonctions détaillées séparément.	A_REVOIR	VERIFIE_SOURCE
+4023	rattache	C8107;C0002	Auricule droit, prolongement trabéculé de la chambre, distinct de la lumière totale ; paroi et faisceaux variables.	A_REVOIR	VERIFIE_SOURCE
+4024	rattache	C8108;C0002	Muscles pectinés de l'atrium droit, réseau de faisceaux issus de la crête terminale et s'insérant vers le vestibule ; ne pas assimiler aux trabécules ventriculaires.	A_REVOIR	VERIFIE_SOURCE
+4025	rattache	C8109;C0002	Crête terminale interne, relief myocardique à la limite du territoire cave et du territoire pectiné ; distincte du sillon externe C7970 et du nœud C0016.	A_REVOIR	VERIFIE_SOURCE
+4026	rattache	C8110;C0002	Territoires lisses de la paroi atriale droite, agrégat descriptif comprenant secteur veineux, corps et vestibule ; ne pas traiter comme volume indépendant.	A_REVOIR	VERIFIE_SOURCE
+4027	rattache	C8111;C0002	Sinus des veines caves, secteur d'accueil veineux incorporé à l'atrium droit pendant le développement ; limites par reliquats des valvules embryonnaires et crête terminale, distinct du corps.	A_REVOIR	VERIFIE_SOURCE
+4028	rattache	C8112;C0002;C0027	Orifice atrial de la veine cave supérieure C0027 ; plan de jonction propre, distinct du conduit et des prolongements myocardiques.	A_REVOIR	VERIFIE_SOURCE
+4029	rattache	C8113;C0002;C0032	Orifice du sinus coronaire C0032 dans l'atrium droit, distinct de la valvule locale et des autres terminaisons veineuses.	A_REVOIR	VERIFIE_SOURCE
+4030	rattache	C8114;C0002	Valvule de l'orifice du sinus coronaire (Thébésius), repli d'étendue et de composition variables, éventuellement absent ; pas un clapet idéal imposé.	A_REVOIR	VERIFIE_SOURCE
+4031	rattache	C8115;C0002;C0028	Orifice atrial de la veine cave inférieure C0028 ; contour parfois oblique et continuité intramurale à caractériser.	A_REVOIR	VERIFIE_SOURCE
+4032	rattache	C8116;C0002	Valvule de la cave inférieure (Eustache), vestige de la valvule droite du sinus veineux embryonnaire ; géométrie et persistance variables, ne pas imposer fermeture antireflux.	A_REVOIR	VERIFIE_SOURCE
+4033	rattache	C8117;C0002	Corps atrial droit au sens restreint de TA2, territoire issu de la région comprise entre valvule veineuse embryonnaire gauche et septum ; repère atténué après naissance, non chambre entière.	A_REVOIR	VERIFIE_SOURCE
+4034	rattache	C8118;C0002	Vestibule atrioventriculaire droit, paroi lisse portant les insertions des feuillets tricuspides ; distinct du corps, du sinus des caves et de l'orifice.	A_REVOIR	VERIFIE_SOURCE
+4035	rattache	C8119;C0002	Triangle du nœud atrioventriculaire, repère de surface lié au tendon C8024, à l'orifice coronaire C8113 et à l'insertion septale C8037 ; correction note 606, pas triangle sinoatrial ni tissu nodal identique.	A_REVOIR	VERIFIE_SOURCE
+4036	rattache	C8120;C0002	Ouvertures des veines cardiaques minimales dans l'atrium droit, à distinguer du sinus coronaire, de la petite veine cardiaque nommée et des canaux profonds.	A_REVOIR	VERIFIE_SOURCE
+4037	rattache	C8121;C0002	Isthme cavotricuspide, territoire inférieur entre jonction cave inférieure et attache du feuillet inférieur droit ; relief et longueur variables selon secteur et phase, non nouvelle chambre.	A_REVOIR	VERIFIE_SOURCE
+4038	rattache	C0003	Chambre droite unique ; secteurs et structures distincts.	A_REVOIR	VERIFIE_SOURCE
+4039	rattache	C8132;C0003	Secteur d'entrée du ventricule droit, depuis la jonction atrioventriculaire vers la cavité ; distinct de l'orifice C8034 et du seul trajet sanguin.	A_REVOIR	VERIFIE_SOURCE
+4040	rattache	C8133;C0003	Crête supraventriculaire, relief myocardique séparant secteurs d'entrée et de sortie (note 608) ; limites et continuités avec faisceaux septaux variables selon définition.	A_REVOIR	VERIFIE_SOURCE
+4041	rattache	C8134;C0003	Cône artériel ou infundibulum droit, territoire myocardique de sortie soutenant la racine pulmonaire C8080 ; distinguer paroi, lumière, crête et plan valvulaire.	A_REVOIR	VERIFIE_SOURCE
+4042	rattache	C8135;C0003	Secteur trabéculé apical du ventricule droit, ensemble régional de paroi et de lumière ; pas de chambre supplémentaire ni masse ajoutée aux trabécules individuelles.	A_REVOIR	VERIFIE_SOURCE
+4043	rattache	C8136;C0003	Collectif des muscles papillaires droits, architecture de l'appareil tendineux ; distinguer classes topographiques, nombres de têtes et instances.	A_REVOIR	VERIFIE_SOURCE
+4044	rattache	C8137;C0003	Muscle papillaire droit antérieur, ensemble local de faisceaux et têtes éventuellement multiples ; attaches à la paroi et au réseau de trabécules à caractériser.	A_REVOIR	VERIFIE_SOURCE
+4045	rattache	C8138;C0003	Muscle papillaire inférieur (postérieur suivant ancienne orientation), nombre et attaches variables ; distinguer position et feuillet desservi.	A_REVOIR	VERIFIE_SOURCE
+4046	rattache	C8139;C0003	Complexe papillaire septal droit, dont le repère conal ou médial ; distinguer composantes et cordages directs de paroi septale sans muscle individualisé.	A_REVOIR	VERIFIE_SOURCE
+4047	rattache	C8140;C0003	Cordages tendineux de la valve atrioventriculaire droite, attaches reliant feuillets à papillaire ou directement à paroi selon type ; ne pas imposer connexion univoque.	A_REVOIR	VERIFIE_SOURCE
+4048	rattache	C8141;C0003	Cordages dits faux du ventricule droit, faisceaux fibro-musculaires reliant structures intracavitaires sans insertion dans la valve ; rôle électrique et mécanique à établir séparément.	A_REVOIR	VERIFIE_SOURCE
+4049	rattache	C8142;C0003	Collectif des trabécules charnues ventriculaires droites, réseau de reliefs myocardiques ; distinguer faisceaux, surfaces, espaces intertrabéculaires et masse compacte.	A_REVOIR	VERIFIE_SOURCE
+4050	rattache	C8143;C0003	Trabécule septomarginale au sens de renforcement myocardique septal et du complexe de connexions ; note 610 signale l'usage historique pour la bande modératrice. Distinguer les conventions.	A_REVOIR	VERIFIE_SOURCE
+4051	rattache	C8144;C0003	Branche pariétale du complexe septomarginal selon TA2 ; géométrie et continuité à identifier dans chaque convention morphologique sans imposer l'équivalence avec toute bande modératrice.	A_REVOIR	VERIFIE_SOURCE
+4052	rattache	C8145;C0003	Branche antérieure du complexe septomarginal au sens de TA2 ; correspondances avec divisions décrites dans les séries fœtales à instruire, absence de branche individualisable possible.	A_REVOIR	VERIFIE_SOURCE
+4053	rattache	C8146;C0003	Trabéculations apicales grossières caractéristiques de la morphologie droite (note 611) ; distinguer réseau local et ensemble des reliefs du ventricule.	A_REVOIR	VERIFIE_SOURCE
+4054	rattache	C0004	Chambre gauche unique ; secteurs et orifices distingués.	A_REVOIR	VERIFIE_SOURCE
+4055	rattache	C8158;C0004	Auricule gauche, prolongement trabéculé à géométrie et lobation variables ; distinguer chambre entière, corps de l'auricule et sa jonction.	A_REVOIR	VERIFIE_SOURCE
+4056	rattache	C8159;C0004	Muscles pectinés de l'atrium gauche, concentrés dans l'auricule selon note 612 ; réseau de reliefs myocardiques distinct du faisceau interatrial C0594 et du territoire droit.	A_REVOIR	VERIFIE_SOURCE
+4057	rattache	C8160;C0004	Partie lisse de l'atrium gauche au sens descriptif, agrégat des territoires veineux, corps et vestibule ; surface lisse ne signifie pas tissu homogène ni nouvelle cavité.	A_REVOIR	VERIFIE_SOURCE
+4058	rattache	C8161;C0004	Sinus des veines pulmonaires, secteur du toit recevant les retours veineux selon note 613 ; distinguer le sinus des caves droit, le récessus péricardique et le corps atrial embryologique.	A_REVOIR	VERIFIE_SOURCE
+4059	rattache	C8162;C0004;C0024;C0025	Collectif des orifices des veines pulmonaires C0024/C0025 vers atrium gauche ; nombre et confluences variables, ne pas ajouter le collectif aux instances ni imposer quatre ouvertures.	A_REVOIR	VERIFIE_SOURCE
+4060	rattache	C8163;C0004	Corps atrial gauche au sens restreint de note 615, territoire provenant du composant atrial embryonnaire ; distinguer usages plus larges de body dans les études histologiques, et ne pas assimiler tout secteur lisse à origine veineuse.	A_REVOIR	VERIFIE_SOURCE
+4061	rattache	C8164;C0004	Vestibule atrioventriculaire gauche, paroi lisse au voisinage des attaches de valve mitrale ; distinct du contour valvulaire C8029 et de l'orifice C8038.	A_REVOIR	VERIFIE_SOURCE
+4062	rattache	C0005	Chambre unique, agrégat C0005 affiné sans double compte des secteurs.	A_REVOIR	VERIFIE_SOURCE
+4063	rattache	C8183;C0005	Secteur d'entrée du ventricule gauche, en continuité avec l'orifice mitral C8038 ; distinction de l'orifice, du secteur de cavité et de l'appareil de tension.	A_REVOIR	VERIFIE_SOURCE
+4064	rattache	C8184;C0005	Vestibule aortique, secteur de sortie ventriculaire gauche en amont de la racine C8054 ; ne pas assimiler à l'orifice aortique ni à la continuité fibreuse C8025.	A_REVOIR	VERIFIE_SOURCE
+4065	rattache	C8185;C0005	Secteur apical trabéculé du ventricule gauche ; territoire de la chambre et non second compartiment sanguin.	A_REVOIR	VERIFIE_SOURCE
+4066	rattache	C8186;C0005	Collectif des muscles papillaires gauches ; nombre de corps, bases et chefs variable, sans comptage additif avec les instances.	A_REVOIR	VERIFIE_SOURCE
+4067	rattache	C8187;C0005	Muscle papillaire supérieur gauche, repère antérieur ou supérolatéral selon orientation ; vérifier les correspondances selon convention d'observation.	A_REVOIR	VERIFIE_SOURCE
+4068	rattache	C8188;C0005	Muscle papillaire inférieur gauche, repère postérieur ou inféroseptal selon orientation ; chefs et attaches conditionnels.	A_REVOIR	VERIFIE_SOURCE
+4069	rattache	C8189;C0005	Cordages tendineux vrais du complexe mitral, reliant appareil papillaire et feuillets ; classes d'insertion et matériaux distincts, pas de nombre imposé.	A_REVOIR	VERIFIE_SOURCE
+4070	rattache	C8190;C0005	Faux cordages ventriculaires gauches, connexions intracavitaires conditionnelles distinctes des attaches aux feuillets ; topologie et constitution variables.	A_REVOIR	VERIFIE_SOURCE
+4071	rattache	C8191;C0005	Trabécules charnues du ventricule gauche ; ensemble de reliefs myocardiques, non supplément de masse au myocarde déjà compté.	A_REVOIR	VERIFIE_SOURCE
+4072	rattache	C8192;C0005	Trabéculations apicales fines au sens TA2 ; sous-ensemble régional, non synonyme du rapport non compacté/compact calculé en IRM.	A_REVOIR	VERIFIE_SOURCE

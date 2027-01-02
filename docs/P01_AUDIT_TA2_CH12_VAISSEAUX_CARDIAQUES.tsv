@@ -1,0 +1,46 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4129	repere	C0030;C0031;C0032;C0263;C0264	Classe des trajets vasculaires cardiaques, pas de vaisseau ni stock supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+4130	repere	C0030;C0031;C8321	Classe des artères cardiaques, réseaux d'origine et de distribution variables ; pas de conduit supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+4131	rattache	C0030;C8063;C7969;C8326;C8327	Coronaire droite individualisée, origine et trajet, dominance et mesure de débit distinctes.	A_REVOIR	VERIFIE_SOURCE
+4132	rattache	C8315;C8134;C8325;C8319	Branche conale droite et origines alternatives ; distinguer famille de territoire et instance issue de C0030.	A_REVOIR	VERIFIE_SOURCE
+4133	rattache	C8316;C0016;C7970	Branche nodale d'origine droite ; sources gauche ou double possibles, tissu nodal distinct.	A_REVOIR	VERIFIE_SOURCE
+4134	rattache	C8317;C8318;C8331;C0002;C0011	Collectif des branches atriales, interactions entre territoires, pas de nombre imposé.	A_REVOIR	VERIFIE_SOURCE
+4135	rattache	C8318;C8317;C8316	Branche intermédiaire atriale, contribution nodale conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+4136	rattache	C8319;C0003;C8315;C8134	Collectif ventriculaire antérieur droit ; nombre et répartition à observer.	A_REVOIR	VERIFIE_SOURCE
+4137	rattache	C8320;C0003;C8324	Branche marginale droite, trajet et distribution, distincte du bord et de la branche inférolatérale.	A_REVOIR	VERIFIE_SOURCE
+4138	rattache	C8321;C7968;C8326;C0030;C0031	Note 624 : repère interventriculaire inférieur, ancienne descendante/postérieure ; origine droite non universelle.	A_REVOIR	VERIFIE_SOURCE
+4139	rattache	C8322;C8004;C7981;C8332	Perforantes septales issues de l'interventriculaire inférieure, distinctes de sources septales accessoires.	A_REVOIR	VERIFIE_SOURCE
+4140	rattache	C8323;C0017;C8119;C7982	Branche AV d'origine droite ou autre source nodale selon anatomie ; triangle et nœud ne sont pas un vaisseau.	A_REVOIR	VERIFIE_SOURCE
+4141	rattache	C8324;C8320;C8326	Variante entre parenthèses, trajet inférolatéral droit conditionnel et nomenclature à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4142	rattache	C0031;C8064;C8347;C8333;C8338;C8346	Tronc gauche si commun ; origines séparées possibles, ne pas imposer un tronc ni un nombre de branches.	A_REVOIR	VERIFIE_SOURCE
+4143	rattache	C8333;C7967;C8350;C8348	Artère interventriculaire antérieure ; terminaison variable, configurations à plusieurs trajets possibles.	A_REVOIR	VERIFIE_SOURCE
+4144	rattache	C8334;C8134;C8315;C8325	Branche conale de l'interventriculaire antérieure ; contribution et réseau conjoint conditionnels.	A_REVOIR	VERIFIE_SOURCE
+4145	rattache	C8335;C0005;C8336;C8328	Branchements ventriculaires antérieurs ; ne pas assimiler trajectoire à territoire de perfusion.	A_REVOIR	VERIFIE_SOURCE
+4146	rattache	C8336;C8346;C8333	Diagonale issue de l'interventriculaire antérieure ; branche intermédiaire du tronc distinguée malgré terminologies concurrentes.	A_REVOIR	VERIFIE_SOURCE
+4147	rattache	C8337;C8004;C7981;C8322;C8332	Perforantes septales antérieures ; distinctes d'origines inférieures et accessoires, recouvrements possibles.	A_REVOIR	VERIFIE_SOURCE
+4148	rattache	C8338;C7969;C8353;C8347	Circonflexe ; longueur, origine et terminaison variables.	A_REVOIR	VERIFIE_SOURCE
+4149	rattache	C8339;C8331;C0004;C0011	Collectif atrial de la circonflexe ; territoires et connexions à relever.	A_REVOIR	VERIFIE_SOURCE
+4150	rattache	C8340;C8339;C8331;C0011	Branche anastomotique ; réseau de petites branches et connexion directe conditionnelle distincts.	A_REVOIR	VERIFIE_SOURCE
+4151	rattache	C8341;C8339;C8344	Intermédiaire atriale, contribution nodale possible ; distincte de l'intermédiaire du tronc.	A_REVOIR	VERIFIE_SOURCE
+4152	rattache	C8342;C0005;C8353	Marginale gauche issue de circonflexe, trajet latéral distinct des diagonales.	A_REVOIR	VERIFIE_SOURCE
+4153	rattache	C8343;C8321;C0005;C8353	Branche ventriculaire inférieure gauche ; non identique à l'interventriculaire inférieure.	A_REVOIR	VERIFIE_SOURCE
+4154	rattache	C8344;C8316;C0016	Source sinoatriale gauche conditionnelle (parenthèses) ; présence, origine et trajet à constater.	A_REVOIR	VERIFIE_SOURCE
+4155	rattache	C8345;C8323;C0017	Source AV gauche conditionnelle (parenthèses), éventuellement conjointe.	A_REVOIR	VERIFIE_SOURCE
+4156	rattache	C8321;C8338;C8326;C7968	Instance de l'interventriculaire inférieure issue de circonflexe (parenthèses) ; même repère C8321, origine variable, aucun doublon.	A_REVOIR	VERIFIE_SOURCE
+4157	repere	C0032;C0263;C0264;C8355;C8361	Rubrique veines cardiaques non additive, inclut voies vers sinus et voies directes.	A_REVOIR	VERIFIE_SOURCE
+4158	rattache	C0032;C8113;C8114;C8367;C8368	Collecteur et ostium séparés ; paroi et valvule distinctes.	A_REVOIR	VERIFIE_SOURCE
+4159	rattache	C8355;C8356;C0032;C8369	Grande veine, confluences et rare trajet indépendant ; continuité et débit non doublés.	A_REVOIR	VERIFIE_SOURCE
+4160	rattache	C8356;C8355;C7967;C8333	Portion interventriculaire antérieure, distincte de son voisin artériel.	A_REVOIR	VERIFIE_SOURCE
+4161	rattache	C8357;C8355;C0032;C8342	Veine marginale gauche, destination variable.	A_REVOIR	VERIFIE_SOURCE
+4162	rattache	C8358;C0005;C8360;C8343	Retours de paroi inférieure du ventricule gauche distincts de l'interventriculaire inférieure.	A_REVOIR	VERIFIE_SOURCE
+4163	rattache	C8359;C7004;C6996;C8375	Note 625 ; veine oblique et ligament distincts, perméabilité à établir.	A_REVOIR	VERIFIE_SOURCE
+4164	rattache	C7004;C8359;C8371;C8375	Note 626 ; réutilisation du ligament déjà enregistré C7004 ; aucun lumen supposé.	A_REVOIR	VERIFIE_SOURCE
+4165	rattache	C8360;C8321;C7968;C0032	Veine cardiaque moyenne dite interventriculaire inférieure ; distincte de l'artère.	A_REVOIR	VERIFIE_SOURCE
+4166	rattache	C8361;C8362;C0263;C8360	Petite veine nommée, présence et destination variables.	A_REVOIR	VERIFIE_SOURCE
+4167	rattache	C8362;C8361;C0263	Veine marginale droite pouvant participer à l'un ou l'autre réseau.	A_REVOIR	VERIFIE_SOURCE
+4168	rattache	C0263;C8370;C0002;C8362	Voies antérieures vers atrium droit ; ouverture et collecteur commun éventuel distincts.	A_REVOIR	VERIFIE_SOURCE
+4169	rattache	C0264;C8363;C8364;C8365;C8366	Collectif des voies minimales, pas une veine supplémentaire ni drainage exclusivement par sinus.	A_REVOIR	VERIFIE_SOURCE
+4170	rattache	C8363;C8120;C8370	Région atriale droite ; canal vestibulaire non assimilé à la voie minimale.	A_REVOIR	VERIFIE_SOURCE
+4171	rattache	C8364;C0264;C0003	Région ventriculaire droite ; morphologie du réseau et flux effectif distincts.	A_REVOIR	VERIFIE_SOURCE
+4172	rattache	C8365;C0264;C0004	Variante entre parenthèses ; présence adulte non déduite des observations fœtales.	A_REVOIR	VERIFIE_SOURCE
+4173	rattache	C8366;C0264;C0005	Variante entre parenthèses ; distinguer microvascularisation et cas cliniques, aucune fréquence présumée.	A_REVOIR	VERIFIE_SOURCE

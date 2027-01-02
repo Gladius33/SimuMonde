@@ -1,0 +1,41 @@
+ta2_2_07_ch11_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3851	repere	-	Classe de systèmes intégrateurs, aucune structure supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3852	repere	-	Ensemble de glandes, note 562 terminologique ; les organes et tissus endocrines distribués restent des grains distincts.	A_REVOIR	VERIFIE_SOURCE
+3853	rattache	C0238	Hypophyse unique, subdivisions glandulaire et nerveuse liées ; note 563 sur conventions historiques.	A_REVOIR	VERIFIE_SOURCE
+3854	repere	C0238	Variante de dénomination officielle, note 564 ; pas de seconde glande.	A_REVOIR	VERIFIE_SOURCE
+3855	rattache	C0239	Adénohypophyse, ses régions et cellules ne constituent pas des masses additionnelles.	A_REVOIR	VERIFIE_SOURCE
+3856	rattache	C0239;C1558	Partie tubérale de l'adénohypophyse, note 565 ; distinguer repère de la tige nerveuse et des réseaux portes.	A_REVOIR	VERIFIE_SOURCE
+3857	rattache	C0239;C1568	Partie distale, note 566, distincte du collectif et des vestiges pharyngés C6594.	A_REVOIR	VERIFIE_SOURCE
+3858	rattache	C0239;C1562	Partie intermédiaire, limites incertaines note 567 ; ne pas imposer un lobe indépendant adulte.	A_REVOIR	VERIFIE_SOURCE
+3859	rattache	C0240	Neurohypophyse, subdivisions et interface hypothalamique ; ne pas assimiler production, stockage et libération.	A_REVOIR	VERIFIE_SOURCE
+3860	rattache	C0240;C0242;C1580	Tige infundibulaire, connexion régionale, distincte de l'infundibulum large C1579 et de la partie nerveuse.	A_REVOIR	VERIFIE_SOURCE
+3861	rattache	C0241	Partie nerveuse, distincte de la tige et du collectif ; signal IRM non mesure de sécrétion.	A_REVOIR	VERIFIE_SOURCE
+3862	rattache	C0243	Pinéale : note 568 sur le choix du terme ; corréler séparément morphologie C7847–49 et observables temporelles C7850.	A_REVOIR	VERIFIE_SOURCE
+3863	rattache	C0244	Thyroïde : collectif non additif ; sous-régions et compartiments distincts.	A_REVOIR	VERIFIE_SOURCE
+3864	differe	C0244;C1618;C7851;C7852	Lobe générique et instances latéralisées conditionnelles ; distinguer volume de l'activité.	A_REVOIR	VERIFIE_SOURCE
+3865	differe	C0244;C1619	Lobule, catégorie régionale regroupant follicules et stroma, pas de partition étanche.	A_REVOIR	VERIFIE_SOURCE
+3866	differe	C0244;C1650	Isthme si présent ; variations de continuité documentées sans imposer une connexion universelle.	A_REVOIR	VERIFIE_SOURCE
+3867	differe	C0244;C1651	Prolongement pyramidal conditionnel explicitement parenthésé ; attache C7854 et trajet embryonnaire distincts.	A_REVOIR	VERIFIE_SOURCE
+3868	differe	C0244;C1616	Capsule nommée par TA2 ; divergence sur continuité et définition anatomique, interface C7857.	A_REVOIR	VERIFIE_SOURCE
+3869	differe	C0244;C1626	Glande accessoire conditionnelle parenthésée, distinguée d'un lobe continu.	A_REVOIR	VERIFIE_SOURCE
+3870	rattache	C0245	Collectif non additif des glandes ; distinguer nombre réel, détection et distribution.	A_REVOIR	VERIFIE_SOURCE
+3871	differe	C0245;C1652;C7859;C7860	Classe supérieure et instances latéralisées conditionnelles ; position ectopique possible.	A_REVOIR	VERIFIE_SOURCE
+3872	differe	C0245;C1653;C7861;C7862	Classe inférieure et instances latéralisées conditionnelles ; distinguer origine, trajet de descente et topographie finale.	A_REVOIR	VERIFIE_SOURCE
+3873	differe	C0245;C1654	Glande accessoire parenthésée, variante conditionnelle distincte d'une ectopie sans surnombre.	A_REVOIR	VERIFIE_SOURCE
+3874	rattache	C0246;C7875;C7876	Classe non additive des deux instances latéralisées.	A_REVOIR	VERIFIE_SOURCE
+3875	differe	C0246;C7877	Face antérieure : repère de contour et voisinage, mesure régionale spécifique à instruire.	A_REVOIR	VERIFIE_SOURCE
+3876	differe	C0246;C7878	Face postérieure : repère de contour, sans loi de fixation.	A_REVOIR	VERIFIE_SOURCE
+3877	differe	C0246;C7879	Face rénale, distincte du pôle rénal et des fascias interposés.	A_REVOIR	VERIFIE_SOURCE
+3878	differe	C0246;C7880	Bord supérieur, repère géométrique dépendant de côté et forme.	A_REVOIR	VERIFIE_SOURCE
+3879	differe	C0246;C7881	Bord médial distinct du hile et des limites de projection.	A_REVOIR	VERIFIE_SOURCE
+3880	differe	C0246;C1633	Capsule et ses couches, distinctes de la zone sous-capsulaire et du fascia voisin.	A_REVOIR	VERIFIE_SOURCE
+3881	rattache	C0110	Cortex, collectif des zones dont identité change avec stade.	A_REVOIR	VERIFIE_SOURCE
+3882	rattache	C0247	Médulla, territoire cellulaire et vasculaire, activité à mesurer.	A_REVOIR	VERIFIE_SOURCE
+3883	differe	C0246;C7882	Hile, repère de passage, pas voie exclusive.	A_REVOIR	VERIFIE_SOURCE
+3884	differe	C0246;C1643	Variante parenthésée, rapprochement avec tissu/nodule accessoire conditionnel sans équivalence à une glande entière.	A_REVOIR	VERIFIE_SOURCE
+3885	repere	C0068;C0069;C1671	Collectif ; note 569 sur classement historique et limites de nomenclature ; catégories et fonctions locales distinctes.	A_REVOIR	VERIFIE_SOURCE
+3886	rattache	C0068;C7899;C7900	Corpuscule carotidien et instances latéralisées conditionnelles ; distinguer sinus et chémorécepteur central.	A_REVOIR	VERIFIE_SOURCE
+3887	differe	C1685;C1686;C1687	Ancrage jugulaire C1687 ; synonymie TA2 plus large que les subdivisions TH08, conserver sites tympanique et jugulaire distincts.	A_REVOIR	VERIFIE_SOURCE
+3888	rattache	C0069;C1680;C1681;C1682	Rapprochement contextuel des corpuscules aortiques et territoires aortopulmonaires ; pas d'équivalence exhaustive des sites.	A_REVOIR	VERIFIE_SOURCE
+3889	differe	C1692	Réemploi du paraganglion para-aortique abdominal, distinguer territoire thoracique et autres amas persistants.	A_REVOIR	VERIFIE_SOURCE
+3890	differe	C7908	Repère parenthésé et controversé note 570 ; type vasculo-cellulaire distinct, aucune anastomose fonctionnelle ou identité neuroendocrine supposée.	A_REVOIR	VERIFIE_SOURCE

@@ -1,0 +1,7 @@
+# V0112 — Paraganglions : cellules de soutien et âge
+
+CANDIDATE_NON_QUALIFIEE. K0342. Code TH08 H3.04.00.0.02123 imprimé f83, position sous population accessoire ; aucune correction automatique vers le code du f71. Le repère C3902 distingue le contexte paraganglionnaire de la catégorie parent C1675. L'identité avec type II ou satellite reste à instruire.
+
+- [1448390](https://pubmed.ncbi.nlm.nih.gov/1448390/) : morphologie fœtale humaine du glomus carotidien, distinction progressive des populations principales et de soutien, avec observations ultrastructurales ; ni activité électrique ni chimiosensibilité mesurées. [4067736](https://pubmed.ncbi.nlm.nih.gov/4067736/) : 47 autopsies 14–100 ans, comparaison histologique et morphométrie régionale ; fibrose et infiltrats selon groupes, pas une évolution saine individuelle. [2076883](https://pubmed.ncbi.nlm.nih.gov/2076883/) : 40 fœtus, nouveau-nés et enfants de 23 semaines gestation à 11 ans, incluant causes pathologiques, notamment hypoxémie ; uniquement comparateur de méthode et morphologie, pas norme saine.
+
+Contrôle candidat : distinguer marqueur, densité, localisation, activité et échange avec le tissu voisin ; références indépendantes de la fonction et de chaque territoire à établir, sans extrapoler du glomus carotidien aux autres paraganglions. Droits, recrutement précis et états sains par âge non vérifiés. Aucun profil qualifié.

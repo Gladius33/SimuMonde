@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6597	A07	C1940	region	Zone de transition entre muscle strié et muscle lisse œsophagiens, faisceaux de composition variable selon couche, niveau et développement ; frontière non assignée à un tiers fixe.	PMID:3745845;PMID:2980107;PMID:20004561	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6598	A07	C1957	structure	Conduit excréteur de glande œsophagienne sous-muqueuse, parcours à travers la paroi vers orifice luminal, structure distincte de l'acinus et de la lumière de l'organe ; ramifications et débit à documenter.	PMID:6508558;PMID:2432035;PMID:885784	G05;G09;G13;G15	deferred	NON_EVALUE

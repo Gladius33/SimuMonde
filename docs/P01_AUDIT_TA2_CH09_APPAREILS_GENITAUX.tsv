@@ -1,0 +1,233 @@
+ta2_2_07_ch09_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3467	repere	-	Rubrique appareils génitaux, classification non additive.	A_REVOIR	VERIFIE_SOURCE
+3468	repere	-	Rubrique appareil féminin, note506 historique de distinction des termes par sexe ; pas de nouvel organe.	A_REVOIR	VERIFIE_SOURCE
+3469	repere	-	Rubrique organes internes féminins, groupe de classement sans stock supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3470	rattache	C0371	Classe gonadique ovarienne ; instances C7164/C7165 distinctes et non additives.	A_REVOIR	VERIFIE_SOURCE
+3471	rattache	C7157	Hile ovarien, interface vasculaire/nerveuse et mésovarium.	A_REVOIR	VERIFIE_SOURCE
+3472	rattache	C7158	Face médiale, repère topographique non additif.	A_REVOIR	VERIFIE_SOURCE
+3473	rattache	C7159	Face latérale, repère topographique non additif.	A_REVOIR	VERIFIE_SOURCE
+3474	rattache	C7160	Bord libre, distinction du bord mésovarique.	A_REVOIR	VERIFIE_SOURCE
+3475	rattache	C7161	Bord mésovarique, contexte du hile.	A_REVOIR	VERIFIE_SOURCE
+3476	rattache	C7162	Extrémité tubaire, distinction de la trompe et de la fimbria.	A_REVOIR	VERIFIE_SOURCE
+3477	rattache	C7163	Extrémité utérine, distinction de l'insertion ligamentaire.	A_REVOIR	VERIFIE_SOURCE
+3478	rattache	C3492	Albuginée, réemploi TH08 f66.	A_REVOIR	VERIFIE_SOURCE
+3479	rattache	C3496	Médulla, réemploi TH08 f66 ; limites variables.	A_REVOIR	VERIFIE_SOURCE
+3480	rattache	C3493	Cortex, réemploi TH08 f66 ; pas de réserve calculée.	A_REVOIR	VERIFIE_SOURCE
+3481	rattache	C3494	Stroma, réemploi TH08 f66 ; composantes régionales.	A_REVOIR	VERIFIE_SOURCE
+3482	rattache	C3510;C3520	Follicules vésiculaires : antrum présent, distinction du stade préovulatoire et des autres follicules antraux ; pas de synchronie ou dominance implicite.	A_REVOIR	VERIFIE_SOURCE
+3483	rattache	C3526	État postovulatoire avec contenu sanguin ; ne pas assimiler toute cavité lutéale à du sang ni toute lutéinisation à une rupture.	A_REVOIR	VERIFIE_SOURCE
+3484	rattache	C3527;C3528;C3529	Corps jaune : une structure transitoire, états cyclique et gestationnel non additifs ; activité endocrine distincte de persistance morphologique.	A_REVOIR	VERIFIE_SOURCE
+3485	rattache	C3534	Vestige conjonctif de régression lutéale ; une issue possible, pas une cicatrice obligatoire par ovulation, ni un organe endocrinien actif.	A_REVOIR	VERIFIE_SOURCE
+3486	rattache	C0372	Classe de conduit tubaire, instances droite/gauche C7190/91 ; salpinx est synonyme selon note508, non autre organe.	A_REVOIR	VERIFIE_SOURCE
+3487	rattache	C7182	Interface de la lumière tubaire avec cavité péritonéale, distincte du pavillon entier et de la fimbria ovarica.	A_REVOIR	VERIFIE_SOURCE
+3488	rattache	C7183	Pavillon tubaire, territoire distal évasé portant les franges ; distinction de l'ouverture abdominale.	A_REVOIR	VERIFIE_SOURCE
+3489	rattache	C7184	Collectif des franges du pavillon, formes et nombre variables ; pas volume additionnel au pavillon.	A_REVOIR	VERIFIE_SOURCE
+3490	rattache	C7185	Frange en rapport avec l'ovaire, sous-ensemble des franges ; pas continuité luminale entre ovaire et trompe ni capture automatique.	A_REVOIR	VERIFIE_SOURCE
+3491	rattache	C7186	Ampoule tubaire, territoire élargi à reliefs muqueux régionaux ; pas durée de transit imposée.	A_REVOIR	VERIFIE_SOURCE
+3492	rattache	C7187	Isthme tubaire, territoire plus étroit distinct de l'isthme utérin ; lumière, paroi et contraction séparées.	A_REVOIR	VERIFIE_SOURCE
+3493	rattache	C7188	Segment intramural au sein de la paroi utérine, pas la totalité de l'isthme ni le canal cervical.	A_REVOIR	VERIFIE_SOURCE
+3494	rattache	C7189	Ouverture proximale dans la cavité utérine, distincte du segment intramural et de l'orifice interne du col.	A_REVOIR	VERIFIE_SOURCE
+3495	rattache	C3561	Séreuse tubaire, réemploi TH08 f68 ; limites de la couverture et continuités à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3496	rattache	C3560	Sous-séreuse tubaire, réemploi TH08 f68 ; distinguer la mention adventice et les territoires couverts, ne pas ajouter de couche identique.	A_REVOIR	VERIFIE_SOURCE
+3497	rattache	C3557	Enveloppe musculaire, réemploi TH08 f68 ; orientation et activité des couches C3558/59 distinctes.	A_REVOIR	VERIFIE_SOURCE
+3498	rattache	C3549	Muqueuse tubaire, réemploi TH08 f68 ; épithélium, chorion et lumière séparés.	A_REVOIR	VERIFIE_SOURCE
+3499	rattache	C3550	Plis muqueux, réemploi TH08 f68 ; reliefs et fraction ciliée variables par territoire et âge.	A_REVOIR	VERIFIE_SOURCE
+3500	rattache	C0373	Utérus, organe non additif avec régions, paroi et lumière distinctes ; metra est synonyme selon note509.	A_REVOIR	VERIFIE_SOURCE
+3501	rattache	C7200	Fond utérin, territoire supérieur de référence par rapport aux abouchements tubaires ; contour externe distinct de contour cavitaire.	A_REVOIR	VERIFIE_SOURCE
+3502	rattache	C7201	Corps de l'utérus, territoire principal distinct du col et de la région isthmique ; variation de forme avec âge et contexte.	A_REVOIR	VERIFIE_SOURCE
+3503	rattache	C7202	Cavité du corps utérin, espace luminal bordé par endomètre ; ne pas assimiler volume d'organe et volume de lumière, ni le canal cervical.	A_REVOIR	VERIFIE_SOURCE
+3504	rattache	C7203	Classe de bord latéral utérin non additive ; repères droit C7204 et gauche C7205 distincts sans symétrie imposée.	A_REVOIR	VERIFIE_SOURCE
+3505	rattache	C7206	Face postérieure utérine, dite intestinale ou rectale, proximité variable selon orientation et remplissage ; pas d'adhérence imposée.	A_REVOIR	VERIFIE_SOURCE
+3506	rattache	C7207	Face antérieure utérine, dite vésicale, proximité et contact variables selon pose et remplissage ; pas de continuité luminale.	A_REVOIR	VERIFIE_SOURCE
+3507	rattache	C7208	Orifice anatomique interne de l'utérus, repère de passage vers isthme/col ; distinct du repère histologique C3603 et des orifices tubaires C7189.	A_REVOIR	VERIFIE_SOURCE
+3508	rattache	C0374	Col utérin, territoire distinct du corps et de l'isthme ; portions, canal, lumière et revêtements non additifs.	A_REVOIR	VERIFIE_SOURCE
+3509	rattache	C7214	Portion supravaginale du col, au-dessus de l'insertion vaginale ; rapport aux plans de soutien et vaisseaux distinct de la lumière.	A_REVOIR	VERIFIE_SOURCE
+3510	rattache	C7215;C3581	Isthme utérin, région de transition corps-col, distincte de l'isthme tubaire ; muqueuse C3581 et limites anatomique C7208/histologique C3603 distinguées selon note510.	A_REVOIR	VERIFIE_SOURCE
+3511	rattache	C7216	Portion vaginale du col, saillie dans le vagin ; distinguer exocol, orifice et fornix.	A_REVOIR	VERIFIE_SOURCE
+3512	rattache	C7217;C3610	Orifice anatomique externe, contextualisé par C3610 histologique ; note511 historique conservée sans abolir le repère interne TA2 3507.	A_REVOIR	VERIFIE_SOURCE
+3513	rattache	C7218	Lèvre antérieure de l'orifice externe du col, contour variable ; pas d'organe ou de compartiment indépendant.	A_REVOIR	VERIFIE_SOURCE
+3514	rattache	C7219	Lèvre postérieure de l'orifice externe du col, contour variable distinct de l'antérieure.	A_REVOIR	VERIFIE_SOURCE
+3515	rattache	C7220	Canal cervical, lumière délimitée par le revêtement endocervical et ses interfaces ; distinct de la cavité du corps et du tissu du col.	A_REVOIR	VERIFIE_SOURCE
+3516	rattache	C7221	Plis palmés endocervicaux, reliefs de paroi et crêtes longitudinales, non cloisons fermant le canal.	A_REVOIR	VERIFIE_SOURCE
+3517	rattache	C3608	Glandes cervicales, réemploi TH08 f69 ; architecture, lumière des cryptes et mucus libre séparés.	A_REVOIR	VERIFIE_SOURCE
+3518	rattache	C3600	Périmétrium, séreuse utérine : réemploi TH08 f69, couverture régionale distincte de l'adventice C3601 et du tissu sous-séreux.	A_REVOIR	VERIFIE_SOURCE
+3519	rattache	C3598	Sous-séreuse utérine, réemploi TH08 f69 ; note512 précise l'évolution du terme, sans nouvelle couche additionnelle. Distinguer muscle sous-séreux C3599.	A_REVOIR	VERIFIE_SOURCE
+3520	rattache	C0375	Myomètre, paroi musculaire ; couches locales C3595–97 et C3599, architecture et activité distinctes. Ni trois couches universelles ni équivalence automatique des zones IRM.	A_REVOIR	VERIFIE_SOURCE
+3521	rattache	C0376	Endomètre, muqueuse utérine, synonyme selon note513 ; épithélium, stroma, vascularisation, glandes et états cycliques distincts, pas nouveau tissu.	A_REVOIR	VERIFIE_SOURCE
+3522	rattache	C3571	Glandes endométriales, réemploi TH08 f68 ; réseau basal et ramifications fonctionnelles, lumière et sécrétion distinctes, pas un nombre de glandes déduit des profils en coupe.	A_REVOIR	VERIFIE_SOURCE
+3523	rattache	C0377	Organe, régions, lumière et couches distinctes, collectif non additif, variabilité de la géométrie au repos.	A_REVOIR	VERIFIE_SOURCE
+3524	rattache	C7246	Fornix vaginal, région continue autour du col ; collectif non additif avec les subdivisions, note514.	A_REVOIR	VERIFIE_SOURCE
+3525	rattache	C7247	Secteur antérieur du fornix, repère régional partagé avec paroi antérieure, pas de compartiment isolé.	A_REVOIR	VERIFIE_SOURCE
+3526	rattache	C7248	Secteur postérieur du fornix, repère régional distinct des rapports rectaux.	A_REVOIR	VERIFIE_SOURCE
+3527	rattache	C7249	Secteur latéral du fornix, classe de repère régional, côtés et limites à préciser ; pas de volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+3528	rattache	C7250	Paroi antérieure vaginale, territoire régional avec couches et soutien urétrovésical à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3529	rattache	C7251	Paroi postérieure vaginale, territoire régional avec couches et interface rectale à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3530	rattache	C3629	Repli hyménal variable de transition, réemploi TH08 f70 sans inférence d'histoire individuelle.	A_REVOIR	VERIFIE_SOURCE
+3531	rattache	C7252	Caroncules hyménales, repère conditionnel distinct ; nomenclature seulement, fréquence et trajectoire propres non établies.	A_REVOIR	VERIFIE_SOURCE
+3532	rattache	C3625	Tunique musculaire, réemploi TH08 f70, orientations et réponse distinctes du soutien externe.	A_REVOIR	VERIFIE_SOURCE
+3533	rattache	C3624	Couche spongieuse, réemploi TH08 f70 ; limites stromales et vasculaires à vérifier, aucun compartiment sanguin unique.	A_REVOIR	VERIFIE_SOURCE
+3534	rattache	C3614	Muqueuse, réemploi TH08 f69 ; épithélium, conjonctif et reliefs distincts.	A_REVOIR	VERIFIE_SOURCE
+3535	rattache	C7258	Reliefs transversaux de la muqueuse vaginale, géométrie locale non additive à la paroi.	A_REVOIR	VERIFIE_SOURCE
+3536	rattache	C7259	Colonnes des reliefs vaginaux, classe de relief longitudinal et non compartiment.	A_REVOIR	VERIFIE_SOURCE
+3537	rattache	C7260	Colonne antérieure, repère longitudinal de la paroi C7250, limites à préciser.	A_REVOIR	VERIFIE_SOURCE
+3538	rattache	C7261	Colonne postérieure, repère longitudinal de la paroi C7251, limites à préciser.	A_REVOIR	VERIFIE_SOURCE
+3539	rattache	C7262	Carène urétrale vaginale, repère de relief antérieur distinct du conduit urétral ; correspondance avec colonne antérieure à instruire, nomenclature seule.	A_REVOIR	VERIFIE_SOURCE
+3540	rattache	C3562	Époophoron, ensemble conditionnel des reliquats annexiels, réemploi TH08 f68 ; ne pas ajouter un organe actif ni une égalité avec tout mésonéphros embryonnaire.	A_REVOIR	VERIFIE_SOURCE
+3541	rattache	C3563	Trajet longitudinal résiduel, réemploi TH08 f68 ; TE2 4056, synonyme historique de Gartner, présence et continuité non présumées.	A_REVOIR	VERIFIE_SOURCE
+3542	rattache	C3564	Petits trajets transversaux conditionnels, réemploi TH08 f68 ; TE2 4039, distincts du trajet longitudinal.	A_REVOIR	VERIFIE_SOURCE
+3543	rattache	C3565	Appendices vésiculeux, repère conditionnel ; TE2 4055 et 4106 emploient le même libellé sous deux contextes d'origine ; ne pas fusionner les contextes ni imposer l'origine de toute cavité annexielle.	A_REVOIR	VERIFIE_SOURCE
+3544	rattache	C3566	Paroophoron, reliquat distinct de l'époophoron ; réemploi TH08 f68 et TE2 4040, présence non obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3545	rattache	C3567	Vestige possible du conduit déférent, mention parenthésée TA2, note515 ajout historique ; TE2 4057, pas de conduit masculin actif.	A_REVOIR	VERIFIE_SOURCE
+3546	repere	-	Rubrique des organes génitaux féminins externes, classement sans organe ni compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3547	rattache	C0378	Collectif régional, distinct des organes et tissus qui le composent.	A_REVOIR	VERIFIE_SOURCE
+3548	rattache	C7280	Mont du pubis, relief tégumentaire et sous-cutané antérieur, distinct du pubis osseux.	A_REVOIR	VERIFIE_SOURCE
+3549	rattache	C3630	Classe régionale non additive avec C7285/C7286.	A_REVOIR	VERIFIE_SOURCE
+3550	rattache	C7281	Commissure antérieure des grandes lèvres, continuité régionale et non organe supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3551	rattache	C7282	Commissure postérieure des grandes lèvres, repère régional distinct du frein des petites lèvres.	A_REVOIR	VERIFIE_SOURCE
+3552	rattache	C7283	Fente vulvaire, espace délimité par les reliefs voisins ; pas de paroi tissulaire ou conduit supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3553	rattache	C3634	Classe régionale non additive avec C7287/C7288.	A_REVOIR	VERIFIE_SOURCE
+3554	rattache	C7284	Frein des petites lèvres, repère de continuité postérieure ; distinct de la commissure et des plis voisins, aucune fonction indépendante supposée.	A_REVOIR	VERIFIE_SOURCE
+3555	rattache	C7296	Repli de surface distinct des structures profondes.	A_REVOIR	VERIFIE_SOURCE
+3556	rattache	C7297;C7304	Frein et interface fibreuse étudiée, distinguer nomenclature et preuve histologique.	A_REVOIR	VERIFIE_SOURCE
+3557	rattache	C7103	Même orifice TA08:3432, aucune nouvelle instance.	A_REVOIR	VERIFIE_SOURCE
+3558	rattache	C3636	Territoire de surface histologique déjà inscrit, non lumière vaginale.	A_REVOIR	VERIFIE_SOURCE
+3559	rattache	C7298	Fosse régionale, ni conduit ni organe.	A_REVOIR	VERIFIE_SOURCE
+3560	rattache	C7299;C7302;C7303;C3653	Classe et instances droite/gauche ; C3653 contexte histologique, pas de volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+3561	rattache	C7300	Continuité anatomique à instruire, pas de propriété de flux déduite.	A_REVOIR	VERIFIE_SOURCE
+3562	rattache	C7301	Frontière vaginale distincte de C3629 et C7103.	A_REVOIR	VERIFIE_SOURCE
+3563	rattache	C3639	Classe glandulaire majeure déjà inscrite, ni produit ni débit.	A_REVOIR	VERIFIE_SOURCE
+3564	rattache	C3645;C7307	Classe mineure et observable de variation, distinctes de la majeure.	A_REVOIR	VERIFIE_SOURCE
+3565	rattache	C3647	Cadre anatomique TH08 déjà inscrit ; pas de doublon.	A_REVOIR	VERIFIE_SOURCE
+3566	rattache	C7308;C7315;C7316	Classe et instances régionales, non additives.	A_REVOIR	VERIFIE_SOURCE
+3567	rattache	C7309	Région du corps, continuité avec piliers.	A_REVOIR	VERIFIE_SOURCE
+3568	rattache	C7310	Région distale distincte des plis et tissus profonds.	A_REVOIR	VERIFIE_SOURCE
+3569	rattache	C3648;C7320;C7321	Classe tissulaire historique et observables, pas de nouveau compartiment.	A_REVOIR	VERIFIE_SOURCE
+3570	rattache	C7311	Cloison distincte de l'albuginée et des trabécules.	A_REVOIR	VERIFIE_SOURCE
+3571	rattache	C7312	Fascia distinct de l'enveloppe du tissu caverneux.	A_REVOIR	VERIFIE_SOURCE
+3572	rattache	C7313;C7317	Attache et observable de composition, comparaisons de découpages.	A_REVOIR	VERIFIE_SOURCE
+3573	rattache	C7314;C7317	Soutien superficiel selon TA2, correspondance avec couches à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+3574	repere	-	En-tête appareil génital masculin, C3658 contexte historique ; pas d'instance ajoutée.	A_REVOIR	VERIFIE_SOURCE
+3575	repere	-	Classement organes internes, ni organe ni compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3576	rattache	C0379;C7329;C7330;C7331	Classe et instances droite/gauche, observable volumique distinct.	A_REVOIR	VERIFIE_SOURCE
+3577	rattache	C7322	Pôle supérieur, repère régional.	A_REVOIR	VERIFIE_SOURCE
+3578	rattache	C7323	Pôle inférieur, repère régional et rapport d'attache.	A_REVOIR	VERIFIE_SOURCE
+3579	rattache	C7324;C7334;C7335	Attache adulte, contexte prénatal à instruire, aucune équivalence causale.	A_REVOIR	VERIFIE_SOURCE
+3580	rattache	C7325	Face latérale, région de surface.	A_REVOIR	VERIFIE_SOURCE
+3581	rattache	C7326	Face médiale, région de surface.	A_REVOIR	VERIFIE_SOURCE
+3582	rattache	C7327	Bord antérieur, repère de continuité.	A_REVOIR	VERIFIE_SOURCE
+3583	rattache	C7328	Bord postérieur, rapport aux annexes et médiastinum.	A_REVOIR	VERIFIE_SOURCE
+3584	rattache	C3659	Classe enveloppe historique, non additive avec feuillets.	A_REVOIR	VERIFIE_SOURCE
+3585	rattache	C7336;C7341	Couche séreuse et cellules mésothéliales, classe non additive.	A_REVOIR	VERIFIE_SOURCE
+3586	rattache	C7337;C7343;C7344	Couche sous-séreuse, réseau et marqueurs distincts.	A_REVOIR	VERIFIE_SOURCE
+3587	rattache	C3660;C7342	Feuillet pariétal et interfaces lymphatiques, aucune vitesse de drainage déduite.	A_REVOIR	VERIFIE_SOURCE
+3588	rattache	C3661	Cavité historique, volume distinct des feuillets.	A_REVOIR	VERIFIE_SOURCE
+3589	rattache	C3662;C7345	Feuillet viscéral et observable de variation régionale.	A_REVOIR	VERIFIE_SOURCE
+3590	rattache	C7338;C7346	Attache supérieure, variabilité observable.	A_REVOIR	VERIFIE_SOURCE
+3591	rattache	C7339;C7346	Attache inférieure distincte du ligament scrotal.	A_REVOIR	VERIFIE_SOURCE
+3592	rattache	C7340;C7347	Récessus de cavité, contexte de développement, non volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+3593	rattache	C3663;C7348;C7349;C7350;C7351;C7352	Enveloppe historique et observables, distincte des parois tubulaires.	A_REVOIR	VERIFIE_SOURCE
+3594	rattache	C3664;C7353	Couche vasculaire et contexte microvasculaire, pas de débit inféré.	A_REVOIR	VERIFIE_SOURCE
+3595	rattache	C3665	Repère de soutien historique, distinct de la lumière des voies.	A_REVOIR	VERIFIE_SOURCE
+3596	rattache	C3666	Cloisons fibreuses existantes, non unités supplémentaires.	A_REVOIR	VERIFIE_SOURCE
+3597	rattache	C3667;C7354	Lobules et méthode de dénombrement, non nouvelles instances.	A_REVOIR	VERIFIE_SOURCE
+3598	rattache	C3668;C7355;C7356;C7360;C7361	Classe parenchymateuse et observables distincts des composants histologiques.	A_REVOIR	VERIFIE_SOURCE
+3599	rattache	C3673;C7357;C7358;C7359	Classe tubulaire, paroi et mesures séparées ; aucune durée déduite de l'espace.	A_REVOIR	VERIFIE_SOURCE
+3600	rattache	C3688	Classe de segments droits déjà inscrite, transition vers rete distincte.	A_REVOIR	VERIFIE_SOURCE
+3601	rattache	C3689;C7367;C7368	Réseau et repères d'observation morphologique, pas de débit déduit.	A_REVOIR	VERIFIE_SOURCE
+3602	rattache	C3692;C7369;C7370;C7371;C7372;C7376	Classe efférente, raccords et populations distincts de territoire proximal.	A_REVOIR	VERIFIE_SOURCE
+3603	rattache	C0380;C7365;C7366;C7374	Classe historique, deux instances et observable de subdivision non additifs.	A_REVOIR	VERIFIE_SOURCE
+3604	rattache	C7362;C7369;C7376	Tête, territoire anatomique, distingué des conduits efférents.	A_REVOIR	VERIFIE_SOURCE
+3605	rattache	C3759;C7369	Classe lobulaire historique, topologie des conduits à instruire.	A_REVOIR	VERIFIE_SOURCE
+3606	rattache	C7363;C7375	Corps et comparaison régionale de cellules, pas frontière fonctionnelle absolue.	A_REVOIR	VERIFIE_SOURCE
+3607	rattache	C7364;C7375	Queue, territoire distal distinct, observable comparatif partagé.	A_REVOIR	VERIFIE_SOURCE
+3608	rattache	C3760;C7379;C7380;C7381;C7382	Conduit propre, paroi, signaux et observables, sans redoublement du réseau efférent.	A_REVOIR	VERIFIE_SOURCE
+3609	rattache	C3769;C7385	Classe générique des conduits aberrants, présence et raccords variables.	A_REVOIR	VERIFIE_SOURCE
+3610	rattache	C7377;C7385	Forme supérieure parenthésée, présence individuelle et continuité à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3611	rattache	C7378;C7385;C7387	Forme inférieure parenthésée, origine et raccord non universels.	A_REVOIR	VERIFIE_SOURCE
+3612	rattache	C3691;C7383;C7386	Appendice distinct et observations prénatales et morphologiques, sans voie de transit présumée.	A_REVOIR	VERIFIE_SOURCE
+3613	rattache	C3770;C7384;C7386	Appendice conditionnel, formation et visibilité à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3614	rattache	C3771;C3772;C7387	Vestige conditionnel et petit conduit déjà recensé, aucune continuité imposée.	A_REVOIR	VERIFIE_SOURCE
+3615	rattache	C7388;C7393;C7398	Ensemble funiculaire distinct du seul déférent et de la région inguinale.	A_REVOIR	VERIFIE_SOURCE
+3616	rattache	C7389;C7393	Enveloppe externe, rapport aux plans de paroi à instruire.	A_REVOIR	VERIFIE_SOURCE
+3617	rattache	C6217;C7394;C7395;C7396;C7397	Même muscle que TA04:2374, non additif ; activation, anatomie et âge distincts.	A_REVOIR	VERIFIE_SOURCE
+3618	rattache	C7390;C7393	Enveloppe du crémaster distincte du tissu contractile.	A_REVOIR	VERIFIE_SOURCE
+3619	rattache	C7391;C7393	Plan interne et disposition vasculaire, raccords variables à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3620	rattache	C7392;C7399	Vestige parenthésé, aucune communication ou persistance luminale imposée.	A_REVOIR	VERIFIE_SOURCE
+3621	rattache	C0381;C7405;C7406;C7407;C7408	Classe et instances non additives ; géométrie selon méthode, trajet distinct du cordon.	A_REVOIR	VERIFIE_SOURCE
+3622	rattache	C7400;C7407;C7408	Portion scrotale et mesures de trajet, raccord épididymaire à préciser.	A_REVOIR	VERIFIE_SOURCE
+3623	rattache	C7401;C7407;C7408	Portion funiculaire, distincte du cordon entier.	A_REVOIR	VERIFIE_SOURCE
+3624	rattache	C7402;C7407;C7408	Trajet inguinal distinct des limites du canal.	A_REVOIR	VERIFIE_SOURCE
+3625	rattache	C7403;C7407	Trajet pelvien, frontière terminale à instruire.	A_REVOIR	VERIFIE_SOURCE
+3626	rattache	C3786;C7409	Région ampullaire déjà recensée ; observation de revêtement distincte de sécrétion.	A_REVOIR	VERIFIE_SOURCE
+3627	rattache	C7404;C7409	Diverticules et invaginations, pas de nombre ou volume imposé.	A_REVOIR	VERIFIE_SOURCE
+3628	rattache	C3782;C7413;C7418	Adventice et interfaces conjonctives/vasculaires, distinctes des gaines du cordon.	A_REVOIR	VERIFIE_SOURCE
+3629	rattache	C3778;C3779;C3780;C3781;C7412;C7413;C7415;C7416;C7417	Paroi et couches non additives ; marqueurs et tension distincts du transport.	A_REVOIR	VERIFIE_SOURCE
+3630	rattache	C3773;C3774;C3775;C3776;C3777;C7410;C7411;C7414	Muqueuse collective, reliefs, cellules, organites et variations selon âge à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3631	rattache	C0382;C7419;C7420;C7424;C7425;C7433	Classe et instances non additives, morphologie et volume selon contexte.	A_REVOIR	VERIFIE_SOURCE
+3632	rattache	C3801;C7431	Adventice glandulaire distincte de l'enveloppe du conduit commun ; continuité régionale à comparer.	A_REVOIR	VERIFIE_SOURCE
+3633	rattache	C3800;C7429;C7430	Couche musculaire, innervation et tension ex vivo distinctes de transport.	A_REVOIR	VERIFIE_SOURCE
+3634	rattache	C3788;C3789;C3790;C3791;C3792;C3793;C3794;C3799;C7426;C7427;C7428	Muqueuse collective, reliefs, cellules, stroma et organites non additifs.	A_REVOIR	VERIFIE_SOURCE
+3635	rattache	C7421;C7433	Conduit excréteur de la glande distinct du conduit commun après confluence.	A_REVOIR	VERIFIE_SOURCE
+3636	rattache	C3787;C7422;C7423;C7133;C7431;C7432;C7127	Conduit commun, instances et paroi distinctes ; ouverture déjà recensée.	A_REVOIR	VERIFIE_SOURCE
+3637	rattache	C0383;C7449;C7450;C7451;C7452	Classe glandulaire, tissus et observables de dimensions et âge distincts.	A_REVOIR	VERIFIE_SOURCE
+3638	rattache	C7434;C7445	Base et rapports au col ; interface de soutien distincte de l'ouverture urétrale.	A_REVOIR	VERIFIE_SOURCE
+3639	rattache	C7435;C7444	Apex et variabilité des rapports sphinctériens, non sphincter supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3640	rattache	C7436;C7446	Surface antérieure et rapports de soutien, non zone glandulaire.	A_REVOIR	VERIFIE_SOURCE
+3641	rattache	C7437;C7447	Surface postérieure et plans du voisinage rectal distincts.	A_REVOIR	VERIFIE_SOURCE
+3642	rattache	C7438;C7440;C7441;C7446	Classe latérale et instances non additives.	A_REVOIR	VERIFIE_SOURCE
+3643	rattache	C7439;C7442;C7443;C7448	Surface postérolatérale et distribution nerveuse distinctes, aucun trajet universel.	A_REVOIR	VERIFIE_SOURCE
+3644	rattache	C7453;C7454;C7455	Subdivision latérale macroscopique et instances ; aucune équivalence des lobes et zones.	A_REVOIR	VERIFIE_SOURCE
+3645	rattache	C7456	Note 523 : saillie médiane conditionnelle issue de l'isthme, aucune instance obligatoire.	A_REVOIR	VERIFIE_SOURCE
+3646	rattache	C3827;C3809	Partie glandulaire et parenchyme rapprochés sans double volume, note 524.	A_REVOIR	VERIFIE_SOURCE
+3647	rattache	C3829;C7457	Synonyme central imprimé, périmètre périurétral distingué de la zone centrale McNeal, note 526.	A_REVOIR	VERIFIE_SOURCE
+3648	rattache	C3828;C7465	Territoire transitionnel, critères de localisation et de contraste à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3649	rattache	C3830	Territoire périphérique rapproché selon architecture, note 526, non simple surface.	A_REVOIR	VERIFIE_SOURCE
+3650	rattache	C3826;C3825;C7456	Commissure, tissu de soutien et saillie éventuelle distincts, note 525.	A_REVOIR	VERIFIE_SOURCE
+3651	rattache	C3809;C3827;C3831;C7457;C7459;C7462	Parenchyme et subdivisions selon note 526, populations et développement distincts.	A_REVOIR	VERIFIE_SOURCE
+3652	rattache	C3822;C7462	Conduits existants, lumière et branchement, maturation non assimilée au débit.	A_REVOIR	VERIFIE_SOURCE
+3653	rattache	C3808;C7460;C7461;C7463;C7464	Stroma en continuité avec enveloppes, note 527 ; répartition des composants et fonction distinctes.	A_REVOIR	VERIFIE_SOURCE
+3654	rattache	C3804;C3805;C3806;C3807;C7469	Limite intrinsèque, discontinuités et couches ; pas de capsule isolable universelle.	A_REVOIR	VERIFIE_SOURCE
+3655	rattache	C7466;C7446	Plan fascial propre, continuités pelviennes, distinct de la capsule et de la surface.	A_REVOIR	VERIFIE_SOURCE
+3656	rattache	C7467;C7448;C7471	Distribution neurovasculaire, faisceaux variables et fibres dispersées, pas de commande déduite.	A_REVOIR	VERIFIE_SOURCE
+3657	rattache	C7468;C7447;C7470	Plan prostatoséminal et variations ; distinct du fascia supérieur du diaphragme pelvien TA04:2438.	A_REVOIR	VERIFIE_SOURCE
+3658	rattache	C3875;C3876;C3877;C7125;C7126;C7128	Renvoi TA08:3445 à la même portion C3875, pas de second segment prostatique.	A_REVOIR	VERIFIE_SOURCE
+3659	rattache	C3832;C7472;C7473;C7474;C7475;C7478;C7479	Glande pair, architecture et présence accessoire à distinguer ; ni organe supplémentaire par classe ni contraction déduite.	A_REVOIR	VERIFIE_SOURCE
+3660	rattache	C3844;C7476;C7480	Conduit principal, revêtement et visibilité distincts, non-opacification non probante.	A_REVOIR	VERIFIE_SOURCE
+3661	repere	-	En-tête de classement des structures externes, pas de compartiment supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3662	rattache	C0384	Organe déjà identifié ; régions, tissus et réseau ne sont pas des organes supplémentaires.	A_REVOIR	VERIFIE_SOURCE
+3663	rattache	C7481;C7493	Racine proximale, rapports périnéaux distincts.	A_REVOIR	VERIFIE_SOURCE
+3664	rattache	C7482;C7497	Corps et ses limites, réseaux et développement à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3665	rattache	C7483;C7484;C7485	Classe et instances bilatérales, continuité et volume non additifs.	A_REVOIR	VERIFIE_SOURCE
+3666	rattache	C7486;C7494;C7495	Repère dorsal, distribution nerveuse et vasculaire distincte.	A_REVOIR	VERIFIE_SOURCE
+3667	rattache	C7487;C3888	Face urétrale, lumière urétrale distincte.	A_REVOIR	VERIFIE_SOURCE
+3668	rattache	C7488;C3856;C3866;C3890;C7492;C7496;C7498	Territoire distal, tissu spongieux, revêtement, trajet urétral et maturation distincts.	A_REVOIR	VERIFIE_SOURCE
+3669	rattache	C7489;C7494	Relief de transition et distribution anatomique nerveuse, aucun seuil fonctionnel déduit.	A_REVOIR	VERIFIE_SOURCE
+3670	rattache	C7490;C7492	Septum nommé, bandes fibreuses contextuelles et limites à vérifier sans équivalence automatique.	A_REVOIR	VERIFIE_SOURCE
+3671	rattache	C7491	Repère de transition distinct de la couronne et du sillon.	A_REVOIR	VERIFIE_SOURCE
+3672	rattache	C7499;C7489;C7491	Sillon et repères de transition distincts.	A_REVOIR	VERIFIE_SOURCE
+3673	rattache	C3853;C3854	Terme nommé et cellules candidates, présence et localisation non universelles, éponyme ambigu.	A_REVOIR	VERIFIE_SOURCE
+3674	rattache	C7136	Même orifice TA08:3458, aucune seconde frontière urinaire.	A_REVOIR	VERIFIE_SOURCE
+3675	rattache	C3852;C7504;C7505;C7506;C7507	Présence conditionnelle, versants, mesures épithéliales et développement distincts.	A_REVOIR	VERIFIE_SOURCE
+3676	rattache	C7500;C7507	Repli préputial et maturation, pas orifice supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3677	rattache	C7501;C7508	Repère médian et développement, distinct des cloisons profondes.	A_REVOIR	VERIFIE_SOURCE
+3678	rattache	C3858;C7502;C7503	Classe et instances latérales, continuité avec piliers, non double volume.	A_REVOIR	VERIFIE_SOURCE
+3679	rattache	C3860;C7509;C7510	Charpente, muscle et matrice distincts des volumes sanguins.	A_REVOIR	VERIFIE_SOURCE
+3680	rattache	C3863;C3861;C7511	Réseau des espaces et leur endothélium, compartiments et organites distincts.	A_REVOIR	VERIFIE_SOURCE
+3681	rattache	C3866;C7512;C7513	Note 528, tissu spongieux et organisation propre, pas de fusion avec la classe caverneuse.	A_REVOIR	VERIFIE_SOURCE
+3682	rattache	C3888	Renvoi exact TA08:3455, même conduit au sein du corps spongieux.	A_REVOIR	VERIFIE_SOURCE
+3683	rattache	C3868;C7512;C7513	Trabécules et charpente distinctes des espaces sanguins, couches et plans de mesure propres.	A_REVOIR	VERIFIE_SOURCE
+3684	rattache	C3871;C3869;C7513	Note 529, architecture comparable sans identité quantitative ; discordance latine TH08 conservée.	A_REVOIR	VERIFIE_SOURCE
+3685	rattache	C7514;C7523	Expansion proximale spongieuse, note 530 : distincte de la lumière ou d'une dilatation urétrale.	A_REVOIR	VERIFIE_SOURCE
+3686	rattache	C3859;C7518;C7519;C7520	Enveloppe caverneuse, couches et résistance régionale, non universelles.	A_REVOIR	VERIFIE_SOURCE
+3687	rattache	C3867;C7521	Enveloppe spongieuse, couches et stade distincts.	A_REVOIR	VERIFIE_SOURCE
+3688	rattache	C7515;C7522	Cloison entre corps caverneux, distincte du septum du gland C7490.	A_REVOIR	VERIFIE_SOURCE
+3689	rattache	C3857;C7525	Fascia profond et rapports d'insertion, distinct des albuginées.	A_REVOIR	VERIFIE_SOURCE
+3690	rattache	C7516;C7525;C7527	Soutien profond et attaches variables selon convention, distinct du fundiforme et du renfort pubien C5834.	A_REVOIR	VERIFIE_SOURCE
+3691	rattache	C3851;C7524	Plan subcutané et fascia superficiel selon convention, ne pas sommer des synonymes.	A_REVOIR	VERIFIE_SOURCE
+3692	rattache	C7517;C7526;C7527	Note 531, bande superficielle et divisions, continuités médianes et extension variables.	A_REVOIR	VERIFIE_SOURCE
+3693	rattache	C0385;C3899;C7531;C7532	Région d'enveloppes et loges, distincte des gonades ; classe et régions non additives.	A_REVOIR	VERIFIE_SOURCE
+3694	rattache	C7528;C7542	Repère externe médian, lien développemental contextuel sans fusion avec le septum.	A_REVOIR	VERIFIE_SOURCE
+3695	rattache	C3900;C7533	Fascia, matrice et composantes musculaires, distinct de la peau et du crémaster.	A_REVOIR	VERIFIE_SOURCE
+3696	rattache	C7529;C7541	Cloison et contexte de distribution nerveuse prénatale, pas deuxième raphé externe.	A_REVOIR	VERIFIE_SOURCE
+3697	rattache	C3901;C7535	Muscle lisse autonome, latence et contraction distinctes de la commande striée du crémaster.	A_REVOIR	VERIFIE_SOURCE
+3698	rattache	C7530;C7542	Raphé périnéal et continuités développementales, distinct du corps périnéal C2148.	A_REVOIR	VERIFIE_SOURCE

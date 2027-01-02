@@ -1,0 +1,78 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4378	T04	C4377	structure	Fibre interne du bâtonnet, repère axonal distinct de la fibre externe	TH08:H3.11.08.3.01043[f110]	G12;G13	deferred	NON_EVALUE
+C4379	T04	C4377	structure	Sphérule terminale du bâtonnet, géométrie du contact	TH08:H3.11.08.3.01044[f110]	G12;G13	deferred	NON_EVALUE
+C4380	T04	C4379	interface	Synapse invaginée dans le contexte du bâtonnet, partenaires et efficacité à mesurer	TH08:H3.11.08.3.01045[f110]	G12;G13	deferred	NON_EVALUE
+C4381	T04	C4364	cell	Cellule photoréceptrice à cône, distincte du bâtonnet	TH08:H3.11.08.3.01046[f110]	G12;G13	deferred	NON_EVALUE
+C4382	T04	C4381	structure	Cône rétinien, portion segmentaire distincte du soma	TH08:H3.11.08.3.01047[f110]	G12;G13	deferred	NON_EVALUE
+C4383	T04	C4382	region	Segment externe du cône, repère de phototransduction	TH08:H3.11.08.3.01048[f110]	G12;G13	deferred	NON_EVALUE
+C4384	A16	C4383	component	Disque membranaire du cône, renouvellement et continuité membranaire distincts du bâtonnet	TH08:H3.11.08.3.01049[f110]	G09;G12;G13	deferred	NON_EVALUE
+C4385	T04	C4382	structure	Pont de connexion du cône, géométrie distincte du segment externe	TH08:H3.11.08.3.01050[f110]	G12;G13	deferred	NON_EVALUE
+C4386	A16	C4385	component	Cil connecteur du cône, transport à mesurer indépendamment	TH08:H3.11.08.3.01051[f110]	G09;G12;G13	deferred	NON_EVALUE
+C4387	T04	C4382	compartment	Espace intersegmentaire du cône, repère local	TH08:H3.11.08.3.01052[f110]	G12;G13	deferred	NON_EVALUE
+C4388	T04	C4382	region	Segment interne du cône, compartiment métabolique	TH08:H3.11.08.3.01053[f110]	G12;G13	deferred	NON_EVALUE
+C4389	T04	C4388	region	Myoïde du cône, repère intracellulaire	TH08:H3.11.08.3.01054[f110]	G12;G13	deferred	NON_EVALUE
+C4390	T04	C4388	region	Ellipsoïde du cône, organisation mitochondriale à préciser	TH08:H3.11.08.3.01055[f110]	G12;G13	deferred	NON_EVALUE
+C4391	T04	C4381	structure	Fibre externe ou constriction externe du cône, distincte du segment externe	TH08:H3.11.08.3.01056[f110]	G12;G13	deferred	NON_EVALUE
+C4392	T04	C4381	region	Soma du cône, distinct des compartiments segmentaires	TH08:H3.11.08.3.01057[f110]	G12;G13	deferred	NON_EVALUE
+C4393	T04	C4381	structure	Prolongement axonal du cône	TH08:H3.11.08.3.01058[f110]	G12;G13	deferred	NON_EVALUE
+C4394	T04	C4393	structure	Fibre interne du cône, contexte du prolongement axonal	TH08:H3.11.08.3.01059[f110]	G12;G13	deferred	NON_EVALUE
+C4395	T04	C4393	structure	Pédicule terminal du cône, distinct de la sphérule du bâtonnet	TH08:H3.11.08.3.01060[f110]	G12;G13	deferred	NON_EVALUE
+C4396	T04	C4395	interface	Synapse invaginée du cône ; conserver le code imprimé hors chapitre, distinct de l'occurrence .01045 du bâtonnet	TH08:H15.02.3.01045[f110]	G12;G13	deferred	NON_EVALUE
+C4397	T04	C4381	observable	Type de cône L, sensibilité spectrale aux longueurs d'onde longues ; réponse spectrale et distribution à mesurer, pas une couleur unique	TH08:H3.11.08.3.01061[f110]	G12;G13	deferred	NON_EVALUE
+C4398	T04	C4381	observable	Type de cône M, sensibilité spectrale intermédiaire ; réponse spectrale et distribution à mesurer, pas une couleur unique	TH08:H3.11.08.3.01062[f110]	G12;G13	deferred	NON_EVALUE
+C4399	T04	C4381	observable	Type de cône S, sensibilité spectrale aux longueurs d'onde courtes ; réponse spectrale et distribution à mesurer, pas une couleur unique	TH08:H3.11.08.3.01063[f110]	G12;G13	deferred	NON_EVALUE
+C4400	T04	C4364	observable	Famille neuronale bipolaire de la rétine, catégorie non additive	TH08:H3.11.08.3.01064[f110]	G12;G13	deferred	NON_EVALUE
+C4401	T04	C4400	cell	Bipolaire relié aux bâtonnets, cible synaptique à vérifier	TH08:H3.11.08.3.01065[f110]	G12;G13	deferred	NON_EVALUE
+C4402	T04	C4400	cell	Bipolaire relié aux cônes, classe englobante	TH08:H3.11.08.3.01066[f110]	G12;G13	deferred	NON_EVALUE
+C4403	T04	C4402	cell	Bipolaire nain du système des cônes, classe morphologique	TH08:H3.11.08.3.01067[f110]	G12;G13	deferred	NON_EVALUE
+C4404	T04	C4403	cell	Bipolaire nain à contact plat, distinguer géométrie et réponse	TH08:H3.11.08.3.01068[f110]	G12;G13	deferred	NON_EVALUE
+C4405	T04	C4403	cell	Bipolaire nain à contact invaginant, distinguer géométrie et réponse	TH08:H3.11.08.3.01069[f110]	G12;G13	deferred	NON_EVALUE
+C4406	T04	C4402	cell	Bipolaire associé aux cônes dits bleus, sélectivité réelle à vérifier	TH08:H3.11.08.3.01070[f110]	G12;G13	deferred	NON_EVALUE
+C4407	T04	C4402	cell	Bipolaire diffus du système des cônes, catégorie	TH08:H3.11.08.3.01071[f110]	G12;G13	deferred	NON_EVALUE
+C4408	T04	C4402	cell	Bipolaire géant bistratifié des cônes, distribution des contacts à instruire	TH08:H3.11.08.3.01072[f110]	G12;G13	deferred	NON_EVALUE
+C4409	T04	C4407	cell	Bipolaire diffus non géant du système des cônes	TH08:H3.11.08.3.01073[f110]	G12;G13	deferred	NON_EVALUE
+C4410	T04	C4364	observable	Famille des ganglionnaires rétiniens multipolaires, note 137 : plus de vingt types distingués non repris ici	TH08:H3.11.08.3.01074[f110]	G12;G13	deferred	NON_EVALUE
+C4411	T04	C4410	cell	Ganglionnaire de type grand parasol M selon classification imprimée	TH08:H3.11.08.3.01075[f110]	G12;G13	deferred	NON_EVALUE
+C4412	T04	C4410	cell	Ganglionnaire de type petit parasol P2 selon classification imprimée	TH08:H3.11.08.3.01076[f110]	G12;G13	deferred	NON_EVALUE
+C4413	T04	C4410	cell	Ganglionnaire de type nain P1 selon classification imprimée	TH08:H3.11.08.3.01077[f110]	G12;G13	deferred	NON_EVALUE
+C4414	T04	C4364	observable	Famille des neurones horizontaux rétiniens ; code hors chapitre imprimé, non assimilé à la terminaison cutanée C2204	TH08:H3.12.02.6.01023[f111]	G12;G13	deferred	NON_EVALUE
+C4415	T04	C4414	cell	Neurone horizontal type I, classification historique	TH08:H3.11.08.3.01078[f111]	G12;G13	deferred	NON_EVALUE
+C4416	T04	C4414	cell	Neurone horizontal type II, classification historique	TH08:H3.11.08.3.01079[f111]	G12;G13	deferred	NON_EVALUE
+C4417	T04	C4364	observable	Famille des neurones amacrines, catégories non additives ni exhaustives	TH08:H3.11.08.3.01080[f111]	G12;G13	deferred	NON_EVALUE
+C4418	T04	C4417	cell	Amacrine diffus, classe de morphologie	TH08:H3.11.08.3.01081[f111]	G12;G13	deferred	NON_EVALUE
+C4419	T04	C4417	cell	Amacrine stratifié, classe de morphologie	TH08:H3.11.08.3.01082[f111]	G12;G13	deferred	NON_EVALUE
+C4420	T04	C4417	cell	Amacrine associé au circuit des bâtonnets, catégorie	TH08:H3.11.08.3.01083[f111]	G12;G13	deferred	NON_EVALUE
+C4421	T04	C4420	cell	Amacrine A11 imprimé (double strate et champ étroit), nomenclature moderne à recouper	TH08:H3.11.08.3.01084[f111]	G12;G13	deferred	NON_EVALUE
+C4422	T04	C4420	cell	Amacrine A17 à champ large, cible à vérifier	TH08:H3.11.08.3.01085[f111]	G12;G13	deferred	NON_EVALUE
+C4423	T04	C4420	cell	Amacrine A18 dopaminergique selon libellé, ne pas généraliser à toute cellule dopaminergique	TH08:H3.11.08.3.01086[f111]	G12;G13	deferred	NON_EVALUE
+C4424	T04	C4417	cell	Amacrine associé au système des cônes, catégorie	TH08:H3.11.08.3.01087[f111]	G12;G13	deferred	NON_EVALUE
+C4425	T04	C4424	cell	Amacrine A2 du circuit des cônes à champ étroit selon libellé, garder distinct du A11 du circuit des bâtonnets	TH08:H3.11.08.3.01088[f111]	G12;G13	deferred	NON_EVALUE
+C4426	T04	C4424	cell	Amacrine A8 bistratifié du circuit des cônes	TH08:H3.11.08.3.01089[f111]	G12;G13	deferred	NON_EVALUE
+C4427	T04	C4424	cell	Amacrine A13 à petit champ	TH08:H3.11.08.3.01090[f111]	G12;G13	deferred	NON_EVALUE
+C4428	T04	C4417	observable	Amacrine A19 désigné OFF-ON, ordre de réponse à vérifier et non loi	TH08:H3.11.08.3.01091[f111]	G12;G13	deferred	NON_EVALUE
+C4429	T04	C4417	observable	Amacrine A20 désigné ON-OFF, ordre de réponse à vérifier et non loi	TH08:H3.11.08.3.01092[f111]	G12;G13	deferred	NON_EVALUE
+C4430	T04	C4417	observable	Amacrine A22 de champ large avec substance P, coexpression à instruire	TH08:H3.11.08.3.01093[f111]	G12;G13	deferred	NON_EVALUE
+C4431	T04	C4417	observable	Amacrine cholinergique étoilé, descripteur moléculaire et morphologique	TH08:H3.11.08.3.01094[f111]	G12;G13	deferred	NON_EVALUE
+C4432	T04	C4417	observable	Amacrine GABAergique, catégorie moléculaire chevauchante	TH08:H3.11.08.3.01095[f111]	G12;G13	deferred	NON_EVALUE
+C4433	T04	C4417	observable	Amacrine glycinergique, catégorie moléculaire chevauchante	TH08:H3.11.08.3.01096[f111]	G12;G13	deferred	NON_EVALUE
+C4434	T04	C4364	cell	Neurone interplexiforme, trajet entre couches plexiformes à vérifier	TH08:H3.11.08.3.01097[f111]	G12;G13	deferred	NON_EVALUE
+C4435	T04	C4348	cell	Cellule gliale radiale rétinienne, correspondance Müller à contrôler	TH08:H3.11.08.3.01098[f111]	G12;G13	deferred	NON_EVALUE
+C4436	T04	C4435	structure	Prolongement radial de la glie rétinienne, frontière et contact à mesurer	TH08:H3.11.08.3.01099[f111]	G12;G13	deferred	NON_EVALUE
+C4437	A11	C4271	structure	Cristallin, organe optique déformable, distinguer puissance et géométrie	TH08:H3.11.08.4.00001[f111]	G13	deferred	NON_EVALUE
+C4438	T02	C4437	tissue	Capsule cristallinienne, enveloppe et propriétés mécaniques	TH08:H3.11.08.4.00002[f111]	G09;G13	deferred	NON_EVALUE
+C4439	T01	C4437	tissue	Épithélium du cristallin, renouvellement et différenciation à documenter	TH08:H3.11.08.4.00003[f111]	G09;G13	deferred	NON_EVALUE
+C4440	A11	C4437	region	Cortex cristallinien, couche régionale distincte du noyau	TH08:H3.11.08.4.00004[f111]	G13	deferred	NON_EVALUE
+C4441	A11	C4437	region	Noyau du cristallin, région distincte d'un noyau cellulaire	TH08:H3.11.08.4.00005[f111]	G13	deferred	NON_EVALUE
+C4442	A11	C4437	tissue	Substance cristallinienne, ensemble matériel non additif	TH08:H3.11.08.4.00006[f111]	G13	deferred	NON_EVALUE
+C4443	T01	C4442	cell	Fibre du cristallin, cellule différenciée à distinguer d'une fibre de matrice	TH08:H3.11.08.4.00007[f111]	G09;G13	deferred	NON_EVALUE
+C4444	T01	C4443	observable	Fibre centrale du cristallin, repère régional de maturation	TH08:H3.11.08.4.00008[f111]	G09;G13	deferred	NON_EVALUE
+C4445	T01	C4443	observable	Fibre transitoire du cristallin, catégorie imprimée à arbitrer	TH08:H3.11.08.4.00009[f111]	G09;G13	deferred	NON_EVALUE
+C4446	T01	C4443	observable	Fibre principale du cristallin, catégorie imprimée non additive	TH08:H3.11.08.4.00010[f111]	G09;G13	deferred	NON_EVALUE
+C4447	A16	C4443	component	Filament de phakinine du cristallin, distinct de la filensine et assemblage à mesurer	TH08:H3.11.08.4.00012[f111]	G09;G13	deferred	NON_EVALUE
+C4448	A11	C4307	structure	Zonule ciliaire, liaison mécanique avec capsule du cristallin	TH08:H3.11.08.4.00013[f111]	G06;G12;G13	deferred	NON_EVALUE
+C4449	T02	C4448	component	Fibre zonulaire, distinguer orientation et force individuelle	TH08:H3.11.08.4.00014[f111]	G06;G12;G13	deferred	NON_EVALUE
+C4450	A11	C4448	compartment	Espaces zonulaires, géométrie distincte des fibres et du contenu liquide	TH08:H3.11.08.4.00015[f111]	G08;G09;G13	deferred	NON_EVALUE
+C4451	A11	C4271	compartment	Chambres du globe, catégorie englobante non additive et non assimilée au volume vitréen	TH08:H3.11.08.5.00001[f111]	G08;G09;G13	deferred	NON_EVALUE
+C4452	A11	C4451	compartment	Humeur aqueuse, contenu liquide partagé entre chambres, distinguer stock et flux	TH08:H3.11.08.5.00002[f111]	G08;G09;G13	deferred	NON_EVALUE
+C4453	A11	C4451	compartment	Chambre antérieure, frontière cornée et iris, géométrie à mesurer	TH08:H3.11.08.5.00003[f111]	G08;G09;G13	deferred	NON_EVALUE
+C4454	A11	C4451	compartment	Chambre postérieure, distincte de la cavité vitréenne	TH08:H3.11.08.5.00004[f111]	G08;G09;G13	deferred	NON_EVALUE

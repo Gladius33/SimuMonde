@@ -1,0 +1,4 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0262	A04	-	compartment	Lit microvasculaire du myocarde, agrégat territorial ; TA12 3901 est un rapprochement contextuel, pas identité avec capillaire élémentaire.	OS19.1;TA12:3901	G01;G08	initial	NON_EVALUE
+C0263	A04	-	vessel	Collectif des veines cardiaques antérieures, retour vers atrium droit par ouvertures séparées ou par collecteur commun variable C8370 ; connections avec la petite veine à relever.	TA12:4168;OS19.1;PMID:1163193;PMID:3120334;PMID:24068407	G01;G06;G08;G09	deferred	NON_EVALUE
+C0264	A04	-	vessel	Collectif des veines cardiaques minimales, voies intramyocardiques avec ouverture directe dans les chambres selon région et anatomie ; distinct de la petite veine cardiaque C8361 et des collecteurs antérieurs.	TA12:4169;PMID:2136647;PMID:30155874;PMID:7606591	G01;G06;G08;G09	deferred	NON_EVALUE

@@ -1,0 +1,12 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7377	A14	C3769	structure	Conduit aberrant supérieur, présence conditionnelle et raccord éventuel à constater individuellement.	TA09:3610	G14;G15	deferred	NON_EVALUE
+C7378	A14	C3769	structure	Conduit aberrant inférieur, distinct du précédent ; aucun circuit fonctionnel présumé.	TA09:3611	G14;G15	deferred	NON_EVALUE
+C7379	T02	C3765	observable	Organisation régionale des couches contractiles et de la matrice périductale ; distinguer âge, état gonadique et composition.	PMID:3717602	G06;G09;G14;G15	deferred	NON_EVALUE
+C7380	T01	C3761	observable	Localisation de protéines et transcrits associés à un signal épithélial local ; activité de production non déduite du marquage.	PMID:9618789	G03;G09;G14	deferred	NON_EVALUE
+C7381	T03	C3765	observable	Réponse contractile de tissu isolé à un signal local, distincte du transport luminal et de la contraction in vivo.	PMID:9618789;mesure_contractile	G06;G09;G14	deferred	NON_EVALUE
+C7382	A14	C3760	observable	Cellules épithéliales détachées dans la lumière au cours du développement ; observations histologiques humaines distinctes des mesures dynamiques animales.	PMID:32442962	G09;G14;G15	deferred	NON_EVALUE
+C7383	A15	C3691	observable	Repères prénatals de formation de l'appendice testiculaire ; origine et stade à comparer avec les autres vestiges.	PMID:15668777	G14;G15	deferred	NON_EVALUE
+C7384	A15	C3770	observable	Repères prénatals de formation de l'appendice épididymaire ; formes accessoires et origine non uniformes.	PMID:15668777;appendice_epididymaire	G14;G15	deferred	NON_EVALUE
+C7385	A14	C3769	observable	Présence observée de variantes de conduits et appendices selon préparation, côté et population ; comptages par gonade distincts des sujets.	PMID:25306811	G14;G15	deferred	NON_EVALUE
+C7386	A14	C3770	observable	Visibilité et forme échographique des appendices, distinction repère anatomique et image en contexte clinique.	PMID:8641095;PMID:16195812	G14;G15	deferred	NON_EVALUE
+C7387	A14	C3771	observable	Topographie décrite de tissus vestigiaux en contexte clinique, attribution histologique et continuité non établies universellement.	PMID:3669178	G14;G15	deferred	NON_EVALUE

@@ -1,0 +1,33 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0765	A05	C0055	cell	Érythrocyte de morphologie normocytaire, catégorie de taille et non stock additionnel	TH08:H2.00.04.1.01002	G10	deferred	NON_EVALUE
+C0766	A05	C0055	cell	Érythrocyte polychromatophile, repère de coloration non assimilé à un stade universel	TH08:H2.00.04.1.01006	G10	deferred	NON_EVALUE
+C0767	A05	C0057	cell	Lymphocyte, catégorie transversale sans volume indépendant des sous-types	TH08:H2.00.04.1.02002	G09;G10	deferred	NON_EVALUE
+C0768	A05	C0767	component	Granulation azurophile du lymphocyte, contexte morphologique	TH08:H2.00.04.1.02003	G09	deferred	NON_EVALUE
+C0769	A05	C0767	cell	Lymphocyte de petite taille, catégorie morphologique non exclusive	TH08:H2.00.04.1.02004	G09	deferred	NON_EVALUE
+C0770	A05	C0767	cell	Lymphocyte de taille intermédiaire, classe descriptive	TH08:H2.00.04.1.02008	G09	deferred	NON_EVALUE
+C0771	A05	C0767	cell	Lymphocyte de grande taille, classe descriptive	TH08:H2.00.04.1.02009	G09	deferred	NON_EVALUE
+C0772	A05	C0057	cell	Monocyte circulant, distinct des macrophages tissulaires	TH08:H2.00.04.1.02010	G09;G10	deferred	NON_EVALUE
+C0773	A05	C0772	component	Granulation azurophile du monocyte, repère intracellulaire	TH08:H2.00.04.1.02011	G09	deferred	NON_EVALUE
+C0774	A05	C0057	cell	Granulocyte neutrophile segmenté, catégorie sanguine	TH08:H2.00.04.1.02012	G09;G10	deferred	NON_EVALUE
+C0775	A05	C0774	component	Granulation spécifique neutrophile	TH08:H2.00.04.1.02013	G09	deferred	NON_EVALUE
+C0776	A05	C0774	component	Granulation azurophile du neutrophile, contexte distinct du monocyte	TH08:H2.00.04.1.02014	G09	deferred	NON_EVALUE
+C0777	A05	C0204	cell	Métamyélocyte neutrophile, repère de maturation et non population mature	TH08:H2.00.04.1.02016	G10	deferred	NON_EVALUE
+C0778	A05	C0057	cell	Granulocyte éosinophile, population à distinguer du neutrophile	TH08:H2.00.04.1.02017	G09;G10	deferred	NON_EVALUE
+C0779	A05	C0778	component	Granulation éosinophile générique	TH08:H2.00.04.1.02018	G09	deferred	NON_EVALUE
+C0780	A05	C0779	component	Grande granulation éosinophile, catégorie de source	TH08:H2.00.04.1.02019	G09	deferred	NON_EVALUE
+C0781	A05	C0780	component	Cœur cristalloïde de granulation éosinophile, repère de contenu	TH08:H2.00.04.1.02020	G09	deferred	NON_EVALUE
+C0782	A05	C0779	component	Petite granulation éosinophile, catégorie de source	TH08:H2.00.04.1.02021	G09	deferred	NON_EVALUE
+C0783	A05	C0057	cell	Granulocyte basophile, population sanguine	TH08:H2.00.04.1.02022	G09;G10	deferred	NON_EVALUE
+C0784	A05	C0783	component	Granulation basophile, repère de contenu	TH08:H2.00.04.1.02023	G09	deferred	NON_EVALUE
+C0785	A05	C0783	component	Granulation métachromatique basophile, relation au type précédent à préciser	TH08:H2.00.04.1.02024	G09	deferred	NON_EVALUE
+C0786	A05	C0058	region	Zone périphérique claire de la plaquette	TH08:H2.00.04.1.03002	G10	deferred	NON_EVALUE
+C0787	A05	C0058	region	Zone granulaire de la plaquette	TH08:H2.00.04.1.03003	G10	deferred	NON_EVALUE
+C0788	A05	C0058	component	Granulation plaquettaire générique sans second stock	TH08:H2.00.04.1.03004	G10	deferred	NON_EVALUE
+C0789	A05	C0788	component	Granulation alpha plaquettaire	TH08:H2.00.04.1.03005	G10	deferred	NON_EVALUE
+C0790	A05	C0788	component	Granulation dense plaquettaire	TH08:H2.00.04.1.03006	G10	deferred	NON_EVALUE
+C0791	A05	C0058	structure	Compartiment canaliculaire ouvert de la plaquette	TH08:H2.00.04.1.03007	G10	deferred	NON_EVALUE
+C0792	A05	C0058	structure	Faisceau microtubulaire marginal plaquettaire	TH08:H2.00.04.1.03008	G10	deferred	NON_EVALUE
+C0793	A05	C0058	structure	Compartiment tubulaire dense de la plaquette	TH08:H2.00.04.1.03009	G10	deferred	NON_EVALUE
+C0794	A05	-	component	Chylomicron transporté, distinguer sa localisation lymphatique et sanguine sans duplication	TH08:H2.00.04.2.00004	G05;G08;G16	deferred	NON_EVALUE
+C0795	A05	C0186	component	Matériel réticulé révélé dans le réticulocyte, repère de coloration	TH08:H2.00.04.1.01008	G10	deferred	NON_EVALUE
+C0796	A05	C0055	structure	Stroma érythrocytaire, repère structural sans loi de membrane	TH08:H2.00.04.1.01010	G10	deferred	NON_EVALUE

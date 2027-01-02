@@ -1,0 +1,67 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2594	A16	C2593	interface	Raccord de crête à la membrane interne de bordure, ouverture et géométrie à préciser	TH08:H1.00.01.3.01015	G01;G05;G07;G09	deferred	NON_EVALUE
+C2595	A16	C2593	structure	Configuration tubulaire mitochondriale décrite, ne pas confondre avec pore transmembranaire	TH08:H1.00.01.3.01016	G09;G05	deferred	NON_EVALUE
+C2596	A16	C2592	component	Particule de type ATP synthase selon note 19, assemblage distinct des sous-domaines	TH08:H1.00.01.3.01017	G01;G05;G07;G09	deferred	NON_EVALUE
+C2597	A16	C2596	component	Domaine de tête de la particule ATP synthase, correspondance moléculaire F1 à instruire	TH08:H1.00.01.3.01018	G01;G05;G07;G09	deferred	NON_EVALUE
+C2598	A16	C2596	component	Domaine de tige de la particule ATP synthase, distinguer rotor et stator moléculaires	TH08:H1.00.01.3.01019	G01;G05;G07;G09	deferred	NON_EVALUE
+C2599	A16	C2596	component	Domaine de base membranaire de l'ATP synthase, attribution précise des sous-unités à instruire	TH08:H1.00.01.3.01020	G01;G05;G07;G09	deferred	NON_EVALUE
+C2600	A16	C2587	compartment	Matrice mitochondriale, volume interne séparé du cytosol et de l'espace intermembranaire	TH08:H1.00.01.3.01021	G01;G05;G07;G09	deferred	NON_EVALUE
+C2601	A16	C2600	component	ADN mitochondrial, séquence et nombre de copies distincts de contenu nucléaire	TH08:H1.00.01.3.01022	G09;G05	deferred	NON_EVALUE
+C2602	A16	C2600	component	Mitoribosome, appareil de traduction mitochondrial distinct du ribosome cytosolique	TH08:H1.00.01.3.01023	G09;G05	deferred	NON_EVALUE
+C2603	A16	C2600	component	ARN messager dans le contexte mitochondrial, première occurrence f7 ; ne pas assimiler aux ARN cytosoliques	TH08:H1.00.01.3.01024[f7,contexte_mitochondrial]	G09;G05	deferred	NON_EVALUE
+C2604	A16	C2600	observable	Granule dense mitochondrial, description de particule sans composition imposée	TH08:H1.00.01.3.01025	G09;G05	deferred	NON_EVALUE
+C2605	A16	C2600	component	Inclusion mitochondriale, catégorie conditionnelle de contenu non organite supplémentaire	TH08:H1.00.01.3.01026	G09;G05	deferred	NON_EVALUE
+C2606	A16	C2392	component	Réticulum endoplasmique : réseau de compartiments et membranes à instancier	TH08:H1.00.01.3.01027	G09;G05	deferred	NON_EVALUE
+C2607	A16	C2606	boundary	Membrane du réticulum endoplasmique, limite de son milieu luminal	TH08:H1.00.01.3.01028	G09;G05	deferred	NON_EVALUE
+C2608	A16	C2607	boundary	Face cytosolique de la membrane du réticulum	TH08:H1.00.01.3.01029	G09;G05	deferred	NON_EVALUE
+C2609	A16	C2607	boundary	Face luminale de la membrane du réticulum	TH08:H1.00.01.3.01030	G09;G05	deferred	NON_EVALUE
+C2610	A16	C2606	structure	Lamelle du réticulum, géométrie à distinguer d'un réseau dense tubulaire	TH08:H1.00.01.3.01031	G09;G05	deferred	NON_EVALUE
+C2611	A16	C2606	structure	Citerne du réticulum, unité géométrique et connexions à instruire	TH08:H1.00.01.3.01032	G09;G05	deferred	NON_EVALUE
+C2612	A16	C2606	structure	Saccule du réticulum, repère de forme sans séparation complète imposée	TH08:H1.00.01.3.01033	G09;G05	deferred	NON_EVALUE
+C2613	A16	C2606	structure	Tubule du réticulum, distinguer forme et lumière connectée	TH08:H1.00.01.3.01034	G09;G05	deferred	NON_EVALUE
+C2614	A16	C2606	compartment	Lumière du réticulum, milieu intérieur et connectivité distincts de la membrane	TH08:H1.00.01.3.01035	G09;G05	deferred	NON_EVALUE
+C2615	A16	C2606	region	Domaine granuleux portant des ribosomes, état d'association et traduction à préciser	TH08:H1.00.01.3.01036	G09;G05	deferred	NON_EVALUE
+C2616	A16	C2606	component	Porteur à revêtement COPII, distinguer vésicule et autres formes de transport, destination à vérifier	TH08:H1.00.01.3.01037	G09;G05	deferred	NON_EVALUE
+C2617	A16	C2606	region	Domaine du réticulum sans granules ribosomaux visibles, pas un deuxième réseau obligatoire	TH08:H1.00.01.3.01038	G09;G05	deferred	NON_EVALUE
+C2618	A16	C2606	region	Réticulum sarcoplasmique spécialisé, raccorder les occurrences C0547/C0579 sans duplication	TH08:H1.00.01.3.01039	G01;G02;G06;G09	deferred	NON_EVALUE
+C2619	A16	C2606	structure	Lamelles annelées de type réticulum, présence conditionnelle et rôle à instruire	TH08:H1.00.01.3.01040	G09;G05	deferred	NON_EVALUE
+C2620	A16	C2619	interface	Pore des lamelles annelées, distinguer pore de l'enveloppe nucléaire C2535 et transport fonctionnel	TH08:H1.00.01.3.01041	G09;G05	deferred	NON_EVALUE
+C2621	A16	C2392	component	Ribosome cytosolique, appareil de traduction distinct du mitoribosome	TH08:H1.00.01.3.01042	G09;G05	deferred	NON_EVALUE
+C2622	A16	C2621	component	Grande sous-unité du ribosome cytosolique, assemblage conditionnel	TH08:H1.00.01.3.01043	G09;G05	deferred	NON_EVALUE
+C2623	A16	C2621	component	Petite sous-unité du ribosome cytosolique, assemblage conditionnel	TH08:H1.00.01.3.01044	G09;G05	deferred	NON_EVALUE
+C2624	A16	C2392	component	Polyribosome, plusieurs ribosomes associés à un ARN, ne pas ajouter un ribosome au décompte	TH08:H1.00.01.3.01045	G09;G05	deferred	NON_EVALUE
+C2625	A16	C2396	component	ARN messager du contexte polysomal, deuxième occurrence du code f7, distinguer de l'ARN mitochondrial	TH08:H1.00.01.3.01024[f7,contexte_polysomal]	G09;G05	deferred	NON_EVALUE
+C2626	A16	C2392	component	Appareil de Golgi, système d'organisation, modification et tri, pas compartiment uniforme	TH08:H1.00.01.3.01046	G09;G05	deferred	NON_EVALUE
+C2627	A16	C2626	component	Empilement golgien de citernes ; distinguer ensemble, saccules et réseaux	TH08:H1.00.01.3.01047	G09;G05	deferred	NON_EVALUE
+C2628	A16	C2626	region	Réseau d'entrée cis du Golgi, territoire de raccord distinct de la face	TH08:H1.00.01.3.01048	G09;G05	deferred	NON_EVALUE
+C2629	A16	C2627	region	Face cis, polarité de l'empilement, pas membrane autonome supplémentaire	TH08:H1.00.01.3.01049	G09;G05	deferred	NON_EVALUE
+C2630	A16	C2627	structure	Saccule du domaine cis du Golgi	TH08:H1.00.01.3.01050	G09;G05	deferred	NON_EVALUE
+C2631	A16	C2627	structure	Saccule intermédiaire golgien, position relative et identité à vérifier	TH08:H1.00.01.3.01051	G09;G05	deferred	NON_EVALUE
+C2632	A16	C2627	structure	Saccule du domaine trans du Golgi	TH08:H1.00.01.3.01052	G09;G05	deferred	NON_EVALUE
+C2633	A16	C2627	region	Face trans de l'empilement, repère topologique	TH08:H1.00.01.3.01053	G09;G05	deferred	NON_EVALUE
+C2634	A16	C2626	region	Réseau golgien de sortie trans, tri et destinations à instruire	TH08:H1.00.01.3.01054	G09;G05	deferred	NON_EVALUE
+C2635	A16	C2626	structure	Tubule golgien, géométrie et continuité distinctes d'une vésicule	TH08:H1.00.01.3.01055	G09;G05	deferred	NON_EVALUE
+C2636	A16	C2626	component	Vésicule de contexte golgien, contenu, origine et destination à distinguer	TH08:H1.00.01.3.01056	G09;G05	deferred	NON_EVALUE
+C2637	A16	C2636	component	Porteur avec revêtement clathrine, assemblage conditionnel non destination unique	TH08:H1.00.01.3.01057	G09;G05	deferred	NON_EVALUE
+C2638	A16	C2636	component	Porteur avec revêtement COPI, distinct de COPII et clathrine	TH08:H1.00.01.3.01058	G09;G05	deferred	NON_EVALUE
+C2639	A16	C2392	component	Lysosome : repère générique réimprimé deux fois au f8, pas deux organites	TH08:H1.00.01.3.01059	G09;G05	deferred	NON_EVALUE
+C2640	A16	C2626	component	Porteur golgien d'enzymes lysosomales, distinct du compartiment dégradatif (ancien lysosome primaire)	TH08:H1.00.01.3.01060	G09;G05	deferred	NON_EVALUE
+C2641	A16	C2392	component	Endosome tardif, repère conditionnel distinct du lysosome	TH08:H1.00.01.3.01061	G09;G05	deferred	NON_EVALUE
+C2642	A16	C2639	observable	Bourgeon lysosomal décrit, étape et membrane d'origine à vérifier	TH08:H1.00.01.3.01062	G09;G05	deferred	NON_EVALUE
+C2643	A16	C2392	component	Porteur d'enzymes lysosomales, catégorie générale et trajet à préciser	TH08:H1.00.01.3.01063	G09;G05	deferred	NON_EVALUE
+C2644	A16	C2639	boundary	Membrane lysosomale, frontière et flux à mesurer	TH08:H1.00.01.3.01064	G09;G05	deferred	NON_EVALUE
+C2645	A16	C2639	compartment	Milieu luminal lysosomal, séparer contenu, pH, enzymes et activités	TH08:H1.00.01.3.01065	G09;G05	deferred	NON_EVALUE
+C2646	A16	C2639	state	Autolysosome, état d'un compartiment après interaction autophagique, non entité supplémentaire imposée	TH08:H1.00.01.3.01066	G09;G05	deferred	NON_EVALUE
+C2647	A16	C2639	state	Autophagolysosome, terme descriptif historique, mécanisme et distinction avec autolysosome à arbitrer	TH08:H1.00.01.3.01067	G09;G05	deferred	NON_EVALUE
+C2648	A16	C2639	state	Crinophagolysosome, contexte de dégradation de matériel sécrétoire, mécanisme à instruire	TH08:H1.00.01.3.01068	G09;G05	deferred	NON_EVALUE
+C2649	A16	C2639	state	Hétérolysosome, repère d'origine du contenu à préciser	TH08:H1.00.01.3.01069	G09;G05	deferred	NON_EVALUE
+C2650	A16	C2639	state	Hétérophagolysosome, ancien terme secondaire selon note 22, ne pas fixer trajet exclusif	TH08:H1.00.01.3.01070	G09;G05	deferred	NON_EVALUE
+C2651	A16	C2639	state	Télolysosome ou corps résiduel, distinguer débris, état terminal et capacité de recyclage	TH08:H1.00.01.3.01071	G09;G05	deferred	NON_EVALUE
+C2652	A16	C2639	component	Granule de lipofuscine, accumulation conditionnelle, ne pas en déduire un âge individuel	TH08:H1.00.01.3.01072	G09;G05	deferred	NON_EVALUE
+C2653	A16	C2639	component	Sidérosome, repère de contenu associé au stockage du fer, pas bilan de fer additionnel	TH08:H1.00.01.3.01073	G05;G09;G10	deferred	NON_EVALUE
+C2654	A16	C2392	component	Peroxysome, compartiment et métabolisme distincts du lysosome et de la mitochondrie	TH08:H1.00.01.3.01074	G09;G05	deferred	NON_EVALUE
+C2655	A16	C2654	boundary	Membrane peroxysomale, frontière des importations et échanges	TH08:H1.00.01.3.01075	G09;G05	deferred	NON_EVALUE
+C2656	A16	C2654	compartment	Matrice peroxysomale, composition humaine à documenter ; ne pas ajouter cœur cristallin d'urate oxydase des non-primates	TH08:H1.00.01.3.01076	G09;G05	deferred	NON_EVALUE
+C2657	A16	C2399	process	Exocytose, classe de fusion et libération, distinguer événements et quantité libérée	TH08:H1.00.01.3.01077	G05;G09;G12	deferred	NON_EVALUE
+C2658	A16	C2657	process	Exocytose constitutive, catégorie de trafic et non débit constant imposé	TH08:H1.00.01.3.01078	G05;G09;G12	deferred	NON_EVALUE
+C2659	A16	C2657	process	Exocytose régulée, dépendance au contexte de signal et contenu, non mécanisme identique partout	TH08:H1.00.01.3.01079	G05;G09;G12;G14	deferred	NON_EVALUE

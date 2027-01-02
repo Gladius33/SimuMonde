@@ -1,0 +1,16 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7499	A14	C7488	region	Sillon du gland, repère de transition distinct de la couronne et du col	TA09:3672	G09;G14	deferred	NON_EVALUE
+C7500	A14	C3852	structure	Frein préputial, repli et continuité tissulaire distincts de l'orifice urétral	TA09:3676	G03;G09;G14	deferred	NON_EVALUE
+C7501	A14	C7487	region	Raphé pénien, repère médian de surface distinct des cloisons internes	TA09:3677	G09;G14;G15	deferred	NON_EVALUE
+C7502	A14	C3858	structure	Corps caverneux droit, instance de la classe C3858 en continuité avec le pilier droit C7484	TA09:3678;instance:droite	G01;G06;G09;G14	deferred	NON_EVALUE
+C7503	A14	C3858	structure	Corps caverneux gauche, instance de la classe C3858 en continuité avec le pilier gauche C7485	TA09:3678;instance:gauche	G01;G06;G09;G14	deferred	NON_EVALUE
+C7504	T01	C3852	layer	Versant épithélial interne préputial, contexte régional et état anatomique à constater	PMID:8800902;PMID:15655472	G09;G14	deferred	NON_EVALUE
+C7505	T01	C3852	layer	Versant externe du revêtement préputial, distinct de la surface interne	PMID:8800902;PMID:15655472	G09;G14	deferred	NON_EVALUE
+C7506	T01	C3852	observable	Épaisseur de couche cornée par site, donneur et méthode de préparation	PMID:16847403;PMID:20098294;PMID:22815984	G09;G14	deferred	NON_EVALUE
+C7507	T01	C3852	process	Formation du repli et de ses couches prénatales, remodelage épithélial et mésenchymateux	PMID:31654825	G09;G14;G15	deferred	NON_EVALUE
+C7508	A14	C7501	process	Organisation du raphé médian au cours du développement, rapport à la paroi urétrale à vérifier	PMID:27382513	G03;G09;G14;G15	deferred	NON_EVALUE
+C7509	T03	C3860	observable	Microarchitecture trabéculaire, orientation musculaire et attaches à la matrice	PMID:2231887;PMID:7052708	G01;G06;G09;G14	deferred	NON_EVALUE
+C7510	T02	C3860	observable	Fractions de collagène et de muscle lisse en fonction du territoire et de l'âge	PMID:19796056;PMID:22171432	G06;G09;G14;G15	deferred	NON_EVALUE
+C7511	T01	C3861	component	Organites endothéliaux et structures ultrastructurales décrites, présence distincte de fonction mesurée	PMID:7052708;PMID:2036047	G01;G09;G14	deferred	NON_EVALUE
+C7512	A14	C3866	observable	Organisation régionale de couches matricielles et vasculaires autour du conduit urétral	PMID:29985521	G01;G03;G06;G09;G14	deferred	NON_EVALUE
+C7513	A14	C3871	observable	Fraction apparente des espaces sanguins spongieux, dépendante du plan et de l'état de préparation	PMID:27017937	G01;G03;G06;G09;G14	deferred	NON_EVALUE

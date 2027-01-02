@@ -1,0 +1,64 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2531	A16	C2391	boundary	Enveloppe nucléaire complète, double frontière et espace intermédiaire, pas une membrane simple	TH08:H1.00.01.2.01001	G09	deferred	NON_EVALUE
+C2532	A16	C2531	boundary	Membrane nucléaire externe, raccord au système endomembranaire à préciser	TH08:H1.00.01.2.01002	G09	deferred	NON_EVALUE
+C2533	A16	C2531	compartment	Espace périnucléaire, unité de contenu à distinguer du nucléoplasme et cytosol	TH08:H1.00.01.2.01003	G09	deferred	NON_EVALUE
+C2534	A16	C2531	boundary	Membrane nucléaire interne, frontière côté nucléoplasme	TH08:H1.00.01.2.01004	G09	deferred	NON_EVALUE
+C2535	A16	C2531	interface	Pore dans l'enveloppe nucléaire, passage géométrique distinct du complexe macromoléculaire	TH08:H1.00.01.2.01005	G09	deferred	NON_EVALUE
+C2536	A16	C2535	component	Complexe du pore nucléaire, architecture et sélectivité distinctes	TH08:H1.00.01.2.01006	G09	deferred	NON_EVALUE
+C2537	A16	C2536	component	Filament cytoplasmique du complexe, contexte d'orientation	TH08:H1.00.01.2.01007	G09	deferred	NON_EVALUE
+C2538	A16	C2536	component	Anneau cytoplasmique externe du pore, assemblage distinct du complexe entier	TH08:H1.00.01.2.01008	G09	deferred	NON_EVALUE
+C2539	A16	C2536	observable	Élément sphérique de la description ultrastructurale historique, correspondance moléculaire à instruire	TH08:H1.00.01.2.01009	G09	deferred	NON_EVALUE
+C2540	A16	C2536	region	Canal latéral périphérique décrit, présence, connectivité et usage à vérifier	TH08:H1.00.01.2.01010	G09	deferred	NON_EVALUE
+C2541	A16	C2535	region	Canal central du pore, géométrie distincte d'un flux libre	TH08:H1.00.01.2.01011	G09	deferred	NON_EVALUE
+C2542	A16	C2541	observable	Densité centrale dite bouchon ou transporteur par TH08, ne pas imposer une pièce permanente ou occlusion	TH08:H1.00.01.2.01012	G09	deferred	NON_EVALUE
+C2543	A16	C2536	observable	Sous-unité en colonne selon description ancienne, identité moléculaire à arbitrer	TH08:H1.00.01.2.01013	G09	deferred	NON_EVALUE
+C2544	A16	C2536	observable	Élément luminal du complexe en nomenclature historique, ancrage moléculaire à préciser	TH08:H1.00.01.2.01014	G09	deferred	NON_EVALUE
+C2545	A16	C2536	component	Anneau côté nucléaire, repère côté nucléoplasme selon nomenclature	TH08:H1.00.01.2.01015	G09	deferred	NON_EVALUE
+C2546	A16	C2545	observable	Sous-unité annulaire, repère géométrique sans stœchiométrie fixée	TH08:H1.00.01.2.01016	G09	deferred	NON_EVALUE
+C2547	A16	C2536	observable	Bras radial du complexe, rapprochement à l'architecture moléculaire récente à établir	TH08:H1.00.01.2.01017	G09	deferred	NON_EVALUE
+C2548	A16	C2536	component	Panier nucléaire du pore, distinct de la lumière du canal	TH08:H1.00.01.2.01018	G09	deferred	NON_EVALUE
+C2549	A16	C2548	component	Filament du panier nucléaire, présence et composition à préciser	TH08:H1.00.01.2.01019	G09	deferred	NON_EVALUE
+C2550	A16	C2548	component	Anneau distal de panier, repère terminal	TH08:H1.00.01.2.01020	G09	deferred	NON_EVALUE
+C2551	A16	C2391	compartment	Nucléoplasme, milieu interne nucléaire sans stock chromatinien compté deux fois	TH08:H1.00.01.2.02001	G09;G05	deferred	NON_EVALUE
+C2552	A16	C2534	component	Lamina nucléaire, réseau associé à l'enveloppe interne et distinct de la membrane	TH08:H1.00.01.2.02002	G09	deferred	NON_EVALUE
+C2553	A16	C2552	component	Filament de lamines, type d'assemblage à distinguer des isoformes	TH08:H1.00.01.2.02003	G09	deferred	NON_EVALUE
+C2554	A16	C2551	component	Chromatine, complexe ADN-protéines ; distinguer organisation, état et information de séquence	TH08:H1.00.01.2.02004	G09	deferred	NON_EVALUE
+C2555	A16	C2554	state	État hétérochromatinien, catégorie de condensation et régulation, pas extinction absolue	TH08:H1.00.01.2.02005	G09	deferred	NON_EVALUE
+C2556	A16	C2554	state	État euchromatinien, catégorie de structure et accessibilité, pas activation universelle	TH08:H1.00.01.2.02006	G09	deferred	NON_EVALUE
+C2557	A16	C2554	observable	Fibre de chromatine décrite, géométrie de préparation à distinguer d'une organisation in situ constante	TH08:H1.00.01.2.02007	G09	deferred	NON_EVALUE
+C2558	A16	C2554	component	Assemblage de nucléosomes en fibre, repère de niveau d'organisation, pas géométrie unique	TH08:H1.00.01.2.02008	G09	deferred	NON_EVALUE
+C2559	A16	C2554	component	Chromatosome, ensemble avec histone de liaison H1 ; distinguer le cœur et l'assemblage complet	TH08:H1.00.01.2.02009	G09	deferred	NON_EVALUE
+C2560	A16	C2554	component	Nucléosome, terme variable selon périmètre d'ADN associé (note 14) ; maintenir définition explicite	TH08:H1.00.01.2.02010	G09	deferred	NON_EVALUE
+C2561	A16	C2560	component	Particule cœur du nucléosome, unité ADN-histones au sens structural	TH08:H1.00.01.2.02011	G09	deferred	NON_EVALUE
+C2562	A16	C2554	component	ADN de liaison entre unités nucléosomales, longueur et organisation à préciser	TH08:H1.00.01.2.02012	G09	deferred	NON_EVALUE
+C2563	A16	C2551	component	Granule interchromatinien, repère d'organisation du contenu nucléaire	TH08:H1.00.01.2.02013	G09	deferred	NON_EVALUE
+C2564	A16	C2551	component	Domaine en tache nucléaire, repère de marquage et d'assemblage de granules, distinct d'un granule individuel	TH08:H1.00.01.2.02014	G09	deferred	NON_EVALUE
+C2565	A16	C2551	component	Corps nucléaire de Cajal selon note 16, structure sans membrane, présence conditionnelle	TH08:H1.00.01.2.02015	G09	deferred	NON_EVALUE
+C2566	A16	C2551	component	Fibrille périchromatinienne, repère ultrastructural à relier aux ARN et protéines mesurés	TH08:H1.00.01.2.02016	G09	deferred	NON_EVALUE
+C2567	A16	C2551	component	Corps nucléaire PML, repère physiologique conditionnel, pas pathologie déduite du nom	TH08:H1.00.01.2.02017	G09	deferred	NON_EVALUE
+C2568	A16	C2554	observable	Chromatine sexuelle, repère de condensation liée au contexte chromosomique, pas détermination entière du sexe	TH08:H1.00.01.2.02018	G09	deferred	NON_EVALUE
+C2569	A16	C2551	component	Catégorie générique de corps nucléaire, ne pas créer un corps supplémentaire aux instances	TH08:H1.00.01.2.02019	G09	deferred	NON_EVALUE
+C2570	A16	C2551	component	Nucléole, compartiment nucléaire sans membrane, organisation dynamique selon état cellulaire	TH08:H1.00.01.2.03001	G09;G05	deferred	NON_EVALUE
+C2571	A16	C2570	component	Nucléolonème, repère d'organisation ultrastructurale, ne pas dupliquer les constituants	TH08:H1.00.01.2.03002	G09	deferred	NON_EVALUE
+C2572	A16	C2570	region	Interstices de l'architecture nucléolaire, distinguer géométrie et composition	TH08:H1.00.01.2.03003	G09	deferred	NON_EVALUE
+C2573	A16	C2570	component	Chromatine associée au nucléole, occurrence de chromatine C2554 de référence et non ADN additionnel	TH08:H1.00.01.2.03004	G09	deferred	NON_EVALUE
+C2574	A16	C2570	observable	Région nucléolaire positive par argent AgNOR, signal de méthode distinct de la séquence	TH08:H1.00.01.2.03005	G09	deferred	NON_EVALUE
+C2575	A16	C2573	region	Région organisatrice nucléolaire, repère chromosomique, distinguer présence et transcription effective	TH08:H1.00.01.2.03006	G09	deferred	NON_EVALUE
+C2576	A16	C2570	region	Région fibrillaire nucléolaire, distinguer centres et composant dense	TH08:H1.00.01.2.03007	G09	deferred	NON_EVALUE
+C2577	A16	C2576	region	Centre fibrillaire, repère ultrastructural dont l'activité dépend du contexte	TH08:H1.00.01.2.03008	G09	deferred	NON_EVALUE
+C2578	A16	C2576	region	Composant fibrillaire dense, distinguer synthèse et maturation des ARN	TH08:H1.00.01.2.03009	G09	deferred	NON_EVALUE
+C2579	A16	C2570	region	Composant granulaire, repère de maturation/assemblage à instruire	TH08:H1.00.01.2.03010	G09;G05	deferred	NON_EVALUE
+C2580	A16	C2392	component	Centrosome, ensemble d'organisation microtubulaire, présence et état conditionnels	TH08:H1.00.01.3.01002	G09;G06;G15	deferred	NON_EVALUE
+C2581	A16	C2580	component	Centriole, unité structurale à distinguer de son rôle basal ciliaire	TH08:H1.00.01.3.01003	G09;G06;G15	deferred	NON_EVALUE
+C2582	A16	C2581	component	Triplet microtubulaire centriolaire, contexte f6 distinct de l'occurrence basale C2471	TH08:H1.00.01.1.01028[f6,contexte_centriolaire]	G09;G06;G15	deferred	NON_EVALUE
+C2583	A16	C2580	component	Matrice péricentriolaire, organisation et composition à préciser	TH08:H1.00.01.3.01004	G09;G06;G15	deferred	NON_EVALUE
+C2584	A16	C2580	observable	Arrangement à deux centrioles de type diplosome, ne pas ajouter deux instances au décompte	TH08:H1.00.01.3.01005	G09	deferred	NON_EVALUE
+C2585	A16	C2580	component	Procentriole, stade d'assemblage conditionnel distinct d'un centriole mature	TH08:H1.00.01.3.01006	G09;G15	deferred	NON_EVALUE
+C2586	A16	C2580	component	Satellite centriolaire, repère de nomenclature historique à rapprocher des structures actuelles	TH08:H1.00.01.3.01007	G09;G15	deferred	NON_EVALUE
+C2587	A16	C2392	component	Mitochondrie, organite conditionnel, topologie, réseau et nombre à instancier	TH08:H1.00.01.3.01008	G01;G05;G07;G09	deferred	NON_EVALUE
+C2588	A16	C2587	boundary	Enveloppe mitochondriale, deux membranes et espace intermédiaire, pas troisième membrane	TH08:H1.00.01.3.01009	G05;G09	deferred	NON_EVALUE
+C2589	A16	C2588	boundary	Membrane mitochondriale externe, distincte de la limite interne	TH08:H1.00.01.3.01010	G05;G09	deferred	NON_EVALUE
+C2590	A16	C2588	compartment	Espace intermembranaire mitochondrial ; distinguer lumière des crêtes et matrice	TH08:H1.00.01.3.01011	G05;G09	deferred	NON_EVALUE
+C2591	A16	C2588	interface	Site de contact intermembranaire, proximité distincte d'une fusion ou voie ouverte	TH08:H1.00.01.3.01012	G05;G09	deferred	NON_EVALUE
+C2592	A16	C2588	boundary	Membrane mitochondriale interne, domaine de frontière et replis distincts	TH08:H1.00.01.3.01013	G01;G05;G07;G09	deferred	NON_EVALUE
+C2593	A16	C2592	structure	Crête mitochondriale, repli de la membrane interne, forme et raccord variables	TH08:H1.00.01.3.01014	G01;G05;G07;G09	deferred	NON_EVALUE

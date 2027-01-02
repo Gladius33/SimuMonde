@@ -1,0 +1,24 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0182	A01	-	tissue	Moelle osseuse rouge, repère hématopoïétique	TA13:5151	G10	aggregate	NON_EVALUE
+C0183	A05	C0182	cell	Cellules souches hématopoïétiques	OS18.2	G10	deferred	NON_EVALUE
+C0184	A05	C0182	cell	Précurseurs de la lignée érythroïde	OS18.2;OS18.3	G10	initial	NON_EVALUE
+C0185	A05	C0184	cell	Érythroblastes nucléés, stades agrégés	OS18.3	G10	aggregate	NON_EVALUE
+C0186	A05	-	cell	Réticulocytes circulants	OS18.3	G10	initial	NON_EVALUE
+C0187	A04	C0182	interface	Frontière de sortie de moelle vers sang	OS18.3	G10	aggregate	NON_EVALUE
+C0188	A08	C0071	interface	Production rénale d’érythropoïétine, repère fonctionnel	OS18.3	G10	initial	NON_EVALUE
+C0189	A05	-	signal	Érythropoïétine circulante	OS18.2;OS18.3	G10	initial	NON_EVALUE
+C0190	A12	-	organ	Rate	TA13:5159	G10	aggregate	NON_EVALUE
+C0191	A12	C0190	region	Pulpe rouge splénique	TA13:5175	G10	aggregate	NON_EVALUE
+C0192	A12	C0190	region	Pulpe blanche splénique	TA13:5176	G10	deferred	NON_EVALUE
+C0193	A12	C0190	structure	Hile de la rate	TA13:5170	G10	deferred	NON_EVALUE
+C0194	A12	C0191	cell	Macrophages spléniques, rôle de recyclage	OS18.3	G10	aggregate	NON_EVALUE
+C0195	A07	C0139	cell	Macrophages hépatiques, contribution de recyclage	OS18.3	G10	aggregate	NON_EVALUE
+C0196	A05	C0054	state	Fer circulant porté par la transferrine	OS18.3	G10	initial	NON_EVALUE
+C0197	A05	-	state	Fer de réserve, agrégat à détailler par tissu	OS18.3	G10	initial	NON_EVALUE
+C0198	A05	C0055	state	Fer incorporé à l’hémoglobine des globules rouges	OS18.3	G10	initial	NON_EVALUE
+C0199	A07	C0133	interface	Entrée du fer alimentaire par absorption intestinale	OS23.7	G10	aggregate	NON_EVALUE
+C0200	A07	C0139	process	Traitement hépatique des produits du catabolisme de l’hème	OS18.3	G10	deferred	NON_EVALUE
+C0201	A05	C0055	observable	Concentration érythrocytaire, distincte du nombre total	OS18.3	G10	initial	NON_EVALUE
+C0202	A05	C0055	observable	Fraction du sang occupée par les globules rouges	OS18.1	G10	initial	NON_EVALUE
+C0203	A05	C0182	cell	Mégacaryocytes, origine des plaquettes	OS18.4	G10	deferred	NON_EVALUE
+C0204	A05	C0182	cell	Branches leucocytaires, repère non détaillé	OS18.2	G10	deferred	NON_EVALUE

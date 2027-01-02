@@ -1,0 +1,15 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7322	A14	C0379	region	Pôle supérieur testiculaire, repère longitudinal et rapport aux structures annexes, non compartiment autonome.	TA09:3577	G01;G09;G14	deferred	NON_EVALUE
+C7323	A14	C0379	region	Pôle inférieur testiculaire, frontière régionale et rapports d'attache distincts du pôle supérieur.	TA09:3578	G01;G06;G09;G14	deferred	NON_EVALUE
+C7324	T02	C0379	structure	Ligament scrotal, attache anatomique inférieure selon TA2, présence et continuités variables observées chez l'adulte C7346 ; origine développementale à confirmer séparément.	TA09:3579;PMID:28762084	G06;G09;G14;G15	deferred	NON_EVALUE
+C7325	A14	C0379	region	Face latérale testiculaire, région de surface et repère de position.	TA09:3580	G01;G09;G14	deferred	NON_EVALUE
+C7326	A14	C0379	region	Face médiale testiculaire, région de surface distincte de la face latérale.	TA09:3581	G01;G09;G14	deferred	NON_EVALUE
+C7327	A14	C0379	region	Bord antérieur testiculaire, repère de continuité avec les faces, non structure séparée.	TA09:3582	G01;G09;G14	deferred	NON_EVALUE
+C7328	A14	C0379	region	Bord postérieur testiculaire, voisinage du médiastinum et épididyme ; repère non assimilé à un débit.	TA09:3583	G01;G09;G14	deferred	NON_EVALUE
+C7329	A14	C0379	organ	Instance testiculaire droite, classe C0379 non additive avec l'instance, géométrie et vascularisation propres.	TA09:3576;instance_droite	G01;G09;G14	deferred	NON_EVALUE
+C7330	A14	C0379	organ	Instance testiculaire gauche, distincte de la droite sans symétrie imposée.	TA09:3576;instance_gauche	G01;G09;G14	deferred	NON_EVALUE
+C7331	A14	C0379	observable	Dimensions et volume testiculaires adultes par échographie ; distinguer méthodes d'estimation et dimensions de chaque instance, pas de norme universelle.	PMID:33244893;PMID:32353207;PMID:23165790;PMID:34961956	G09;G14;G15	deferred	NON_EVALUE
+C7332	A14	C0379	observable	Vitesse artérielle systolique mesurée par Doppler selon localisation et méthode, distincte du débit volumique et du volume anatomique.	PMID:23165790;PMID:33244893	G01;G09;G14	deferred	NON_EVALUE
+C7333	A04	C3664	observable	Distribution des trajets vasculaires testiculaires et branchements régionaux décrits sur pièces et moulages ; entrée par C8594, connexions C8600, distinction des voies pariétales et parenchymateuses ; topologie et flux perfusé distincts.	PMID:18555239;PMID:2384345;PMID:11766526;PMID:6747794	G01;G09;G14	deferred	NON_EVALUE
+C7334	A15	C7324	state	États topographiques prénataux du gubernaculum et des attaches voisines lors de la migration gonadique ; descriptions d'attaches divergentes, lien au ligament adulte à instruire, pas de traction causale imposée.	PMID:2892824;PMID:28422355	G06;G09;G14;G15	deferred	NON_EVALUE
+C7335	T02	C7334	observable	Remaniement prénatal de matrice et populations musculaires du gubernaculum, marqueurs histologiques distincts des forces de déplacement.	PMID:11956474	G06;G09;G14;G15	deferred	NON_EVALUE

@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6585	A07	C3205	structure	Frein labial supérieur : pli médian entre la face interne de la lèvre et le territoire muco-alvéolaire maxillaire ; insertion et morphologie varient selon dentition et âge, distinct du frein lingual.	TA05:2786	G05;G06;G09;G13;G15	deferred	NON_EVALUE
+C6586	A07	C3205	structure	Frein labial inférieur : pli entre lèvre inférieure et territoire muco-alvéolaire mandibulaire, nature et insertion variables ; ne pas reprendre les fréquences ou les dimensions du frein maxillaire.	TA05:2787	G05;G06;G09;G13;G15	deferred	NON_EVALUE

@@ -1,0 +1,10 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0407	A03	-	structure	Triceps sural, collectif gastrocnémien et soléaire ; ne pas sommer force et masse du collectif et des parties.	TA04:2656	G06;G13	aggregate	NON_EVALUE
+C0408	A03	C0407	structure	Gastrocnémien, effecteur biarticulaire agrégé des chefs médial et latéral ; séparer angle du genou et cheville, pas de force additionnelle.	TA04:2657	G06;G13	aggregate	NON_EVALUE
+C0409	A03	C0407	structure	Soléaire, effecteur monoarticulaire de cheville ; architecture des aponévroses et rapports de l'arche proximale distincts du gastrocnémien.	TA04:2660	G06;G13	aggregate	NON_EVALUE
+C0410	A03	-	structure	Tendon calcanéen (note 390), transmission et stockage élastique à vérifier ; trois contributions tendineuses et torsion variables, non double volume.	TA04:2662	G06;G13	aggregate	NON_EVALUE
+C0411	A01	-	structure	Calcanéus, repère osseux de transmission	TA02:1468	G06;G13	aggregate	NON_EVALUE
+C0412	A01	C0411	structure	Tubérosité calcanéenne, repère d’insertion	TA02:1469	G06;G13	deferred	NON_EVALUE
+C0413	A02	-	interface	Articulation talocrurale, repère d’angle et de couple	TA03:1912	G06;G13	aggregate	NON_EVALUE
+C0414	A10	-	structure	Nerf tibial, repère périphérique mixte	TA14:6582	G06;G13	aggregate	NON_EVALUE
+C0415	A10	C0414	structure	Branches musculaires du nerf tibial, distribution à préciser	TA14:6583	G06;G13	deferred	NON_EVALUE

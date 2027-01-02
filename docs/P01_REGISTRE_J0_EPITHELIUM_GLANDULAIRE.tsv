@@ -1,0 +1,52 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1143	T01	C1074	tissue	Épithélium glandulaire, classe de tissu distincte d'un organe entier	TH08:H2.00.02.0.03001	G05;G09;G12	deferred	NON_EVALUE
+C1144	A16	-	structure	Glande générique, unité de repérage à instancier selon territoire	TH08:H2.00.02.0.03002	G05;G09;G12	deferred	NON_EVALUE
+C1145	T01	-	process	Sécrétion amphicrine, catégorie associant modalités endocrines et exocrines à préciser	TH08:H2.00.02.0.03003	G05;G12	deferred	NON_EVALUE
+C1146	T01	-	process	Sécrétion apocrine, modalité de libération à définir et vérifier localement	TH08:H2.00.02.0.03004	G07;G09;G14	deferred	NON_EVALUE
+C1147	T01	-	process	Signalisation autocrine, catégorie où la cellule productrice est aussi cible	TH08:H2.00.02.0.03005	G09;G12	deferred	NON_EVALUE
+C1148	T01	-	process	Sécrétion endocrine, destination et transport du produit à documenter	TH08:H2.00.02.0.03006	G11;G12	deferred	NON_EVALUE
+C1149	T01	-	process	Sécrétion exocrine, libération vers un compartiment de destination à identifier	TH08:H2.00.02.0.03007	G02;G05;G09	deferred	NON_EVALUE
+C1150	T01	-	process	Sécrétion holocrine, modalité associée au renouvellement cellulaire à préciser	TH08:H2.00.02.0.03008	G09	deferred	NON_EVALUE
+C1151	T01	-	process	Modalité intracrine, signal agissant dans la cellule productrice, catégories à vérifier	TH08:H2.00.02.0.03009	G09;G12	deferred	NON_EVALUE
+C1152	T01	-	process	Sécrétion mérocrine, modalité de libération distincte des catégories apocrine et holocrine	TH08:H2.00.02.0.03010	G05;G09	deferred	NON_EVALUE
+C1153	T01	-	process	Sécrétion neurocrine, source nerveuse et cible à identifier	TH08:H2.00.02.0.03011	G12	deferred	NON_EVALUE
+C1154	T01	-	process	Signalisation paracrine, effet local sur d'autres cellules, portée à déterminer	TH08:H2.00.02.0.03012	G09;G12	deferred	NON_EVALUE
+C1155	T01	-	process	Modalité de sécrétion polycrine au sens TH08, définition opérationnelle à instruire	TH08:H2.00.02.0.03013	G09	deferred	NON_EVALUE
+C1156	T01	C1144	structure	Glande exocrine générique, repère distinct de ses produits et conduits	TH08:H2.00.02.0.03014	G05;G09	deferred	NON_EVALUE
+C1157	T01	C1156	unit	Glande exocrine unicellulaire, unité qui ne constitue pas un organe multicellulaire	TH08:H2.00.02.0.03015	G05;G09	deferred	NON_EVALUE
+C1158	T01	C1157	cell	Cellule caliciforme générique, repère distinct de ses instances intestinales ou respiratoires	TH08:H2.00.02.0.03016	G02;G05;G09	deferred	NON_EVALUE
+C1159	T01	C1156	structure	Glande située dans un épithélium, selon architecture locale	TH08:H2.00.02.0.03017	G05;G09	deferred	NON_EVALUE
+C1160	T01	C1156	structure	Glande située hors de la couche épithéliale de référence, localisation à préciser	TH08:H2.00.02.0.03018	G05;G09	deferred	NON_EVALUE
+C1161	T01	C1156	structure	Ensemble glandulaire multicellulaire, organisation à décrire par territoire	TH08:H2.00.02.0.03019	G05;G09	deferred	NON_EVALUE
+C1162	T01	C1161	structure	Glande simple, classe d'architecture à définir sans taux de sécrétion présumé	TH08:H2.00.02.0.03020	G05;G09	deferred	NON_EVALUE
+C1163	T01	C1162	structure	Glande tubuleuse, catégorie de forme dans le contexte simple TH08	TH08:H2.00.02.0.03021	G05;G09	deferred	NON_EVALUE
+C1164	T01	C1163	structure	Type tubuleux simple non ramifié de la classification	TH08:H2.00.02.0.03022	G05;G09	deferred	NON_EVALUE
+C1165	T01	C1163	structure	Type tubuleux ramifié, ramification à localiser	TH08:H2.00.02.0.03023	G05;G09	deferred	NON_EVALUE
+C1166	T01	C1163	structure	Type tubulaire contourné, géométrie à mesurer	TH08:H2.00.02.0.03024	G05;G07;G09	deferred	NON_EVALUE
+C1167	T01	C1162	structure	Glande acineuse dans le contexte des glandes simples TH08	TH08:H2.00.02.0.03025	G05;G09	deferred	NON_EVALUE
+C1168	T01	C1167	structure	Type acineux simple, nombre d'unités à déterminer	TH08:H2.00.02.0.03026	G05;G09	deferred	NON_EVALUE
+C1169	T01	C1167	structure	Type acineux ramifié, géométrie à caractériser	TH08:H2.00.02.0.03027	G05;G09	deferred	NON_EVALUE
+C1170	T01	C1162	structure	Glande de forme alvéolaire ou sacculaire décrite par TH08	TH08:H2.00.02.0.03028	G05;G09;G14	deferred	NON_EVALUE
+C1171	T01	C1162	structure	Type racémeux glandulaire selon la nomenclature, architecture à distinguer	TH08:H2.00.02.0.03029	G05;G09	deferred	NON_EVALUE
+C1172	T01	C1161	structure	Glande composée, classe d'architecture distincte de la simple	TH08:H2.00.02.0.03030	G05;G09	deferred	NON_EVALUE
+C1173	T01	C1172	structure	Glande composée à portions tubulaires	TH08:H2.00.02.0.03031	G05;G09	deferred	NON_EVALUE
+C1174	T01	C1172	structure	Glande composée à portions acineuses	TH08:H2.00.02.0.03032	G05;G09	deferred	NON_EVALUE
+C1175	T01	C1172	structure	Glande composée tubulo-acineuse, combinaison morphologique à préciser	TH08:H2.00.02.0.03033	G05;G09	deferred	NON_EVALUE
+C1176	T01	C1172	structure	Glande composée tubulo-alvéolaire, combinaison morphologique à préciser	TH08:H2.00.02.0.03034	G05;G09	deferred	NON_EVALUE
+C1177	T01	C1156	structure	Type de glande à sécrétion séreuse, composition du produit à documenter	TH08:H2.00.02.0.03035	G05;G09	deferred	NON_EVALUE
+C1178	T01	C1156	structure	Type de glande à sécrétion muqueuse, composition du produit à documenter	TH08:H2.00.02.0.03036	G02;G05;G09	deferred	NON_EVALUE
+C1179	T01	C1156	structure	Type de glande séromuqueuse, modalités et produits à distinguer	TH08:H2.00.02.0.03037	G05;G09	deferred	NON_EVALUE
+C1180	T01	C1156	structure	Glande de type mixte dans TH08, axes de classification à clarifier	TH08:H2.00.02.0.03038	G05;G09	deferred	NON_EVALUE
+C1181	T02	C1161	structure	Cloison entre lobes glandulaires, soutien structural distinct des portions sécrétrices	TH08:H2.00.02.0.03039	G05;G09	deferred	NON_EVALUE
+C1182	T02	C1161	structure	Cloison entre lobules glandulaires, repère local de soutien	TH08:H2.00.02.0.03040	G05;G09	deferred	NON_EVALUE
+C1183	T02	C1161	structure	Travée du tissu glandulaire, nature locale à documenter	TH08:H2.00.02.0.03041	G05;G09	deferred	NON_EVALUE
+C1184	A16	C1161	compartment	Interstitium glandulaire local, partition à relier au bilan interstitiel commun	TH08:H2.00.02.0.03042	G08;G09	deferred	NON_EVALUE
+C1185	T01	C1161	region	Lobe glandulaire, subdivision à définir sans volume additionnel	TH08:H2.00.02.0.03043	G05;G09	deferred	NON_EVALUE
+C1186	T01	C1185	region	Lobule glandulaire, subdivision à instancier selon architecture	TH08:H2.00.02.0.03044	G05;G09	deferred	NON_EVALUE
+C1187	T01	C1156	interface	Ouverture glandulaire, frontière du trajet de sortie local	TH08:H2.00.02.0.03045	G05;G09	deferred	NON_EVALUE
+C1188	T01	C1156	region	Collet glandulaire, contexte géométrique du passage à vérifier	TH08:H2.00.02.0.03046	G05;G09	deferred	NON_EVALUE
+C1189	T01	C1156	region	Corps glandulaire, région de l'unité de repérage	TH08:H2.00.02.0.03047	G05;G09	deferred	NON_EVALUE
+C1190	T01	C1156	region	Fond glandulaire, région géométrique à localiser	TH08:H2.00.02.0.03048	G05;G09	deferred	NON_EVALUE
+C1191	T01	C1156	structure	Portion terminale glandulaire, connectivité à distinguer du conduit	TH08:H2.00.02.0.03049	G05;G09	deferred	NON_EVALUE
+C1192	T01	C1191	structure	Acinus glandulaire, définition locale à distinguer de l'alvéole glandulaire	TH08:H2.00.02.0.03050	G05;G09	deferred	NON_EVALUE
+C1193	T01	C1192	cell	Cellule acinaire générique, distincte de l'acinus et de ses produits	TH08:H2.00.02.0.03051	G05;G09	deferred	NON_EVALUE

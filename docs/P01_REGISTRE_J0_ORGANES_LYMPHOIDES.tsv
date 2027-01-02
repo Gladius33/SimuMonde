@@ -1,0 +1,6 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0274	A12	-	organ	Thymus, centre lymphoïde primaire distinct de la moelle	TA13:5152	G09;G10	aggregate	NON_EVALUE
+C0275	A12	C0274	region	Compartiment cortical du thymus	TA13:5155	G09	deferred	NON_EVALUE
+C0276	A12	C0274	region	Compartiment médullaire du thymus	TA13:5156	G09	deferred	NON_EVALUE
+C0277	A12	-	region	Anneau lymphoïde pharyngé : repère collectif, distinct d’un ganglion drainant	TA13:5178	G09	aggregate	NON_EVALUE
+C0278	A12	C0166	structure	Travées de soutien d’un ganglion représentatif	TA13:5195	G08;G09	deferred	NON_EVALUE

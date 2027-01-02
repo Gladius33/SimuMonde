@@ -1,0 +1,18 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5939	A03	C3174	region	Chef musculaire, territoire d'attache et trajet à identifier dans le muscle nommé ; pas une commande séparée par défaut.	TA04:1995	G06;G13	deferred	NON_EVALUE
+C5940	A03	C3174	region	Ventre musculaire, domaine principalement contractile au sein du trajet ; n'est pas le muscle entier.	TA04:1996	G06;G13	deferred	NON_EVALUE
+C5941	A03	C3174	interface	Attache du muscle, lien régional entre support et trajet musculotendineux ; distinguer extrémité de tissu et rôle selon mouvement.	TA04:1997	G06;G13	deferred	NON_EVALUE
+C5942	A03	C0539	structure	Tendon intermédiaire entre ventres contractiles, conditionnel à la configuration ; force et excursion non fixées.	TA04:2011	G06;G13	deferred	NON_EVALUE
+C5943	A03	C0539	structure	Aponévrose de transmission, plan fibreux étendu, continu ou associé au tendon selon site ; déformation multidirectionnelle distincte du tendon libre.	TA04:2012	G06;G13	deferred	NON_EVALUE
+C5944	A03	C3174	structure	Arc tendineux, limite fibreuse d'attache ou de passage selon la région ; ne pas instancier un passage systématique.	TA04:2013	G06;G13	deferred	NON_EVALUE
+C5945	A03	C3174	interface	Trochlée musculaire, support local déviant un trajet ; distinguer déviation, appui et friction.	TA04:2014	G06;G13	deferred	NON_EVALUE
+C5946	A03	C3174	structure	Fascia musculaire régional, plan conjonctif entourant ou séparant des muscles ; ne pas l'identifier globalement à l'épimysium.	TA04:2016	G06;G13	deferred	NON_EVALUE
+C5947	A03	C5946	structure	Plan fascial d'enveloppement ; limites et continuité à déterminer par territoire.	TA04:2017	G06;G13	deferred	NON_EVALUE
+C5948	A03	C5946	structure	Fascia propre d'un muscle, limite conjonctive individuelle ; peut être continu avec l'épimysium sans créer deux couches indépendantes.	TA04:2018	G06;G13	deferred	NON_EVALUE
+C5949	A03	C5946	structure	Cloison entre muscles, support et séparation de loges ; continuités avec os, enveloppes et passages à documenter.	TA04:2019	G06;G13	deferred	NON_EVALUE
+C5950	A03	C5946	compartment	Loge anatomique musculaire, contenu et limites définis par région ; ne pas assimiler à un muscle ni postuler un volume hydraulique fermé.	TA04:2020	G06;G13	deferred	NON_EVALUE
+C5951	A03	C5946	structure	Rétinaculum tendineux, renfort qui maintient un trajet près du support ; comparer géométrie et résistance avec gaine sans les identifier.	TA04:2021	G06;G13	deferred	NON_EVALUE
+C5952	A03	-	structure	Fascia pariétal cavitaire, plan du côté de la paroi hors de la séreuse ; séparation réelle d'autres plans à vérifier.	TA04:2023	G06;G08	deferred	NON_EVALUE
+C5953	A03	-	structure	Fascia viscéral, plan autour d'un viscère hors de sa surface séreuse lorsqu'elle existe ; limites régionales à vérifier.	TA04:2024	G06;G08	deferred	NON_EVALUE
+C5954	A03	-	structure	Fascia extrapéritonéal, tissu conjonctif régional dans l'espace extraséreux, distinct de la lumière péritonéale ; ne pas supposer trois couches partout.	TA04:2025	G05;G06;G08	deferred	NON_EVALUE
+C5955	A03	C5954	structure	Renfort ligamentaire extrapéritonéal, à instancier par trajet et attaches réellement présents ; distinction d'un repli péritonéal.	TA04:2026	G05;G06;G08	deferred	NON_EVALUE

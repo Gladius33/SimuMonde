@@ -1,0 +1,15 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7308	A14	C3647	region	Pilier clitoridien, classe des deux prolongements attachés au cadre osseux ; distingué du corps commun et de la composition histologique.	TA09:3566	G01;G06;G09;G14	deferred	NON_EVALUE
+C7309	A14	C3647	region	Corps clitoridien, région continue avec les piliers, distincte du territoire distal et des enveloppes.	TA09:3567	G01;G06;G09;G14	deferred	NON_EVALUE
+C7310	A14	C3647	region	Gland clitoridien, région distale distincte du corps et des plis de surface ; les tissus locaux ne sont pas assimilés aux corps caverneux.	TA09:3568	G09;G12;G14	deferred	NON_EVALUE
+C7311	A14	C3648	structure	Cloison des corps caverneux, organisation fibreuse et continuité à instruire, distincte de l'enveloppe C3649 et des trabécules C3650.	TA09:3570	G01;G06;G09;G14	deferred	NON_EVALUE
+C7312	T02	C3647	tissue	Fascia clitoridien profond, enveloppe conjonctive distincte de l'albuginée, étendue et continuités à vérifier.	TA09:3571	G06;G09;G14	deferred	NON_EVALUE
+C7313	T02	C3647	structure	Ligament suspenseur, attache conjonctive au cadre pubien ; limites et subdivisions variables suivant description, pas de coefficient mécanique supposé.	TA09:3572	G06;G09;G14	deferred	NON_EVALUE
+C7314	T02	C3647	structure	Ligament fundiforme, désignation de soutien superficiel en TA2 ; correspondance avec différents découpages histo-anatomiques à arbitrer.	TA09:3573	G06;G09;G14	deferred	NON_EVALUE
+C7315	A14	C7308	region	Pilier droit, instance régionale de la classe C7308 non additive avec celle-ci.	TA09:3566;instance_droite	G01;G06;G09;G14	deferred	NON_EVALUE
+C7316	A14	C7308	region	Pilier gauche, instance régionale, aucune symétrie géométrique ou fonctionnelle imposée.	TA09:3566;instance_gauche	G01;G06;G09;G14	deferred	NON_EVALUE
+C7317	T02	C7313	observable	Organisation des couches conjonctives de soutien, descriptions à deux ou trois composantes à rapprocher selon frontières et méthodes, non création de ligaments additifs.	PMID:34802957;PMID:11111889	G06;G09;G14	deferred	NON_EVALUE
+C7318	T04	C3647	observable	Topographie des faisceaux nerveux régionaux et rapport aux enveloppes et attaches ; distincte de leur activité et de la cartographie TNA complète.	PMID:21298720;PMID:31768527	G06;G09;G12;G14	deferred	NON_EVALUE
+C7319	T04	C7310	observable	Répartition de surfaces immunomarquées pour axones et myéline dans coupes, classification opérationnelle à comparer aux identités neuronales, aucun signal fonctionnel calculé.	PMID:38819688	G09;G12;G14	deferred	NON_EVALUE
+C7320	T02	C3648	observable	Microarchitecture vasculaire et conjonctive ; fraction tissulaire, marqueurs des myocytes, fibroblastes et endothélium, aucune conductance déduite.	PMID:8763468	G01;G06;G09;G14	deferred	NON_EVALUE
+C7321	T02	C3648	observable	Composition de matrice extracellulaire selon âge adulte : densités volumiques de fibres et muscle lisse ; distinguer association transversale et loi de vieillissement.	PMID:34900065	G01;G06;G09;G14;G15	deferred	NON_EVALUE

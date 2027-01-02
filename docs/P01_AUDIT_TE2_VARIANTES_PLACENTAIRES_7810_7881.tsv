@@ -1,0 +1,73 @@
+id_te2	page_imprimee	disposition_proposee	ref_interne	motif_original	etat_source	etat_decision
+7810	251	ENTETE	-	Rubrique distincte de l’organe principal.	VERIFIE_SOURCE	A_REVOIR
+7811	251	REPORTE	-	Annexes à décrire séparément de la surface perfusée.	VERIFIE_SOURCE	A_REVOIR
+7812	251	REPORTE	-	Annexes à décrire séparément de la surface perfusée.	VERIFIE_SOURCE	A_REVOIR
+7813	251	ENTETE	-	Titres de regroupement sans objet logiciel autonome.	VERIFIE_SOURCE	A_REVOIR
+7814	251	ENTETE	-	Titres de regroupement sans objet logiciel autonome.	VERIFIE_SOURCE	A_REVOIR
+7815	251	RAPPROCHEMENT	C0419	Caractéristiques d’organisation ; pas de nouveaux organes ni de propriétés mesurées déduites.	VERIFIE_SOURCE	A_REVOIR
+7816	251	RAPPROCHEMENT	C0419	Caractéristiques d’organisation ; pas de nouveaux organes ni de propriétés mesurées déduites.	VERIFIE_SOURCE	A_REVOIR
+7817	251	RAPPROCHEMENT	C0419	Caractéristiques d’organisation ; pas de nouveaux organes ni de propriétés mesurées déduites.	VERIFIE_SOURCE	A_REVOIR
+7818	251	RAPPROCHEMENT	K0112	Type de vascularisation distinct d’un trajet sanguin particulier.	VERIFIE_SOURCE	A_REVOIR
+7819	251	RAPPROCHEMENT	C0423;K0113	Repère de frontière ; contrôler l’équivalence de périmètre avant agrégation.	VERIFIE_SOURCE	A_REVOIR
+7820	251	ENTETE	-	Catégorie de stades, sans durée déduite.	VERIFIE_SOURCE	A_REVOIR
+7821	251	REPORTE	C0419	Stades à relier à des observations datées séparées ; aucun calendrier déduit du libellé.	VERIFIE_SOURCE	A_REVOIR
+7822	251	REPORTE	C0419	Stades à relier à des observations datées séparées ; aucun calendrier déduit du libellé.	VERIFIE_SOURCE	A_REVOIR
+7823	251	REPORTE	C0419	Stades à relier à des observations datées séparées ; aucun calendrier déduit du libellé.	VERIFIE_SOURCE	A_REVOIR
+7824	251	REPORTE	K0112	Position d’insertion à contrôler conjointement avec 7836 ; pas deux insertions.	VERIFIE_SOURCE	A_REVOIR
+7825	251	ENTETE	-	Formes groupées, pas un modèle distinct.	VERIFIE_SOURCE	A_REVOIR
+7826	252	REPORTE	C0419	Variantes morphologiques à examiner avant leur emploi comme géométrie de référence.	VERIFIE_SOURCE	A_REVOIR
+7827	252	REPORTE	C0419	Variantes morphologiques à examiner avant leur emploi comme géométrie de référence.	VERIFIE_SOURCE	A_REVOIR
+7828	252	REPORTE	C0419	Variantes morphologiques à examiner avant leur emploi comme géométrie de référence.	VERIFIE_SOURCE	A_REVOIR
+7829	252	RAPPROCHEMENT	C0419	Position de classement distincte de 7817 ; garder le renvoi sans compter un nouvel organe.	VERIFIE_SOURCE	A_REVOIR
+7830	252	REPORTE	C0419	Formes et variantes d’organisation à distinguer d’un état fonctionnel démontré.	VERIFIE_SOURCE	A_REVOIR
+7831	252	REPORTE	C0419	Formes et variantes d’organisation à distinguer d’un état fonctionnel démontré.	VERIFIE_SOURCE	A_REVOIR
+7832	252	REPORTE	C0419	Formes et variantes d’organisation à distinguer d’un état fonctionnel démontré.	VERIFIE_SOURCE	A_REVOIR
+7833	252	REPORTE	C0419	Formes et variantes d’organisation à distinguer d’un état fonctionnel démontré.	VERIFIE_SOURCE	A_REVOIR
+7834	252	REPORTE	C0419	Formes et variantes d’organisation à distinguer d’un état fonctionnel démontré.	VERIFIE_SOURCE	A_REVOIR
+7835	252	ENTETE	-	Rubrique d’insertion du cordon.	VERIFIE_SOURCE	A_REVOIR
+7836	252	REPORTE	K0112	Positions d’insertion et leurs contextes ; pas de distribution ni de gain par défaut.	VERIFIE_SOURCE	A_REVOIR
+7837	252	REPORTE	K0112	Positions d’insertion et leurs contextes ; pas de distribution ni de gain par défaut.	VERIFIE_SOURCE	A_REVOIR
+7838	252	REPORTE	K0112	Positions d’insertion et leurs contextes ; pas de distribution ni de gain par défaut.	VERIFIE_SOURCE	A_REVOIR
+7839	252	ENTETE	-	Rubrique de position placentaire.	VERIFIE_SOURCE	A_REVOIR
+7840	252	REPORTE	C0419	Géométries d’implantation à conserver distinctes de la perfusion.	VERIFIE_SOURCE	A_REVOIR
+7841	252	REPORTE	C0419	Géométries d’implantation à conserver distinctes de la perfusion.	VERIFIE_SOURCE	A_REVOIR
+7842	252	REPORTE	C0419	Géométries d’implantation à conserver distinctes de la perfusion.	VERIFIE_SOURCE	A_REVOIR
+7843	252	REPORTE	C0419	Géométries d’implantation à conserver distinctes de la perfusion.	VERIFIE_SOURCE	A_REVOIR
+7844	252	REPORTE	C0419	Géométries d’implantation à conserver distinctes de la perfusion.	VERIFIE_SOURCE	A_REVOIR
+7845	252	HORS_REFERENCE_SAINE	-	Relever la nomenclature sans construire de profil pathologique au jalon courant.	VERIFIE_SOURCE	A_REVOIR
+7846	252	HORS_REFERENCE_SAINE	-	Relever la nomenclature sans construire de profil pathologique au jalon courant.	VERIFIE_SOURCE	A_REVOIR
+7847	252	HORS_REFERENCE_SAINE	-	Relever la nomenclature sans construire de profil pathologique au jalon courant.	VERIFIE_SOURCE	A_REVOIR
+7848	252	HORS_REFERENCE_SAINE	-	Relever la nomenclature sans construire de profil pathologique au jalon courant.	VERIFIE_SOURCE	A_REVOIR
+7849	252	REPORTE	C0419	Repère de position non retenu comme cas sain ; aucune frontière confirmée.	VERIFIE_SOURCE	A_REVOIR
+7850	252	ENTETE	-	Rubrique de vascularisation.	VERIFIE_SOURCE	A_REVOIR
+7851	252	REPORTE	K0112	Organisations possibles à vérifier ; pas de topologie par défaut.	VERIFIE_SOURCE	A_REVOIR
+7852	252	REPORTE	K0112	Organisations possibles à vérifier ; pas de topologie par défaut.	VERIFIE_SOURCE	A_REVOIR
+7853	252	ENTETE	-	Rubriques d’anomalies, sans objet logiciel.	VERIFIE_SOURCE	A_REVOIR
+7854	252	ENTETE	-	Rubriques d’anomalies, sans objet logiciel.	VERIFIE_SOURCE	A_REVOIR
+7855	252	HORS_REFERENCE_SAINE	-	Catégories de la source à revoir séparément après les états de référence.	VERIFIE_SOURCE	A_REVOIR
+7856	252	HORS_REFERENCE_SAINE	-	Catégories de la source à revoir séparément après les états de référence.	VERIFIE_SOURCE	A_REVOIR
+7857	252	HORS_REFERENCE_SAINE	-	Catégories de la source à revoir séparément après les états de référence.	VERIFIE_SOURCE	A_REVOIR
+7858	252	HORS_REFERENCE_SAINE	-	Catégories de la source à revoir séparément après les états de référence.	VERIFIE_SOURCE	A_REVOIR
+7859	252	HORS_REFERENCE_SAINE	-	Catégories de la source à revoir séparément après les états de référence.	VERIFIE_SOURCE	A_REVOIR
+7860	252	ENTETE	-	Rubrique d’anomalies chorioniques.	VERIFIE_SOURCE	A_REVOIR
+7861	253	HORS_REFERENCE_SAINE	-	Pas de rattachement à un état sain par normalisation du libellé.	VERIFIE_SOURCE	A_REVOIR
+7862	253	HORS_REFERENCE_SAINE	-	Pas de rattachement à un état sain par normalisation du libellé.	VERIFIE_SOURCE	A_REVOIR
+7863	253	HORS_REFERENCE_SAINE	-	Pas de rattachement à un état sain par normalisation du libellé.	VERIFIE_SOURCE	A_REVOIR
+7864	253	HORS_REFERENCE_SAINE	-	Pas de rattachement à un état sain par normalisation du libellé.	VERIFIE_SOURCE	A_REVOIR
+7865	253	ENTETE	-	Rubrique d’anomalies du cordon.	VERIFIE_SOURCE	A_REVOIR
+7866	253	HORS_REFERENCE_SAINE	-	Ne pas déduire d’effet de circulation ou de causalité de ces noms seuls.	VERIFIE_SOURCE	A_REVOIR
+7867	253	HORS_REFERENCE_SAINE	-	Ne pas déduire d’effet de circulation ou de causalité de ces noms seuls.	VERIFIE_SOURCE	A_REVOIR
+7868	253	HORS_REFERENCE_SAINE	-	Ne pas déduire d’effet de circulation ou de causalité de ces noms seuls.	VERIFIE_SOURCE	A_REVOIR
+7869	253	HORS_REFERENCE_SAINE	-	Ne pas déduire d’effet de circulation ou de causalité de ces noms seuls.	VERIFIE_SOURCE	A_REVOIR
+7870	253	HORS_REFERENCE_SAINE	-	Ne pas déduire d’effet de circulation ou de causalité de ces noms seuls.	VERIFIE_SOURCE	A_REVOIR
+7871	253	HORS_REFERENCE_SAINE	-	Ne pas déduire d’effet de circulation ou de causalité de ces noms seuls.	VERIFIE_SOURCE	A_REVOIR
+7872	253	HORS_REFERENCE_SAINE	-	Ne pas déduire d’effet de circulation ou de causalité de ces noms seuls.	VERIFIE_SOURCE	A_REVOIR
+7873	253	ENTETE	-	Rubrique d’anomalies placentaires.	VERIFIE_SOURCE	A_REVOIR
+7874	253	HORS_REFERENCE_SAINE	-	État pathologique ou géométrie classée comme anomalie dans l’édition, sans implémentation.	VERIFIE_SOURCE	A_REVOIR
+7875	253	HORS_REFERENCE_SAINE	-	État pathologique ou géométrie classée comme anomalie dans l’édition, sans implémentation.	VERIFIE_SOURCE	A_REVOIR
+7876	253	HORS_REFERENCE_SAINE	-	État pathologique ou géométrie classée comme anomalie dans l’édition, sans implémentation.	VERIFIE_SOURCE	A_REVOIR
+7877	253	HORS_REFERENCE_SAINE	-	État pathologique ou géométrie classée comme anomalie dans l’édition, sans implémentation.	VERIFIE_SOURCE	A_REVOIR
+7878	253	HORS_REFERENCE_SAINE	-	État pathologique ou géométrie classée comme anomalie dans l’édition, sans implémentation.	VERIFIE_SOURCE	A_REVOIR
+7879	253	HORS_REFERENCE_SAINE	-	État pathologique ou géométrie classée comme anomalie dans l’édition, sans implémentation.	VERIFIE_SOURCE	A_REVOIR
+7880	253	HORS_REFERENCE_SAINE	-	État pathologique ou géométrie classée comme anomalie dans l’édition, sans implémentation.	VERIFIE_SOURCE	A_REVOIR
+7881	253	HORS_REFERENCE_SAINE	-	État pathologique ou géométrie classée comme anomalie dans l’édition, sans implémentation.	VERIFIE_SOURCE	A_REVOIR

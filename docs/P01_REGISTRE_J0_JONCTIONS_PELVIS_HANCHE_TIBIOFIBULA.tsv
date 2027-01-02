@@ -1,0 +1,31 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5825	A02	C5418	structure	Membrane obturatrice, fermeture fibreuse partielle du foramen C5418 ; distinguer passage supérieur, fascia et attaches musculaires	TA03:1848	G06;G08;G12	deferred	NON_EVALUE
+C5826	A02	C5418	region	Canal obturateur, passage délimité par sillon C5459 et tissus voisins, distinct du foramen osseux et des conduits vasculonerveux	TA03:1849	G06;G08;G12	deferred	NON_EVALUE
+C5827	A02	C1001	structure	Ligament sacrotubéral, liaison du secteur sacral à la tubérosité ischiatique C5446 ; continuités avec fascia et tendons variables	TA03:1850	G06;G08;G12	deferred	NON_EVALUE
+C5828	A02	C5827	region	Prolongement falciforme du ligament sacrotubéral vers branche ischiatique et fascia obturateur ; présence et étendue variables, non ligament autonome	TA03:1851	G06;G08;G12	deferred	NON_EVALUE
+C5829	A02	C1001	structure	Ligament sacroépineux, renfort entre sacrum/coccyx et épine ischiatique, limite de passages ischiatiques ; distinguer muscle coccygien et vaisseaux/nerfs	TA03:1852	G06;G08;G12	deferred	NON_EVALUE
+C5830	A02	C1001	structure	Ligament iliolombaire, liaison du secteur lombaire inférieur à l'ilium, note 257 le classe dans la ceinture ; nombre de faisceaux et insertions à documenter	TA03:1853	G06	deferred	NON_EVALUE
+C5831	A02	C1015	interface	Symphyse pubienne entre deux surfaces C5453, jonction cartilagineuse distincte du disque ; variation normale avec maturation, posture et grossesse	TA03:1855	G06;G11;G14;G15	deferred	NON_EVALUE
+C5832	A02	C5831	structure	Disque interpubien fibrocartilagineux, matériau interposé et non jonction supplémentaire ; dimensions et composition selon âge/état physiologique	TA03:1856	G06;G11;G14;G15	deferred	NON_EVALUE
+C5833	A02	C5831	structure	Renforcement pubien supérieur en continuité locale de la symphyse ; morphologie et charge à quantifier	TA03:1857	G06;G14;G15	deferred	NON_EVALUE
+C5834	A02	C5831	structure	Renforcement pubien inférieur arqué, distinct du supérieur et des structures périnéales adjacentes	TA03:1858	G06;G14;G15	deferred	NON_EVALUE
+C5835	A02	C1011	tissue	Cartilage triradié de croissance à la réunion ilium–ischium–pubis (note 258) ; disparition lors de maturation, ne pas maintenir une articulation adulte indépendante	TA03:1859	G06;G11;G15	deferred	NON_EVALUE
+C5836	A02	C1029	interface	Contact sacro-iliaque bilatéral entre surfaces C5224/C5441, différencier secteur synovial et secteur fibreux postérieur ; mobilité et maturation propres	TA03:1861	G06;G11	deferred	NON_EVALUE
+C5837	A02	C5836	structure	Renforcement sacro-iliaque antérieur, bord de la portion articulaire, plusieurs faisceaux selon insertion	TA03:1862	G06	deferred	NON_EVALUE
+C5838	A02	C5836	structure	Renforcement sacro-iliaque interosseux, entre régions rugueuses, distinct du contact auriculaire ; continuité et anisotropie à établir	TA03:1863	G06	deferred	NON_EVALUE
+C5839	A02	C5836	structure	Renforcement sacro-iliaque postérieur, ensemble dorsal selon note 259 ; subdivisions à délimiter sans double contrainte	TA03:1864	G06	deferred	NON_EVALUE
+C5840	A02	C5603	structure	Membrane interosseuse de jambe entre bords C5514/C5533, transition distale ligamentaire et passages à instruire, distincte de celle d'avant-bras	TA03:1867	G06;G08	deferred	NON_EVALUE
+C5841	A02	C1005	interface	Jonction tibiofibulaire distale, syndesmose selon TA2 ; prolongement synovial possible depuis talocrurale (note 260), nature tissulaire à arbitrer sans deux joints	TA03:1868	G06	deferred	NON_EVALUE
+C5842	A02	C5841	structure	Renforcement tibiofibulaire distal antérieur, inclinaisons et attaches propres ; pas collatéral talofibulaire	TA03:1869	G06	deferred	NON_EVALUE
+C5843	A02	C5841	structure	Renforcement tibiofibulaire distal postérieur, continuité profonde avec faisceau transverse à préciser	TA03:1870	G06	deferred	NON_EVALUE
+C5844	A02	C5843	region	Faisceau tibiofibulaire transverse, note 261 décrit continuité de fibres avec postérieur ; les études divergent sur indépendance, pas de force additionnelle présumée	TA03:1871	G06	deferred	NON_EVALUE
+C5845	A02	C1029	interface	Jonction coxofémorale entre tête C5463 et surface lunaire C5416, distincte des jonctions de ceinture ; mobilité, charge et volumes à mesurer	TA03:1873	G06;G11	deferred	NON_EVALUE
+C5846	A02	C5845	region	Zone orbiculaire de capsule de hanche, fibres circulaires autour du col, non anneau matériel indépendant de l'enveloppe	TA03:1874	G06	deferred	NON_EVALUE
+C5847	A02	C5845	structure	Renforcement iliofémoral capsulaire, ensemble antérieur dont portions transverse et descendante, pas de force supplémentaire au total des portions	TA03:1875	G06	deferred	NON_EVALUE
+C5848	A02	C5847	structure	Portion transverse de l'iliofémoral, direction et insertion propres, vérifier terminologie supérieure/latérale des études	TA03:1876	G06	deferred	NON_EVALUE
+C5849	A02	C5847	structure	Portion descendante de l'iliofémoral, direction et insertion propres, vérifier terminologie inférieure/médiale des études	TA03:1877	G06	deferred	NON_EVALUE
+C5850	A02	C5845	structure	Renforcement ischiofémoral capsulaire, organisation postérieure et mise en tension dépendante de position	TA03:1878	G06	deferred	NON_EVALUE
+C5851	A02	C5845	structure	Renforcement pubofémoral capsulaire, continuité avec régions voisines ; ne pas assimiler à la symphyse	TA03:1879	G06	deferred	NON_EVALUE
+C5852	A02	C5845	structure	Labrum acétabulaire, rebord tissulaire du contact de hanche distinct de la glène scapulaire (note 262), de l'os et du cartilage de surface	TA03:1880	G06	deferred	NON_EVALUE
+C5853	A02	C5845	structure	Ligament transverse acétabulaire, pont de l'incisure C5415, continuité avec labrum à délimiter sans fermer universellement le passage vasculaire	TA03:1881	G06;G08	deferred	NON_EVALUE
+C5854	A02	C5845	structure	Ligament de la tête fémorale, attache à fovéa C5464 et région acétabulaire ; ancien terme rond non géométrie imposée (note 263), contribution mécanique et neurovasculaire selon âge à instruire	TA03:1882	G06;G08;G11;G12	deferred	NON_EVALUE

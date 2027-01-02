@@ -1,0 +1,19 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7182	A14	C7183	boundary	Interface de la lumière tubaire avec cavité péritonéale, distincte du pavillon entier et de la fimbria ovarica.	TA09:3487	G09;G14	deferred	NON_EVALUE
+C7183	A14	C0372	region	Pavillon tubaire, territoire distal évasé portant les franges ; distinction de l'ouverture abdominale.	TA09:3488	G09;G14	deferred	NON_EVALUE
+C7184	A14	C7183	structure	Collectif des franges du pavillon, formes et nombre variables ; pas volume additionnel au pavillon.	TA09:3489	G06;G09;G14	deferred	NON_EVALUE
+C7185	A14	C7184	structure	Frange en rapport avec l'ovaire, sous-ensemble des franges ; pas continuité luminale entre ovaire et trompe ni capture automatique.	TA09:3490	G06;G09;G14	deferred	NON_EVALUE
+C7186	A14	C0372	region	Ampoule tubaire, territoire élargi à reliefs muqueux régionaux ; pas durée de transit imposée.	TA09:3491	G06;G09;G14	deferred	NON_EVALUE
+C7187	A14	C0372	region	Isthme tubaire, territoire plus étroit distinct de l'isthme utérin ; lumière, paroi et contraction séparées.	TA09:3492	G06;G09;G14	deferred	NON_EVALUE
+C7188	A14	C0372	region	Segment intramural au sein de la paroi utérine, pas la totalité de l'isthme ni le canal cervical.	TA09:3493	G06;G09;G14	deferred	NON_EVALUE
+C7189	A14	C7188	boundary	Ouverture proximale dans la cavité utérine, distincte du segment intramural et de l'orifice interne du col.	TA09:3494	G09;G14	deferred	NON_EVALUE
+C7190	A14	C0372	organ	Instance tubaire droite, trajet et relation anatomique à établir sans symétrie imposée.	TA09:3486;instance_droite	G14	deferred	NON_EVALUE
+C7191	A14	C0372	organ	Instance tubaire gauche, trajet et relation anatomique à établir sans symétrie imposée.	TA09:3486;instance_gauche	G14	deferred	NON_EVALUE
+C7192	A14	C0372	observable	Géométrie régionale du lumen et des plis : aire, calibre, parcours et complexité ; contraste de coupe et déformation à contrôler.	PMID:31482002;2565256	G06;G09;G14	deferred	NON_EVALUE
+C7193	A04	C0372	structure	Réseau vasculaire tubaire régional : arrivées ovariques C8593 et utérines, réseaux intramuraux et sous-séreux ; C7732 décrit les rapports dans le mésosalpinx. Ne pas imposer de vaisseau marginal continu ni assimiler division anatomique et débit.	PMID:2802728;7844234;PMID:36592446	G01;G09;G14;G15	deferred	NON_EVALUE
+C7194	A14	C0372	state	Maturation prénatale de la trompe, transformation luminale et différenciation des cellules, sans activité reproductive adulte inférée.	PMID:3688462;7740916	G09;G14;G15	deferred	NON_EVALUE
+C7195	A14	C3557	observable	Activité contractile et propagation électrique tubaires : compartiments circulaire/longitudinal, territoire, phase, direction et fréquence séparés.	PMID:7364061;7054496;7055178	G06;G09;G14	deferred	NON_EVALUE
+C7196	T01	C3552	observable	Activité ciliaire et composition des moteurs axonémaux, fractions cellulaires et température ; ne pas assimiler fréquence et déplacement luminal.	PMID:843499;26373788;11870107	G09;G14	deferred	NON_EVALUE
+C7197	A14	C0372	fluid	Contenu fluide tubaire ; composition, volume collecté et flux de sécrétion distincts ; variations de phase à instruire, pas de transit déduit.	PMID:833803;6892541;23953067	G09;G14	deferred	NON_EVALUE
+C7198	T02	C3556	cell	Cellules stromales tubaires à caractères myofibroblastiques ; phénotype et cils primaires distincts du revêtement cilié, rôle contractile hypothétique.	PMID:19107612	G06;G09;G14	deferred	NON_EVALUE
+C7199	A14	C7188	interface	Transition entre épithélium tubaire intramural et endomètre cornual ; composition et géométrie locales, franchissement et fermeture non présumés.	PMID:989477;2565256	G09;G14	deferred	NON_EVALUE

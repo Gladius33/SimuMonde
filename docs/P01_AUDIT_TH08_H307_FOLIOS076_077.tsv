@@ -1,0 +1,67 @@
+th08_code	folio_imprime	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+H3.07.02.5.00001	76	rapprochement_propose	C0383	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00002	76	rapprochement_propose	C3804	Capsule prostatique, enveloppe en couches	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00003	76	rapprochement_propose	C3805	Couche externe vascularisée, vaisseaux et support à distinguer	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00004	76	rapprochement_propose	C3806	Couche fibreuse intermédiaire, continuité et épaisseur à instruire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00005	76	rapprochement_propose	C3807	Couche musculaire interne, contraction distincte de rigidité	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00006	76	rapprochement_propose	C3808	Stroma fibromusculaire, cellules et matrice distinctes	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00007	76	rapprochement_propose	C3809	Parenchyme glandulaire, tissu distinct du stroma	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00008	76	rapprochement_propose	C3810	Glandes muqueuses de prostate, territoire et produit distincts	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00009	76	rapprochement_propose	C3811	Glandes sous-muqueuses, localisation et drainage séparés	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00010	76	rapprochement_propose	C3812	Glandes principales, architecture de drainage propre	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00011	76	rapprochement_propose	C3813	Cellule exocrine prostatique, polarité et produit à caractériser	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00012	76	rapprochement_propose	C3814	Vacuole de sécrétion prostatique, contenu distinct de sa membrane	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00013	76	rapprochement_propose	C3815	Prostasome, particule sécrétée distincte du compartiment de stockage	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00014	76	rapprochement_propose	C3816	Cellule basale du parenchyme prostatique	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00015	76	rapprochement_propose	C3817	Population endocrine prostatique, marqueurs et libération à distinguer	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00016	76	rapprochement_propose	C3818	Granule sécrétoire de cellule endocrine prostatique	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00017	76	rapprochement_propose	C3819	Région du colliculus, frontière urétrale à documenter	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00018	76	rapprochement_propose	C3820	Cellule productrice de sialomucine dans ce territoire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00019	76	rapprochement_propose	C3821	Concrétion intraglandulaire, présence et composition variables	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00020	76	rapprochement_propose	C3822	Petit conduit prostatique, trajet et lumière distincts	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00021	76	rapprochement_propose	C3823	Cellule épithéliale haute du conduit prostatique	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00022	76	rapprochement_propose	C3824	Cellule basale du conduit, distincte du contexte glandulaire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00023	76	rapprochement_propose	C3825	Regroupement non glandulaire selon le latin imprimé, anglais discordant à instruire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00024	76	rapprochement_propose	C3826	Territoire antéromédian isthmique, stroma non confondu avec zone de transition	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00025	76	rapprochement_propose	C3827	Regroupement glandulaire régional, pas un volume supplémentaire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00026	76	rapprochement_propose	C3828	Zone antéromédiane glandulaire dite de transition, limite à rapprocher selon convention	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00027	76	rapprochement_propose	C3829	Territoire des glandes périurétrales, distinct du conduit	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00028	76	rapprochement_propose	C3830	Zone glandulaire inféropostérolatérale, correspondance périphérique à vérifier	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.5.00029	76	rapprochement_propose	C3831	Zone glandulaire supéromédiale, correspondance centrale à vérifier	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00001	76	rapprochement_propose	C3832	Glande bulbo-urétrale, organe distinct de prostate	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00002	76	rapprochement_propose	C3833	Revêtement simple prismatique dans le territoire glandulaire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00003	77	rapprochement_propose	C3834	Cellule exocrine bulbo-urétrale, produit à caractériser	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00004	77	rapprochement_propose	C3835	Goutte muqueuse intracellulaire, stockage distinct du débit	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00005	77	rapprochement_propose	C3836	Corps à contenu filamenteux, distinguer de la goutte muqueuse	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00006	77	rapprochement_propose	C3837	Population endocrine bulbo-urétrale, marqueurs et fonction à vérifier	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00007	77	rapprochement_propose	C3838	Cellule myoépithéliale de la glande, relation sécrétoire et mécanique	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00008	77	rapprochement_propose	C3839	Petit conduit glandulaire, continuité et calibre à instruire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00009	77	rapprochement_propose	C3840	Stroma de la glande, soutien et composition à mesurer	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00010	77	rapprochement_propose	C3841	Muscle lisse associé, topologie et contraction propres	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00011	77	rapprochement_propose	C3842	Muscle strié associé, distinct du muscle lisse	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00012	77	rapprochement_propose	C3843	Ampoule du trajet glandulaire, volume et raccords à établir	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00013	77	rapprochement_propose	C3844	Conduit excréteur principal, trajet et lumière distincts	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00014	77	rapprochement_propose	C3845	Cellule principale du conduit, polarité à caractériser	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00015	77	rapprochement_propose	C3846	Cellule basale du conduit bulbo-urétral	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00016	77	rapprochement_propose	C3847	Cellule caliciforme ductale, produit et contexte à mesurer	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.6.00017	77	rapprochement_propose	C3848	Adventice du trajet glandulaire, frontière tissulaire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.7.00001	77	rapprochement_propose	C3849	Éjaculat : contenu composite provenant de plusieurs sources, pas un tissu	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00001	77	rapprochement_propose	C0384	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00002	77	rapprochement_propose	C3850	Revêtement cutané pénien, ne pas extrapoler à tout le tégument	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00003	77	rapprochement_propose	C3851	Subcutané local, composition et épaisseur à vérifier	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00004	77	rapprochement_propose	C3852	Prépuce, région et état anatomique conditionnels	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00005	77	rapprochement_propose	C3853	Glande préputiale, présence et localisation à vérifier	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00006	77	rapprochement_propose	C3854	Sébocyte du territoire préputial, classe régionale	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00007	77	rapprochement_propose	C3855	Contenu de surface préputial, mélange distinct d'un tissu	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00008	77	rapprochement_propose	C3856	Revêtement du gland, à distinguer du revêtement externe	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00009	77	rapprochement_propose	C3857	Fascia pénien, soutien et interfaces mécaniques	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00010	77	rapprochement_propose	C3858	Territoire caverneux pénien, compartiment vasculaire spécialisé	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00011	77	rapprochement_propose	C3859	Albuginée caverneuse, enveloppe fibreuse propre	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00012	77	rapprochement_propose	C3860	Trabécules caverneuses, charpente distincte des espaces sanguins	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00013	77	rapprochement_propose	C3861	Endothélium continu des espaces caverneux, spécialisation locale	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00014	77	rapprochement_propose	C3862	Fibroblaste dans le territoire caverneux, instance régionale	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00015	77	rapprochement_propose	C3863	Espaces caverneux, volume et circulation à mesurer séparément	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00016	77	rapprochement_propose	C3864	Artère hélicine, trajet et calibre dans ce territoire	A_REVOIR	VERIFIE_SOURCE
+H3.07.02.8.00017	77	rapprochement_propose	C3865	Veine caverneuse, drainage à relier au réseau	A_REVOIR	VERIFIE_SOURCE
+H2.00.03.0.03008	77	rapprochement_propose	C1000	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	A_REVOIR	VERIFIE_SOURCE
+H2.00.05.1.00002	77	rapprochement_propose	C0556	Réemploi du repère existant dans ce contexte ; aucune équivalence des propriétés locales déduite.	A_REVOIR	VERIFIE_SOURCE

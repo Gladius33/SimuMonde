@@ -1,0 +1,39 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2887	T03	C0551	component	Actine : famille de protéines, distinguer monomères, polymères et isoformes musculaires de C0553 et C2719	TH08:H2.00.05.0.00010	G01;G02;G06	deferred	NON_EVALUE
+C2888	T03	C0551	component	Alpha-actinines : protéines d'ancrage et organisation de filaments, isoforme et site à établir	TH08:H2.00.05.0.00011	G01;G02;G06	deferred	NON_EVALUE
+C2889	T03	C0551	component	Bêta-actinine, terme historique ; identité moléculaire à arbitrer séparément de CapZ et tropomoduline	TH08:H2.00.05.0.00012	G01;G02;G06	deferred	NON_EVALUE
+C2890	T03	C0551	component	Caldesmone : protéine associée à l'actine, isoformes et contexte lisse/non musculaire distincts	TH08:H2.00.05.0.00013	G01;G02;G06	deferred	NON_EVALUE
+C2891	T03	C0551	component	Calmoduline : protéine de liaison au calcium, distinguer stock, occupation et effet en aval	TH08:H2.00.05.0.00014	G01;G02;G06	deferred	NON_EVALUE
+C2892	T03	C0551	component	Calponines : famille de protéines associées à l'appareil contractile, portée tissulaire à préciser	TH08:H2.00.05.0.00015	G01;G02;G06	deferred	NON_EVALUE
+C2893	T03	C0551	component	Complexe troponine : assemblage de sous-unités, distinguer composition et liaison calcique selon type strié	TH08:H2.00.05.0.00016	G01;G02;G06	deferred	NON_EVALUE
+C2894	T03	C0551	component	Desmine protéique : distinguer molécules, assemblage C2728 et réseau d'ancrage	TH08:H2.00.05.0.00017	G01;G02;G06	deferred	NON_EVALUE
+C2895	T03	C0551	component	Myomésines : famille d'ancrage au niveau M, distinguer bande et composant moléculaire	TH08:H2.00.05.0.00018	G01;G02;G06	deferred	NON_EVALUE
+C2896	T03	C0551	component	Myosine II : sous-famille de moteurs, distinguer molécule, isoforme, état et filament C0552	TH08:H2.00.05.0.00019	G01;G02;G06	deferred	NON_EVALUE
+C2897	T03	C0551	component	Nébuline : protéine associée au filament mince, ne pas déduire une longueur imposée	TH08:H2.00.05.0.00020	G01;G02;G06	deferred	NON_EVALUE
+C2898	T03	C0551	component	Plectine : éléments de liaison cytosquelettique, isoformes et partenaires à instruire	TH08:H2.00.05.0.00021	G01;G02;G06	deferred	NON_EVALUE
+C2899	T03	C0551	component	CapZ : complexe de coiffage d'extrémités actiniques, distinct de la bande Z et de la tropomoduline	TH08:H2.00.05.0.00022	G01;G02;G06	deferred	NON_EVALUE
+C2900	T03	C0551	component	Protéine de ligne M citée par TH08, identité précise et rapport aux myomésines à arbitrer	TH08:H2.00.05.0.00023	G01;G02;G06	deferred	NON_EVALUE
+C2901	T03	C0551	component	Titine (connectine) : molécule élastique, isoforme et longueur à distinguer du sarcomère entier	TH08:H2.00.05.0.00024	G01;G02;G06	deferred	NON_EVALUE
+C2902	T03	C0551	component	Tropomodulines : famille de coiffage d'extrémité actinique, ne pas identifier au terme historique bêta-actinine sans preuve	TH08:H2.00.05.0.00025	G01;G02;G06	deferred	NON_EVALUE
+C2903	T03	C0551	component	Tropomyosines : famille de protéines associées au filament mince, isoformes et mode de régulation à instruire	TH08:H2.00.05.0.00026	G01;G02;G06	deferred	NON_EVALUE
+C2904	T03	C0554	component	Complexe sarcoglycanique : assemblage membranaire, composition et stœchiométrie à instruire	TH08:H2.00.05.0.00028	G01;G02;G06	deferred	NON_EVALUE
+C2905	T03	C0554	component	Dystroglycane : composants et modifications, ne pas assimiler à l'ensemble du complexe	TH08:H2.00.05.0.00029	G01;G02;G06	deferred	NON_EVALUE
+C2906	T03	C0554	component	Dystrophine : protéine d'ancrage, isoformes et localisation conditionnelles	TH08:H2.00.05.0.00030	G01;G02;G06	deferred	NON_EVALUE
+C2907	T03	C0554	component	Spectrines : famille du cytosquelette membranaire, contexte et assemblages distincts	TH08:H2.00.05.0.00031	G01;G02;G06	deferred	NON_EVALUE
+C2908	T03	C0554	component	Syntrophines : partenaires protéiques, isoformes et sites à instruire	TH08:H2.00.05.0.00032	G01;G02;G06	deferred	NON_EVALUE
+C2909	T03	C0554	component	Utrophine : protéine d'ancrage distincte de la dystrophine, expression à préciser	TH08:H2.00.05.0.00033	G01;G02;G06	deferred	NON_EVALUE
+C2910	T03	-	tissue	Tissu strié, catégorie morphologique comprenant des types cardiaque et non cardiaque	TH08:H2.00.05.2.00001	G01;G02;G06	deferred	NON_EVALUE
+C2911	T03	C2910	tissue	Muscle strié viscéral : catégorie de TH08, à distinguer du non cardiaque C0565 et du tissu régional C0012	TH08:H2.00.05.2.00003	G01;G02;G05;G06	deferred	NON_EVALUE
+C2912	T03	C0524	cell	Fibre striée non cardiaque, catégorie générique ; distinguer territoires, extrafusale et intrafusale, types et états	TH08:H2.00.05.2.01002	G02;G05;G06	deferred	NON_EVALUE
+C2913	T03	C2912	component	Myofibrille striée non cardiaque, assemblage de répétitions sans confondre avec fibre entière	TH08:H2.00.05.2.01003	G02;G05;G06	deferred	NON_EVALUE
+C2914	T03	C0550	region	Bande A, domaine de filament épais et recouvrement local, ne pas supposer longueur de la zone de recouvrement constante	TH08:H2.00.05.2.01005	G01;G02;G06	deferred	NON_EVALUE
+C2915	T03	C0550	region	Bande I, domaine de filament mince sans recouvrement épais dans l'organisation décrite	TH08:H2.00.05.2.01006	G01;G02;G06	deferred	NON_EVALUE
+C2916	T03	C0550	region	Zone H, domaine central de la bande A sans recouvrement mince dans le modèle morphologique	TH08:H2.00.05.2.01007	G01;G02;G06	deferred	NON_EVALUE
+C2917	T03	C0550	region	Pseudo-zone H, terme historique du repère sarcomérique à confronter à la méthode d'observation	TH08:H2.00.05.2.01008	G01;G02;G06	deferred	NON_EVALUE
+C2918	T03	C0550	region	Ligne M, repère médian d'ancrage distinct des protéines qui y résident	TH08:H2.00.05.2.01009	G01;G02;G06	deferred	NON_EVALUE
+C2919	T03	C0550	component	Filament de la région M, élément structural nommé par TH08 dont composition est à préciser	TH08:H2.00.05.2.01010	G01;G02;G06	deferred	NON_EVALUE
+C2920	T03	C0550	component	Pont de la région M, connexion locale, distinguer filament et lien transversal	TH08:H2.00.05.2.01011	G01;G02;G06	deferred	NON_EVALUE
+C2921	T03	C0550	region	Ligne ou disque Z, limite structurale entre répétitions, ne pas compter deux fois aux frontières adjacentes	TH08:H2.00.05.2.01012	G01;G02;G06	deferred	NON_EVALUE
+C2922	T03	C2912	component	Réticulum sarcoplasmique strié non cardiaque, instance spécialisée de C0547, frontière du calcium intracellulaire à définir	TH08:H2.00.05.2.01014	G02;G06	deferred	NON_EVALUE
+C2923	T03	C2922	component	Élément réticulaire dans le réseau sarcoplasmique, géométrie locale à instruire	TH08:H2.00.05.2.01015	G02;G06	deferred	NON_EVALUE
+C2924	T03	C2922	component	Élément tubulaire du réticulum sarcoplasmique, distinct du tubule transverse C0567	TH08:H2.00.05.2.01016	G02;G06	deferred	NON_EVALUE

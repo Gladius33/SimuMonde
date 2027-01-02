@@ -1,0 +1,57 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4073	repere	C0020;C0021;C0022;C0024;C0025	Classe des vaisseaux pulmonaires selon convention Boyden (note 616), pas de nouvelle réserve de sang ni de vascularisation systémique bronchique.	A_REVOIR	VERIFIE_SOURCE
+4074	repere	C0020;C0021;C0022	Collectif des artères pulmonaires, classement Boyden (note 617) ; flux du tronc et de ses branches non additionnés.	A_REVOIR	VERIFIE_SOURCE
+4075	rattache	C0020	Tronc pulmonaire, conduit en amont de la bifurcation C8202 (note 618), distinct de ses branches droite et gauche et de la racine C8080 ; ne pas sommer flux proximal et distaux.	A_REVOIR	VERIFIE_SOURCE
+4076	rattache	C8202;C0020;C0021;C0022	Bifurcation du tronc pulmonaire : jonction topologique des voies droite et gauche ; plan de mesure à définir, pas de troisième vaisseau ni réserve de sang ajoutée.	A_REVOIR	VERIFIE_SOURCE
+4077	rattache	C0021	Artère pulmonaire droite, instance après bifurcation, distribution lobaire supérieure C8203 et réseau segmentaire C8204–C8210 ; note 619, origines variables, flux par branche à instruire.	A_REVOIR	VERIFIE_SOURCE
+4078	rattache	C8203;C6913;C0021	Distribution lobaire supérieure droite, repère TA2 ; les branches destinées au lobe C6913 peuvent emprunter plusieurs origines, ne pas imposer un tronc unique ni un débit indépendant du tronc parent.	A_REVOIR	VERIFIE_SOURCE
+4079	rattache	C8204;C6914;C0021	Distribution artérielle apicale droite A1, associée au territoire S1 C6914 ; origine ou partage variable avec autres branches, distinction du trajet aérien B1 C6860.	A_REVOIR	VERIFIE_SOURCE
+4080	rattache	C8205;C6916;C8207;C8208	Distribution artérielle antérieure droite A3, associée au territoire S3 C6916 ; branches et origine conditionnelles, distinction de B3 C6862 et de la distribution basale antérieure.	A_REVOIR	VERIFIE_SOURCE
+4081	rattache	C8206;C6915;C8209;C8210	Distribution artérielle postérieure droite A2, associe territoire S2 C6915 et réseau de branches variables ; distinction de B2 C6861, pas de nombre d'artères présumé.	A_REVOIR	VERIFIE_SOURCE
+4082	rattache	C8218;C6918;C0021	Distribution lobaire moyenne droite vers C6918 ; une ou plusieurs origines artérielles possibles, ne pas imposer un seul tronc anatomique ni une réserve de sang additionnelle.	A_REVOIR	VERIFIE_SOURCE
+4083	rattache	C8219;C6920;C0021	Distribution artérielle médiale A5 du lobe moyen droit, territoire C6920 associé à B5 C6866 ; trajets et partage d'origine variables, distincte de A7 basale médiale.	A_REVOIR	VERIFIE_SOURCE
+4084	rattache	C8220;C6919;C0021	Distribution artérielle latérale A4 du lobe moyen droit, territoire C6919 associé à B4 C6865 ; ne pas assimiler à A9 basale latérale.	A_REVOIR	VERIFIE_SOURCE
+4085	rattache	C8221;C6922;C0021	Distribution lobaire inférieure droite vers C6922 ; secteurs supérieur et basaux, origines et confluences artérielles variables, pas de tronc indépendant universel.	A_REVOIR	VERIFIE_SOURCE
+4086	rattache	C8222;C6923;C0021	Distribution artérielle supérieure A6 du lobe inférieur droit, dite apicale inférieure dans la note 620 ; distincte de A1 du lobe supérieur et du territoire conditionnel subsupérieur.	A_REVOIR	VERIFIE_SOURCE
+4087	rattache	C8223;C6925;C0021	Distribution artérielle basale antérieure A8 droite, en rapport avec S8 C6925 et B8 C6870 ; vérifier partage de tige et origines individuelles, distincte de A3 supérieure.	A_REVOIR	VERIFIE_SOURCE
+4088	rattache	C8224;C6926;C0021	Distribution artérielle basale latérale A9 droite, en rapport avec S9 C6926 et B9 C6871 ; partage possible avec A10, distincte de A4 moyenne.	A_REVOIR	VERIFIE_SOURCE
+4089	rattache	C8225;C6924;C0021	Distribution artérielle basale médiale A7 droite, dite cardiaque dans note 621 ; en rapport avec S7 C6924 et B7 C6869, distincte de A5, d'une bronche cardiaque accessoire et des artères coronaires.	A_REVOIR	VERIFIE_SOURCE
+4090	rattache	C8226;C6927;C0021	Distribution artérielle basale postérieure A10 droite, associée à S10 C6927 et B10 C6872 ; les troncs partagés et branches indépendantes ne sont pas cumulés dans le bilan.	A_REVOIR	VERIFIE_SOURCE
+4091	rattache	C0022	Artère pulmonaire gauche, instance après bifurcation C8202 ; distribution supérieure C8235 et lingulaire C8239, distinctes de leurs homologues droits (note 622), et rapport au canal artériel selon stade.	A_REVOIR	VERIFIE_SOURCE
+4092	rattache	C0261	Ligament artériel postnatal, reliquat du canal, sans voie de transport dans le profil sain de référence. Composition musculaire/fibreuse et structures vestigiales variables ; pas de déduction de perméabilité ni d'activité mécanique humaine à partir d'une seule histologie.	A_REVOIR	VERIFIE_SOURCE
+4093	rattache	C0260	Canal artériel pendant développement et transition à la naissance, entre territoires artériel pulmonaire et aortique. TA2 4093 entre parenthèses : structure dépendante du stade. Distinguer signaux, sens du flux, fermeture fonctionnelle et remodelage anatomique ; C0261 distinct du conduit perméable.	A_REVOIR	VERIFIE_SOURCE
+4094	rattache	C8235;C6930;C0022	Distribution lobaire supérieure gauche vers C6930, comprenant division supérieure non lingulaire et lingula ; les origines multiples ne constituent pas une tige unique obligatoire.	A_REVOIR	VERIFIE_SOURCE
+4095	rattache	C8236;C6931;C0022	Distribution artérielle apicale gauche A1, repère TA2 distinct de la postérieure A2 ; origine ou territoire commun A1+2 conditionnel, associé au territoire apicopostérieur C6931 et non au seul B1+2.	A_REVOIR	VERIFIE_SOURCE
+4096	rattache	C8237;C6932;C0022	Distribution artérielle antérieure gauche A3 associée à S3 C6932 et B3 C6879 ; origines et sous-branches conditionnelles distinctes du trajet bronchique.	A_REVOIR	VERIFIE_SOURCE
+4097	rattache	C8238;C6931;C0022	Distribution artérielle postérieure gauche A2, repère anatomique TA2 en relation avec territoire apicopostérieur C6931 ; ne pas imposer son indépendance vis-à-vis de A1.	A_REVOIR	VERIFIE_SOURCE
+4098	rattache	C8239;C6934;C0022	Collectif artériel lingulaire gauche, vers C6934 ; origines interlobaires ou médiastinales et tiges multiples possibles, pas de lobe moyen gauche ni de débit additionnel.	A_REVOIR	VERIFIE_SOURCE
+4099	rattache	C8240;C6936;C0022	Distribution artérielle lingulaire inférieure A5 gauche, en relation avec S5 C6936 et B5 C6881 ; orientation inférieure, distincte de A5 médiale droite.	A_REVOIR	VERIFIE_SOURCE
+4100	rattache	C8241;C6935;C0022	Distribution artérielle lingulaire supérieure A4 gauche, en relation avec S4 C6935 et B4 C6880 ; orientation supérieure distincte de A4 latérale droite.	A_REVOIR	VERIFIE_SOURCE
+4101	rattache	C8252;C6940;C0022	Distribution inférieure gauche ; origines variables, relation au territoire lobaire et non nouveau stock.	A_REVOIR	VERIFIE_SOURCE
+4102	rattache	C8253;C6941;C6883	A6 supérieure du lobe inférieur, distincte de l'apicale supérieure, tiges multiples documentées.	A_REVOIR	VERIFIE_SOURCE
+4103	rattache	C8254;C6944;C6886	A8 basale antérieure, partage éventuel ; distinguer territoire antéromédial combiné.	A_REVOIR	VERIFIE_SOURCE
+4104	rattache	C8255;C6945;C6887	A9 basale latérale ; tronc partagé possible sans double compte.	A_REVOIR	VERIFIE_SOURCE
+4105	rattache	C8256;C6942;C6943;C6884;C8258	A7 basale médiale ; note 622 supprime les parenthèses, pas preuve de tige indépendante universelle ; A7+8 conditionnel distinct du territoire.	A_REVOIR	VERIFIE_SOURCE
+4106	rattache	C8257;C6946;C6888	A10 basale postérieure ; origine et territoire distincts, pas de débit fixé.	A_REVOIR	VERIFIE_SOURCE
+4107	repere	C0024;C0025;C8274	Collectif des retours veineux pulmonaires ; note 623 conteste l'exclusivité intersegmentaire, distinguer branches et voies de collecte. Aucun nouvel organe ni volume.	A_REVOIR	VERIFIE_SOURCE
+4108	rattache	C8264;C0024;C8167	Conduit supérieur droit, distinct du collectif droit et de son ouverture atriale conditionnelle ; tributaires variables.	A_REVOIR	VERIFIE_SOURCE
+4109	rattache	C8265;C6914;C6860;C8271;C8272	Tributaires apicaux V1 ; territoire et voie veineuse distincts, trajets antérieurs ou centraux selon configuration.	A_REVOIR	VERIFIE_SOURCE
+4110	rattache	C8266;C6916;C6862;C8271	Tributaires antérieurs V3 ; ne pas confondre avec tronc antérieur pluriterritorial.	A_REVOIR	VERIFIE_SOURCE
+4111	rattache	C8267;C6915;C6861;C8272;C8273	Tributaires postérieurs V2 ; topologie et destinations variables, rétrobronchique conditionnel.	A_REVOIR	VERIFIE_SOURCE
+4112	rattache	C8268;C6918;C8264;C0024	Retour veineux moyen droit ; voie supérieure fréquente mais non unique, réseau distinct du territoire et des ouvertures.	A_REVOIR	VERIFIE_SOURCE
+4113	rattache	C8269;C6919;C6865;C8268	Retour latéral V4 moyen droit, trajet ou confluence à instruire, distinct du basal latéral.	A_REVOIR	VERIFIE_SOURCE
+4114	rattache	C8270;C6920;C6866;C8268	Retour médial V5 moyen droit, trajet ou confluence conditionnels, distinct du basal médial.	A_REVOIR	VERIFIE_SOURCE
+4115	rattache	C8279;C0024;C8168;C8288	Conduit inférieur droit distinct du collectif et de l'ouverture atriale conditionnelle ; destinations des tributaires variables.	A_REVOIR	VERIFIE_SOURCE
+4116	rattache	C8280;C6923;C6868;C8285;C8286	Retour supérieur V6 inférieur droit ; distinction territoires supérieur et subsupérieur et trajet conditionnel vers voie supérieure.	A_REVOIR	VERIFIE_SOURCE
+4117	rattache	C8281;C8283;C8284;C8287;C6924;C6925;C6926	Collecteur basal supérieur, repère topologique ; les tributaires et leurs territoires ne correspondent pas nécessairement à des paires fixes.	A_REVOIR	VERIFIE_SOURCE
+4118	rattache	C8282;C8283;C8287;C6926;C6927	Collecteur basal inférieur, repère de confluence, possibilité de drainage partagé, pas d'identité avec un seul territoire ou avec le conduit inférieur.	A_REVOIR	VERIFIE_SOURCE
+4119	rattache	C8291;C0025;C8169;C8302	Conduit supérieur gauche distinct du collectif et de l'orifice conditionnel ; confluence commune éventuelle.	A_REVOIR	VERIFIE_SOURCE
+4120	rattache	C8292;C6931;C6878;C8297	Tributaires apicopostérieurs V1+2, voies et territoires distincts ; ne pas imposer une tige par sous-segment.	A_REVOIR	VERIFIE_SOURCE
+4121	rattache	C8293;C6932;C6879;C8298	Tributaires V3 antérieurs et branche limite avec la lingula, non assimilés à un tronc antérieur pluriterritorial.	A_REVOIR	VERIFIE_SOURCE
+4122	rattache	C8294;C6934;C8291;C8299	Retour lingulaire ; partage de tronc et destination supérieure/inférieure conditionnels, sans ajouter un lobe.	A_REVOIR	VERIFIE_SOURCE
+4123	rattache	C8295;C6935;C6880;C8294	Distribution V4 supérieure lingulaire distincte de l'artère A4 et du retour latéral moyen droit.	A_REVOIR	VERIFIE_SOURCE
+4124	rattache	C8296;C6936;C6881;C8294;C8299	Distribution V5 inférieure lingulaire ; destination supérieure/inférieure/atriale à vérifier.	A_REVOIR	VERIFIE_SOURCE
+4125	rattache	C8305;C0025;C8170;C8310;C8311;C8299	Conduit inférieur gauche distinct du collectif, ouvertures et confluences conditionnelles ; retours lingulaires possibles.	A_REVOIR	VERIFIE_SOURCE
+4126	rattache	C8306;C6941;C6883;C8312	Tributaires supérieurs V6, distincts de la voie supérieure gauche ; drainage varié et limite non universelle.	A_REVOIR	VERIFIE_SOURCE
+4127	rattache	C8307;C8309;C8313;C6942;C6944;C6945	Collecteur basal supérieur ; répartition des tributaires et confluence à établir, pas de paire fixe de segments.	A_REVOIR	VERIFIE_SOURCE
+4128	rattache	C8308;C8309;C8313;C6945;C6946	Collecteur basal inférieur ; distinct du conduit inférieur, destinations des tributaires selon configuration.	A_REVOIR	VERIFIE_SOURCE

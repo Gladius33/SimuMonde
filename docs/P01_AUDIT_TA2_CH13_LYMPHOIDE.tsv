@@ -1,0 +1,215 @@
+ta2_2_07_ch13_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+5149	repere	-	Catégorie de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
+5150	repere	-	Catégorie de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
+5151	rattache	C0182	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5152	rattache	C0274	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5153	differe	C0274	Subdivision anatomique du thymus ; rôle et variation d’âge non inférés	A_REVOIR	VERIFIE_SOURCE
+5154	differe	C0274	Subdivision anatomique du thymus ; rôle et variation d’âge non inférés	A_REVOIR	VERIFIE_SOURCE
+5155	rattache	C0275	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5156	rattache	C0276	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5157	differe	C0274	Subdivision anatomique du thymus ; rôle et variation d’âge non inférés ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5158	repere	-	Catégorie de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
+5159	rattache	C0190	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5160	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5161	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5162	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5163	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5164	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5165	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5166	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5167	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5168	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5169	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5170	rattache	C0193	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5171	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5172	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5173	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5174	differe	C0190	Repère morphologique splénique ; ne pas créer un débit ni un compartiment de pulpe de plus	A_REVOIR	VERIFIE_SOURCE
+5175	rattache	C0191	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5176	rattache	C0192	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5177	differe	C0190	Ne pas inclure un organe accessoire dans la morphologie par défaut ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5178	rattache	C0277	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5179	differe	C0277;C0849	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5180	differe	C0277;C0850	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5181	differe	C0277;C0851	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5182	differe	C0277;C0852	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5183	differe	C0277;C0853	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5184	differe	C0277;C0854	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5185	differe	C0277	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5186	differe	C0277;C0855	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5187	differe	C0277;C0856	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5188	differe	C0277;C0857	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5189	differe	C0277;C0858	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5190	differe	C0277;C0859	Relief ou élément régional de l’anneau ; ne pas assimiler nombre de repères et volume de tissu lymphoïde Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5191	repere	C0166	Catégorie de classement, sans compartiment supplémentaire	A_REVOIR	VERIFIE_SOURCE
+5192	rattache	C0166	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5193	rattache	C0167	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5194	rattache	C0168	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5195	rattache	C0278	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5196	rattache	C0169	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5197	rattache	C0170	Repère de même grain dans la carte ; aucune validation fonctionnelle	A_REVOIR	VERIFIE_SOURCE
+5198	repere	C0166	Classe régionale : tête ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
+5199	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5200	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5201	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5202	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5203	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5204	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5205	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5206	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5207	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5208	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5209	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5210	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5211	differe	C0166	Ganglion ou groupe du territoire tête ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5212	repere	C0166	Classe régionale : cou ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
+5213	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5214	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5215	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5216	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5217	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5218	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5219	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5220	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5221	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5222	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5223	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5224	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5225	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5226	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5227	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5228	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5229	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5230	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5231	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5232	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5233	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5234	differe	C0166	Ganglion ou groupe du territoire cou ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5235	repere	C0166	Classe régionale : membre supérieur ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
+5236	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5237	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5238	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5239	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5240	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5241	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5242	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5243	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5244	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5245	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5246	differe	C0166	Ganglion ou groupe du territoire membre supérieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5247	repere	C0166	Classe régionale : thorax ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
+5248	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5249	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5250	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5251	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5252	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5253	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5254	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5255	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5256	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5257	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5258	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5259	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5260	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5261	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5262	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5263	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5264	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5265	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5266	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5267	differe	C0166	Ganglion ou groupe du territoire thorax ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5268	repere	C0166	Classe régionale : abdomen ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
+5269	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5270	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5271	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5272	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5273	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5274	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5275	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5276	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5277	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5278	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5279	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5280	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5281	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5282	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5283	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5284	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5285	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5286	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5287	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5288	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5289	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5290	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5291	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5292	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5293	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5294	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5295	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5296	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5297	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5298	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5299	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5300	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5301	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5302	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5303	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5304	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5305	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5306	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5307	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5308	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5309	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5310	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5311	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5312	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5313	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5314	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5315	differe	C0166	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5316	differe	C0166;C2175	Ganglion ou groupe du territoire abdomen ; drainage orienté et multiplicité à établir séparément Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5317	repere	C0166	Classe régionale : pelvis ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
+5318	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5319	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5320	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5321	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5322	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5323	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5324	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5325	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5326	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5327	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5328	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5329	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5330	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5331	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5332	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5333	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5334	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5335	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5336	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5337	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5338	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5339	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5340	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5341	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5342	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5343	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5344	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5345	differe	C0166	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5346	differe	C0166;C2176	Ganglion ou groupe du territoire pelvis ; drainage orienté et multiplicité à établir séparément Rapprochement proposé : voir P01_RAPPROCHEMENTS_J0.tsv (contexte ou ancrage, à revoir).	A_REVOIR	VERIFIE_SOURCE
+5347	repere	C0166	Classe régionale : membre inférieur ; ne définit pas une connexion	A_REVOIR	VERIFIE_SOURCE
+5348	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5349	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5350	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5351	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5352	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5353	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5354	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5355	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5356	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5357	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5358	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5359	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément	A_REVOIR	VERIFIE_SOURCE
+5360	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5361	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+5362	differe	C0166	Ganglion ou groupe du territoire membre inférieur ; drainage orienté et multiplicité à établir séparément ; terme entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE

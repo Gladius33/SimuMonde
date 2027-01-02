@@ -1,0 +1,66 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2660	A16	C2392	component	Vésicule ou granule sécrétoire, catégorie et limite membranaire à préciser (note 25)	TH08:H1.00.01.3.01080	G05;G09;G12	deferred	NON_EVALUE
+C2661	A16	C2660	component	Porteur de sécrétion exocrine, contexte luminal et stock distincts	TH08:H1.00.01.3.01081	G05;G09	deferred	NON_EVALUE
+C2662	A16	C2660	component	Granule muqueux, catégorie morphologique, contenu et occurrence régionale à préciser	TH08:H1.00.01.3.01082	G05;G09	deferred	NON_EVALUE
+C2663	A16	C2660	component	Granule séreux, catégorie descriptive non composition protéique uniforme	TH08:H1.00.01.3.01083	G05;G09	deferred	NON_EVALUE
+C2664	A16	C2660	observable	Granule de contenu hétérogène, ne pas déduire une composition du seul contraste	TH08:H1.00.01.3.01084	G09;G05	deferred	NON_EVALUE
+C2665	A16	C2660	component	Granule séromuqueux, catégorie historique à vérifier selon territoire	TH08:H1.00.01.3.01085	G09;G05	deferred	NON_EVALUE
+C2666	A16	C2660	component	Porteur endocrine contenant hormone, distinguer synthèse, stock et libération	TH08:H1.00.01.3.01086	G05;G09;G12;G14	deferred	NON_EVALUE
+C2667	A16	C2399	process	Endocytose, famille d'internalisation membranaire et du cargo, distinguer fusion et libération	TH08:H1.00.01.3.01087	G03;G05;G08;G09;G12	deferred	NON_EVALUE
+C2668	A16	C2667	process	Pinocytose, capture de milieu et solutés, non débit continu universel	TH08:H1.00.01.3.01088	G03;G05;G08;G09	deferred	NON_EVALUE
+C2669	A16	C2667	process	Endocytose dépendant d'un récepteur, identité et état du récepteur à définir	TH08:H1.00.01.3.01089	G05;G09;G12	deferred	NON_EVALUE
+C2670	A16	C2667	process	Potocytose, concept historique de capture à petite échelle ; mécanisme et pertinence à instruire	TH08:H1.00.01.3.01090	G09;G05	deferred	NON_EVALUE
+C2671	A16	C2667	process	Macropinocytose, distinguer formation, fermeture et traitement du compartiment	TH08:H1.00.01.3.01091	G09;G05	deferred	NON_EVALUE
+C2672	A16	C2667	process	Phagocytose, traitement de particules et remodelage, occurrence et capacités à distinguer	TH08:H1.00.01.3.01092	G09;G10	deferred	NON_EVALUE
+C2673	A16	C2667	process	Transcytose, transfert à travers la cellule, distinguer entrée, trajet, sortie et quantité nette	TH08:H1.00.01.3.01093	G03;G05;G08;G09	deferred	NON_EVALUE
+C2674	A16	C2671	component	Macropinosome, compartment issu d'un événement de capture, non débit	TH08:H1.00.01.3.01094	G09;G05	deferred	NON_EVALUE
+C2675	A16	C2668	component	Pinosome, porteur de contexte pinocytotique, catégorie à distinguer du contenu	TH08:H1.00.01.3.01095	G09;G05	deferred	NON_EVALUE
+C2676	A16	C2399	structure	Invagination à revêtement, distinguer état ouvert et détachement	TH08:H1.00.01.3.01096	G09;G05	deferred	NON_EVALUE
+C2677	A16	C2392	component	Vésicule à revêtement clathrine générique, distinguer instance golgienne C2637	TH08:H1.00.01.3.01097	G09;G05	deferred	NON_EVALUE
+C2678	A16	C2677	component	Assemblage triskélion de clathrine, distinction structure et stœchiométrie du manteau	TH08:H1.00.01.3.01098	G09;G05	deferred	NON_EVALUE
+C2679	A16	C2399	structure	Caveola membranaire générique, distincte de l'endosome et de sa propre internalisation	TH08:H1.00.01.3.01099	G01;G03;G05;G08;G09	deferred	NON_EVALUE
+C2680	A16	C2392	observable	Cavéosome, terme historique remis en question; ne pas instancier un organite autonome par défaut	TH08:H1.00.01.3.01100	G09;G05	deferred	NON_EVALUE
+C2681	A16	C2392	component	Vésicule superficielle, localisation descriptive et connexion à contrôler	TH08:H1.00.01.3.01101	G09;G05	deferred	NON_EVALUE
+C2682	A16	C2392	component	Endosome, classe générique de compartiments de tri distincte de caveola	TH08:H1.00.01.3.01102	G09;G05	deferred	NON_EVALUE
+C2683	A16	C2682	state	Endosome précoce, état de tri, dénomination CURL historique sans trajet unique	TH08:H1.00.01.3.01103	G09;G05	deferred	NON_EVALUE
+C2684	A16	C2682	state	Endolysosome, état ou compartiment hybride à distinguer d'une fusion prouvée	TH08:H1.00.01.3.01104	G09;G05	deferred	NON_EVALUE
+C2685	A16	C2682	component	Corps multivésiculaire, contenant plusieurs vésicules intraluminales	TH08:H1.00.01.3.01105	G09;G05	deferred	NON_EVALUE
+C2686	A16	C2685	component	Vésicule intraluminale, distinguer membrane du compartiment et particule libérée	TH08:H1.00.01.3.01106	G09;G05	deferred	NON_EVALUE
+C2687	A16	C2401	component	Exosome, vésicule extracellulaire d'origine endosomale à établir, pas synonyme de toute vésicule extracellulaire	TH08:H1.00.01.3.01107	G05;G09;G12	deferred	NON_EVALUE
+C2688	A16	C2672	component	Phagosome, compartiment de prise en charge, distinguer capture et dégradation	TH08:H1.00.01.3.01108	G09;G10	deferred	NON_EVALUE
+C2689	A16	C2688	component	Hétérophagosome, catégorie de source du contenu à instruire	TH08:H1.00.01.3.01109	G09;G10	deferred	NON_EVALUE
+C2690	A16	C2392	component	Autophagosome, compartiment d'acheminement distinct du produit de fusion lysosomale	TH08:H1.00.01.3.01110	G09;G05	deferred	NON_EVALUE
+C2691	A16	C2639	observable	Corps lamellaire lysosomal, inclusions stratifiées, ne pas assimiler aux granules lamellaires de tous tissus	TH08:H1.00.01.3.01111	G09;G05	deferred	NON_EVALUE
+C2692	A16	C2396	component	Protéasome, complexe de dégradation protéique distinct du lysosome, assemblage et état à préciser	TH08:H1.00.01.3.01113	G09;G05	deferred	NON_EVALUE
+C2693	A16	C2392	component	Vésicule cytoplasmique générique, pas stock additionnel à toutes ses occurrences	TH08:H1.00.01.3.01114	G09;G05	deferred	NON_EVALUE
+C2694	A16	C2693	component	Vésicule de transport, repère de transfert entre compartiments, contenu et origine à tracer	TH08:H1.00.01.3.01115	G09;G05	deferred	NON_EVALUE
+C2695	A16	C2392	observable	Granule cytoplasmique, catégorie de repères microscopiques, la membrane n'est pas systématique	TH08:H1.00.01.3.01116	G09;G05	deferred	NON_EVALUE
+C2696	A16	C2695	component	Granule pigmentaire, famille de contenus distincte du mélanosome C2205	TH08:H1.00.01.3.01117	G09;G05	deferred	NON_EVALUE
+C2697	A16	C2695	component	Granule de ferritine, distinguer structure observée et quantification du fer stocké	TH08:H1.00.01.3.01118	G05;G09;G10	deferred	NON_EVALUE
+C2698	A16	C2695	component	Granule d'hémosidérine, état local de réserve de fer à distinguer de ferritine	TH08:H1.00.01.3.01119	G05;G09;G10	deferred	NON_EVALUE
+C2699	A16	C2695	observable	Granule d'hématoïdine ou de bilirubine selon TH08, distinction chimique et contexte à instruire	TH08:H1.00.01.3.01120	G05;G09;G10	deferred	NON_EVALUE
+C2700	A16	C2695	component	Granule de glycogène, organisation locale de réserve et non nouveau stock global	TH08:H1.00.01.3.01121	G05;G06;G09	deferred	NON_EVALUE
+C2701	A16	C2700	observable	Classe alpha de granule selon nomenclature, critères d'organisation et de mesure à vérifier	TH08:H1.00.01.3.01122	G05;G06;G09	deferred	NON_EVALUE
+C2702	A16	C2700	observable	Classe bêta de granule selon nomenclature, critères et répartition selon tissu	TH08:H1.00.01.3.01123	G05;G06;G09	deferred	NON_EVALUE
+C2703	A16	C2700	observable	Classe gamma de granule selon nomenclature, distinction et portée à instruire	TH08:H1.00.01.3.01124	G05;G06;G09	deferred	NON_EVALUE
+C2704	A16	C2392	component	Inclusion lipidique, catégorie de stockage local sans nouveau stock global C0155	TH08:H1.00.01.3.01125	G09;G05	deferred	NON_EVALUE
+C2705	A16	C2704	component	Gouttelette lipidique, organisation de surface et contenu à préciser	TH08:H1.00.01.3.01126	G09;G05	deferred	NON_EVALUE
+C2706	A16	C2695	observable	Granule lipochrome, terme pigmentaire historique, composition et synonymie à arbitrer	TH08:H1.00.01.3.01127	G09;G05	deferred	NON_EVALUE
+C2707	A16	C2695	component	Granule caroténoïde, identité chimique à confirmer par mesure	TH08:H1.00.01.3.01128	G09;G05	deferred	NON_EVALUE
+C2708	A16	C2398	observable	Inclusion cristalloïde : descripteur d'organisation, pas une composition universelle	TH08:H1.00.01.3.01129	G09;G05	deferred	NON_EVALUE
+C2709	A16	C2392	component	Cytosquelette, réseau d'assemblages à instancier, pas nouveau stock de protéines	TH08:H1.00.01.3.02001	G09;G06	deferred	NON_EVALUE
+C2710	A16	C2709	component	Microtubule générique, occurrences axonémales et centriolaires distinctes	TH08:H1.00.01.3.02002	G09;G06	deferred	NON_EVALUE
+C2711	A16	C2710	component	Tubuline : famille de protéines, distinguer molécules libres et assemblées	TH08:H1.00.01.3.02003	G09;G06	deferred	NON_EVALUE
+C2712	A16	C2711	component	Tubulines de classe alpha, isoformes et états à préciser	TH08:H1.00.01.3.02004	G09;G06	deferred	NON_EVALUE
+C2713	A16	C2711	component	Tubulines de classe bêta, isoformes et états à préciser	TH08:H1.00.01.3.02005	G09;G06	deferred	NON_EVALUE
+C2714	A16	C2709	component	Tubuline gamma, rôle d'organisation distinct du dimère alpha-bêta du réseau	TH08:H1.00.01.3.02006	G09;G06	deferred	NON_EVALUE
+C2715	A16	C2710	component	Protéines associées aux microtubules (MAP), catégorie fonctionnelle sans isoforme imposée	TH08:H1.00.01.3.02007	G09;G06	deferred	NON_EVALUE
+C2716	A16	C2709	component	Kinésines, familles de moteurs, direction et cargo à documenter selon isoforme	TH08:H1.00.01.3.02008	G09;G06;G12	deferred	NON_EVALUE
+C2717	A16	C2709	component	Dynéines génériques, familles de moteurs distinctes de l'occurrence axonémale C2468	TH08:H1.00.01.3.02009	G09;G06;G12	deferred	NON_EVALUE
+C2718	A16	C2709	region	Centre organisateur des microtubules, fonction et localisation distinctes d'un centrosome universel	TH08:H1.00.01.3.02010	G09;G06;G15	deferred	NON_EVALUE
+C2719	A16	C2709	component	Microfilament actinique générique, distinct du myofilament mince spécialisé C0553	TH08:H1.00.01.3.02013	G09;G06	deferred	NON_EVALUE
+C2720	A16	C2719	component	Protéines de liaison à l'actine, classes et interactions à préciser	TH08:H1.00.01.3.02014	G09;G06	deferred	NON_EVALUE
+C2721	A16	C2709	component	Réseau terminal cytosquelettique générique, distinct des occurrences C1139/C2046	TH08:H1.00.01.3.02016	G09;G06;G05	deferred	NON_EVALUE
+C2722	A16	C2719	component	Protéines associées aux microfilaments, rapprochement à la classe de liaison à l'actine à arbitrer	TH08:H1.00.01.3.02017	G09;G06	deferred	NON_EVALUE
+C2723	A16	C2709	component	Myosines, familles de moteurs et assemblages, distinctes du filament épais musculaire C0552	TH08:H1.00.01.3.02018	G01;G02;G06;G09	deferred	NON_EVALUE
+C2724	A16	C2709	component	Filament intermédiaire générique, distinguer les différentes familles et occurrences comme C2192	TH08:H1.00.01.3.02019	G09;G06	deferred	NON_EVALUE

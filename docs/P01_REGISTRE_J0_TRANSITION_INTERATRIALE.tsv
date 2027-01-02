@@ -1,0 +1,4 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0416	A04	C0011	interface	Foramen ovale cardiaque : passage fœtal et état postnatal conditionnel ; clôture fonctionnelle, coaptation et fusion anatomique distinctes. Ne pas présumer shunt au repos après naissance ni assimiler à communication interventriculaire C8006.	TA12:3967	G01;G15;L06	deferred	NON_EVALUE
+C0417	A04	C0011	structure	Fosse ovale droite et rebord, repère agrégé historique ; régions C8000/C8001 distinctes avec géométrie et continuités variables. Pas deux volumes ajoutés à la cloison.	TA12:3965;TA12:3966	G01;G15	aggregate	NON_EVALUE
+C0418	A04	C0416	structure	Valvule du foramen ovale, limite mobile de la communication C0416 ; distinguer mouvement, coaptation et fusion avec rebord, ce n'est pas une valve de chambre du complexe valvulaire.	TA12:3968	G01;G15;L06	deferred	NON_EVALUE

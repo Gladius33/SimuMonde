@@ -1,0 +1,46 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1058	T01	C1074	tissue	Épithélium de surface, classe distincte de l'épithélium glandulaire	TH08:H2.00.02.0.02001	G09;G01;G02;G03;G05	deferred	NON_EVALUE
+C1059	T02	-	tissue	Stroma, soutien tissulaire générique, à préciser selon le territoire	TH08:H2.00.00.0.00003	G09	deferred	NON_EVALUE
+C1060	T02	-	structure	Capsule tissulaire générique, enveloppe distincte du contenu	TH08:H2.00.00.0.00004	G09	deferred	NON_EVALUE
+C1061	T02	-	interface	Membrane basale générique, frontière de tissu à instancier régionalement	TH08:H2.00.00.0.00005	G01;G03;G05;G08;G09	deferred	NON_EVALUE
+C1062	T02	C1061	interface	Lame basale, repère terminologique et structural dont le rapport à la membrane basale doit rester explicite	TH08:H2.00.00.0.00006	G09	deferred	NON_EVALUE
+C1063	T02	C1061	component	Couche claire de membrane basale décrite dans la nomenclature, présence locale à préciser	TH08:H2.00.00.0.00007	G09	deferred	NON_EVALUE
+C1064	T02	C1061	component	Couche dense de membrane basale, distinction structurale	TH08:H2.00.00.0.00008	G09	deferred	NON_EVALUE
+C1065	T02	C1061	component	Couche fibroréticulaire, dont la portée varie selon le tissu	TH08:H2.00.00.0.00009	G09	deferred	NON_EVALUE
+C1066	A16	-	state	Polarité cellulaire générique, propriété d'organisation spatiale et non compartiment	TH08:H2.00.00.0.00010	G09	deferred	NON_EVALUE
+C1067	T01	-	cell	Précurseur cornéen, catégorie cellulaire à localiser	TH08:H2.00.01.0.00002	G13	deferred	NON_EVALUE
+C1068	T01	-	cell	Précurseur endothélial, distinct de la cellule différenciée et de sa paroi	TH08:H2.00.01.0.00003	G01;G08	deferred	NON_EVALUE
+C1069	T01	-	cell	Précurseur épidermique, catégorie distincte de toute couche entière	TH08:H2.00.01.0.00004	G09	deferred	NON_EVALUE
+C1070	T01	-	cell	Précurseur gastro-intestinal, niche et destin à préciser selon territoire	TH08:H2.00.01.0.00005	G05;G09	deferred	NON_EVALUE
+C1071	A07	-	cell	Précurseur hépatique, catégorie TH08 sans trajectoire de différenciation imposée	TH08:H2.00.01.0.00007	G05;G15	deferred	NON_EVALUE
+C1072	T04	-	cell	Précurseur de lignée nerveuse, distinct du neurone mature	TH08:H2.00.01.0.00010	G12;G15	deferred	NON_EVALUE
+C1073	A14	-	cell	Précurseur spermatogonial, présence selon le stade de développement à documenter	TH08:H2.00.01.0.00011	G14	deferred	NON_EVALUE
+C1074	T01	-	tissue	Épithélium générique, à instancier sans homogénéiser les tissus de revêtement	TH08:H2.00.02.0.00002	G09;G01;G02;G03;G05	deferred	NON_EVALUE
+C1075	T01	C1074	cell	Cellule épithéliale générique, distincte du tissu organisé	TH08:H2.00.02.0.01001	G09	deferred	NON_EVALUE
+C1076	T01	C1075	state	Axe spatial de la cellule épithéliale, support du contrat de polarité	TH08:H2.00.02.0.01002	G09	deferred	NON_EVALUE
+C1077	T01	C1075	region	Pôle apical cellulaire, distinct de la totalité de sa surface	TH08:H2.00.02.0.01003	G09	deferred	NON_EVALUE
+C1078	T01	C1075	region	Pôle basal cellulaire, distinct de la membrane basale extracellulaire	TH08:H2.00.02.0.01004	G09	deferred	NON_EVALUE
+C1079	T01	C1075	boundary	Surface en regard de la lumière, là où un compartiment luminal existe	TH08:H2.00.02.0.01005	G09	deferred	NON_EVALUE
+C1080	T01	C1075	boundary	Surface apicale, repère d'orientation locale distinct du volume luminal	TH08:H2.00.02.0.01006	G09	deferred	NON_EVALUE
+C1081	T01	C1075	boundary	Surface latérale, interface locale de la cellule avec son voisinage	TH08:H2.00.02.0.01007	G09	deferred	NON_EVALUE
+C1082	T01	C1075	boundary	Surface basale de la cellule, distincte de la lame basale extracellulaire	TH08:H2.00.02.0.01008	G09	deferred	NON_EVALUE
+C1083	T01	C1075	boundary	Surface basolatérale, catégorie composite, ne pas sommer avec ses parties	TH08:H2.00.02.0.01009	G09	deferred	NON_EVALUE
+C1084	T01	-	compartment	Espace basolatéral, distinct des faces de la cellule et à définir régionalement	TH08:H2.00.02.0.01010	G09;G05	deferred	NON_EVALUE
+C1085	T01	C1075	cell	Cellule épithéliale ciliée générique, sans présumer une motilité identique partout	TH08:H2.00.02.0.01011	G02;G09	deferred	NON_EVALUE
+C1086	T01	C1075	cell	Cellule épithéliale cylindrique, catégorie de forme	TH08:H2.00.02.0.01012	G09	deferred	NON_EVALUE
+C1087	T01	C1075	cell	Cellule épithéliale cubique, catégorie de forme distincte	TH08:H2.00.02.0.01013	G09	deferred	NON_EVALUE
+C1088	T01	C1075	cell	Cellule épithéliale porteuse de microvillosités, distincte de la cellule ciliée	TH08:H2.00.02.0.01014	G05;G03;G09	deferred	NON_EVALUE
+C1089	T01	C1075	cell	Cellule épithéliale neurosensorielle, transduction à préciser par organe	TH08:H2.00.02.0.01015	G13	deferred	NON_EVALUE
+C1090	T01	C1075	cell	Cellule épithéliale pigmentée, repère de type, non équivalence à toute cellule pigmentaire	TH08:H2.00.02.0.01016	G09;G13	deferred	NON_EVALUE
+C1091	T01	C1075	cell	Cellule épithéliale prismatique, catégorie source à distinguer de la cylindrique jusqu'à arbitrage	TH08:H2.00.02.0.01017	G09	deferred	NON_EVALUE
+C1092	T01	C1075	cell	Cellule épithéliale pyramidale ou cunéiforme, géométrie à préciser	TH08:H2.00.02.0.01018	G09	deferred	NON_EVALUE
+C1093	T01	C1075	cell	Cellule épithéliale sécrétrice, classe sans produit ni débit prédéfini	TH08:H2.00.02.0.01019	G05;G09	deferred	NON_EVALUE
+C1094	T01	C1093	cell	Cellule exocrine, destination de sécrétion à préciser par tissu	TH08:H2.00.02.0.01020	G05;G09	deferred	NON_EVALUE
+C1095	T01	C1094	cell	Cellule séreuse, nature du produit à documenter localement	TH08:H2.00.02.0.01021	G05;G09	deferred	NON_EVALUE
+C1096	T01	C1094	cell	Cellule muqueuse, catégorie non identique à toute cellule caliciforme	TH08:H2.00.02.0.01022	G02;G05;G09	deferred	NON_EVALUE
+C1097	T01	C1094	cell	Cellule séromuqueuse, catégorie distincte des précédentes	TH08:H2.00.02.0.01023	G05;G09	deferred	NON_EVALUE
+C1098	T01	C1093	cell	Cellule endocrine, distincte de son signal et de sa cible	TH08:H2.00.02.0.01024	G11;G12	deferred	NON_EVALUE
+C1099	T01	C1093	cell	Cellule dite polycrine dans TH08, signification et produits à documenter selon territoire	TH08:H2.00.02.0.01025	G09	deferred	NON_EVALUE
+C1100	T01	C1075	cell	Cellule épithéliale sensorielle, catégorie à relier au récepteur local	TH08:H2.00.02.0.01026	G13	deferred	NON_EVALUE
+C1101	T01	C1075	cell	Cellule épithéliale pavimenteuse, catégorie de forme, non tissu entier	TH08:H2.00.02.0.01027	G09;G01	deferred	NON_EVALUE
+C1102	T01	C1075	cell	Cellule épithéliale porteuse de stéréocils, distincte du repère cilié	TH08:H2.00.02.0.01028	G13;G14	deferred	NON_EVALUE

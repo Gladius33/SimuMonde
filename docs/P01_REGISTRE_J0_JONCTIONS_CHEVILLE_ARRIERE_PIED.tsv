@@ -1,0 +1,26 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5882	A02	C0413	structure	Complexe collatéral médial de cheville (deltoïde) : regroupement des faisceaux, non tissu ajouté en parallèle de ses parties (note 271)	TA03:1913	G06	deferred	NON_EVALUE
+C5883	A02	C5882	region	Faisceau tibionaviculaire, trajet malléole médiale–naviculaire, continuité avec faisceaux voisins selon individu	TA03:1914	G06	deferred	NON_EVALUE
+C5884	A02	C5882	region	Faisceau tibiocalcanéen, attache vers sustentaculum ; distinguer bande et fibres du complexe plantaire	TA03:1915	G06	deferred	NON_EVALUE
+C5885	A02	C5882	region	Faisceau tibiotalien antérieur, attaches et extension selon posture, profondeur à préciser	TA03:1916	G06	deferred	NON_EVALUE
+C5886	A02	C5882	region	Faisceau tibiotalien postérieur, distinguer couches décrites par les études et continuités avec capsule	TA03:1917	G06	deferred	NON_EVALUE
+C5887	A02	C0413	structure	Complexe collatéral latéral, regroupement des trois renforts ; nomenclature des parties discutée note 271, pas quatrième ligament	TA03:1918	G06	deferred	NON_EVALUE
+C5888	A02	C5887	region	Faisceau talofibulaire antérieur, trajet fibula–talus, nombre de bandes et origine commune éventuelle à vérifier	TA03:1919	G06	deferred	NON_EVALUE
+C5889	A02	C5887	region	Faisceau talofibulaire postérieur, morphologie multifasciculaire et effet de la pose sans rigidité universelle	TA03:1920	G06	deferred	NON_EVALUE
+C5890	A02	C5887	region	Faisceau calcanéofibulaire, traverse la région de cheville et sous-talienne, continuité variable avec antérieur	TA03:1921	G06	deferred	NON_EVALUE
+C5891	A02	C1029	interface	Contact sous-talien postérieur C5561/C5571, distinguer complexe fonctionnel talocalcanéonaviculaire et contact talocrural (note 272)	TA03:1924	G06	deferred	NON_EVALUE
+C5892	A02	C5891	structure	Renforcement talocalcanéen latéral, limites et continuité avec complexe latéral à établir	TA03:1925	G06	deferred	NON_EVALUE
+C5893	A02	C5891	structure	Renforcement talocalcanéen médial, attaches régionales et variabilité distinctes du tibiocalcanéen	TA03:1926	G06	deferred	NON_EVALUE
+C5894	A02	C5891	structure	Renforcement talocalcanéen postérieur, distinct des attaches du talofibulaire postérieur	TA03:1927	G06	deferred	NON_EVALUE
+C5895	A02	C5891	structure	Renfort talocalcanéen interosseux du canal tarsien ; relation aux racines du rétinaculum à instruire, pas de lumière propre	TA03:1928	G06	deferred	NON_EVALUE
+C5896	A02	C5891	structure	Repère talocalcanéen antérieur dit cervical dans TA2 ; note 273 et études distinguent localisation et parfois renfort capsulaire antérieur, identité tissulaire à arbitrer sans deux forces présumées	TA03:1929	G06	deferred	NON_EVALUE
+C5897	A02	C1029	structure	Ligament bifurqué : tronc et deux portions calcanéonaviculaire/calcanéocuboïdienne conditionnelles, ensemble non additif	TA03:1931	G06	deferred	NON_EVALUE
+C5898	A02	C5897	region	Portion calcanéonaviculaire du bifurqué, distincte du ligament plantaire et de la facette talienne C5546	TA03:1932	G06	deferred	NON_EVALUE
+C5899	A02	C5897	region	Portion calcanéocuboïdienne du bifurqué, présence variable ; distincte du ligament plantaire court	TA03:1933	G06	deferred	NON_EVALUE
+C5900	A02	C5904	structure	Ligament plantaire long, pont plantaire du calcanéus au cuboïde et prolongements métatarsiens variables, relation au trajet long fibulaire	TA03:1934	G06	deferred	NON_EVALUE
+C5901	A02	C1029	interface	Complexe de contact talocalcanéonaviculaire antérieur, surface naviculaire et facettes calcanéennes, continuité fibrocartilagineuse plantaire distincte du contact postérieur	TA03:1935	G06	deferred	NON_EVALUE
+C5902	A02	C5901	structure	Renfort dorsal talonaviculaire, attaches du col/tête et naviculaire à détailler ; pas synonyme de ligament calcanéonaviculaire	TA03:1936	G06	deferred	NON_EVALUE
+C5903	A02	C5901	structure	Complexe calcanéonaviculaire plantaire, soutien fibrocartilagineux de la tête du talus ; variantes des faisceaux et contact C5545, pas force indépendante par synonyme	TA03:1937	G06	deferred	NON_EVALUE
+C5904	A02	C1029	interface	Contact calcanéocuboïdien, distinguer sa surface C5574 et son couplage avec contact talonaviculaire	TA03:1938	G06	deferred	NON_EVALUE
+C5905	A02	C5904	structure	Renfort dorsal calcanéocuboïdien, continuité possible avec portion bifurquée, à distinguer du plantaire	TA03:1939	G06	deferred	NON_EVALUE
+C5906	A02	C5904	structure	Renfort plantaire court calcanéocuboïdien, orientation et couches distinctes du plantaire long (note 274)	TA03:1940	G06	deferred	NON_EVALUE

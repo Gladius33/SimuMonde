@@ -1,0 +1,16 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0371	A14	-	organ	Ovaire, classe gonadique féminine non additive, instances droite et gauche C7164/C7165 selon profil ; structure, côté, cycle, âge et fonction distincts.	TA09:3470	G14	aggregate	NON_EVALUE
+C0372	A14	-	structure	Classe de conduit tubaire, instances droite/gauche C7190/91 ; salpinx est synonyme selon note508, non autre organe.	TA09:3486	G14	aggregate	NON_EVALUE
+C0373	A14	-	organ	Utérus, organe non additif avec régions, paroi et lumière distinctes ; metra est synonyme selon note509.	TA09:3500	G14	aggregate	NON_EVALUE
+C0374	A14	C0373	region	Col utérin, territoire distinct du corps et de l'isthme ; portions, canal, lumière et revêtements non additifs.	TA09:3508	G14	aggregate	NON_EVALUE
+C0375	A14	C0373	tissue	Myomètre, paroi musculaire ; couches locales C3595–97 et C3599, architecture et activité distinctes. Ni trois couches universelles ni équivalence automatique des zones IRM.	TA09:3520	G14	deferred	NON_EVALUE
+C0376	A14	C0373	tissue	Endomètre, muqueuse utérine, synonyme selon note513 ; épithélium, stroma, vascularisation, glandes et états cycliques distincts, pas nouveau tissu.	TA09:3521	G14	deferred	NON_EVALUE
+C0377	A14	-	organ	Vagin, organe dont lumière, régions, parois, couches et interfaces sont distinctes ; collectif non additif, géométrie variable au repos et selon âge/contexte.	TA09:3523	G14	aggregate	NON_EVALUE
+C0378	A14	-	region	Vulve, ensemble régional non additif des repères externes ; territoires tégumentaires, reliefs, limites, orifices et glandes distincts.	TA09:3547	G14	deferred	NON_EVALUE
+C0379	A14	-	organ	Testicule, classe gonadique masculine non additive avec ses instances C7329/C7330, régions, parenchyme et enveloppes distincts ; géométrie et fonction à mesurer séparément.	TA09:3576	G14	aggregate	NON_EVALUE
+C0380	A14	-	organ	Épididyme, classe anatomique non additive avec instances C7365/C7366, territoires tête/corps/queue et réseau de conduits à distinguer du testicule.	TA09:3603	G14	aggregate	NON_EVALUE
+C0381	A14	-	structure	Conduit déférent, classe des voies droite et gauche C7405/C7406 ; subdivisions de trajet et parois distinctes du cordon, de l'ampoule et des glandes voisines.	TA09:3621	G14	aggregate	NON_EVALUE
+C0382	A14	-	organ	Glande séminale, classe d'organe sécréteur apparié, instances C7419/C7420 ; paroi, contenu et conduit excréteur distincts.	TA09:3631	G14	deferred	NON_EVALUE
+C0383	A14	-	organ	Prostate, classe d'organe glandulaire et fibromusculaire, surfaces et régions distinctes du conduit urinaire, des plans de soutien et des glandes annexes.	TA09:3637	G14	aggregate	NON_EVALUE
+C0384	A14	-	organ	Pénis, organe distinct de ses régions racine/corps/gland et des tissus constitutifs ; surfaces, conduits, réseaux et maturation à instruire, aucun volume additionnel par subdivision.	TA09:3662	G14	deferred	NON_EVALUE
+C0385	A14	-	region	Scrotum, région d'enveloppes et de loges distincte des gonades et de leurs enveloppes propres ; peau, dartos, cloison et repères médians, sans volume additionnel pour la classe et les loges.	TA09:3693	G14	deferred	NON_EVALUE

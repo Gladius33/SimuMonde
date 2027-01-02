@@ -1,0 +1,15 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6411	A03	-	structure	Iliopsoas : collectif des ventres iliaque et psoas majeur, tendon commun non obligatoire, non additif.	TA04:2593	G06;G08;G13;G15	aggregate	NON_EVALUE
+C6412	A03	C6411	structure	Iliaque : ventre dans fosse iliaque, contribution à flexion de hanche, architecture tendineuse variable ; distinct du fascia C6230.	TA04:2594	G06;G08;G13;G15	deferred	NON_EVALUE
+C6413	A03	C6411	structure	Psoas majeur : attaches lombaires et fémorales, flexion et stabilisation dépendantes de la posture ; distinct du fascia C6229.	TA04:2595	G06;G08;G13;G15	deferred	NON_EVALUE
+C6414	A03	-	structure	Psoas mineur conditionnel : ventre et tendon inconstants, attaches fasciales et pelviennes variables ; ne pas supposer flexion directe de hanche.	TA04:2596	G06;G08;G13;G15	deferred	NON_EVALUE
+C6415	A03	-	structure	Grand glutéal : extension et rotation selon pose, insertion fémorale et continuité avec fascia lata à distinguer.	TA04:2598	G06;G08;G13;G15	deferred	NON_EVALUE
+C6416	A03	-	structure	Moyen glutéal : stabilisation dynamique en appui et abduction, orientation et recrutement régionaux variables.	TA04:2599	G06;G08;G13;G15	deferred	NON_EVALUE
+C6417	A03	-	structure	Petit glutéal : attaches trochantérienne et capsulaire, portions antérieure et postérieure à distinguer selon architecture et tâche.	TA04:2600	G06;G08;G13;G15	deferred	NON_EVALUE
+C6418	A03	-	structure	Aponévrose glutéale : plan fibreux lié au moyen glutéal, transmission et continuité fasciale à caractériser, non effecteur actif.	TA04:2601	G06;G08;G15	deferred	NON_EVALUE
+C6419	A03	-	structure	Tenseur du fascia lata : effecteur en continuité avec tractus iliotibial, distinguer tension fasciale et mouvement articulaire.	TA04:2602	G06;G08;G13;G15	deferred	NON_EVALUE
+C6420	A03	-	structure	Piriforme : effecteur sacral vers grand trochanter par grande ouverture ischiatique ; distinct du fascia C6250.	TA04:2604	G06;G08;G13;G15	deferred	NON_EVALUE
+C6421	A03	-	structure	Obturateur interne : ventre pelvien et tendon réfléchi par petite ouverture ischiatique ; distinct du fascia C6247, tendon conjoint variable.	TA04:2605	G06;G08;G13;G15	deferred	NON_EVALUE
+C6422	A03	-	structure	Jumeau supérieur : effecteur court depuis région de l'épine ischiatique rejoignant tendon obturateur interne, recrutement et transmission à distinguer.	TA04:2606	G06;G08;G13;G15	deferred	NON_EVALUE
+C6423	A03	-	structure	Jumeau inférieur : effecteur depuis territoire de tubérosité ischiatique rejoignant tendon obturateur interne ; indépendance anatomique à vérifier.	TA04:2607	G06;G08;G13;G15	deferred	NON_EVALUE
+C6424	A03	-	structure	Carré fémoral : trajet de l'ischium vers crête intertrochantérienne, notamment C5471 ; moment de rotation et compression selon pose.	TA04:2608	G06;G08;G13;G15	deferred	NON_EVALUE

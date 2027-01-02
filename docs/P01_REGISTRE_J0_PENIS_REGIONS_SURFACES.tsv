@@ -1,0 +1,19 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7481	A14	C0384	region	Racine pénienne, partie proximale fixée et rapports périnéaux distincts	TA09:3663	G03;G06;G09;G14	deferred	NON_EVALUE
+C7482	A14	C0384	region	Corps pénien, région longitudinale et limites distinctes des tissus qu'elle contient	TA09:3664	G03;G06;G09;G14	deferred	NON_EVALUE
+C7483	A14	C7481	structure	Pilier du pénis, classe de structure proximale en continuité caverneuse	TA09:3665	G01;G06;G09;G14	deferred	NON_EVALUE
+C7484	A14	C7483	structure	Pilier droit, instance régionale	TA09:3665;instance:droite	G01;G06;G09;G14	deferred	NON_EVALUE
+C7485	A14	C7483	structure	Pilier gauche, instance régionale	TA09:3665;instance:gauche	G01;G06;G09;G14	deferred	NON_EVALUE
+C7486	A14	C7482	region	Dorsum pénien, repère de surface anatomique distinct du réseau nerveux et vasculaire	TA09:3666	G01;G09;G12;G14	deferred	NON_EVALUE
+C7487	A14	C7482	region	Face urétrale, repère de surface distinct de la lumière du conduit	TA09:3667	G03;G09;G14	deferred	NON_EVALUE
+C7488	A14	C0384	region	Gland, territoire distal avec revêtement, tissu spongieux et portion urétrale à distinguer	TA09:3668	G01;G03;G09;G12;G14	deferred	NON_EVALUE
+C7489	A14	C7488	region	Couronne du gland, relief de transition distinct de la surface et du sillon	TA09:3669	G09;G12;G14	deferred	NON_EVALUE
+C7490	A14	C7488	structure	Septum du gland, frontière interne à distinguer de la lumière et du septum des corps caverneux	TA09:3670	G03;G06;G09;G14	deferred	NON_EVALUE
+C7491	A14	C7488	region	Col du gland, repère régional de transition	TA09:3671	G09;G14	deferred	NON_EVALUE
+C7492	T02	C7488	observable	Organisation des bandes fibreuses distales, variabilité de continuité et distribution	PMID:30450557	G06;G09;G14	deferred	NON_EVALUE
+C7493	T03	C7481	interface	Rapports entre couches musculaires périnéales et enveloppes profondes proximales	PMID:15064322	G06;G09;G14	deferred	NON_EVALUE
+C7494	A10	C7488	observable	Topographie des branches nerveuses terminales par région, quantité anatomique distincte de fonction	PMID:17621742;PMID:9698671	G09;G12;G14	deferred	NON_EVALUE
+C7495	A04	C7486	observable	Variabilité du nombre et de la distribution des vaisseaux régionaux, calibre et flux distincts	PMID:17621742;PMID:2911620	G01;G09;G14	deferred	NON_EVALUE
+C7496	T01	C7488	process	Différenciation épithéliale et remodelage du conduit distal pendant le développement prénatal	PMID:30245194	G03;G09;G14;G15	deferred	NON_EVALUE
+C7497	T01	C7482	process	Remodelage épithélial et apparition des limites régionales au cours du développement prénatal	PMID:27397682	G03;G09;G14;G15	deferred	NON_EVALUE
+C7498	A16	C7496	observable	Distribution spatiale et temporelle de marqueurs de prolifération et mort cellulaire programmée, non taux universel	PMID:31874420	G09;G14;G15	deferred	NON_EVALUE

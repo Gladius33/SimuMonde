@@ -1,0 +1,58 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3411	A08	C0090	cell	Cellule péripolaire, population décrite au voisinage du pôle vasculaire ; occurrence et phénotype humains à instruire	TH08:H3.06.00.1.00016;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3412	A08	C0090	tissue	Feuillet pariétal de la capsule, distinct de son espace et du feuillet viscéral	TH08:H3.06.00.1.00017;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3413	A08	C3412	cell	Cellule épithéliale pariétale, population distincte des podocytes	TH08:H3.06.00.1.00018;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3414	A08	C0090	tissue	Feuillet viscéral capsulaire associé aux podocytes, distinct du pariétal	TH08:H3.06.00.1.00019;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3415	A08	C0442	component	Matrice mésangiale du corpuscule, matériau extracellulaire distinct de la membrane basale	TH08:H3.06.00.1.00024;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3416	A08	C0442	cell	Cellule mésangiale intraglomérulaire, contexte local à distinguer du mésangium extraglomérulaire	TH08:H3.06.00.1.00025;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3417	A08	C0089	vessel	Capillaire glomérulaire individuel, segment du réseau C0089	TH08:H3.06.00.1.00027;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3418	A08	C0444	region	Lame claire externe, descripteur ultrastructural dépendant de méthode de préparation, pas un matériau indépendant imposé	TH08:H3.06.00.1.00030;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3419	A08	C0444	region	Lame dense, repère microscopique de la membrane basale sous conditions définies	TH08:H3.06.00.1.00031;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3420	A08	C0444	region	Lame claire interne, descripteur ultrastructural à distinguer de l'externe et de l'endothélium	TH08:H3.06.00.1.00032;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3421	A08	C0091	structure	Prolongement primaire du podocyte, architecture à distinguer des pédicelles	TH08:H3.06.00.1.00033;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3422	A08	C3421	structure	Pédicelle du podocyte, prolongement secondaire associé à la frontière de filtration	TH08:H3.06.00.1.00034;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3423	A08	C0088	interface	Pôle urinaire ou tubulaire, sortie du compartiment capsulaire vers le tubule proximal	TH08:H3.06.00.1.00036;TH08_folio:62	G01;G03;G09	deferred	NON_EVALUE
+C3424	A08	C0087	structure	Tubule rénal, ensemble du trajet tubulaire distinct du corpuscule et des conduits collecteurs partagés	TH08:H3.06.00.1.00037;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3425	A08	C0093	structure	Portion contournée du proximal, trajet et segments à individualiser	TH08:H3.06.00.1.00039;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3426	A08	C0093	structure	Portion droite du proximal, à distinguer du segment distal droit	TH08:H3.06.00.1.00040;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3427	A08	C0093	region	Segment proximal S1, repère d'organisation segmentaire sans loi de transport prédéfinie	TH08:H3.06.00.1.00041;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3428	A08	C0093	region	Segment proximal S2, repère de transition, ne pas imposer une correspondance univoque aux parties droites et contournées	TH08:H3.06.00.1.00042;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3429	A08	C0093	region	Segment proximal S3, territoire à situer selon architecture et état de développement	TH08:H3.06.00.1.00043;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3430	A08	C0093	tissue	Épithélium cubique simple proximal, instance régionale à distinguer du générique	TH08:H3.06.00.1.00044;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3431	A08	C3430	cell	Cellule épithéliale proximale, polarité et phénotypes par segment à déterminer	TH08:H3.06.00.1.00045;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3432	A08	C3431	interface	Bordure basolatérale plissée du proximal, distincte de la surface apicale à microvillosités	TH08:H3.06.00.1.00046;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3433	A08	C3431	structure	Labyrinthe basal du proximal, replis et voisinages subcellulaires à décrire sans inférer de taux de transport	TH08:H3.06.00.1.00047;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3434	A08	C0094	structure	Tubule intermédiaire ou segment mince, distinguer branches et classes de néphron	TH08:H3.06.00.1.00051;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3435	A08	C3434	structure	Branche descendante mince, segment du trajet C0095 et non seconde anse	TH08:H3.06.00.1.00052;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3436	A08	C3435	structure	Descendante mince d'une anse courte, présence et longueur conditionnées par topologie	TH08:H3.06.00.1.00053;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3437	A08	C3436	cell	Cellule de type 1 dans la classification histologique de la descendante mince courte ; identité moléculaire humaine à vérifier	TH08:H3.06.00.1.00054;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3438	A08	C3435	structure	Descendante mince d'une anse longue, distinguer zones médullaires traversées	TH08:H3.06.00.1.00055;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3439	A08	C3438	cell	Cellule de type 2 de la classification histologique, localisation et correspondance moléculaire à instruire	TH08:H3.06.00.1.00056;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3440	A08	C3438	cell	Cellule de type 3 de la classification histologique, non taux de perméabilité imposé	TH08:H3.06.00.1.00057;TH08_folio:62	G03;G04;G09	deferred	NON_EVALUE
+C3441	A08	C3438	structure	Segment précédant la courbure, repère topologique distinct de la longueur totale de l'anse	TH08:H3.06.00.1.00058;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3442	A08	C3434	structure	Branche ascendante mince, partie de C0096 dont occurrence dépend de la classe d'anse	TH08:H3.06.00.1.00059;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3443	A08	C3442	cell	Cellule de type 4 de la classification histologique, correspondance humaine à vérifier	TH08:H3.06.00.1.00060;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3444	A08	C0097	structure	Partie droite du distal selon TH08, correspondant à la branche ascendante épaisse dans cette nomenclature	TH08:H3.06.00.1.00062;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3445	A08	C3444	region	Partie droite médullaire distale, localisation à distinguer du segment cortical	TH08:H3.06.00.1.00063;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3446	A08	C3444	region	Partie droite corticale distale, territoire avant transition maculaire	TH08:H3.06.00.1.00064;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3447	A08	C3444	cell	Cellule épithéliale du segment distal droit, transporteurs et flux à mesurer par territoire	TH08:H3.06.00.1.00065;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3448	A08	C0102	cell	Cellule épithéliale de la macula densa, repère local de détection et signal à distinguer du segment	TH08:H3.06.00.1.00067;TH08_folio:63	G01;G03;G04;G14	deferred	NON_EVALUE
+C3449	A08	C0097	structure	Segment postmaculaire, repère de transition après macula densa	TH08:H3.06.00.1.00068;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3450	A08	C0097	structure	Partie contournée du tubule distal, distincte de la partie droite	TH08:H3.06.00.1.00069;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3451	A08	C3450	cell	Cellule du tubule distal contourné, phénotypes et régulation par sous-segment à établir	TH08:H3.06.00.1.00070;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3452	A08	C0087	structure	Tubule connecteur, interface de jonction du distal et des conduits collecteurs	TH08:H3.06.00.1.00071;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3453	A08	C3452	cell	Cellule principale du tubule connecteur, localisation distincte de celle du conduit collecteur C0099	TH08:H3.06.00.1.00072;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3454	A08	C3452	cell	Cellule intercalaire du tubule connecteur, catégories et frontières à préciser	TH08:H3.06.00.1.00073;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3455	A08	C3454	cell	Cellule intercalaire de type A dans le connecteur, polarité et transporteurs à vérifier	TH08:H3.06.00.1.00074;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3456	A08	C3454	cell	Cellule intercalaire de type B dans le connecteur, polarité et transporteurs à vérifier	TH08:H3.06.00.1.00075;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3457	A08	C3452	structure	Arcade de tubules connecteurs, connectivité à distinguer d'un trajet unique	TH08:H3.06.00.1.00076;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3458	A08	C0100	cell	Cellule intercalaire de type A du conduit collecteur, distribution et fonctions à vérifier par territoire	TH08:H3.06.00.1.00080;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3459	A08	C0100	cell	Cellule intercalaire de type B du conduit collecteur, distribution et fonctions à vérifier par territoire	TH08:H3.06.00.1.00081;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3460	A08	C0098	structure	Conduit collecteur cortical, localisation du segment et organisation des branches	TH08:H3.06.00.1.00082;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3461	A08	C0098	structure	Conduit collecteur médullaire, trajet à subdiviser par zones	TH08:H3.06.00.1.00083;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3462	A08	C3461	structure	Conduit collecteur de médulla externe, territoire distinct du segment interne	TH08:H3.06.00.1.00084;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3463	A08	C3461	structure	Conduit collecteur de médulla interne, territoire terminal et convergence à préciser	TH08:H3.06.00.1.00085;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3464	A08	C0098	structure	Conduit papillaire, trajet terminal vers le débouché individuel de la papille	TH08:H3.06.00.1.00086;TH08_folio:63	G03;G04;G09	deferred	NON_EVALUE
+C3465	A08	C0105	tissue	Couche moyenne des artérioles glomérulaires, instance vasculaire à distinguer des cellules sécrétrices spécialisées	TH08:H3.06.00.2.00003;TH08_folio:63	G01;G03	deferred	NON_EVALUE
+C3466	A08	C0101	tissue	Mésangium extraglomérulaire, territoire périvasculaire distinct du mésangium du corpuscule C0442	TH08:H3.06.00.2.00005;TH08_folio:63	G01;G03;G04;G14	deferred	NON_EVALUE
+C3467	A08	C3466	cell	Cellule mésangiale extraglomérulaire, population locale dite lacis ; ne pas assimiler à une cellule mésangiale du corpuscule	TH08:H3.06.00.2.00006;TH08_folio:63	G01;G03;G04;G14	deferred	NON_EVALUE

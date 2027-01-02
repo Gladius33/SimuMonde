@@ -1,0 +1,50 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+503	6	repere	-	Famille des os crâniens, ensemble non additif aux os constituants ; distinguer périmètre et masse du tissu.	A_REVOIR	VERIFIE_SOURCE
+504	6	candidat	C4726	Os pariétal, élément latéralisable de la voûte C4663, propriétés et maturation par site ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+505	6	candidat	C4727	Face interne du pariétal, limite régionale en regard de la dure-mère, sans épaisseur autonome ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+506	6	candidat	C4728	Sillon pariétal de l'artère méningée moyenne, instance régionale d'empreinte C4673 distincte du vaisseau ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+507	6	candidat	C4729	Face externe du pariétal, limite régionale en regard du péricrâne C4652, non nouvelle table osseuse ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+508	6	candidat	C4730	Ligne temporale supérieure du pariétal, repère d'attache fasciale distinct du tendon et de la force ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+509	6	candidat	C4731	Ligne temporale inférieure du pariétal, repère de limite musculaire distinct de la ligne supérieure ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+510	6	candidat	C4732	Éminence pariétale, relief externe dont géométrie varie avec maturation ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+511	6	interface_a_relier	C4733	Bord occipital du pariétal, contact avec occipital et suture lambdoïde à documenter ; ne pas instancier une deuxième suture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+512	6	interface_a_relier	C4734	Bord squameux du pariétal, contact avec temporal et jonctions régionales à documenter ; ne pas instancier une deuxième suture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+513	6	interface_a_relier	C4735	Bord sagittal du pariétal, contact avec pariétal opposé et suture sagittale à documenter ; ne pas instancier une deuxième suture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+514	6	interface_a_relier	C4736	Bord frontal du pariétal, contact avec frontal et suture coronale à documenter ; ne pas instancier une deuxième suture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+515	6	interface_a_relier	C4737	Angle frontal du pariétal, jonction géométrique à rapprocher de bregma et C4659 selon stade ; non identité avec la fontanelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+516	6	interface_a_relier	C4738	Angle occipital du pariétal, jonction géométrique à rapprocher de lambda et C4660 selon stade ; non identité avec la fontanelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+517	6	interface_a_relier	C4739	Angle sphénoïdal du pariétal, jonction géométrique à rapprocher de ptérion et C4661 selon stade ; non identité avec la fontanelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+518	6	interface_a_relier	C4740	Angle mastoïdien du pariétal, jonction géométrique à rapprocher de astérion et C4662 selon stade ; non identité avec la fontanelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+519	6	candidat	C4741	Foramen pariétal, orifice inconstant éventuellement associé à une veine émissaire ; présence et nombre par côté distincts du flux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+520	6	candidat	C4742	Os frontal, constituant de la voûte, base et orbite ; compartiments et état de fusion à distinguer ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+521	6	candidat	C4743	Écaille frontale, portion de l'os frontal, non masse additionnelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+522	6	candidat	C4744	Face externe de l'écaille frontale, frontière osseuse avec les tissus de revêtement ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+523	6	candidat	C4745	Éminence frontale, relief externe à distinguer de la glabelle et de l'arc sourcilier ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+524	6	candidat	C4746	Arc sourcilier osseux, relief local distinct du sourcil et des tissus mous ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+525	7	candidat	C4747	Glabelle, territoire entre les arcs sourciliers au-dessus de la racine du nez selon la convention de la note 75 ; ne pas confondre avec un point métrique sans convention ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+526	7	interface_a_relier	C4700	Partie frontale du rebord orbitaire supérieur, même repère régional que TA02:475 C4700 ; vérifier limites exactes, ne pas ajouter un deuxième rebord.	A_REVOIR	VERIFIE_SOURCE
+527	7	candidat	C4748	Foramen supraorbitaire, forme variable de sortie du rebord supérieur C4700 ; distinguer trajet osseux et contenus nerveux/vasculaires, note 76 historique ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+528	7	report	-	Incisure supraorbitaire imprimée entre parenthèses, alternative possible voire coexistante avec un foramen ; relation régionale à C4700/C4748. Note 76 historique, fréquence et formes par population à vérifier.	A_REVOIR	VERIFIE_SOURCE
+529	7	report	-	Incisure frontale ou supratrochléaire, sortie médiale inconstante (note 77), passage du nerf supratrochléaire possible ; ne pas imposer cette variante.	A_REVOIR	VERIFIE_SOURCE
+530	7	report	-	Foramen frontal, alternative médiale de l'incisure frontale ; vérifier forme, occurrence, contenu et latéralité, aucune ouverture obligatoire.	A_REVOIR	VERIFIE_SOURCE
+531	7	candidat	C4749	Face temporale du frontal, territoire osseux contribuant aux limites de la fosse temporale C4654 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+532	7	interface_a_relier	C4750	Bord pariétal du frontal, contrepartie du bord frontal du pariétal ; une jonction coronale, pas deux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+533	7	candidat	C4751	Ligne temporale sur le frontal, continuité régionale à préciser avec les deux lignes du pariétal, pas un ancrage additionnel universel ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+534	7	candidat	C4752	Processus zygomatique du frontal, portion osseuse en regard du zygomatique, distinct de l'arcade C4655 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+535	7	candidat	C4753	Face interne de l'écaille frontale, limite en regard des enveloppes méningées et du lobe frontal C1419 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+536	7	candidat	C4754	Crête frontale, relief interne médian et repère d'attache méningée, distinct de la dure-mère elle-même ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+537	7	candidat	C4755	Foramen cæcum du frontal, généralement borgne ; note 78 décrit un passage veineux occasionnel depuis muqueuse nasale, aucun flux ni connexion obligatoire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+538	7	interface_a_relier	C4756	Partie nasale du frontal, support osseux distinct de la cavité nasale C4715 et de son revêtement ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+539	7	interface_a_relier	C4757	Épine nasale du frontal, repère osseux de la partie nasale (note 79), distinct des épines maxillaires ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+540	7	interface_a_relier	C4758	Bord nasal du frontal, surface de jonction osseuse, non ouverture respiratoire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+541	7	interface_a_relier	C4759	Partie orbitaire de l'os frontal, constituant du toit C4704, non paroi entière additionnelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+542	7	interface_a_relier	C4760	Lame orbitaire du frontal, partie osseuse régionale selon note 80 ; distinguer plaque, faces et matériau ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+543	7	interface_a_relier	C4761	Face orbitaire du frontal, limite géométrique en regard de la périorbite C4695 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+544	7	report	-	Épine trochléaire entre parenthèses, relief variable d'attache ; distinguer de la fossette osseuse et de la trochlée tissulaire, présence non obligatoire.	A_REVOIR	VERIFIE_SOURCE
+545	7	interface_a_relier	C4762	Fossette trochléaire, repère d'attache osseux en orbite, distinct du dispositif trochléaire et du muscle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+546	7	interface_a_relier	C4763	Fosse de la glande lacrymale, logement osseux distinct de la glande C4477 et de la fosse du sac C4710 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+547	7	interface_a_relier	C4764	Bord sphénoïdal du frontal, jonction locale avec le sphénoïde à préciser par région et stade ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+548	7	interface_a_relier	C4765	Incisure ethmoïdale du frontal, limite osseuse qui accueille une partie ethmoïdale, distincte du foramen ethmoïdal C4708 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+549	7	interface_a_relier	C4766	Sinus osseux frontal, cavité de pneumatisation variable avec âge et côté ; distinguer volume osseux, lumière aérée et muqueuse, absence possible ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+550	7	interface_a_relier	C4767	Ouverture osseuse du sinus frontal, géométrie distincte de l'ostium et de la perméabilité du trajet muqueux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+551	7	interface_a_relier	C4768	Cloison entre sinus frontaux, paroi de séparation variable, ne pas supposer symétrie ni unicité de cavité ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE

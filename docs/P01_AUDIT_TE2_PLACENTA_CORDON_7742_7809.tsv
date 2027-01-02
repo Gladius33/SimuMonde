@@ -1,0 +1,69 @@
+id_te2	page_imprimee	disposition_proposee	ref_interne	motif_original	etat_source	etat_decision
+7742	249	ANCRAGE	C0419	Organe, sans ajout de volume en parallèle.	VERIFIE_SOURCE	A_REVOIR
+7743	249	ENTETE	-	Rubrique du cordon, pas une fiche d’organe créée par le relevé.	VERIFIE_SOURCE	A_REVOIR
+7744	249	REPORTE	-	Enveloppe et tissu de soutien, hors du premier trajet de perfusion.	VERIFIE_SOURCE	A_REVOIR
+7745	249	REPORTE	-	Enveloppe et tissu de soutien, hors du premier trajet de perfusion.	VERIFIE_SOURCE	A_REVOIR
+7746	249	RAPPROCHEMENT	C0283;K0112	Référence prénatale de l’artère existante ; ne pas assimiler ses reliquats à des conduits.	VERIFIE_SOURCE	A_REVOIR
+7747	249	REPORTE	K0112	Connexion transversale à revoir, aucune variante forcée.	VERIFIE_SOURCE	A_REVOIR
+7748	250	RAPPROCHEMENT	C0369;K0112	Référence de la veine existante ; ne pas dupliquer le retour ombilical.	VERIFIE_SOURCE	A_REVOIR
+7749	250	REPORTE	C0369	Qualification de la configuration à revoir ; pas de deuxième trajet.	VERIFIE_SOURCE	A_REVOIR
+7750	250	REPORTE	-	Conduits transitoires non assimilés à des vaisseaux sanguins.	VERIFIE_SOURCE	A_REVOIR
+7751	250	REPORTE	-	Conduits transitoires non assimilés à des vaisseaux sanguins.	VERIFIE_SOURCE	A_REVOIR
+7752	250	ENTETE	-	Rubrique du placenta en maturation.	VERIFIE_SOURCE	A_REVOIR
+7753	250	RAPPROCHEMENT	K0112	Plaque et étages de ramification à distinguer du débit circulant.	VERIFIE_SOURCE	A_REVOIR
+7754	250	RAPPROCHEMENT	K0112	Plaque et étages de ramification à distinguer du débit circulant.	VERIFIE_SOURCE	A_REVOIR
+7755	250	RAPPROCHEMENT	K0112	Plaque et étages de ramification à distinguer du débit circulant.	VERIFIE_SOURCE	A_REVOIR
+7756	250	RAPPROCHEMENT	K0112	Plaque et étages de ramification à distinguer du débit circulant.	VERIFIE_SOURCE	A_REVOIR
+7757	250	REPORTE	-	Surfaces, tissu de soutien et annexe ; ne pas les classer dans le stock sanguin.	VERIFIE_SOURCE	A_REVOIR
+7758	250	REPORTE	-	Surfaces, tissu de soutien et annexe ; ne pas les classer dans le stock sanguin.	VERIFIE_SOURCE	A_REVOIR
+7759	250	REPORTE	-	Surfaces, tissu de soutien et annexe ; ne pas les classer dans le stock sanguin.	VERIFIE_SOURCE	A_REVOIR
+7760	250	REPORTE	-	Surfaces, tissu de soutien et annexe ; ne pas les classer dans le stock sanguin.	VERIFIE_SOURCE	A_REVOIR
+7761	250	RAPPROCHEMENT	K0112	Repère vasculaire générique, pas un trajet indépendant.	VERIFIE_SOURCE	A_REVOIR
+7762	250	REPORTE	C0419	Distinguer type cellulaire, couche et dépôt ; pas d’affectation fonctionnelle automatique.	VERIFIE_SOURCE	A_REVOIR
+7763	250	REPORTE	C0419	Distinguer type cellulaire, couche et dépôt ; pas d’affectation fonctionnelle automatique.	VERIFIE_SOURCE	A_REVOIR
+7764	250	REPORTE	C0419	Distinguer type cellulaire, couche et dépôt ; pas d’affectation fonctionnelle automatique.	VERIFIE_SOURCE	A_REVOIR
+7765	250	REPORTE	C0419	Distinguer type cellulaire, couche et dépôt ; pas d’affectation fonctionnelle automatique.	VERIFIE_SOURCE	A_REVOIR
+7766	250	RAPPROCHEMENT	C0420;K0113	Bord du compartiment, pas son contenu ni la frontière entière.	VERIFIE_SOURCE	A_REVOIR
+7767	250	REPORTE	C0419	Ne pas déduire une correspondance univoque des subdivisions maternelles, fœtales et du lobule expérimental.	VERIFIE_SOURCE	A_REVOIR
+7768	250	REPORTE	C0419	Ne pas déduire une correspondance univoque des subdivisions maternelles, fœtales et du lobule expérimental.	VERIFIE_SOURCE	A_REVOIR
+7769	250	REPORTE	C0419	Ne pas déduire une correspondance univoque des subdivisions maternelles, fœtales et du lobule expérimental.	VERIFIE_SOURCE	A_REVOIR
+7770	250	REPORTE	C0419	Étages et formes villositaires à revoir ; ne pas les assimiler aux villosités terminales.	VERIFIE_SOURCE	A_REVOIR
+7771	250	REPORTE	C0419	Étages et formes villositaires à revoir ; ne pas les assimiler aux villosités terminales.	VERIFIE_SOURCE	A_REVOIR
+7772	250	REPORTE	C0419	Étages et formes villositaires à revoir ; ne pas les assimiler aux villosités terminales.	VERIFIE_SOURCE	A_REVOIR
+7773	250	REPORTE	C0419	Étages et formes villositaires à revoir ; ne pas les assimiler aux villosités terminales.	VERIFIE_SOURCE	A_REVOIR
+7774	250	REPORTE	C0419	Étages et formes villositaires à revoir ; ne pas les assimiler aux villosités terminales.	VERIFIE_SOURCE	A_REVOIR
+7775	250	ANCRAGE	C0421	Villosité terminale, distincte du sang qu’elle contient.	VERIFIE_SOURCE	A_REVOIR
+7776	250	ENTETE	-	Rubrique des constituants.	VERIFIE_SOURCE	A_REVOIR
+7777	250	REPORTE	C0419	Cœur tissulaire, matrice et cellules ; pas des volumes sanguins distincts.	VERIFIE_SOURCE	A_REVOIR
+7778	250	REPORTE	C0419	Cœur tissulaire, matrice et cellules ; pas des volumes sanguins distincts.	VERIFIE_SOURCE	A_REVOIR
+7779	250	REPORTE	C0419	Cœur tissulaire, matrice et cellules ; pas des volumes sanguins distincts.	VERIFIE_SOURCE	A_REVOIR
+7780	250	REPORTE	C0419	Cœur tissulaire, matrice et cellules ; pas des volumes sanguins distincts.	VERIFIE_SOURCE	A_REVOIR
+7781	250	REPORTE	C0419	Cœur tissulaire, matrice et cellules ; pas des volumes sanguins distincts.	VERIFIE_SOURCE	A_REVOIR
+7782	250	ANCRAGE	C0422	Compartiment vasculaire fœtal.	VERIFIE_SOURCE	A_REVOIR
+7783	250	REPORTE	C0419	Détails de paroi et de surface ; ne pas créer un flux par couche.	VERIFIE_SOURCE	A_REVOIR
+7784	250	REPORTE	C0419	Détails de paroi et de surface ; ne pas créer un flux par couche.	VERIFIE_SOURCE	A_REVOIR
+7785	250	REPORTE	C0419	Détails de paroi et de surface ; ne pas créer un flux par couche.	VERIFIE_SOURCE	A_REVOIR
+7786	250	REPORTE	C0419	Détails de paroi et de surface ; ne pas créer un flux par couche.	VERIFIE_SOURCE	A_REVOIR
+7787	250	REPORTE	C0419	Détails de paroi et de surface ; ne pas créer un flux par couche.	VERIFIE_SOURCE	A_REVOIR
+7788	251	REPORTE	C0419	Constituants et dépôts à tracer par localisation ; pas de coefficient de transfert déduit.	VERIFIE_SOURCE	A_REVOIR
+7789	251	REPORTE	C0419	Constituants et dépôts à tracer par localisation ; pas de coefficient de transfert déduit.	VERIFIE_SOURCE	A_REVOIR
+7790	251	REPORTE	C0419	Constituants et dépôts à tracer par localisation ; pas de coefficient de transfert déduit.	VERIFIE_SOURCE	A_REVOIR
+7791	251	REPORTE	C0419	Constituants et dépôts à tracer par localisation ; pas de coefficient de transfert déduit.	VERIFIE_SOURCE	A_REVOIR
+7792	251	REPORTE	C0419	Constituants et dépôts à tracer par localisation ; pas de coefficient de transfert déduit.	VERIFIE_SOURCE	A_REVOIR
+7793	251	ANCRAGE	C0420	Espace intervilleux du côté maternel.	VERIFIE_SOURCE	A_REVOIR
+7794	251	ANCRAGE	C0423;K0113	Deux repères regroupés au grain de la frontière, sans déclaration de synonymie.	VERIFIE_SOURCE	A_REVOIR
+7795	251	ANCRAGE	C0423;K0113	Deux repères regroupés au grain de la frontière, sans déclaration de synonymie.	VERIFIE_SOURCE	A_REVOIR
+7796	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7797	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7798	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7799	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7800	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7801	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7802	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7803	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7804	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7805	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7806	251	REPORTE	C0419	Sous-structures de la plaque basale ; garder les contextes même si un type cellulaire réapparaît.	VERIFIE_SOURCE	A_REVOIR
+7807	251	REPORTE	C0420	Arrivée artérielle maternelle à relier dans une tranche distincte ; pas de circuit quantifié.	VERIFIE_SOURCE	A_REVOIR
+7808	251	REPORTE	C0419	Limites maternelles et subdivisions : pas de cloisonnement hydraulique déduit du terme.	VERIFIE_SOURCE	A_REVOIR
+7809	251	REPORTE	C0419	Limites maternelles et subdivisions : pas de cloisonnement hydraulique déduit du terme.	VERIFIE_SOURCE	A_REVOIR

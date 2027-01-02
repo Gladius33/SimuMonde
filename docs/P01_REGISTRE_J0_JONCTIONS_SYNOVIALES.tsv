@@ -1,0 +1,30 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1029	A02	-	interface	Jonction synoviale générique, à instancier régionalement sans ajouter une articulation aux instances existantes	TH08:H3.02.00.0.03001	G06	deferred	NON_EVALUE
+C1030	A02	C1029	tissue	Cartilage articulaire, revêtement régional distinct du cartilage de croissance C0960	TH08:H3.02.00.0.03002	G06	deferred	NON_EVALUE
+C1031	A02	C1030	region	Zone tangentielle du cartilage articulaire, organisation superficielle	TH08:H3.02.00.0.03003	G06	deferred	NON_EVALUE
+C1032	A02	C1030	region	Zone de transition du cartilage articulaire, distincte de la zone tangentielle	TH08:H3.02.00.0.03004	G06	deferred	NON_EVALUE
+C1033	A02	C1030	region	Zone radiaire du cartilage articulaire, orientation structurale	TH08:H3.02.00.0.03005	G06	deferred	NON_EVALUE
+C1034	A02	C1030	interface	Limite de calcification du cartilage articulaire, distincte de la limite intervertébrale C1021	TH08:H3.02.00.0.03006	G06	deferred	NON_EVALUE
+C1035	A02	C1030	tissue	Lame calcifiée sous-chondrale, contexte cartilagineux C0994 et non os sous-chondral	TH08:H3.02.00.0.03007	G06;G11	deferred	NON_EVALUE
+C1036	A02	C1029	tissue	Tissu osseux sous-chondral, support à distinguer du cartilage calcifié et du stock minéral C0405	TH08:H3.02.00.0.03008	G06;G11	deferred	NON_EVALUE
+C1037	A02	C1029	structure	Capsule articulaire, enveloppe à distinguer de la cavité et de son contenu	TH08:H3.02.00.0.03009	G06	deferred	NON_EVALUE
+C1038	A02	C1037	tissue	Couche fibreuse de la capsule, distincte de la synoviale	TH08:H3.02.00.0.03010	G06	deferred	NON_EVALUE
+C1039	A02	C1037	tissue	Membrane synoviale, couche interne et tissu d'interface dont la couverture locale doit être définie	TH08:H3.02.00.0.03011	G06	deferred	NON_EVALUE
+C1040	A02	C1039	tissue	Configuration fibreuse de la membrane synoviale, type morphologique	TH08:H3.02.00.0.03012	G06	deferred	NON_EVALUE
+C1041	A02	C1039	tissue	Configuration aréolaire de la membrane synoviale, type morphologique distinct	TH08:H3.02.00.0.03013	G06	deferred	NON_EVALUE
+C1042	A02	C1039	tissue	Configuration adipeuse de la membrane synoviale, sans proportion imposée	TH08:H3.02.00.0.03014	G06	deferred	NON_EVALUE
+C1043	A02	C1039	region	Zone villeuse de la membrane synoviale, repère de surface	TH08:H3.02.00.0.03015	G06	deferred	NON_EVALUE
+C1044	A02	C1039	region	Zone plane de la membrane synoviale, repère de surface distinct	TH08:H3.02.00.0.03016	G06	deferred	NON_EVALUE
+C1045	A02	C1039	structure	Repli synovial, organisation locale sans fonction présumée universelle	TH08:H3.02.00.0.03017	G06	deferred	NON_EVALUE
+C1046	A02	C1039	structure	Villosité synoviale, repère morphologique distinct du repli	TH08:H3.02.00.0.03018	G06	deferred	NON_EVALUE
+C1047	A02	C1039	tissue	Couche superficielle synoviale, distincte du tissu fibrovasculaire sous-jacent	TH08:H3.02.00.0.03019	G06	deferred	NON_EVALUE
+C1048	A02	C1047	cell	Synoviocyte générique, catégorie cellulaire et non volume tissulaire additionnel	TH08:H3.02.00.0.03020	G06	deferred	NON_EVALUE
+C1049	A02	C1048	cell	Synoviocyte de type phagocytaire A, catégorie sans taux d'absorption présumé	TH08:H3.02.00.0.03021	G06	deferred	NON_EVALUE
+C1050	A02	C1048	cell	Synoviocyte de type sécrétoire B, catégorie sans débit de sécrétion présumé	TH08:H3.02.00.0.03022	G06	deferred	NON_EVALUE
+C1051	A02	C1039	tissue	Couche sous-intimale fibrovasculaire, distincte de la couche superficielle	TH08:H3.02.00.0.03023	G06	deferred	NON_EVALUE
+C1052	A02	C1029	fluid	Liquide synovial, contenu de la cavité et non membrane ni tissu cartilagineux	TH08:H3.02.00.0.03024	G06	deferred	NON_EVALUE
+C1053	A02	C1029	structure	Ménisque articulaire, structure régionale non présente dans toute articulation	TH08:H3.02.00.0.03025	G06	deferred	NON_EVALUE
+C1054	A02	C1053	region	Partie périphérique méniscale, position à distinguer de la partie centrale	TH08:H3.02.00.0.03026	G06	deferred	NON_EVALUE
+C1055	A02	C1054	component	Faisceaux collagéniques d'orientation circonférentielle, contexte méniscal périphérique	TH08:H3.02.00.0.03027	G06	deferred	NON_EVALUE
+C1056	A02	C1053	region	Partie centrale méniscale, position sans propriété mécanique chiffrée	TH08:H3.02.00.0.03028	G06	deferred	NON_EVALUE
+C1057	A02	C1056	component	Faisceaux collagéniques d'orientation radiaire, contexte méniscal central	TH08:H3.02.00.0.03029	G06	deferred	NON_EVALUE

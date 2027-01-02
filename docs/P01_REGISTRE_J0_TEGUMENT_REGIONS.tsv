@@ -1,0 +1,17 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2373	A13	C0205	region	Sillons cutanés, creux de relief et orientation locale	TA16:7042	G09;G13	deferred	NON_EVALUE
+C2374	A13	C0205	region	Crêtes du relief cutané, distinguer le relief interne et la surface	TA16:7043	G09;G13	deferred	NON_EVALUE
+C2375	A13	C0205	region	Éminences tactiles, repère morphologique sans nombre de récepteurs assigné	TA16:7044	G09;G13	deferred	NON_EVALUE
+C2376	A13	C0205	region	Lignes de clivage, repère d'orientation mécanique et non conduit	TA16:7045	G09;G06	deferred	NON_EVALUE
+C2377	T03	C0210	tissue	Couche musculaire du pannicule, présence régionale conditionnelle	TA16:7086	G09;G06	deferred	NON_EVALUE
+C2378	T02	C2223	tissue	Couche fibreuse du pannicule, partition locale à distinguer du fascia profond	TA16:7087	G09;G06	deferred	NON_EVALUE
+C2379	T02	C0210	tissue	Couche membraneuse du sous-cutané, continuité et nombre de feuillets à préciser	TA16:7088	G09;G06	deferred	NON_EVALUE
+C2380	T02	C0210	tissue	Tissu conjonctif lâche sous-cutané, organisation régionale à distinguer d'un espace potentiel	TA16:7089	G09;G08;G06	deferred	NON_EVALUE
+C2381	A13	C0210	structure	Rétinaculum caudal nommé, ancrages et occurrence à instruire	TA16:7090	G09;G06	deferred	NON_EVALUE
+C2382	A13	C0210	region	Territoire sous-cutané abdominal, instance régionale et non organe ajouté	TA16:7091	G09;G06;G05	deferred	NON_EVALUE
+C2383	T02	C2382	tissue	Couche graisseuse abdominale de type C2223, repère Camper	TA16:7092	G09;G05;G07	deferred	NON_EVALUE
+C2384	T02	C2382	tissue	Couche membraneuse abdominale de type C2379, repère Scarpa	TA16:7093	G09;G06	deferred	NON_EVALUE
+C2385	A13	C0210	region	Territoire sous-cutané périnéal, topologie régionale à instruire	TA16:7094	G09;G06	deferred	NON_EVALUE
+C2386	T02	C2385	tissue	Couche membraneuse périnéale de type C2379, repère Colles	TA16:7095	G09;G06	deferred	NON_EVALUE
+C2387	A13	C2385	compartment	Espace potentiel sous-cutané du périnée, frontière et continuités conditionnelles	TA16:7096	G09;G08;G06	deferred	NON_EVALUE
+C2388	A13	-	region	Cuir chevelu, ensemble régional de tissus superficiels crâniens	TA16:7113	G09;G08;G06;G13	deferred	NON_EVALUE

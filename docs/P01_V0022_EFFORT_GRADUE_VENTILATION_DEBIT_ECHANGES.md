@@ -1,0 +1,14 @@
+# V0022 — Ventilation, débit cardiaque et échanges lors d’un changement de charge
+
+**Statut : preuve candidate.** Adulte sain, exercice sur vélo ; aucun profil qualifié. Ce document décrit un futur contrôle distinct de V0019, sans nouveau code.
+
+- [Miyamoto et al., 1982, DOI 10.1152/jappl.1982.52.5.1198](https://pubmed.ncbi.nlm.nih.gov/7096144/). Chez des volontaires sains de sexe masculin, le protocole compare le repos, les transitions vers deux charges (360 et 720 kpm/min) et la récupération. Il recueille chez les mêmes participants le débit cardiaque, la fréquence et le volume d’éjection, mais aussi la ventilation minute, le volume courant, la fréquence respiratoire, les gaz télé-expiratoires, la consommation d’oxygène et la production de CO₂. Attention : les variables circulatoires sont calculées par paquets de 20 cycles cardiaques, les variables respiratoires par respiration. On ne peut pas attribuer une précision commune à ces deux séries. L’effectif et les données individuelles ne sont pas établis par le résumé utilisé ici.
+- [Perrey et al., 2003, DOI 10.1139/h03-022](https://pubmed.ncbi.nlm.nih.gov/12825336/). Six participants, deux exercices intenses séparés par une récupération active. Débit cardiaque par impédance et consommation d’oxygène respiration par respiration. C’est une comparaison distincte sur l’effet d’un effort préalable ; ce n’est ni le même protocole ni la même série. Le résumé ne permet pas de confirmer une série de ventilation minute exploitable avec les autres signaux. Ne pas s’en servir comme substitut pour la ventilation.
+
+## Contrôle proposé pour G01/G02 et le raccord G06/L02
+
+Consigner indépendamment la charge, le débit cardiaque, la ventilation minute et la consommation d’oxygène. Comparer repos, début de charge, réponse sur la durée et reprise, à la résolution de chaque source. Vérifier si une transition peut faire évoluer le débit et la ventilation à des rythmes différents plutôt que de faire suivre une sortie à l’autre par construction. Ne pas interpréter la consommation d’oxygène comme une ventilation, ni une synchronisation comme une cause. Conserver K0003 (trajet d’air), K0004 (échanges) et K0010 (boucle) distincts.
+
+V0019 reste une comparaison complémentaire au démarrage de l’effort par Doppler. La publication Miyamoto de 1982 appartient à la même équipe que la comparaison Miyamoto 1981 déjà citée dans V0019 : l’indépendance des cohortes n’est pas établie. Comparer les publications séparément, sans fusionner les courbes ou compter deux fois une preuve.
+
+**Avant toute qualification :** vérifier accès et droits sur les séries, alignement des horloges, incertitude des mesures et règle d’acceptation écrite avant simulation. Rien n’a été importé ; aucune tolérance numérique, aucune extrapolation à l’enfant ou au grand âge, aucune qualification du moteur.

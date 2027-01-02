@@ -1,0 +1,27 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1194	T01	C1192	cell	Cellule centro-acineuse, position dans le raccord acinaire à préciser	TH08:H2.00.02.0.03052	G05;G09	deferred	NON_EVALUE
+C1195	T01	C1156	cell	Cellule myoépithéliale glandulaire générique, distincte du muscle libre	TH08:H2.00.02.0.03053	G05;G09;G14	deferred	NON_EVALUE
+C1196	T01	C1195	cell	Cellule myoépithéliale de forme fusiforme	TH08:H2.00.02.0.03054	G05;G09;G14	deferred	NON_EVALUE
+C1197	T01	C1195	cell	Cellule myoépithéliale de forme étoilée	TH08:H2.00.02.0.03055	G05;G09;G14	deferred	NON_EVALUE
+C1198	T01	C1191	structure	Alvéole glandulaire, portion terminale de géométrie à préciser	TH08:H2.00.02.0.03056	G05;G09;G14	deferred	NON_EVALUE
+C1199	T01	C1191	structure	Tubule glandulaire, portion terminale à distinguer d'un conduit	TH08:H2.00.02.0.03057	G05;G09	deferred	NON_EVALUE
+C1200	T01	C1199	cell	Cellule de la portion glandulaire tubulaire, repère distinct de la lumière	TH08:H2.00.02.0.03058	G05;G09	deferred	NON_EVALUE
+C1201	T01	C1191	structure	Unité terminale tubulo-acineuse glandulaire, repère distinct du type de glande	TH08:H2.00.02.0.03060	G05;G09	deferred	NON_EVALUE
+C1202	T01	C1191	structure	Unité terminale tubulo-alvéolaire glandulaire, repère distinct du type de glande	TH08:H2.00.02.0.03061	G05;G09;G14	deferred	NON_EVALUE
+C1203	T01	C1191	region	Disposition en croissant de cellules séreuses décrite par TH08, morphologie à vérifier localement	TH08:H2.00.02.0.03062	G05;G09	deferred	NON_EVALUE
+C1204	T01	C1093	structure	Canalicule de sécrétion situé dans le contexte intracellulaire, frontière à préciser	TH08:H2.00.02.0.03063	G05;G09	deferred	NON_EVALUE
+C1205	T01	C1191	structure	Canalicule de sécrétion intercellulaire, distinct du contexte intracellulaire	TH08:H2.00.02.0.03064	G05;G09	deferred	NON_EVALUE
+C1206	T01	C1156	structure	Conduit sécréteur glandulaire, rôle et connexions à distinguer du conduit excréteur	TH08:H2.00.02.0.03065	G05;G09	deferred	NON_EVALUE
+C1207	T01	C1206	structure	Conduit sécréteur intralobulaire, localisation à vérifier selon glande	TH08:H2.00.02.0.03066	G05;G09	deferred	NON_EVALUE
+C1208	T01	C1207	structure	Conduit intercalaire, segment du trajet à identifier	TH08:H2.00.02.0.03067	G05;G09	deferred	NON_EVALUE
+C1209	T01	C1206	structure	Conduit sécréteur interlobulaire, position entre lobules à préciser	TH08:H2.00.02.0.03068	G05;G09	deferred	NON_EVALUE
+C1210	T01	C1206	structure	Conduit sécréteur interlobaire, position entre lobes à préciser	TH08:H2.00.02.0.03069	G05;G09	deferred	NON_EVALUE
+C1211	T01	C1156	structure	Conduit excréteur glandulaire, trajet de produit vers sortie locale	TH08:H2.00.02.0.03070	G05;G09	deferred	NON_EVALUE
+C1212	T01	C1211	structure	Conduit excréteur principal, topologie régionale à décrire	TH08:H2.00.02.0.03071	G05;G09	deferred	NON_EVALUE
+C1213	A09	C1144	structure	Glande endocrine générique, distincte de son signal et de ses cibles	TH08:H2.00.02.0.03072	G11;G12;G14	deferred	NON_EVALUE
+C1214	A09	C1213	unit	Glande endocrine unicellulaire, repère de catégorie sans organe supplémentaire	TH08:H2.00.02.0.03073	G11;G12;G14	deferred	NON_EVALUE
+C1215	A09	C1213	structure	Glande endocrine multicellulaire, organisation variable selon territoire	TH08:H2.00.02.0.03074	G11;G12;G14	deferred	NON_EVALUE
+C1216	A09	C1215	structure	Cordon de cellules endocrines, organisation distincte d'un compartiment sanguin	TH08:H2.00.02.0.03075	G11;G12	deferred	NON_EVALUE
+C1217	A09	C1215	structure	Glande endocrine d'architecture folliculaire, repère structurel	TH08:H2.00.02.0.03076	G07;G12	deferred	NON_EVALUE
+C1218	A09	C1217	structure	Follicule glandulaire endocrine, distinct d'un follicule lymphoïde	TH08:H2.00.02.0.03077	G07;G12	deferred	NON_EVALUE
+C1219	A16	C1144	structure	Glande amphicrine, catégorie associant fonctions exocrines et endocrines à décomposer	TH08:H2.00.02.0.03078	G05;G12	deferred	NON_EVALUE

@@ -1,0 +1,10 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6168	A03	-	structure	Sternalis, variante anatomique conditionnelle du plan antérieur superficiel au grand pectoral ; présence, côté, trajet et innervation non imposés.	TA04:2300	G06;G12;G13;G15	deferred	NON_EVALUE
+C6169	A03	C0505	region	Portion claviculaire du grand pectoral ; architecture et commande à distinguer du territoire sternocostal, pas de masse additionnelle au muscle total.	TA04:2302	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6170	A03	C0505	region	Portion sternocostale du grand pectoral ; ensemble de segments à attaches sternales et costales, limites variables selon les descriptions.	TA04:2303	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6171	A03	C0505	region	Portion abdominale du grand pectoral, conditionnelle, attaches basses aponévrotiques ; ne pas imposer une unité autonome ni doubler les fibres sternocostales.	TA04:2304	G02;G06;G12;G13;G15	deferred	NON_EVALUE
+C6172	A03	C0509	region	Élévateurs longs des côtes, portion du collectif à portée sur deux étages ; mesurer la réponse par niveau, posture et appuis.	TA04:2309	G02;G06;G12;G13	deferred	NON_EVALUE
+C6173	A03	C0509	region	Élévateurs courts des côtes, portion à trajet plus local ; distinguer activité tonique et respiratoire, pas de coefficient uniforme.	TA04:2310	G02;G06;G12;G13	deferred	NON_EVALUE
+C6174	A03	C0514	region	Ligament costo-coracoïdien, repère de renforcement du fascia clavipectoral ; distinguer du ligament costo-claviculaire et ne pas doubler un matériau.	TA04:2319	G06;G08;G12	deferred	NON_EVALUE
+C6175	A03	C0514	region	Membrane costo-coracoïdienne, territoire fascial entre région claviculaire et petit pectoral ; les publications emploient parfois un nom équivalent au fascia entier, maintenir le grain.	TA04:2320	G06;G08;G12	deferred	NON_EVALUE
+C6176	A03	C0514	region	Ligament suspenseur de l'aisselle, continuité fasciale inférieure vers l'aponévrose axillaire ; ni muscle ni conduit autonome.	TA04:2321	G06;G08;G12	deferred	NON_EVALUE

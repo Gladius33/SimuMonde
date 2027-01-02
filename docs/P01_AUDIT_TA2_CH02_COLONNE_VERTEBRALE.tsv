@@ -1,0 +1,96 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1001	21	candidat	C5160	Colonne vertébrale, ensemble segmentaire non additif des vertèbres et jonctions ; ne pas créer un solide superposé ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1002	21	report	-	Rubrique courbures primaires, catégories embryonnaires et régionales note 130, sans solide.	A_REVOIR	VERIFIE_SOURCE
+1003	21	candidat	C5161	Cyphose thoracique, courbure géométrique du rachis thoracique dont évolution dépend du stade et de la posture ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1004	21	candidat	C5162	Cyphose sacrale, courbure de la région sacrum distincte de celle du thorax ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1005	21	report	-	Rubrique courbures secondaires, catégorie de géométrie/posture selon note 131, non stock.	A_REVOIR	VERIFIE_SOURCE
+1006	21	candidat	C5163	Lordose cervicale, courbure régionale à distinguer d'une rotation d'étage, note 131 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1007	21	candidat	C5164	Lordose lombaire, courbure régionale liée au développement et à la posture, note 131 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1008	21	report	-	Scoliose entre parenthèses : variation/état conditionnel à distinguer des courbures saines ; pas de pathologie imposée.	A_REVOIR	VERIFIE_SOURCE
+1009	21	candidat	C5165	Canal vertébral, passage délimité par les étages osseux et tissulaires ; ne pas additionner lumière, méninges, moelle, LCR et espace épidural ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1010	21	candidat	C5160	Rubrique os de la colonne : contexte de l'agrégat, pas de solide additionnel.	A_REVOIR	VERIFIE_SOURCE
+1011	21	candidat	C5166	Vertèbre générique, type à instancier selon niveau, stade et région sans imposer la morphologie de tous les étages ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1012	21	candidat	C5167	Corps vertébral, partie porteuse, interface disco-vertébrale distincte du disque ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1013	21	candidat	C1019	Surface intervertébrale déjà inventoriée ; distinguer de la symphyse C1018 et du disque.	A_REVOIR	VERIFIE_SOURCE
+1014	21	candidat	C1020	Épiphyse annulaire déjà inventoriée en histologie ; stade et fusion à mesurer.	A_REVOIR	VERIFIE_SOURCE
+1015	21	candidat	C5168	Arc vertébral, composante postérieure limitant le foramen, pédicules et lames distingués, note 132 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1016	21	candidat	C5169	Pédicule de l'arc vertébral, liaison entre corps et partie postérieure, distinct des lames ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1017	21	candidat	C5170	Lame de l'arc vertébral, partie postérieure de la limite du canal ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1018	21	candidat	C5171	Portion interarticulaire de la lame, zone comprise entre processus articulaires, note 133 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1019	21	candidat	C5172	Foramen intervertébral, ouverture entre étages adjacents, distinct du foramen central et des racines ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1020	21	candidat	C5173	Incisure vertébrale supérieure, limite osseuse contribuant à l'ouverture intervertébrale ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1021	21	candidat	C5174	Incisure vertébrale inférieure, complément de l'étage adjacent, distincte de l'ouverture complète ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1022	21	candidat	C5175	Foramen vertébral, ouverture locale d'une vertèbre ; leur continuité et les tissus délimitent le canal, non volume supplémentaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1023	21	candidat	C5176	Processus épineux, relief postérieur d'attaches, géométrie dépendant du niveau ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1024	21	candidat	C5177	Processus transverse, relief latéral ; note 134 distingue les éléments costal et transverse en cervical et lombaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1025	21	candidat	C5178	Partie latérale propre du processus transverse en cervical/lombaire, ne pas compter une côte additionnelle ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1026	21	candidat	C5179	Partie costale du processus transverse cervical/lombaire, composante du même processus, note 135 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1027	21	candidat	C5180	Processus articulaire supérieur, support de la facette, non articulation autonome ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1028	21	candidat	C5181	Facette articulaire supérieure, surface opposée à celle de la vertèbre adjacente ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1029	21	candidat	C5182	Processus articulaire inférieur, support de la facette inférieure ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1030	21	candidat	C5183	Facette articulaire inférieure, contrepartie de la facette supérieure de l'étage adjacent, pas contact dupliqué ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1031	21	candidat	C5184	Rubrique C1–C7, rattachement au type régional sans créer d'instance additionnelle.	A_REVOIR	VERIFIE_SOURCE
+1032	21	candidat	C5184	Vertèbre cervicale, type régional C1–C7, formes particulières instanciées selon niveau ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1033	21	candidat	C5185	Processus unciforme des corps cervicaux C3–C7, relief latéral supérieur distinct d'un disque, note 137 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1034	22	candidat	C5186	Foramen transverse cervical, passage osseux distinct du contenu vasculonerveux ; présence de contenu variable selon niveau ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1035	22	candidat	C5187	Tubercule antérieur du processus transverse cervical, relief régional ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1036	22	candidat	C5188	Tubercule postérieur du processus transverse cervical, relief distinct du précédent ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1037	22	candidat	C5189	Sillon du nerf spinal cervical, repère osseux local distinct de la conduction ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1038	22	candidat	C5190	Atlas C1, type particulier, anneau et masses latérales distincts d'un corps vertébral générique ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1039	22	candidat	C5191	Masse latérale de l'atlas, support des deux surfaces articulaires, instancier par côté ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1040	22	candidat	C5192	Surface articulaire supérieure de l'atlas, contact avec condyle occipital C4774 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1041	22	candidat	C5193	Surface articulaire inférieure de l'atlas, contact avec axis, distincte du contact occipital ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1042	22	candidat	C5194	Tubercule d'ancrage du ligament transverse de l'atlas, attache médiale note 139, non ligament ni articulation ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1043	22	candidat	C5195	Arc antérieur de l'atlas, composante de l'anneau avec facette de la dent ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1044	22	candidat	C5196	Fovéa de la dent de l'axis sur l'arc antérieur, contrepartie antérieure de la dent ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1045	22	candidat	C5197	Tubercule antérieur de l'atlas, relief de la face antérieure ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1046	22	candidat	C5198	Arc postérieur de l'atlas, composante postérieure de l'anneau ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1047	22	candidat	C5199	Sillon de l'artère vertébrale, empreinte osseuse distincte de l'artère C0300 et du canal variable ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1048	22	report	-	Canal de l'artère vertébrale de l'atlas entre parenthèses, variante du sillon TA02:1047 ; ne pas imposer une voie différente.	A_REVOIR	VERIFIE_SOURCE
+1049	22	candidat	C5200	Tubercule postérieur de l'atlas, relief distinct d'un long processus épineux ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1050	22	candidat	C5201	Axis C2, type cervical particulier distinct de l'atlas ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1051	22	candidat	C5202	Dent de l'axis, relief osseux médian formant interfaces atlanto-axoïdiennes ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1052	22	candidat	C5203	Apex de la dent de l'axis, repère d'attache distinct du corps et des facettes ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1053	22	candidat	C5204	Surface articulaire antérieure de la dent, contrepartie de la fovéa de l'atlas ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1054	22	candidat	C5205	Surface articulaire postérieure de la dent, contact avec ligament transverse ; pas une seconde dent ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1055	22	candidat	C5206	Vertèbre C6, type régional numéroté, distinct du repère de processus voisin ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1056	22	candidat	C5207	Tubercule carotidien de C6, relief anatomique de son processus transverse, distinct du vaisseau ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1057	22	candidat	C5208	Vertèbre C7 dite proéminente, variante de proéminence relative avec T1 à contrôler (note 141) ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1058	22	candidat	C0492	Rubrique thoracique, rapprochement existant ; pas de solide superposé.	A_REVOIR	VERIFIE_SOURCE
+1059	22	candidat	C0492	Type régional déjà inventorié ; instances selon niveau.	A_REVOIR	VERIFIE_SOURCE
+1060	22	candidat	C5209;C0492;C0493	Facette costale supérieure thoracique, composante du contact par tête costale C0493, dépend du niveau ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1061	22	candidat	C5210;C0492;C0493	Facette costale inférieure thoracique, autre surface de contact par tête costale C0493, pas une articulation additionnelle ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1062	22	candidat	C5211;C0492;C0494	Facette costale du processus transverse thoracique, contact tuberculaire C0494 distinct du contact de tête ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1063	22	candidat	C5212;C0492	Première vertèbre thoracique T1, niveau spécifique avec forme et contacts propres, non type additionnel superposé ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1064	22	report	-	Processus unciforme de T1 occasionnel selon note 142 ; pas d'instance par défaut.	A_REVOIR	VERIFIE_SOURCE
+1065	22	candidat	C5213;C0492	Type des vertèbres thoraciques inférieures, géométrie et contacts de niveaux inférieurs à instancier ; pas de vertèbre supplémentaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1066	23	candidat	C5214;C0492;C0493	Facette costale des vertèbres thoraciques inférieures, surface du contact par tête costale C0493 selon niveau ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1067	23	candidat	C5215	Rubrique lombaire, rattachement au type régional, pas de solide supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+1068	23	candidat	C5215	Vertèbre lombaire, type régional numéroté, morphologie et liaisons propres au niveau ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1069	23	candidat	C5216	Processus accessoire, relief osseux lombaire aussi décrit aux trois derniers étages thoraciques (note 143), ne pas dédoubler ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1070	23	candidat	C5217	Processus mamillaire, relief lombaire également présent aux trois derniers niveaux thoraciques (note 144) ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1071	23	candidat	C5218	Sacrum, assemblage des vertèbres sacrales selon stade de fusion, non addition de pièces et bloc indépendant ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1072	23	candidat	C5219	Base du sacrum, face supérieure en rapport avec la jonction lombo-sacrée, distincte du disque ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1073	23	candidat	C5220	Promontoire sacral, repère de saillie antérieure de la base ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1074	23	candidat	C5221	Aile du sacrum, composante latéralisable distincte de la surface auriculaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1075	23	candidat	C5222	Processus articulaire supérieur du sacrum, support du contact lombo-sacré ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1076	23	candidat	C5223	Partie latérale du sacrum, région de support de jonction sacro-iliaque ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1077	23	candidat	C5224	Surface auriculaire sacrale, contrepartie du contact iliaque, pas jonction entière ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1078	23	candidat	C5225	Tubérosité sacrale, zone d'attache ligamentaire distincte de la surface de contact ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1079	23	candidat	C5226	Face pelvienne du sacrum, frontière ventrale de la structure osseuse, note 145 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1080	23	candidat	C5227	Lignes transverses sacrales, traces de jonction des corps selon maturation, non pièces mécaniques ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1081	23	candidat	C5228	Foramens intervertébraux du sacrum, trajets internes régionaux à distinguer des orifices pelviens/dorsaux ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1082	23	candidat	C5229	Foramens sacrés pelviens, ouvertures de la face pelvienne, distinctes des rameaux et des ouvertures dorsales ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1083	23	candidat	C5230	Face dorsale du sacrum, frontière postérieure, note 145 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1084	23	candidat	C5231	Crête sacrale médiane, relief de la face dorsale, état de fusion à décrire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1085	23	candidat	C5232	Foramens sacrés dorsaux, ouvertures distinctes des pelviennes, contenu à instruire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1086	23	candidat	C5233	Crête sacrale intermédiaire, relief articulaire de la face dorsale distinct de médiane ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1087	23	candidat	C5234	Crête sacrale latérale, relief distinct de l'intermédiaire ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1088	23	candidat	C5235	Corne sacrale, relief caudal en rapport avec corne coccygienne, ne pas supposer contact mobile ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1089	23	candidat	C5236	Canal sacral, partie caudale du canal vertébral, frontières et terminaisons tissulaires distinctes ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1090	23	candidat	C5237	Hiatus sacral, ouverture caudale du canal, présence et morphologie dépendantes du profil ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1091	23	candidat	C5238	Apex du sacrum, limite caudale vers le coccyx ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1092	23	candidat	C5239	Coccyx, assemblage de segments variables selon stade et profil, distinct du sacrum ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1093	23	candidat	C5240	Base coccygienne, limite craniale du contact sacrococcygien ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1094	23	candidat	C5241	Corne coccygienne, relief latéralisable en regard des cornes sacrales, mobilité non présumée ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1095	23	candidat	C5242	Apex du coccyx, extrémité caudale distincte des attaches, note 146 ; rapprochement à contrôler, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

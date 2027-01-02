@@ -1,0 +1,73 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C2725	A16	C2724	component	Protéines associées aux filaments intermédiaires, catégorie fonctionnelle, distinguer fixation et polymère	TH08:H1.00.01.3.02020	G09;G06	deferred	NON_EVALUE
+C2726	A16	C2724	component	Filament à alpha-internexine, composition et contexte neuronal à préciser	TH08:H1.00.01.3.02021	G09;G12;G13	deferred	NON_EVALUE
+C2727	A16	C2724	component	Filament de cytokératines générique, distinguer famille d'isoformes et occurrences C2192/C2197	TH08:H1.00.01.3.02022	G09;G06	deferred	NON_EVALUE
+C2728	A16	C2724	component	Filament de desmine, assemblage spécialisé et territoire à préciser	TH08:H1.00.01.3.02023	G01;G02;G06;G09	deferred	NON_EVALUE
+C2729	A16	C2724	component	Filament de filensine, catégorie spécialisée du contexte cristallin à instruire	TH08:H1.00.01.3.02024	G09;G13	deferred	NON_EVALUE
+C2730	A16	C2724	component	Filament à nestine, présence conditionnelle et non marqueur exclusif de cellule souche	TH08:H1.00.01.3.02025	G09;G15	deferred	NON_EVALUE
+C2731	A16	C2724	component	Filament de périphérine, contexte cellulaire et assemblages à établir	TH08:H1.00.01.3.02026	G09;G12;G13	deferred	NON_EVALUE
+C2732	A16	C2724	component	Filament de syncollin selon libellé de TH08, correspondance moléculaire historique à arbitrer sans identité automatique	TH08:H1.00.01.3.02027	G09;G06	deferred	NON_EVALUE
+C2733	A16	C2724	component	Filament de synémine, vérifier partenaire et rôle d'assemblage	TH08:H1.00.01.3.02028	G09;G06	deferred	NON_EVALUE
+C2734	A16	C2724	component	Filament de vimentine, distribution et coexpression selon territoire	TH08:H1.00.01.3.02029	G09;G06	deferred	NON_EVALUE
+C2735	A16	C2724	component	Filament glial de type GFAP, localisation et composition à préciser	TH08:H1.00.01.3.02030	G09;G12;G13	deferred	NON_EVALUE
+C2736	A16	C2724	component	Neurofilament, catégorie d'assemblage et sous-unités selon contexte	TH08:H1.00.01.3.02031	G09;G12;G13	deferred	NON_EVALUE
+C2737	A16	C2727	component	Tonofilament, terme historique de faisceau selon note 28, non un filament de kératine unique	TH08:H1.00.01.3.02032	G09;G06	deferred	NON_EVALUE
+C2738	A16	C2737	component	Tonofibrille, ensemble ultrastructural à distinguer d'un filament et de ses protéines	TH08:H1.00.01.3.02033	G09;G06	deferred	NON_EVALUE
+C2739	A16	C2389	process	Apoptose, catégorie de mort cellulaire programmée, distinguer déclenchement, exécution et élimination	TH08:H1.00.01.3.03001	G09;G10;G15	deferred	NON_EVALUE
+C2740	A16	C2739	component	Corps apoptotique, fragment conditionnel, pas une cellule viable nouvellement produite	TH08:H1.00.01.3.03002	G09;G10	deferred	NON_EVALUE
+C2741	A16	C2739	observable	Boursouflure membranaire qualifiée d'apoptotique dans ce contexte, non signe exclusif de mort	TH08:H1.00.01.3.03003	G09	deferred	NON_EVALUE
+C2742	A16	C2739	observable	Bourgeon dans contexte apoptotique, forme et devenir à distinguer de fragment libéré	TH08:H1.00.01.3.03004	G09	deferred	NON_EVALUE
+C2743	A16	C2739	process	Anoïkis, apoptose liée à perte d'adhérence cellule-matrice dans contexte susceptible, non conséquence obligatoire du détachement	TH08:H1.00.01.3.04001	G09;G06	deferred	NON_EVALUE
+C2744	A16	C2401	observable	Dépôt extracellulaire, catégorie de constat, état sain ou pathologique non imposé	TH08:H1.00.01.4.00001	G09;G08	deferred	NON_EVALUE
+C2745	A16	C2744	observable	Granule extracellulaire cristalloïde, forme distincte de l'identité chimique et du diagnostic	TH08:H1.00.01.4.00002	G09;G08	deferred	NON_EVALUE
+C2746	A16	C2744	observable	Dépôt amyloïde, repère d'organisation à qualifier par contexte et méthode, pas état sain obligatoire	TH08:H1.00.01.4.00003	G09;G05	deferred	NON_EVALUE
+C2747	A16	-	signal	Amyline : peptide IAPP à distinguer de son éventuel dépôt amyloïde, forme soluble et rôle endocrine à documenter	TH08:H1.00.01.4.00004	G05;G12;G09	deferred	NON_EVALUE
+C2748	A16	C2389	process	Cycle cellulaire, transitions conditionnelles de populations et cellules, pas progression automatique identique	TH08:H1.00.02.0.00001	G09;G10;G15	deferred	NON_EVALUE
+C2749	A16	C2748	state	Interphase, ensemble d'états hors division, distinguer croissance, réplication et préparation	TH08:H1.00.02.1.00001	G09;G10;G15	deferred	NON_EVALUE
+C2750	A16	C2391	state	Noyau en interphase, géométrie et organisation conditionnelles	TH08:H1.00.02.1.00002	G09;G15	deferred	NON_EVALUE
+C2751	A16	C2748	state	Phase G1 du cycle prolifératif, critères d'entrée et de sortie à établir	TH08:H1.00.02.1.00003	G09;G10;G15	deferred	NON_EVALUE
+C2752	A16	C2748	state	Phase S de synthèse d'ADN, quantité d'ADN et progression temporelle à mesurer	TH08:H1.00.02.1.00004	G09;G10;G15	deferred	NON_EVALUE
+C2753	A16	C2748	state	Phase G2 après synthèse, préparation à la division à distinguer	TH08:H1.00.02.1.00005	G09;G10;G15	deferred	NON_EVALUE
+C2754	A16	C2389	state	G0 ou état quiescent, distinction sortie réversible du cycle et différenciation durable	TH08:H1.00.02.1.00006	G09;G10;G15	deferred	NON_EVALUE
+C2755	A16	C2389	state	Cellule postmitotique, état descriptif distinct d'une quiescence réversible	TH08:H1.00.02.1.00007	G09;G10;G15	deferred	NON_EVALUE
+C2756	A16	C2748	component	Appareil de division cellulaire, ensemble fonctionnel transitoire et non un organite permanent	TH08:H1.00.02.2.00001	G09;G15	deferred	NON_EVALUE
+C2757	A16	C2756	structure	Aster microtubulaire, organisation polaire conditionnelle	TH08:H1.00.02.2.00002	G09;G15	deferred	NON_EVALUE
+C2758	A16	C2756	observable	Arrangement à deux asters, ne pas compter un aster supplémentaire	TH08:H1.00.02.2.00003	G09;G15	deferred	NON_EVALUE
+C2759	A16	C2757	observable	Radiations polaires du dispositif astral, repère de géométrie	TH08:H1.00.02.2.00005	G09;G15	deferred	NON_EVALUE
+C2760	A16	C2757	component	Microtubule astral, distinguer catégorie, extrémités et contacts	TH08:H1.00.02.2.00006	G09;G15	deferred	NON_EVALUE
+C2761	A16	C2757	component	Microtubule rayonnant, catégorie de position à distinguer de l'astral défini fonctionnellement	TH08:H1.00.02.2.00007	G09;G15	deferred	NON_EVALUE
+C2762	A16	C2756	component	Microtubule polaire, repère orienté, ne pas confondre avec fibre entière	TH08:H1.00.02.2.00008	G09;G15	deferred	NON_EVALUE
+C2763	A16	C2756	structure	Fuseau de division, assemblage transitoire de microtubules et partenaires	TH08:H1.00.02.2.00009	G09;G15	deferred	NON_EVALUE
+C2764	A16	C2763	structure	Fuseau mitotique, contexte de ségrégation somatique et autres mitoses	TH08:H1.00.02.2.00010	G09;G15	deferred	NON_EVALUE
+C2765	A16	C2763	structure	Fuseau méiotique, occurrence germinale et stade distinct du fuseau mitotique	TH08:H1.00.02.2.00011	G09;G14;G15	deferred	NON_EVALUE
+C2766	A16	C2763	component	Fibre fusoriale, assemblage à distinguer des microtubules individuels	TH08:H1.00.02.2.00012	G09;G15	deferred	NON_EVALUE
+C2767	A16	C2763	component	Microtubule du fuseau, repère générique d'occurrence, distinct du compte des fibres	TH08:H1.00.02.2.00013	G09;G15	deferred	NON_EVALUE
+C2768	A16	C2766	component	Fibre kinétochorienne, assemblage et attaches variables, ne pas imposer continuité au pôle	TH08:H1.00.02.2.00014	G09;G15	deferred	NON_EVALUE
+C2769	A16	C2768	component	Microtubule attaché au kinétochore, distinction position, état et nombre	TH08:H1.00.02.2.00015	G09;G15	deferred	NON_EVALUE
+C2770	A16	C2766	component	Fibre polaire du fuseau, repère de l'arrangement	TH08:H1.00.02.2.00016	G09;G15	deferred	NON_EVALUE
+C2771	A16	C2770	component	Microtubule polaire du fuseau, contexte distinct de l'ensemble de la fibre	TH08:H1.00.02.2.00017	G09;G15	deferred	NON_EVALUE
+C2772	A16	C2763	region	Plan équatorial de division, descripteur spatial sans membrane ni compartiment	TH08:H1.00.02.2.00018	G09;G15	deferred	NON_EVALUE
+C2773	A16	C2763	region	Pôle du fuseau, repère d'organisation non organite supplémentaire	TH08:H1.00.02.2.00019	G09;G15	deferred	NON_EVALUE
+C2774	A16	C2763	observable	Vestige du fuseau, repère transitoire distinct du nombre de fuseaux fonctionnels	TH08:H1.00.02.2.00020	G09;G15	deferred	NON_EVALUE
+C2775	A16	C2748	process	Mitose ou phase M selon TH08, distinguer division nucléaire et cytoplasmique	TH08:H1.00.02.3.00001	G09;G10;G15	deferred	NON_EVALUE
+C2776	A16	C2389	state	Cellule en mitose, état et critères observables, non nouvelle lignée	TH08:H1.00.02.3.00002	G09;G15	deferred	NON_EVALUE
+C2777	A16	C2391	state	Noyau en mitose, terme de source à confronter à la réorganisation de l'enveloppe	TH08:H1.00.02.3.00003	G09;G15	deferred	NON_EVALUE
+C2778	A16	C2775	observable	Période mitotique, durée et fenêtre selon méthode, pas constante	TH08:H1.00.02.3.00004	G09;G15	deferred	NON_EVALUE
+C2779	A16	C2775	process	Cytocinèse, séparation cytoplasmique, distinguer scission complète et partage nucléaire	TH08:H1.00.02.3.00005	G09;G15	deferred	NON_EVALUE
+C2780	A16	C2775	process	Caryocinèse, processus de division nucléaire, distinct de la séparation cytoplasmique	TH08:H1.00.02.3.00006	G09;G15	deferred	NON_EVALUE
+C2781	A16	C2775	state	Prophase, étape mitotique conditionnelle identifiée par critères à documenter	TH08:H1.00.02.3.00007	G09;G15	deferred	NON_EVALUE
+C2782	A16	C2554	state	Chromatine compacte en contexte de division, ne pas assimiler à toute hétérochromatine	TH08:H1.00.02.3.00008	G09;G15	deferred	NON_EVALUE
+C2783	A16	C2554	state	Chromatine dispersée en contexte de division, ne pas assimiler à toute euchromatine	TH08:H1.00.02.3.00009	G09;G15	deferred	NON_EVALUE
+C2784	A16	C2775	state	Prométaphase, étape mitotique ; frontières avec prophase et métaphase à expliciter	TH08:H1.00.02.3.00010	G09;G15	deferred	NON_EVALUE
+C2785	A16	C2775	state	Métaphase, état de congression et contrôle des attaches à instruire	TH08:H1.00.02.3.00011	G09;G15	deferred	NON_EVALUE
+C2786	A16	C2772	observable	Plaque équatoriale chromosomique, distribution au plan équatorial, non lame tissulaire	TH08:H1.00.02.3.00012	G09;G15	deferred	NON_EVALUE
+C2787	A16	C2775	state	Anaphase, étape de ségrégation chromosomique	TH08:H1.00.02.3.00013	G09;G15	deferred	NON_EVALUE
+C2788	A16	C2787	process	Anaphase A, déplacement chromosomique relatif aux pôles, distinguer variation de distance entre pôles	TH08:H1.00.02.3.00014	G09;G15	deferred	NON_EVALUE
+C2789	A16	C2787	process	Anaphase B, modification de distance entre pôles, pas deuxième déplacement identique de chromosome	TH08:H1.00.02.3.00015	G09;G15	deferred	NON_EVALUE
+C2790	A16	C2775	state	Télophase, réorganisation des noyaux, chevauchement temporel avec la cytocinèse à instruire	TH08:H1.00.02.3.00016	G09;G15	deferred	NON_EVALUE
+C2791	A16	C2779	observable	Constriction cytoplasmique, géométrie et évolution à mesurer	TH08:H1.00.02.3.00017	G09;G15	deferred	NON_EVALUE
+C2792	A16	C2779	region	Sillon de division, frontière transitoire et fermeture distinctes	TH08:H1.00.02.3.00018	G09;G15	deferred	NON_EVALUE
+C2793	A16	C2779	structure	Corps intermédiaire de division, repère de connexion avant séparation complète	TH08:H1.00.02.3.00019	G09;G15	deferred	NON_EVALUE
+C2794	A16	C2779	observable	Corpuscule résiduel après division, contexte distinct du corps résiduel lysosomal C2651	TH08:H1.00.02.3.00020	G09;G15	deferred	NON_EVALUE
+C2795	A16	C2391	component	Chromosome, unité génomique organisée, distinguer copie, molécule d'ADN et chromatide	TH08:H1.00.02.3.00021	G09;G15	deferred	NON_EVALUE
+C2796	A16	C2795	observable	Étalement chromosomique, préparation d'observation, pas nouveau stock génomique	TH08:H1.00.02.3.00022	G09;G15	deferred	NON_EVALUE

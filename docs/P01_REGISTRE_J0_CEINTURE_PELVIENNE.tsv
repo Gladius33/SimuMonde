@@ -1,0 +1,52 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5411	A01	C5403	structure	Os coxal, paire latéralisée résultant de trois composants dont maturation et fusion varient ; pas de masse supplémentaire	TA02:1307	G06;G11	deferred	NON_EVALUE
+C5412	A01	C5411	region	Acétabulum, creux latéral composé des trois territoires osseux ; cartilage, labrum et cavité articulaire distincts	TA02:1308	G06;G11	deferred	NON_EVALUE
+C5413	A01	C5412	region	Rebord acétabulaire, limite osseuse autour de la dépression, distinct du labrum	TA02:1309	G06	deferred	NON_EVALUE
+C5414	A01	C5412	region	Fosse acétabulaire, zone centrale non équivalente à la surface lunaire	TA02:1310	G06	deferred	NON_EVALUE
+C5415	A01	C5412	region	Incisure acétabulaire, discontinuité inférieure du rebord, distincte du ligament transverse	TA02:1311	G06	deferred	NON_EVALUE
+C5416	A01	C5412	interface	Surface lunaire acétabulaire, surface articulaire périphérique vers la tête fémorale, non fosse centrale	TA02:1312	G06	deferred	NON_EVALUE
+C5417	A01	C5411	region	Branche ischiopubienne, continuité entre branches ischiatique et pubienne inférieure ; pas de pièce supplémentaire	TA02:1313	G06;G03;G05;G14	deferred	NON_EVALUE
+C5418	A01	C5411	region	Foramen obturé, ouverture délimitée par ischium et pubis, distincte de membrane et canal obturateur	TA02:1314	G06;G03;G05;G14	deferred	NON_EVALUE
+C5419	A01	C5411	region	Grande incisure ischiatique, limite osseuse postérieure distincte du foramen complété par ligaments	TA02:1315	G06;G03;G05;G14	deferred	NON_EVALUE
+C5420	A01	C5411	interface	Grand foramen ischiatique, passage ostéoligamentaire constitué à partir de la grande incisure ; contenus à instruire, pas second os	TA02:1316	G06;G03;G05;G14	deferred	NON_EVALUE
+C5421	A01	C5411	structure	Ilium, composant supérieur de l'os coxal et territoire acétabulaire ; état de fusion propre	TA02:1317	G06;G11	deferred	NON_EVALUE
+C5422	A01	C5421	structure	Corps de l'ilium, portion participant à l'acétabulum, distincte de l'aile	TA02:1318	G06;G11	deferred	NON_EVALUE
+C5423	A01	C5422	region	Sillon supra-acétabulaire, repère postérosupérieur d'attache du droit fémoral réfléchi (note 172)	TA02:1319	G06	deferred	NON_EVALUE
+C5424	A01	C5421	region	Ligne arquée de l'ilium, contribution à la ligne terminale C5408, non deuxième frontière	TA02:1320	G06;G03;G05;G14	deferred	NON_EVALUE
+C5425	A01	C5421	structure	Aile iliaque, partie élargie du composant iliaque (note 173)	TA02:1321	G06;G11	deferred	NON_EVALUE
+C5426	A01	C5425	region	Crête iliaque, bord supérieur et repère d'insertion, maturation apophysaire à instruire	TA02:1322	G06;G11	deferred	NON_EVALUE
+C5427	A01	C5426	region	Lèvre externe de crête iliaque, territoire d'attache distinct de l'interne	TA02:1323	G06	deferred	NON_EVALUE
+C5428	A01	C5427	structure	Tubercule iliaque de la crête, relief local distinct de l'épine antérosupérieure	TA02:1324	G06	deferred	NON_EVALUE
+C5429	A01	C5426	region	Ligne intermédiaire de la crête, repère entre lèvres (note 174)	TA02:1325	G06	deferred	NON_EVALUE
+C5430	A01	C5426	region	Lèvre interne de crête iliaque, territoire d'attache distinct de l'externe	TA02:1326	G06	deferred	NON_EVALUE
+C5431	A01	C5425	structure	Épine iliaque antérosupérieure, repère osseux et d'attaches	TA02:1327	G06	deferred	NON_EVALUE
+C5432	A01	C5425	structure	Épine iliaque antéro-inférieure, relief distinct de l'antérosupérieure	TA02:1328	G06	deferred	NON_EVALUE
+C5433	A01	C5425	structure	Épine iliaque postérosupérieure, repère du bord postérieur	TA02:1329	G06	deferred	NON_EVALUE
+C5434	A01	C5425	structure	Épine iliaque postéro-inférieure, repère distinct de la postérosupérieure	TA02:1330	G06	deferred	NON_EVALUE
+C5435	A01	C5425	region	Fosse iliaque, dépression médiale et territoire d'attache distinct de l'espace viscéral	TA02:1331	G06	deferred	NON_EVALUE
+C5436	A01	C5425	region	Face glutéale de l'ilium, surface latérale (note 175), repère de territoires musculaires	TA02:1332	G06	deferred	NON_EVALUE
+C5437	A01	C5436	region	Ligne glutéale antérieure, limite d'attaches sur la face glutéale	TA02:1333	G06	deferred	NON_EVALUE
+C5438	A01	C5436	region	Ligne glutéale postérieure, repère distinct de l'antérieure	TA02:1334	G06	deferred	NON_EVALUE
+C5439	A01	C5436	region	Ligne glutéale inférieure, repère supra-acétabulaire distinct du sillon 1319	TA02:1335	G06	deferred	NON_EVALUE
+C5440	A01	C5421	region	Face sacropelvienne iliaque, ensemble de régions vers sacrum et bassin	TA02:1336	G06	deferred	NON_EVALUE
+C5441	A01	C5440	interface	Surface auriculaire iliaque, en regard de la surface sacrale C5224 ; non articulation entière	TA02:1337	G06	deferred	NON_EVALUE
+C5442	A01	C5440	structure	Tubérosité iliaque, région rugueuse d'attache distincte de la surface auriculaire	TA02:1338	G06	deferred	NON_EVALUE
+C5443	A01	C5411	structure	Ischium, composant postéro-inférieur de l'os coxal et participant acétabulaire	TA02:1339	G06;G11	deferred	NON_EVALUE
+C5444	A01	C5443	structure	Corps de l'ischium, comprend l'ancienne branche supérieure selon note 176	TA02:1340	G06	deferred	NON_EVALUE
+C5445	A01	C5443	structure	Branche de l'ischium, ancienne branche inférieure (note 177), converge vers branche pubienne	TA02:1341	G06	deferred	NON_EVALUE
+C5446	A01	C5443	structure	Tubérosité ischiatique, relief inférieur de charge et d'attaches, non point de charge imposé	TA02:1342	G06;G11	deferred	NON_EVALUE
+C5447	A01	C5443	structure	Épine ischiatique, repère entre incisures ischiatiques, distinct des épines iliaques	TA02:1343	G06;G03;G05;G14	deferred	NON_EVALUE
+C5448	A01	C5443	region	Petite incisure ischiatique, limite osseuse entre épine et tubérosité	TA02:1344	G06;G03;G05;G14	deferred	NON_EVALUE
+C5449	A01	C5443	interface	Petit foramen ischiatique, passage ostéoligamentaire distinct de la petite incisure et de ses contenus	TA02:1345	G06;G03;G05;G14	deferred	NON_EVALUE
+C5450	A01	C5411	structure	Pubis, composant antérieur de l'os coxal et territoire acétabulaire	TA02:1346	G06;G11	deferred	NON_EVALUE
+C5451	A01	C5450	structure	Corps pubien, portion médiale entre branches, support de la surface symphysaire	TA02:1347	G06	deferred	NON_EVALUE
+C5452	A01	C5451	structure	Tubercule pubien, relief d'attaches distinct de la crête	TA02:1348	G06;G03;G05;G14	deferred	NON_EVALUE
+C5453	A01	C5451	interface	Surface symphysaire du pubis, contact en regard de l'autre pubis ; disque et jonction distincts	TA02:1349	G06;G03;G05;G14	deferred	NON_EVALUE
+C5454	A01	C5451	region	Crête pubienne, bord supérieur médial distinct du pecten (note 178)	TA02:1350	G06;G03;G05;G14	deferred	NON_EVALUE
+C5455	A01	C5450	structure	Branche supérieure du pubis, continuité vers acétabulum	TA02:1351	G06	deferred	NON_EVALUE
+C5456	A01	C5455	region	Éminence iliopubienne, relief à la transition des composants iliaque et pubien	TA02:1352	G06	deferred	NON_EVALUE
+C5457	A01	C5455	region	Pecten du pubis, ligne pectinée contribuant à la limite du détroit supérieur, distinct de la crête pubienne	TA02:1353	G06;G03;G05;G14	deferred	NON_EVALUE
+C5458	A01	C5455	region	Crête obturatrice, repère de limite et d'attaches de la région obturatrice	TA02:1354	G06;G03;G05;G14	deferred	NON_EVALUE
+C5459	A01	C5455	region	Sillon obturateur, limite osseuse du futur canal obturateur, distinct des conduits	TA02:1355	G06;G03;G05;G14	deferred	NON_EVALUE
+C5460	A01	C5455	structure	Tubercule obturateur antérieur, relief local, présence et géométrie à contrôler	TA02:1356	G06	deferred	NON_EVALUE
+C5461	A01	C5450	structure	Branche inférieure du pubis, continuité de la branche ischiopubienne	TA02:1358	G06;G03;G05;G14	deferred	NON_EVALUE

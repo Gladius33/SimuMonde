@@ -1,0 +1,55 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1305	29	repere	-	Rubrique collective os du membre inférieur, pas d'instance ajoutée. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1306	29	repere	-	Rubrique ceinture pelvienne : os coxaux déjà instanciés selon côté, bassin agrégé C5403 sans deuxième solide. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1307	29	candidat	C5411	Os coxal, paire latéralisée résultant de trois composants dont maturation et fusion varient ; pas de masse supplémentaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1308	29	candidat	C5412	Acétabulum, creux latéral composé des trois territoires osseux ; cartilage, labrum et cavité articulaire distincts. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1309	29	candidat	C5413	Rebord acétabulaire, limite osseuse autour de la dépression, distinct du labrum. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1310	29	candidat	C5414	Fosse acétabulaire, zone centrale non équivalente à la surface lunaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1311	30	candidat	C5415	Incisure acétabulaire, discontinuité inférieure du rebord, distincte du ligament transverse. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1312	30	interface_a_relier	C5416	Surface lunaire acétabulaire, surface articulaire périphérique vers la tête fémorale, non fosse centrale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1313	30	candidat	C5417	Branche ischiopubienne, continuité entre branches ischiatique et pubienne inférieure ; pas de pièce supplémentaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1314	30	candidat	C5418	Foramen obturé, ouverture délimitée par ischium et pubis, distincte de membrane et canal obturateur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1315	30	candidat	C5419	Grande incisure ischiatique, limite osseuse postérieure distincte du foramen complété par ligaments. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1316	30	interface_a_relier	C5420	Grand foramen ischiatique, passage ostéoligamentaire constitué à partir de la grande incisure ; contenus à instruire, pas second os. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1317	30	candidat	C5421	Ilium, composant supérieur de l'os coxal et territoire acétabulaire ; état de fusion propre. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1318	30	candidat	C5422	Corps de l'ilium, portion participant à l'acétabulum, distincte de l'aile. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1319	30	candidat	C5423	Sillon supra-acétabulaire, repère postérosupérieur d'attache du droit fémoral réfléchi (note 172). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1320	30	candidat	C5424	Ligne arquée de l'ilium, contribution à la ligne terminale C5408, non deuxième frontière. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1321	30	candidat	C5425	Aile iliaque, partie élargie du composant iliaque (note 173). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1322	30	candidat	C5426	Crête iliaque, bord supérieur et repère d'insertion, maturation apophysaire à instruire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1323	30	candidat	C5427	Lèvre externe de crête iliaque, territoire d'attache distinct de l'interne. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1324	30	candidat	C5428	Tubercule iliaque de la crête, relief local distinct de l'épine antérosupérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1325	30	candidat	C5429	Ligne intermédiaire de la crête, repère entre lèvres (note 174). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1326	30	candidat	C5430	Lèvre interne de crête iliaque, territoire d'attache distinct de l'externe. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1327	30	candidat	C5431	Épine iliaque antérosupérieure, repère osseux et d'attaches. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1328	30	candidat	C5432	Épine iliaque antéro-inférieure, relief distinct de l'antérosupérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1329	30	candidat	C5433	Épine iliaque postérosupérieure, repère du bord postérieur. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1330	30	candidat	C5434	Épine iliaque postéro-inférieure, repère distinct de la postérosupérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1331	30	candidat	C5435	Fosse iliaque, dépression médiale et territoire d'attache distinct de l'espace viscéral. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1332	30	candidat	C5436	Face glutéale de l'ilium, surface latérale (note 175), repère de territoires musculaires. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1333	30	candidat	C5437	Ligne glutéale antérieure, limite d'attaches sur la face glutéale. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1334	30	candidat	C5438	Ligne glutéale postérieure, repère distinct de l'antérieure. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1335	30	candidat	C5439	Ligne glutéale inférieure, repère supra-acétabulaire distinct du sillon 1319. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1336	30	candidat	C5440	Face sacropelvienne iliaque, ensemble de régions vers sacrum et bassin. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1337	30	interface_a_relier	C5441	Surface auriculaire iliaque, en regard de la surface sacrale C5224 ; non articulation entière. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1338	30	candidat	C5442	Tubérosité iliaque, région rugueuse d'attache distincte de la surface auriculaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1339	30	candidat	C5443	Ischium, composant postéro-inférieur de l'os coxal et participant acétabulaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1340	30	candidat	C5444	Corps de l'ischium, comprend l'ancienne branche supérieure selon note 176. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1341	30	candidat	C5445	Branche de l'ischium, ancienne branche inférieure (note 177), converge vers branche pubienne. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1342	30	candidat	C5446	Tubérosité ischiatique, relief inférieur de charge et d'attaches, non point de charge imposé. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1343	30	candidat	C5447	Épine ischiatique, repère entre incisures ischiatiques, distinct des épines iliaques. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1344	30	candidat	C5448	Petite incisure ischiatique, limite osseuse entre épine et tubérosité. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1345	30	interface_a_relier	C5449	Petit foramen ischiatique, passage ostéoligamentaire distinct de la petite incisure et de ses contenus. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1346	30	candidat	C5450	Pubis, composant antérieur de l'os coxal et territoire acétabulaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1347	30	candidat	C5451	Corps pubien, portion médiale entre branches, support de la surface symphysaire. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1348	30	candidat	C5452	Tubercule pubien, relief d'attaches distinct de la crête. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1349	30	interface_a_relier	C5453	Surface symphysaire du pubis, contact en regard de l'autre pubis ; disque et jonction distincts. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1350	30	candidat	C5454	Crête pubienne, bord supérieur médial distinct du pecten (note 178). Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1351	31	candidat	C5455	Branche supérieure du pubis, continuité vers acétabulum. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1352	31	candidat	C5456	Éminence iliopubienne, relief à la transition des composants iliaque et pubien. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1353	31	candidat	C5457	Pecten du pubis, ligne pectinée contribuant à la limite du détroit supérieur, distinct de la crête pubienne. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1354	31	candidat	C5458	Crête obturatrice, repère de limite et d'attaches de la région obturatrice. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1355	31	candidat	C5459	Sillon obturateur, limite osseuse du futur canal obturateur, distinct des conduits. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1356	31	candidat	C5460	Tubercule obturateur antérieur, relief local, présence et géométrie à contrôler. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1357	31	report	-	Tubercule obturateur postérieur entre parenthèses : variante conditionnelle, aucune instance par défaut. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1358	31	candidat	C5461	Branche inférieure du pubis, continuité de la branche ischiopubienne. Rapprochement documentaire, fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

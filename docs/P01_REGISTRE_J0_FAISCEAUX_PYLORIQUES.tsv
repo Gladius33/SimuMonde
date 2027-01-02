@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6607	A07	C1995	tissue	Faisceaux longitudinaux internes du sphincter pylorique décrits chez l'humain, continuités en direction duodénale et avec faisceaux circulaires ; distinction anatomique régionale, fonction individuelle non démontrée.	PMID:34635718	G05;G06;G12;G13;G15	deferred	NON_EVALUE
+C6608	A07	C1995	tissue	Faisceaux circulaires sphinctériens pyloriques, connexions régionales avec faisceaux longitudinaux externes gastriques et internes sphinctériens ; ne pas les additionner au volume parental ni confondre connexion morphologique et activation.	PMID:34635718	G05;G06;G12;G13;G15	deferred	NON_EVALUE

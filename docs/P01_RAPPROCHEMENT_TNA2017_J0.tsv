@@ -1,0 +1,538 @@
+tna2017_id	chapitre_pdf	pages_de_relecture	TA2_repere	C_propose	relation	motif
+349	1	10	TA12:4516	C0295	rattachement	Même ensemble topologique, non additif.
+350	1	10	TA12:4463	C0291	rattachement	Répétition de l'axe dans le cercle, pas de nouvel axe.
+351	1	11	TA12:4516	C0293;C9140	contexte	Axe cérébral antérieur dans liste du cercle ; segment précommunicant à distinguer de l'axe entier.
+352	1	11	TA12:4517	C9237	rattachement	Même classe que TNA445, pas deux connexions obligatoires.
+353	1	11	TA12:4521	C9254	rattachement	Même classe dans le cercle.
+355	1	11	TA12:4523	C0303;C9270	contexte	Axe cérébral postérieur listé dans le cercle ; portion P1 seule composante longitudinale précommunicante. Réemploi TA4565 §396, axe et P1 distincts.
+357	1	11	TA12:4463	C0291	rattachement	Axe détaillé selon note 12 ; même identifiant que 350.
+358	1	11	TA12:4463	C8982	rattachement	Segment cervical, frontières à valider.
+359	1	11	TA12:4367;TA12:4463	C0288;C8737;C8738	rattachement	Sinus et bulbe déjà répertoriés, champ barosensible distinct.
+361	1	11	TA12:4463	C8983	rattachement	Segment pétreux selon note 12 ; distinct du canal.
+362	1	11	TA12:4464	C8991	rattachement	Rameaux caroticotympaniques, présence et détection variables.
+363	1	11	TA12:4454	C8958;C8959	rattachement	Vidienne réemployée ; origine interne ou raccord conditionnel, pas de second vaisseau.
+367	1	11	TA12:4463	C8984	rattachement	Transition au-dessus du foramen déchiré, note 12.
+368	1	11	TA12:4463	C8985	rattachement	Segment caverneux, distinct du sinus veineux.
+369	1	11	TA12:4466	C8993	rattachement	Tronc postérieur rapproché de MHT ; vérifier divisions et origines.
+370	1	11	TA12:4466	C8995	rattachement	Rameau méningé postérieur, concordance de chaque subdivision à instruire.
+372	1	11	TA12:4466	C8996	contexte	Territoire basal tentoriel, origine et concordance exacte à vérifier ; non équivalence avec 387.
+386	1	11	TA12:4466	C8994	rattachement	Tronc latéral rapproché du tronc inférolatéral selon provenance.
+387	1	11	TA12:4466	C8996	contexte	Rameau tentoriel marginal, repère distinct de 372 ; concordance selon provenance.
+390	1	12	TA12:4467	C1602;C9000	rattachement	Hypophysaire inférieure, origine variable ; position dans TNA ne fixe pas le tronc d'origine.
+393	1	12	TA12:4463	C8986	rattachement	Segment clinoïdien, limites durales et veines variables.
+394	1	12	TA12:4463	C8987	rattachement	Segment ophtalmique, distinct de la branche C0292.
+395	1	12	TA12:4466	C8998	contexte	Rameau méningé du segment ophtalmique TNA, rapprochement contextuel avec rameau supraclinoïdien ; origine exacte non établie.
+396	1	12	TA12:4469	C0292	rattachement	Axe ophtalmique, provenance variable, ne pas confondre segment carotide homonyme.
+397	1	12	TA12:4463	C9251	rattachement	Collectif de provenance ophtalmique carotidienne, limites Gibo/TNA à distinguer.
+398	1	12	TA12:4463	C9252;C9001	contexte	Apport chiasmatique carotidien constaté, origine précise C6 et identité individuelle à instruire.
+399	1	12	TA12:4463	C9253;C9001	contexte	Apport du nerf optique, distinction branches directes/hypophysaires et portion exacte.
+400	1	12	TA12:4463	C9251;C9246	contexte	Tractus sous C6 dans TNA ; preuve directe pour portion communicante C7 distincte ; pas de rameau C6 individualisé démontré.
+401	1	12	TA12:4463;TA12:4520	C8988	rattachement	Segment C7, deux sous-portions C9243/C9244 non additives ; pas équivalence avec l'artère communicante.
+402	1	12	TA12:4521	C9254	rattachement	Même classe au départ carotidien.
+403	1	12	TA12:4501	C9111	rattachement	Repère de départ carotidien, même axe que 410.
+404	1	12	TA12:4468	C1594;C9001	rattachement	Hypophysaires supérieures, origines variables, ne pas imposer le seul segment communicant.
+405	1	12	TA12:4520	C9245	rattachement	Collectif direct C7, non additif.
+406	1	12	TA12:4520	C9246	rattachement	Branches du tractus de portion proximale attestées.
+407	1	12	TA12:4520	C9250;C9245	contexte	Corticale directe attestée en région temporale, identité avec rameau uncal ou autre rameau à vérifier.
+408	1	12	TA12:4520	C9250	rattachement	Uncale de provenance directe carotidienne ; distincte des autres axes.
+409	1	12	TA12:4465	C8992	rattachement	Repère non additif selon note 14, limites variables.
+410	1	12	TA12:4501	C9111	rattachement	Axe détaillé, réemploi 403.
+411	1	12	TA12:4501	C9117	source_registre_C	Rameaux pour plexus latéral, apport postérieur à distinguer.
+412	1	12	TA12:4501	C0487	contexte	Repère conditionnel : branche antérieure non confirmée par étude directe ; réseau de toile surtout postérieur (PMID:6399831).
+413	1	12	TA12:4501	C9120	source_registre_C	Collectif perforantes, pas de stock ajouté.
+414	1	12	TA12:4501	C9121	source_registre_C	Rameaux à provenance choroïdienne antérieure, distincts des lenticulostriés.
+415	1	12	TA12:4501	C9125	source_registre_C	Apport possible et non constant, distinguer TNA398.
+416	1	12	TA12:4501	C9122	source_registre_C	Rameaux du tractus optique d'origine choroïdienne, distincts des carotidiens directs.
+417	1	12	TA12:4501	C9123	source_registre_C	Rameaux du genouillé latéral, tissu C4013 distinct.
+418	1	12	TA12:4501	C9126	source_registre_C	Apport antérieur identifié, autres segments non assimilés.
+419	1	12	TA12:4501	C9127	source_registre_C	Collectif, sous-territoires séparés.
+420	1	12	TA12:4501	C9128	source_registre_C	Provenance variable, distincte du genou artériel.
+421	1	12	TA12:4501	C9129	source_registre_C	Apport postérieur démontré anatomiquement, étendue variable.
+422	1	12	TA12:4501	C9130	source_registre_C	Territoire capsulaire distinct du trajet optique.
+423	1	12	TA12:4501	C9131	source_registre_C	Apports pallidaux variables, tissu C1467–C1470 distinct.
+424	1	12	TA12:4501	C9132	source_registre_C	Tissu C1462 distinct, apports alternatifs à instruire.
+425	1	12	TA12:4501	C9133	source_registre_C	Apport variable, note 15 renvoie à Duvernoy et Huther (PMID:9802856).
+426	1	12	TA12:4501	C4134	contexte	TNA mentionne rameaux ; étude ciblée décrit origine postérieure dans les spécimens injectés. Pas de branche antérieure individualisée.
+427	1	12	TA12:4501	C4154	contexte	Relation à instruire, C4154 repère partiel ; ne pas assimiler fimbria à l'ensemble du fornix.
+428	1	12	TA12:4501	C9134	source_registre_C	Rameaux conditionnels documentés ; ne pas assimiler TNA408 ou 488.
+429	1	13	TA12:4501	C9135	contexte	Concordance régionale au prépiriforme C4125, identité exacte de TNA429 ouverte.
+430	1	13	TA12:4501	C9136	source_registre_C	Apport non exclusif ; dominance divergente selon séries.
+431	1	13	TA12:4501	C1549	contexte	Repère conditionnel, pas de branche choroïdienne antérieure directe établie.
+432	1	13	TA12:4501	C0242	contexte	Conditionnel ; pas de correspondance directe par noyau à ce stade.
+433	1	13	TA12:4501	C9137	source_registre_C	Contributions variables, territoire nucléaire exact à instruire.
+434	1	13	TA12:4501	C9138	source_registre_C	Apport minoritaire rapporté, série récente décrit apport postérieur.
+435	1	13	TA12:4501	C3969	contexte	Contexte mésencéphalique seul, preuve primaire spécifique non établie.
+436	1	13	TA12:4501	C9139	source_registre_C	Apport pédonculaire établi, sous-territoires variables.
+438	1	13	TA12:4502	C0293	rattachement	Axe réemployé, note 666.
+439	1	13	TA12:4502;TA12:4519	C9140	rattachement	A1 réemployé, même repère C9140.
+440	1	13	TA12:4503	C9149	source_registre_C	Collectif A1 distinct des branches communicantes.
+441	1	13	TA12:4503	C9150	source_registre_C	Rameaux courts, note 16.
+442	1	13	TA12:4503	C9151	contexte	Distribution supraoptique régionale ; rameau individuel non isolé.
+443	1	13	TA12:4503	C9151	source_registre_C	Perforantes A1, sites d'entrée distincts des territoires.
+444	1	13	TA12:4503	C9151;C1501	contexte	Territoire préoptique, provenance individuelle à instruire.
+445	1	13	TA12:4517	C9237	rattachement	Communicante antérieure, même repère que TNA352.
+446	1	13	TA12:4518	C9239	rattachement	Collectif propre à la communicante, distinct d'A1.
+447	1	13	TA12:4518	C9240	contexte	Repère suprachiasmatique ; provenance et territoire documentés, concordance individuelle à vérifier.
+448	1	13	TA12:4518	C9156;C9239	contexte	Rameau commissural médian nommé par TNA, distribution commissurale documentée sans preuve de concordance exacte.
+449	1	13	TA12:4518	C9242	rattachement	Callosale médiane conditionnelle, extension distale distincte de la subcallosale ; configurations à vérifier.
+450	1	13	TA12:4502	C9141	source_registre_C	Portion distale non additive.
+451	1	13	TA12:4502	C9142	source_registre_C	A2, infracalleux.
+452	1	13	TA12:4503	C9152	source_registre_C	Striée longue récurrente, origine variable.
+453	1	13	TA12:4504	C9157	source_registre_C	Orbitofrontale médiale distincte de la latérale.
+454	1	13	TA12:4504	C9158	source_registre_C	Postérieure note17, relation de branchement avec médiale à arbitrer.
+455	1	13	TA12:4502	C9160	source_registre_C	Frontopolaire distincte, origine variable.
+456	1	13	TA12:4503	C9153	source_registre_C	Collectif A2, provenance distincte de communicante.
+457	1	13	TA12:4503	C9153;C1501	contexte	Distribution régionale, rameau A2 hypothalamique non isolé.
+458	1	13	TA12:4503	C9153;C9156	contexte	Apports septaux documentés depuis communicante, branche A2 directe non établie.
+459	1	13	TA12:4503	C9153;C9156	contexte	Commissure antérieure cérébrale, provenance A2 à confirmer.
+460	1	13	TA12:4503	C4154;C9156	contexte	Fornix, repère partiel ; apport A2 direct non établi.
+461	1	13	TA12:4503	C9154;C9152	contexte	Rameaux A2 vers substance perforée ; ne pas confondre courts et longue.
+462	1	13	TA12:4503	C9155	source_registre_C	Subcallosale conditionnelle, note18 ; origine souvent communicante, non A2 imposée.
+463	1	13	TA12:4507	C9170	source_registre_C	Axe non additif vis-à-vis de C9141.
+464	1	13	TA12:4507	C9172	source_registre_C	Rameaux calleux courts.
+465	1	13	TA12:4507	C9173	source_registre_C	Rameaux calleux longs.
+466	1	13	TA12:4502	C9143	source_registre_C	A3 précalleux.
+467	1	13	TA12:4505	C9162	source_registre_C	Callosomarginale, présence et origine variables.
+468	1	13–14	TA12:4506	C9165	source_registre_C	Frontale anteromédiale ; provenance documentée variable.
+469	1	14	TA12:4506	C9166	source_registre_C	Frontale intermédiaire ; tronc partagé possible.
+470	1	14	TA12:4506	C9167	source_registre_C	Frontale postéromédiale ; provenance A4 possible.
+471	1	14	TA12:4505	C9168;C1441;C4183	contexte	Rameau cingulaire à individualiser, aucun trajet réalisé déduit des seuls repères.
+472	1	14	TA12:4505	C9169	source_registre_C	Paracentral conditionnel ; réemploi au repère 474 sans présumer deux branches.
+473	1	14	TA12:4502	C9144	source_registre_C	A4 supracalleux.
+474	1	14	TA12:4508	C9169	rattachement	Réemploi du paracentral, provenance A4 et C9162 variable ; pas de duplication du repère 472.
+475	1	14	TA12:4508	C9180;C9178;C9179	contexte	Complexe précunéal ; correspondance du repère et du fournisseur principal à confirmer.
+476	1	14	TA12:4502	C9145	source_registre_C	A5 postcalleux.
+477	1	14	TA12:4508	C9178	source_registre_C	Branche pariétale supérieure.
+478	1	14	TA12:4508	C9179	source_registre_C	Branche pariétale inférieure.
+479	1	14	TA12:4508	C9181	contexte	Rameaux pariéto-occipitaux d'origine antérieure, preuve individuelle manquante ; pas de synonymie avec l'axe postérieur.
+480	1	14	TA12:4507	C9176;C9172;C9173;C9174;C9175	contexte	Rameaux calleux inférieurs, identité à établir et distinguer des classes courtes, longues et cingulocalleuses.
+481	1	14	TA12:4509	C0294	rattachement	Axe cérébral moyen existant, non nouveau vaisseau.
+482	1	14	TA12:4509	C9183	source_registre_C	M1 sphénoïdal, limite topographique.
+483	1	14	TA12:4510	C9190	source_registre_C	Collectif note19 ; groupe intermédiaire des dissections non ajouté aux deux classes TNA.
+484	1	14	TA12:4510	C9191	source_registre_C	Classe médiale TNA, équivalence individuelle à vérifier selon classification.
+485	1	14	TA12:4510	C9192	source_registre_C	Classe latérale TNA, origine et territoire variables.
+486	1	14	TA12:4513	C9214	source_registre_C	Temporopolaire, présence et origine variables.
+487	1	14	TA12:4513	C9215	source_registre_C	Temporale antérieure, origine précoce possible.
+488	1	14	TA12:4513	C9216	source_registre_C	Uncale de provenance moyenne, à distinguer des autres provenances.
+489	1	14	TA12:4509	C9184	source_registre_C	M2 insulaire, non synonyme du tronc secondaire.
+490	1	14	TA12:4512	C9200	source_registre_C	Collectif insulaire, sous-types anatomiques non additifs.
+491	1	14	TA12:4509	C9185	source_registre_C	M3 operculaire.
+492	1	14	TA12:4509	C9186	source_registre_C	M4 cortical, non additif vis-à-vis des branches.
+493	1	14	TA12:4513	C9212	source_registre_C	Groupe cortical inférieur, non additif, inclut aussi TNA498.
+494	1	14	TA12:4513	C9215	rattachement	Même classe temporale antérieure que 487 ; individualisation et provenance à vérifier, pas de duplication imposée.
+495	1	14	TA12:4513	C9219	source_registre_C	Temporale moyenne ; individualisation variable.
+496	1	14	TA12:4513	C9220	source_registre_C	Temporale postérieure provenant de cérébrale moyenne.
+497	1	14	TA12:4513	C9221	source_registre_C	Temporo-occipitale de provenance moyenne.
+498	1	14	TA12:4515	C9232;C9212	rattachement	Angulaire dans groupe inférieur, territoire pariétal ; réemploi C9212.
+499	1	14	TA12:4514	C9224	rattachement	Collectif supérieur non additif, à distinguer du tronc.
+500	1	14	TA12:4511	C9197	source_registre_C	Orbitofrontale latérale, réseau commun déjà C9159.
+501	1	14	TA12:4514	C9225	rattachement	Préfrontale et rameaux insulaires, origine variable.
+502	1	14	TA12:4514	C9226	rattachement	Trajet précentral et apports insulaires documentés.
+503	1	14	TA12:4514	C9227	rattachement	Trajet central, contribution à deux reliefs corticaux et perforantes.
+504	1	14	TA12:4515	C9229;C9230	contexte	Repère postcentral distinct dans TNA ; identité au pariétal antérieur ou départ distinct selon observé, pas de dédoublement imposé.
+505	1	14	TA12:4515	C9230;C9229	rattachement	Pariétale antérieure définie notamment par trajet postcentral ; relation individuelle à vérifier.
+506	1	14	TA12:4515	C9231	rattachement	Pariétale postérieure de provenance moyenne, distincte des péricalleuses.
+507	1	14	TA12:4521	C9254	rattachement	Même classe détaillée par les branches.
+508	1	14	TA12:4522	C9258	contexte	Postérolatérales TNA, postéromédiales TA ; provenance commune, partition à instruire.
+509	1	14	TA12:4522	C9259	contexte	Classe antérieure à comparer au regroupement à trois secteurs.
+510	1	14	TA12:4522	C9261	contexte	Classe postérieure à comparer au regroupement à trois secteurs.
+511	1	14	TA12:4522	C9262;C9001	rattachement	Apport chiasmatique de provenance communicante, réseau partagé réemployé.
+512	1	14	TA12:4522	C9263;C1595	rattachement	Territoire tubéral attesté, concordance de branche infundibulo-tubérale non présumée.
+513	1	15	TA12:4522	C9263;C9264	contexte	Directions médiales du collectif, filiation précise non démontrée.
+514	1	15	TA12:4522	C9263;C9264	contexte	Directions latérales du collectif, filiation précise non démontrée.
+515	1	15	TA12:4522	C9266	rattachement	Prémamillaire, origine alternative cérébrale postérieure possible.
+516	1	15	TA12:4522	C9267	rattachement	Apport hypothalamique issu de la prémamillaire.
+517	1	15	TA12:4522	C9268	rattachement	Apport mamillaire issu de la prémamillaire.
+518	1	15	TA12:4522	C9254;C9266	contexte	Proximité du III, preuves nourricières P1/P2 ; origine spécifique prémamillaire non démontrée.
+519	1	15	TA12:4538;TA12:4548	C9322	contexte	Regroupement vertébrobasilaire, non assimilé à une artère ou un volume distinct.
+520	1	15	TA12:4538	C0300	rattachement	Axe vertébral par côté, quatre segments non additifs.
+521	1	15	TA12:4538	C9325	rattachement	Portion prévertébrale, origine et niveau d'entrée variables.
+522	1	15	TA12:4538	C9326	rattachement	Portion cervicale V2, convention de limites à préciser.
+523	1	15	TA12:4529;TA12:4539	C9331;C9302	rattachement	Sous-ensemble V2 du type générique, réemploi TA4539 ; pas de nouveau vaisseau pour chaque désignation.
+524	1	15	TA12:4532;TA12:4539	C9331;C9309;C8428;C8429	contexte	Destination radiculaire du sous-ensemble V2 ; instancier et distinguer antérieure/postérieure.
+525	1	15	TA12:4535;TA12:4539	C9331;C0298;C9313;C9314	contexte	Destination médullaire segmentaire du sous-ensemble V2 ; jonction effective à vérifier.
+526	1	15	TA12:4540	C9334	rattachement	Sous-ensemble musculaire de provenance V2.
+527	1	15	TA12:4538	C9327	rattachement	Portion atlantique V3, limite durale et trajectoire variables.
+528	1	15	TA12:4541;TA12:4379	C9339;C8760	contexte	Rameau de provenance V3 ; le repère TA4379 sous axe pharyngien ne fixe pas cette provenance.
+529	1	15	TA12:4538	C9341	contexte	Variante proatlantique conditionnelle ; pas d'équivalence directe à une vertébrale standard.
+530	1	15	TA12:4540	C9335	rattachement	Sous-ensemble musculaire de provenance V3 ; réemploi C8836 selon connexion.
+531	1	15	TA12:4538	C9328	rattachement	Portion intracrânienne V4 ; origines des branches à vérifier.
+532	1	15	TA12:4541	C9340	rattachement	Sous-ensemble méningé de provenance V4, variante de départ direct ; TNA539 sous PICA à instruire.
+533	1	15	TA12:4542	C9342	rattachement	PICA par origine réelle ; variantes C9343/C9344.
+534	1	15	TA12:4527;TA12:4543	C0297;C9293;C9342	contexte	Origine spinale postérieure via PICA conditionnelle ; réemploi axe longitudinal, pas d'équivalence à toute spinale postérieure.
+535	1	15	TA12:4542	C9352	rattachement	Collectif cortical de PICA, sous-types non additifs.
+536	1	15	TA12:4542	C9353	rattachement	Rameau vermien inférieur, distinct du tronc médial.
+537	1	15	TA12:4542	C9354	rattachement	Rameau cortical tonsillaire, distinct du rameau plexal.
+538	1	15	TA12:4544	C9359	rattachement	Provenance PICA pour rameaux choroïdiens IV ; réseau C9360 partagé.
+539	1	15	TA12:4542;TA12:4541	C9361;C8760	contexte	Rameau méningé conditionnel via PICA, provenance distincte d'un départ vertébral direct.
+540	1	15;72	TA12:4525;TA12:4545	C0296;C9287	contexte	Origine V4 et branche d'apport distinctes de l'axe longitudinal ; réemploi TA4545.
+541	1	15;72	TA12:4546	C9363	rattachement	Collectif médial sous vertébrale, note20 nuances de provenance.
+542	1	15;72	TA12:4546	C9364;C9372	contexte	Groupe antéromédial ; provenance VA ou spinale antérieure selon variante, note20.
+543	1	15;72	TA12:4546	C9365;C9372	contexte	Groupe antérolatéral, provenance réelle à distinguer de position ; note20.
+544	1	15;72	TA12:4547	C9366	rattachement	Latérales courtes d'origine vertébrale, distinguer homologues PICA.
+545	1	15;72	TA12:4547	C9367;C9371	contexte	Groupe postérieur long, non synonyme du groupe latéral TA4547 ; provenance et connexions variables.
+546	1	15	TA12:4548	C0301	rattachement	Axe basilaire distinct du regroupement TNA519 et de la jonction TA4549 ; formes et segments conditionnels.
+547	1	15	TA12:4550	C9387	rattachement	AICA axe, départ conditionnel C9388.
+548	1	15	TA12:4551	C9403	rattachement	Même classe que TNA4366 ; départ variable, ne pas assimiler à subarcuata.
+549	1	15	TA12:4550	C9399	rattachement	Subarcuata, branche osseuse et source conditionnelle, distincte de labyrinthique.
+550	1	15	TA12:4550	C9396	rattachement	Collectif cortical AICA, non additif.
+551	1	15;16	TA12:4550	C9398	rattachement	Perforantes AICA, distinctes des branches directes basilaire.
+552	1	16;72	TA12:4559	C9430	rattachement	Collectif des branches pontines, distinguer apports cérébelleux.
+553	1	16;72	TA12:4560	C9432;C9434	rattachement	Médial et alias paramédian, typologie distingue médian de paramédian.
+554	1	16;72	TA12:4560	C9435	contexte	Classe régionale antéromédiale, provenance variable.
+555	1	16;72	TA12:4560	C9436	contexte	Classe régionale antérolatérale, non identique à une seule branche TA4560.
+556	1	16;72	TA12:4561	C9437	contexte	Latérales courtes, non synonymes du long circonférentiel TA4561.
+557	1	16;72	TA12:4561	C9438	contexte	Postérieures longues, alias long partagé mais territoire et origine à distinguer.
+558	1	16;72	TA12:4562	C9445;C9446;C9452	rattachement	Collectif régional, origine BA directe distinguée de P1/SCA.
+559	1	16;72	TA12:4562	C9447	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+560	1	16;72	TA12:4562	C9448	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+561	1	16;72	TA12:4562	C9449	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+562	1	16;72	TA12:4562	C9450	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+563	1	16;72	TA12:4562	C9451	contexte	Classe régionale, pas de synonyme d'une branche BA directe ; voir §393.
+564	1	16	TA12:4563	C9455	rattachement	Axe SCA, origine alternative conditionnelle.
+565	1	16	TA12:4563	C9462	rattachement	Branche médiale, rapprochement tronc rostral selon série.
+566	1	16	TA12:4563	C9463	rattachement	Rameau vermien supérieur, provenance PCA conditionnelle distincte.
+567	1	16	TA12:4563	C9464	rattachement	Branche latérale, rapprochement tronc caudal selon série.
+568	1	16	TA12:4523	C0303	rattachement	Axe entier, réemploi lors de TA4565, distinct de P1. Réemploi TA4565 §396, axe et P1 distincts.
+569	1	16	TA12:4523	C9270	rattachement	Segment précommunicant distinct de l'axe. Réemploi TA4565 §396, axe et P1 distincts.
+570	1	16	TA12:4523	C9270	contexte	Rameau méningé P1 nommé ; étude de Davidoff et Schechter décrit P2, concordance non démontrée.
+571	1	16	TA12:4523	C9272;C9273	contexte	Collectif central paramédian de P1 ; concordance individuelle à vérifier. Réemploi TA4566 §397, distinguer P2 homonyme et branche colliculaire accessoire.
+572	1	16	TA12:4523	C9279	rattachement	Circumférentielles courtes, distinctes des inter-pédonculaires courtes.
+573	1	16	TA12:4523	C9273;C9275	rattachement	Thalamoperforantes, variante conditionnelle Percheron. Réemploi TA4566 §397, distinguer P2 homonyme et branche colliculaire accessoire.
+574	1	16	TA12:4523	C9281	rattachement	Colliculaire, provenance P1 ou P2 selon observation, ne pas dupliquer. Réemploi TA4566 §397, distinguer P2 homonyme et branche colliculaire accessoire.
+575	1	16	TA12:4565	C9484	rattachement	P2 postcommunicante, limite distale selon convention. Voir §396.
+576	1	16	TA12:4566	C9502	contexte	Postéromédiales sous P2 ; nomenclature homonyme de P1, identité individuelle non établie.
+577	1	16	TA12:4567	C9505	contexte	Thalamogéniculées classées P2, origines variables ; non-synonymie de tout le collectif TA.
+578	1	16	TA12:4569	C9282	contexte	Classe médiale, TNA sous P2 mais origine P1 documentée ; rapprochement contextuel au segment.
+579	1	16	TA12:4570	C9520	contexte	Classe latérale, TNA sous P2 mais origine P3 documentée ; rapprochement contextuel au segment.
+580	1	16	TA12:4567	C9510	contexte	Pédonculaires postcommunicantes, rapprochement contextuel ; distinctes d'interpédonculaires courtes et de toutes centrales postérolatérales.
+581	1	16	TA12:4565	C9539	rattachement	Branche durale postcommunicante P2 documentée, distincte repère P1 TNA570.
+582	1	16	TA12:4565	C9531	contexte	Collectif cortical sous P2, pas ensemble exclusif de toutes distales.
+583	1	16	TA12:4565	C9556	contexte	Rameau splénial classé P2, provenance PCA documentée, identité avec toute péricalleuse postérieure non imposée.
+584	1	16	TA12:4575	C9552	contexte	Calcarine sous P2, contexte d'origine à vérifier, même classe topographique que 605.
+585	1	16	TA12:4573	C9534	contexte	Temporales inférieures postcommunicantes, origine latérale non obligatoire.
+586	1	16	TA12:4573	C9535	contexte	Type antérieur inférieur, provenance précise variable.
+587	1	16	TA12:4573	C9536	contexte	Type intermédiaire inférieur, ne pas assimiler à 599 par seule localisation.
+588	1	16	TA12:4573	C9537	contexte	Type postérieur inférieur, origine variable.
+589	1	16	TA12:4565	C9540	contexte	Collectif hippocampal classé sous P2, apports mixtes possibles.
+590	1	16	TA12:4565	C9543	contexte	Rameau postérieur, distinct du complexe caudal entier.
+591	1	17	TA12:4565	C9542	contexte	Rameau moyen, distinct du complexe du corps.
+592	1	17	TA12:4565	C9541	contexte	Rameau antérieur, distinct du complexe de tête.
+593	1	17	TA12:4565	C9487	rattachement	P3 quadrigéminal, bornes selon convention.
+594	1	17	TA12:4571	C9530	rattachement	Pariéto-occipitale, naissance segmentaire à vérifier.
+595	1	17	TA12:4565	C9488	rattachement	P4 cortical, bornes selon convention.
+596	1	17	TA12:4572	C9533	rattachement	Occipitale latérale, distinction du segment P4.
+597	1	17	TA12:4573	C9534	contexte	Collectif cortical sous latérale, non identique à tous rameaux temporaux.
+598	1	17	TA12:4573	C9535	contexte	Type antérieur sous latérale ; contexte de provenance à vérifier.
+599	1	17	TA12:4573	C9536	contexte	Type moyen sous latérale ; contexte de provenance à vérifier.
+600	1	17	TA12:4573	C9537	contexte	Type postérieur sous latérale ; contexte de provenance à vérifier.
+601	1	17	TA12:4574	C9549	rattachement	Occipitale médiale, repère de tronc cortical distinct de P4.
+602	1	17	TA12:4574	C9558	contexte	Rameau dorsal calleux sous médiale, rapprochement de territoire splénial sans identité individuelle démontrée.
+603	1	17	TA12:4575	C9550	rattachement	Collectif cortical sous médiale, ne pas additionner aux membres.
+604	1	17	TA12:4575	C9551	contexte	Pariétal de provenance médiale, identité avec pariéto-occipitale non établie.
+605	1	17	TA12:4575	C9552	contexte	Calcarine sous médiale, même classe topographique que 584 mais origine précise à vérifier.
+606	1	17	TA12:4575	C9554	rattachement	Occipitotemporal, distinguer territoire et provenance, pas d'équivalence à toute temporale postérieure.
+731	1	-	TA12:4881	C0342	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+736	1	20	TA12:4524	C9285	contexte	Vascularisation médullaire inclut les veines, ne pas considérer collectif artériel exhaustif.
+737	1	20	TA12:4524	C9285	rattachement	Collectif artériel non additif.
+738	1	20	TA12:4525	C0296	rattachement	Axe longitudinal antérieur réemployé.
+739	1	20	TA12:4525	C9291	rattachement	Artères centrales de provenance antérieure.
+740	1	20	TA12:4527	C0297	rattachement	Axes longitudinaux postérieurs réemployés.
+741	1	20	TA12:4527	C9296;C9297	rattachement	Réseau pial, distinguer connexions de surface et réseau du cône.
+742	1	20	TA12:4528	C9301	rattachement	Collectif de branches spinales non additif ; ne pas réduire aux apports intramédullaires.
+743	1	20	TA12:4533	C8428	rattachement	Repère antérieur, continuité médullaire non présumée.
+744	1	20	TA12:4536	C9316	rattachement	Grande radiculaire antérieure, non la grande postérieure.
+745	1	20	TA12:4534	C8429	rattachement	Repère postérieur, distinguer C9314.
+746	1	20	TA12:4535	C9313	rattachement	Sous-type segmentaire médullaire antérieur.
+747	1	20	TA12:4535	C9314	rattachement	Sous-type segmentaire médullaire postérieur, jonction C9300.
+822	1	22-23	TA14:6076	C0460	rattachement	Noyau parasympathique sacré ; distinguer relais spinal et nerfs pelviens.
+861	1	24-25	TA14:6083	C0456	rattachement	Noyau moteur phrénique dans la moelle spinale.
+862	1	24-25	TA14:6084	C0459	rattachement	Noyau pudendal spinal, distinct du nerf périphérique.
+1002	1	-	TA14:6009	C1392	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1003	1	-	TA14:6008	C1283	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1004	1	-	-	C1380	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1005	1	-	-	C1381	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1006	1	-	-	C1382	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1007	1	-	-	C1383	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1008	1	-	-	C1384	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1009	1	-	-	C1385	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1010	1	-	-	C1386	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1011	1	-	-	C1387	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1012	1	-	-	C1388	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1013	1	-	-	C1389	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1014	1	-	-	C1390	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1015	1	28-29	TA14:5933	C0391	contexte	Ensemble de noyaux vestibulaires dans le contexte de la région bulbaire ; ne pas fusionner toutes les subdivisions.
+1052	1	-	TA14:6011	C1394	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1054	1	-	TA14:6013	C1393	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1055	1	-	TA14:6014	C1282	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1114	1	-	TA14:6048	C1391	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1224	1	-	-	C1406	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1225	1	32-33	TA14:5933	C0391	contexte	Ensemble de noyaux vestibulaires dans le contexte pontique ; repères partagés, pas deux contrôleurs indépendants.
+1255	1	-	TA14:5942	C1281	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1281	1	-	TA14:5945	C1395	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1282	1	-	-	C1396	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1283	1	-	-	C1397	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1284	1	-	-	C1398	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1285	1	-	-	C1399	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1286	1	-	-	C1400	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1287	1	-	-	C1401	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1288	1	-	-	C1402	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1289	1	-	-	C1403	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1290	1	-	-	C1404	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1325	1	-	-	C1405	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1722	1	-	TA14:5714	C0242	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1723	1	-	-	C1522	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1725	1	-	-	C1579	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1731	1	-	-	C1549	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1734	1	-	TA14:5782	C1544	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1737	1	-	TA14:5787	C1548	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1743	1	-	TA14:5783	C1545	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1746	1	-	TA14:5784	C1546	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1748	1	-	TA14:5776	C1547	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1749	1	-	TA14:5781	C1543	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1837	1	-	TA14:5691	C1412	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1838	1	-	TA14:5692	C1413	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1839	1	-	-	C1414	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1840	1	-	-	C1415	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1841	1	-	TA14:5693	C1416	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1842	1	-	-	C1417	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1843	1	-	TA14:5694	C1418	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1917	1	-	TA14:5714	C0242	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1919	1	-	TA14:5718	C1501	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1920	1	-	-	C1523	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1921	1	-	TA14:5719	C1502	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1922	1	-	TA14:5722	C1505	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1923	1	-	TA14:5720	C1503	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1924	1	-	TA14:5721	C1504	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1925	1	-	-	C1524	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1926	1	-	-	C1525	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1927	1	-	-	C1526	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1928	1	-	TA14:5723	C1506	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1929	1	-	-	C1535	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1930	1	-	TA14:5724	C1507	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1931	1	-	TA14:5728	C1511	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1932	1	-	TA14:5726	C1509	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1933	1	-	-	C1536	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1934	1	-	TA14:5725	C1508	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1935	1	-	-	C1527	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1936	1	-	TA14:5735	C1518	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1937	1	-	TA14:5729	C1512	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1938	1	-	TA14:5727	C1510	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1939	1	-	TA14:5730	C1513	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1940	1	-	TA14:5731	C1514	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1941	1	-	TA14:5736	C1519	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1942	1	-	-	C1528	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1943	1	-	-	C1529	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1944	1	-	TA14:5734	C1517	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1945	1	-	TA14:5733	C1516	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1946	1	-	TA14:5732	C1515	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1947	1	-	-	C1530	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1948	1	-	TA14:5738	C1521	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1950	1	-	TA14:5715	C1498	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1951	1	-	TA14:5716	C1499	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1952	1	-	TA14:5717	C1500	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1967	1	-	TA14:5768	C1541	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1975	1	-	TA14:5765	C1538	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1976	1	-	TA14:5767	C1540	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1977	1	-	TA14:5766	C1539	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1978	1	-	-	C1542	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1979	1	-	TA14:5710	C1494	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1980	1	-	TA14:5713	C1497	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1981	1	-	TA14:5712	C1496	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1982	1	-	-	C1531	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1983	1	-	TA14:5711	C1495	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1984	1	-	-	C1532	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1985	1	-	-	C1533	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1986	1	-	-	C1534	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+1987	1	-	-	C1537	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2009	1	-	TA14:5445	C1419	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2012	1	-	TA14:5446	C1420	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2013	1	-	TA14:5447	C1421	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2016	1	-	TA14:5452	C1422	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2026	1	-	TA14:5458	C1423	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2033	1	-	TA14:5467	C1424	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2034	1	-	TA14:5469	C1426	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2276	1	-	TA14:5535	C1440	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2279	1	-	TA14:5502	C1429	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2280	1	-	-	C1435	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2281	1	-	-	C1438	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2282	1	-	-	C1439	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2283	1	-	-	C1436	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2284	1	-	-	C1437	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2504	1	-	TA14:5549	C1447	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2505	1	-	TA14:5551	C1449	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2506	1	-	-	C1474	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2507	1	-	-	C1475	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2508	1	-	-	C1480	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2509	1	-	-	C1476	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2510	1	-	TA14:5552	C1450	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2511	1	-	-	C1477	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2512	1	-	-	C1478	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2513	1	-	-	C1479	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2514	1	-	-	C1481	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2515	1	-	-	C1482	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2516	1	-	TA14:5555	C1453	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2517	1	-	-	C1483	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2518	1	-	-	C1484	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2519	1	-	TA14:5554	C1452	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2529	1	-	TA14:5550	C1448	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2532	1	-	TA14:5546	C1444	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2537	1	-	-	C1473	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2538	1	-	TA14:5555	C1453	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2539	1	-	TA14:5554	C1452	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2540	1	-	TA14:5547	C1445	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2545	1	-	TA14:5548	C1446	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2556	1	-	TA14:5592	C1471	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2557	1	-	-	C1492	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2558	1	-	-	C1493	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2559	1	-	TA14:5559	C1457	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2560	1	-	TA14:5561	C1459	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2561	1	-	TA14:5562	C1460	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2562	1	-	TA14:5563	C1461	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2563	1	-	TA14:5564	C1462	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2564	1	-	TA14:5567	C1465	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2565	1	-	TA14:5566	C1464	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2566	1	-	TA14:5568	C1466	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2567	1	-	TA14:5570	C1468	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2568	1	-	TA14:5571	C1469	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2569	1	-	TA14:5572	C1470	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2573	1	-	-	C1485	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2574	1	-	TA14:5560	C1458	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2575	1	-	TA14:5561	C1459	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2576	1	-	-	C1490	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2577	1	-	-	C1491	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2578	1	-	TA14:5565	C1463	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2579	1	-	TA14:5566	C1464	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2580	1	-	TA14:5557	C1455	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2581	1	-	-	C1487	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2582	1	-	TA14:5558	C1456	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2583	1	-	-	C1488	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2584	1	-	-	C1489	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2587	1	-	-	C1486	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2588	1	-	TA14:5569	C1467	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2589	1	-	TA14:5556	C1454	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2776	2	-	TA14:6193	C1362	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2777	2	-	TA14:6194	C1363	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2799	2	-	TA14:6216	C1364	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2801	2	-	TA14:6218	C1365	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2818	2	-	TA14:6246	C1284	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2820	2	-	TA14:6248	C1309	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2830	2	-	TA14:6261	C1300	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2833	2	-	TA14:6264	C1302	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2836	2	-	TA14:6267	C1289	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2838	2	-	TA14:6269	C1294	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2840	2	-	TA14:6271	C1290	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2852	2	-	TA14:6284	C1285	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2855	2	-	TA14:6286	C1286	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2856	2	-	TA14:6287	C1287	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2859	2	-	TA14:6289	C1367	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2860	2	-	TA14:6290	C1368	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2862	2	-	TA14:6292	C1288	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2869	2	-	TA14:6301	C1303	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2879	2	8-9	TA14:6308	C0390	rattachement	Nerf vestibulaire, repère du trajet, comparer au même intitulé 4355.
+2880	2	8-9	TA14:6308	C0390	contexte	Ganglion vestibulaire distinct de la fibre et du nerf, compare 4349.
+2891	2	8-9	TA14:6320	C0461	rattachement	Nerf IX.
+2894	2	-	TA14:6323	C1296	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2895	2	-	TA14:6324	C1297	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2897	2	-	TA14:6326	C1298	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2898	2	8-9	TA14:6327	C0462	rattachement	Branche IX carotidienne ; orthographe latine différente.
+2902	2	-	TA14:6331	C1306	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2903	2	8-9	TA14:6332	C0463	rattachement	Nerf X, ne pas déduire un signal unique.
+2904	2	-	TA14:6333	C1374	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2907	2	-	TA14:6336	C1375	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2908	2	-	TA14:6337	C1378	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2909	2	-	TA14:6338	C1379	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2910	2	8-9	TA14:6339	C0467	rattachement	Nerf laryngé supérieur.
+2911	2	-	TA14:6340	C1377	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2912	2	-	TA14:6341	C1376	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+2915	2	8-9	TA14:6344	C0468	rattachement	Nerf laryngé récurrent.
+3019	2	12-13	TA14:6380	C0064	rattachement	Nerf phrénique, distinct du noyau 861.
+3116	2	14-15	TA14:6471	C0457	contexte	Premier intercostal ; ne pas l'assimiler à l'ensemble des intercostaux.
+3117	2	14-15	TA14:6473	C0458	contexte	Rameaux musculaires rattachés au premier intercostal, pas toutes les branches.
+3370	2	20-21	TA14:6554	C0452	rattachement	Nerf pudendal périphérique.
+3419	2	22-23	TA14:6602	C0393	rattachement	Tronc sympathique, repère périphérique.
+3453	2	22-23	TA14:6636	C0446	rattachement	Trajets splanchniques sacrés, distincts des pelviens.
+3472	2	-	TA14:6654	C1308	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3483	2	-	TA14:6665	C1366	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3491	2	-	TA14:6224	C1369	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3493	2	-	TA14:6227	C1370	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3494	2	-	TA14:6230	C1373	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3495	2	-	TA14:6667	C1291	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3497	2	-	TA14:6669	C1293	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3498	2	-	TA14:6670	C1295	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3499	2	-	TA14:6671	C1299	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3500	2	-	TA14:6672	C1301	source_registre_C	Référence TNA déclarée dans la fiche C ; rapprochement à contrôler, ne démontre ni identité de niveau de grain ni conduction.
+3513	2	24-25	TA14:6685	C0447	rattachement	Trajets splanchniques pelviens.
+3516	2	24-25	TA14:6688	C0464	rattachement	Plexus cardiaque.
+3517	2	24-25	TA14:6689	C0465	rattachement	Ganglions cardiaques, sans homogénéité des relais.
+3519	2	24-25	TA14:6691	C0466	rattachement	Plexus pulmonaire.
+3538	2	24-25	TA14:6711	C0448	rattachement	Plexus hypogastrique supérieur.
+3541	2	24-25	TA14:6714	C0449	rattachement	Nerf hypogastrique.
+3542	2	24-25	TA14:6715	C0450	rattachement	Plexus hypogastrique inférieur.
+3546	2	24-25	TA14:6719	C0451	rattachement	Plexus vésical.
+3639	3	3	-	C4295	rattachement	Choroïde oculaire, non plexus cérébral.
+3643	3	3	-	C4299	rattachement	Lame vasculaire choroïdienne.
+3644	3	3	-	C4300	rattachement	Lame choriocapillaire, non plexus rétinien.
+3645	3	3	-	C4301	rattachement	Complexe basal, non débit.
+3653	3	4	-	C4299;C9055	contexte	Collectif vasculaire choroïdien non additif.
+3655	3	4	TA12:4485	C9059	rattachement	Artères ciliaires antérieures, distinguer pédicules musculaires.
+3656	3	4	-	C9046	source_registre_C	Troncs postérieurs, non simple addition des branches.
+3657	3	4	TA12:4479	C9042	rattachement	Branches courtes.
+3658	3	4	TA12:4480	C9045	rattachement	Cercle vasculaire périneural, non tendineux.
+3659	3	4	-	C9015	rattachement	Artère ciliorétinienne conditionnelle.
+3660	3	4	TA12:4481	C9047	rattachement	Branches longues postérieures.
+3667	3	4	-	C4307	contexte	Corps ciliaire, cible tissulaire.
+3670	3	4	-	C4310	contexte	Processus ciliaire, cible du réseau.
+3683	3	4	-	C4322	contexte	Iris, cible tissulaire.
+3706	3	5	-	C4329	contexte	Couche vasculaire stromale distincte du réseau.
+3707	3	5	TA12:4482	C9048	rattachement	Cercle majeur ; fermeture non imposée.
+3708	3	5	TA12:4483	C9049	rattachement	Cercle mineur distinct de l'arcade pupillaire.
+3831	3	8	TA12:4470	C9011	rattachement	Portion intraoculaire seulement, incluse dans l'axe C9009 ; pas de seconde artère.
+3832	3	8	TA12:4471	C9016	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
+3833	3	9	TA12:4472	C9017	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
+3834	3	9	TA12:4473	C9018	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
+3835	3	9	TA12:4474	C9019	rattachement	Branche sectorielle homologue, provenance et territoire à vérifier.
+3836	3	9	TA12:4475	C9021	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
+3837	3	9	TA12:4475	C9022	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
+3838	3	9	TA12:4475	C9023	contexte	Repère maculaire individuel proposé ; absence de preuve primaire isolant exactement la provenance et la présence de ce rameau.
+3882	3	10	-	C9013	rattachement	Artère hyaloïde transitoire ; repère conditionnel distinct du canal C4461.
+3896	3	10	TA12:4484	C0392	contexte	Collectif des effecteurs cibles, distinct des artères.
+3897	3	10	TA12:4484	C5956	contexte	Droit supérieur, cible tissulaire.
+3898	3	10	TA12:4484	C5957	contexte	Droit inférieur, cible tissulaire.
+3899	3	10	TA12:4484	C5958	contexte	Droit médial, cible tissulaire.
+3900	3	10	TA12:4484	C5959	contexte	Droit latéral, cible tissulaire.
+3903	3	10	TA12:4484	C5962	contexte	Oblique supérieur, cible tissulaire.
+3906	3	10	TA12:4484	C5965	contexte	Oblique inférieur, cible tissulaire.
+3907	3	10	TA12:4484	C5966	contexte	Releveur, cible tissulaire distincte des six muscles rotateurs.
+3911	3	11	-	C4462	contexte	Organe cible des artères, pas équivalence à l'artère.
+3912	3	11	TA12:4497	C4462	contexte	Cible supérieure, distincte du réseau C9039.
+3913	3	11	TA12:4498	C4462	contexte	Cible inférieure, distincte du réseau C9040.
+3921	3	11	TA12:4496	C9098	contexte	Angle médial : repère de région du réseau, pas équivalence artérielle.
+3926	3	11	-	C4463	contexte	Derme palpébral, site du signal C9041.
+3927	3	11	TA12:4497	C4464	contexte	Support tarsal supérieur, distinct de l'arcade.
+3928	3	11	TA12:4498	C4464	contexte	Support tarsal inférieur, distinct de l'arcade.
+3950	3	11	-	C4477	contexte	Glande cible, distincte de son axe artériel.
+3951	3	11	-	C9036	source_registre_C	Lobe orbital anatomique, pas nouvelle glande.
+3952	3	12	-	C9037	source_registre_C	Lobe palpébral, pas équivalence à branche artérielle.
+3953	3	12	-	C4478	contexte	Acinus, unité sécrétoire distincte de perfusion.
+3954	3	12	-	C4479	contexte	Cellule sécrétrice, distincte de la branche glandulaire.
+3955	3	12	-	C4480	contexte	Cellule myoépithéliale, distincte de cellule vasculaire.
+3956	3	12	-	C4481	contexte	Conduit intralobulaire, distinct de vaisseau.
+3957	3	12	-	C4482	contexte	Conduit interlobulaire, distinct du lit artériel.
+3958	3	12	-	C4483	contexte	Conduit excréteur, distinct de drainage nasolacrymal.
+4218	3	18-19	TA15:6998	C0386	rattachement	Labyrinthe vestibulaire.
+4219	3	18-19	TA15:6999	C0388	rattachement	Utricule distinct du saccule.
+4221	3	18-19	TA15:7001	C0389	rattachement	Saccule.
+4222	3	18-19	TA15:7009	C0387	rattachement	Conduits semi-circulaires, sans déduction de propriétés communes.
+4349	3	22-23	TA14:6308	C0390	contexte	Ganglion vestibulaire, reprise du contexte 2880, non équivalence au nerf.
+4355	3	22-23	TA14:6308	C0390	rattachement	Nerf vestibulaire, récurrence avec 2879 dans un chapitre distinct.
+4365	3	22	TA12:4551	C9402	contexte	Collectif vasculaire non additif, plus large que le seul axe.
+4366	3	22	TA12:4551	C9403	rattachement	Même classe que TNA548, pas de deuxième artère.
+4367	3	22	TA12:4552	C9410	rattachement	Artère antérieure, distincte de branche conditionnelle 4370.
+4368	3	22	TA12:4553	C9413	rattachement	Tronc commun ; branches réelles selon configuration.
+4369	3	22	TA12:4554	C9414	rattachement	Artère mixte, distincte du nerf et des branches ultérieures.
+4370	3	22;23	TA12:4555	C9416;C9414	contexte	Rameau antérieur conditionnel sous vestibulocochléaire ; identité anatomique spécifique à établir, non synonyme 4367 ou 4371.
+4371	3	23	TA12:4555	C9417	rattachement	Rameau vestibulaire postérieur, distinguer source et territoire.
+4372	3	23	TA12:4556	C9419	rattachement	Rameau cochléaire de vestibulocochléaire, réseau spiral partagé.
+4373	3	23	TA12:4557	C9420	rattachement	Artère cochléaire propre, continuité distale conditionnelle.
+4374	3	23	TA12:4558	C9421	rattachement	Repère de trajet spiral, aucune entrée parallèle automatiquement ajoutée.

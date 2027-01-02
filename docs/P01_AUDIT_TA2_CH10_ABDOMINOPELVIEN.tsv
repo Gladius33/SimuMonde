@@ -1,0 +1,153 @@
+ta2_2_07_ch10_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3699	rattache	C0230	Cadre de localisation abdominopelvien englobant les territoires abdominal et pelvien, sans stock propre ni assimilation à la seule cavité péritonéale.	A_REVOIR	VERIFIE_SOURCE
+3700	rattache	C0231	Territoire abdominal du cadre C0230 ; distinguer la géométrie des limites, les viscères et les espaces péritonéaux ou extrapéritonéaux.	A_REVOIR	VERIFIE_SOURCE
+3701	rattache	C0232	Territoire pelvien du cadre C0230 ; continuité supérieure et configuration des limites à instruire, distinct du volume de liquide péritonéal pelvien.	A_REVOIR	VERIFIE_SOURCE
+3702	rattache	C0233	Espace péritonéal potentiel délimité par les feuillets C0234/C3372 ; distinguer géométrie, film liquidien et volume effectivement mesurable, sans assimiler l'espace au volume des viscères.	A_REVOIR	VERIFIE_SOURCE
+3703	rattache	C7543;C0233	Bourse omentale, sous-espace de C0233 situé en arrière de l'estomac ; note 532, subdivisions non additives et continuités dépendantes de la géométrie.	A_REVOIR	VERIFIE_SOURCE
+3704	rattache	C7544;C0233	Orifice omental entre espace principal et bourse ; note 533, synonymes de la même ouverture, frontière de connexion sans stock propre.	A_REVOIR	VERIFIE_SOURCE
+3705	rattache	C7545;C0233	Vestibule, région de passage à partir de l'orifice ; note 534, voisinage du pédicule hépatique et du duodénum, sans assimiler passage péritonéal aux vaisseaux ou conduits.	A_REVOIR	VERIFIE_SOURCE
+3706	rattache	C7546;C0233	Récessus supérieur de la bourse ; note 535, rapports avec face postérieure du lobe caudé et diaphragme, contours conditionnels non additifs.	A_REVOIR	VERIFIE_SOURCE
+3707	rattache	C7547;C0233	Récessus inférieur de la bourse ; note 536, rapports gastriques/pancréatiques, étendue et continuité à mesurer selon stade, distinct du corps pancréatique.	A_REVOIR	VERIFIE_SOURCE
+3708	rattache	C7548;C0233	Récessus splénique, prolongement gauche de la bourse ; note 536, limites pouvant se recouvrir avec le récessus inférieur, pas de réservoir indépendant ni confusion avec la rate.	A_REVOIR	VERIFIE_SOURCE
+3709	repere	C0231;C0233	Collectif des récessus abdominaux, rapprochement contextuel aux cadres existants, sans fiche propre, sans volume ni fonction additionnels.	A_REVOIR	VERIFIE_SOURCE
+3710	rattache	C7556;C0233	Fosse duodénale supérieure, espace péritonéal conditionnel à proximité de la flexure duodénojéjunale ; distinct du lumen et des plis internes.	A_REVOIR	VERIFIE_SOURCE
+3711	rattache	C7557;C0233	Fosse duodénale inférieure, autre espace conditionnel de la région duodénojéjunale, distinct de la précédente et non systématiquement présent.	A_REVOIR	VERIFIE_SOURCE
+3712	rattache	C7558;C0233	Récessus paraduodénal, voisinage duodénal et des plis péritonéaux ; présence et trajet des structures adjacentes variables, aucune connexion vasculaire déduite.	A_REVOIR	VERIFIE_SOURCE
+3713	rattache	C7559;C0233	Récessus rétroduodénal, prolongement péritonéal postérieur conditionnel, distinct de l'ensemble du rétropéritoine C0236.	A_REVOIR	VERIFIE_SOURCE
+3714	rattache	C7560;C0233	Fosse intersigmoïdienne, espace conditionnel entre attaches du mésocôlon sigmoïde, voisinage de l'uretère et des axes iliaques, pas une lumière colique.	A_REVOIR	VERIFIE_SOURCE
+3715	rattache	C7561;C0233	Récessus iléocæcal supérieur, espace externe au voisinage du raccord iléon–cæcum ; distinguer reliefs séreux et orifice luminal C2070.	A_REVOIR	VERIFIE_SOURCE
+3716	rattache	C7562;C0233	Récessus iléocæcal inférieur, espace externe distinct du précédent ; rapports avec mésoappendice à caractériser, non passage intestinal.	A_REVOIR	VERIFIE_SOURCE
+3717	rattache	C7563;C0233	Récessus rétrocæcal, espace péritonéal postérieur au cæcum, dont présence et étendue sont variables ; la position appendiculaire ne suffit pas à démontrer sa connexion.	A_REVOIR	VERIFIE_SOURCE
+3718	rattache	C7564;C0233	Gouttières paracoliques, classe de trajets potentiels latéraux au côlon, instances droite et gauche C7565/C7566 distinctes et non additives.	A_REVOIR	VERIFIE_SOURCE
+3719	rattache	C7571;C0233	Espace sous-phrénique péritonéal, classe de territoires entre diaphragme et viscères supérieurs ; distinct des espaces extrapéritonéaux voisins et de la cavité pleurale.	A_REVOIR	VERIFIE_SOURCE
+3720	rattache	C7572;C0233	Espace sous-hépatique, secteur de cavité en rapport avec la face inférieure du foie ; raccords latéraux et récessus hépatorénal à distinguer, pas de volume additionnel.	A_REVOIR	VERIFIE_SOURCE
+3721	rattache	C7573;C0233	Récessus hépatorénal, portion sous-hépatique postérieure entre foie et région du rein droit, en avant de plans extrapéritonéaux ; ni sinus rénal ni lumière urinaire.	A_REVOIR	VERIFIE_SOURCE
+3722	repere	C0232;C0233	Collectif des récessus pelviens, renvois contextuels aux cadres existants, sans nouvelle entité additive ; géométrie selon organes et état.	A_REVOIR	VERIFIE_SOURCE
+3723	rattache	C7574;C0233	Fosse paravésicale péritonéale, note 537 terminologique ; empreintes des tissus voisins à distinguer de l'espace extrapéritonéal paravésical et du volume urinaire.	A_REVOIR	VERIFIE_SOURCE
+3724	rattache	C7575;C0233	Excavation vésico-utérine, récessus entre vessie et utérus selon configuration anatomique féminine décrite ; n'est ni lumière de la vessie ni lumière utérine.	A_REVOIR	VERIFIE_SOURCE
+3725	rattache	C7576;C0233	Fosse ovarienne, repère latéral pelvien ; note 538 rapporte des descriptions historiques divergentes et ne fixe pas une orientation universelle de l'ovaire. Distinguer dépression péritonéale et gonade mobile.	A_REVOIR	VERIFIE_SOURCE
+3726	rattache	C7577;C0233	Excavation recto-utérine dite cul-de-sac de Douglas dans le référentiel TA2, récessus postérieur selon anatomie féminine décrite ; frontière péritonéale et parois adjacentes distinctes.	A_REVOIR	VERIFIE_SOURCE
+3727	rattache	C7578;C0233	Excavation rectovésicale selon anatomie masculine décrite ; distinguer récessus péritonéal, tissu interposé et espace extrapéritonéal.	A_REVOIR	VERIFIE_SOURCE
+3728	rattache	C7579;C0233	Fosse pararectale péritonéale, repère latéral au rectum distinct des espaces fasciaux extrapéritonéaux homonymes ; pas de connexion ou volume imposé.	A_REVOIR	VERIFIE_SOURCE
+3729	rattache	C0234	Péritoine, enveloppe séreuse et soutien de la cavité C0233 ; distinguer membrane, feuillets régionaux, film libre et structures de fixation. Aucun volume ni aire d'échange additionnels.	A_REVOIR	VERIFIE_SOURCE
+3730	rattache	C3372	Séreuse péritonéale, architecture comprenant revêtement mésothélial et soutien immédiat, distincte de la sous-séreuse C3376, continuités et limites histologiques régionales à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3731	rattache	C3376	Sous-séreuse péritonéale, tissu conjonctif de soutien sous C3372, étendue variable selon territoire et préparation ; ne pas assimiler toute graisse, fascia ou chorion à cette couche.	A_REVOIR	VERIFIE_SOURCE
+3732	rattache	C7588;C3372	Feuillet viscéral, couverture régionale des viscères, continuité des replis et zones sans séreuse à préserver ; aucun revêtement uniforme ni masse tissulaire additionnelle.	A_REVOIR	VERIFIE_SOURCE
+3733	rattache	C7589;C3372	Péritoine mésentérique, couverture des replis mésentériques, distincte du méso entier, de son tissu propre et de son réseau vasculaire ; ne pas ajouter deux membranes identiques.	A_REVOIR	VERIFIE_SOURCE
+3734	rattache	C7590;C3372	Feuillet pariétal, couverture interne des parois par territoire, distincte du fascia, des muscles et de l'espace extrapéritonéal.	A_REVOIR	VERIFIE_SOURCE
+3735	rattache	C7591;C7590	Portion diaphragmatique du feuillet pariétal ; distinguer territoires musculaire et tendineux, réseau lymphatique local, stomates et revêtement pleural du diaphragme.	A_REVOIR	VERIFIE_SOURCE
+3736	rattache	C7592;C7590	Portion antérolatérale abdominale du feuillet pariétal, repères régionaux et couches de soutien distincts de la paroi musculofasciale.	A_REVOIR	VERIFIE_SOURCE
+3737	rattache	C7593;C7590	Portion postérieure du feuillet pariétal, repères de fixation viscérale et interfaces extrapéritonéales à distinguer du rétropéritoine lui-même.	A_REVOIR	VERIFIE_SOURCE
+3738	rattache	C7594;C7590	Portion pelvienne du feuillet pariétal, configuration des rapports urogénitaux et des réflexions selon organes et état ; distincte des espaces sous-péritonéaux.	A_REVOIR	VERIFIE_SOURCE
+3739	repere	C0234	Collectif des structures péritonéales ; renvoi contextuel au cadre existant, sans fiche additive ni identité des replis, ligaments et mésos.	A_REVOIR	VERIFIE_SOURCE
+3740	rattache	C7604;C0234	Mésentère du grêle, replis de soutien avec axes vasculaires, lymphatiques et nerveux ; distinguer ce territoire de la notion étendue de continuité mésentérique, sans ajouter deux masses.	A_REVOIR	VERIFIE_SOURCE
+3741	rattache	C7605;C7589	Revêtement péritonéal du mésentère du grêle, sous-territoire de C7589, distinct de la lame conjonctive et de ses vaisseaux.	A_REVOIR	VERIFIE_SOURCE
+3742	rattache	C7606;C7604	Lame conjonctive propre du mésentère, distinguée des surfaces séreuses ; composition et réseaux à recenser sans comptage double des vaisseaux ou du tissu adipeux, convention historique note 539.	A_REVOIR	VERIFIE_SOURCE
+3743	rattache	C7607;C7604	Racine mésentérique du grêle, zone d'attache et passage neurovasculaire ; longueur, géométrie et continuités dépendantes du stade et de la définition.	A_REVOIR	VERIFIE_SOURCE
+3744	rattache	C7608;C0234	Mésocôlon, regroupement des territoires de soutien colique ; conserver la continuité anatomique proposée avec le mésentère sans créer de volume indépendant pour chaque classe.	A_REVOIR	VERIFIE_SOURCE
+3745	rattache	C7609;C7608	Mésocôlon transverse, territoire attaché au côlon transverse ; racine, hauteur et rapports au pancréas à mesurer séparément des longueurs intestinales.	A_REVOIR	VERIFIE_SOURCE
+3746	rattache	C7610;C7608	Mésocôlon ascendant, terme conditionnel imprimé entre parenthèses ; distinguer territoire apposé et méso mobile, ne pas imposer une enveloppe libre ou une absence de tissu.	A_REVOIR	VERIFIE_SOURCE
+3747	rattache	C7611;C7608	Mésocôlon descendant, terme conditionnel entre parenthèses ; différencier tissu apposé, plan de fixation et liberté de déplacement, sans configuration unique.	A_REVOIR	VERIFIE_SOURCE
+3748	rattache	C7612;C7608	Mésocôlon sigmoïde, territoire de soutien variable en hauteur, largeur et attache ; ne pas confondre sa racine avec le trajet du segment intestinal.	A_REVOIR	VERIFIE_SOURCE
+3749	rattache	C6636;C2074	Méso appendiculaire déjà C6636, note 540 terminologique ; conserver son insertion et ses réseaux variables, non un nouvel organe.	A_REVOIR	VERIFIE_SOURCE
+3750	rattache	C7619;C0234	Petit omentum, ensemble de replis attachés à la région hépatique, estomac et duodénum ; épaisseur et limites variables, distinct de la bourse qu'il borde et des conduits qu'il contient.	A_REVOIR	VERIFIE_SOURCE
+3751	rattache	C7620;C7619	Attache hépatophrénique classée dans cette série de replis ; territoire entre foie et diaphragme à vérifier selon nomenclature, non synonyme automatique des ligaments coronaires.	A_REVOIR	VERIFIE_SOURCE
+3752	rattache	C7621;C7619	Attache hépato-œsophagienne, repère de continuité vers région œsophagienne ; distinguer zone d'insertion et paroi de l'œsophage, limites variables.	A_REVOIR	VERIFIE_SOURCE
+3753	rattache	C7622;C7619	Portion hépatogastrique du petit omentum vers la petite courbure ; continuité et transition d'épaisseur avec les autres portions, sans volume double.	A_REVOIR	VERIFIE_SOURCE
+3754	rattache	C7623;C7619	Portion hépatoduodénale, repli contenant les trajectoires vasculaires et biliaires ; distinguer enveloppe, conduits, espace adjacent et trajet de chacun.	A_REVOIR	VERIFIE_SOURCE
+3755	rattache	C7624;C7619	Attache hépatocolique conditionnelle, imprimée entre parenthèses ; présence et géométrie à documenter, non identification à tout contact du foie avec le côlon.	A_REVOIR	VERIFIE_SOURCE
+3756	rattache	C7625;C7619	Triangle cystohépatique, repère topographique non additif ; convention moderne et description historique de Calot non identiques, trajets vasculaires et biliaires variables, aucun compartiment fermé.	A_REVOIR	VERIFIE_SOURCE
+3757	rattache	C7626;C0234	Grand omentum, ensemble de territoires péritonéaux associés à la grande courbure gastrique et viscères adjacents ; tissu de soutien, dépôts adipeux, réseaux et portion pendante non additifs.	A_REVOIR	VERIFIE_SOURCE
+3758	rattache	C7627;C7626	Tablier omental, portion pendante du grand omentum selon note 542 ; contour, couverture et développement variables, non synonyme du tout.	A_REVOIR	VERIFIE_SOURCE
+3759	rattache	C7628;C7626	Repli gastrophrénique, interface de fixation régionale entre estomac et diaphragme, feuillets et rapports avec zones non recouvertes à distinguer.	A_REVOIR	VERIFIE_SOURCE
+3760	rattache	C7629;C7626	Repli gastrosplénique, continuité péritonéale entre estomac et rate ; distinguer feuillets, tissu et voies vasculaires, sans déduire une connexion luminale.	A_REVOIR	VERIFIE_SOURCE
+3761	rattache	C7630;C7629	Pli présplénique, repère local de la nomenclature ; limites et relation exacte aux replis voisins à corroborer, pas de masse ni présence imposées.	A_REVOIR	VERIFIE_SOURCE
+3762	rattache	C7631;C7626	Repli gastrocolique lié à la grande courbure et au côlon transverse ; note 543 le distingue d'une variante occasionnelle, continuité et remaniements au développement à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3763	rattache	C7639;C7626	Pli gastro-omental de configuration conditionnelle, note 544 décrit une attache supplémentaire entre région splénique et côlon transverse ; ne pas assimiler au repli gastrocolique C7631 ni au splénocolique sans preuve d'identité.	A_REVOIR	VERIFIE_SOURCE
+3764	rattache	C7640;C0234	Repli phrénicosplénique entre diaphragme et région splénique ; distinguer feuillets, continuités avec replis voisins et terminologie alternative, pas d'identité imposée avec le splénorénal.	A_REVOIR	VERIFIE_SOURCE
+3765	rattache	C7641;C0234	Repli splénorénal, rapports entre hile splénique, région rénale gauche et plans conjonctifs ; contenu et limites varient, la queue pancréatique n'est pas nécessairement incluse.	A_REVOIR	VERIFIE_SOURCE
+3766	rattache	C7642;C0234	Repli pancréaticosplénique, attache régionale entre pancréas et rate ; qualifier la relation aux feuillets splénorénaux séparément, sans assimiler le repli au parenchyme ou aux axes vasculaires.	A_REVOIR	VERIFIE_SOURCE
+3767	rattache	C7643;C0234	Repli pancréaticocolique, repère d'attache entre région pancréatique et colique, limites exactes à instruire et continuités avec mésocôlon C7609 distinctes de toute fusion systématique.	A_REVOIR	VERIFIE_SOURCE
+3768	rattache	C7644;C0234	Repli splénocolique, soutien régional entre rate et côlon ; distingué du pli supplémentaire C7639 et du phrénicocolique, feuillets et continuums mésentériques à caractériser.	A_REVOIR	VERIFIE_SOURCE
+3769	rattache	C7645;C0234	Repli phrénicocolique, attache entre région diaphragmatique et flexure colique gauche ; contribue aux limites des territoires péritonéaux voisins sans établir une séparation étanche.	A_REVOIR	VERIFIE_SOURCE
+3770	repere	C0234;C0139	Collectif des attaches péritonéales hépatiques, renvoi contextuel au cadre et au foie, aucune fiche ou masse supplémentaire pour cette rubrique.	A_REVOIR	VERIFIE_SOURCE
+3771	rattache	C7653;C0234	Repli falciforme du foie, connexion péritonéale ventrale dont bords et continuités avec les autres replis sont variables ; note 545 écarte l'ancienne interprétation de suspension mécanique, distinct du ligament rond C0370.	A_REVOIR	VERIFIE_SOURCE
+3772	rattache	C7654;C0234	Ligament coronaire, ensemble de réflexions qui bordent la région de zone nue hépatique ; distinguer feuillets et plans fibreux d'adhérence C6676, pas de rigidité ni masse de plus.	A_REVOIR	VERIFIE_SOURCE
+3773	rattache	C7655;C7654	Feuillet coronaire antérieur selon TA2 ; autre convention le décrit supérieur. Ne pas supposer ces deux orientations identiques en tous plans ni dupliquer le feuillet.	A_REVOIR	VERIFIE_SOURCE
+3774	rattache	C7656;C7654	Feuillet coronaire postérieur selon TA2 ; convention supérieure/inférieure discutée dans la littérature. Rapports avec zones de fusion et autres replis à établir en coupe, sans couche additionnelle.	A_REVOIR	VERIFIE_SOURCE
+3775	rattache	C7657;C7654	Attache triangulaire droite, continuité latérale des feuillets coronaires décrite, étendue variable ; distincte d'un compartiment sous-phrénique et du territoire gauche.	A_REVOIR	VERIFIE_SOURCE
+3776	rattache	C7658;C0234	Attache triangulaire gauche, rapports à l'appendice fibreux C1800 et petit omentum C7619 variables ; ne pas assimiler vestiges biliaires, ligament et lobe.	A_REVOIR	VERIFIE_SOURCE
+3777	rattache	C7659;C0234	Repli hépatorénal, attache péritonéale régionale voisine du foie et du rein droit ; distinguer récessus C7573, empreinte C6672, plans extrapéritonéaux et attache elle-même. Définition des limites à corroborer.	A_REVOIR	VERIFIE_SOURCE
+3778	repere	C0234;C7593	Collectif des structures péritonéales postérieures, rapprochement contextuel au feuillet et aux fixations ; aucune fiche additive.	A_REVOIR	VERIFIE_SOURCE
+3779	rattache	C7666;C0234	Repli gastropancréatique (note 546), rapport à l'artère gastrique gauche et aux feuillets voisins ; séparer vaisseau, relief péritonéal et espaces adjacents.	A_REVOIR	VERIFIE_SOURCE
+3780	rattache	C7667;C0234	Repli hépatopancréatique, rapport au pédicule hépatique ; relief naturel et plan exposé chirurgicalement à comparer, sans doublon vasculaire.	A_REVOIR	VERIFIE_SOURCE
+3781	differe	C0234;C6614	Muscle suspenseur duodénal, distinct du fascia C6617 et des plis ; continuités et composition variables, microganglions décrits et résistance ex vivo à distinguer d'une traction active.	A_REVOIR	VERIFIE_SOURCE
+3782	differe	C0234;C6615	Partie phrénicocœliaque : continuité crâniale selon TA2, rapport avec hiatus et tissu péricœliaque ; distinction du muscle accessoire diaphragmatique à vérifier selon séries, pas d'effecteur strié uniforme.	A_REVOIR	VERIFIE_SOURCE
+3783	differe	C0234;C6616	Partie cœliacoduodénale : continuité caudale vers portions distales et flexure, prolongements lisses des couches pariétales décrits mais variantes d'insertion et tissus ; pas de loi de traction présumée.	A_REVOIR	VERIFIE_SOURCE
+3784	rattache	C7674;C0234	Pli duodénojéjunal (note 547), synonyme duodénal supérieur retenu ; distinguer le pli de la fosse C7556 et de la flexure.	A_REVOIR	VERIFIE_SOURCE
+3785	rattache	C7675;C0234	Pli duodénomésocolique (note 548), synonyme duodénal inférieur retenu ; distinct du récessus C7557 et du méso.	A_REVOIR	VERIFIE_SOURCE
+3786	rattache	C7676;C0234	Pli paraduodénal, relief et rapport vasculaire variables ; espace C7558 distinct.	A_REVOIR	VERIFIE_SOURCE
+3787	rattache	C7677;C0234	Pli vasculaire cæcal, limite associée au récessus supérieur ; ne pas l'identifier à une artère ou à la lèvre luminale.	A_REVOIR	VERIFIE_SOURCE
+3788	rattache	C7678;C0234	Pli iléocæcal inférieur de Treves ; limites avec mésoappendice, récessus inférieur et paroi iléale distinctes, alias avasculaire non interprété comme zéro flux.	A_REVOIR	VERIFIE_SOURCE
+3789	repere	C0234;C7563;C7682	Collectif des plis cæcaux, rapprochement contextuel au revêtement et à la géométrie des limites rétrocæcales ; ne pas déduire un pli unique ni une liste d'instances uniforme.	A_REVOIR	VERIFIE_SOURCE
+3790	repere	C0234;C7592	Collectif des structures péritonéales antérieures, rapprochement contextuel au feuillet régional ; pas de stockage additionnel.	A_REVOIR	VERIFIE_SOURCE
+3791	rattache	C7683;C0234	Pli ombilical médian (note 549), relief du reliquat C7691 issu de l'ouraque C7690, distinct de ces deux entités.	A_REVOIR	VERIFIE_SOURCE
+3792	rattache	C7684;C0234	Fosse supravésicale, zone potentielle au-dessus de la vessie, distincte du lumen et du paravésical extrapéritonéal.	A_REVOIR	VERIFIE_SOURCE
+3793	rattache	C7685;C0234	Pli ombilical médial bilatéral (note 550), reliquat artériel C0286 sous-jacent ; convention clinique latéral non équivalente à TA2 3796.	A_REVOIR	VERIFIE_SOURCE
+3794	rattache	C7686;C0234	Fosse inguinale médiale, région péritonéale distincte du triangle de paroi et de la lumière du canal.	A_REVOIR	VERIFIE_SOURCE
+3795	rattache	C7687;C0234	Triangle inguinal de Hesselbach (note 551), région de paroi ; distinguer triangle de Hessert, fosse médiale et orifice myopectiné.	A_REVOIR	VERIFIE_SOURCE
+3796	rattache	C7688;C0234	Pli ombilical latéral (note 552), relief des vaisseaux épigastriques inférieurs, à distinguer du reliquat d'artère ombilicale.	A_REVOIR	VERIFIE_SOURCE
+3797	rattache	C7689;C0234	Fosse inguinale latérale, région latérale au pli épigastrique, rapport à l'anneau profond sans présumer une communication.	A_REVOIR	VERIFIE_SOURCE
+3798	repere	C0234;C7594	Collectif des structures péritonéales pelviennes, rapprochement contextuel au revêtement régional, sans nouveau stock.	A_REVOIR	VERIFIE_SOURCE
+3799	rattache	C7707;C0232;C0234	Pli vésical transverse, réflexion péritonéale associée à la vessie et aux branches vésicales supérieures dans sa portion médiale ; note 553 décrit le contexte vessie vide. Distinguer relief, vaisseaux et support mécanique non démontré.	A_REVOIR	VERIFIE_SOURCE
+3800	rattache	C7708;C0232;C0234	Ligament large de l'utérus, classe des replis bilatéraux continus entre utérus et paroi pelvienne ; distinguer subdivisions mésométriale, mésosalpingienne et mésovarique, contenus et continuités sans multiplier les membranes.	A_REVOIR	VERIFIE_SOURCE
+3801	rattache	C7709;C0232;C0234	Mésomètre, partie du ligament large associée au corps utérin ; distinguer revêtement, tissu sous-jacent et réseau, non équivalent automatique du paramètre ou de la paroi musculaire.	A_REVOIR	VERIFIE_SOURCE
+3802	rattache	C7710;C0232;C0234	Mésosalpinx, partie du ligament large en relation avec la trompe, distincte de sa séreuse et de son lumen ; topologie vasculaire segmentaire à caractériser, sans arc artériel continu systématique.	A_REVOIR	VERIFIE_SOURCE
+3803	rattache	C7711;C0232;C0234	Mésovarium, raccord régional du ligament large au bord et au hile ovariens ; distinct du stroma ovarien et du ligament suspenseur ; réseaux vasculaires et lymphatiques dépendants du stade et du côté.	A_REVOIR	VERIFIE_SOURCE
+3804	rattache	C7712;C0232;C0234	Triangle pariétal latéral pelvien féminin selon note 554, région de repérage entre ligament rond utérin, axe iliaque externe et ligament suspenseur ; distinguer surface péritonéale et espace extrapéritonéal, aucun passage permanent.	A_REVOIR	VERIFIE_SOURCE
+3805	rattache	C7713;C0232;C0234	Ligament suspenseur de l'ovaire, classe des replis infundibulopelviens portant axes vasculaires et autres structures de continuité ; note 555 distingue vaisseaux et repli. Terminologie embryologique discutée ; distinct du ligament propre, du mésovarium et d'une force de suspension imposée.	A_REVOIR	VERIFIE_SOURCE
+3806	rattache	C7714;C0232;C0234	Pli recto-utérin, relief péritonéal selon configuration féminine TA2, bord régional du cul-de-sac C7577 ; ne pas assimiler au complexe utérosacral de tissus et nerfs sous-jacents ni à une bande collagène uniforme.	A_REVOIR	VERIFIE_SOURCE
+3807	rattache	C7715;C0232;C0234	Pli rectovésical selon configuration masculine TA2, réflexion régionale distincte du récessus C7578 et du fascia rectoprostatique sous-péritonéal, dont continuités et nombre de couches sont discutés.	A_REVOIR	VERIFIE_SOURCE
+3808	repere	C0230;C5953;C7734;C7736	Rubrique des enveloppes viscérales, sans fiche additive ; distinguer familles abdominale et pelvienne des plans spécifiques et des séreuses.	A_REVOIR	VERIFIE_SOURCE
+3809	rattache	C7734	Catégorie régionale non additive, comparer tissus par organe.	A_REVOIR	VERIFIE_SOURCE
+3810	rattache	C7735;C0078;C6617	Repère générique du fascia propre, exemples contextuels à vérifier ; pas d'équivalence à toute capsule ou fascia nommé.	A_REVOIR	VERIFIE_SOURCE
+3811	rattache	C7736	Famille viscérale pelvienne, distincte du pariétal C6246.	A_REVOIR	VERIFIE_SOURCE
+3812	rattache	C7737;C7447	Repère propre à l'organe ; C7447 contextuel, pas synonymie.	A_REVOIR	VERIFIE_SOURCE
+3813	rattache	C0235;C7744	Fiche historique conservée et limites affinées ; espace distinct de fluide ou fascia.	A_REVOIR	VERIFIE_SOURCE
+3814	rattache	C0236;C7744	Fiche historique affinée, région distincte d'un compartiment homogène.	A_REVOIR	VERIFIE_SOURCE
+3815	rattache	C7738	Dépôt pararénal externe au fascia, distinct du périrénal et du hile.	A_REVOIR	VERIFIE_SOURCE
+3816	rattache	C3383;C7745	Fiche histologique C3383 conservée ; distinguer capsule adipeuse de la fibreuse C0078.	A_REVOIR	VERIFIE_SOURCE
+3817	repere	C0236;C7739;C7740	Rubrique collective de fascias du rétropéritoine, pas un plan supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3818	rattache	C7739	Plan latéroconal distinct et rapports régionaux à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3819	rattache	C7740	Ensemble des enveloppes rénales distinct de capsule propre, graisse et mésocolon ; alias Toldt non transféré.	A_REVOIR	VERIFIE_SOURCE
+3820	rattache	C7741	Feuillet antérieur, usage de Gerota à arbitrer par grain et niveau.	A_REVOIR	VERIFIE_SOURCE
+3821	rattache	C7742	Feuillet postérieur, attaches régionales et relations avec autres plans à mesurer.	A_REVOIR	VERIFIE_SOURCE
+3822	rattache	C7750	Note 556 : limites rétropubiennes et plancher selon anatomie ; distinguer plan potentiel et lumière vésicale.	A_REVOIR	VERIFIE_SOURCE
+3823	rattache	C7751	Territoire rétroinguinal distinct des fosses péritonéales, instances C7752/C7753.	A_REVOIR	VERIFIE_SOURCE
+3824	rattache	C0237	Fiche historique conservée et précisée, pas de stock de liquide.	A_REVOIR	VERIFIE_SOURCE
+3825	repere	C7754;C6246;C7736	Collectif ; note 557 indique une acception large du fascia endopelvien, aucun matériau supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3826	rattache	C7755	Classe médiale masculine, instances conditionnelles et correspondance des faisceaux à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3827	rattache	C7756	Classe médiale féminine, ne pas assimiler sans arbitrage aux faisceaux pubourétraux.	A_REVOIR	VERIFIE_SOURCE
+3828	rattache	C7757	Classe latérale masculine, alias Denonvilliers non assimilé à 3831.	A_REVOIR	VERIFIE_SOURCE
+3829	rattache	C7758	Classe latérale féminine distincte du médial et de 3830 ; pas de correspondance automatique au masculin.	A_REVOIR	VERIFIE_SOURCE
+3830	rattache	C7759	Attache latérale de la vessie, distincte du ligament pubovésical latéral et des faisceaux musculaires.	A_REVOIR	VERIFIE_SOURCE
+3831	rattache	C7775;C7447	Fascia rectoprostatique, note 558 ; C7447 observable lié, distinct de fascia périnéal, pli rectovésical et alias 3828.	A_REVOIR	VERIFIE_SOURCE
+3832	rattache	C7776;C7255	Repère fascial rectovaginal conditionnel ; divergence des études sur lame individualisée, C7255 interface déjà référencée.	A_REVOIR	VERIFIE_SOURCE
+3833	rattache	C7777	Classe latérale rectale, instances conditionnelles, divergences sur attaches et contenu neurovasculaire.	A_REVOIR	VERIFIE_SOURCE
+3834	rattache	C7778	Ligament propre utéroovarien distinct du suspenseur, composante musculaire et vascularisation à étudier.	A_REVOIR	VERIFIE_SOURCE
+3835	rattache	C7779	Ligament rond utéro-inguinal, variantes d'insertion et maturation distinctes du ligament propre.	A_REVOIR	VERIFIE_SOURCE
+3836	rattache	C3602	Fiche histologique conservée ; note 559, limites et variations du complexe, sans double comptage du mésomètre.	A_REVOIR	VERIFIE_SOURCE
+3837	rattache	C7794	Repère paracervical TA2 distinct ; divergences de limites et rapports à l'uretère et aux pédicules.	A_REVOIR	VERIFIE_SOURCE
+3838	rattache	C7795	Repère ligamentaire antérieur, distinction du fascia nommé ; présence de bande individualisée conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+3839	rattache	C7796	Complexe cardinal, convention TA2 distincte de 3836–37 ; pas de loi de ressort ou équivalence imposée.	A_REVOIR	VERIFIE_SOURCE
+3840	rattache	C7797	Complexe utérosacral distinct du pli recto-utérin et du muscle TA2 3844 ; rapports par niveau à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3841	repere	C7817;C0237	Collectif des faisceaux lisses sous-péritonéaux, repère non additif à la somme des territoires.	A_REVOIR	VERIFIE_SOURCE
+3842	rattache	C7818	Faisceaux pubovésicaux distincts des ligaments et de l'arc fascial ; continuité anatomique avec détrusor à vérifier selon coupe.	A_REVOIR	VERIFIE_SOURCE
+3843	rattache	C7819	Repère rectovésical distinct du fascia et du pli, note 561 historique ; preuve primaire dédiée non trouvée.	A_REVOIR	VERIFIE_SOURCE
+3844	rattache	C7820	Muscle utérosacral distinct du pli et ligament ; pas de double masse, étude de composition du ligament contextuelle.	A_REVOIR	VERIFIE_SOURCE
+3845	rattache	C7821	Attache musculaire vésicoprostatique selon anatomie masculine ; continuité et action à instruire.	A_REVOIR	VERIFIE_SOURCE
+3846	rattache	C7822	Attache vésicovaginale selon anatomie féminine ; ne pas assimiler aux fibres périurétrales du hiatus.	A_REVOIR	VERIFIE_SOURCE
+3847	rattache	C7823	Repère rectococcygien distinct du coccygien strié et du ligament mixte ; identité des portions à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3848	repere	C7824	Collectif recto-urétral non additif ; divergences de définition en histologie et reconstruction.	A_REVOIR	VERIFIE_SOURCE
+3849	rattache	C7825	Subdivision supérieure TA2 ; partition des auteurs rectopérinéale et périnéale profonde non équivalente présumée.	A_REVOIR	VERIFIE_SOURCE
+3850	rattache	C7826	Subdivision inférieure TA2 ; preuve primaire propre et critères d'individualisation à instruire.	A_REVOIR	VERIFIE_SOURCE

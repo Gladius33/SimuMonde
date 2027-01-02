@@ -1,0 +1,41 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0672	A12	-	tissue	Tissu lymphoïde, repère commun sans nouveau volume d'organe	TH08:H3.10.01.0.00001	G09;G10	deferred	NON_EVALUE
+C0673	A12	C0672	cell	Cellule interdigitante, catégorie morphologique de la nomenclature	TH08:H3.10.01.0.00002	G09	deferred	NON_EVALUE
+C0674	A12	C0672	cell	Cellule dendritique des nodules lymphoïdes, distincte de la cellule interdigitante	TH08:H3.10.01.0.00003	G09	deferred	NON_EVALUE
+C0675	A05	C0182	cell	Cellule stromale de la moelle rouge, hors lignée sanguine par défaut	TH08:H3.10.02.0.01001	G10	deferred	NON_EVALUE
+C0676	A12	C0274	structure	Enveloppe capsulaire du thymus	TH08:H3.10.02.0.02002	G09	deferred	NON_EVALUE
+C0677	A12	C0275	structure	Cloison du territoire cortical thymique	TH08:H3.10.02.0.02003	G09	deferred	NON_EVALUE
+C0678	A12	C0274	region	Lobe thymique, repère macroscopique	TH08:H3.10.02.0.02004	G09	deferred	NON_EVALUE
+C0679	A12	C0678	region	Lobule thymique, subdivision tissulaire	TH08:H3.10.02.0.02005	G09	deferred	NON_EVALUE
+C0680	A12	C0275	interface	Frontière sang-thymus, localisation à préciser avant loi de transfert	TH08:H3.10.02.0.02007	G01;G09	deferred	NON_EVALUE
+C0681	A12	C0680	tissue	Epithélium périvasculaire sous-capsulaire thymique	TH08:H3.10.02.0.02008	G09	deferred	NON_EVALUE
+C0682	A12	C0275	structure	Réseau cellulaire de soutien cortical	TH08:H3.10.02.0.02009	G09	deferred	NON_EVALUE
+C0683	A12	C0682	cell	Cellule épithéliale réticulaire périvasculaire, type I décrit dans TH08	TH08:H3.10.02.0.02010	G09	deferred	NON_EVALUE
+C0684	A12	C0682	cell	Cellule épithéliale réticulaire corticale, type II TH08	TH08:H3.10.02.0.02011	G09	deferred	NON_EVALUE
+C0685	A12	C0682	cell	Cellule épithéliale réticulaire, type III TH08	TH08:H3.10.02.0.02012	G09	deferred	NON_EVALUE
+C0686	A12	C0275	cell	Cellule nourricière associée aux thymocytes, catégorie source	TH08:H3.10.02.0.02013	G09	deferred	NON_EVALUE
+C0687	A12	C0275	cell	Thymocyte cortical, état morphologique et immunophénotype à documenter	TH08:H3.10.02.0.02014	G09;G10	deferred	NON_EVALUE
+C0688	A12	C0276	structure	Réseau cellulaire de soutien médullaire thymique	TH08:H3.10.02.0.02016	G09	deferred	NON_EVALUE
+C0689	A12	C0688	cell	Cellule épithéliale réticulaire médullaire, type IV TH08	TH08:H3.10.02.0.02017	G09	deferred	NON_EVALUE
+C0690	A12	C0688	cell	Cellule épithéliale réticulaire médullaire, type V TH08	TH08:H3.10.02.0.02018	G09	deferred	NON_EVALUE
+C0691	A12	C0276	cell	Thymocyte médullaire, distinct de la catégorie corticale	TH08:H3.10.02.0.02019	G09;G10	deferred	NON_EVALUE
+C0692	A12	C0688	cell	Cellule réticulaire épithéliale type VI dans la source, équivalence dendritique non arbitrée	TH08:H3.10.02.0.02020	G09	deferred	NON_EVALUE
+C0693	A12	C0276	structure	Corpuscule thymique, repère histologique	TH08:H3.10.02.0.02021	G09	deferred	NON_EVALUE
+C0694	A12	C0274	structure	Nodule lymphoïde du thymus, mention de source sans universalité dans le profil sain	TH08:H3.10.02.0.02022	G09	deferred	NON_EVALUE
+C0695	A12	-	cell	Ensemble de la lignée T, catégorie de différenciation et non second stock	TH08:H3.10.02.0.02023	G09;G10	deferred	NON_EVALUE
+C0696	A12	C0695	cell	Lymphocyte T, catégorie générique	TH08:H3.10.02.0.02040	G09	deferred	NON_EVALUE
+C0697	A12	-	cell	Lymphocyte B, catégorie générique	TH08:H3.10.02.0.02036	G09;G10	deferred	NON_EVALUE
+C0698	A12	C0697	cell	Lymphocyte B mémoire, repère différencié	TH08:H3.10.02.0.02037	G09	deferred	NON_EVALUE
+C0699	A12	C0697	cell	Cellule B effectrice selon la classification TH08, sans assimilation automatique à un plasmocyte	TH08:H3.10.02.0.02038	G09	deferred	NON_EVALUE
+C0700	A12	-	cell	Cellule épithéliale M associée aux territoires lymphoïdes, à localiser par muqueuse	TH08:H3.10.02.0.02039	G05;G09	deferred	NON_EVALUE
+C0701	A05	C0182	cell	Précurseur de la lignée thymocytaire, catégorie de source	TH08:H2.00.04.3.06003[f28];TH08:H2.00.04.3.05003[f91,renvoi discordant]	G09;G10	deferred	NON_EVALUE
+C0702	A05	C0695	cell	Prothymocyte, stade inscrit dans l'ancienne nomenclature	TH08:H2.00.04.3.06004[f28];TH08:H2.00.04.3.05004[f91,renvoi discordant]	G09;G10	deferred	NON_EVALUE
+C0703	A12	-	cell	Macrophage générique, distinct des instances hépatiques et spléniques	TH08:H2.00.03.0.01007	G09;G10	deferred	NON_EVALUE
+C0704	A12	-	cell	Cellule NK décrite indépendamment d'un anticorps dans le renvoi TH08	TH08:H2.00.04.1.02006	G09	deferred	NON_EVALUE
+C0705	A12	C0696	cell	Lymphocyte T auxiliaire, catégorie mère de types décrits	TH08:H3.10.02.0.02025	G09	deferred	NON_EVALUE
+C0706	A12	C0705	cell	Sous-type auxiliaire Th1 dans la nomenclature historique	TH08:H3.10.02.0.02026	G09	deferred	NON_EVALUE
+C0707	A12	C0705	cell	Sous-type auxiliaire Th2 dans la nomenclature historique	TH08:H3.10.02.0.02027	G09	deferred	NON_EVALUE
+C0708	A12	C0696	cell	Lymphocyte T mémoire, catégorie de repère	TH08:H3.10.02.0.02030	G09	deferred	NON_EVALUE
+C0709	A12	C0696	cell	Lymphocyte T effecteur au sens de la classification source	TH08:H3.10.02.0.02031	G09	deferred	NON_EVALUE
+C0710	A12	C0696	cell	Lymphocyte T cytotoxique, repère distinct de NK	TH08:H3.10.02.0.02032	G09	deferred	NON_EVALUE
+C0711	A12	C0696	cell	Lymphocyte T régulateur, identité moderne à préciser sans déduire du seul marquage CD4	TH08:H3.10.02.0.02024	G09	deferred	NON_EVALUE

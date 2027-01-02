@@ -1,0 +1,11 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0446	A10	-	structure	Nerfs splanchniques sacrés, trajet distinct des pelviens	TA14:6636	G12;G03	deferred	NON_EVALUE
+C0447	A10	-	structure	Nerfs splanchniques pelviens	TA14:6685	G12;G03	deferred	NON_EVALUE
+C0448	A10	-	structure	Plexus hypogastrique supérieur	TA14:6711	G12;G03	deferred	NON_EVALUE
+C0449	A10	-	structure	Nerf hypogastrique, voie vers le plexus inférieur	TA14:6714	G12;G03	deferred	NON_EVALUE
+C0450	A10	-	structure	Plexus hypogastrique inférieur	TA14:6715	G12;G03	deferred	NON_EVALUE
+C0451	A10	-	structure	Plexus vésical	TA14:6719	G12;G03	deferred	NON_EVALUE
+C0452	A10	-	structure	Nerf pudendal, repère périphérique	TA14:6554	G12;G03	deferred	NON_EVALUE
+C0453	A08	C7060	structure	Détrusor vésical, effecteur musculaire lisse de la paroi ; portion non stratifiée C7070 et portion cervicale C7071 selon TA2, continuités trigonales C7067 à arbitrer. Ne pas additionner masse de l'effecteur et de la musculeuse ni imposer toute activation au remplissage ou à la vidange.	TA08:3413	G03;G06;G09;G12;G13;G15	deferred	NON_EVALUE
+C0454	A03	C3872	structure	Sphincter urétral externe masculin strié, effecteur longitudinal du voisinage prostatique jusqu'au secteur périnéal selon série et âge ; frontières, orientations et rapports au plancher pelvien à instruire, distinct du lisse C3874 ; aucune seconde structure pour TA04 et TA08.	TA04:2421;TA08:3454	G03;G12	deferred	NON_EVALUE
+C0455	A03	C7098	structure	Ensemble sphinctérien urétral externe féminin, continuum strié selon descriptions, TA2 urinaire 3431 et périnéal 2422. Préciser composantes compresseur C6244 et urétrovaginale C6245 sans additionner la masse du collectif, distinguer lisse C7100 et soutien C7104.	TA04:2422;TA08:3431	G03;G06;G09;G12;G13;G14;G15	deferred	NON_EVALUE

@@ -1,0 +1,77 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C3095	T04	C3091	interface	Contact dendrite vers dendrite, distinguer direction et site précis	TH08:H2.00.06.1.01005[f35]	G12;G13	deferred	NON_EVALUE
+C3096	T04	C3091	interface	Contact soma vers dendrite, polarité et participants à établir	TH08:H2.00.06.1.01006[f35]	G12;G13	deferred	NON_EVALUE
+C3097	T04	C3091	interface	Contact soma vers soma, géométrie distincte de l'effet	TH08:H2.00.06.1.01007[f35]	G12;G13	deferred	NON_EVALUE
+C3098	T04	C3091	observable	Synapse qualifiée d'excitatrice dans un contexte, effet dépendant des récepteurs et de l'état de la cellule	TH08:H2.00.06.1.01008[f35]	G12;G13	deferred	NON_EVALUE
+C3099	T04	C3091	observable	Synapse qualifiée d'inhibitrice dans un contexte, signe relatif à une réponse définie	TH08:H2.00.06.1.01009[f35]	G12;G13	deferred	NON_EVALUE
+C3100	T04	C3091	observable	Synapse afférente relativement à un centre ou territoire, direction non signe fonctionnel	TH08:H2.00.06.1.01010[f35]	G12;G13	deferred	NON_EVALUE
+C3101	T04	C3091	observable	Synapse efférente relativement à un centre ou territoire, direction non signe fonctionnel	TH08:H2.00.06.1.01011[f35]	G12;G13	deferred	NON_EVALUE
+C3102	T04	C3058	interface	Contact neuroglial, terme de liaison de la source ; distinguer activité gliale, échange et transmission neuronale	TH08:H2.00.06.1.03001	G08;G12;G13	deferred	NON_EVALUE
+C3103	T04	C3058	interface	Contact neuroglandulaire, relation à une cellule ou un territoire sécréteur ; terminologie note 64	TH08:H2.00.06.1.04001	G05;G12	deferred	NON_EVALUE
+C3104	T04	C3103	interface	Contact neuroglandulaire extraparenchymateux, position par rapport au parenchyme plutôt qu'à la membrane cellulaire	TH08:H2.00.06.1.04002	G05;G12	deferred	NON_EVALUE
+C3105	T04	C3103	interface	Contact neuroglandulaire parenchymateux, position distincte de l'effet sécréteur	TH08:H2.00.06.1.04003	G05;G12	deferred	NON_EVALUE
+C3106	T04	C3058	interface	Contact neurovasculaire, signal et réponse vasculaire à vérifier indépendamment du contact	TH08:H2.00.06.1.05001	G01;G08;G12	deferred	NON_EVALUE
+C3107	T04	C2989	tissue	Neuroglie, catégorie de cellules et structures associées, pas un volume ajouté aux cellules	TH08:H2.00.06.2.00001[f35]	G08;G09;G12;G13	deferred	NON_EVALUE
+C3108	T04	C3107	observable	Astroglie, catégorie tissulaire distincte de chaque astrocyte	TH08:H2.00.06.2.00002[f35]	G08;G12;G13	deferred	NON_EVALUE
+C3109	T04	C3107	observable	Oligodendroglie, catégorie distincte des cellules et de leur myéline	TH08:H2.00.06.2.00003[f35]	G12;G13	deferred	NON_EVALUE
+C3110	T04	C3107	observable	Microglie, catégorie et origine à distinguer d'autres populations immunitaires	TH08:H2.00.06.2.00004[f35]	G09;G12	deferred	NON_EVALUE
+C3111	T04	C3107	cell	Cellule gliale générique, distinguer population, état et localisation	TH08:H2.00.06.2.00005[f35]	G08;G09;G12;G13	deferred	NON_EVALUE
+C3112	T04	C3111	region	Corps de cellule gliale, repère de compartiment, non population supplémentaire	TH08:H2.00.06.2.00006[f35]	G12;G13	deferred	NON_EVALUE
+C3113	T04	C3111	structure	Prolongement glial, distinguer géométrie et contact effectif	TH08:H2.00.06.2.00007[f35]	G12;G13	deferred	NON_EVALUE
+C3114	T04	C3111	component	Pigment glial, composition et occurrence locale à déterminer	TH08:H2.00.06.2.00008[f35]	G12;G13	deferred	NON_EVALUE
+C3115	T04	C3111	observable	Cellule gliale de territoire central, catégorie anatomique non nouvelle cellule	TH08:H2.00.06.2.01001	G08;G09;G12;G13	deferred	NON_EVALUE
+C3116	T04	C1586	observable	Cellule épendymaire à morphologie cylindrique, forme et fonctions à distinguer	TH08:H2.00.06.2.01003	G08;G12	deferred	NON_EVALUE
+C3117	T04	C1586	observable	Cellule épendymaire ciliée, cils et mouvement à déterminer localement, pas cinétique respiratoire	TH08:H2.00.06.2.01004	G08;G12	deferred	NON_EVALUE
+C3118	T04	C1586	cell	Cellule épithéliale choroïdienne dans la nomenclature épendymaire, distinguer barrière, transport et sécrétion	TH08:H2.00.06.2.01005	G08;G12	deferred	NON_EVALUE
+C3119	T04	C3115	cell	Cellule située au-dessus du revêtement épendymaire, identité et fonction à déterminer	TH08:H2.00.06.2.01006	G08;G12	deferred	NON_EVALUE
+C3120	T04	C3108	cell	Astrocyte générique, distinguer instance régionale C1611 et état	TH08:H2.00.06.2.01008	G08;G09;G12;G13	deferred	NON_EVALUE
+C3121	T04	C3120	component	Filament glial, catégorie cytosquelettique dont GFAP C2735 est un repère moléculaire, sans identité de toute fibre	TH08:H2.00.06.2.01009	G09;G12;G13	deferred	NON_EVALUE
+C3122	T04	C3120	observable	Astrocyte à morphologie protoplasmique, catégorie conventionnelle non fonction exclusive	TH08:H2.00.06.2.01010	G08;G12;G13	deferred	NON_EVALUE
+C3123	T04	C3120	observable	Astrocyte à morphologie fibreuse, catégorie conventionnelle non état fixe	TH08:H2.00.06.2.01011	G08;G12;G13	deferred	NON_EVALUE
+C3124	T04	C3120	structure	Prolongement glial orienté vers un vaisseau, distinguer pied et barrière endothéliale	TH08:H2.00.06.2.01012	G08;G12	deferred	NON_EVALUE
+C3125	T04	C3120	structure	Prolongement vers le territoire pial, topologie et contacts à établir	TH08:H2.00.06.2.01013	G08;G12	deferred	NON_EVALUE
+C3126	T04	C3108	boundary	Limite gliale superficielle, territoire de contact externe, non membrane d'une cellule entière	TH08:H2.00.06.2.01014	G08;G12	deferred	NON_EVALUE
+C3127	T04	C3108	boundary	Limite gliale périvasculaire, distincte de l'endothélium et de la lame basale vasculaire	TH08:H2.00.06.2.01015	G08;G12	deferred	NON_EVALUE
+C3128	T04	C3108	boundary	Limite gliale périventriculaire, distincte du revêtement ventriculaire lui-même	TH08:H2.00.06.2.01016	G08;G12	deferred	NON_EVALUE
+C3129	T04	C3109	cell	Précurseur oligodendroglial, distinguer lignée et état sans calendrier imposé	TH08:H2.00.06.2.01017	G09;G12;G13;G15	deferred	NON_EVALUE
+C3130	T04	C3109	cell	Oligodendrocyte générique, nombre de territoires myélinisés et état à documenter	TH08:H2.00.06.2.01018	G12;G13	deferred	NON_EVALUE
+C3131	T04	C3130	observable	Oligodendrocyte situé entre faisceaux, classe de localisation	TH08:H2.00.06.2.01019	G12;G13	deferred	NON_EVALUE
+C3132	T04	C3130	observable	Oligodendrocyte au sein d'un faisceau, classe de localisation	TH08:H2.00.06.2.01020	G12;G13	deferred	NON_EVALUE
+C3133	T04	C3130	observable	Oligodendrocyte autour d'un faisceau, classe de localisation	TH08:H2.00.06.2.01021	G12;G13	deferred	NON_EVALUE
+C3134	T04	C3130	observable	Oligodendrocyte périvasculaire, position ne prouve pas une interface de transfert	TH08:H2.00.06.2.01022	G08;G12;G13	deferred	NON_EVALUE
+C3135	T04	C3130	observable	Oligodendrocyte satellite périneuronal, distinct de la glie satellite périphérique	TH08:H2.00.06.2.01023	G12;G13	deferred	NON_EVALUE
+C3136	T04	C3130	structure	Prolongement myélinisant, distinguer cellule, extension et couche de myéline	TH08:H2.00.06.2.01024	G12;G13	deferred	NON_EVALUE
+C3137	T04	C3110	cell	Cellule microgliale générique, population et états locaux sans activation présupposée	TH08:H2.00.06.2.01025	G09;G12	deferred	NON_EVALUE
+C3138	T04	C3111	observable	Cellule gliale de territoire périphérique, catégorie anatomique non stock supplémentaire	TH08:H2.00.06.2.02001	G12;G13	deferred	NON_EVALUE
+C3139	T04	C3138	cell	Cellule gliale satellite de ganglion, distincte de l'oligodendrocyte satellite central	TH08:H2.00.06.2.02002	G12;G13	deferred	NON_EVALUE
+C3140	T04	C3138	cell	Cellule de Schwann générique selon note 65, distinguer états myélinisant et non myélinisant	TH08:H2.00.06.2.02003	G12;G13	deferred	NON_EVALUE
+C3141	T04	C3140	cell	Cellule gliale terminale, instance spécialisée au contact d'une terminaison ; ne pas assimiler gaine et jonction	TH08:H2.00.06.2.02004	G12;G13	deferred	NON_EVALUE
+C3142	T04	C2989	region	Neuropile, réseau local de prolongements et contacts, pas une cellule ni un volume à ajouter aux composants	TH08:H2.00.06.2.02005	G12;G13	deferred	NON_EVALUE
+C3143	T04	C3007	structure	Enveloppe neuronale, catégorie anatomique, préciser type cellulaire et continuité	TH08:H2.00.06.2.03001	G12;G13	deferred	NON_EVALUE
+C3144	T04	C3143	structure	Gaine de myéline centrale, portée par les prolongements oligodendrogliaux ; ne pas imposer topologie périphérique	TH08:H2.00.06.2.03002	G12;G13	deferred	NON_EVALUE
+C3145	T04	C3140	observable	Cellule de Schwann à état non myélinisant, organisation des axones et enveloppes distinctes	TH08:H2.00.06.2.03003	G12;G13	deferred	NON_EVALUE
+C3146	T04	C3143	structure	Mésaxone, organisation des membranes gliales autour du prolongement, distinguer continuité et degré de compaction	TH08:H2.00.06.2.03004	G12;G13	deferred	NON_EVALUE
+C3147	T04	C3140	observable	Cellule de Schwann à état myélinisant, catégorie distincte de la matière de la gaine	TH08:H2.00.06.2.03005	G12;G13	deferred	NON_EVALUE
+C3148	T04	C3143	compartment	Espace périaxonal, milieu entre membrane axonale et enveloppe ; distinguer stock local et frontière	TH08:H2.00.06.2.03006	G12;G13	deferred	NON_EVALUE
+C3149	T04	C3146	region	Mésaxone interne, région de continuité membranaire proche du prolongement axonal	TH08:H2.00.06.2.03007	G12;G13	deferred	NON_EVALUE
+C3150	T04	C3143	structure	Gaine de myéline, enveloppe lamellaire, matière et continuité à documenter par type	TH08:H2.00.06.2.03008	G12;G13	deferred	NON_EVALUE
+C3151	T04	C3150	component	Lamelle de la gaine, niveau d'organisation, pas une gaine indépendante	TH08:H2.00.06.2.03009	G12;G13	deferred	NON_EVALUE
+C3152	T04	C3151	observable	Ligne dense majeure, motif ultrastructural de compaction, pas une membrane ajoutée	TH08:H2.00.06.2.03010	G12;G13	deferred	NON_EVALUE
+C3153	T04	C3152	region	Fente de la ligne dense majeure, repère microscopique conditionnel	TH08:H2.00.06.2.03011	G12;G13	deferred	NON_EVALUE
+C3154	T04	C3151	observable	Ligne intermédiaire intrapériodique, repère distinct de ligne dense majeure	TH08:H2.00.06.2.03012	G12;G13	deferred	NON_EVALUE
+C3155	T04	C3154	region	Espace de la ligne intrapériodique, motif de séparation lamellaire	TH08:H2.00.06.2.03013	G12;G13	deferred	NON_EVALUE
+C3156	T04	C3146	region	Mésaxone externe, région de continuité vers le milieu externe	TH08:H2.00.06.2.03014	G12;G13	deferred	NON_EVALUE
+C3157	T04	C3150	region	Incisure de myéline, trajet et compartiments cytoplasmiques à établir	TH08:H2.00.06.2.03015	G12;G13	deferred	NON_EVALUE
+C3158	T04	C3150	region	Interruption nodale de la gaine, distinguer l'intervalle de l'axone et les structures limitantes	TH08:H2.00.06.2.03016	G12;G13	deferred	NON_EVALUE
+C3159	T04	C3158	structure	Interdigitation nodale de prolongements gliaux selon note 66, contact et fonction à prouver	TH08:H2.00.06.2.03017	G12;G13	deferred	NON_EVALUE
+C3160	T04	C3158	compartment	Fente nodale, espace entre prolongements microvillositaires selon note 67, non toute la région nodale	TH08:H2.00.06.2.03018	G12;G13	deferred	NON_EVALUE
+C3161	T04	C3160	component	Matériel de la fente nodale, composition et transport à déterminer	TH08:H2.00.06.2.03019	G12;G13	deferred	NON_EVALUE
+C3162	T04	C3007	region	Dilatation axonale nodale, géométrie distincte de la gaine	TH08:H2.00.06.2.03020	G12;G13	deferred	NON_EVALUE
+C3163	T04	C3162	component	Densité membranaire nodale, repère microscopique sans conductance imposée	TH08:H2.00.06.2.03021	G12;G13	deferred	NON_EVALUE
+C3164	T04	C3143	region	Région paranodale, entre domaines nodal et internodal ; interfaces à distinguer	TH08:H2.00.06.2.03022	G12;G13	deferred	NON_EVALUE
+C3165	T04	C3164	structure	Extrémité lamellaire de la gaine, organisation et continuité locales	TH08:H2.00.06.2.03023	G12;G13	deferred	NON_EVALUE
+C3166	T04	C3164	region	Séparation de la ligne dense majeure, présence de cytoplasme local selon note 68	TH08:H2.00.06.2.03024	G12;G13	deferred	NON_EVALUE
+C3167	T04	C3164	region	Séparation de la ligne intermédiaire, distinguer géométrie et fuite ionique	TH08:H2.00.06.2.03025	G12;G13	deferred	NON_EVALUE
+C3168	T04	C3164	compartment	Poche paranodale, compartiment terminal à décrire avec ses membranes selon note 69	TH08:H2.00.06.2.03026	G12;G13	deferred	NON_EVALUE
+C3169	T04	C3164	region	Rétrécissement paranodal de l'axone, repère géométrique de note 70	TH08:H2.00.06.2.03027	G12;G13	deferred	NON_EVALUE
+C3170	T04	C3143	region	Segment internodal, longueur et limites à mesurer entre domaines nodaux	TH08:H2.00.06.2.03028	G12;G13	deferred	NON_EVALUE

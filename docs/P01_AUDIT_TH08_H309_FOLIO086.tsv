@@ -1,0 +1,32 @@
+code_th08	folio_imprime	decision_proposee	motif_original	statut_decision
+H3.09.01.0.05010	86	muscle	Couche du myocarde : distinguer support tissulaire, orientation et mesure de contraction.	A_REVOIR
+H3.09.01.0.05011	86	conduction	Distinguer système, nœuds et faisceau ; référencer le trajet sans déduire un délai de la seule nomenclature.	A_REVOIR
+H3.09.01.0.05012	86	conduction	Distinguer système, nœuds et faisceau ; référencer le trajet sans déduire un délai de la seule nomenclature.	A_REVOIR
+H3.09.01.0.05013	86	conduction	Distinguer système, nœuds et faisceau ; référencer le trajet sans déduire un délai de la seule nomenclature.	A_REVOIR
+H3.09.01.0.05014	86	conduction	Distinguer système, nœuds et faisceau ; référencer le trajet sans déduire un délai de la seule nomenclature.	A_REVOIR
+H2.00.05.2.02016	86	renvoi	Renvoi à une cellule cardiaque spécialisée du chapitre général ; pas d’objet de conduction compté en plus.	A_REVOIR
+H3.09.01.0.05015	86	conduction	Relier faisceau, branches et réseau terminal sans ajouter un trajet en parallèle pour chaque synonyme.	A_REVOIR
+H3.09.01.0.05016	86	conduction	Relier faisceau, branches et réseau terminal sans ajouter un trajet en parallèle pour chaque synonyme.	A_REVOIR
+H3.09.01.0.05017	86	conduction	Relier faisceau, branches et réseau terminal sans ajouter un trajet en parallèle pour chaque synonyme.	A_REVOIR
+H3.09.01.0.05018	86	conduction	Relier faisceau, branches et réseau terminal sans ajouter un trajet en parallèle pour chaque synonyme.	A_REVOIR
+H3.09.01.0.05019	86	conduction	Relier faisceau, branches et réseau terminal sans ajouter un trajet en parallèle pour chaque synonyme.	A_REVOIR
+H3.09.01.0.05020	86	conduction	Relier faisceau, branches et réseau terminal sans ajouter un trajet en parallèle pour chaque synonyme.	A_REVOIR
+H3.09.01.0.05021	86	conduction	Relier faisceau, branches et réseau terminal sans ajouter un trajet en parallèle pour chaque synonyme.	A_REVOIR
+H3.09.01.0.05022	86	conduction	Relier faisceau, branches et réseau terminal sans ajouter un trajet en parallèle pour chaque synonyme.	A_REVOIR
+H3.09.01.0.06001	86	enveloppe	Distinguer ensemble péricardique, couches fibreuses ou séreuses et feuillet pariétal.	A_REVOIR
+H3.09.01.0.06002	86	enveloppe	Distinguer ensemble péricardique, couches fibreuses ou séreuses et feuillet pariétal.	A_REVOIR
+H3.09.01.0.06003	86	enveloppe	Distinguer ensemble péricardique, couches fibreuses ou séreuses et feuillet pariétal.	A_REVOIR
+H3.09.01.0.06004	86	enveloppe	Distinguer ensemble péricardique, couches fibreuses ou séreuses et feuillet pariétal.	A_REVOIR
+H3.09.01.0.06005	86	enveloppe	Distinguer ensemble péricardique, couches fibreuses ou séreuses et feuillet pariétal.	A_REVOIR
+H3.09.01.0.06006	86	enveloppe	Distinguer ensemble péricardique, couches fibreuses ou séreuses et feuillet pariétal.	A_REVOIR
+H3.09.01.0.06007	86	enveloppe	Distinguer ensemble péricardique, couches fibreuses ou séreuses et feuillet pariétal.	A_REVOIR
+H3.09.01.0.06008	86	enveloppe	Distinguer ensemble péricardique, couches fibreuses ou séreuses et feuillet pariétal.	A_REVOIR
+H3.09.01.0.06009	86	compartiment	Distinguer cavité péricardique et parois ; ne pas assimiler l’espace à un tissu.	A_REVOIR
+H3.09.01.0.06010	86	enveloppe	Préserver le lien entre feuillet viscéral et surface cardiaque sans instancier deux couches pour le même repère.	A_REVOIR
+H3.09.02.0.00001	86	repere	Entrée collective : ne pas confondre circulation sanguine et circulation lymphatique.	A_REVOIR
+H3.09.02.0.00002	86	paroi	Distinguer endothélium, membrane basale et variantes locales ; aucune perméabilité déduite du nom.	A_REVOIR
+H3.09.02.0.00003	86	paroi	Distinguer endothélium, membrane basale et variantes locales ; aucune perméabilité déduite du nom.	A_REVOIR
+H3.09.02.0.00004	86	paroi	Distinguer endothélium, membrane basale et variantes locales ; aucune perméabilité déduite du nom.	A_REVOIR
+H3.09.02.0.00005	86	paroi	Distinguer endothélium, membrane basale et variantes locales ; aucune perméabilité déduite du nom.	A_REVOIR
+H3.09.02.0.00006	86	innervation	Repère d’innervation locale : distinguer du débit circulant et des couches de la paroi.	A_REVOIR
+H3.09.02.0.00007	86	innervation	Repère d’innervation locale : distinguer du débit circulant et des couches de la paroi.	A_REVOIR

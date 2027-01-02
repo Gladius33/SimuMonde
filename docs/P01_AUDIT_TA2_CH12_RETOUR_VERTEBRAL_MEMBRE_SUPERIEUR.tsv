@@ -1,0 +1,50 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+4942	rattache	C0345	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4943	differe	C0345	Trajet vertébral ou radiculaire ; établir les connexions par niveau sans déduire le retour du graphe artériel	A_REVOIR	VERIFIE_SOURCE
+4944	differe	C0345	Trajet vertébral ou radiculaire ; établir les connexions par niveau sans déduire le retour du graphe artériel	A_REVOIR	VERIFIE_SOURCE
+4945	differe	C0345	Trajet vertébral ou radiculaire ; établir les connexions par niveau sans déduire le retour du graphe artériel	A_REVOIR	VERIFIE_SOURCE
+4946	differe	C0345	Trajet vertébral ou radiculaire ; établir les connexions par niveau sans déduire le retour du graphe artériel	A_REVOIR	VERIFIE_SOURCE
+4947	rattache	C0346	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4948	differe	C0345	Trajet vertébral ou radiculaire ; établir les connexions par niveau sans déduire le retour du graphe artériel	A_REVOIR	VERIFIE_SOURCE
+4949	differe	C0345	Trajet vertébral ou radiculaire ; établir les connexions par niveau sans déduire le retour du graphe artériel	A_REVOIR	VERIFIE_SOURCE
+4950	repere	C0345	Réseau ou arcade locale ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
+4951	differe	C0345	Trajet vertébral ou radiculaire ; établir les connexions par niveau sans déduire le retour du graphe artériel	A_REVOIR	VERIFIE_SOURCE
+4952	differe	C0345	Trajet vertébral ou radiculaire ; établir les connexions par niveau sans déduire le retour du graphe artériel	A_REVOIR	VERIFIE_SOURCE
+4953	rattache	C0347	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4954	differe	C0347;C0348	Branche de la région cervicale ou du collecteur subclavier ; connexion et côté à préciser	A_REVOIR	VERIFIE_SOURCE
+4955	differe	C0347;C0348	Branche de la région cervicale ou du collecteur subclavier ; connexion et côté à préciser	A_REVOIR	VERIFIE_SOURCE
+4956	rattache	C0348	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4957	differe	C0347;C0348	Branche de la région cervicale ou du collecteur subclavier ; connexion et côté à préciser	A_REVOIR	VERIFIE_SOURCE
+4958	differe	C0347;C0348	Branche de la région cervicale ou du collecteur subclavier ; connexion et côté à préciser	A_REVOIR	VERIFIE_SOURCE
+4959	differe	C0347;C0348	Branche de la région cervicale ou du collecteur subclavier ; connexion et côté à préciser	A_REVOIR	VERIFIE_SOURCE
+4960	repere	C0347;C0348	Réseau ou arcade locale ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
+4961	differe	C0347;C0348	Branche de la région cervicale ou du collecteur subclavier ; connexion et côté à préciser	A_REVOIR	VERIFIE_SOURCE
+4962	differe	C0347;C0348	Branche de la région cervicale ou du collecteur subclavier ; connexion et côté à préciser	A_REVOIR	VERIFIE_SOURCE
+4963	rattache	C0349	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4964	rattache	C0350	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4965	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4966	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité ; entrée entre parenthèses dans la source	A_REVOIR	VERIFIE_SOURCE
+4967	repere	C0349;C0350	Réseau ou arcade locale ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
+4968	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4969	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4970	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4971	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4972	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4973	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4974	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4975	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4976	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4977	differe	C0349;C0350	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4978	repere	C0349;C0350	Réseau ou arcade locale ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
+4979	rattache	C0351	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4980	differe	C0350;C0351	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4981	differe	C0350;C0351	Retour régional ou superficiel ; ne pas fusionner trajet, affluent et variabilité	A_REVOIR	VERIFIE_SOURCE
+4982	rattache	C0352	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
+4983	differe	C0352	Retour profond ou distal ; vérifier les connexions avec le réseau superficiel	A_REVOIR	VERIFIE_SOURCE
+4984	differe	C0352	Retour profond ou distal ; vérifier les connexions avec le réseau superficiel	A_REVOIR	VERIFIE_SOURCE
+4985	differe	C0352	Retour profond ou distal ; vérifier les connexions avec le réseau superficiel	A_REVOIR	VERIFIE_SOURCE
+4986	repere	C0352	Réseau ou arcade locale ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
+4987	differe	C0352	Retour profond ou distal ; vérifier les connexions avec le réseau superficiel	A_REVOIR	VERIFIE_SOURCE
+4988	differe	C0352	Retour profond ou distal ; vérifier les connexions avec le réseau superficiel	A_REVOIR	VERIFIE_SOURCE
+4989	repere	C0352	Réseau ou arcade locale ; ne pas lui attribuer un compartiment de plus	A_REVOIR	VERIFIE_SOURCE
+4990	differe	C0352	Retour profond ou distal ; vérifier les connexions avec le réseau superficiel	A_REVOIR	VERIFIE_SOURCE

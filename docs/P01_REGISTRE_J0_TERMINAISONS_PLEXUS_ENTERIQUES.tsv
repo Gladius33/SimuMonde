@@ -1,0 +1,24 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C4216	T04	C0532	interface	Contact moteur sur fibre intrafusale, distinct de la terminaison sensorielle C0535/C0536	TH08:H3.11.04.0.00029[f104]	G06;G12;G13	deferred	NON_EVALUE
+C4217	T04	C4216	component	Repli de membrane du versant postsynaptique, géométrie locale à mesurer	TH08:H3.11.04.0.00030[f104]	G06;G12;G13	deferred	NON_EVALUE
+C4218	T04	C3051	interface	Terminaison au contact d'un épithélium, distinguer afférence et réponse locale	TH08:H3.11.04.0.00031[f104]	G09;G12;G13	deferred	NON_EVALUE
+C4219	T04	C3048	interface	Terminaison neurosécrétrice, compartiment destinataire et signal à préciser	TH08:H3.11.04.0.00033[f104]	G12	deferred	NON_EVALUE
+C4220	A10	-	observable	Catégorie des plexus entériques à ganglions, non réseau additionnel aux plexus régionaux	TH08:H3.11.05.0.00002[f105]	G05;G12	deferred	NON_EVALUE
+C4221	A10	-	observable	Catégorie des réseaux entériques sans ganglion, distinguer du défaut pathologique de ganglions	TH08:H3.11.05.0.00003[f105]	G05;G12	deferred	NON_EVALUE
+C4222	A10	C4221	structure	Réseau non ganglionné de la muqueuse digestive, territoire et limites à préciser	TH08:H3.11.05.0.00004[f105]	G05;G12	deferred	NON_EVALUE
+C4223	A10	C4221	structure	Réseau non ganglionné de la musculaire muqueuse, distinct de musculeuse externe	TH08:H3.11.05.0.00005[f105]	G05;G12	deferred	NON_EVALUE
+C4224	A10	C4221	structure	Réseau non ganglionné dit extrême, repère historique dont localisation à arbitrer	TH08:H3.11.05.0.00006[f105]	G05;G12	deferred	NON_EVALUE
+C4225	A10	C4221	structure	Réseau non ganglionné dans la couche musculaire interne, limites régionales à établir	TH08:H3.11.05.0.00007[f105]	G05;G12	deferred	NON_EVALUE
+C4226	A10	C4221	structure	Réseau non ganglionné de la couche musculaire externe, distinct de l'interne	TH08:H3.11.05.0.00008[f105]	G05;G12	deferred	NON_EVALUE
+C4227	A10	C4221	structure	Réseau non ganglionné séreux, présence selon territoire de paroi	TH08:H3.11.05.0.00009[f105]	G05;G12	deferred	NON_EVALUE
+C4228	A10	-	structure	Réseau entérique autour des vaisseaux, distinguer fibre, vaisseau et effet sur perfusion	TH08:H3.11.05.0.00010[f105]	G05;G08;G12	deferred	NON_EVALUE
+C4229	T04	C2990	observable	Neurone entérique générique, distinguer morphologie et cible	TH08:H3.11.05.0.00011[f105]	G05;G12	deferred	NON_EVALUE
+C4230	T04	C4229	observable	Neurone entérique classe I de l'édition TH08, correspondance morphochimique à établir	TH08:H3.11.05.0.00012[f105]	G05;G12	deferred	NON_EVALUE
+C4231	T04	C4229	observable	Neurone entérique classe II de l'édition TH08, correspondance morphochimique à établir	TH08:H3.11.05.0.00013[f105]	G05;G12	deferred	NON_EVALUE
+C4232	T04	C4229	observable	Neurone entérique classe III de l'édition TH08, correspondance morphochimique à établir	TH08:H3.11.05.0.00014[f105]	G05;G12	deferred	NON_EVALUE
+C4233	T04	C4229	observable	Neurone entérique classe IV de l'édition TH08, correspondance morphochimique à établir	TH08:H3.11.05.0.00015[f105]	G05;G12	deferred	NON_EVALUE
+C4234	T04	C4229	observable	Neurone entérique classe V de l'édition TH08, correspondance morphochimique à établir	TH08:H3.11.05.0.00016[f105]	G05;G12	deferred	NON_EVALUE
+C4235	T04	C4229	observable	Neurone entérique classe VI de l'édition TH08, correspondance morphochimique à établir	TH08:H3.11.05.0.00017[f105]	G05;G12	deferred	NON_EVALUE
+C4236	T04	C4229	observable	Petit neurone entérique selon descripteur historique, taille et identité à vérifier	TH08:H3.11.05.0.00018[f105]	G05;G12	deferred	NON_EVALUE
+C4237	T04	C4229	observable	Classe entérique définie comme ni adrénergique ni cholinergique, non identité d'un médiateur unique	TH08:H3.11.05.0.00019[f105]	G05;G12	deferred	NON_EVALUE
+C4238	T04	C3111	observable	Glie entérique, distincte des cellules interstitielles de coordination électrique et des neurones	TH08:H3.11.05.0.00020[f105]	G05;G09;G12	deferred	NON_EVALUE

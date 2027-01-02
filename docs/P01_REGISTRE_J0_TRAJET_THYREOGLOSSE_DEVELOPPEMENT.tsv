@@ -1,0 +1,3 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C6590	A09	-	structure	Trajet thyréoglosse embryonnaire transitoire, continuité et involution dépendantes du stade ; ni conduit adulte imposé ni assimilation au lobe pyramidal.	TA05:2829;PMID:25458181	G05;G07;G12;G15	deferred	NON_EVALUE
+C6591	A07	C1320	structure	Vestige lingual local du trajet embryonnaire, profondeur et continuité variables ; présence d'une dépression ne prouve pas une communication avec thyroïde.	TA05:2829;TA05:2828;PMID:1746229	G05;G07;G12;G15	deferred	NON_EVALUE

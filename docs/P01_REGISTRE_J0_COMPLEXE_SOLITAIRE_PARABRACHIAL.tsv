@@ -1,0 +1,27 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C1380	A10	C0062	structure	Noyau parasolitaire, repère voisin du territoire solitaire	TNA2017:1004	G12;G13	deferred	NON_EVALUE
+C1381	A10	C1283	structure	Sous-noyau commissural solitaire, frontière caudale à préciser	TNA2017:1005	G12;G13	deferred	NON_EVALUE
+C1382	A10	C1283	structure	Sous-noyau gélatineux solitaire, distinct de la substance gélatineuse spinale	TNA2017:1006	G12;G13	deferred	NON_EVALUE
+C1383	A10	C1283	structure	Sous-noyau intermédiaire solitaire	TNA2017:1007	G12;G13	deferred	NON_EVALUE
+C1384	A10	C1283	structure	Sous-noyau interstitiel solitaire, repère parmi les fibres	TNA2017:1008	G12;G13	deferred	NON_EVALUE
+C1385	A10	C1283	structure	Sous-noyau médial solitaire	TNA2017:1009	G12;G13	deferred	NON_EVALUE
+C1386	A10	C1283	structure	Sous-noyau paracommissural solitaire, distinct du noyau parasolitaire	TNA2017:1010	G12;G13	deferred	NON_EVALUE
+C1387	A10	C1283	structure	Sous-noyau postérieur ou dorsal solitaire	TNA2017:1011	G12;G13	deferred	NON_EVALUE
+C1388	A10	C1283	structure	Sous-noyau postérolatéral ou dorsolatéral solitaire	TNA2017:1012	G12;G13	deferred	NON_EVALUE
+C1389	A10	C1283	structure	Sous-noyau antérieur ou ventral solitaire	TNA2017:1013	G12;G13	deferred	NON_EVALUE
+C1390	A10	C1283	structure	Sous-noyau antérolatéral ou ventrolatéral solitaire	TNA2017:1014	G12;G13	deferred	NON_EVALUE
+C1391	A10	C0062	structure	Faisceau solitaire, tractus fibreux distinct de l'ensemble de noyaux	TA14:6048;TNA2017:1114	G12;G13	deferred	NON_EVALUE
+C1392	A10	C0062	structure	Area postrema, région voisine du complexe solitaire	TA14:6009;TNA2017:1002	G12	deferred	NON_EVALUE
+C1393	A10	C0062	structure	Noyau moteur dorsal du vague, délimitation avec population salivatoire inférieure à préciser	TA14:6013;TNA2017:1054	G05;G12	deferred	NON_EVALUE
+C1394	A10	C0062	structure	Noyau ambigu, territoire moteur et limites anatomiques à distinguer	TA14:6011;TNA2017:1052	G02;G05;G12	deferred	NON_EVALUE
+C1395	A10	C0063	structure	Ensemble des noyaux parabrachiaux, repère pontique à subdiviser	TA14:5945;TNA2017:1281	G02;G12;G13	deferred	NON_EVALUE
+C1396	A10	C1395	structure	Noyau parabrachial latéral	TNA2017:1282	G02;G12;G13	deferred	NON_EVALUE
+C1397	A10	C1396	structure	Partie latérale du noyau parabrachial latéral	TNA2017:1283	G12;G13	deferred	NON_EVALUE
+C1398	A10	C1396	structure	Partie médiale du noyau parabrachial latéral	TNA2017:1284	G12;G13	deferred	NON_EVALUE
+C1399	A10	C1396	structure	Partie postérieure ou dorsale du noyau parabrachial latéral	TNA2017:1285	G12;G13	deferred	NON_EVALUE
+C1400	A10	C1396	structure	Partie antérieure ou ventrale du noyau parabrachial latéral	TNA2017:1286	G12;G13	deferred	NON_EVALUE
+C1401	A10	C1395	structure	Noyau parabrachial médial	TNA2017:1287	G02;G12;G13	deferred	NON_EVALUE
+C1402	A10	C1401	structure	Partie médiale du noyau parabrachial médial	TNA2017:1288	G12;G13	deferred	NON_EVALUE
+C1403	A10	C1401	structure	Partie latérale du noyau parabrachial médial	TNA2017:1289	G12;G13	deferred	NON_EVALUE
+C1404	A10	C0063	structure	Noyau subparabrachial nommé Kölliker-Fuse dans TNA, délimitation humaine controversée	TNA2017:1290	G02;G12	deferred	NON_EVALUE
+C1405	A10	C0063	structure	Fibres gustatives ascendantes décrites dans le contexte pontique, trajet central à préciser	TNA2017:1325	G13;G12	deferred	NON_EVALUE

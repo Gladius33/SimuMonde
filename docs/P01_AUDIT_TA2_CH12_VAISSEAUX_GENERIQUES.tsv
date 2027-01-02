@@ -1,0 +1,42 @@
+ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3891	repere	-	Rubrique de système : inventaire fonctionnel cardiovasculaire, pas un volume ni un débit additionnel.	A_REVOIR	VERIFIE_SOURCE
+3892	rattache	C0250	Sang total, collectif non additif des constituants et des stocks territoriaux.	A_REVOIR	VERIFIE_SOURCE
+3893	rattache	C0251	Lymphe, contenu des voies distinct du liquide interstitiel et du plasma.	A_REVOIR	VERIFIE_SOURCE
+3894	repere	-	Rubrique générique des vaisseaux, typologie et relations topologiques sans trajet additionnel.	A_REVOIR	VERIFIE_SOURCE
+3895	repere	C0029;C0023	Catégorie sanguine incluant territoires systémiques et pulmonaires ; rapprochements contextuels non exhaustifs.	A_REVOIR	VERIFIE_SOURCE
+3896	repere	C0619;C0026	Famille artérielle, C0619 générique et aorte C0026 exemple non exhaustif.	A_REVOIR	VERIFIE_SOURCE
+3897	differe	C0029;C7911	Artère nourricière, classe à définir par territoire et trajet, artère distincte du foramen.	A_REVOIR	VERIFIE_SOURCE
+3898	differe	C0029;C7912	Branche artérielle, note 571 sur omissions de branches musculaires et cutanées ; ne pas déduire exhaustivité du réseau.	A_REVOIR	VERIFIE_SOURCE
+3899	differe	C0029;C7913	Branche communicante, jonction anatomique distincte de flux et sens effectifs.	A_REVOIR	VERIFIE_SOURCE
+3900	rattache	C0252	Artériole : classe microvasculaire, géométrie et tonus à documenter localement.	A_REVOIR	VERIFIE_SOURCE
+3901	rattache	C0253;C0262	Capillaire sanguin générique C0253 ; C0262 rapprochement territorial myocardique, pas même grain.	A_REVOIR	VERIFIE_SOURCE
+3902	differe	C0641;C0141	Sinusoïde générique C0641 ; C0141 instance agrégée hépatique, hétérogénéité régionale.	A_REVOIR	VERIFIE_SOURCE
+3903	rattache	C0254	Veinule générique, sous-types et observables à distinguer du capillaire aval.	A_REVOIR	VERIFIE_SOURCE
+3904	rattache	C0648;C0027;C0028	Classe veineuse générique C0648, veines caves exemples non exhaustifs.	A_REVOIR	VERIFIE_SOURCE
+3905	differe	C0029;C7924	Veine accompagnant une artère ; multiplicité, confluence et territoire conditionnels.	A_REVOIR	VERIFIE_SOURCE
+3906	differe	C0029;C7925	Drainage cutané distinct de profondeur ou voisinage artériel.	A_REVOIR	VERIFIE_SOURCE
+3907	differe	C0029;C7926	Veine nourricière, distinguer drainage osseux et apport artériel.	A_REVOIR	VERIFIE_SOURCE
+3908	differe	C0029;C7927	Franchissement fascial ; sens mesuré et valvulation selon région.	A_REVOIR	VERIFIE_SOURCE
+3909	differe	C0029;C7928	Veine profonde : repère fascial, ne pas imposer accompagnement artériel.	A_REVOIR	VERIFIE_SOURCE
+3910	differe	C0029;C7929	Veine superficielle, classe selon compartiment et réseau territorial.	A_REVOIR	VERIFIE_SOURCE
+3911	rattache	C0655;C0029	Sinus veineux générique ; ne pas assimiler sinus duraux, scléral ou embryonnaire.	A_REVOIR	VERIFIE_SOURCE
+3912	differe	C0029;C7930	Connexion anatomique sans flux supplémentaire ni sens déterminé.	A_REVOIR	VERIFIE_SOURCE
+3913	rattache	C0259	Note 572 : liaison artériole–veinule, non toute liaison artère–veine.	A_REVOIR	VERIFIE_SOURCE
+3914	differe	C0029;C7931	Trajet collatéral distinct du recrutement et du remodelage.	A_REVOIR	VERIFIE_SOURCE
+3915	repere	C0161;C0163;C0164;C7939	Famille lymphatique et sous-types, pas de trajet supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3916	agrege	C0163;C7942	Classe superficielle ; collecteur et distribution régionale non équivalents à toute classe.	A_REVOIR	VERIFIE_SOURCE
+3917	agrege	C0164;C7943	Classe profonde ; voies selon territoire, connexions conditionnelles.	A_REVOIR	VERIFIE_SOURCE
+3918	agrege	C0161;C0136	Note 573 : terme issu de la nomenclature histologique ; exemple intestinal spécialisé, pas de stock supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3919	repere	-	Rubrique générique de vaisseau, non additive aux classes.	A_REVOIR	VERIFIE_SOURCE
+3920	rattache	C0255	Couche externe là où présente, limites et matrice selon classe.	A_REVOIR	VERIFIE_SOURCE
+3921	rattache	C0256	Couche moyenne, épaisseur, composition et activité séparées.	A_REVOIR	VERIFIE_SOURCE
+3922	rattache	C0257	Couche interne et soutien endothélial, distincte du calibre.	A_REVOIR	VERIFIE_SOURCE
+3923	rattache	C0258	Valvule veineuse ; feuillet, sinus et dynamique à documenter.	A_REVOIR	VERIFIE_SOURCE
+3924	rattache	C0165	Valvule lymphatique intraluminale, distincte des ouvertures initiales.	A_REVOIR	VERIFIE_SOURCE
+3925	repere	-	Rubrique de réseaux, non additive aux voies réellement instanciées.	A_REVOIR	VERIFIE_SOURCE
+3926	rattache	C0657;C0029	Plexus veineux générique C0657, réseau systémique contextuel.	A_REVOIR	VERIFIE_SOURCE
+3927	differe	C0029;C7951	Plexus artériel, topologie régionale à distinguer du débit.	A_REVOIR	VERIFIE_SOURCE
+3928	differe	C0029;C7952;C0089	Réseau admirable topologique, glomérule exemple de connexion entre artérioles, pas identité générique.	A_REVOIR	VERIFIE_SOURCE
+3929	differe	C0029;C7953	Réseau articulaire régional, pas d'ajout de volume à ses branches.	A_REVOIR	VERIFIE_SOURCE
+3930	rattache	C0669;C0163;C0164	Plexus lymphatique générique, collecteurs exemples contextuels.	A_REVOIR	VERIFIE_SOURCE
+3931	differe	C0161;C0136;C7954	Note 574 : réseau lymphocapillaire, maillage distinct d'un segment ou collecteur.	A_REVOIR	VERIFIE_SOURCE

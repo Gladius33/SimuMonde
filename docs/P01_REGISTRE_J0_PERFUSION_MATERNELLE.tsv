@@ -1,0 +1,5 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0427	A04	C0281	vessel	Artère utérine, classe par côté et origine effective ; apport à l'utérus hors grossesse et dans circuit maternel gestationnel, distinct du flux fœtal. Origine iliaque variable ; ne pas imposer un tronc unique.	TA12:4330;PMID:24052200;PMID:32294549;PMID:38091200	G01;G08;G09;G14;G15;G06;L06	deferred	NON_EVALUE
+C0428	A15	C0427	vessel	Arrivée artérielle spiralée vers le placenta, état gestationnel de la vascularisation maternelle ; C3579 endométriale et C8664 hélicine macroanatomique sont des rapprochements distincts, pas trois apports additifs.	TA12:4331[contexte];TE2:7807;PMID:9067713	G15;L06	deferred	NON_EVALUE
+C0429	A04	C0360	vessel	Veines utérines maternelles	TA12:5046	G15;L06	deferred	NON_EVALUE
+C0430	A04	-	structure	Plexus veineux utérin, repère de drainage	TA12:5047	G15;L06	deferred	NON_EVALUE

@@ -1,0 +1,6 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0441	A08	C0088	compartment	Espace urinaire capsulaire, distinct de la paroi	TH08:H3.06.00.1.00021	G03	deferred	NON_EVALUE
+C0442	A08	C0088	tissue	Mésangium du corpuscule	TH08:H3.06.00.1.00023	G03	deferred	NON_EVALUE
+C0443	A04	C0089	cell	Cellule endothéliale fenestrée glomérulaire	TH08:H3.06.00.1.00028	G03	deferred	NON_EVALUE
+C0444	A08	C0092	component	Membrane basale de la frontière glomérulaire	TH08:H3.06.00.1.00029	G03	deferred	NON_EVALUE
+C0445	A08	C0092	component	Diaphragme des fentes entre prolongements podocytaires	TH08:H3.06.00.1.00035	G03	deferred	NON_EVALUE

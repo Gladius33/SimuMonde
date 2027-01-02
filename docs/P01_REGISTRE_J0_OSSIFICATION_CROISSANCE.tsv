@@ -1,0 +1,36 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C0944	A01	-	process	Ostéogenèse, ensemble des mécanismes de formation osseuse	TH08:H2.00.03.7.01001	G06;G11	deferred	NON_EVALUE
+C0945	A01	C0944	process	Ossification, processus distinct de la présence de matière minérale	TH08:H2.00.03.7.01002	G11	deferred	NON_EVALUE
+C0946	A01	C0921	structure	Ostéon générique, repère d'organisation non additionnable aux types primaire et secondaire	TH08:H2.00.03.7.01003	G06;G11	deferred	NON_EVALUE
+C0947	A01	-	region	Centre d'ossification générique, localisation et temporalité à préciser	TH08:H2.00.03.7.01004	G11	deferred	NON_EVALUE
+C0948	A01	C0905	component	Vésicule de matrice, repère distinct de la masse minérale	TH08:H2.00.03.7.01005	G11	deferred	NON_EVALUE
+C0949	A01	C0898	interface	Front de résorption osseuse, frontière morphologique distincte d'une vitesse	TH08:H2.00.03.7.01006	G11	deferred	NON_EVALUE
+C0950	A01	C0898	tissue	Os issu d'ossification membraneuse, origine de formation et non type de stock séparé	TH08:H2.00.03.7.01007	G06;G11	deferred	NON_EVALUE
+C0951	A01	C0898	tissue	Os issu d'ossification endochondrale, distinct du cartilage de départ	TH08:H2.00.03.7.01008	G06;G11	deferred	NON_EVALUE
+C0952	A01	C0945	process	Ossification intramembraneuse, voie de formation à documenter	TH08:H2.00.03.7.02001	G11	deferred	NON_EVALUE
+C0953	A01	C0945	process	Ossification chondrale, catégorie mère de processus à distinguer	TH08:H2.00.03.7.03001	G11	deferred	NON_EVALUE
+C0954	A01	C0953	process	Ossification périchondrale, voie de formation localisée	TH08:H2.00.03.7.03002	G11	deferred	NON_EVALUE
+C0955	A01	-	structure	Anneau osseux périchondral, repère de matériel autour du bourgeon cartilagineux	TH08:H2.00.03.7.03003	G11	deferred	NON_EVALUE
+C0956	A01	C0953	process	Ossification endochondrale, voie de formation à distinguer de la précédente	TH08:H2.00.03.7.03004	G11	deferred	NON_EVALUE
+C0957	A01	C0947	region	Centre primaire d'ossification, localisation diaphysaire à instruire par os	TH08:H2.00.03.7.03006	G11	deferred	NON_EVALUE
+C0958	A01	C0957	region	Noyau ostéogène primaire décrit au voisinage du centre, grain à préciser	TH08:H2.00.03.7.03007	G11	deferred	NON_EVALUE
+C0959	A01	C0942	compartment	Cavité médullaire primaire, repère de développement sans second volume	TH08:H2.00.03.7.03008	G10;G11	deferred	NON_EVALUE
+C0960	A02	-	tissue	Cartilage de croissance épiphysaire, distinct du cartilage articulaire mature	TH08:H2.00.03.7.03009	G06;G11	deferred	NON_EVALUE
+C0961	A02	C0960	region	Zone de repos du cartilage de croissance, catégorie spatiale	TH08:H2.00.03.7.03010	G11	deferred	NON_EVALUE
+C0962	A02	C0960	region	Zone proliférative du cartilage de croissance, catégorie spatiale	TH08:H2.00.03.7.03011	G11	deferred	NON_EVALUE
+C0963	A02	C0962	structure	Organisation en colonne des chondrocytes, distincte du nombre de cellules	TH08:H2.00.03.7.03012	G11	deferred	NON_EVALUE
+C0964	A02	C0960	region	Zone hypertrophique du cartilage de croissance, repère de territoire	TH08:H2.00.03.7.03013	G11	deferred	NON_EVALUE
+C0965	A02	C0960	cell	Chondrocyte hypertrophique, catégorie morphologique, sans trajectoire de lignée imposée	TH08:H2.00.03.7.03014	G11	deferred	NON_EVALUE
+C0966	A02	C0960	region	Zone de calcification du cartilage de croissance, distincte du matériel qu'elle contient	TH08:H2.00.03.7.03015	G11	deferred	NON_EVALUE
+C0967	A02	C0960	tissue	Cartilage calcifié dans le contexte de croissance, non assimilé à l'os	TH08:H2.00.03.7.03016	G11	deferred	NON_EVALUE
+C0968	A02	C0960	compartment	Lacune cartilagineuse dans le contexte de croissance, séparée des cellules	TH08:H2.00.03.7.03017	G11	deferred	NON_EVALUE
+C0969	A02	C0960	structure	Trabécule cartilagineuse, distincte des trabécules osseuses C0941	TH08:H2.00.03.7.03018	G11	deferred	NON_EVALUE
+C0970	A02	C0960	region	Zone d'érosion du cartilage de croissance, frontière à documenter	TH08:H2.00.03.7.03019	G11	deferred	NON_EVALUE
+C0971	A02	C0970	interface	Lacune d'érosion dans le cartilage de croissance, distincte de la baie osseuse C0913	TH08:H2.00.03.7.03020	G11	deferred	NON_EVALUE
+C0972	A02	C0970	cell	Chondroclaste, catégorie de source, relation aux ostéoclastes à instruire	TH08:H2.00.03.7.03021	G11	deferred	NON_EVALUE
+C0973	A01	-	region	Zone d'ossification associée au cartilage de croissance, transition topologique et non débit	TH08:H2.00.03.7.03022	G11	deferred	NON_EVALUE
+C0974	A01	C0941	structure	Trabécule osseuse primaire, stade structural dans le contexte de développement	TH08:H2.00.03.7.03023	G11	deferred	NON_EVALUE
+C0975	A01	C0941	structure	Trabécule osseuse secondaire, catégorie distincte, transition à vérifier	TH08:H2.00.03.7.03024	G11	deferred	NON_EVALUE
+C0976	A01	C0947	region	Centre secondaire d'ossification, repère épiphysaire à localiser selon l'os	TH08:H2.00.03.7.03025	G11	deferred	NON_EVALUE
+C0977	A01	C0976	region	Noyau ostéogène secondaire, repère à préciser au sein du centre	TH08:H2.00.03.7.03026	G11	deferred	NON_EVALUE
+C0978	A02	-	tissue	Périchondre, revêtement du cartilage à distinguer du périoste et des sites sans revêtement	TH08:H2.00.03.5.00019	G06;G11	deferred	NON_EVALUE

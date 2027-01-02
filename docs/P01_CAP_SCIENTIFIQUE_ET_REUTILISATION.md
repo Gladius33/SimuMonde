@@ -1,0 +1,30 @@
+# P01 — Cap scientifique, réutilisation et collaborations
+
+Décisions de cadrage du 17 décembre 2026. **Documentation seulement : J0 reste prioritaire, aucune implémentation autorisée avant achèvement de la cartographie numérotée.** Ni nouveau critère V1 ni engagement avec un tiers.
+
+## Cap
+
+Construire un instrument de **simulation exploratoire** pour la recherche, pas une collection de trajectoires préécrites par maladie ni un substitut à un laboratoire. À long terme, relier les phénomènes documentés de l’organisme aux systèmes, organes, tissus, espaces extracellulaires, cellules, compartiments intracellulaires et organites. Viser une couverture progressive des connaissances publiées avec provenance, version, domaine d’applicabilité et désaccords visibles. L’expression des gènes et sa régulation relèvent de ce programme de long terme, pas de J0 ni d’un nouveau lot en cours. L’état moléculaire peut informer un modèle ; il ne remplace ni les règles de dynamique ni leur vérification.
+
+- Modéliser les variations saines au cours de la vie avant d’introduire les écarts pathologiques pour le groupe concerné. N’extrapoler les âges couverts qu’avec preuve et limites explicites.
+- Séparer en sortie ce qui est documenté, les hypothèses explorées et l’inconnu. Ne pas traiter une simulation plausible comme une observation ni comme une preuve clinique. Conserver la règle : simulation consignée d’abord, comparaison indépendante ensuite, échecs compris.
+- Rendre possibles des explorations en lots : révision, modèles, entrées, paramètres, graine et conditions d’exécution traçables. Même configuration et même graine dans le domaine de reproductibilité annoncé ; variation de graine pour la variabilité du modèle, variation de paramètre pour la sensibilité. Contrôles et comparabilité avant tout tri automatisé. Les laboratoires choisissent les scénarios à vérifier et restent responsables des observations expérimentales.
+- Donner un identifiant stable à chaque entrée de la carte. La future consultation distinguera documenté, implémenté et fonctionnel vérifié, avec preuve ; son format et son implémentation sont différés. Ne pas déclarer J0 achevé sur la seule carte des familles.
+
+## Réemploi : évaluation documentaire, aucun import
+
+| Brique | Intérêt | Décision proposée |
+|---|---|---|
+| [Pulse](https://pulse.kitware.com/_about_pulse.html) | Physiologie intégrée et comparateur cardio-respiratoire déjà évalué dans le projet ; moteur Apache 2.0 selon Kitware | Premier candidat, sans intégrer d'autres blocs par défaut. Auditer la version, les dépendances, les modèles et les données de l’artefact effectivement redistribué. Ne pas confondre licence du moteur et autorisation sur tous les actifs tiers. |
+| [Physiome Model Repository](https://physiomeproject.org/data-repositories/physiome-model-repository) | Des modèles CellML utilisables comme références indépendantes ; [exemple Windkessel et droits](https://models.cellml.org/e/43/Units.cellml/license_citation) | Sélectionner une référence précise et son commit, vérifier format, curation, unités, provenance, dépendances et attribution CC BY 3.0 avant incorporation. |
+| [PhysiBoSS](https://physiboss.github.io/) | Signalisation intracellulaire reliée à la dynamique multicellulaire ; BSD-3-Clause pour le cadre annoncé | Candidat cellule–tissu après J0 et après un besoin défini ; auditer séparément versions, dépendances, modèles et datasets. Pas de nouveau chemin d’exécution ni de modèle importé. |
+| [HumMod](https://www.hummod.org/) | Comparer les couplages multi-systèmes et leur portée | Comparateur documentaire. Ne pas incorporer ou redistribuer sans droits établis pour la version et les actifs visés ; des descriptions publiées ne constituent pas une autorisation générale. |
+| [PK-Sim et MoBi](https://www.open-systems-pharmacology.org/faq/) | Références ciblées pour la pharmacocinétique et la composition des modèles, pas un organisme complet | À réexaminer lors d’un besoin pharmacologique précis ; aucune intégration qualifiée ni usage clinique. |
+
+## Piste de collaboration européenne
+
+[EDITH](https://www.edith-csa.eu/roadmap/) a livré la feuille de route : le projet de coordination est terminé. La [page de l’écosystème Virtual Human Twins](https://www.virtualhumantwins.eu/join) permet de prendre contact ; [le manifeste et la plateforme](https://digital-strategy.ec.europa.eu/en/policies/virtual-human-twins) sont d’autres portes de visibilité ou d’intégration, distinctes d’un financement. [VHTnet](https://www.virtualhumantwins.eu/vht-projects) a déjà obtenu un premier contrat de développement de la plateforme : ne pas confondre rejoindre la communauté et intégrer le titulaire du marché.
+
+[HORIZON-HLTH-2027-03-TOOL-04](https://hadea.ec.europa.eu/calls-proposals/virtual-human-twins-vhts-integrated-clinical-decision-support-prevention-and-diagnosis_en) : ouverture annoncée le 3 juin 2027, échéance le 16 septembre 2027 à 17 h Bruxelles selon la fiche HaDEA consultée le 17 décembre 2026. Vérifier de nouveau sur le portail avant tout dépôt. L’appel demande des cas d’usage cliniques multiorganes et multi-échelles autour de la prévention et du diagnostic ; **le simulateur exploratoire seul ne couvre pas ce périmètre**. La voie plausible est un partenaire logiciel dans un consortium piloté par une équipe académique ou clinique, avec un cas d’usage et une validation indépendante. Demander au [PCN Santé France](https://www.horizon-europe.gouv.fr/le-point-de-contact-national-du-cluster-1-sante-28274) de confirmer le montage et l’éligibilité de la structure candidate, et utiliser les [outils de recherche de partenaires](https://www.horizon-europe.gouv.fr/horizon-europe-la-recherche-de-partenaires-41060). Aucun contact, aucune signature ou candidature n’est autorisé par cette note.
+
+Proposition de contribution : cartographie versionnée des mécanismes, couplages déclarés, exécution en lots reproductibles et export d’une preuve indépendante. Premier échange : présenter la carte et un seul protocole vérifiable, pas un jumeau clinique universel.

@@ -1,0 +1,27 @@
+ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1883	48	rattache	C0399	Repère du complexe du genou déjà enregistré ; interfaces de contact et forces à distinguer. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1884	48	candidat	C5855	Portion fémoropatellaire du genou : contact C5487/C5492 et glissement de la patella dans l’appareil extenseur, non articulation autonome en plus de C0399 (note 264) Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1885	48	candidat	C5856	Ménisque latéral, fibrocartilage du compartiment latéral, cornes et attaches à délimiter localement, distinct du modèle générique C1053 Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1886	49	candidat	C5857	Attache méniscofémorale antérieure au croisé postérieur ; présence variable, ne pas supposer deux faisceaux constants (note 265) Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1887	49	candidat	C5858	Attache méniscofémorale postérieure au croisé postérieur, présence et recouvrement à vérifier séparément Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1888	49	candidat	C5859	Ménisque médial, fibrocartilage du compartiment médial, géométrie et continuité capsulaire spécifiques Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1889	49	candidat	C5860	Renforcement transverse antérieur entre ménisques, présence et attaches variables, ne pas le confondre avec croisés Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1890	49	candidat	C5861	Ligament croisé antérieur, attaches fémorale et tibiale distinctes, orientation et allongement selon pose ; pas de ressort unique imposé Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1891	49	candidat	C5862	Ligament croisé postérieur, géométrie et déformation par faisceau distinctes du croisé antérieur Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1892	49	candidat	C5863	Repli synovial infrapatellaire, morphologie et continuité avec tissu adipeux variables ; aucune contrainte ligamentaire indépendante présumée Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1893	49	candidat	C5864	Replis alaires synoviaux de part et d’autre de la région infrapatellaire ; différencier repli, graisse et cavité Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1894	49	repere	C5863	Ligamentum mucosum souvent nommé repli infrapatellaire (PMID 9609172) ; raccord contextuel, TA2 distingue les termes, ne pas créer un tissu ou ressort additionnel sans arbitrage. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1895	49	candidat	C5865	Collatéral fibulaire, attache du fémur vers tête fibulaire ; distinct des renforts capsulaires continus Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1896	49	candidat	C5866	Complexe collatéral tibial, repère collectif dont portions superficielles et profondes ne s’ajoutent pas à la loi du parent Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1897	49	candidat	C5867	Portion superficielle du collatéral tibial, continuités et attaches selon niveau et pose Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1898	49	candidat	C5868	Portion profonde du collatéral tibial, relations méniscales à séparer du ligament méniscotibial et de la capsule Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1899	49	candidat	C5869	Renfort poplité oblique de la capsule postérieure, continuité tendineuse à instruire, distinct du poplité arqué Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1900	49	candidat	C5870	Renfort poplité arqué de la région postérolatérale, portions et présence variables ; identité avec bandes voisines à arbitrer Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1901	49	candidat	C5871	Ancrage méniscotibial latéral, bord méniscal vers tibia ; continuité régionale et interruptions au hiatus à établir Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1902	49	candidat	C5872	Ancrage méniscotibial médial, distinguer attache tibiale de la capsule et des fibres du collatéral profond Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1903	49	candidat	C5873	Renfort patellofémoral médial, rattachement à la patella et au fémur, continuité musculotendineuse à délimiter Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1904	49	candidat	C5874	Connexion méniscopatellaire, attache régionale à distinguer du ligament patellaire de transmission C0397 Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1905	49	candidat	C5875	Renfort patellotibial, distinguer du ligament patellaire axial C0397 et de la connexion méniscopatellaire Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1906	49	candidat	C5876	Bande poplitéofibulaire, nomenclature et continuité avec tendon du poplité débattues ; pas de matériau indépendant présumé Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1907	49	candidat	C5877	Bande fabellofibulaire conditionnelle, présence de fabella et variantes de continuité à documenter avant instanciation Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1908	49	candidat	C5878	Coussinet adipeux infrapatellaire, volume et déformation selon position et contraction ; distinct du liquide synovial et des tendons Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

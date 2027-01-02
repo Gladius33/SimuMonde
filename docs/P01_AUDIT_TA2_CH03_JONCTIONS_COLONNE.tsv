@@ -1,0 +1,39 @@
+ta2_2_07_ch03_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+1670	40	repere	-	Ensemble vertébral non additif ; C5160 représente déjà l'ensemble régional.	A_REVOIR	VERIFIE_SOURCE
+1671	40	repere	-	Classe fibreuse, les ligaments sont recensés individuellement.	A_REVOIR	VERIFIE_SOURCE
+1672	40	candidat	C5693	Membrane atlanto-axoïdienne antérieure, liaison ventrale C1–C2 distincte de la membrane C0–C1. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1673	40	candidat	C5694	Membrane atlanto-axoïdienne postérieure, entre arcs postérieurs C1 et C2, distincte de l'espace contenant les tissus nerveux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1674	40	candidat	C5695	Ligaments interépineux, entre processus épineux voisins selon étage, distincts des renforts supraépineux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1675	40	candidat	C5696	Ligaments jaunes, liaisons interlamaires latéralisées dont épaisseur et élasticité dépendent du niveau ; limites du canal distinctes de ses contenus. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1676	41	candidat	C5697	Ligaments intertransversaires entre processus transverses voisins, morphologie régionale à distinguer du muscle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1677	41	candidat	C5698	Ligament supraépineux, renfort longitudinal postérieur aux repères épineux ; continuité régionale à instruire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1678	41	candidat	C5699	Ligament nuchal, organisation cervicale située entre occiput et éléments postérieurs, sans addition automatique à la continuité supraépineuse. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1679	41	candidat	C5700	Ligament longitudinal antérieur, tissu continu le long des faces ventrales vertébrales et disques ; rattacher par régions. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1680	41	candidat	C5701	Ligament longitudinal postérieur, paroi ventrale du canal sur les corps et disques ; frontière non contenu nerveux. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1681	41	candidat	C5702	Ligament intercornual, liaison courte et latéralisable entre cornes sacrale et coccygienne, distincte du ligament latéral. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1682	41	repere	-	Classe cartilagineuse, sans deuxième articulation.	A_REVOIR	VERIFIE_SOURCE
+1683	41	candidat	C1018	Symphyse intervertébrale déjà décrite, distincte du disque C5703, note 235.	A_REVOIR	VERIFIE_SOURCE
+1684	41	candidat	C5703	Disque intervertébral, composant de la symphyse et non totalité de la jonction ; anneau C1022 et centre C1026 inclus sans doubler volume. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1685	41	candidat	C1022	Anneau fibreux déjà décrit, son parent est précisé vers C5703 ; aucune deuxième instance.	A_REVOIR	VERIFIE_SOURCE
+1686	41	candidat	C1027	Noyau pulpeux déjà décrit dans C1026 ; préserver centre et tissu sans les additionner.	A_REVOIR	VERIFIE_SOURCE
+1687	41	candidat	C5704	Symphyse lombo-sacrée, contact intersomatique L5–S1 distinct des facettes postérieures et du disque en tant que composant. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1688	41	candidat	C5705	Jonction sacrococcygienne, interface entre sacrum et coccyx dont organisation et mobilité sont conditionnées par âge et variation individuelle. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1689	41	candidat	C5706	Ligament sacrococcygien postérieur superficiel, renfort dorsal distinct du plan profond. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1690	41	candidat	C5707	Ligament sacrococcygien postérieur profond, plan de liaison distinct du renfort superficiel. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1691	41	candidat	C5708	Ligament sacrococcygien antérieur, renfort ventral, trajectoire et propriétés à établir. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1692	41	candidat	C5709	Ligament sacrococcygien latéral, renfort latéralisable à distinguer du ligament intercornual C5702. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1693	41	repere	-	Classe synoviale ; contacts régionaux distincts.	A_REVOIR	VERIFIE_SOURCE
+1694	41	candidat	C5710	Articulation atlanto-axoïdienne médiane, complexe de contacts de la dent avec arc antérieur et ligament transverse, distinct des deux articulations latérales. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1695	41	candidat	C5711	Ligaments alaires, attaches latéralisables dent–occiput ; variabilité des fibres et insertions à documenter. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1696	41	report	-	Ligament occipital transverse de présence variable, note 240 et études discordantes de fréquence ; ne pas instancier universellement ni confondre avec transverse de l'atlas.	A_REVOIR	VERIFIE_SOURCE
+1697	41	candidat	C5712	Ligament apical de la dent, liaison médiane au bord occipital antérieur ; présence effective et contribution mécanique à instruire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1698	41	candidat	C5713	Ligament atlantodental antérieur, liaison régionale distincte de la membrane atlanto-axoïdienne ; présence conditionnelle et continuité C0–C1 possibles, note 241. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1699	41	candidat	C5714	Ligament cruciforme de l'atlas, ensemble du transverse et des faisceaux longitudinaux, non tissu supplémentaire. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1700	41	candidat	C5715;C5716	Collectif des faisceaux longitudinaux du cruciforme, rattacher aux deux portions sans en créer une troisième.	A_REVOIR	VERIFIE_SOURCE
+1701	41	candidat	C5715	Faisceau longitudinal supérieur du ligament cruciforme, portion vers l'occiput, distinct du transverse. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1702	41	candidat	C5716	Faisceau longitudinal inférieur du ligament cruciforme, portion vers l'axis, distinct du supérieur. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1703	42	candidat	C5717	Ligament transverse de l'atlas, composant du cruciforme au contact postérieur de la dent, insertion sur masses latérales C5194. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1704	42	candidat	C5718	Membrane tectoriale du rachis cervical, continuité supérieure du système longitudinal postérieur à délimiter ; distincte de la membrane cochléaire C4586. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1705	42	candidat	C5719	Articulation atlanto-axoïdienne latérale, deux instances de contact C1–C2 ; ni contact médian ni C0–C1. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1706	42	candidat	C5720	Jonctions uncovertebrales cervicales, relation régionale des reliefs unciformes aux corps voisins ; présence et nature tissulaire selon âge à instruire sans imposer une cavité synoviale. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE
+1707	42	candidat	C5721	Articulations zygapophysaires, contacts des facettes opposées par étage et côté, distincts de la symphyse et non simples surfaces. Fonction non évaluée.	A_REVOIR	VERIFIE_SOURCE

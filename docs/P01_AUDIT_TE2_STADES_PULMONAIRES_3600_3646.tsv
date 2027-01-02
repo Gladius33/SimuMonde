@@ -1,0 +1,48 @@
+id_te2	page_imprimee	disposition_proposee	ref_interne	motif_original	etat_source	etat_decision
+3600	129	REPORTE	-	Ébauche à garder distincte des cavités alvéolaires.	VERIFIE_SOURCE	A_REVOIR
+3601	129	RAPPROCHEMENT	C0036;C0037	Organes décrits à un autre âge ; ne pas supposer leurs propriétés mûres.	VERIFIE_SOURCE	A_REVOIR
+3602	129	ENTETE	-	Rubrique de stade, sans calendrier imposé.	VERIFIE_SOURCE	A_REVOIR
+3603	129	RAPPROCHEMENT	C0038;C0039	Repère bronchique à ce stade ; aucune ramification complète identifiée.	VERIFIE_SOURCE	A_REVOIR
+3604	129	REPORTE	-	Distinguer muqueuse, glande et types cellulaires ; aucune fonction adulte héritée.	VERIFIE_SOURCE	A_REVOIR
+3605	129	REPORTE	-	Distinguer muqueuse, glande et types cellulaires ; aucune fonction adulte héritée.	VERIFIE_SOURCE	A_REVOIR
+3606	129	REPORTE	-	Distinguer muqueuse, glande et types cellulaires ; aucune fonction adulte héritée.	VERIFIE_SOURCE	A_REVOIR
+3607	129	REPORTE	-	Distinguer muqueuse, glande et types cellulaires ; aucune fonction adulte héritée.	VERIFIE_SOURCE	A_REVOIR
+3608	129	REPORTE	-	Distinguer muqueuse, glande et types cellulaires ; aucune fonction adulte héritée.	VERIFIE_SOURCE	A_REVOIR
+3609	129	REPORTE	-	Distinguer muqueuse, glande et types cellulaires ; aucune fonction adulte héritée.	VERIFIE_SOURCE	A_REVOIR
+3610	129	REPORTE	-	Bronchiole et constituants non confondus avec une bronchiole terminale.	VERIFIE_SOURCE	A_REVOIR
+3611	129	REPORTE	-	Bronchiole et constituants non confondus avec une bronchiole terminale.	VERIFIE_SOURCE	A_REVOIR
+3612	129	REPORTE	-	Bronchiole et constituants non confondus avec une bronchiole terminale.	VERIFIE_SOURCE	A_REVOIR
+3613	129	REPORTE	-	Bronchiole et constituants non confondus avec une bronchiole terminale.	VERIFIE_SOURCE	A_REVOIR
+3614	129	RAPPROCHEMENT	C0042	Repère anatomique terminal selon le stade.	VERIFIE_SOURCE	A_REVOIR
+3615	129	REPORTE	-	Constituants épithéliaux et paroi à revoir, sans flux distinct assigné.	VERIFIE_SOURCE	A_REVOIR
+3616	129	REPORTE	-	Constituants épithéliaux et paroi à revoir, sans flux distinct assigné.	VERIFIE_SOURCE	A_REVOIR
+3617	129	REPORTE	-	Constituants épithéliaux et paroi à revoir, sans flux distinct assigné.	VERIFIE_SOURCE	A_REVOIR
+3618	129	REPORTE	-	Constituants épithéliaux et paroi à revoir, sans flux distinct assigné.	VERIFIE_SOURCE	A_REVOIR
+3619	129	ENTETE	-	Stade canaliculaire, pas un volume.	VERIFIE_SOURCE	A_REVOIR
+3620	129	REPORTE	-	Unité acinaire distincte d’une alvéole.	VERIFIE_SOURCE	A_REVOIR
+3621	129	RAPPROCHEMENT	C0043	Conserver le contexte canaliculaire.	VERIFIE_SOURCE	A_REVOIR
+3622	129	REPORTE	-	Type épithélial et vascularisation à tracer séparément ; aucune perfusion mesurée.	VERIFIE_SOURCE	A_REVOIR
+3623	129	REPORTE	-	Type épithélial et vascularisation à tracer séparément ; aucune perfusion mesurée.	VERIFIE_SOURCE	A_REVOIR
+3624	129	RAPPROCHEMENT	C0051	Cellule de type I, sans transfert quantifié.	VERIFIE_SOURCE	A_REVOIR
+3625	129	REPORTE	-	Type sécréteur bronchiolaire, non assimilé à un pneumocyte.	VERIFIE_SOURCE	A_REVOIR
+3626	129	ENTETE	-	Stade sacculaire, sans âge numérique imposé.	VERIFIE_SOURCE	A_REVOIR
+3627	129	REPORTE	-	Repère acinaire sacculaire, sans double objet.	VERIFIE_SOURCE	A_REVOIR
+3628	129	RAPPROCHEMENT	C0043	Conserver le contexte sacculaire distinct du précédent.	VERIFIE_SOURCE	A_REVOIR
+3629	129	RAPPROCHEMENT	C0052	Cellule de type II, sans sécrétion déduite.	VERIFIE_SOURCE	A_REVOIR
+3630	129	RAPPROCHEMENT	C0051	Cellule de type I en contexte sacculaire.	VERIFIE_SOURCE	A_REVOIR
+3631	129	REPORTE	-	Ne pas confondre type sécréteur, conduit transitionnel et sac terminal.	VERIFIE_SOURCE	A_REVOIR
+3632	129	REPORTE	-	Ne pas confondre type sécréteur, conduit transitionnel et sac terminal.	VERIFIE_SOURCE	A_REVOIR
+3633	129	REPORTE	-	Ne pas confondre type sécréteur, conduit transitionnel et sac terminal.	VERIFIE_SOURCE	A_REVOIR
+3634	129	RAPPROCHEMENT	C0044	Conduit alvéolaire, non état aéré.	VERIFIE_SOURCE	A_REVOIR
+3635	129	REPORTE	C0045	Alvéole primitive à distinguer du grain de l’alvéole mûre.	VERIFIE_SOURCE	A_REVOIR
+3636	129	REPORTE	-	Parenchyme et interstitium non assimilés au volume d’air.	VERIFIE_SOURCE	A_REVOIR
+3637	129	REPORTE	-	Parenchyme et interstitium non assimilés au volume d’air.	VERIFIE_SOURCE	A_REVOIR
+3638	130	RAPPROCHEMENT	C0047	Feuillet viscéral, distinct du compartiment pleural.	VERIFIE_SOURCE	A_REVOIR
+3639	130	RAPPROCHEMENT	C0046	Feuillet pariétal, distinct du compartiment pleural.	VERIFIE_SOURCE	A_REVOIR
+3640	130	ENTETE	-	Stade alvéolaire, pas une date ni un état ventilatoire.	VERIFIE_SOURCE	A_REVOIR
+3641	130	REPORTE	-	Sac alvéolaire à distinguer d’un conduit ou d’une alvéole individuelle.	VERIFIE_SOURCE	A_REVOIR
+3642	130	RAPPROCHEMENT	C0044	Conduit en contexte alvéolaire.	VERIFIE_SOURCE	A_REVOIR
+3643	130	RAPPROCHEMENT	C0045	Repère d’alvéole distinct de son contenu.	VERIFIE_SOURCE	A_REVOIR
+3644	130	RAPPROCHEMENT	C0052	Type II à ce stade distinct du produit sécrété.	VERIFIE_SOURCE	A_REVOIR
+3645	130	RAPPROCHEMENT	C0053	Repère de produit, non mesure de quantité ou de fonction.	VERIFIE_SOURCE	A_REVOIR
+3646	130	RAPPROCHEMENT	C0051	Type I en contexte alvéolaire, sans transfert imposé.	VERIFIE_SOURCE	A_REVOIR

@@ -1,0 +1,43 @@
+ta2_2_07_ch07_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+3315	rattache	C6948	Contenant thoracique, non stock gazeux autonome ni somme des deux poumons.	A_REVOIR	VERIFIE_SOURCE
+3316	rattache	C0048	Ancrage par côté : limite entre feuillets, liquide C6957, récessus C6949.	A_REVOIR	VERIFIE_SOURCE
+3317	rattache	C6949	Famille régionale continue ; aucune chambre fermée supplémentaire.	A_REVOIR	VERIFIE_SOURCE
+3318	rattache	C6950	Réflexion costodiaphragmatique, excursion et volume selon posture/inflation.	A_REVOIR	VERIFIE_SOURCE
+3319	rattache	C6951	Réflexion costomédiastinale : rapport cardiaque distinct du péricarde.	A_REVOIR	VERIFIE_SOURCE
+3320	rattache	C6952	Réflexion phrénicomédiastinale ; note485 nomme cette entrée mais renvoi imprimé sur TA3321.	A_REVOIR	VERIFIE_SOURCE
+3321	rattache	C6953	Réflexion postérieure vertébromédiastinale ; renvoi 485 discordant conservé, pas de substitution.	A_REVOIR	VERIFIE_SOURCE
+3322	rattache	C6954	Enveloppe collective C6954, feuillets C0046/C0047 non redondants.	A_REVOIR	VERIFIE_SOURCE
+3323	rattache	C6955	Séreuse et revêtement mésothélial C6958, distinguer couche et feuillet.	A_REVOIR	VERIFIE_SOURCE
+3324	rattache	C6956	Soutien sous-séreux distinct de séreuse ; limites régionales et histologiques à vérifier.	A_REVOIR	VERIFIE_SOURCE
+3325	rattache	C0047	Feuillet viscéral et pulmonaire synonymes selon note486, distinct de tissu pulmonaire.	A_REVOIR	VERIFIE_SOURCE
+3326	rattache	C0046	Feuillet pariétal ; ses portions ne sont pas des sacs séparés.	A_REVOIR	VERIFIE_SOURCE
+3327	rattache	C6961	Coupole cervicale, distincte du support C0517 et de l'apex C6896.	A_REVOIR	VERIFIE_SOURCE
+3328	rattache	C6962	Secteur costal : synonyme costovertebral n'annule pas TA3329.	A_REVOIR	VERIFIE_SOURCE
+3329	rattache	C6963	Secteur vertébral, distinct de face pulmonaire et du récessus.	A_REVOIR	VERIFIE_SOURCE
+3330	rattache	C6964	Secteur médiastinal, distinct de péricarde, continuité hilaire.	A_REVOIR	VERIFIE_SOURCE
+3331	rattache	C6965	Secteur diaphragmatique, distinct de muscle et de récessus.	A_REVOIR	VERIFIE_SOURCE
+3332	rattache	C6966	Repli pulmonaire sous-hilaire, morphologie et contenu lymphatique ; ni ligament os-os ni attache diaphragmatique universelle.	A_REVOIR	VERIFIE_SOURCE
+3333	rattache	C6973	Intervalle entre sacs pleuraux ; note487, non cloison matérielle.	A_REVOIR	VERIFIE_SOURCE
+3334	rattache	C6974	Région supérieure selon TA2 ; frontière dépend de convention.	A_REVOIR	VERIFIE_SOURCE
+3335	rattache	C6975	Région inférieure selon TA2 ; note488, non somme à ses sous-régions.	A_REVOIR	VERIFIE_SOURCE
+3336	rattache	C6976	Secteur anatomique inférieur antérieur ; distinct de vue ITMIG C6981.	A_REVOIR	VERIFIE_SOURCE
+3337	rattache	C6977	Regroupement des attaches sternopéricardiques, forme continue ou bandes à arbitrer.	A_REVOIR	VERIFIE_SOURCE
+3338	rattache	C6978	Composante haute nommée TA2 ; existence indépendante non établie, étude 38505067.	A_REVOIR	VERIFIE_SOURCE
+3339	rattache	C6979	Composante basse nommée TA2 ; visibilité CT variable et distinction mécanique non établie.	A_REVOIR	VERIFIE_SOURCE
+3340	rattache	C6980	Secteur anatomique moyen ; distinct du sac péricardique et de vue ITMIG C6982.	A_REVOIR	VERIFIE_SOURCE
+3341	rattache	C0015	Ensemble fibro-séreux ; note489, épicarde limité au feuillet viscéral d'après TA3351.	A_REVOIR	VERIFIE_SOURCE
+3342	rattache	C0603	Portion séreuse des deux feuillets, non couche matérielle additionnelle.	A_REVOIR	VERIFIE_SOURCE
+3343	rattache	C6986	Couche séreuse, revêtement et soutien distincts, rapprochement TH08 du contexte C0603 conservé.	A_REVOIR	VERIFIE_SOURCE
+3344	rattache	C0606	Sous-séreuse péricardique existante, distincte du soutien immédiat.	A_REVOIR	VERIFIE_SOURCE
+3345	rattache	C6987	Sac fibro-séreux externe, non cavité ni feuillet pariétal séreux seul ; synonymie TA2 contextualisée.	A_REVOIR	VERIFIE_SOURCE
+3346	rattache	C0602	Enveloppe fibreuse existante, non cavité ni séreuse.	A_REVOIR	VERIFIE_SOURCE
+3347	rattache	C0607	Feuillet pariétal séreux, distinguer regroupement sac pariétal.	A_REVOIR	VERIFIE_SOURCE
+3348	rattache	C0608	Cavité péricardique et liquide C6988, sans communication libre pleurale.	A_REVOIR	VERIFIE_SOURCE
+3349	rattache	C6994	Région transverse C6994, non sinus sanguin ni stock indépendant.	A_REVOIR	VERIFIE_SOURCE
+3350	rattache	C6995	Cul-de-sac rétroatrial C6995, note490, distinguer du passage transverse.	A_REVOIR	VERIFIE_SOURCE
+3351	rattache	C0014	Épicarde au grain de feuillet viscéral, note489 lue avec TA3351 ; continuité pariétale sans identité du sac.	A_REVOIR	VERIFIE_SOURCE
+3352	rattache	C6996	Repli séreux vestigial, note491, distinct du ligament C7004 et du vaisseau éventuellement perméable.	A_REVOIR	VERIFIE_SOURCE
+3353	rattache	C6997	Secteur postérieur anatomique, non équivalence ITMIG C6983.	A_REVOIR	VERIFIE_SOURCE
+3354	rattache	C6998	Renfort conjonctif ; géométrie note492 comparée à 28577160, divergence non résolue.	A_REVOIR	VERIFIE_SOURCE
+3355	rattache	C6999	Structure nommée et décrite historiquement ; présence, histologie et force non établies, conditionnelle.	A_REVOIR	VERIFIE_SOURCE
+3356	rattache	C7000	Cas anatomique 22585455, bande lisse conditionnelle, aucune universalité.	A_REVOIR	VERIFIE_SOURCE

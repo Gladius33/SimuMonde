@@ -1,0 +1,13 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C7336	T01	C3659	tissue	Couche séreuse de la vaginale testiculaire, classe de revêtement des feuillets ; ne pas l'additionner à chaque feuillet.	TA09:3585	G03;G09;G14	deferred	NON_EVALUE
+C7337	T02	C3659	tissue	Couche sous-séreuse conjonctive de la vaginale, distincte du mésothélium, des deux feuillets et de l'albuginée.	TA09:3586	G03;G08;G09;G14	deferred	NON_EVALUE
+C7338	T02	C0380	structure	Ligament supérieur épididymaire, attache régionale entre tête et voisinage gonadique ; variabilité et portée mécanique à vérifier.	TA09:3590	G06;G09;G14	deferred	NON_EVALUE
+C7339	T02	C0380	structure	Ligament inférieur épididymaire, attache régionale distincte du ligament supérieur et ligament scrotal C7324.	TA09:3591	G06;G09;G14	deferred	NON_EVALUE
+C7340	A14	C3661	region	Sinus épididymaire, repli ou récessus régional de la cavité séreuse entre testicule et épididyme ; pas de deuxième volume de liquide indépendant.	TA09:3592	G03;G06;G09;G14	deferred	NON_EVALUE
+C7341	T01	C7336	cell	Cellules mésothéliales de la vaginale, formes et régions distinctes ; présence au feuillet pariétal à caractériser sans supposer revêtement uniforme.	PMID:23931068	G03;G08;G09;G14	deferred	NON_EVALUE
+C7342	T01	C3660	interface	Ouvertures lymphatiques décrites dans le mésothélium pariétal, continuité morphologique distincte d'un flux d'absorption mesuré.	PMID:23931068	G03;G08;G09;G14	deferred	NON_EVALUE
+C7343	A05	C7337	structure	Réseau lymphatique sous-mésothélial voisin des ouvertures pariétales, topologie et drainage à instruire, sans importer coefficients d'autres séreuses.	PMID:23931068	G03;G08;G09;G14	deferred	NON_EVALUE
+C7344	A14	C7337	observable	Localisation de canaux à eau et marqueurs vasculaires dans tissus de vaginale ; comparaison clinique, témoins distincts de lésions, pas de perméabilité calculée.	PMID:24817884	G01;G03;G08;G09;G14	deferred	NON_EVALUE
+C7345	A14	C3659	observable	Évolution régionale des rapports de feuillets et du mésorchium selon âge adulte et contexte ; adhérences observées, aucune chronologie universelle imposée.	PMID:26388129	G06;G09;G14;G15	deferred	NON_EVALUE
+C7346	A14	C7324	observable	Variabilité anatomique adulte des attaches testicule, épididyme et enveloppes scrotales ; l'attache décrite en nomenclature n'est pas obligatoire.	PMID:28762084;PMID:2887534	G06;G09;G14	deferred	NON_EVALUE
+C7347	A15	C0380	state	Relations anatomiques prénatales entre testicule et épididyme, replis et continuités évolutives ; données développementales et pathologiques séparées.	PMID:9471054;PMID:32144436	G06;G09;G14;G15	deferred	NON_EVALUE

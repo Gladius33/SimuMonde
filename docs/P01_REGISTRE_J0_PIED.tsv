@@ -1,0 +1,62 @@
+id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
+C5542	A01	-	structure	Talus, os de l'arrière-pied articulé avec tibia, fibula et calcanéus ; géométrie et maturation propres	TA02:1448	G06;G11	deferred	NON_EVALUE
+C5543	A01	C5542	structure	Tête du talus, région antérieure supportant plusieurs facettes	TA02:1449	G06	deferred	NON_EVALUE
+C5544	A01	C5543	interface	Surface naviculaire du talus, vers os naviculaire et capsule, distincte du calcanéus	TA02:1450	G06	deferred	NON_EVALUE
+C5545	A01	C5543	interface	Surface talienne en regard du ligament calcanéonaviculaire plantaire, distincte des contacts osseux	TA02:1451	G06	deferred	NON_EVALUE
+C5546	A01	C5543	interface	Surface talienne en rapport avec la portion calcanéonaviculaire du ligament bifurqué, non ligament lui-même	TA02:1452	G06	deferred	NON_EVALUE
+C5547	A01	C5543	interface	Facette calcanéenne antérieure du talus, distincte des moyenne et postérieure	TA02:1453	G06	deferred	NON_EVALUE
+C5548	A01	C5542	region	Col du talus, transition entre tête et corps	TA02:1454	G06	deferred	NON_EVALUE
+C5549	A01	C5548	interface	Facette calcanéenne moyenne du talus, en regard du sustentaculum	TA02:1455	G06	deferred	NON_EVALUE
+C5550	A01	C5548	region	Sillon talien, contribution à l'espace tarsien sans lumière ajoutée séparément	TA02:1456	G06	deferred	NON_EVALUE
+C5551	A01	C5542	structure	Corps du talus, support de la trochlée et des facettes postérieures	TA02:1457	G06;G11	deferred	NON_EVALUE
+C5552	A01	C5551	interface	Trochlée talienne, surface supérieure et versants malléolaires, non articulation C0413 entière	TA02:1458	G06	deferred	NON_EVALUE
+C5553	A01	C5552	interface	Surface supérieure du talus, composant de la trochlée en regard du plafond tibial	TA02:1459	G06	deferred	NON_EVALUE
+C5554	A01	C5552	interface	Surface malléolaire latérale du talus, en regard de la fibula	TA02:1460	G06	deferred	NON_EVALUE
+C5555	A01	C5551	structure	Processus latéral du talus, relief distinct de la malléole fibulaire	TA02:1461	G06	deferred	NON_EVALUE
+C5556	A01	C5552	interface	Surface malléolaire médiale du talus, en regard du tibia	TA02:1462	G06	deferred	NON_EVALUE
+C5557	A01	C5551	structure	Processus postérieur du talus, formé de reliefs médial et latéral (note 189)	TA02:1463	G06	deferred	NON_EVALUE
+C5558	A01	C5557	region	Sillon talien du tendon du long fléchisseur de l'hallux, distinct du tendon et du sillon calcanéen	TA02:1464	G06	deferred	NON_EVALUE
+C5559	A01	C5557	structure	Tubercule latéral du processus postérieur du talus, distinct de l'os trigone conditionnel	TA02:1465	G06	deferred	NON_EVALUE
+C5560	A01	C5557	structure	Tubercule médial du processus postérieur, distinct du latéral	TA02:1466	G06	deferred	NON_EVALUE
+C5561	A01	C5551	interface	Facette calcanéenne postérieure du talus, distincte de la trochlée	TA02:1467	G06	deferred	NON_EVALUE
+C5562	A01	C0412	structure	Processus médial de la tubérosité calcanéenne, repère d'attaches	TA02:1470	G06	deferred	NON_EVALUE
+C5563	A01	C0412	structure	Processus latéral de la tubérosité calcanéenne, distinct du médial	TA02:1471	G06	deferred	NON_EVALUE
+C5564	A01	C0411	structure	Tubercule calcanéen de face inférieure, relief parfois double lié au ligament plantaire long (note 191), distinct de la tubérosité	TA02:1472	G06	deferred	NON_EVALUE
+C5565	A01	C0411	structure	Sustentaculum du talus, relief médial du calcanéus (note 192), appui de facette et non os séparé	TA02:1473	G06	deferred	NON_EVALUE
+C5566	A01	C5565	region	Sillon du long fléchisseur de l'hallux sur calcanéus, distinct du sillon talien et du tendon	TA02:1474	G06	deferred	NON_EVALUE
+C5567	A01	C0411	region	Sillon calcanéen, contribution osseuse au sinus tarsien	TA02:1475	G06	deferred	NON_EVALUE
+C5568	A01	-	region	Sinus du tarse, espace entre talus et calcanéus, limites tissulaires à préciser, non stock autonome	TA02:1476	G06	deferred	NON_EVALUE
+C5569	A01	C0411	interface	Surface articulaire talienne antérieure du calcanéus, en regard de la facette talienne antérieure	TA02:1477	G06	deferred	NON_EVALUE
+C5570	A01	C5565	interface	Surface articulaire talienne moyenne du calcanéus, en regard de la facette talienne moyenne	TA02:1478	G06	deferred	NON_EVALUE
+C5571	A01	C0411	interface	Surface articulaire talienne postérieure calcanéenne, en regard de facette talienne postérieure	TA02:1479	G06	deferred	NON_EVALUE
+C5572	A01	C0411	region	Sillon calcanéen du tendon long fibulaire, repère distinct du tendon (note 193)	TA02:1480	G06	deferred	NON_EVALUE
+C5573	A01	C0411	structure	Trochlée fibulaire calcanéenne, relief latéral guidant les tendons, non trochlée talienne (note 194)	TA02:1481	G06	deferred	NON_EVALUE
+C5574	A01	C0411	interface	Surface cuboïdienne articulaire du calcanéus, vers cuboïde	TA02:1482	G06	deferred	NON_EVALUE
+C5575	A01	C0411	structure	Processus antérieur du calcanéus, relief vers l'avant du pied (note 195)	TA02:1483	G06	deferred	NON_EVALUE
+C5576	A01	-	structure	Os naviculaire du tarse, distinct du scaphoïde carpien C5375 (note 196)	TA02:1484	G06;G11	deferred	NON_EVALUE
+C5577	A01	C5576	structure	Tubérosité naviculaire, repère d'attache distinct de l'os accessoire éventuel	TA02:1485	G06	deferred	NON_EVALUE
+C5578	A01	-	structure	Cunéiforme médial, os du tarse distinct des deux autres (note 197)	TA02:1486	G06;G11	deferred	NON_EVALUE
+C5579	A01	-	structure	Cunéiforme intermédiaire, os distinct du médial et du latéral	TA02:1487	G06;G11	deferred	NON_EVALUE
+C5580	A01	-	structure	Cunéiforme latéral, os distinct des deux autres	TA02:1488	G06;G11	deferred	NON_EVALUE
+C5581	A01	-	structure	Cuboïde, os latéral du tarse, contacts calcanéen et métatarsiens distincts	TA02:1489	G06;G11	deferred	NON_EVALUE
+C5582	A01	C5581	region	Sillon du tendon long fibulaire sur cuboïde, repère plantaire distinct du sillon calcanéen	TA02:1490	G06	deferred	NON_EVALUE
+C5583	A01	C5581	structure	Tubérosité du cuboïde, relief plantaire distinct du sillon	TA02:1491	G06	deferred	NON_EVALUE
+C5584	A01	C5581	structure	Processus calcanéen du cuboïde, relief postérieur soutenant l'avant du calcanéus (note 198), non processus calcanéen ajouté	TA02:1492	G06	deferred	NON_EVALUE
+C5585	A01	-	structure	Type métatarsien, instances par rayon I–V et côté, maturation propre	TA02:1496	G06;G11	deferred	NON_EVALUE
+C5586	A01	C5585	interface	Base métatarsienne, région proximale en regard du tarse, contacts selon rayon	TA02:1497	G06	deferred	NON_EVALUE
+C5587	A01	C5585	structure	Corps métatarsien, diaphyse distincte de base et tête	TA02:1498	G06;G11	deferred	NON_EVALUE
+C5588	A01	C5585	interface	Tête métatarsienne, région distale en regard de la phalange proximale	TA02:1499	G06	deferred	NON_EVALUE
+C5589	A01	C5585	structure	Premier métatarsien, type spécialisé du rayon I, pas sixième instance	TA02:1500	G06;G11	deferred	NON_EVALUE
+C5590	A01	C5589	structure	Tubérosité du premier métatarsien, relief d'attaches	TA02:1501	G06	deferred	NON_EVALUE
+C5591	A01	C5585	structure	Cinquième métatarsien, type du rayon V, distinct du premier	TA02:1502	G06;G11	deferred	NON_EVALUE
+C5592	A01	C5591	structure	Tubérosité du cinquième métatarsien, relief d'attaches distal du tarse	TA02:1503	G06	deferred	NON_EVALUE
+C5593	A01	-	structure	Type phalange du pied, instancié par orteil, niveau et côté ; non phalange de main	TA02:1505	G06;G11	deferred	NON_EVALUE
+C5594	A01	C5593	interface	Base phalangienne du pied, région proximale selon niveau	TA02:1506	G06	deferred	NON_EVALUE
+C5595	A01	C5593	structure	Corps phalangien du pied, diaphyse distincte des extrémités	TA02:1507	G06;G11	deferred	NON_EVALUE
+C5596	A01	C5593	interface	Tête phalangienne du pied, extrémité distale selon niveau	TA02:1508	G06	deferred	NON_EVALUE
+C5597	A01	C5596	interface	Trochlée phalangienne du pied, surface spécialisée des phalanges proximale/moyenne seulement (note 200)	TA02:1509	G06	deferred	NON_EVALUE
+C5598	A01	C5593	structure	Phalange proximale du pied, type par orteil	TA02:1510	G06;G11	deferred	NON_EVALUE
+C5599	A01	C5593	structure	Phalange moyenne du pied, type des orteils II–V lorsque présente, absente à l'hallux usuel	TA02:1511	G06;G11	deferred	NON_EVALUE
+C5600	A01	C5593	structure	Phalange distale du pied, type terminale par orteil	TA02:1512	G06;G11	deferred	NON_EVALUE
+C5601	A01	C5600	structure	Tubérosité phalangienne distale du pied, relief terminal distinct de l'ongle (note 199)	TA02:1513	G06	deferred	NON_EVALUE
+C5602	A01	-	structure	Sésamoïdes du pied, occurrences selon rayon et profil, distincts des os accessoires	TA02:1514	G06;G11	deferred	NON_EVALUE

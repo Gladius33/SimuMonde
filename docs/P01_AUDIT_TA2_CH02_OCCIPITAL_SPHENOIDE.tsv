@@ -1,0 +1,90 @@
+ta2_2_07_ch02_id	page_pdf	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
+552	7	candidat	C4769	Os occipital, constituant de la base et de la voûte, parties et maturation distinctes ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+553	7	candidat	C4770	Foramen magnum, ouverture osseuse cranio-cervicale, distincte du contenu du canal neural, des méninges et des vaisseaux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+554	7	candidat	C4771	Partie basilaire de l'occipital, constituant du clivus C4681 selon maturation, distinct du corps sphénoïdal ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+555	7	candidat	C4772	Tubercule pharyngien, repère régional d'attache distinct du tissu pharyngien ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+556	7	candidat	C4773	Partie latérale de l'occipital, repère latéralisable portant les contacts cranio-cervicaux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+557	7	interface_a_relier	C4774	Condyle occipital, surface de contact envers l'atlas ; ne pas créer une articulation en plus de la jonction crâne–colonne ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+558	7	candidat	C4775	Canal condylaire, trajet osseux éventuellement émissaire, présence et contenu variables, distinct du canal hypoglosse ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+559	7	candidat	C4776	Canal hypoglosse, trajet osseux distinct du nerf et de la conduction ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+560	8	candidat	C4777	Fosse condylaire, dépression osseuse distincte du condyle et de son canal ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+561	8	candidat	C4778	Tubercule jugulaire de l'occipital, relief osseux distinct du foramen et du contenu veineux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+562	8	candidat	C4779	Incisure jugulaire occipitale, contribue au foramen jugulaire C4685 sans être une deuxième ouverture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+563	8	candidat	C4780	Processus jugulaire occipital, limite géométrique de la région jugulaire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+564	8	candidat	C4781	Processus intrajugulaire occipital, subdivision osseuse locale à contrôler avec le contour du foramen ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+565	8	candidat	C4782	Écaille de l'occipital, partie osseuse de la voûte, non masse additionnelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+566	8	candidat	C4783	Bord mastoïdien de l'occipital, contrepartie de la limite temporale, jonction à instruire par âge ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+567	8	candidat	C4784	Bord lambdoïde de l'occipital, en regard des pariétaux C4726 ; une suture par jonction ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+568	8	candidat	C4785	Protubérance occipitale externe, relief osseux support du repère inion TA02:420, pas identité avec le point de mesure ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+569	8	report	-	Crête occipitale externe entre parenthèses : note 81 décrit un relief variable en relation avec la protubérance externe ; ne pas ajouter un os ni imposer sa forme.	A_REVOIR	VERIFIE_SOURCE
+570	8	candidat	C4786	Ligne nuchale suprême, repère d'attache régionale distinct des autres lignes et de la force des tissus mous ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+571	8	candidat	C4787	Ligne nuchale supérieure, repère d'attache régionale distinct des autres lignes et de la force des tissus mous ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+572	8	candidat	C4788	Ligne nuchale inférieure, repère d'attache régionale distinct des autres lignes et de la force des tissus mous ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+573	8	candidat	C4789	Plan occipital, surface régionale de l'écaille, distinct de la matière osseuse et d'un plan de coordonnées arbitraire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+574	8	candidat	C4790	Éminence cruciforme, relief interne organisant des limites entre territoires, distinct des sinus ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+575	8	candidat	C4791	Protubérance occipitale interne, relief local distinct de la confluence veineuse C0339 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+576	8	report	-	Crête occipitale interne entre parenthèses ; relief de l'écaille à identifier par spécimen, non volume indépendant ni sillon veineux.	A_REVOIR	VERIFIE_SOURCE
+577	8	interface_a_relier	C4792	Sillon occipital du sinus transverse, empreinte osseuse distincte de C0338 et de son débit ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+578	8	interface_a_relier	C4793	Sillon du sinus occipital, empreinte distincte de la lumière veineuse et de la crête ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+579	8	interface_a_relier	C4794	Sillon du sinus marginal, relief en bord du foramen magnum, distinct de sa lumière et des connexions vasculaires ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+580	8	report	-	Processus paramastoïdien entre parenthèses ; variante de relief occipital, présence et éventuelle jonction à instruire.	A_REVOIR	VERIFIE_SOURCE
+581	8	interface_a_relier	C4795	Fosse cérébrale de l'occipital, territoire osseux de la face interne, distinct du cerveau ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+582	8	interface_a_relier	C4796	Fosse cérébelleuse de l'occipital, territoire osseux distinct du cervelet et de la fosse crânienne postérieure entière C4680 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+583	8	report	-	Fosse vermienne entre parenthèses ; dépression osseuse variable, pas le vermis cérébelleux ni un compartiment indépendant.	A_REVOIR	VERIFIE_SOURCE
+584	8	candidat	C4797	Os sphénoïde, constituant de la base et de l'orbite ; corps, ailes et processus à distinguer ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+585	8	candidat	C4798	Corps sphénoïdal, partie centrale, contribution au clivus C4681 sans dupliquer ce repère (note 82) ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+586	8	candidat	C4799	Jugum sphénoïdal, surface supérieure antérieure distincte des structures neurales qui la bordent ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+587	8	candidat	C4800	Limbus sphénoïdal, relief limitant le jugum, distinct du limbe cornéen ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+588	8	interface_a_relier	C4801	Sillon chiasmatique osseux, frontière géométrique distincte du chiasma optique et de ses fibres ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+589	8	interface_a_relier	C4802	Selle turcique, ensemble de reliefs et fosse du sphénoïde, non volume de l'hypophyse C0238 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+590	8	candidat	C4803	Tubercule de la selle, relief antérieur distinct de la région hypophysaire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+591	8	report	-	Processus clinoïde moyen entre parenthèses ; relief variable de la selle, présence et connexion osseuse non imposées.	A_REVOIR	VERIFIE_SOURCE
+592	8	interface_a_relier	C4804	Fosse hypophysaire, logement osseux distinct du volume et des tissus de l'hypophyse ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+593	8	report	-	Canal craniopharyngien entre parenthèses : éventuelle persistance développementale, pas une communication perméable ni une occurrence obligatoire.	A_REVOIR	VERIFIE_SOURCE
+594	8	candidat	C4805	Dos de la selle, limite postérieure osseuse distincte du clivus et des méninges ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+595	8	candidat	C4806	Processus clinoïde postérieur, relief du dos de la selle à localiser par côté ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+596	8	candidat	C4807	Sillon carotidien du corps sphénoïdal, empreinte osseuse distincte de la carotide interne C0291 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+597	9	candidat	C4808	Lingula sphénoïdale, relief latéral près du sillon carotidien, distinct du vaisseau ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+598	9	candidat	C4809	Crête sphénoïdale, relief médian antérieur en relation avec la cloison osseuse, non lame autonome ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+599	9	candidat	C4810	Rostre sphénoïdal, portion inférieure médiane distincte du vomer et du canal vomérorostral C4693 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+600	9	interface_a_relier	C4811	Sinus osseux sphénoïdal, espace de pneumatisation variable ; séparer géométrie osseuse, muqueuse et lumière fonctionnelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+601	9	interface_a_relier	C4812	Ouverture osseuse du sinus sphénoïdal, distincte du calibre ostial fonctionnel et du récessus C4722 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+602	9	interface_a_relier	C4813	Cloison entre sinus sphénoïdaux, paroi variable ; ne pas présumer deux cavités symétriques ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+603	9	interface_a_relier	C4814	Conque sphénoïdale osseuse, repère de paroi distinct des cornets nasaux et du revêtement muqueux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+604	9	candidat	C4815	Petite aile du sphénoïde, support de la base antérieure et de l'orbite (note 83), non organe indépendant ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+605	9	candidat	C4816	Canal optique, court canal osseux plutôt qu'un simple orifice (note 84), distinct du nerf et de l'axe ophtalmique C0292 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+606	9	candidat	C4817	Tubercule infra-optique, repère d'attache tendineuse sur la barre entre canal optique et fissure orbitaire supérieure C4711 (note 85) ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+607	9	candidat	C4818	Processus clinoïde antérieur, relief de la petite aile distinct du postérieur ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+608	9	report	-	Foramen carotico-clinoïdien entre parenthèses ; pont ou ouverture osseuse variable à documenter, non connexion circulatoire imposée.	A_REVOIR	VERIFIE_SOURCE
+609	9	candidat	C4819	Crête alaire de la petite aile, repère osseux de limite à localiser, distinct d'une structure neurovasculaire ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+610	9	candidat	C4820	Grande aile du sphénoïde, support de la base et des frontières faciales, non masse additionnelle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+611	9	interface_a_relier	C4821	Face cérébrale de la grande aile, limite de la fosse crânienne moyenne ; le repère n'est pas le contenu adjacent ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+612	9	candidat	C4822	Face temporale de la grande aile, limite de la fosse temporale C4654 ; le repère n'est pas le contenu adjacent ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+613	9	candidat	C4823	Face infratemporale de la grande aile, limite de la fosse infratemporale C4656 ; le repère n'est pas le contenu adjacent ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+614	9	candidat	C4824	Crête infratemporale, limite séparant domaines temporaux et ptérygoïdiens, note 86 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+615	9	candidat	C4825	Face maxillaire de la grande aile, face appartenant au sphénoïde, note 87, non au maxillaire ; le repère n'est pas le contenu adjacent ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+616	9	interface_a_relier	C4826	Face orbitaire de la grande aile, portion régionale d'une paroi orbitaire ; le repère n'est pas le contenu adjacent ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+617	9	candidat	C4827	Bord zygomatique de la grande aile, jonction avec zygomatique ; une interface de contact à définir par stade, pas une nouvelle suture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+618	9	candidat	C4828	Bord frontal de la grande aile, jonction avec frontal C4742 ; une interface de contact à définir par stade, pas une nouvelle suture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+619	9	candidat	C4829	Bord pariétal de la grande aile, jonction avec pariétal C4726 ; une interface de contact à définir par stade, pas une nouvelle suture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+620	9	candidat	C4830	Bord squameux de la grande aile, jonction avec portion squameuse temporale ; une interface de contact à définir par stade, pas une nouvelle suture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+621	9	candidat	C4831	Foramen rond, canal osseux distinct du trajet de la division maxillaire du trijumeau et de son activité ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+622	9	candidat	C4832	Foramen ovale sphénoïdal, ouverture osseuse pour structures notamment mandibulaires, distincte du foramen ovale cardiaque C0416 ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+623	9	report	-	Foramen veineux sphénoïdal (Vésale, note 88) entre parenthèses ; passage émissaire inconstant, présence et flux à mesurer, pas de connexion obligatoire.	A_REVOIR	VERIFIE_SOURCE
+624	9	candidat	C4833	Foramen épineux, ouverture osseuse distincte du trajet de l'artère méningée moyenne et de son débit ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+625	9	report	-	Foramen pétreux (canalicule innominé d'Arnold, note 89) entre parenthèses, présence et contenu à vérifier, pas trajet obligatoire du petit nerf pétreux C1298.	A_REVOIR	VERIFIE_SOURCE
+626	9	candidat	C4834	Épine du sphénoïde, relief d'attaches locales, distinct du ligament ou du muscle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+627	9	candidat	C4835	Sillon de la trompe auditive sur sphénoïde, repère osseux distinct de la trompe tissulaire C4508/C4512 et de son ouverture ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+628	10	candidat	C4836	Processus ptérygoïde, constituant sphénoïdal, lames et attaches distinctes ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+629	10	candidat	C4837	Lame latérale du processus ptérygoïde, support osseux distinct de son homologue médiale ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+630	10	candidat	C4838	Lame médiale du processus ptérygoïde, support régional distinct de la lame latérale ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+631	10	candidat	C4839	Incisure ptérygoïde, repère géométrique entre lames, distinct de leur matière et d'un canal ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+632	10	candidat	C4840	Fosse ptérygoïde, région entre lames distincte de la fosse ptérygopalatine C4657 et du muscle ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+633	10	candidat	C4841	Fosse scaphoïde de la lame médiale, repère d'origine du tenseur du voile selon note 90, distinct du muscle et de son action ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+634	10	candidat	C4842	Processus vaginal du sphénoïde, relief de la région ptérygoïde formant des limites de canaux articulés ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+635	10	candidat	C4843	Sillon palatovaginal du processus vaginal, contribution à la paroi du canal C4691 dans le crâne articulé (note 91), pas canal indépendant ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+636	10	candidat	C4844	Sillon vomérovaginal du processus vaginal, contribution à la paroi du canal C4692 dans le crâne articulé (note 92), pas canal indépendant ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+637	10	candidat	C4845	Hamulus ptérygoïde, crochet osseux régional de la lame médiale, géométrie et variation à distinguer du tendon ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+638	10	candidat	C4846	Sillon du hamulus ptérygoïde, repère de passage tendineux, distinct du déplacement et de la tension du voile ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+639	10	candidat	C4847	Canal ptérygoïdien, passage osseux distinct du nerf du canal C1368, des vaisseaux et de leurs signaux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE
+640	10	candidat	C4848	Processus ptérygospineux, relief à présence et configuration régionale à contrôler ; ne pas imposer un pont ou canal osseux ; fonction et mesure locale à établir.	A_REVOIR	VERIFIE_SOURCE

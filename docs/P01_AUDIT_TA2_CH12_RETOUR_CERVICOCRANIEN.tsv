@@ -1,6 +1,6 @@
 ta2_2_07_ch12_id	decision_proposee	fiches_c_existantes	motif_original	statut_decision	controle_reference
-4800	rattache	C0334	Repère de même grain ; ne renseigne ni débit ni continuité universelle	A_REVOIR	VERIFIE_SOURCE
-4801	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
+4800	rattache	C0334;C10877;C10878;C10879;C10880;C10881;C10882	Raccord jugulaire par côté, affluents conditionnels note 695, valvules, rapports, posture et âge ; pas de continuité universelle ni de débit attribué.	A_REVOIR	VERIFIE_SOURCE
+4801	rattache	C0334;C10883;C10884;C10885;C10886;C10887;C10888	Bulbe supérieur segment non additif ; morphométrie, variantes, développement et flux à distinguer ; aucune règle absolue d'apparition chez le nouveau-né.	A_REVOIR	VERIFIE_SOURCE
 4802	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4803	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE
 4804	differe	C0334	Drainage cervicofacial, affiliation et côté à vérifier par territoire	A_REVOIR	VERIFIE_SOURCE

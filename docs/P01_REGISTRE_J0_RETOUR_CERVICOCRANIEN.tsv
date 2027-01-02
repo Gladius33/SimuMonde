@@ -1,8 +1,8 @@
 id	famille	repere_dans	grain	libelle_original_fr	source	rattachement	choix_propose	etat_logiciel
-C0334	A04	-	vessel	Jugulaire interne, repère instanciable par côté	TA12:4800	G01;G08	aggregate	NON_EVALUE
+C0334	A04	-	vessel	Jugulaire interne, repère instanciable par côté TA4800 C10877–C10882 : instanciation latéralisée, affluents variables suivant note 695, rapports, valvules, posture et âge ; TA4801 C10883–C10888 : bulbe supérieur non additif, topographie, développement, flux et connexions conditionnelles.	TA12:4800	G01;G08	aggregate	NON_EVALUE
 C0335	A04	C0334	vessel	Collecteur facial commun, connexion cervicale à préciser	TA12:4816	G01	deferred	NON_EVALUE
 C0336	A04	-	structure	Réseau des sinus duraux, repère de classement anatomique	TA12:4846	G01	aggregate	NON_EVALUE
-C0337	A04	C0336	vessel	Sinus sigmoïde, raccord veineux latéralisable	TA12:4847	G01	deferred	NON_EVALUE
+C0337	A04	C0336	vessel	Sinus sigmoïde, raccord veineux latéralisable Le raccord jugulaire supérieur C10883–C10888 correspond à une continuité propre par côté, sans assimiler volume du sinus et du bulbe ni déduire le retour vertébral.	TA12:4847	G01	deferred	NON_EVALUE
 C0338	A04	C0336	vessel	Sinus transverse, trajet à décrire par côté	TA12:4849	G01	deferred	NON_EVALUE
 C0339	A04	C0336	structure	Confluence des sinus, sans volume autonome par défaut	TA12:4852	G01	deferred	NON_EVALUE
 C0340	A04	C0336	vessel	Sinus droit, repère du drainage central	TA12:4853	G01	deferred	NON_EVALUE
